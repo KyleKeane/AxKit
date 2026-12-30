@@ -12,10 +12,13 @@
       docs\axKit\components.json; tools\check-new-app.ps1 makes an app with it in a clean copy and builds and tests it;
     - docs\<Name>\SPEC.md, user-guide.md and nvda-test-plan.md as stubs, and
       tests\scripts\<Name>\01-start.txt for tools\AxAutomate;
-    - the app's line in Dispatch.Apps with its verb constant and its usage line (src\AxKit.Core\Dispatch.cs), its line
-      in Program.cs's table, its guide's line in AxKit.Core.csproj (ai-help.md AH-7.2), the KeyTests entries, the app order DispatchTests expects, the solution's three projects,
-      the icon (tools\make-icon.ps1), AxKit.csproj's description, the taskbar
-      id in docs\axKit\SPEC.md AX-1.6;
+    - the app's line in Dispatch.Apps (its window's type, the navigator, and its Data as a draft, which is the
+      author's to decide) with its verb constant and its usage line (src\AxKit.Core\Dispatch.cs), its line
+      in Program.cs's table, its guide's line in AxKit.Core.csproj (ai-help.md AH-7.2), the KeyTests and
+      ListMoveKeysTests entries, the app order DispatchTests expects, the solution's three projects with their rows of
+      the Test build, the test projects' lock files (dotnet restore AxKit.sln with force-evaluate, which changes no
+      package), the icon (tools\make-icon.ps1), AxKit.csproj's description, the taskbar id in docs\axKit\SPEC.md
+      AX-1.6;
     - drafts, to be rewritten in real words, of the app's line in README.md, docs\axKit\README.md, docs\axKit\SPEC.md
       section 3, docs\axKit\apps.md (written again by tools\apps-page.ps1) and CHANGELOG.md.
   What reads Dispatch.Apps needs nothing: the installer (AxKit.exe apps), run.ps1, make-icon.ps1, the project
@@ -97,6 +100,8 @@ if ($IconRgb.Count -ne 3) { throw '-IconRgb is three numbers: red, green, blue.'
 
 $opensWhat = switch ($Opens) { 'Folders' { 'folder' } 'Files' { 'file' } 'FilesAndFolders' { 'folder or file' } default { '' } }
 $argumentText = if ($opensWhat) { "[<$opensWhat>]" } else { '' }
+# The words of the entry's Data until its author writes them: a few words with no full stop (PrivateWindowsTests).
+$dataDraft = 'a draft, not decided yet: say what the window holds and choose its class'
 $today = Get-Date -Format 'yyyy-MM-dd'
 
 # ---- writing ----
@@ -248,17 +253,20 @@ public static class {{Project}}App
 }
 
 New-TextFile "src\$Project\${Project}Keys.cs" @'
+using AxKit.Forms;
+
 namespace {{Project}};
 
 /// <summary>
-/// {{Name}}'s window-specific keys (SPEC.md {{P}}-7; bundle AX-8). A key is changed here and nowhere else: the menu
-/// items, the commands of <c>{{Short}}Form</c> and the F1 text read this table. The bundle-wide keys (F1, the palette,
-/// the control keys, find, Ctrl+S, text size) are <c>AxKit.Forms.BundleKeys</c>. None yet.
+/// {{Name}}'s window-specific keys (SPEC.md {{P}}-7; bundle AX-8): the navigator's shared keys (<see cref="ItemKeys"/>,
+/// the moves of every list among them, AX-8.18) and none of its own yet. A key is changed here and nowhere else: the
+/// menu items, the commands of <c>{{Short}}Form</c> and the F1 text read this table. The bundle-wide keys (F1, the
+/// palette, the control keys, find, Ctrl+S, text size) are <c>AxKit.Forms.BundleKeys</c>.
 /// </summary>
 public static class {{Project}}Keys
 {
     /// <summary>Every key of the window with its name, for the collision test and the F1 text.</summary>
-    public static readonly IReadOnlyList<(string Name, Keys Key)> All = [];
+    public static readonly IReadOnlyList<(string Name, Keys Key)> All = [.. ItemKeys.All];
 }
 '@
 
@@ -322,11 +330,12 @@ public sealed class {{Short}}Form : ItemForm
 
     // ---- the one level ({{P}}-2.1) ----
 
-    protected override (IReadOnlyList<ItemRow> Rows, string Name, string Title, string Place) ReadLevel()
+    // The title is the window base's (bundle AX-9.6): what is open, the app's name, the path; the name alone with nothing open.
+    protected override (IReadOnlyList<ItemRow> Rows, string Name, Opened? Title, string Place) ReadLevel()
     {
         var rows = _lines.Select((line, i) => new ItemRow(false, "line:" + i, line, line)).ToList();
-        var title = {{Short}}Lines.Title(_path);
-        return (rows, $"{title}, {rows.Count} lines", title, _path ?? string.Empty);
+        var name = {{Short}}Lines.Name(_path);
+        return (rows, $"{name}, {rows.Count} lines", {{Short}}Lines.Title(_path), _path ?? string.Empty);
     }
 
     protected override ItemDetail DetailOf(ItemRow? row) =>
@@ -438,11 +447,13 @@ public sealed class {{Short}}Settings : WindowSettings
         return settings;
     }
 
-    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<{{Short}}Settings>(path, settings => { settings.SanitizeWindow(); change(settings); });
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<{{Short}}Settings>(path, change, sanitize: settings => settings.SanitizeWindow()); // Data written, app-settings: {{Name}}'s settings file.
 }
 '@
 
 New-TextFile "src\$Project.Core\${short}Lines.cs" @'
+using AxKit.Core;
+
 namespace {{Project}}.Core;
 
 /// <summary>What {{Name}}'s list shows (SPEC.md {{P}}-2.1): a first draft, the path it was started on or a line that says there is none.</summary>
@@ -453,9 +464,11 @@ public static class {{Short}}Lines
     /// <summary>The list's lines: never empty, so that the list always has a line to read (AX-8.6).</summary>
     public static IReadOnlyList<string> For(string? path) => [path ?? NothingOpen];
 
-    /// <summary>The window's title before " - {{Name}}": the file's or folder's name, or "{{Short}}".</summary>
-    public static string Title(string? path) =>
-        path is null ? "{{Short}}" : Path.GetFileName(Path.TrimEndingDirectorySeparator(path)) is { Length: > 0 } name ? name : path;
+    /// <summary>What the window holds open, for its title (bundle AX-9.6, "notes.md, {{Name}}, C:\work\notes.md"): the file or folder by its name and its path; null with nothing open, when the title is "{{Name}}" alone.</summary>
+    public static Opened? Title(string? path) => path is null ? null : Opened.At(path);
+
+    /// <summary>The list's name before its count: the name of what is open, or "{{Short}}".</summary>
+    public static string Name(string? path) => Title(path)?.Name ?? "{{Short}}";
 }
 '@
 
@@ -472,7 +485,7 @@ Everything of {{Name}} that needs no window. Unit tested in `tests/{{Project}}.T
 
 ## Where things are
 
-- `{{Short}}Lines` (SPEC.md {{P}}-2.1): the list's lines and the window's title.
+- `{{Short}}Lines` (SPEC.md {{P}}-2.1): the list's lines, what the window's title names and the list's name.
 - `{{Short}}Settings` (SPEC.md {{P}}-9): the settings file, the window base's settings and nothing else yet.
 
 ## Gotchas
@@ -495,19 +508,9 @@ using {{Project}}.Core;
 
 namespace {{Project}}.Tests;
 
-/// <summary>{{Name}}'s pure code (docs/{{Name}}/SPEC.md): the list's lines, the title and the settings file.</summary>
-public sealed class {{Short}}Tests : IDisposable
+/// <summary>{{Name}}'s pure code (docs/{{Name}}/SPEC.md): the list's lines, what the title names, the list's name and the settings file.</summary>
+public sealed class {{Short}}Tests
 {
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "{{Name}}-tests-" + Guid.NewGuid().ToString("N"));
-
-    public void Dispose()
-    {
-        if (Directory.Exists(_folder))
-        {
-            Directory.Delete(_folder, recursive: true);
-        }
-    }
-
     [Fact]
     public void The_list_always_has_a_line()
     {
@@ -516,17 +519,27 @@ public sealed class {{Short}}Tests : IDisposable
     }
 
     [Fact]
-    public void The_title_is_the_name_of_what_is_open()
+    public void The_title_names_what_is_open_and_its_path_and_nothing_when_nothing_is()
     {
-        Assert.Equal("{{Short}}", {{Short}}Lines.Title(null));
-        Assert.Equal("notes.md", {{Short}}Lines.Title("C:\\work\\notes.md"));
-        Assert.Equal("work", {{Short}}Lines.Title("C:\\work\\"));
+        Assert.Null({{Short}}Lines.Title(null));
+        Assert.Equal("notes.md", {{Short}}Lines.Title("C:\\work\\notes.md")?.Name);
+        Assert.Equal("C:\\work\\notes.md", {{Short}}Lines.Title("C:\\work\\notes.md")?.Path);
+    }
+
+    [Fact]
+    public void The_list_is_named_by_what_is_open()
+    {
+        Assert.Equal("{{Short}}", {{Short}}Lines.Name(null));
+        Assert.Equal("notes.md", {{Short}}Lines.Name("C:\\work\\notes.md"));
+        Assert.Equal("work", {{Short}}Lines.Name("C:\\work\\"));
     }
 
     [Fact]
     public void A_missing_settings_file_gives_the_defaults()
     {
-        var settings = {{Short}}Settings.Load(Path.Combine(_folder, "{{Name}}.json"), out var error);
+        // The tests' own temporary folder (tests/Shared/TempFolder.cs), which goes with the test and which test.ps1 counts.
+        using var folder = new TempFolder("{{Name}}-settings");
+        var settings = {{Short}}Settings.Load(Path.Combine(folder.Path, "{{Name}}.json"), out var error);
         Assert.Null(error);
         Assert.NotNull(settings);
     }
@@ -558,7 +571,7 @@ numbered {{P}}-n.m. The bundle's rules are `docs/axKit/SPEC.md` (AX-7 accessibil
 ### {{P}}-2 The window
 
 - {{P}}-2.1 The bundle's navigator with one level of lines, named with their count, the focus in it at start; its
-  title starts with "{{Name}}" (bundle AX-9.6).
+  title is what is open, "{{Name}}" and the path, and "{{Name}}" alone with nothing open (bundle AX-9.6).
 
 ### {{P}}-7 Keys
 
@@ -593,7 +606,7 @@ New-TextFile "docs\$Name\user-guide.md" @'
 
 ## Start
 
-The window's title starts with "{{Name}}", and the focus starts in its list.
+The window's title is "{{Name}}", with the name of what is open before it and its path after it when something is open, and the focus starts in its list.
 
 ## Use
 
@@ -634,20 +647,23 @@ Run with NVDA before a release, after `.\run.ps1 -App {{Verb}}`. Every step says
 
 ## 1. Start ({{P}}-1, {{P}}-2)
 
-1. Start {{Name}}: NVDA reads the title ending in "- {{Name}} window", then "{{Short}}, list" and its line. Nothing else is spoken.
+1. Start {{Name}}: NVDA reads the title "{{Name}} (axKit Tools: none) window" (with a file or folder open, its name first and its path after the app's: "notes.md, {{Name}}, C:\work\notes.md"), then "{{Short}}, list" and its line. Nothing else is spoken.
 2. F1: the keyboard shortcuts as a notice; Escape closes it and the list has the focus again.
 3. Alt+F4 closes the window without a question.
 '@
 
 New-TextFile "tests\scripts\$Name\01-start.txt" @'
+# Workflow: Start {{Name}} and read its keyboard shortcuts
 # {{Name}}: the window at start, F1 and its commands (docs/{{Name}}/nvda-test-plan.md section 1), run by
 # tools/AxAutomate on a desktop of its own (docs/axKit/automation.md).
 file home\AxKit\{{Name}}.json {"checkForUpdates": false}
 
+# Goal: Start {{Name}} and read its keyboard shortcuts
+# 1.1 The window with nothing open: the title is the app's name alone (bundle AX-9.6), the focus in the list.
 start {{Verb}}
 check commands
 expect focus {{Short}}
-expect state "title":"{{Short}} - {{Name}}"
+expect state "title":"{{Name}}
 keys f1
 expect state Keyboard shortcuts
 keys escape
@@ -673,17 +689,30 @@ Edit-TextFile 'src\AxKit.Core\Dispatch.cs' {
         if ([array]::IndexOf($groups, $entry.Groups[1].Value) -gt $rank) { $at = $start + $entry.Index; break }
     }
     $layer = if ($AccessLayerFor) { " AccessLayerFor = `"$AccessLayerFor`"," } else { '' }
-    $line = "        new(`"$Name`", $constant, `"$Project`", AppGroup.$Group, Opens.$Opens)$nl        {$nl            Description = `"$Description`",$layer Icon = new(`"$IconLetters`", $($IconRgb -join ', ')),$nl        },$nl"
+    # The entry as the others are written: what the window holds and its class first (Data), then the rest, the
+    # window's type among it. Data is a draft: the class of what a window holds is a privacy statement, which only the
+    # app's author can make, so the draft takes the careful class of a standard app (Personal) and its words say that
+    # nothing is decided; the script names it among the drafts it prints at its end.
+    $data = "            Data = new(DataClass.Personal, `"$dataDraft`"),$nl"
+    $line = "        new(`"$Name`", $constant, `"$Project`", AppGroup.$Group, Opens.$Opens)$nl        {$nl$data            Description = `"$Description`",$layer Icon = new(`"$IconLetters`", $($IconRgb -join ', ')), Window = WindowType.Navigator,$nl        },$nl"
     $text = $text.Insert($at, $line)
-    # The usage text: the verb in the first line, the app's line before the paths, its console command.
-    $text = [regex]::Replace($text, '(Usage: AxKit \[[^\]]*)\]', "`$1|$Verb]")
-    $usageLine = ("          axKit $Verb $argumentText").TrimEnd()
+    # The usage text: the verb in the first line, the app's line before the paths, its console command and what it
+    # stands for in the last sentence. Each place is found or the script stops: a place that changed its form is
+    # mended here, never passed over.
+    $places = [ordered]@{
+        'the first line, "Usage: AxKit [...]"' = @('(Usage: AxKit \[[^\]]*)\]', "`$1|$Verb]")
+        'the last command, " and <command> stand for "' = @(' and (\w+) stand for ', ", `$1 and $Name stand for ")
+        'the last verb, " and AxKit <verb>; "' = @(' and (AxKit \w+); ', ", `$1 and AxKit $Verb; ")
+    }
+    foreach ($place in $places.Keys) {
+        if ([regex]::Matches($text, $places[$place][0]).Count -ne 1) { throw "The usage text of Dispatch.cs has not one place for ${place}." }
+        $text = [regex]::Replace($text, $places[$place][0], $places[$place][1])
+    }
+    $usageLine = ("          AxKit $Verb $argumentText").TrimEnd()
     $usageLine = $(if ($usageLine.Length -ge 38) { $usageLine + ' ' } else { $usageLine.PadRight(38) }) + "$Name, $what"
     $paths = $text.IndexOf('          AxKit <folder>  ')
-    if ($paths -lt 0) { throw 'The usage line "axKit <folder>" was not found in Dispatch.cs.' }
+    if ($paths -lt 0) { throw 'The usage line "AxKit <folder>" was not found in Dispatch.cs.' }
     $text = $text.Insert($paths, $usageLine + $nl)
-    $text = [regex]::Replace($text, ' and (\w+) stand for ', ", `$1 and $Name stand for ")
-    $text = [regex]::Replace($text, ' and (AxKit \w+)\.(\r?)$', ", `$1 and AxKit $Verb.`$2", 'Multiline')
     return $text
 }
 
@@ -705,14 +734,29 @@ Edit-TextFile 'docs\axKit\components.json' {
     $found = [regex]::Matches($text, '(?m)^    \{ "app": "ax\w+", "window": [^\r\n]*\}(?=\r?$)')
     if ($found.Count -eq 0) { return $text }
     $last = $found[$found.Count - 1]
-    $line = "    { `"app`": `"$Name`", `"window`": `"${short}Form`", `"type`": `"navigator`", `"to be`": `"navigator`", `"note`": `"A first draft from tools/new-app.ps1.`" }"
+    $line = "    { `"app`": `"$Name`", `"window`": `"${short}Form`", `"type`": `"navigator`", `"note`": `"A first draft from tools/new-app.ps1.`" }"
     return $text.Insert($last.Index + $last.Length, ",$nl$line")
 }
 
 Edit-TextFile 'tests\AxKit.Tests\KeyTests.cs' {
     param($text, $nl)
     $text = Add-AfterLast $text $nl '^            \["[^"]+"\] = \w+\.\w+Keys\.All,' "            [`"$Name`"] = $Project.${Project}Keys.All,"
-    return Add-AfterLast $text $nl '^        \["[^"]+"\] = \w+\.HelpText\.Shortcuts,' "        [`"$Name`"] = $Project.HelpText.Shortcuts,"
+    $text = Add-AfterLast $text $nl '^        \["[^"]+"\] = \w+\.HelpText\.Shortcuts,' "        [`"$Name`"] = $Project.HelpText.Shortcuts,"
+    # The navigator's keys that take a bundle key's place on purpose, as in every item window (AX-8.18, AX-8.19): the
+    # sections on Ctrl+Shift+Up and Down, the section's edges on Ctrl+Page Up and Down. Both places are found or the
+    # script stops.
+    $edges = [regex]'(?<last>"ax\w+") \}(?=\r?\n\s*\.SelectMany\(window => new\[\] \{ \(window, Keys\.Control \| Keys\.PageUp\))'
+    $sections = $text.IndexOf('        // Every list of the item window (AX-8.18)')
+    if ($edges.Matches($text).Count -ne 1 -or $sections -lt 0) { throw 'KeyTests.cs: the overrides of the item windows were not found where the script writes them.' }
+    $text = $text.Insert($sections, "        // ${Name}: the sections, as in the other item windows (AX-8.19); a list, no text.$nl        (`"$Name`", Keys.Control | Keys.Shift | Keys.Up),$nl        (`"$Name`", Keys.Control | Keys.Shift | Keys.Down),$nl")
+    return $edges.Replace($text, "`${last}, `"$Name`" }")
+}
+
+# The window is on the navigator: its key table among the item windows' tables, which hold the moves of every list
+# (AX-8.18, ListMoveKeysTests).
+Edit-TextFile 'tests\AxKit.Tests\ListMoveKeysTests.cs' {
+    param($text, $nl)
+    return Add-AfterLast $text $nl '^            \["Ax\w+"\] = Ax\w+\.Ax\w+Keys\.All,' "            [`"$Project`"] = $Project.${Project}Keys.All,"
 }
 
 # The order of the apps DispatchTests expects, read again from Dispatch.Apps.
@@ -762,7 +806,29 @@ foreach ($projectFile in "src\$Project.Core\$Project.Core.csproj", "src\$Project
     dotnet sln (Join-Path $root 'AxKit.sln') add (Join-Path $root $projectFile) | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "dotnet sln add $projectFile failed." }
 }
+# dotnet sln add maps a new project's rows of the Test build, the configuration the tests and the window scripts
+# build (docs\axKit\test-build.json, tools\build-kind.ps1), to Debug: each is mapped to the Test build, as every
+# other project's rows are (NoTestDoorTests).
+. (Join-Path $root 'tools\build-kind.ps1')
+$play = Get-BuildKind 'play'
+$solutionPath = Join-Path $root 'AxKit.sln'
+$solutionBytes = [System.IO.File]::ReadAllBytes($solutionPath)
+$solutionBom = $solutionBytes.Length -ge 3 -and $solutionBytes[0] -eq 0xEF -and $solutionBytes[1] -eq 0xBB -and $solutionBytes[2] -eq 0xBF
+$solution = [System.IO.File]::ReadAllText($solutionPath)
+$mapped = [regex]::Replace($solution, "(?m)^(\s*\{[0-9A-Fa-f-]+\}\.$play\|[^.]+\.(?:ActiveCfg|Build\.0) = )Debug\|", "`${1}$play|")
+if ($mapped -ne $solution) { [System.IO.File]::WriteAllText($solutionPath, $mapped, (New-Object System.Text.UTF8Encoding($solutionBom))) }
 $written.Add('AxKit.sln')
+
+# ---- the lock files of the test projects ----
+# Every test project restores in locked mode (tests\Directory.Build.props), and tests\AxKit.Tests references every
+# project of src by a glob: until its lock file names the new projects, its build stops at the restore (NU1004). The
+# one way past locked mode is NuGet's own, the restore of the solution with force-evaluate (docs\axKit\commands.md),
+# which writes the new test project's lock file and the new references into the others. It changes no package:
+# tools\packages.ps1 -Check, in the quick checks, says so.
+dotnet restore (Join-Path $root 'AxKit.sln') --force-evaluate | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'dotnet restore AxKit.sln --force-evaluate failed: the lock files of the test projects do not name the new app yet.' }
+$written.Add("tests\$Project.Tests\packages.lock.json")
+$written.Add('tests\AxKit.Tests\packages.lock.json')
 
 Write-Host "Added $Name (verb $Verb, project $Project, group $Group, opens $Opens, icon $IconLetters on $($IconRgb -join ',')). Written:"
 $written | Sort-Object -Unique | ForEach-Object { Write-Host "  $_" }
@@ -772,7 +838,25 @@ Drafts to rewrite in real words: the lines of $Name in README.md, docs\axKit\REA
 and CHANGELOG.md; Description in its Dispatch.Apps entry (then tools\apps-page.ps1 again); the documents in docs\$Name;
 for an access layer, the list of them in tests\AxKit.Tests\DispatchTests.cs and its line in PRIVACY.md.
 
-Still by hand:
+A draft to decide, never to keep: Data in its Dispatch.Apps entry, what the window holds and the class of that. It
+is a privacy statement and only yours to make. The draft says Personal, the careful class of a standard app, and its
+words say that nothing is decided; a window that holds a secret is of the class Secret and says so in Holds.
+
+Still by hand, each a check of tests\AxKit.Tests that fails until it is done (tools\check-new-app.ps1 holds this
+list to what fails for a new app):
+  - PrivateWindowsTests: once Data is decided, the app's name in the test's table of the classes as it stands.
+  - CapabilitiesTests: the app's row in "apps" of docs\axKit\capabilities.json (sensitive, protected, itemWindow,
+    overAProgram).
+  - WindowSoundsTests: the window's own figure in AxKit.Core\Audio\WindowSounds.Figures, which the maintainer chooses
+    by ear, or the app's name in the test's PlaysItsTypesVoice until he has.
+  - AppLaunchKeysTests: the app's key (AX-8.18 rule 6). A group holds at most four apps, one block of function keys,
+    and the three groups of standalone apps hold four each: a fifth needs the maintainer's decision on the groups.
+  - ToolsWithheldTests: the command inventory docs\axKit\window-commands.json with the app's commands, written from
+    its window by the runner's --inventory write (docs\axKit\automation.md).
+  - EmbeddedTextTests: the Menus section of docs\$Name\user-guide.md, written by tools\guide-menus.ps1 from that
+    inventory.
+
+Still by hand, beside them:
   - Dispatch.Apps: ShowIn: true for an app that works in a folder (then DispatchTests' Show in list), Explorer,
     Types, OpenWith and TypeName for File Explorer and Open with, and a rule in Dispatch.Decide if a path alone
     should open $Name (AX-1.2).
@@ -780,7 +864,8 @@ Still by hand:
     examples; install.ps1's header comment; docs\axKit\plan.md's Still to come, if $Name was there.
   - A background app (a hotkey, as axStart and axClip): install.ps1's `$background table and run.ps1's restart.
   - KeyTests: the known keys and the overrides, when the window's keys meet another window's.
-  - The first build writes tests\$Project.Tests\packages.lock.json and changes tests\AxKit.Tests\packages.lock.json:
-    commit both with the rest.
-  - Then: dotnet build, .\test.ps1, the accessibility-review skill, the NVDA test plan.
+  - The lock files tests\$Project.Tests\packages.lock.json and tests\AxKit.Tests\packages.lock.json were written by
+    the restore above: commit both with the rest, after .\tools\packages.ps1 -Check.
+  - Then: a build into a scratch folder, .\test.ps1, the window script tests\scripts\$Name\01-start.txt on a desktop
+    of its own (.\tools\run-scripts.ps1), the accessibility-review skill, the NVDA test plan.
 "@

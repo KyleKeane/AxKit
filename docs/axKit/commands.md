@@ -742,9 +742,13 @@ made up for the occasion.
 
 - `tools/new-app.ps1 <Name> <verb> <group> <opens>`: a new app, its folders, a first window on the navigator, its
   documents and its registration places (`adding-an-app.md`). `tools/check-new-app.ps1` makes the throwaway app axZeta
-  with it in a clean copy of the last commit, builds it and runs its tests and the bundle's checks of every app's
-  places, so that the script cannot fall behind the framework unseen; run it after a change to either, and before a
-  release.
+  with it in a clean copy of the last commit, builds it and runs its tests and every class of `tests/AxKit.Tests` but
+  the slow set. It passes when the only classes that fail are the ones its table names, the steps a new app's author
+  owes by hand, each named in the script's "Still by hand" text and in `adding-an-app.md`; a class that fails and is
+  not in the table, or one of the table that passes, fails the check, so the script and the list of what a new app
+  owes fall behind the framework only until it is run. Nothing starts it: run it by hand after a change to either or
+  to a check of every app's places, and before a release. Its whole output is in
+  `%TEMP%\axkit-work\check-new-app-<the checkout's folder>.txt`.
 - `tools/push-check.ps1`: what the pre-push hook runs before anything leaves the computer: first, where the
   priorities list is beside the repository, that every commit of the push that is no merge names its item (rule 9,
   with the commit hook's passes; the hook itself runs only where it is installed); then the quick checks
