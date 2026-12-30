@@ -7,7 +7,7 @@ Written by `tools/capabilities.ps1`, never by hand: a part of [the capabilities 
 which holds what stands before every row (Ask, the askers, the class never, the rules of the security record),
 the decisions, what each word here means, the rules by their ids and the undecided questions.
 
-axJSON has 128 commands in the inventory: the 61 of its own below, and 67 that every app has alike, which stand once in [the commands every app has](every-app.md). Its windows start with Ask off where he has set nothing: while Ask is off a program's request is refused with no alert (D11).
+axJSON has 130 commands in the inventory: the 63 of its own below, and 67 that every app has alike, which stand once in [the commands every app has](every-app.md). Its windows start with Ask off where he has set nothing: while Ask is off a program's request is refused with no alert (D11).
 
 ## Read: what "Programs may read" lets a program do, 0 commands
 
@@ -40,7 +40,7 @@ None.
 - New, in the Session menu. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here. CR-107.
 - Save, in the Session menu. Reach: outside-files. Asks each time: own-save. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here. CR-108.
 
-## Move my focus: what "Programs may move my focus" lets a program do, 24 commands
+## Move my focus: what "Programs may move my focus" lets a program do, 25 commands
 
 - Between the text and the field under it, a key with no menu item. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. Open question: U-5. CR-28.
 - Select all, in the Context menu. Reach: moves-him, his-next-key. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. CR-45.
@@ -55,6 +55,7 @@ None.
 - Next sibling of the parent, in the Navigation menu. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. CR-40.
 - Previous sibling, in the Navigation menu. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. CR-40.
 - Previous sibling of the parent, in the Navigation menu. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. CR-40.
+- Say the line number, in the Navigation menu. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. CR-40.
 - Array, in the Navigation, Next menu. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. CR-40.
 - Error, in the Navigation, Next menu. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. CR-40.
 - Item, in the Navigation, Next menu. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. CR-40.
@@ -86,10 +87,11 @@ None.
 
 - Word wrap, in the Options, Text menu. Reach: in-window. Asks each time: setting-change. Askers: a program, a proved axHelp and a locked workflow's run, under Change settings. CR-10.
 
-## What no program does, 3 commands
+## What no program does, 4 commands
 
 No program runs these and no alert names them, whatever is on; each names its entry of the class never, and where a proved asker's exception covers that entry, its line says so.
 
 - axKit Tools can control this app, in the axKit, axKit Tools menu. No program: N-6. Reach: permissions. Askers: no program; a proved axHelp only requests each change of him, a grave alert in the window whose permission changes, which names who asks, and may request that he turn Ask on; its design is his to review, and its row is not written in code before (AE-2); a locked workflow's run never makes the change itself: it requests of him each change its second consent listed, the request that he turn Ask on among them, each a grave alert at the run (AE-4). CR-5.
 - axKit Tools can read this app, in the axKit, axKit Tools menu. No program: N-6. Reach: permissions. Askers: no program; a proved axHelp only requests each change of him, a grave alert in the window whose permission changes, which names who asks, and may request that he turn Ask on; its design is his to review, and its row is not written in code before (AE-2); a locked workflow's run never makes the change itself: it requests of him each change its second consent listed, the request that he turn Ask on among them, each a grave alert at the run (AE-4). CR-5.
+- Say line numbers, in the Options, Text menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
 - Exit, in the Session menu. No program: N-10. Reach: no-undo. Askers: no program; a locked workflow's run with the privileges it needs, a grave alert at every run (AE-5). CR-70.

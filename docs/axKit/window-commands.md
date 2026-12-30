@@ -321,6 +321,7 @@ every window" or under a heading that names the windows without it; under an app
 
 ## axDown
 
+- New section or list item. Menu: Actions. Key: Ctrl+Enter. Mark: change.
 - Redo. Menu: Actions. Key: Ctrl+Y. Also: Ctrl+Shift+Z. Mark: change.
 - Undo. Menu: Actions. Key: Ctrl+Z. Mark: act.
 - Block quote. Menu: Actions, Format. Key: none. Mark: change.
@@ -361,6 +362,7 @@ every window" or under a heading that names the windows without it; under an app
 - Find next. Menu: Navigation. Key: F3. Mark: read.
 - Find previous. Menu: Navigation. Key: Shift+F3. Mark: read.
 - Go to line. Menu: Navigation. Key: F12. Mark: read.
+- Say the line number. Menu: Navigation. Key: Shift+F12. Mark: read.
 - Start of the heading section. Menu: Navigation. Key: Ctrl+Page Up. Mark: read.
 - Block quote. Menu: Navigation, Next. Key: Ctrl+Q. Mark: read.
 - Heading. Menu: Navigation, Next. Key: Ctrl+H. Also: Ctrl+Shift+Down, Ctrl+Shift+Up. Mark: read.
@@ -389,11 +391,12 @@ every window" or under a heading that names the windows without it; under an app
 - Paragraph. Menu: Navigation, Previous. Key: Ctrl+Shift+P. Mark: read.
 - Table. Menu: Navigation, Previous. Key: Ctrl+Shift+T. Mark: read.
 - Templates in axTemplate. Menu: Options, General. Key: none. Mark: open. Never run through axKit Tools.
+- Say line numbers. Menu: Options, Text. Key: none. Mark: change. Never run through axKit Tools.
 - Word wrap. Menu: Options, Text. Key: F11. Mark: change. Never run through axKit Tools.
 - New. Menu: Session. Key: Ctrl+N. Mark: act.
 - New window. Menu: Session. Key: none. Mark: open.
 - Open. Menu: Session. Key: Ctrl+O. Mark: open.
-- Save. Menu: Session. Key: Ctrl+S. Also: Ctrl+Enter. Mark: act.
+- Save. Menu: Session. Key: Ctrl+S. Mark: act.
 - Save as. Menu: Session. Key: Ctrl+Shift+S. Mark: act.
 - axChatCloud, access layer for Claude Code. Menu: Session, Show current file in. Key: none. Mark: act.
 - axFile. Menu: Session, Show current file in. Key: none. Mark: open.
@@ -551,6 +554,7 @@ every window" or under a heading that names the windows without it; under an app
 - Next sibling of the parent. Menu: Navigation. Key: Ctrl+Shift+Down. Mark: read.
 - Previous sibling. Menu: Navigation. Key: Ctrl+Up. Mark: read.
 - Previous sibling of the parent. Menu: Navigation. Key: Ctrl+Shift+Up. Mark: read.
+- Say the line number. Menu: Navigation. Key: Shift+F12. Mark: read.
 - Array. Menu: Navigation, Next. Key: Ctrl+L. Mark: read.
 - Error. Menu: Navigation, Next. Key: Ctrl+E. Mark: read.
 - Item. Menu: Navigation, Next. Key: Ctrl+I. Mark: read.
@@ -562,6 +566,7 @@ every window" or under a heading that names the windows without it; under an app
 - Key. Menu: Navigation, Previous. Key: Ctrl+Shift+K. Mark: read.
 - Object. Menu: Navigation, Previous. Key: Ctrl+Shift+J. Mark: read.
 - Templates in axTemplate. Menu: Options, General. Key: none. Mark: open. Never run through axKit Tools.
+- Say line numbers. Menu: Options, Text. Key: none. Mark: change. Never run through axKit Tools.
 - Word wrap. Menu: Options, Text. Key: F11. Mark: change. Never run through axKit Tools.
 - New. Menu: Session. Key: Ctrl+N. Mark: act.
 - New window. Menu: Session. Key: none. Mark: open.
@@ -796,6 +801,7 @@ every window" or under a heading that names the windows without it; under an app
 - Find next. Menu: Navigation. Key: F3. Mark: read.
 - Find previous. Menu: Navigation. Key: Shift+F3. Mark: read.
 - Go to line. Menu: Navigation. Key: F12. Mark: read.
+- Say the line number. Menu: Navigation. Key: Shift+F12. Mark: read.
 - Start of the heading section. Menu: Navigation. Key: Ctrl+Page Up. Mark: read.
 - Block quote. Menu: Navigation, Next. Key: Ctrl+Q. Mark: read.
 - Heading. Menu: Navigation, Next. Key: Ctrl+H. Also: Ctrl+Shift+Down, Ctrl+Shift+Up. Mark: read.
@@ -823,6 +829,7 @@ every window" or under a heading that names the windows without it; under an app
 - List item. Menu: Navigation, Previous. Key: Ctrl+Shift+I. Mark: read.
 - Paragraph. Menu: Navigation, Previous. Key: Ctrl+Shift+P. Mark: read.
 - Table. Menu: Navigation, Previous. Key: Ctrl+Shift+T. Mark: read.
+- Say line numbers. Menu: Options, Text. Key: none. Mark: change. Never run through axKit Tools.
 - Word wrap. Menu: Options, Text. Key: F11. Mark: change. Never run through axKit Tools.
 - Edit in axDown. Menu: Session. Key: Ctrl+E. Mark: open.
 - New window. Menu: Session. Key: Ctrl+N. Mark: open.

@@ -1422,7 +1422,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   | axMCP | call the tool or fetch the prompt selected (MP-3.4) |
   | axFile | in the folder list, Preview, as Shift+Enter (AF-5.3; the maintainer, 2026-11-26; Play folder in axMedia, AF-5.1, is in the Context menu without a key); outside the folder list the edge sound |
   | axTemplate | in the browser, copies the template's text, its marks filled with nothing (TP-8.4); in the launcher, puts the template in around what is selected in the program in front, which is sent the copy key first (TP-4.2) |
-  | axDown, axJSON | Save, as Ctrl+S; Enter makes the line break |
+  | axDown | in the text, New section or list item: the next item of the list the caret is on, else a heading of the section's level after the section, before the first heading the edge sound (AD-12.8; the maintainer, 2026-12-30); Save is Ctrl+S; Enter makes the line break |
+  | axJSON | Save, as Ctrl+S; Enter makes the line break |
   | axTask | Done or not done, on an item (TK-4.4) |
   | axMedia | play, pause or resume, from anywhere in the window (AM-4.3, AM-D7) |
   | axPass | Copy password, as Ctrl+C, on an entry of an unlocked database (PW-7); elsewhere the edge sound |

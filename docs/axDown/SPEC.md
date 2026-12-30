@@ -151,6 +151,23 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
   nothing for it, since the bundle's edit control (`AxKitTextBox`, AD-2.1) says it in every window. Options, Text, Say
   new line turns it off and on for every window of axKit ("Say new line, not checked", "Say new line, checked"), kept in the theme
   file beside word wrap (theme.md TH-6.5). axPreview's read-only text says nothing on Enter.
+- AD-2.9 **Line numbers** (the maintainer's ask of 2026-12-30: "a setting that turns line-number announcements on and
+  off", and "an on-demand key that always announces the current line number, whether or not the setting is on").
+  Navigate, Say the line number (**Shift+F12**, Go to line's other form, bundle AX-8.18 rule 5: F12 shows the field
+  that names the line, Shift+F12 says it with no field) says "Line 12 of 40" whatever the setting, the file's lines
+  counted as the status bar counts them (`Position`), never the wrapped rows; the same in axJSON and axPreview (the
+  shell's, `EditorKeys.SayLine`), where axPreview's l says it too (AP-2.3). Options, Text, Say line numbers, off at
+  first, kept in the editor's settings file (`sayLineNumbers`, AD-8): while on, a key of the user's that takes the
+  caret to another line of the file (the arrows, Page Up and Page Down, Ctrl+Home and Ctrl+End, the line, paragraph
+  and heading keys, the jumps and places, Find next and Find, from a key, the menu or the palette) is followed by
+  "Line 12", once the keys have stopped for the bundle's gap of a run (`KeyRun.GapMs`, 200 ms, the pause after which
+  a list says the row it rests on, AX-7.14), so that a held arrow or a quick run of them says the last line alone.
+  The words are a notification that does not interrupt (UI Automation's processing "all"): NVDA says them after its
+  own reading of the line, never cutting it off. Nothing is said on a key that changes the text (a character typed,
+  Enter, Backspace, a format command, a move: each has its own words), on a key that leaves the caret on its line, on
+  a move the window makes itself (a reload, Undo, a save), after Go to line, whose "Line 12 of 40" says it, or while a
+  notice shows. Turned over from the command palette it says "Say line numbers, checked" or "Say line numbers, not checked",
+  as every toggle of a setting does (the window base's); from the menu the item's check shows it.
 
 ### AD-3 Files
 
@@ -227,13 +244,14 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
   docs/axTerminal/SPEC.md AT-1.5) and axFile (the file's folder listed with the file selected, docs/axFile/SPEC.md AF-1.3), the bundle's one
   submenu (AX-9.10); then Exit (Alt+F4).
 - AD-4.2 Edit: Undo (Ctrl+Z) and Redo (Ctrl+Y) over the window's own history (AD-2.5), then Cut, Copy, Paste,
-  Select all (the control's own, listed for discoverability), Format ▸, the format commands of AD-12, and Insert template ▸, the templates of AD-13.
-  Navigate (as axChatCloud's): Find… (Ctrl+F), Find next (F3), Find previous (Shift+F3), Go to line… (F12), then the
+  Select all (the control's own, listed for discoverability), New section or list item (Ctrl+Enter, AD-12.8), Format ▸, the format commands of AD-12, and Insert template ▸, the templates of AD-13.
+  Navigate (as axChatCloud's): Find… (Ctrl+F), Find next (F3), Find previous (Shift+F3), Go to line… (F12), Say the
+  line number (Shift+F12, AD-2.9), then the
   submenus Next and Previous with one item per kind of section 9, made from the key pairs of the table: the kind's
   name with NVDA's letter as the mnemonic ("Heading", "Heading level 1" to "6", "Link", "List", "List item", "Block
   quote", "Table") and the key, Ctrl+letter under Next and Ctrl+Shift+letter under Previous (AD-5, §9).
 - AD-4.3 Options, as axChatCloud's: every setting lives in the submenu for what it is about, none outside one. Text ▸:
-  Word wrap (checked; F11), Font…, Larger text (Ctrl+Plus), Smaller text (Ctrl+Minus), Windows text size.
+  Word wrap (checked; F11), Say line numbers (AD-2.9), Font…, Larger text (Ctrl+Plus), Smaller text (Ctrl+Minus), Windows text size.
   The update check at start is the bundle's, at the end of Options with the other settings of all of axKit (bundle
   AX-3.1, AX-9.1). Developer ▸: Open settings file (axDown.json, written first, in a new axJSON window; the window base's
   `OpenSettingsFile`, the same in every window). Copy diagnostics (AD-11) is Help, Diagnostics, the bundle's (AX-9.1).
@@ -263,13 +281,13 @@ Bundle-wide (AX-8.2): F1 and Ctrl+Comma the command palette with the keys (AX-10
 controls (in axDown the editor, and the field under it while Go to line or Find shows: Ctrl+Tab and F6 go to the
 field and back, "Between the text and the field under it", and with no field under the text they give the edge sound; in a notice they move between its text, field
 and buttons); Ctrl+F find, F3 and Shift+F3 next and previous; Ctrl+S save; Ctrl+Plus and Ctrl+Minus text size; Enter
-and Escape on a notice; Ctrl+Enter, the main action (AX-8.10), save as Ctrl+S (never a line break); Page Up and Page Down one screen in an edit control; Ctrl+Up and Ctrl+Down the previous and
+and Escape on a notice; Ctrl+Enter, the main action (AX-8.10), in the text a new section or list item (AD-12.8; never a line break), in the field under it the edge sound; Page Up and Page Down one screen in an edit control; Ctrl+Up and Ctrl+Down the previous and
 next line, Alt+Enter and Alt+Shift+Enter a new line after the paragraph and at the end (AD-2.3, AX-8.19); Ctrl+Space
 edit mode or navigation mode (AD-5.3); Alt+F4 exit; Alt and F10 the menu. The bundle's Ctrl+Shift+Up and Down and
 Ctrl+Page Up and Down, by paragraph in every other text, go by heading and heading section in a Markdown document
 here (AD-2.3b).
 
-Window-specific: Ctrl+N new document; Ctrl+O open; Ctrl+Shift+S save as; Ctrl+Z undo, Ctrl+Y or Ctrl+Shift+Z redo (AD-2.5); F12 go to line; F11 word wrap;
+Window-specific: Ctrl+N new document; Ctrl+O open; Ctrl+Shift+S save as; Ctrl+Z undo, Ctrl+Y or Ctrl+Shift+Z redo (AD-2.5); F12 go to line; Shift+F12 say the line number (AD-2.9); F11 word wrap;
 Ctrl+H heading, Ctrl+1 to Ctrl+6 a heading of that level, Ctrl+K link, Ctrl+L list, Ctrl+I list item, Ctrl+Q block
 quote, Ctrl+T table, Ctrl+P paragraph, each the next one, and with Shift the previous one (section 9); Ctrl+Shift+Down
 and Ctrl+Shift+Up the next and previous heading, Ctrl+Page Up and Ctrl+Page Down the heading section's first and last
@@ -330,9 +348,9 @@ never a separate window.
 On opening, NVDA speaks the window ("README.md, axDown, <full path> (axKit Tools: none) window"), then the field ("README.md edit multi line"): the
 window has the accessible role Window, as axChatCloud's has, so that NVDA names it; nothing of axDown's own is spoken
 then. Afterwards, spoken through one UI Automation notification on the editor (AX-7.3), and only these: "Saved" (after a save and
-after Save as); "Reloaded, <name> changed on disk" and "<name> changed on disk; Save will ask" on coming back to the window, "Reloaded" after Reload and lose mine (AD-3.6); "Not found" (find); "Line n of m" after Go to line, or "Not a line number"; "Word wrap, checked" / "Word wrap, not checked"; "Undone", "Redone", "Nothing to undo", "Nothing to redo" (AD-2.5); "Text size n"; "No file yet" (Show current file in on Untitled);
+after Save as); "Reloaded, <name> changed on disk" and "<name> changed on disk; Save will ask" on coming back to the window, "Reloaded" after Reload and lose mine (AD-3.6); "Not found" (find); "Line n of m" after Go to line, or "Not a line number", and after Say the line number (AD-2.9); "Line n", while Say line numbers is on, after a key that took the caret to another line, not interrupting (AD-2.9); "Word wrap, checked" / "Word wrap, not checked"; "Say line numbers, checked" / "Say line numbers, not checked"; "Undone", "Redone", "Nothing to undo", "Nothing to redo" (AD-2.5); "Text size n"; "No file yet" (Show current file in on Untitled);
 "Install, heading level 2" after a heading jump, "No next heading" / "No previous heading" when there is none;
-a template's name and "inserted", "Link inserted" (AD-13); the format commands' sentences, "Heading 2", "No heading", "Bold on", "Bold off", "List item on, 3 lines" and their like (AD-12);
+a template's name and "inserted", "Link inserted" (AD-13); "List item added" and "Section added, heading 2" after Ctrl+Enter, and before the first heading the edge sound alone (AD-12.8); the format commands' sentences, "Heading 2", "No heading", "Bold on", "Bold off", "List item on, 3 lines" and their like (AD-12);
 the moves' sentences, "Moved below line 12", "2 lines moved above line 4", "Moved below the heading Results", "Moved first, above the heading Install", "Moved to the top of the section Notes", "Level 2", and where nothing moves, after the edge sound, "The first line: nothing moved", "The last of its level here: nothing moved", "Not a list item: nothing changed" and their like (AD-12.7);
 a paragraph's first line after Ctrl+P, "No next paragraph", and the heading or the line Ctrl+Page Up and Ctrl+Page Down reach (AD-2.3b);
 "Navigation mode" / "Edit mode" on Ctrl+Space, and "Navigation mode: press Ctrl+Space to edit", after the edge sound, for a menu command that would change the text in navigation mode (AD-5.3);
@@ -342,7 +360,7 @@ its name (the file's) and the first line.
 ### AD-8 Settings
 
 `%APPDATA%\AxKit\axDown.json` through the bundle's `SettingsFile` (AX-5): `fontFamily` (null = system), `fontSize`
-(0 = system), `fontBold`, `recentFiles` (the last ten files opened or saved under a name, newest first, AD-4.1), `window` (placement). The update check is not here: it is the bundle's, `checkForUpdates` in `bundle.json` (AD-4.3); an older `axDown.json`'s `checkForUpdates` is read once. A plain class,
+(0 = system), `fontBold`, `recentFiles` (the last ten files opened or saved under a name, newest first, AD-4.1), `sayLineNumbers` (Options, Text, Say line numbers, false at first, AD-2.9), `window` (placement). The update check is not here: it is the bundle's, `checkForUpdates` in `bundle.json` (AD-4.3); an older `axDown.json`'s `checkForUpdates` is read once. A plain class,
 `EditorSettings`, in `AxKit.Core` (shared with axJSON, each editor app with its own file), with the sanity checks after loading as `AppSettings` has.
 Word wrap is not here: it is the bundle's, `display.wordWrap` in the theme file (`docs/axKit/theme.md` TH-6); a `wordWrap` key left from an earlier version is ignored.
 
@@ -532,6 +550,30 @@ and his ear (AD-12.6).
     `EditorApp.Moves`. **Open, for the maintainer:** the words; whether Alt+Page should go into deeper sections (now
     a line stays under its own heading); whether moving a list item should renumber the rest of an ordered list
     (only the first child is numbered 1 now).
+- AD-12.8 **New section or list item** (Ctrl+Enter, axDown's main action, bundle AX-8.10 rule 3; the maintainer's
+  ask of 2026-12-30, AD-D10). Actions, New section or list item, first after Undo and Redo, adds another of what the
+  caret is in, as one undo step and one sentence; in navigation mode nothing changes, as for Format (AD-5.3). Its key
+  acts while the text has the focus; in the field under it Ctrl+Enter is the edge sound. Save keeps Ctrl+S.
+  - **On a list item** (on any line of it: its own, a continuation line, a line under it): a new item of the same
+    list right after the item and everything under it (its nested items, its continuation lines), at its
+    indentation and with its marker: "-", "*" or "+" as it is; a task's box unchecked, "- [ ] "; an ordered item the
+    next number with the list's own delimiter, "." or ")", and the items after it in the same list numbered on so that
+    the text reads in order, up to the first that already does (a number larger than the one before it); a number
+    that gets longer ("9." to "10.") takes a space after it away where there are two, else the lines under it get a
+    space more in front, so that they stay under it. The blanks after the marker are copied, so the words start at the
+    same column (one space for an item with none or with five or more). In a loose list, a blank line between its
+    items, the new item gets its blank line too. The caret after the new marker. Said "List item added".
+  - **Otherwise, in a heading's section** (on its heading, in its text, in a code block or a table in it; on a blank
+    line): a new heading of the section's level, of number signs (an underlined heading's section too), after the
+    section, the innermost one the caret is in: after its last line with text, before the next heading of the same
+    or a higher level, or at the end of the text. Where the file sets its headings apart with blank lines (a blank
+    line after the section's heading or before the next heading), the new heading has one before it and one after it;
+    otherwise none. The caret after the number signs and the space. Said "Section added, heading 2".
+  - **Before the first heading**, on no list item (the front matter, a dash in it among them): nothing changes, the
+    edge sound and nothing more, as the bundle's main action where a window has none.
+  - In code: a pure function of `AxKit.Core/MarkdownContinue` to one `MarkdownChange` (`MarkdownContinueTests`), on
+    `MarkdownBlocks`' reading and `MarkdownSections`' sections; `AxDownApp` gives it to the shell as
+    `EditorApp.MainAction`. axJSON gives none, so its Ctrl+Enter still saves (AJ-2.2); the viewer has none.
 
 ### AD-13 Templates
 
@@ -623,7 +665,8 @@ are read and written on the UI thread (a 32 MB file is the ceiling, AD-3.7).
 - **AD-D5 The Notepad title convention**, a star for unsaved changes: short, known, read by NVDA as "star". It stands before the path (`notes.md, axDown, *C:\work\notes.md`, AD-10).
 - **AD-D6 Go to line carries the position.** One key, F12, both tells the line and column (in the field's name)
   and moves; a separate "where am I" key would be one more key to learn, and the status bar is there for NVDA+End
-  (NVDA+Shift+End in NVDA's laptop layout).
+  (NVDA+Shift+End in NVDA's laptop layout). The maintainer asked for one all the same on 2026-12-30: Shift+F12, F12's
+  other form, says the line with no field (AD-2.9, AD-D10).
 - **AD-D7 Navigation letters are NVDA's browse-mode letters.** The defaults are the keys NVDA
   users already know from web pages, with Ctrl for the next item and Ctrl+Shift for the previous: H heading, 1 to 6
   a heading of that level, K link, L list, I list item, Q block quote, T table. Ctrl+H is otherwise Replace in some
@@ -632,6 +675,13 @@ are read and written on the UI thread (a 32 MB file is the ceiling, AD-3.7).
   would speak at the wrong moments and add a thread.
 - **AD-D9 Open with, not the default.** axDown registers for `.md`, `.markdown` and `.txt` and is in the Open
   with axKit submenu of every file; Windows decides defaults (AX B-9).
+- **AD-D10 Ctrl+Enter adds another of what the caret is in** (the maintainer, 2026-12-30, from his phone: "Ctrl+Enter
+  adds a new unit of the same type as the one the caret is in: on a section, it adds a new section; on a list item, it
+  adds a new item of that list, so the list continues"). He said "add a new list", read as a new item of the list
+  the caret is in: a new empty list right after a list would read as the same list. Ctrl+Enter was Save's second key
+  in axDown since 2026-11-26; it gives way to this, and Save keeps Ctrl+S; axJSON keeps Ctrl+Enter as Save (his
+  decision of 2026-11-26 stands for it). The same day: Say line numbers and Say the line number, Shift+F12 (AD-2.9),
+  the key taken from the tables, Shift with Go to line's F12 (AX-8.18 rule 5), and in no table before.
 
 ## 8. Testing
 

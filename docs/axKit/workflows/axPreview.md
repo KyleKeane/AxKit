@@ -180,3 +180,28 @@ Starts with: Open axPreview with the file orchard.md. Open axPreview again with 
 2. Press Ctrl+H (Heading; Navigation menu, Next).
     You hear: Tools, heading level 2.
 3. Press Down twice.
+
+## Hear the line's number while reading
+
+Starts with: Open axPreview with the file README.md.
+
+### Hear the line number on a key
+
+1. Press Down.
+2. Press Shift+F12 (Say the line number; Navigation menu).
+    You hear: Line 2 of 5.
+
+### Hear the line number after each move
+
+1. Choose Say line numbers in the Options menu, Text.
+    You hear: Say line numbers, checked.
+2. Press Down.
+    You hear: Line 3.
+3. Press Ctrl+End.
+    You hear: Line 5.
+
+### Turn the spoken line numbers off
+
+1. Choose Say line numbers in the Options menu, Text.
+    You hear: Say line numbers, not checked.
+2. Press Up.

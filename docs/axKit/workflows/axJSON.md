@@ -221,3 +221,28 @@ Starts with: Open axJSON with the file moves.json.
     You hear: list, array with 3 items.
 2. Press Alt+Right (Value into the one before; Actions menu, Move).
     You hear: list moved into tools, 2 of 2.
+
+## Hear the line's number in a JSON file
+
+Starts with: Open axJSON with the file lines.json.
+
+### Hear the line number on a key
+
+1. Press Down.
+2. Press Shift+F12 (Say the line number; Navigation menu).
+    You hear: Line 2 of 5.
+
+### Hear the line number after each move
+
+1. Choose Say line numbers in the Options menu, Text.
+    You hear: Say line numbers, checked.
+2. Press Down.
+    You hear: Line 3.
+3. Press Ctrl+End.
+    You hear: Line 5.
+
+### Turn the spoken line numbers off
+
+1. Choose Say line numbers in the Options menu, Text.
+    You hear: Say line numbers, not checked.
+2. Press Up.

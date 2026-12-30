@@ -53,10 +53,10 @@ The exceptions to the result of a mark:
 
 ## The counts
 
-- 2287 commands in 18 apps.
-- Takes: none 1887, path 3, name 7, free 52, choice 338.
-- Gives: words 881, place 703, state 365, setting 338.
-- Through: menu 1940, key 1180, palette 1940, tools 745, commandLine 0.
+- 2294 commands in 18 apps.
+- Takes: none 1891, path 3, name 7, free 52, choice 341.
+- Gives: words 884, place 703, state 366, setting 341.
+- Through: menu 1947, key 1184, palette 1947, tools 749, commandLine 0.
 - Exceptions: 1, over 1 apps' commands.
 
 ## axAutomate, 122 commands
@@ -639,8 +639,9 @@ The exceptions to the result of a mark:
 - Page up. Takes none; gives place; read. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - Previous match. Takes none; gives place; read. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 
-## axDown, 149 commands
+## axDown, 152 commands
 
+- New section or list item, Actions. Takes none; gives state; change. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Redo, Actions. Takes none; gives state; change. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Undo, Actions. Takes none; gives words; act. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Block quote, Actions, Format. Takes none; gives state; change. Through menu, palette, tools. Not through key: noKey; commandLine: notBuilt.
@@ -727,6 +728,7 @@ The exceptions to the result of a mark:
 - Find next, Navigation. Takes none; gives place; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Find previous, Navigation. Takes none; gives place; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Go to line, Navigation. Takes free; gives place; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
+- Say the line number, Navigation. Takes none; gives words; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Start of the heading section, Navigation. Takes none; gives place; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Block quote, Navigation, Next. Takes none; gives place; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Heading, Navigation, Next. Takes none; gives place; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
@@ -768,6 +770,7 @@ The exceptions to the result of a mark:
 - Entry sounds, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Font, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Larger text, Options, Text. Takes none; gives state; change. Through menu, key, palette. Not through tools: setting; commandLine: setting.
+- Say line numbers, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Say new line, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Smaller text, Options, Text. Takes none; gives state; change. Through menu, key, palette. Not through tools: setting; commandLine: setting.
 - Sound on headings, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
@@ -1042,7 +1045,7 @@ The exceptions to the result of a mark:
 - Close all windows, Window. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: acrossWindows; commandLine: acrossWindows.
 - Say the status, Window. Takes none; gives words; read. Through menu, key, palette. Not through tools: acrossWindows; commandLine: acrossWindows.
 
-## axJSON, 128 commands
+## axJSON, 130 commands
 
 - Add a member, Actions. Takes none; gives state; change. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Choose a value, Actions. Takes none; gives state; change. Through menu, key, palette, tools. Not through commandLine: notBuilt.
@@ -1126,6 +1129,7 @@ The exceptions to the result of a mark:
 - Next sibling of the parent, Navigation. Takes none; gives place; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Previous sibling, Navigation. Takes none; gives place; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Previous sibling of the parent, Navigation. Takes none; gives place; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
+- Say the line number, Navigation. Takes none; gives words; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Array, Navigation, Next. Takes none; gives place; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Error, Navigation, Next. Takes none; gives place; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Item, Navigation, Next. Takes none; gives place; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
@@ -1150,6 +1154,7 @@ The exceptions to the result of a mark:
 - Entry sounds, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Font, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Larger text, Options, Text. Takes none; gives state; change. Through menu, key, palette. Not through tools: setting; commandLine: setting.
+- Say line numbers, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Say new line, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Smaller text, Options, Text. Takes none; gives state; change. Through menu, key, palette. Not through tools: setting; commandLine: setting.
 - Sound on headings, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
@@ -1590,7 +1595,7 @@ The exceptions to the result of a mark:
 - Unlock. Takes none; gives words; act. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - Up a level. Takes none; gives place; open. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 
-## axPreview, 122 commands
+## axPreview, 124 commands
 
 - No actions here yet, Actions. Takes none; gives words; read. Through menu, palette, tools. Not through key: noKey; commandLine: notBuilt.
 - axChatCloud, access layer for Claude Code, axKit, Access layers. Takes none; gives words; act. Through menu, key, palette. Not through tools: acrossWindows; commandLine: acrossWindows.
@@ -1649,6 +1654,7 @@ The exceptions to the result of a mark:
 - Find next, Navigation. Takes none; gives place; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Find previous, Navigation. Takes none; gives place; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Go to line, Navigation. Takes free; gives place; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
+- Say the line number, Navigation. Takes none; gives words; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Start of the heading section, Navigation. Takes none; gives place; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Block quote, Navigation, Next. Takes none; gives place; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Heading, Navigation, Next. Takes none; gives place; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
@@ -1689,6 +1695,7 @@ The exceptions to the result of a mark:
 - Entry sounds, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Font, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Larger text, Options, Text. Takes none; gives state; change. Through menu, key, palette. Not through tools: setting; commandLine: setting.
+- Say line numbers, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Say new line, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Smaller text, Options, Text. Takes none; gives state; change. Through menu, key, palette. Not through tools: setting; commandLine: setting.
 - Sound on headings, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.

@@ -18,7 +18,8 @@ public static class HelpText
         altF4: "close axDown (asks first when there are unsaved changes)",
         navigateMenu: true) + $$"""
         ## axDown
-          The Go to line field also says where you are, like "Go to line (now line 12, column 4)".
+          The Go to line field also says where you are, like "Go to line (now line 12, column 4)". {{BundleKeys.Text(EditorKeys.SayLine)}} says the line with no field, "Line 12 of 40".
+          Options, Text, Say line numbers: while it is checked, a key that takes you to another line, an arrow, a page key or a jump, is followed by the line's number, "Line 12", after the line is read. Typing says none.
           The Navigation menu's Next and Previous keys move by the Markdown of the text: a heading is a line starting with #, and it is said as "Install, heading level 2"; a heading level key goes to a heading of that level only. All of them work in the user guide and the other notices too.
 
         ## The text
@@ -27,7 +28,8 @@ public static class HelpText
           Shift with any of them selects.
           {{MarkdownKeys.KeysLine(editable: true)}}
           Undo goes back as far as the file was opened here. {{BundleKeys.Text(EditorKeys.RedoAlso)}} redoes too.
-          Enter makes a new line, and Tab types a tab character. {{BundleKeys.Text(BundleKeys.MainAction)}} saves, as {{BundleKeys.Text(BundleKeys.Save)}} does.
+          Enter makes a new line, and Tab types a tab character.
+          {{BundleKeys.Text(BundleKeys.MainAction)}} adds another of what you are in: on a list item, a new item of its list after it, numbered on, the caret after its marker, said "{{MarkdownContinue.ListItemAdded}}"; elsewhere, a new heading of your section's level after the section, said "{{MarkdownContinue.SectionAdded(2)}}". Before the first heading it plays the edge sound. {{BundleKeys.Text(BundleKeys.Save)}} saves.
 
         ## Format (Actions, Format)
           Bold acts on the selection, or on the word the caret is in; again, it takes the bold off. It says "Bold on" or "Bold off".

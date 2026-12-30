@@ -59,6 +59,24 @@ public sealed class EditorSettingsTests
         Assert.Equal([@"C:\work\a.md"], settings.RecentFiles);
     }
 
+    /// <summary>Options, Text, Say line numbers (docs/axDown/SPEC.md AD-2.9, AD-8): off at first, and kept in the file once on.</summary>
+    [Fact]
+    public void Say_line_numbers_is_off_at_first_and_kept_once_on()
+    {
+        using var temp = new TempFolder("axdown-tests");
+        var path = Path.Combine(temp.Path, "axDown.json");
+        Assert.False(EditorSettings.Load(path, out _).SayLineNumbers);
+        Assert.False(new EditorSettings().SayLineNumbers);
+
+        SettingsText.Write(path, new EditorSettings { SayLineNumbers = true });
+        Assert.True((bool)System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!["sayLineNumbers"]!);
+        Assert.True(EditorSettings.Load(path, out var error).SayLineNumbers);
+        Assert.Null(error);
+
+        Assert.True(new EditorSettings().Change(path, settings => ((EditorSettings)settings).SayLineNumbers = false));
+        Assert.False(EditorSettings.Load(path, out _).SayLineNumbers);
+    }
+
     /// <summary>File → Open recent file (docs/axDown/SPEC.md AD-4.1): a file opened goes into the recent files; the newest first, once each and ten at most are <see cref="RecentPathsTests"/>'.</summary>
     [Fact]
     public void A_remembered_file_goes_into_the_recent_files()

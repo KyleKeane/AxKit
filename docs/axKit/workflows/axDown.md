@@ -762,3 +762,52 @@ Starts with: Open axDown with the file again.txt.
 2. Press Escape.
 3. Press Down.
 4. Type "Q".
+
+## Add a list item or a section with Ctrl+Enter
+
+Starts with: Open axDown with the file continue.md.
+
+### Add an item to a bulleted list
+
+1. Press Down four times.
+2. Press Ctrl+Enter (New section or list item; Actions menu).
+    You hear: List item added.
+3. Type "butter".
+
+### Add an item to a numbered list
+
+1. Press Down four times.
+2. Press Ctrl+Enter (New section or list item; Actions menu).
+    You hear: List item added.
+3. Type "between".
+
+### Add a section after the one you are in
+
+1. Press Ctrl+End.
+2. Press Ctrl+Enter (New section or list item; Actions menu).
+    You hear: Section added, heading 2.
+
+## Hear the line's number
+
+Starts with: Open axDown with the file lines.md.
+
+### Hear the line number on a key
+
+1. Press Down.
+2. Press Shift+F12 (Say the line number; Navigation menu).
+    You hear: Line 2 of 6.
+
+### Hear the line number after each move
+
+1. Choose Say line numbers in the Options menu, Text.
+    You hear: Say line numbers, checked.
+2. Press Down.
+    You hear: Line 4.
+3. Press Ctrl+End.
+    You hear: Line 6.
+
+### Turn the spoken line numbers off
+
+1. Choose Say line numbers in the Options menu, Text.
+    You hear: Say line numbers, not checked.
+2. Press Down.

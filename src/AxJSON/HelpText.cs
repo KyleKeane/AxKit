@@ -17,7 +17,8 @@ public static class HelpText
         [],
         altF4: "close axJSON (asks first when there are unsaved changes)") + $$"""
         ## axJSON
-          The Go to line field also says where you are, like "Go to line (now line 12, column 4)".
+          The Go to line field also says where you are, like "Go to line (now line 12, column 4)". {{BundleKeys.Text(EditorKeys.SayLine)}} says the line with no field, "Line 12 of 40".
+          Options, Text, Say line numbers: while it is checked, a key that takes you to another line, an arrow, a page key or a jump, is followed by the line's number, "Line 12", after the line is read. Typing says none.
           The Navigation menu's Next and Previous keys move by the JSON of the text. A key is said with its value, "model: opus", or its size, "permissions, object with 2 keys". An object is said with its key and its number of keys, an array with its key and its number of items, and an item of an array with its place, "Item 2 of 5, Read".
           An error is the place where the file stops being JSON, said with the line and what was expected there; "No next error" means the file is valid.
           Format puts two spaces per level and one key per line; a trailing comma, a missing comma, single quotes, an unquoted key and a comment are repaired on the way and named.

@@ -20,6 +20,14 @@ public static class EditorKeys
     /// <summary>Word wrap on or off: F11, the text shown another way (AX-8.18 rule 5).</summary>
     public const Keys WordWrap = Keys.F11;
 
+    /// <summary>
+    /// Navigate, Say the line number: "Line 12 of 40", whether or not Options, Text, Say line numbers is on (AD-2.9; the
+    /// maintainer's ask of 2026-12-30). Shift+F12, Go to line's other form (AX-8.18 rule 5: Shift with a function key is
+    /// its other form): F12 shows the field that names the line, Shift+F12 says it with no field. In every editor and
+    /// the viewer, beside the viewer's own l.
+    /// </summary>
+    public const Keys SayLine = Keys.Shift | Keys.F12;
+
     /// <summary>Edit → Undo and Redo over the window's own history (AD-2.5); Ctrl+Shift+Z is Redo as well, as in most editors.</summary>
     public const Keys Undo = Keys.Control | Keys.Z;
     public const Keys Redo = Keys.Control | Keys.Y;
@@ -35,6 +43,7 @@ public static class EditorKeys
         ("Redo", Redo),
         ("Redo (also)", RedoAlso),
         ("Go to line", GoToLine),
+        ("Say the line number", SayLine),
         ("Word wrap", WordWrap),
     ];
 
@@ -68,6 +77,7 @@ public static class EditorKeys
         ("Read the clipboard's picture", ClipboardPicture),
         ("Edit in the editor", Edit),
         ("Go to line", GoToLine),
+        ("Say the line number", SayLine),
         ("Word wrap", WordWrap),
         ("Line number", LineNumber),
         ("Copy a detail's value", CopyDetail),

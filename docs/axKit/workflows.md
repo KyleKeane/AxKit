@@ -497,6 +497,14 @@ Steps and keys: `docs/axKit/workflows/axDown.md` (in Claude's working folder: `w
     - Down after Page Down to the start of a wrapped row goes from that row
 26. **Go on with Down from the start of a wrapped row after the focus comes back to the text**
     - Down after the focus comes back to the start of a wrapped row goes from that row
+27. **Add a list item or a section with Ctrl+Enter**
+    - Add an item to a bulleted list
+    - Add an item to a numbered list
+    - Add a section after the one you are in
+28. **Hear the line's number**
+    - Hear the line number on a key
+    - Hear the line number after each move
+    - Turn the spoken line numbers off
 
 ## axFile
 
@@ -680,6 +688,10 @@ Steps and keys: `docs/axKit/workflows/axJSON.md` (in Claude's working folder: `w
     - Move a member one place down
     - Move an element of an array last
     - Move a member into the object before it and out again
+7. **Hear the line's number in a JSON file**
+    - Hear the line number on a key
+    - Hear the line number after each move
+    - Turn the spoken line numbers off
 
 ## axMCP
 
@@ -850,6 +862,10 @@ Steps and keys: `docs/axKit/workflows/axPreview.md` (in Claude's working folder:
 7. **Read a PowerPoint presentation and an OpenDocument text**
     - Read a PowerPoint presentation slide by slide
     - Read an OpenDocument text by its headings
+8. **Hear the line's number while reading**
+    - Hear the line number on a key
+    - Hear the line number after each move
+    - Turn the spoken line numbers off
 
 ## axProcess
 

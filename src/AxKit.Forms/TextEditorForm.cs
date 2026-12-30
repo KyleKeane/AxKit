@@ -158,9 +158,13 @@ public sealed partial class TextEditorForm : AxKitForm
             // Save and Save as write the document's file: act, asked first for axKit Tools with the file's full path
             // (mcp.md MC-7).
             file.DropDownItems.Add(Item("&Save", () => Save(), BundleKeys.Save, CommandMark.Act));
-            // Ctrl+Enter, the bundle's main action (AX-8.10), is a second key of Save in the editors, axDown and axJSON
-            // (the maintainer, 2026-11-26); the viewer has none, so there it plays the edge sound.
-            AddKey(KeyKind.Acts, new Command("Save", BundleKeys.MainAction, () => Save()) { Mark = CommandMark.Act });
+            // Ctrl+Enter, the bundle's main action (AX-8.10), is a second key of Save in an editor that gives no main
+            // action of its own, axJSON (the maintainer, 2026-11-26); axDown's is its new section or list item (AD-12.8,
+            // Actions, below); the viewer has none, so there it plays the edge sound.
+            if (_app.MainAction is null)
+            {
+                AddKey(KeyKind.Acts, new Command("Save", BundleKeys.MainAction, () => Save()) { Mark = CommandMark.Act });
+            }
             Add(file, new Command("Save &as...", EditorKeys.SaveAs, () => SaveAs()) { Mark = CommandMark.Act });
             file.DropDownItems.Add(new ToolStripSeparator());
         }
@@ -208,10 +212,24 @@ public sealed partial class TextEditorForm : AxKitForm
                 }
             }
 
+            if (_app.MainAction is { } main)
+            {
+                // The app's main action at the caret (AD-12.8, AX-8.10 rule 3), first of the changes where the user is:
+                // one undo step and one sentence, as Format's. Its key acts while the text has the focus; in the field
+                // under it Ctrl+Enter has no main action, the edge sound.
+                edit.DropDownItems.Add(new ToolStripSeparator());
+                Add(edit, new Command(main.Label, BundleKeys.MainAction, () => RunChange(main)) { Mark = CommandMark.Change, When = () => _editor.Focused });
+            }
+
             if (_app.Format is { Count: > 0 } changes)
             {
-                // The app's changes of the format where the user is (AD-12), in a submenu of their own.
-                edit.DropDownItems.Add(new ToolStripSeparator());
+                // The app's changes of the format where the user is (AD-12), in a submenu of their own, in the group of
+                // the main action where there is one.
+                if (_app.MainAction is null)
+                {
+                    edit.DropDownItems.Add(new ToolStripSeparator());
+                }
+
                 var format = new ToolStripMenuItem("&Format");
                 foreach (var change in changes)
                 {
@@ -258,6 +276,8 @@ public sealed partial class TextEditorForm : AxKitForm
         Add(navigate, new Command("Find pre&vious", BundleKeys.FindPrevious, () => FindInEditor(-1)) { Mark = CommandMark.Read, Moves = true });
         Add(navigate, new Command("Find fi&rst...", Keys.None, ShowFindFirstInEditor) { Mark = CommandMark.Read, Text = TextTaken.Free, Moves = true });
         Add(navigate, new Command("&Go to line...", EditorKeys.GoToLine, ShowGoToLine) { Mark = CommandMark.Read, Text = TextTaken.Free, Moves = true });
+        // AD-2.9: the line said on demand, whether or not Say line numbers is on; Go to line's other form (AX-8.18 rule 5).
+        Add(navigate, new Command("Sa&y the line number", EditorKeys.SayLine, SayLine) { Mark = CommandMark.Read });
         navigate.DropDownItems.Add(new ToolStripSeparator());
         // One item per kind under Next and under Previous, from the key pairs of the app's table (AD-D7, AX-7.2).
         var next = new ToolStripMenuItem("Ne&xt");
@@ -300,7 +320,10 @@ public sealed partial class TextEditorForm : AxKitForm
         var wordWrap = new Command("&Word wrap", EditorKeys.WordWrap, ToggleWordWrap) { Mark = CommandMark.Change };
         _wordWrapItem = CommandPalette.AsChoice(Add(wordWrap));
         _wordWrapItem.Checked = WordWrapPreference;
-        options.DropDownItems.Add(CreateTextMenu(_wordWrapItem));
+        // AD-2.9: the line said after a key of the user's takes the caret to another line; the editor's own setting, in
+        // its settings file, off at first.
+        var sayLines = Toggle("&Say line numbers", _settings.SayLineNumbers, ToggleSayLineNumbers);
+        options.DropDownItems.Add(CreateTextMenu(_wordWrapItem, sayLines));
         // General: the templates folder, for an editor that has templates (AD-13.4).
         options.DropDownItems.Add(_app.Templates is null
             ? CreateGeneralMenu()
@@ -349,11 +372,20 @@ public sealed partial class TextEditorForm : AxKitForm
         ContextFromControl(_editor);
         _editor.KeyDown += OnEditorKeyDown;
         _editor.KeyPress += OnEditorKeyPress;
+        // AD-2.9: every key down in the text, the window's commands' and navigation mode's among them, before it acts.
+        _editor.PreviewKeyDown += (_, _) => LineKeyDown();
+        // A run whose key-up went elsewhere (a notice the key opened) ends as the text loses the focus.
+        _editor.Leave += (_, _) =>
+        {
+            _lineBurst = false;
+            _lineTimer.Stop();
+        };
         _editor.KeyUp += (_, _) =>
         {
             _typedAt = -1;
             _typedOverSelection = false;
             ScheduleStatus();
+            LineKeyUp();
         };
         _editor.MouseUp += (_, _) => ScheduleStatus();
         _editor.TextChanged += OnTextChanged;
@@ -377,6 +409,7 @@ public sealed partial class TextEditorForm : AxKitForm
             _runTimer.Stop();
             _history.Break();
         };
+        _lineTimer.Tick += (_, _) => LineAtRest();
 
         // ---- the status bar (AD-9): the bundle's pair, no AccessibleName, no Spring ----
         (_fileLabel, _positionLabel) = StatusLayout.Pair(_status);
@@ -802,7 +835,11 @@ public sealed partial class TextEditorForm : AxKitForm
             UpdateStatus();
         }
 
-        Announce(edit.Said, true);
+        // An edge with no words is the edge sound alone (axDown's main action before the first heading, AD-12.8).
+        if (edit.Said.Length > 0)
+        {
+            Announce(edit.Said, true);
+        }
     }
 
     // ---- find and go to line (AD-6.3, AD-6.4) ----
@@ -824,10 +861,12 @@ public sealed partial class TextEditorForm : AxKitForm
         // "Not found" leaves the caret where it was.
         var (start, length) = (_editor.SelectionStart, _editor.SelectionLength);
         var atRowEnd = _editor.CaretLeftAtRowEnd;
+        var before = LineBeforeMove();
         _editor.Select(0, 0);
         if (FindNext(_editor, 1))
         {
             ScheduleStatus();
+            LineMoved(before);
         }
         else if (length > 0)
         {
@@ -849,9 +888,11 @@ public sealed partial class TextEditorForm : AxKitForm
             return;
         }
 
+        var before = LineBeforeMove();
         if (FindNext(_editor, direction))
         {
             ScheduleStatus();
+            LineMoved(before);
         }
     }
 
@@ -896,8 +937,10 @@ public sealed partial class TextEditorForm : AxKitForm
     /// <summary>A Navigate menu item: the shared jump on the editor (AD-D7), then the status bar.</summary>
     private void JumpTo(TextJump jump, int direction)
     {
+        var before = LineBeforeMove();
         TextJump.Jump(_editor, jump, direction, Announce);
         UpdateStatus();
+        LineMoved(before);
     }
 
     /// <summary>
@@ -913,14 +956,130 @@ public sealed partial class TextEditorForm : AxKitForm
             return;
         }
 
+        var before = LineBeforeMove();
         _editor.PlaceCaret(found.Start);
         _editor.ScrollToCaret();
         Announce(found.Spoken, true);
         UpdateStatus();
+        LineMoved(before);
     }
 
     /// <summary>The caret's line and column, counting the file's lines (not the wrapped rows), and the number of lines.</summary>
     private (int Line, int Column, int Lines) Position() => TextLines.Position(_editor.Text, _editor.SelectionStart);
+
+    // ---- the line on demand and the spoken line numbers (AD-2.9; the maintainer's ask of 2026-12-30) ----
+
+    /// <summary>The words said, while Say line numbers is on, when a key of the user's took the caret to another line: "Line 12".</summary>
+    internal static string LineSaid(int line) => $"Line {line}";
+
+    /// <summary>
+    /// Navigate, Say the line number (Shift+F12), and the viewer's l: the caret's line of the file, counted as the status bar
+    /// counts it, and the number of lines, "Line 12 of 40" (AP-2.3), whatever the setting.
+    /// </summary>
+    private void SayLine()
+    {
+        var (line, _, lines) = Position();
+        Announce($"Line {line} of {lines}", true);
+    }
+
+    /// <summary>
+    /// The pause after the last key of a run before the line is said: the bundle's gap of a run of keys
+    /// (<see cref="KeyRun.GapMs"/>, the one <see cref="RestingRow"/> waits after a burst of arrows), so that a held arrow
+    /// or a quick run of them says the line it rests on once, and nothing between two of its keys.
+    /// </summary>
+    private readonly System.Windows.Forms.Timer _lineTimer = new() { Interval = KeyRun.GapMs };
+
+    /// <summary>A run of keys in the text is on: its first key went down and its line is <see cref="_lineBefore"/>.</summary>
+    private bool _lineBurst;
+
+    /// <summary>The caret's line of the file as the run's first key went down.</summary>
+    private int _lineBefore;
+
+    /// <summary>The text changed during the run (typing, Enter, a command's edit, a reload): the run says no line.</summary>
+    private bool _textChangedInBurst;
+
+    /// <summary>
+    /// Options, Text, Say line numbers turned over: kept in the editor's settings file. Its new state, "Say line
+    /// numbers, checked", is the base's to say for a toggle run from the palette (<c>AxKitForm.Commands.cs</c>), as for
+    /// every <c>Toggle</c>; the menu itself shows it.
+    /// </summary>
+    private void ToggleSayLineNumbers(bool on)
+    {
+        ChangeSettings<EditorSettings>(settings => settings.SayLineNumbers = on);
+        _lineBurst = false;
+        _lineTimer.Stop();
+    }
+
+    /// <summary>A key goes down in the text (before the window's commands and navigation mode take it): the first of a run notes the line the caret is on.</summary>
+    private void LineKeyDown()
+    {
+        if (!_settings.SayLineNumbers || _lineBurst)
+        {
+            return;
+        }
+
+        _lineBurst = true;
+        _lineBefore = Position().Line;
+        _textChangedInBurst = false;
+    }
+
+    /// <summary>A key let go in the text: the pause after the run starts again.</summary>
+    private void LineKeyUp()
+    {
+        if (_lineBurst)
+        {
+            _lineTimer.Stop();
+            _lineTimer.Start();
+        }
+    }
+
+    /// <summary>The caret's line before a command of the user's moves it (a jump, a place, find), while Say line numbers is on; 0 otherwise.</summary>
+    private int LineBeforeMove() => _settings.SayLineNumbers ? Position().Line : 0;
+
+    /// <summary>
+    /// A command of the user's moved the caret (a jump, a place, find, from a key, the menu, the palette or the Find
+    /// notice): the line is said after the pause, unless the run its key began is on, which keeps its own first line.
+    /// </summary>
+    private void LineMoved(int before)
+    {
+        if (!_settings.SayLineNumbers)
+        {
+            return;
+        }
+
+        if (!_lineBurst)
+        {
+            _lineBurst = true;
+            _lineBefore = before;
+            _textChangedInBurst = false;
+        }
+
+        _lineTimer.Stop();
+        _lineTimer.Start();
+    }
+
+    /// <summary>
+    /// The run is over: while Say line numbers is on, the caret on another line of the file than at the run's start,
+    /// and the text unchanged by the run, "Line 12" is said, once. Not interrupting (<see cref="Announcer"/>'s
+    /// <c>AutomationNotificationProcessing.All</c>): NVDA queues it after its own reading of the line the key reached,
+    /// which a "most recent" notification would cut off. A notice over the text says nothing of it.
+    /// </summary>
+    private void LineAtRest()
+    {
+        _lineTimer.Stop();
+        var (burst, before, changed) = (_lineBurst, _lineBefore, _textChangedInBurst);
+        _lineBurst = false;
+        if (!burst || changed || !_settings.SayLineNumbers || NoticeOpen)
+        {
+            return;
+        }
+
+        var line = Position().Line;
+        if (line != before)
+        {
+            Announce(LineSaid(line), false);
+        }
+    }
 
     // ---- title and status (AD-9, AD-10) ----
 

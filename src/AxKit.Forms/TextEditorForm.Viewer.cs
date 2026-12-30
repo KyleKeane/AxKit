@@ -92,12 +92,6 @@ public sealed partial class TextEditorForm
         AddKey(KeyKind.Acts, new Command("Open the detail", EditorKeys.OpenDetail, OpenDetail) { When = () => _details?.Focused == true, Mark = CommandMark.Open });
     }
 
-    private void SayLine()
-    {
-        var (line, _, lines) = Position();
-        Announce($"Line {line} of {lines}", true);
-    }
-
     /// <summary>AP-1.2, AP-1.3: a start with a file while this window is open hands it here; the base answers the message at once and the file is loaded after, so that the starting process never waits on a read.</summary>
     protected override Action? TakeHandOver(HandOver message) =>
         _app.ReadOnly && message is { Verb: AppMessage.Open, Paths: [var path, ..] } ? () => ShowHandedOver(path, message.ForTool) : null;

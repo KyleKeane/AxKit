@@ -26,6 +26,7 @@ namespace AxKit.Forms;
 /// <param name="Moves">The app's commands that move what the caret is in, in a Move submenu of Actions after Format: axDown's line, heading section and list item moves (docs/axDown/SPEC.md AD-12.7); null for none.</param>
 /// <param name="Places">The places of the text's structure the app's keys go to, in the Navigate menu after Next and Previous: axDown's and axPreview's start and end of the heading section (AD-2.3b), axJSON's siblings of a value (docs/axJSON/SPEC.md AJ-6.2); null for none.</param>
 /// <param name="StructuredFile">Whether a file, by its name, is of the kind whose structure the places and a pair's second keys follow, in the place of the bundle's text keys (AX-8.19): axJSON's JSON files; null for Markdown files (axDown, axPreview). In a file of any other kind the places are unavailable and the keys the text's own.</param>
+/// <param name="MainAction">The app's own main action on Ctrl+Enter (<c>BundleKeys.MainAction</c>, AX-8.10 rule 3), first in Actions after Undo and Redo, at the caret: axDown's new section or list item (docs/axDown/SPEC.md AD-12.8); its key is the bundle's whatever the change names, and in no key table. Null: Ctrl+Enter saves, as Ctrl+S does (axJSON, the maintainer's word of 2026-11-26); the viewer has none.</param>
 public sealed record EditorApp(
     string Name,
     string Verb,
@@ -47,7 +48,8 @@ public sealed record EditorApp(
     IReadOnlyList<EditorTemplate>? Templates = null,
     IReadOnlyList<EditorChange>? Moves = null,
     IReadOnlyList<EditorPlace>? Places = null,
-    Func<string, bool>? StructuredFile = null);
+    Func<string, bool>? StructuredFile = null,
+    EditorChange? MainAction = null);
 
 /// <summary>
 /// A place of the text's structure an editor app's key goes to (docs/axDown/SPEC.md AD-2.3b): its menu label with a

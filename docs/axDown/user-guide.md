@@ -22,7 +22,7 @@ Long lines wrap at the window's edge, so Down Arrow reads one screen line at a t
 
 ## Files
 
-Ctrl+S saves and axDown says "Saved"; Ctrl+Enter saves too. A new document asks for a name first, with the Windows file dialog; Ctrl+Shift+S, Save as, asks every time. Ctrl+O opens another file in this window and Ctrl+N starts an empty one; both ask first if you have unsaved changes; Session, New window starts an empty document in a new axDown window and leaves this one as it is. Closing the window asks too: a notice says "Save changes to notes.md?" with Save, Don't save and Cancel; Enter saves, Escape cancels. Session, Open recent file lists the last ten files you opened or saved; Session, Show current file in, File Explorer opens File Explorer with the file selected.
+Ctrl+S saves and axDown says "Saved" (Ctrl+Enter adds a section or a list item instead, see Add a section or a list item). A new document asks for a name first, with the Windows file dialog; Ctrl+Shift+S, Save as, asks every time. Ctrl+O opens another file in this window and Ctrl+N starts an empty one; both ask first if you have unsaved changes; Session, New window starts an empty document in a new axDown window and leaves this one as it is. Closing the window asks too: a notice says "Save changes to notes.md?" with Save, Don't save and Cancel; Enter saves, Escape cancels. Session, Open recent file lists the last ten files you opened or saved; Session, Show current file in, File Explorer opens File Explorer with the file selected.
 
 When another program changes the file while it is open here, for example Claude editing it while you are in axChatCloud, axDown notices when you come back to its window: with nothing unsaved it reloads the file, keeps your line, and says "Reloaded, notes.md changed on disk"; with unsaved changes it says "notes.md changed on disk; Save will ask", and Ctrl+S then offers Write over, Reload and lose mine, or Cancel.
 
@@ -37,6 +37,8 @@ The title is the file's name, then axDown, then the file's full path, with a sta
 Ctrl+F opens Find in the window: type the text, press Enter, and the caret lands on the next match after it, which NVDA reads; "Not found" is spoken when there is none. F3 finds the next match again and Shift+F3 the previous one, without opening Find.
 
 F12 asks for a line number; the field is named with where you are, for example "Go to line (now line 12, column 4)", so F12 is also how you ask where you are. Type a number and press Enter, or press Escape to stay. The status bar carries the line, the column and the encoding too; NVDA+End (NVDA+Shift+End in NVDA's laptop layout) reads it.
+
+**Shift+F12** says the line you are on with no field, "Line 12 of 40" (Navigation, Say the line number). Options, Text, Say line numbers, off at first, has the line's number said by itself: while it is checked, a key that takes you to another line (an arrow, Page Up or Page Down, Ctrl+Home or Ctrl+End, a jump such as Ctrl+H, Find next) is followed by "Line 12", once NVDA has read the line and your keys have stopped, so a held arrow says only the line you stop on. Typing, Enter and the commands that change the text say no line number, and nor does a key that leaves you on your line. The menu shows whether it is checked, and from the command palette it says "Say line numbers, checked" or "not checked"; the setting is kept in `axDown.json`, so axJSON and axPreview have their own.
 
 ## Move by structure
 
@@ -53,6 +55,16 @@ Actions, Format (Alt+A, F) writes Markdown's marks for you. Every command there 
 - **List item, Block quote.** On the line you are on, or on every line of a selection: a dash and a space, or a greater-than sign and a space, before each line; again takes them away. For several lines axDown says how many, "List item on, 3 lines".
 
 In navigation mode nothing changes the text, these commands included.
+
+## Add a section or a list item
+
+**Ctrl+Enter** (Actions, New section or list item) adds another of what you are in, and puts the caret where you type its words. One Ctrl+Z takes it back.
+
+- **On a list item**, on its own line or a line under it: a new item of the same list right after it and its nested items, with the same dash, star or plus, or the next number; the numbers after it go on counting so the list still reads in order. A task's item gets an empty box, "- [ ] ". axDown says "List item added".
+- **Anywhere else under a heading**, on the heading, in its text or in a code block: a new heading of the same level after the section, before the next heading of that level, with a blank line around it when your headings have them. axDown says "Section added, heading 2".
+- **Before the first heading**, on no list item: nothing changes, and you hear the edge sound.
+
+In navigation mode nothing is added. Ctrl+Enter used to save in axDown; Ctrl+S saves.
 
 ## Move lines, sections and list items
 
@@ -87,17 +99,17 @@ Each menu with its commands and their keys, as the window lists them:
 
 <!-- menus: written by tools/guide-menus.ps1 from docs/axKit/window-commands.json; never edit by hand -->
 - **Session**: Exit (Alt+F4); New (Ctrl+N); New window; Open (Ctrl+O); Save (Ctrl+S); Save as (Ctrl+Shift+S); Show current file in (axChatCloud, access layer for Claude Code, axFile, axTerminal, access layer for your shell, File Explorer).
-- **Actions**: Redo (Ctrl+Y); Undo (Ctrl+Z); Format (Block quote, Bold (Ctrl+B), Code, Heading 1, Heading 2, Heading 3, Heading 4, Heading 5, Heading 6, Heading deeper (Shift+Alt+Right), Heading shallower (Shift+Alt+Left), Italic, List item); Insert template (Code block, Link, Table); Move (Line down (Alt+Down), Line to the bottom of the section (Alt+Page Down), Line to the top of the section (Alt+Page Up), Line up (Alt+Up), List item deeper (Alt+Right), List item shallower (Alt+Left), Section down (Shift+Alt+Down), Section first among its level (Shift+Alt+Page Up), Section last among its level (Shift+Alt+Page Down), Section up (Shift+Alt+Up)).
-- **Navigation**: End of the heading section (Ctrl+Page Down); Find (Ctrl+F); Find first; Find next (F3); Find previous (Shift+F3); Go to line (F12); Start of the heading section (Ctrl+Page Up); Next (Block quote (Ctrl+Q), Heading (Ctrl+H), Heading level 1 (Ctrl+1), Heading level 2 (Ctrl+2), Heading level 3 (Ctrl+3), Heading level 4 (Ctrl+4), Heading level 5 (Ctrl+5), Heading level 6 (Ctrl+6), Link (Ctrl+K), List (Ctrl+L), List item (Ctrl+I), Paragraph (Ctrl+P), Table (Ctrl+T)); Previous (Block quote (Ctrl+Shift+Q), Heading (Ctrl+Shift+H), Heading level 1 (Ctrl+Shift+1), Heading level 2 (Ctrl+Shift+2), Heading level 3 (Ctrl+Shift+3), Heading level 4 (Ctrl+Shift+4), Heading level 5 (Ctrl+Shift+5), Heading level 6 (Ctrl+Shift+6), Link (Ctrl+Shift+K), List (Ctrl+Shift+L), List item (Ctrl+Shift+I), Paragraph (Ctrl+Shift+P), Table (Ctrl+Shift+T)).
+- **Actions**: New section or list item (Ctrl+Enter); Redo (Ctrl+Y); Undo (Ctrl+Z); Format (Block quote, Bold (Ctrl+B), Code, Heading 1, Heading 2, Heading 3, Heading 4, Heading 5, Heading 6, Heading deeper (Shift+Alt+Right), Heading shallower (Shift+Alt+Left), Italic, List item); Insert template (Code block, Link, Table); Move (Line down (Alt+Down), Line to the bottom of the section (Alt+Page Down), Line to the top of the section (Alt+Page Up), Line up (Alt+Up), List item deeper (Alt+Right), List item shallower (Alt+Left), Section down (Shift+Alt+Down), Section first among its level (Shift+Alt+Page Up), Section last among its level (Shift+Alt+Page Down), Section up (Shift+Alt+Up)).
+- **Navigation**: End of the heading section (Ctrl+Page Down); Find (Ctrl+F); Find first; Find next (F3); Find previous (Shift+F3); Go to line (F12); Say the line number (Shift+F12); Start of the heading section (Ctrl+Page Up); Next (Block quote (Ctrl+Q), Heading (Ctrl+H), Heading level 1 (Ctrl+1), Heading level 2 (Ctrl+2), Heading level 3 (Ctrl+3), Heading level 4 (Ctrl+4), Heading level 5 (Ctrl+5), Heading level 6 (Ctrl+6), Link (Ctrl+K), List (Ctrl+L), List item (Ctrl+I), Paragraph (Ctrl+P), Table (Ctrl+T)); Previous (Block quote (Ctrl+Shift+Q), Heading (Ctrl+Shift+H), Heading level 1 (Ctrl+Shift+1), Heading level 2 (Ctrl+Shift+2), Heading level 3 (Ctrl+Shift+3), Heading level 4 (Ctrl+Shift+4), Heading level 5 (Ctrl+Shift+5), Heading level 6 (Ctrl+Shift+6), Link (Ctrl+Shift+K), List (Ctrl+Shift+L), List item (Ctrl+Shift+I), Paragraph (Ctrl+Shift+P), Table (Ctrl+Shift+T)).
 - **Context**: Copy (Ctrl+C); Cut (Ctrl+X); Paste (Ctrl+V); Select all (Ctrl+A).
-- **Options**: Check for updates at start; Clear recent files and folders; Edit app keys file; Keep a log of events; Keep recent files and folders; Open the sounds folder; Say why a command is refused; Word said before a question; Developer (Detailed log, Open settings file); General (Templates in axTemplate); Text (Entry sounds, Font, Larger text (Ctrl+Plus), Say new line, Smaller text (Ctrl+Minus), Sound on headings, Sound on opening a window, Windows text size, Word wrap (F11)); Theme (Edit theme file, Reload theme, Theme on).
+- **Options**: Check for updates at start; Clear recent files and folders; Edit app keys file; Keep a log of events; Keep recent files and folders; Open the sounds folder; Say why a command is refused; Word said before a question; Developer (Detailed log, Open settings file); General (Templates in axTemplate); Text (Entry sounds, Font, Larger text (Ctrl+Plus), Say line numbers, Say new line, Smaller text (Ctrl+Minus), Sound on headings, Sound on opening a window, Windows text size, Word wrap (F11)); Theme (Edit theme file, Reload theme, Theme on).
 - Keys without a menu item: Ctrl+Tab (Between the text and the field under it).
 - **Window**, **axKit** and **Help**: the menus of the bundle, the same in every axKit window; the axKit guide describes them, and F1, the command palette, lists every key and command. Options ends with the settings of all of axKit.
 <!-- end of the menus -->
 
 ## Settings
 
-Everything you change is saved in `%APPDATA%\AxKit\axDown.json`: the font, the text size, the recent files, and the window's place and size. Whether axKit checks for updates when it starts is one setting for every app, kept in `%APPDATA%\AxKit\bundle.json`, and Word wrap is in the theme file instead, the same for every editor of axKit.
+Everything you change is saved in `%APPDATA%\AxKit\axDown.json`: the font, the text size, the recent files, Say line numbers, and the window's place and size. Whether axKit checks for updates when it starts is one setting for every app, kept in `%APPDATA%\AxKit\bundle.json`, and Word wrap is in the theme file instead, the same for every editor of axKit.
 
 ## Updates
 

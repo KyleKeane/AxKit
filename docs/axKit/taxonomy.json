@@ -165,7 +165,10 @@
             { "workflow": "Read and write text in axDown", "goals": ["Read the text line by line and word by word", "Move by paragraph", "Hear the line and column", "Move by line however word wrap shows it", "Turn word wrap off and on", "Move by page"] },
             { "workflow": "Move through a file with single letters without changing it, then type again" },
             { "workflow": "Go on with Down from the start of a wrapped row Page Down put the cursor on" },
-            { "workflow": "Go on with Down from the start of a wrapped row after the focus comes back to the text" }] },
+            { "workflow": "Go on with Down from the start of a wrapped row after the focus comes back to the text" },
+            { "workflow": "Hear the line's number" },
+            { "workflow": "Hear the line's number in a JSON file" },
+            { "workflow": "Hear the line's number while reading" }] },
           { "id": "documents.read.structure", "title": "Move by headings, lists, links and tables", "reach": "reaches", "scripts": [
             { "workflow": "Move through a Markdown file by headings, lists and links" },
             { "workflow": "Headings underlined with = or - in a README" }] },
@@ -182,7 +185,8 @@
             { "workflow": "Read and write text in axDown", "goals": ["Type text, then undo and redo it"] },
             { "workflow": "Hear a line break as you type it" }] },
           { "id": "documents.write.lines", "title": "Add lines, and read the long ones", "reach": "reaches", "scripts": [
-            { "workflow": "Add a line after a paragraph, and read a long line with word wrap off" }] },
+            { "workflow": "Add a line after a paragraph, and read a long line with word wrap off" },
+            { "workflow": "Add a list item or a section with Ctrl+Enter" }] },
           { "id": "documents.write.move", "title": "Move lines, sections and list items", "reach": "reaches", "scripts": [
             { "workflow": "Move lines, heading sections and list items, and jump by heading, section and paragraph" },
             { "workflow": "The heading keys in a Markdown file alone, and what a move leaves as it was" }] },

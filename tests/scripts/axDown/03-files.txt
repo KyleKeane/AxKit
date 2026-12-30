@@ -43,8 +43,8 @@ run powershell -NoProfile -Command "$b = [IO.File]::ReadAllBytes('ansi.txt'); if
 run copy /b plain.txt plain.before
 start down {temp}\plain.txt
 expect focus plain.txt
-# Ctrl+Enter, the main action, is Save's second key in the editors (AX-8.10, 2026-11-26).
-keys ctrl+enter
+# Ctrl+S; Ctrl+Enter, Save's second key until 2026-12-30, adds a section or a list item in axDown now (AD-12.8, 27).
+keys ctrl+s
 expect said ! Saved
 run fc /b plain.txt plain.before
 

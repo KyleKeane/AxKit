@@ -4,7 +4,7 @@ namespace AxDown;
 
 /// <summary>
 /// axDown's window-specific keys (SPEC.md AD-5; bundle AX-8). The editor shell's keys (new, open, save as, undo, redo,
-/// go to line, word wrap) are <c>AxKit.Forms.EditorKeys</c>, the same in every editor window; the Markdown
+/// go to line, say the line number, word wrap) are <c>AxKit.Forms.EditorKeys</c>, the same in every editor window; the Markdown
 /// navigation keys of SPEC.md §9 are <c>AxKit.Forms.MarkdownKeys</c>, shared with axPreview; <see cref="All"/> includes
 /// both. The bundle-wide keys (F1, find, save, text size, the controls) are <c>AxKit.Forms.BundleKeys</c>. The collision
 /// test in <c>tests/AxKit.Tests</c> fails when a key here equals one of those.
@@ -37,8 +37,10 @@ public static class AxDownKeys
     /// (<see cref="AxDownApp.App"/>), so that no key of a command is left out: the editor shell's keys, then each pair
     /// of the Markdown jumps with its second keys ("Next heading", "Next heading (also, by the parent)"), then every
     /// command with a key (the format commands, the moves, the places of the heading section), named by its menu label
-    /// without its mnemonic and its dots: the names <c>MarkdownKeys.Named</c> gives axPreview. A property, read when
-    /// asked, so that the record and this table never wait on each other's start.
+    /// without its mnemonic and its dots: the names <c>MarkdownKeys.Named</c> gives axPreview. The main action, New
+    /// section or list item (SPEC.md AD-12.8), is on the bundle's Ctrl+Enter (<c>BundleKeys.MainAction</c>), which no
+    /// window's table names (AX-8.10). A property, read when asked, so that the record and this table never wait on
+    /// each other's start.
     /// </summary>
     public static IReadOnlyList<(string Name, Keys Key)> All => [..EditorKeys.All, ..Named(AxDownApp.App)];
 

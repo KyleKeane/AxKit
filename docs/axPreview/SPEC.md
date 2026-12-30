@@ -116,8 +116,10 @@ it, so that every file shows something and the details say what it is.
   Ctrl+T table, each the next one and with Shift the previous one, through the bundle's `TextJump` over
   `MarkdownOutline`, announcing "Install, heading level 2" or "No next heading"; they work in every file (a plain
   text file has no headings, "No next heading"); Navigate → Next ▸ and Previous ▸ list them (axDown AD-D7). **`l`**
-  says the line, "Line 12 of 40"; **F12** Go to line, the field in the question area under the text (axDown
-  AD-6.4). **Ctrl+F**, **F3**, **Shift+F3** find (axDown AD-6.3). JSON files are text here; JSON's own keys come
+  says the line, "Line 12 of 40", and so does **Shift+F12**, the shell's Say the line number in every editor
+  (Navigate, after Go to line; axDown AD-2.9); **F12** Go to line, the field in the question area under the text (axDown
+  AD-6.4). Options → Text → Say line numbers, off at first, says "Line 12" after a key of the user's has taken the
+  caret to another line, after NVDA's reading of the line, as in axDown (AD-2.9). **Ctrl+F**, **F3**, **Shift+F3** find (axDown AD-6.3). JSON files are text here; JSON's own keys come
   when axJSON's outline is shared (§9).
 - AP-2.4 **Reload** (Session → Reload, F5): the file read again, the caret on the same line and column, "Reloaded"; and
   on coming back to the window, when the file's write time moved, the same by itself, "Reloaded, <name> changed on
@@ -135,15 +137,15 @@ it, so that every file shows something and the details say what it is.
   Edit in axJSON, by the file) | Show current file in ▸ (File Explorer | axChatCloud | axTerminal | axFile,
   bundle AX-9.10) | ─ | Exit Alt+F4. **Actions (A):** "No actions here yet", the viewer changing nothing. **Context (C)**,
   the selection (AX-9.11; Shift+F10, the Applications key and a right click in the text): Copy | Select all.
-  **Navigation (N):** Find… Ctrl+F | Find next F3 | Find previous Shift+F3 | Go to line… F12 | ─ |
+  **Navigation (N):** Find… Ctrl+F | Find next F3 | Find previous Shift+F3 | Go to line… F12 | Say the line number Shift+F12 | ─ |
   Next ▸ | Previous ▸ (Heading, Heading level 1 to 6, Link, List, List item, Block quote, Table). **Options (O):**
-  Text ▸ (Word wrap F11 | ─ | Font… | Larger text | Smaller text | Windows text size) | Developer ▸ (Open settings file) | ─ | the settings of all of axKit, Check for updates at
+  Text ▸ (Word wrap F11 | Say line numbers | ─ | Font… | Larger text | Smaller text | Windows text size) | Developer ▸ (Open settings file) | ─ | the settings of all of axKit, Check for updates at
   start ✓ among them (AX-9.1). **Window (W)** (before Options), **axKit (K)** (AX-9.1). **Help (H):**
   Command palette… F1 | Keyboard shortcuts | User guide | ─ | Markdown resources ▸ (axDown's pages). Every item has a mnemonic (AX-7.4).
 - AP-3.2 Keys (AX-8). Bundle-wide: F1 and Ctrl+Comma, the command palette with the keys, the control keys (the text, or the Go to line field while it shows), Ctrl+F,
   F3, Shift+F3, Ctrl+S ("Nothing to save here"), Ctrl+Plus, Ctrl+Minus, Page Up, Page Down, Ctrl+Up, Ctrl+Down, with
   Shift too, Alt+F4. Window-specific (`AxPreviewKeys`): Ctrl+O, Ctrl+N (New window, AX-9), F5, Ctrl+Shift+V, Ctrl+E, F12,
-  F11, `l`, the navigation keys of AP-2.3 with Ctrl+P and Ctrl+Shift+P, and axDown's Ctrl+Shift+Up and Down and
+  Shift+F12, F11, `l`, the navigation keys of AP-2.3 with Ctrl+P and Ctrl+Shift+P, and axDown's Ctrl+Shift+Up and Down and
   Ctrl+Page Up and Down by heading and heading section (AP-2.1), in the bundle keys' place in a Markdown file. Ctrl+H, Ctrl+I, Ctrl+J and Ctrl+M never reach the
   control as characters (axDown AD-5.1; a read-only control takes none, the guard stays for the sound of it). The
   collision test covers the table.
@@ -154,7 +156,8 @@ it, so that every file shows something and the details say what it is.
 
 On opening, NVDA speaks the window ("README.md, axPreview, <full path> (axKit Tools: none) window") and the text ("README.md read only edit multi
 line") and its first line; nothing of axPreview's own. Afterwards, one UI Automation notification each on the text,
-or on the notice while one shows (AX-7.3): "Line n of m" (`l`, and after Go to line; "Not a line number"), "Install,
+or on the notice while one shows (AX-7.3): "Line n of m" (`l`, Shift+F12, and after Go to line; "Not a line number"), "Line n" while Say line numbers is
+checked, "Say line numbers, checked" / "Say line numbers, not checked", "Install,
 heading level 2" and the other elements, "No next <kind>" / "No previous <kind>", "Not found", "Reloaded",
 "Reloaded, <name> changed on disk", "Word wrap, checked" / "Word wrap, not checked", "Nothing to save here", "Text read: N lines" /
 "No text found in the picture" / "Text not read: <why>" (a picture, when Windows' reader answers, AP-7.2 item 4), "No
@@ -169,7 +172,7 @@ and an error naming a file that could not be opened.
 ### AP-5 Settings, status bar, title, log
 
 - AP-5.1 `%APPDATA%\AxKit\axPreview.json` (AX-5.3; the editors' `EditorSettings`, since the viewer is the editor shell,
-  AP-D4): `recentFiles` (ten), and the window base's font, update check and window fields; word wrap is the theme
+  AP-D4): `recentFiles` (ten), `sayLineNumbers` (AP-2.3), and the window base's font, update check and window fields; word wrap is the theme
   file's (TH-6), a `wordWrap` key left here ignored.
 - AP-5.2 The status bar: the file's name on the left; "Line n, Column m · encoding · line ending" on the right, 300 ms
   after the last key (axDown AD-9). The title: "<name>, axPreview, <full path>", "Untitled, axPreview" with no file (bundle AX-9.6, the maintainer's word of 2026-11-26).

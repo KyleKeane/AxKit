@@ -257,6 +257,28 @@ public sealed class KeyTests
     }
 
     /// <summary>
+    /// docs/axDown/SPEC.md AD-2.9: Shift+F12, F12's other form, is the editor shell's Say the line number in the three
+    /// editors, and no window's key for anything else.
+    /// </summary>
+    [Fact]
+    public void Shift_F12_says_the_line_in_the_three_editors_and_is_nothing_else_anywhere()
+    {
+        Assert.Equal(Keys.Shift | Keys.F12, EditorKeys.SayLine);
+        foreach (var (window, keys) in Windows)
+        {
+            var named = keys.Where(key => key.Key == EditorKeys.SayLine).Select(key => key.Name).ToList();
+            if (window is "axDown" or "axJSON" or "axPreview")
+            {
+                Assert.Equal(["Say the line number"], named);
+            }
+            else
+            {
+                Assert.True(named.Count == 0, $"{window} has Shift+F12, the editors' Say the line number: " + string.Join(", ", named));
+            }
+        }
+    }
+
+    /// <summary>
     /// AX-8.11: a system-wide key, a background app's hotkey as it is at first or the one kept for a later help
     /// launcher, is in no table: Windows takes it from every program, so a window's command on it would never run.
     /// </summary>

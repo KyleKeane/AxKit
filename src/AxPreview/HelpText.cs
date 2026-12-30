@@ -22,7 +22,8 @@ public static class HelpText
           {BundleKeys.Text(EditorKeys.Edit)} goes on with the file: a text in its editor, axDown, or axJSON for a .json file; a sound or video in axMedia; anything else in the program Windows has for it.
           Session, Open with has the axKit apps for the file, Windows' program, and Windows' own list of programs, whose Always makes one the default.
           The Go to line field also says where you are, like "Go to line (now line 12, column 4)".
-          l says the line, "Line 12 of 40".
+          l and {BundleKeys.Text(EditorKeys.SayLine)} say the line, "Line 12 of 40".
+          Options, Text, Say line numbers: while it is checked, a key that takes you to another line, an arrow, a page key or a jump, is followed by the line's number, "Line 12", after the line is read.
           The Navigation menu's Next and Previous keys move by the Markdown of the text: a heading is a line starting with #, and it is said as "Install, heading level 2"; a heading level key goes to a heading of that level only. All of them work in the user guide and the other notices too.
           {BundleKeys.Text(BundleKeys.Save)} has nothing to save here, and axPreview says so.
 

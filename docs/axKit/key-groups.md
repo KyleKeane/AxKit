@@ -165,12 +165,13 @@ Exceptions today, which do another kind of thing:
 
 ### Shift+F-key, and the Applications key: the reverse or the other form of the same F-key
 
-Shift with a function key is that key's other form: Shift+F3 finds the previous, Shift+F1 asks Claude about the window instead of reading the help. Shift+F10 is Windows' own key for the context menu, and the Applications key does the same.
+Shift with a function key is that key's other form: Shift+F3 finds the previous, Shift+F1 asks Claude about the window instead of reading the help, Shift+F12 says the line in the editors where F12 asks for one. Shift+F10 is Windows' own key for the context menu, and the Applications key does the same.
 
 The keys:
 
 - Shift+F1, every app: Ask about this window.
 - Shift+F3, axAutomate, axCalc, axChatCloud, axChatLocal, axDown, axFile, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal: Find previous.
+- Shift+F12, axDown, axJSON and axPreview: Say the line number.
 
 Windows' own keys, as in every program:
 
@@ -542,21 +543,22 @@ Exceptions today, which do another kind of thing:
 
 ### Enter with Ctrl, Shift or Alt: another form of open or confirm
 
-Enter with a modifier is another way of opening or saying yes. Ctrl+Enter does the most frequent action where you are: it sends the message or the command, commits, saves a form or a text, marks a task done in axTask, pauses and resumes in axMedia, copies the password in axPass, ends a process in axProcess after its question, runs a workflow in axAutomate, opens the conversation in axHelp, or previews in axFile. Shift+Enter opens what you are on another way, such as a preview. In a text of several lines Alt+Enter adds a new line after the paragraph and puts the cursor on it, and Alt+Shift+Enter one at the end of the text (SPEC AX-8.19). In axFile's lists Alt+Enter shows the properties, and Ctrl+Shift+Enter starts a program as administrator, as everywhere in Windows; in axChatCloud it sends the queued messages now, another form of Ctrl+Enter.
+Enter with a modifier is another way of opening or saying yes. Ctrl+Enter does the most frequent action where you are: it sends the message or the command, commits, saves a form or a text, adds a new list item or section in axDown, marks a task done in axTask, pauses and resumes in axMedia, copies the password in axPass, ends a process in axProcess after its question, runs a workflow in axAutomate, opens the conversation in axHelp, or previews in axFile. Shift+Enter opens what you are on another way, such as a preview. In a text of several lines Alt+Enter adds a new line after the paragraph and puts the cursor on it, and Alt+Shift+Enter one at the end of the text (SPEC AX-8.19). In axFile's lists Alt+Enter shows the properties, and Ctrl+Shift+Enter starts a program as administrator, as everywhere in Windows; in axChatCloud it sends the queued messages now, another form of Ctrl+Enter.
 
 The keys:
 
-- Ctrl+Enter, axDown and axJSON: Save.
 - Ctrl+Enter, axChatCloud and axChatLocal: Send the message.
 - Ctrl+Enter, axTemplate: Copy its text.
 - Ctrl+Enter, axPass: Copy password.
 - Ctrl+Enter, axTask: Done or not done.
 - Ctrl+Enter, axProcess: End process.
+- Ctrl+Enter, axDown: New section or list item.
 - Ctrl+Enter, axHelp: Open the conversation.
 - Ctrl+Enter, axMedia: Play, pause or resume.
 - Ctrl+Enter, axFile: Preview.
 - Ctrl+Enter, axTemplate: Put in, with that program's selection.
 - Ctrl+Enter, axAutomate: Run.
+- Ctrl+Enter, axJSON: Save.
 - Ctrl+Enter, axTerminal: Send the command.
 - Shift+Enter, axClip: Copy without pasting.
 - Shift+Enter, axTemplate: Copy without putting in.

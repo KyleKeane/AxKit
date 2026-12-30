@@ -163,6 +163,8 @@ public sealed partial class TextEditorForm
 
     private void OnTextChanged(object? sender, EventArgs e)
     {
+        // AD-2.9: a run of keys that changed the text says no line number.
+        _textChangedInBurst = true;
         if (!_loading && !_replaying)
         {
             // AD-2.5: every change the user makes, as the text before and after it; a typed key says where it was typed.

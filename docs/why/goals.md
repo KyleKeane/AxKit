@@ -10,10 +10,10 @@ Written by `tools/taxonomy.ps1` from [`docs/axKit/taxonomy.json`](../axKit/taxon
 ## The totals
 
 - Activities: 20. Goals: 112. Tasks: 300: reaches 105, stated 3, in part 12, not yet 180.
-- Goals of the window scripts placed: 894.
-- By way, of those goals: Keyboard navigation alone 199, A shortcut 487, A menu 442, The command palette 442, axHelp step by step 83.
-- On a workflow page, which AI help reads: 894. That is no way of its own: AI help is switched on by the user and needs Claude Code and the network today, and every answer of it carries the caution of the bundle's SPEC AX-11.12.
-- By the lowest rung of help that needs no AI: The keys of the window alone 287, The menu bar 493, The command palette 94, a step the walk does not match to a row of the inventory 20.
+- Goals of the window scripts placed: 906.
+- By way, of those goals: Keyboard navigation alone 199, A shortcut 493, A menu 450, The command palette 450, axHelp step by step 83.
+- On a workflow page, which AI help reads: 906. That is no way of its own: AI help is switched on by the user and needs Claude Code and the network today, and every answer of it carries the caution of the bundle's SPEC AX-11.12.
+- By the lowest rung of help that needs no AI: The keys of the window alone 287, The menu bar 505, The command palette 94, a step the walk does not match to a row of the inventory 20.
 - With a step the walk does not match to a row of the inventory: 20. A gap of the reading, not of the person: such a goal is given no way and no rung, AI help's included, and is named with its cause under "Goals with a step the walk does not match to a row of the inventory" below.
 - On no rung at all, without such a step: 0.
 
@@ -358,7 +358,7 @@ Each moment with the rungs that answer it today, from the lowest.
 
 ## Read and write documents
 
-12 goals, 40 tasks: reaches 22, stated 0, in part 1, not yet 17. Goals of the window scripts: 131.
+12 goals, 40 tasks: reaches 22, stated 0, in part 1, not yet 17. Goals of the window scripts: 143.
 
 ### Check and polish what I wrote
 
@@ -404,9 +404,9 @@ Each moment with the rungs that answer it today, from the lowest.
 
 ### Read a document
 
-- Read a text by line, word, paragraph and page: reaches. 11 goals of the scripts.
-  - Ways: Keyboard navigation alone 1, A shortcut 10, A menu 3, The command palette 3, axHelp step by step 1.
-  - Lowest rung: The keys of the window alone 7, The menu bar 4.
+- Read a text by line, word, paragraph and page: reaches. 20 goals of the scripts.
+  - Ways: Keyboard navigation alone 1, A shortcut 13, A menu 9, The command palette 9, axHelp step by step 1.
+  - Lowest rung: The keys of the window alone 7, The menu bar 13.
   - Its goals:
     - [Read the text line by line and word by word](../axKit/workflows/axDown.md#read-the-text-line-by-line-and-word-by-word)
     - [Move by paragraph](../axKit/workflows/axDown.md#move-by-paragraph)
@@ -419,6 +419,15 @@ Each moment with the rungs that answer it today, from the lowest.
     - [Go back to edit mode and type](../axKit/workflows/axDown.md#go-back-to-edit-mode-and-type)
     - [Down after Page Down to the start of a wrapped row goes from that row](../axKit/workflows/axDown.md#down-after-page-down-to-the-start-of-a-wrapped-row-goes-from-that-row)
     - [Down after the focus comes back to the start of a wrapped row goes from that row](../axKit/workflows/axDown.md#down-after-the-focus-comes-back-to-the-start-of-a-wrapped-row-goes-from-that-row)
+    - [Hear the line number on a key](../axKit/workflows/axDown.md#hear-the-line-number-on-a-key)
+    - [Hear the line number after each move](../axKit/workflows/axDown.md#hear-the-line-number-after-each-move)
+    - [Turn the spoken line numbers off](../axKit/workflows/axDown.md#turn-the-spoken-line-numbers-off)
+    - [Hear the line number on a key](../axKit/workflows/axJSON.md#hear-the-line-number-on-a-key)
+    - [Hear the line number after each move](../axKit/workflows/axJSON.md#hear-the-line-number-after-each-move)
+    - [Turn the spoken line numbers off](../axKit/workflows/axJSON.md#turn-the-spoken-line-numbers-off)
+    - [Hear the line number on a key](../axKit/workflows/axPreview.md#hear-the-line-number-on-a-key)
+    - [Hear the line number after each move](../axKit/workflows/axPreview.md#hear-the-line-number-after-each-move)
+    - [Turn the spoken line numbers off](../axKit/workflows/axPreview.md#turn-the-spoken-line-numbers-off)
 - Move by headings, lists, links and tables: reaches. 12 goals of the scripts.
   - Ways: Keyboard navigation alone 0, A shortcut 12, A menu 5, The command palette 5, axHelp step by step 2.
   - Lowest rung: The menu bar 12.
@@ -469,14 +478,17 @@ Each moment with the rungs that answer it today, from the lowest.
     - [Start a new line and hear it said](../axKit/workflows/axDown.md#start-a-new-line-and-hear-it-said)
     - [Split a line in two](../axKit/workflows/axDown.md#split-a-line-in-two)
     - [Turn the spoken new line off and on](../axKit/workflows/axDown.md#turn-the-spoken-new-line-off-and-on)
-- Add lines, and read the long ones: reaches. 4 goals of the scripts.
-  - Ways: Keyboard navigation alone 0, A shortcut 4, A menu 1, The command palette 1, axHelp step by step 0.
-  - Lowest rung: The keys of the window alone 3, The menu bar 1.
+- Add lines, and read the long ones: reaches. 7 goals of the scripts.
+  - Ways: Keyboard navigation alone 0, A shortcut 7, A menu 3, The command palette 3, axHelp step by step 0.
+  - Lowest rung: The keys of the window alone 3, The menu bar 4.
   - Its goals:
     - [Add a new line after the paragraph](../axKit/workflows/axDown.md#add-a-new-line-after-the-paragraph)
     - [Add a new line at the end of the text](../axKit/workflows/axDown.md#add-a-new-line-at-the-end-of-the-text)
     - [Read a long line with word wrap off, one character at a time](../axKit/workflows/axDown.md#read-a-long-line-with-word-wrap-off-one-character-at-a-time)
     - [Read a long line with word wrap off in a proportional font](../axKit/workflows/axDown.md#read-a-long-line-with-word-wrap-off-in-a-proportional-font)
+    - [Add an item to a bulleted list](../axKit/workflows/axDown.md#add-an-item-to-a-bulleted-list)
+    - [Add an item to a numbered list](../axKit/workflows/axDown.md#add-an-item-to-a-numbered-list)
+    - [Add a section after the one you are in](../axKit/workflows/axDown.md#add-a-section-after-the-one-you-are-in)
 - Move lines, sections and list items: reaches. 8 goals of the scripts.
   - Ways: Keyboard navigation alone 0, A shortcut 8, A menu 7, The command palette 7, axHelp step by step 1.
   - Lowest rung: The menu bar 8.

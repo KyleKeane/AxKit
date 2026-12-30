@@ -1,0 +1,67 @@
+# Workflow: Hear the line's number
+# axDown: Navigation, Say the line number, Shift+F12, says "Line 2 of 6" whatever the setting; Options, Text, Say line
+# numbers, off at first, says "Line 2" after a key of yours took the caret to another line, never interrupting NVDA's
+# reading of the line (docs/axDown/SPEC.md AD-2.9; docs/axDown/nvda-test-plan.md, section 4, steps 2a and 2b). The
+# setting is written into the settings of the run's own home, and turned off again at the end for the scripts after.
+file lines.md # Lines\n\nThe third line.\nThe fourth line.\nThe fifth line.\nThe sixth line.
+
+start down {temp}\lines.md
+expect focus lines.md
+
+# Goal: Hear the line number on a key
+# Shift+F12 says the line and the number of lines, with the setting off.
+keys down
+keys shift+f12
+expect said ! Line 2 of 6
+# Check: With the setting off a move says no number
+keys down
+expect quiet 1000
+
+# Goal: Hear the line number after each move
+menu Say line numbers
+expect said ! Say line numbers, checked
+keys down
+expect said Line 4
+keys ctrl+end
+expect said Line 6
+# Check: A run of arrows says the line it ends on alone
+keys ctrl+home
+expect said Line 1
+keys down down down
+wait 600
+refuse said Line 2
+refuse said Line 3
+expect said Line 4
+# Check: A move within the line says no number
+keys right right
+expect quiet 1000
+# Check: Typing and a new line say no number
+# Enter takes the caret to the next line, but the text changed: no number. Backspace joins the line again.
+type x
+expect quiet 1000
+keys backspace
+keys enter
+expect said new line
+wait 600
+refuse said Line 5
+keys backspace
+wait 600
+refuse said Line 4
+expect focus {"name":"lines.md","role":"Text","value":"The fourth line."}
+# Check: Go to line says its own words alone
+# "Line 2 of 6" names the line already: no second number after it.
+do Go to line
+type 2
+keys enter
+expect said ! Line 2 of 6
+expect quiet 1000
+# Check: A jump says the number after its own words
+keys ctrl+shift+h
+expect said Lines, heading level 1
+expect said Line 1
+
+# Goal: Turn the spoken line numbers off
+menu Say line numbers
+expect said ! Say line numbers, not checked
+keys down
+expect quiet 1000

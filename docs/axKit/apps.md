@@ -71,7 +71,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxDown` (the window; its pure code is in `src/AxKit.Core`); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxKit.Tests`.
 - Documents: `docs/axDown/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `tutorial.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axDown/`, 28 scripts (their workflows are in `docs/axKit/workflows/axDown.md`).
+- Automated checks: `tests/scripts/axDown/`, 30 scripts (their workflows are in `docs/axKit/workflows/axDown.md`).
 - Run from the sources: `run.ps1 -App down`.
 
 ### axJSON
@@ -83,7 +83,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxJSON` (the window), `src/AxJSON.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxJSON.Tests`.
 - Documents: `docs/axJSON/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axJSON/`, 8 scripts (their workflows are in `docs/axKit/workflows/axJSON.md`).
+- Automated checks: `tests/scripts/axJSON/`, 9 scripts (their workflows are in `docs/axKit/workflows/axJSON.md`).
 - Run from the sources: `run.ps1 -App json`.
 
 ### axPreview
@@ -95,7 +95,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxPreview` (the window), `src/AxPreview.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxPreview.Tests`.
 - Documents: `docs/axPreview/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axPreview/`, 9 scripts (their workflows are in `docs/axKit/workflows/axPreview.md`).
+- Automated checks: `tests/scripts/axPreview/`, 10 scripts (their workflows are in `docs/axKit/workflows/axPreview.md`).
 - Run from the sources: `run.ps1 -App preview`.
 
 ### axMedia

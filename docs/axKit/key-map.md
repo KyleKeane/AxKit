@@ -3,8 +3,8 @@
 Written by `tools/key-map.ps1` from `docs/axKit/window-commands.json`, `src/AxKit.Forms/BundleKeys.cs` and
 `docs/axKit/key-families.json`; never edit it by hand. Every key of every window and what it does in each app.
 
-The inventory holds 1130 commands with a key in 18 apps, on 157 different keys, counting the
-second keys some commands answer. 71 keys have one meaning wherever they are; 86 have several.
+The inventory holds 1134 commands with a key in 18 apps, on 158 different keys, counting the
+second keys some commands answer. 72 keys have one meaning wherever they are; 86 have several.
 27 of them are bundle keys, the ones of `BundleKeys`, which are the same in every window; the others
 are window keys, each in its window's own table.
 
@@ -46,6 +46,7 @@ In this order: plain keys, F-keys, Ctrl, Ctrl+Shift, Alt, others.
 - F11. Window key, in axDown, axJSON and axPreview: Word wrap.
 - Ctrl+F11. Window key, in every app: axProcess.
 - Ctrl+F12. Window key, in every app: axAutomate.
+- Shift+F12. Window key, in axDown, axJSON and axPreview: Say the line number.
 - Ctrl+7. Window key, in axTask alone: Action key 7.
 - Ctrl+8. Window key, in axTask alone: Action key 8.
 - Ctrl+9. Window key, in axTask alone: Action key 9.
@@ -118,19 +119,20 @@ Window key, in axAutomate, axCalc, axChatLocal, axClip, axFile, axHelp, axMCP, a
 
 ### Ctrl+Enter
 
-Bundle key, in axAutomate, axChatCloud, axChatLocal, axDown, axFile, axHelp, axJSON, axMedia, axPass, axProcess, axTask, axTemplate and axTerminal. 12 meanings.
+Bundle key, in axAutomate, axChatCloud, axChatLocal, axDown, axFile, axHelp, axJSON, axMedia, axPass, axProcess, axTask, axTemplate and axTerminal. 13 meanings.
 
-- axDown and axJSON: Save.
 - axChatCloud and axChatLocal: Send the message.
 - axTemplate: Copy its text.
 - axPass: Copy password.
 - axTask: Done or not done.
 - axProcess: End process.
+- axDown: New section or list item.
 - axHelp: Open the conversation.
 - axMedia: Play, pause or resume.
 - axFile: Preview.
 - axTemplate: Put in, with that program's selection.
 - axAutomate: Run.
+- axJSON: Save.
 - axTerminal: Send the command.
 
 ### Ctrl+N
@@ -938,7 +940,7 @@ Windows' own keys, not counted: Ctrl+A, Ctrl+C, Ctrl+F, Ctrl+N, Ctrl+O, Ctrl+S, 
 
 ### Shift+F-key, and the Applications key: the reverse or the other form of the same F-key
 
-4 keys of the inventory. No misfits.
+5 keys of the inventory. No misfits.
 
 Windows' own keys, not counted: Shift+F10 and Applications key.
 

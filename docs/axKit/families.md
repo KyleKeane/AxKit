@@ -57,7 +57,7 @@ Only in a test run, on a desktop of its own, never in your windows.
 
 ## 2. The functions
 
-A function is a command of a window (`docs/axKit/command-language.md`): 2287 in the inventory, of which 347 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
+A function is a command of a window (`docs/axKit/command-language.md`): 2294 in the inventory, of which 347 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
 
 ### The marks, and the events a command of each mark ends in
 
@@ -75,15 +75,15 @@ A function is a command of a window (`docs/axKit/command-language.md`): 2287 in 
 - `session`, the Session menu: What the window holds as a whole: open, new, save, refresh, restart, hide, exit, and the same place opened in another app.
   - 117 commands in 18 apps: read 8, open 37, change 6, act 66.
 - `navigation`, the Navigation menu: Go somewhere in what the window holds: find, the next heading, link or list, go to a line, a bookmark, the next file.
-  - 139 commands in 18 apps: read 109, open 30.
+  - 142 commands in 18 apps: read 112, open 30.
 - `actions`, the Actions menu: Do something with the whole of what the window holds: undo and redo, run, push and pull, a new item, interrupt.
-  - 130 commands in 18 apps: read 11, open 7, change 72, act 40.
+  - 131 commands in 18 apps: read 11, open 7, change 73, act 40.
 - `context`, the Context menu: Do something with the one thing the focus is on: copy, cut, paste, rename, delete, open, information. Shift+F10 and Ctrl+Period open it.
   - 139 commands in 18 apps: read 18, open 23, change 37, act 61.
 - `program`, the Claude Code menu: In a window over an outside program, what it has only because of that program, under the program's name: in axChatCloud, Claude Code's restart, permission mode, effort and background work, the folder's trust, and their settings.
   - 23 commands in 1 app: read 1, change 18, act 4.
 - `options`, the Options menu: Settings, each said with its new state: text, speech, sounds, announcements, what happens when something is done.
-  - 500 commands in 18 apps: read 1, open 82, change 388, act 29.
+  - 503 commands in 18 apps: read 1, open 82, change 391, act 29.
 - `window`, the Window menu: The other windows of axKit: a new window of any app, close all windows, say the status.
   - 36 commands in 18 apps: read 18, act 18.
 - `axkit`, the axKit menu: The services of the whole bundle: axKit Tools and what they may do, Claude for AI help, the theme.

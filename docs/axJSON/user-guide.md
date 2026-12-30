@@ -32,6 +32,8 @@ The title is the file's name, then axJSON, then the file's full path, with a sta
 
 Ctrl+F opens a Find field inside the window; Enter finds the next match, selects it and reads its line; F3 and Shift+F3 repeat forwards and backwards. F12 opens a Go to line field, named with where you are, "Go to line (now line 12, column 4)"; type a number and press Enter, or Escape to stay.
 
+Shift+F12 (Navigation, Say the line number) says the line with no field, "Line 12 of 40". Options, Text, Say line numbers, off at first, says the line's number, "Line 12", after NVDA has read the line, each time an arrow, a page key, a jump or Find takes you to another line (Go to line says "Line 12 of 40" itself); a held arrow says the last line only, and typing says none.
+
 ## Move by structure
 
 The keys follow axDown's: Ctrl and a letter go to the next thing of that kind, Ctrl+Shift and the letter to the previous one, and each jump speaks what it landed on. The caret goes to the key or the value, so Enter and typing act right there.
@@ -92,16 +94,16 @@ Each menu with its commands and their keys, as the window lists them:
 <!-- menus: written by tools/guide-menus.ps1 from docs/axKit/window-commands.json; never edit by hand -->
 - **Session**: Exit (Alt+F4); New (Ctrl+N); New window; Open (Ctrl+O); Save (Ctrl+S); Save as (Ctrl+Shift+S); Show current file in (axChatCloud, access layer for Claude Code, axFile, axTerminal, access layer for your shell, File Explorer).
 - **Actions**: Add a member (Ctrl+M); Choose a value (Ctrl+P); Format (Ctrl+R); Next value (Ctrl+D); Previous value (Ctrl+Shift+D); Redo (Ctrl+Y); Undo (Ctrl+Z); Move (Parent down (Shift+Alt+Down), Parent first (Shift+Alt+Page Up), Parent into the one before (Shift+Alt+Right), Parent last (Shift+Alt+Page Down), Parent out of its own parent (Shift+Alt+Left), Parent up (Shift+Alt+Up), Value down (Alt+Down), Value first (Alt+Page Up), Value into the one before (Alt+Right), Value last (Alt+Page Down), Value out of its parent (Alt+Left), Value up (Alt+Up)).
-- **Navigation**: Find (Ctrl+F); Find first; Find next (F3); Find previous (Shift+F3); First sibling (Ctrl+Page Up); Go to line (F12); Last sibling (Ctrl+Page Down); Next sibling (Ctrl+Down); Next sibling of the parent (Ctrl+Shift+Down); Previous sibling (Ctrl+Up); Previous sibling of the parent (Ctrl+Shift+Up); Next (Array (Ctrl+L), Error (Ctrl+E), Item (Ctrl+I), Key (Ctrl+K), Object (Ctrl+J)); Previous (Array (Ctrl+Shift+L), Error (Ctrl+Shift+E), Item (Ctrl+Shift+I), Key (Ctrl+Shift+K), Object (Ctrl+Shift+J)).
+- **Navigation**: Find (Ctrl+F); Find first; Find next (F3); Find previous (Shift+F3); First sibling (Ctrl+Page Up); Go to line (F12); Last sibling (Ctrl+Page Down); Next sibling (Ctrl+Down); Next sibling of the parent (Ctrl+Shift+Down); Previous sibling (Ctrl+Up); Previous sibling of the parent (Ctrl+Shift+Up); Say the line number (Shift+F12); Next (Array (Ctrl+L), Error (Ctrl+E), Item (Ctrl+I), Key (Ctrl+K), Object (Ctrl+J)); Previous (Array (Ctrl+Shift+L), Error (Ctrl+Shift+E), Item (Ctrl+Shift+I), Key (Ctrl+Shift+K), Object (Ctrl+Shift+J)).
 - **Context**: Copy (Ctrl+C); Cut (Ctrl+X); Paste (Ctrl+V); Select all (Ctrl+A).
-- **Options**: Check for updates at start; Clear recent files and folders; Edit app keys file; Keep a log of events; Keep recent files and folders; Open the sounds folder; Say why a command is refused; Word said before a question; Developer (Detailed log, Open settings file); General (Templates in axTemplate); Text (Entry sounds, Font, Larger text (Ctrl+Plus), Say new line, Smaller text (Ctrl+Minus), Sound on headings, Sound on opening a window, Windows text size, Word wrap (F11)); Theme (Edit theme file, Reload theme, Theme on).
+- **Options**: Check for updates at start; Clear recent files and folders; Edit app keys file; Keep a log of events; Keep recent files and folders; Open the sounds folder; Say why a command is refused; Word said before a question; Developer (Detailed log, Open settings file); General (Templates in axTemplate); Text (Entry sounds, Font, Larger text (Ctrl+Plus), Say line numbers, Say new line, Smaller text (Ctrl+Minus), Sound on headings, Sound on opening a window, Windows text size, Word wrap (F11)); Theme (Edit theme file, Reload theme, Theme on).
 - Keys without a menu item: Ctrl+Tab (Between the text and the field under it).
 - **Window**, **axKit** and **Help**: the menus of the bundle, the same in every axKit window; the axKit guide describes them, and F1, the command palette, lists every key and command. Options ends with the settings of all of axKit.
 <!-- end of the menus -->
 
 ## Settings
 
-axJSON remembers the font, the text size, the recent files and the window's place in `%APPDATA%\AxKit\axJSON.json`. Options, Developer, Open settings file opens it in a new axJSON window. Word wrap is in the theme file instead, the same for every editor of axKit.
+axJSON remembers the font, the text size, Say line numbers, the recent files and the window's place in `%APPDATA%\AxKit\axJSON.json`. Options, Developer, Open settings file opens it in a new axJSON window. Word wrap is in the theme file instead, the same for every editor of axKit.
 
 ## Updates
 

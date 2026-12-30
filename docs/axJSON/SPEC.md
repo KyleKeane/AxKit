@@ -121,7 +121,11 @@ otherwise. Native fields mean NVDA reads them by itself, and the caret cannot le
 - AJ-4.2 Keys (AX-8): the shell's (`EditorKeys`, included in `AxJSONKeys.All`), then Ctrl+K, Ctrl+J, Ctrl+L, Ctrl+I,
   Ctrl+E with Ctrl+Shift for the previous one, Ctrl+R, and AJ-5's four, Ctrl+P, Ctrl+D, Ctrl+Shift+D and Ctrl+M (AJ-5.1b), AJ-6.1's moves (Alt and Alt+Shift with Up, Down, Page Up, Page Down, Right and Left) and AJ-6.2's jumps on the bundle's line and paragraph keys, which the collision test lists as taking their place in axJSON; the collision test covers them. Ctrl+J, a line feed
   in an EDIT control, is kept from the control as axDown keeps Ctrl+H and Ctrl+I (AD-5.1). Ctrl+Enter, the bundle's
-  main action (AX-8.10), saves as Ctrl+S does, as in axDown (the maintainer, 2026-11-26).
+  main action (AX-8.10), saves as Ctrl+S does (the maintainer, 2026-11-26): axJSON gives the shell no main action of
+  its own (`EditorApp.MainAction`), while axDown's Ctrl+Enter adds a section or a list item since 2026-12-30
+  (docs/axDown/SPEC.md AD-12.8, AD-D10). Shift+F12, the shell's Say the line number (Navigate, after Go to line),
+  says "Line 12 of 40", and Options, Text, Say line numbers (off at first, kept in `axJSON.json`) says "Line 12"
+  after a key of the user's has taken the caret to another line, as in axDown (docs/axDown/SPEC.md AD-2.9).
 - AJ-4.3 The F1 text (`HelpText.Shortcuts`) names the shell's keys and AJ-2.2's; the user guide `docs/axJSON/user-guide.md`
   is embedded (Help → User guide); About is the bundle's (AX-9.9).
 

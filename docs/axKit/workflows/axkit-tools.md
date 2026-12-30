@@ -171,7 +171,7 @@ Starts with: Open axDown with the file notes.md.
 
 ### Read the caution of a command an AI assistant asks to run, from the list under the text
 
-1. Press Ctrl+Enter (Save; Session menu).
+1. Press Ctrl+Enter (New section or list item; Actions menu).
 2. Press Enter.
 
 ### Deny a command an AI assistant asks to run after reading its caution, and go back to the text
@@ -265,7 +265,7 @@ Starts with: Open axDown with the file notes.md.
 1. Ask Claude to run the command Save.
     The tool answers: The window asks the user whether to run Save.
 2. Press Down.
-3. Press Ctrl+Enter (Save; Session menu).
+3. Press Ctrl+Enter (New section or list item; Actions menu).
     You hear: axAutomate ran Save.
 
 ## Keep your settings and your files from a run through axKit Tools unless you say yes

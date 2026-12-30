@@ -1,0 +1,67 @@
+# Workflow: Add a list item or a section with Ctrl+Enter
+# axDown: Actions, New section or list item, Ctrl+Enter, the window's main action (docs/axDown/SPEC.md AD-12.8, AD-D10;
+# docs/axDown/nvda-test-plan.md, section 10b). On a list item a new item of its list after it, numbered on; elsewhere a
+# new heading of the section's level after the section; above the first heading the edge sound alone. Save keeps Ctrl+S.
+file continue.md Above the headings.\n\n# Shopping\n\n- milk\n- eggs\n\n1. first\n2. second\n3. third\n\n## Notes\n\nSome text.
+
+start down {temp}\continue.md
+expect focus continue.md
+
+# Goal: Add an item to a bulleted list
+# On "- milk": a new item under it with the same marker, the caret after the marker.
+keys down down down down
+expect focus {"name":"continue.md","role":"Text","value":"- milk"}
+keys ctrl+enter
+expect said ! List item added
+type butter
+expect focus {"name":"continue.md","role":"Text","value":"- butter"}
+expect text - eggs
+
+# Goal: Add an item to a numbered list
+# On "2. second": the new item is "3.", the one after it renumbered "4.".
+keys down down down down
+expect focus {"name":"continue.md","role":"Text","value":"2. second"}
+keys ctrl+enter
+expect said ! List item added
+type between
+expect focus {"name":"continue.md","role":"Text","value":"3. between"}
+expect text 4. third
+
+# Goal: Add a section after the one you are in
+# On the text of the level 2 section: a new heading of level 2 after it, a blank line before it as the file has them.
+keys ctrl+end
+expect focus {"name":"continue.md","role":"Text","value":"Some text."}
+keys ctrl+enter
+expect said ! Section added, heading 2
+# Check: One Ctrl+Z takes the new section back
+keys ctrl+z
+expect said ! Undone
+expect focus {"name":"continue.md","role":"Text","value":"Some text."}
+keys ctrl+enter
+expect said ! Section added, heading 2
+type More
+expect focus {"name":"continue.md","role":"Text","value":"## More"}
+
+# Check: Above the first heading Ctrl+Enter changes nothing
+# Not on a list item and in no section: the edge sound alone, and the text as it was.
+keys ctrl+home
+said
+keys ctrl+enter
+expect said ♪ Edge
+expect quiet 1000
+expect focus {"name":"continue.md","role":"Text","value":"Above the headings."}
+
+# Check: Ctrl+S still saves
+keys ctrl+s
+expect said ! Saved
+run findstr /c:"3. between" continue.md
+
+# Check: In navigation mode Ctrl+Enter adds nothing
+# The edge sound and the sentence that says how to edit, as for every command that would change the text.
+keys ctrl+space
+expect said ! Navigation mode
+said
+keys ctrl+enter
+expect said ♪ Edge
+expect said ! Navigation mode: press Ctrl+Space to edit
+expect focus {"name":"continue.md","role":"Text","value":"Above the headings."}

@@ -49,7 +49,9 @@ public static class AxDownApp
             new EditorTemplate("&Code block", "```\n{selection}{caret}\n```"),
         ],
         Moves: MoveCommands(),
-        Places: MarkdownKeys.Places);
+        Places: MarkdownKeys.Places,
+        // SPEC.md AD-12.8: Ctrl+Enter, the main action, adds another of what the caret is in (the maintainer, 2026-12-30).
+        MainAction: new EditorChange("&New section or list item", BundleKeys.MainAction, (text, caret, _) => Edit(MarkdownContinue.Add(text, caret)), AtCaret: true));
 
     /// <summary>
     /// Actions, Move (SPEC.md AD-12.7): each item one function of <see cref="MarkdownMove"/>, Alt with an

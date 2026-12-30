@@ -95,6 +95,13 @@ letter), and a `long.md` with headings and lines longer than the window.
 2. F12: the field "Go to line (now line n, column m)" is read with the correct numbers; type a number, Enter:
    "Line n of m" and the caret is at the start of that line; a number past the end lands on the last line; a word
    instead of a number: "Not a line number" and the caret has not moved; Escape returns to the editor where it was.
+2a. Shift+F12 (SPEC.md AD-2.9): "Line n of m", no field, the caret where it was; Navigate, Say the line number shows
+   the key.
+2b. F1, `say line numbers`, Enter: "Say line numbers, checked" (Alt+O, T shows the item checked). Down: NVDA reads
+   the line, then "Line 2", nothing of the line cut off; Page Down, Ctrl+End, Ctrl+H, and Ctrl+F to a word on another
+   line each end on the line's number; F12 with a number says its "Line n of m" alone. Hold Down over ten lines: one
+   number, the last line's. Left and Right within a line, a typed letter, and Enter say no number. Again F1, `say line
+   numbers`, Enter: "Say line numbers, not checked"; Down says the line alone. Close and reopen: the setting is kept.
 3. NVDA+End (NVDA+Shift+End in NVDA's laptop layout) reads the status bar: the name, "Line n, Column m", the encoding and the line ending.
 
 ## 5. Text size and font
@@ -269,6 +276,22 @@ On a copy of `manual_tests/axDown/_main.md`, or any Markdown file with headings 
 
 6. By ear, the maintainer's: the words of each move, and whether Alt+Page should stop at the line's own heading
    (it does) or go into the deeper sections under it.
+
+## 10b. New section or list item (SPEC.md AD-12.8, 2026-12-30)
+
+On a copy of `manual_tests/axDown/_main.md`, or any Markdown file with headings of two levels and lists.
+
+1. On an item of a bulleted list, Ctrl+Enter: "List item added"; Down and Up read the new item, its marker the
+   same, under the item and the lines nested in it, and what you type goes after the marker.
+2. On "2." of a numbered list of four, Ctrl+Enter: "List item added", the new item "3.", the ones after it now "4."
+   and "5.". On a task "- [x] done", the new item reads "- [ ] ".
+3. On a paragraph under a level 2 heading, Ctrl+Enter: "Section added, heading 2"; the caret after "## " on a line
+   after the section's last line, a blank line before it where the file has them. Inside a fenced code block the
+   same: the section the block is in.
+4. On a line above the first heading that is no list item: the edge sound, nothing changed.
+5. Ctrl+Z after any of them: "Undone", the whole change gone in one step. Ctrl+S still saves: "Saved".
+6. Ctrl+Space, then Ctrl+Enter: the edge sound and "Navigation mode: press Ctrl+Space to edit"; nothing changed.
+7. By ear, the maintainer's: the two sentences, and whether the caret lands where he wants to type.
 
 ## 11. Templates (SPEC.md AD-13, 2026-11-23)
 
