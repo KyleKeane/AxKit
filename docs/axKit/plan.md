@@ -2143,12 +2143,14 @@ infrastructure, then the build.
 
 - **The names of 7, one first letter each** (the maintainer's sitting of 2026-12-30, a draft he is still pondering;
   nothing renamed before his word, and the renames together at layer e): axAI (every AI conversation, cloud or local,
-  with the MCP tools), axBrowse, axClip, axData (spreadsheets, databases, web requests), axEdit (axDown and axJSON,
-  decided), axFile (with the media player), axHelp, axInbox (every notification), axJournal, axKeep, axList (today's
-  axTask), axMail, axNetwork, axOpen (today's axStart, with the recent files), axPlan (the calendar), axQuiz (interval
-  practice), axRead (axPreview, decided), axSettings (axKit's and Windows', the programs running), axTerminal, axVault
-  (axPass and axTemplate), axWorkflow (today's axAutomate); G, U, X, Y and Z free; axCalc retired in the draft. The
-  item "axKit: app names by the keyboard's ergonomics" holds the draft and the choices still his.
+  with the MCP tools), axBrowse, axClipboard, axData (spreadsheets, databases, web requests), axEdit (axDown and
+  axJSON, decided), axFile (with the media player), axGraph (mind maps, things and their links), axHelp, axInbox
+  (every notification), axJournal, axKeep, axList (today's axTask), axMail, axNetwork, axOpen (today's axStart, with
+  the recent files), axPlan (the calendar), axQuiz (interval practice), axRead (axPreview, decided), axSettings
+  (axKit's and Windows', the programs running), axTerminal, axUtility (small tools and the user's own scripts),
+  axVault (axPass and axTemplate), axWorkflow (today's axAutomate); X and Z with ideas (axXray, a look inside a window
+  NVDA cannot read; axZip, archives), Y free; axCalc retired in the draft. The item "axKit: app names by the
+  keyboard's ergonomics" holds the draft and the choices still his.
 - **axNetwork, the gate for every network connection** (his idea of 2026-12-30, for 7; designed with him before
   anything is built): every connection axKit makes goes through it, an AI in the cloud, a chat server on the network,
   the web reader, mail, web requests, GitHub, the update check, the report sender, the model's download; each one an
