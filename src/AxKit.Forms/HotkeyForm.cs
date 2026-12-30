@@ -234,6 +234,29 @@ public abstract class HotkeyForm : AxKitForm
     protected void ShowMatches(IReadOnlyList<string> labels, string nothing, string name, int index) =>
         Matches.FillMatches(labels, nothing, name, index);
 
+    // ---- the window base's hooks, written once for every hotkey window over the field and the matches (axHelp, which
+    // shows a text in their place, writes its own) ----
+
+    protected override void HideForNotice()
+    {
+        SearchField.Visible = false;
+        Matches.Visible = false;
+    }
+
+    protected override void ShowAfterNotice()
+    {
+        SearchField.Visible = true;
+        Matches.Visible = true;
+    }
+
+    protected override Control FocusTarget => SearchField;
+
+    protected override void ApplyFont(Font font)
+    {
+        SearchField.Font = font;
+        Matches.Font = font;
+    }
+
     /// <summary>
     /// The keys that move through the matches with the caret kept in the field (AS-3.3, CP-2.4), as commands of the
     /// window's list (app-kit AK-2): the app's next and previous, Page Down, Page Up, and the app's first and last. The

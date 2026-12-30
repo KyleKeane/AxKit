@@ -93,27 +93,6 @@ public sealed class ClipForm : HotkeyForm
 
     protected override string Shortcuts => HelpText.Shortcuts;
 
-    protected override void HideForNotice()
-    {
-        SearchField.Visible = false;
-        Matches.Visible = false;
-    }
-
-    protected override void ShowAfterNotice()
-    {
-        SearchField.Visible = true;
-        Matches.Visible = true;
-    }
-
-    protected override Control FocusTarget => SearchField;
-
-    protected override void ApplyFont(Font font)
-    {
-        SearchField.Font = font;
-        Matches.Font = font;
-    }
-
-
     protected override IEnumerable<string> DiagnosticsLines =>
     [
         $"Items: {_history.Items.Count}, {(_paused ? "paused" : "recording")}, history in memory",

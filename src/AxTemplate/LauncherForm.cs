@@ -123,26 +123,6 @@ public sealed class LauncherForm : HotkeyForm
 
     protected override string Shortcuts => HelpText.LauncherShortcuts;
 
-    protected override void HideForNotice()
-    {
-        SearchField.Visible = false;
-        Matches.Visible = false;
-    }
-
-    protected override void ShowAfterNotice()
-    {
-        SearchField.Visible = true;
-        Matches.Visible = true;
-    }
-
-    protected override Control FocusTarget => SearchField;
-
-    protected override void ApplyFont(Font font)
-    {
-        SearchField.Font = font;
-        Matches.Font = font;
-    }
-
     protected override IEnumerable<string> DiagnosticsLines =>
     [
         $"Templates: {_templates.Count}",

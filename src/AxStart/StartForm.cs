@@ -90,29 +90,8 @@ public sealed class StartForm : HotkeyForm
 
     protected override string Shortcuts => HelpText.Shortcuts;
 
-    protected override void HideForNotice()
-    {
-        SearchField.Visible = false;
-        Matches.Visible = false;
-    }
-
-    protected override void ShowAfterNotice()
-    {
-        SearchField.Visible = true;
-        Matches.Visible = true;
-    }
-
-    protected override Control FocusTarget => SearchField;
-
     /// <summary>What Start run through axKit Tools would start (docs/axKit/mcp.md MC-7.3): the selected program's name.</summary>
     protected override AxKit.Core.Mcp.RunTarget McpTarget() => AxKit.Core.Mcp.RunTarget.Of(Selected?.Name ?? string.Empty);
-
-    protected override void ApplyFont(Font font)
-    {
-        SearchField.Font = font;
-        Matches.Font = font;
-    }
-
 
     protected override IEnumerable<string> DiagnosticsLines =>
     [
