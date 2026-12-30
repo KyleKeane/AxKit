@@ -1,0 +1,190 @@
+# The apps of 7, one letter each
+
+**Architectural canon.** The maintainer, 2026-12-30: these apps "will be the units of everything and should be
+treated with extreme respect as architectural canon unless something drastic happens in the future i will stick with
+this". Every inventory of axKit (the commands, the capabilities, the components, the workflows, the keys, the data
+places, the outside calls) is to be reframed around them; a change to this list is his alone.
+
+The names of axKit's apps from release 7, confirmed by the maintainer on 2026-12-30 ("i really like this please lock
+this in"): one plain word each, every first letter different, so that ax and a letter names one app. Each entry has
+the app's core features and where it comes from: the code it is built from when that code exists today, or "New"
+when nothing of it is written. Nothing here is built or renamed yet: the plain renames happen once, before layer a
+records its baseline, as a fresh start ("old words should not work after the rename ... you should not try to keep
+old crap that is deprecated": no former command words, no aliases); the joins at layer e, with the chat apps' merge; the new apps are designs of 7, each with its
+item (plan.md, "Later apps"). A behaviour of a built app is its own `SPEC.md`'s, never this page's.
+
+## Two doors, held hard
+
+His word with the names: network connections "extremely managed through axnetwork", and AI "extremely controlled
+through axai".
+
+- **axNetwork is the one door to the network.**
+  - Every connection axKit makes is an entry of axNetwork's list: what it reaches, which app asked, whether it is
+    open, what has crossed. Shut until the user opens it; closing it disconnects at once.
+  - axKit's own requests pass through it in code: the update check and download, the report sender, a chat server on
+    the network, the model's download, and later axBrowse, axMail, axData's web requests and GitHub. Today each is
+    marked by its "Outside call" comment (B-17) and listed in `outside-calls.md`: those are the places it takes over.
+  - The programs an access layer starts (Claude Code, a shell, Git, an MCP server) reach the network themselves.
+    axNetwork holds them by whether they start at all (their entry opened first) and, a question for the design,
+    by a Windows Firewall rule per program.
+  - An app whose connection is shut says so and names axNetwork, and keeps its full use locally (rule 8).
+  - His picture: a gate in a wall, "a real world thing to help people think about their vulnerabilities".
+- **axAI is the one door to AI.**
+  - Every AI that axKit lets act or speak is started, set and seen in axAI: a cloud agent (Claude Code, later a
+    second agent of the same kind), a local model, AI help's answers (Shift+F1), the rewrite key's program.
+  - What an AI may do is granted in axAI and nowhere else: which AI, which MCP tools, which apps' doors of axKit Tools
+    (each closed by default today), and whether it may run commands. One list shows every grant; revoking one ends it.
+  - Rule 11 holds everywhere an AI's words or requests reach the user: the caution from `AiCaution`, never written
+    afresh. axHelp itself has no AI (its local design, no neural network); where it would ask one, it asks through axAI.
+  - An AI reaches the network only through axNetwork: an AI's connection is an entry there like any other.
+
+## The network, app by app (the inventory, 2026-12-30)
+
+His word: "we should start with an inventory of network calls that other apps might need, i think they should have
+none if at all possible and i do like the routing through the single app for small things".
+
+- **The door is already one place in the code.** Every network request axKit's own code makes is made by a client
+  of `AxKitHttp` (`src/AxKit.Core/AxKitHttp.cs`), and every request of those clients passes one handler,
+  `NetworkDoor`, as it is sent; no other code makes a request (AX-11.11; `outside-calls.md` lists every one). So his
+  question, whether axNetwork switches an app's connection off or carries its data between windows, has a plain
+  answer: no window carries another's data. Each app's request goes out from its own process through the shared
+  door; the door asks axNetwork's state (open or shut, per connection) before it lets the request go, and writes
+  what crossed to the record axNetwork reads. Switching off and routing are the same backend: the door. axNetwork is
+  the window over it.
+- **Today: 13 network requests, under three targets** (`outside-calls.md`):
+  - GitHub: the update check, the update's download, the report sender and the public block list it reads first.
+    Shared by every app: the "small things", each one connection of axKit's own in axNetwork's list.
+  - Chat servers: axChatLocal's server on this computer or the local network (its models, the conversation).
+  - Hugging Face: axChatLocal's one download of the model, on the user's press.
+- **Programs that reach the network themselves**, started by an access layer, outside the door: Claude Code
+  (axChatCloud, axHelp), the shell and every command typed in it (axTerminal), MCP servers (axMCP; remote ones are
+  never started today), the installers of Install it now, and what Windows opens for a file or a link. axNetwork
+  holds these by whether they start at all (their entry opened first) and, a question for the design, by a Windows
+  Firewall rule per program (axKit writes one today, an outbound block for axChatLocal's server, with the user's
+  administrator yes).
+- **What each app of 7 needs**:
+  - None, the network never reached: axClipboard, axEdit, axFile, axGraph, axHelp, axInbox, axJournal, axKeep,
+    axList, axOpen, axQuiz, axRead (text from pictures is Windows' own reader, on this computer), axSettings
+    (Wi-Fi and Bluetooth are Windows' own settings, not a request of axKit's), axVault, axXray, axZip.
+  - Through axNetwork's door: axAI (a cloud agent's program, a chat server, the model's download), axBrowse (pages),
+    axMail (mail and messaging services), axData (web requests alone; sheets and databases are local), axPlan (only
+    if a service's calendar is ever synced; local first), GitHub's side of Git (push, pull, issues).
+  - Programs the user starts, reaching what they reach: axTerminal's shell, axWorkflow's run steps, axUtility's
+    scripts; each start the user's act, shown in axNetwork as a program that may reach the network.
+  - axKit's own, shared by all: the update check and download, the report sender.
+
+## The apps
+
+- **A, axAI**: every conversation with an AI, and every AI's permissions
+  - Core features
+    - Conversations with a cloud agent (Claude Code) and a local model, one window; each conversation says its kind of
+      connection and never moves between local and cloud.
+    - The MCP servers' tools: see what a server offers, run a tool by hand, give a tool to an AI.
+    - The one list of every AI's grants (above), and AI help's settings.
+  - From the codebase
+    - axChatCloud (`src/AxChatCloud`, the conversation window over Claude Code's stream) and axChatLocal
+      (`src/AxChatLocal`, a local server, kept conversations, the model download), merged at layer e (item "axChat:
+      the two chat windows become one app at layer e").
+    - axMCP (`src/AxMCP`, the navigator of MCP servers and their tools).
+    - AI help (Shift+F1), the caution (`AxKit.Core/AiCaution`), the permissions of axKit Tools (`docs/axKit/mcp.md`).
+- **B, axBrowse**: the web, read as text
+  - Core features: a page as headings, links and paragraphs to read like a transcript; follow a link; no web view
+    (B-10); every page through axNetwork.
+  - From the codebase: New (the AxWeb idea of 2026-10-23); the reading keys of axRead.
+- **C, axClipboard**: the history of what you copy
+  - Core features: kept in the background; one key from anywhere brings a search over everything copied, newest
+    first; Enter pastes into the program you were in; a sensitive app, opened by the user.
+  - From the codebase: axClip (`src/AxClip`, the hotkey window), renamed.
+- **D, axData**: data as tables
+  - Core features: spreadsheets (CSV and the common sheet formats) read row by row and cell by cell, and changed;
+    a database's tables and a query field (SQLite); a web request and its answer as a list, through axNetwork; a
+    budget as one kind of sheet. No calculator of its own: "i do not want to try to handle calculations ourselves".
+  - From the codebase: New (axSQL, axHTTP and axBudget of the plan); the list and the item window.
+- **E, axEdit**: every text file
+  - Core features: Markdown, plain text and JSON in one editor; navigation by heading, paragraph, list item and JSON
+    structure; Ctrl+Enter adds a section or a list item; the line number on a key; JSON's Format and repair.
+  - From the codebase: axDown (`src/AxDown`) and axJSON (`src/AxJSON`), both on the text editor shell
+    (`TextEditorForm`), joined at layer e.
+- **F, axFile**: files and folders, and playing them
+  - Core features: one folder as a plain list; open, rename, delete, cut, copy, paste, new folder; play the folder in
+    view, audio and video, as an album or an audiobook.
+  - From the codebase: axFile (`src/AxFile`); the player from axMedia (`src/AxMedia`), joining it (item "axFile plays
+    a folder of audio and video").
+- **G, axGraph**: mind maps
+  - Core features: things and the links between them, moved through by keys, each with its details; later, graphs of
+    numbers.
+  - From the codebase: New (the far-future window for things and their links, `framework.md` FW-4.13).
+- **H, axHelp**: the local helper
+  - Core features: a request in plain words answered by rules, from axKit's own documents and commands; its rules as a
+    list the user changes; guided learning. No AI of its own.
+  - From the codebase: axHelp (`src/AxHelp`, a hotkey window over Claude Code today), rebuilt local (plan
+    `local-help.md`); its Claude Code part moves to axAI.
+- **I, axInbox**: every notification in one list
+  - Core features: Windows' notifications and axKit's in one list, newest first, read, acted on, cleared.
+  - From the codebase: New (the far-future "one list of notifications"); axKit's own events (`EventKind`).
+- **J, axJournal**: a dated journal
+  - Core features: entries written and read back by date; local only.
+  - From the codebase: New.
+- **K, axKeep**: quick capture
+  - Core features: one key from anywhere, type or paste, Enter, and it is kept, like a post-it note; the notes newest
+    first, moved to axList or axJournal, or thrown away.
+  - From the codebase: New; the hotkey window.
+- **L, axList**: lists from templates
+  - Core features: a plain list to full task management, by template; one file per item; lists filtered and sorted.
+  - From the codebase: axTask (`src/AxTask`, the item window), renamed.
+- **M, axMail**: mail and messages from people
+  - Core features: mail read and written; later messaging services, as each allows a client of one's own; every
+    connection through axNetwork.
+  - From the codebase: New (axMail and axMessage of the plan).
+- **N, axNetwork**: the one door to the network (above)
+  - From the codebase: New; the Outside call comments and `outside-calls.md`, the updater, the report sender.
+- **O, axOpen**: open what you had
+  - Core features: one key from anywhere; the apps and programs, the recent files, the recent folders, each its own
+    list on its own key, never one search filtered awkwardly (his caution).
+  - From the codebase: axStart (`src/AxStart`, the hotkey window), renamed; axRecent of the plan joins it.
+- **P, axPlan**: the calendar and the plan of the day
+  - Core features: the days and their appointments; the free time in whole blocks; the plan of the day from
+    axList's work.
+  - From the codebase: New (axCalendar and the plan of the day of the plan).
+- **Q, axQuiz**: interval practice
+  - Core features: collections of anything to learn, each asked again after an interval that grows or shrinks; the
+    key curriculum as one set.
+  - From the codebase: New (the practice app of 2026-12-20); the item window.
+- **R, axRead**: read a file without changing it
+  - Core features: every reading key of the editor, read-only; the text taken out of a zip, a PDF, a Word document
+    or a picture (the extraction tool).
+  - From the codebase: axPreview (`src/AxPreview`, the text editor shell), renamed.
+- **S, axSettings**: every setting in one place
+  - Core features: axKit's own settings; Windows' settings, Wi-Fi and Bluetooth first; the programs running, the
+    services and the programs that start at sign-in.
+  - From the codebase: axProcess (`src/AxProcess`) joins it; axKit's settings today in each window's Options.
+- **T, axTerminal**: the command line
+  - Core features: your shell's output as a transcript, your commands passed to it; a command an AI handed in says
+    so first (rule 11).
+  - From the codebase: axTerminal (`src/AxTerminal`), as it is.
+- **U, axUtility**: small tools and your own scripts
+  - Core features: one list of small tools and scripts, each with a clear interface, run from the list or a key of
+    the user's.
+  - From the codebase: New (the plan's custom keys to scripts).
+- **V, axVault**: passwords, secrets and templates
+  - Core features: passwords and secrets kept encrypted; templates put in where the caret is; encrypted folders.
+  - From the codebase: axPass (`src/AxPass`) and axTemplate (`src/AxTemplate`), joined (item "axPass: axTemplate
+    folds into axPass"), renamed.
+- **W, axWorkflow**: workflows
+  - Core features: workflows as lists of steps, read and run; later found by the workflow discovery program.
+  - From the codebase: axAutomate (`src/AxAutomate`), renamed.
+- **X, axXray**: look inside a window NVDA cannot read
+  - Core features: a window's objects and what UI Automation sees of each; later, the screen parser that finds an
+    inaccessible window's objects and acts on them.
+  - From the codebase: New.
+- **Y**: free.
+- **Z, axZip**: archives
+  - Core features: zip a folder, take a zip apart, read what is inside before taking it out.
+  - From the codebase: axFile's zip and unzip, moved into an app of its own.
+
+## Retired, and out of the list
+
+- axCalc (`src/AxCalc`) is retired at layer e: no calculator of axKit's own.
+- axAudio, an audio workshop, was considered and left out.
+- Not apps, so no letter: the rewrite key (its program chosen in axAI), axKit's own file and folder picker (a piece
+  every window uses), the axKit Tools broker. "axKit" stays the bundle's name and its command.

@@ -1582,7 +1582,9 @@ the recommendation first; what he decided is below, each decided and not built. 
 page or of a specification says otherwise, these stand. What is marked as the assistant's reading is his to
 change.
 
-**axHome, the main app.**
+**axHome, the main app.** Overtaken on 2026-12-30 by the apps of 7 (`apps-of-7.md`; his word, "axhome is gone
+indeed"): its inboxes go to axInbox, its apps and access layers to axOpen, axKit's settings to axSettings. The
+answers below are kept as the record of 2026-12-25.
 
 1. *Its name is axHome*, heard and typed, like every other app (his words: "axHome which should launch by the
    full name including axHome so it is consistent with other apps"). It takes back the name axKit in speech,
@@ -2141,8 +2143,9 @@ no library dependency (B-10), local first (B-15), on plain files in clear format
 read and change as easily as the app does. The order the user set for any of them: the specification, then the
 infrastructure, then the build.
 
-- **The names of 7, one first letter each** (the maintainer's sitting of 2026-12-30, a draft he is still pondering;
-  nothing renamed before his word, and the renames together at layer e): axAI (every AI conversation, cloud or local,
+- **The names of 7, one first letter each** (the maintainer's sitting of 2026-12-30, confirmed the same day as
+  architectural canon; `apps-of-7.md` has each app's core features, the code it comes from and the network app by
+  app; the plain renames once before layer a records its baseline, the joins at layer e): axAI (every AI conversation, cloud or local,
   with the MCP tools), axBrowse, axClipboard, axData (spreadsheets, databases, web requests), axEdit (axDown and
   axJSON, decided), axFile (with the media player), axGraph (mind maps, things and their links), axHelp, axInbox
   (every notification), axJournal, axKeep, axList (today's axTask), axMail, axNetwork, axOpen (today's axStart, with
