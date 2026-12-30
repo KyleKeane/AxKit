@@ -36,7 +36,7 @@ dotnet build AxKit.sln
 4. The window hides; only Quit axStart and Windows' end close it, since the keys live as long as the window does (registered by the start before the window is made, `HotkeyForm.RegisterAtStart`, SPEC.md AS-1.1, and let go at its end).
 5. Run the `accessibility-review` skill on a change here before it is pushed, and hear it with NVDA following the test plan at the time `docs/axKit/process.json` gives.
 
-## Gotchas already learned
+## Gotchas
 
 - The hidden window is not in the Window menu's window list (`WindowMenu.OpenWindows` takes visible windows only), which is why the hand-over needs `AppMessage.SendTo` and `FindRunning`.
 - Hiding a window does not give the focus back by itself: Windows activates one of this process's own hidden windows, NVDA goes on showing the program from before, and typing goes nowhere. `ShowWindowInFront` keeps the foreground window when it is another program's (`ForegroundReturn.Remember`, the base's `_front`), and `GiveForegroundBack`, the one rule (`ForegroundReturn.GiveBack`), calls `SetForegroundWindow` on it whenever this process holds the front with the window hidden, allowed because the process is in front at that moment: as the window hides, on an activation while hidden, and three seconds after a start, which leaves the front to the program started.

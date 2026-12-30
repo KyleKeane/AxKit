@@ -4,11 +4,11 @@ axTemplate keeps your templates: pieces of text you write once and put in again 
 
 ## Install
 
-axTemplate is part of axKit. Installing axKit (see the axKit guide in the Help, About) gives you a Start menu entry `axKit axTemplate` and a console command `axTemplate`. Any axKit window starts one too: Alt+K, Apps, axTemplate.
+axTemplate is part of axKit. Installing axKit (see the axKit guide: Help, About, axKit guide) gives you a Start menu entry `axKit axTemplate` and a console command `axTemplate`. Any axKit window starts one too: Alt+K, Apps, axTemplate.
 
 ## Start
 
-Starting axTemplate shows the browser. Its window ends its title in "- axTemplate", and the focus starts in the list of your templates, on the left. With no template yet, the list has one line: "No templates yet: Ctrl+N makes one".
+Starting axTemplate shows the browser. Its window's title is "Templates, axTemplate", and the focus starts in the list of your templates, on the left. With no template yet, the list has one line: "No templates yet: Ctrl+N makes one".
 
 The launcher needs no start of yours. It runs in the background from the moment axKit is installed or updated, and again each time you sign in to Windows, so Ctrl+Shift+Right bracket (the closing square bracket, two keys right of P) brings it up from any program. To have it not start by itself, turn off Options, General, Start with Windows in the launcher's window. Starting axTemplate also starts the launcher when it is not running.
 
@@ -97,7 +97,7 @@ In the browser, Options, Filter and Sort by arrange the list; Ctrl+Delete clears
 
 ## Updates
 
-The Help, Check for updates.
+One update brings every app of axKit up to date. axTemplate asks for a newer axKit when it starts, unless Options, Check for updates at start is off, and offers it in a notice where Enter and Escape keep the version you have; Help, Check for updates asks at any time.
 
 ## If something goes wrong
 
@@ -108,10 +108,14 @@ The Help, Check for updates.
 - Enter pasted nothing: when another window came to the front in between, or Windows did not take the paste key, nothing is pasted, no sound of success plays, and the text waits on the clipboard for Ctrl+V. A program that runs as administrator takes no keys from the launcher, and Windows does not tell the launcher so: you may hear the sound of success though nothing was pasted. Paste there yourself, or use Shift+Enter.
 - Options, Developer, Copy diagnostics copies what helps a bug report.
 
-## About
+## Filter and sort
 
-The Help, About.
+Options, Filter (Alt+O, then F) shows only what has a text in its name: type part of a name, Enter, and the list holds only those rows and says so in its name, "Home, 4 items, filter tap, 1 shown". An empty text clears the filter, and so does Ctrl+Delete in the list; going into another list drops it. Options, Sort by puts the list in the order of its names, or back in its own order. Both are the same in every list of axKit's navigators, and neither changes anything that is stored.
+
+## About axTemplate
+
+axTemplate is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), free software under the GNU AGPL 3. Help, About names the version, and its Licence has the terms (`NOTICE.md`).
 
 ## Disclaimer
 
-axTemplate comes with no warranty; see the licence in the Help, About.
+axTemplate comes with no warranty of any kind, and you use it at your own risk; the full disclaimer is in `NOTICE.md` (Help, About, Licence).

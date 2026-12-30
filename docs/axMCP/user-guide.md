@@ -1,9 +1,11 @@
 # axMCP user guide
 
+**axMCP, access layer for MCP servers.** axMCP only starts the servers and talks to them for you; the servers are
+programs of their makers', and do the work under their makers' terms.
+
 axMCP shows the MCP servers your computer knows and lets you run them by hand: start one, see what it offers, fill a
 tool's arguments and read the result. It is part of axKit, a bundle of apps for people who use a screen reader; it was
-built for and with NVDA. It is an access layer: the servers are programs of their makers', which axMCP starts and talks
-to for you.
+built for and with NVDA.
 
 ## Install
 
@@ -98,7 +100,7 @@ memory out of a crash report: a crash never sends them to Microsoft.
 
 ## Updates
 
-Help, Check for updates says whether a newer axKit exists.
+One update brings every app of axKit up to date. axMCP asks for a newer axKit when it starts, unless Options, Check for updates at start is off, and offers it in a notice where Enter and Escape keep the version you have; Help, Check for updates asks at any time.
 
 ## If something goes wrong
 
@@ -112,11 +114,11 @@ again. A call that gets no answer in 60 seconds is given up and said.
 
 Options, Filter (Alt+O, then F) shows only what has a text in its name: type part of a name, Enter, and the list holds only those rows and says so in its name, "Home, 4 items, filter tap, 1 shown". An empty text clears the filter, and so does Ctrl+Delete in the list; going into another list drops it. Options, Sort by puts the list in the order of its names, or back in its own order. Both are the same in every list of axKit's navigators, and neither changes anything that is stored.
 
-## About
+## About axMCP
 
-axMCP is part of axKit by Dr. Kyle Keane, www.kylekeane.com. Help, About has the licence and the version.
+axMCP is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), free software under the GNU AGPL 3. Help, About names the version, and its Licence has the terms (`NOTICE.md`).
 
 ## Disclaimer
 
-axMCP comes with no warranty; see the licence (Help, About, Licence). The servers are their makers' programs under
+axMCP comes with no warranty of any kind, and you use it at your own risk; the full disclaimer is in `NOTICE.md` (Help, About, Licence). The servers are their makers' programs under
 their makers' terms; what a tool does when you call it is between you and that program.

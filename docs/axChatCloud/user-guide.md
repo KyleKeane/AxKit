@@ -13,7 +13,7 @@ axChatCloud talks to Claude Code over its stream: Claude Code runs as one proces
 - Windows 10 (version 1809 or later) or Windows 11.
 - Claude Code, installed and logged in. If it is missing, axChatCloud tells you and gives you the install command. To install it yourself, open Windows PowerShell and run `irm https://claude.ai/install.ps1 | iex`, then run `claude` once and follow the login steps. Claude Code needs a Claude subscription (Pro, Max, Team or Enterprise) or a Console account.
 
-## Install axChatCloud
+## Install
 
 axChatCloud is one app of **axKit**, one program that holds several apps for screen reader users. Download `install.cmd` from the latest release on the releases page (https://github.com/KyleKeane/AxKit/releases) and double-click it. It fetches the latest axKit and installs it; press a key when it is done. If you have the zip instead, extract it and double-click the `install.cmd` inside. If Windows SmartScreen warns about an unknown publisher, choose More info, then Run anyway.
 
@@ -184,7 +184,7 @@ axChatCloud runs Claude Code as one process that writes what happens line by lin
 
 ## Updates
 
-New versions are published on GitHub. When axChatCloud starts, it asks GitHub once whether there is a newer one; Options, "Check for updates at start" turns that off, for every app. If there is one, the update notice opens by itself: Enter and Escape both keep the version you have (Later), so one Enter never installs; to update, Tab to an install button. A "System:" line in the conversation records it.
+One update brings every app of axKit up to date. axChatCloud asks for a newer axKit when it starts, unless Options, Check for updates at start is off, and offers it in a notice where Enter and Escape keep the version you have; Help, Check for updates asks at any time. One Enter never installs: to update, Tab to an install button. A "System:" line in the conversation records the notice.
 
 Help, "Check for updates (axKit 1.0.0)" names the version you have, asks GitHub at any time and tells you either way. It is always there, so after skipping a version you can look again. While a newer version is known, Help, "Update to axKit 1.0.1" is below it and shows what is new, with four buttons. I accept all terms, install and restart downloads and installs the new version while axChatCloud stays open, then closes axChatCloud and starts the new version on the same folder; if you had a conversation open, it is picked up again. I accept all terms, install and close installs it and closes without starting it again. One progress bar covers the download and the installation, and NVDA reports it the way it reports any progress bar (beeps or percentages, by your NVDA settings). Escape during the download cancels it and keeps the version you have; once the installation has begun it runs to the end, a few seconds. Open release page opens it in the browser. Later, the answer of Enter and of Escape, keeps the version you have, and the Help menu offers the update until you take it. Help, About, Version names the version you have, the latest release on GitHub and where the settings and logs are.
 
@@ -199,10 +199,10 @@ Help, "Check for updates (axKit 1.0.0)" names the version you have, asks GitHub 
 
 ## About axChatCloud
 
-axChatCloud is made by Dr. Kyle Keane, www.kylekeane.com. It is free software under the GNU AGPL 3 (the `LICENSE` file next to the program), with the terms in `NOTICE.md` (Help, About, Licence): use it, study it, change it and share it; a changed version that is shared gives its source under the same licence and carries a name of its own.
+axChatCloud is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), free software under the GNU AGPL 3. Help, About names the version, and its Licence has the terms (`NOTICE.md`). Use it, study it, change it and share it; a changed version that is shared gives its source under the same licence and carries a name of its own.
 
 ## Disclaimer
 
-axChatCloud is free software offered under the GNU AGPL 3, with the terms and the full disclaimer in `NOTICE.md` (Help, About, Licence). It is provided "as is" and "as available", without warranty of any kind, express or implied, including but not limited to the implied warranties of merchantability, fitness for a particular purpose, title and non-infringement. The developer has no obligation to provide support, maintenance, updates or corrections. To the fullest extent permitted by law, the developer is not liable for any claim, damages or other liability, whether in contract, tort or otherwise, arising from or in connection with the software or its use, including loss of data or work and anything done, said or charged by Claude Code or the services behind it. You use axChatCloud at your own risk.
+axChatCloud comes with no warranty of any kind, and you use it at your own risk; the full disclaimer is in `NOTICE.md` (Help, About, Licence). What Claude Code does, says or charges is Claude Code's and its service's, not axChatCloud's.
 
 Everything you type goes to Claude Code and, through it, to Anthropic under Anthropic's own terms; the developer has no access to it. Claude Code can create, change and delete files and run commands in your project folder: what you allow it to do is your responsibility. axChatCloud is an independent project, not affiliated with or endorsed by Anthropic. Claude and Claude Code are products of Anthropic.

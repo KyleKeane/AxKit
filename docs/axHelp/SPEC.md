@@ -1,4 +1,4 @@
-# axHelp, access layer for Claude Code: specification
+# axHelp — Specification
 
 Status: built, as two hotkeys into one conversation in axChatCloud, with axDescribe merged in (HE-D2).
 Requirements are numbered HE-n.m. The bundle's rules are `docs/axKit/SPEC.md` (AX-7 accessibility, AX-8 keys, AX-11
@@ -37,7 +37,7 @@ agreement (AX-11.4) asked the first time.
   Code asks before it moves anything, and says what it did.
 - Start menu, axKit axHelp: axHelp's own window, a text naming the two hotkeys; Enter opens the conversation.
 
-## 4. Requirements
+## 4. Functional requirements
 
 ### HE-1 Launch, the background process, the hand-over
 
@@ -384,7 +384,7 @@ names them all (`HelpText.Shortcuts`).
 (`MainForm.AxKitToolsArguments`, FR-9.7), `--title` and the "message" hand-over
 (`MainForm.TakeHandOver`, FR-9.2). `HotkeyForm`'s part: `OnHotkey`, `ExtraHotkeys` (the screenshot's key, without a name: kept out of Options and said by axHelp's own text).
 
-## 6. Decisions
+## 6. Design decisions
 
 - **HE-D1 axChatCloud is the conversation.** The user asked for axHelp as a seamless conversation just like
   axChatCloud's, with past conversations and agent work. axChatCloud has every one of these, checked with NVDA over many releases; a

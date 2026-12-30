@@ -83,16 +83,20 @@ Everything you change is kept in `%APPDATA%\AxKit\axMedia.json`: the speed, Say 
 
 ## Updates
 
-axMedia checks for a newer axKit when it starts and offers it in a notice; the Help menu has Check for updates at any time. One update brings every app of axKit up to date.
+One update brings every app of axKit up to date. axMedia asks for a newer axKit when it starts, unless Options, Check for updates at start is off, and offers it in a notice where Enter and Escape keep the version you have; Help, Check for updates asks at any time.
 
 ## If something goes wrong
 
 axMedia's log is `%LOCALAPPDATA%\AxKit\logs\axMedia.log`; Help, Diagnostics, Copy diagnostics copies its end with the versions, for a bug report. "Cannot play …: this kind of file is not supported" means Windows has no decoder for the file; the Microsoft Store has free ones for OGG, Opus and several video formats.
 
+## Filter and sort
+
+Options, Filter (Alt+O, then F) shows only what has a text in its name: type part of a name, Enter, and the list holds only those rows and says so in its name, "Home, 4 items, filter tap, 1 shown". An empty text clears the filter, and so does Ctrl+Delete in the list. Options, Sort by Name puts the queue itself in the order of the names, so that the files play in that order; Sort by The order added puts it back. Filter and sort are the same in every list of axKit's navigators.
+
 ## About axMedia
 
-axMedia is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), GNU AGPL 3 licence. The Help menu's About names the version and the licence.
+axMedia is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), free software under the GNU AGPL 3. Help, About names the version, and its Licence has the terms (`NOTICE.md`).
 
 ## Disclaimer
 
-axMedia decodes with the codecs Windows has and changes nothing in your files.
+axMedia comes with no warranty of any kind, and you use it at your own risk; the full disclaimer is in `NOTICE.md` (Help, About, Licence). axMedia decodes with the codecs Windows has and changes nothing in your files.

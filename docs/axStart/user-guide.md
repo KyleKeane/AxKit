@@ -47,7 +47,7 @@ axStart holds two more keys, from any program.
 
 These two keys were axHelp's until axHelp moved to Ctrl+Shift+Semicolon and Ctrl+Shift+Apostrophe.
 
-## Options
+## Settings
 
 - **Options, Hotkeys, Search programs**: press the key you want to bring axStart up, with Ctrl, Alt or the Windows key in it, then Enter. "Hotkey Ctrl+Alt+K" when it is set; "Ctrl+Alt+K is taken by another program" when another program holds it, and the old key stays. If the hotkey is taken when axStart starts, axStart shows itself once with a notice saying so, so that you can choose another.
 - **Options, Hotkeys, Add a task** and **Run an automation**: the same for those two keys; Turn it off in the notice gives a key to nothing.
@@ -75,7 +75,7 @@ Each menu with its commands and their keys, as the window lists them:
 
 ## Updates
 
-axStart offers a new axKit release as every axKit window does. An update stops axStart and starts it again in the background.
+One update brings every app of axKit up to date. axStart asks for a newer axKit when it starts, unless Options, Check for updates at start is off, and offers it in a notice where Enter and Escape keep the version you have; Help, Check for updates asks at any time. An update stops axStart and starts it again in the background.
 
 ## If something goes wrong
 
@@ -85,6 +85,10 @@ axStart offers a new axKit release as every axKit window does. An update stops a
 - **A program will not start**: axStart says why, in Windows' words, and stays open.
 - The log is in `%LOCALAPPDATA%\AxKit\logs\axStart.log`; it never holds the names of the programs you start.
 
-## About
+## About axStart
 
-axStart is an app of the axKit bundle by Dr. Kyle Keane (www.kylekeane.com), released under the GNU AGPL 3 licence. Help, About has the version, the licence and the full disclaimer.
+axStart is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), free software under the GNU AGPL 3. Help, About names the version, and its Licence has the terms (`NOTICE.md`).
+
+## Disclaimer
+
+axStart comes with no warranty of any kind, and you use it at your own risk; the full disclaimer is in `NOTICE.md` (Help, About, Licence).

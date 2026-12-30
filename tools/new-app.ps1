@@ -111,7 +111,8 @@ $written = New-Object System.Collections.Generic.List[string]
 function Expand([string]$template) {
     $text = $template.Replace('{{Name}}', $Name).Replace('{{Project}}', $Project).Replace('{{Short}}', $short).Replace('{{Name}}', $Name)
     $text = $text.Replace('{{Verb}}', $Verb).Replace('{{P}}', $Prefix).Replace('{{What}}', $what).Replace('{{Date}}', $today)
-    return $text.Replace('{{Args}}', $argumentText).Replace('{{OpensWhat}}', $opensWhat).Replace('{{Constant}}', $constant)
+    # The long dash of the spec's title, written here by its code so that the script stays ASCII (tools/script-lint.ps1).
+    return $text.Replace('{{Args}}', $argumentText).Replace('{{OpensWhat}}', $opensWhat).Replace('{{Constant}}', $constant).Replace('{{Dash}}', [string][char]0x2014)
 }
 
 function New-TextFile([string]$relative, [string]$template) {
@@ -548,7 +549,7 @@ public sealed class {{Short}}Tests
 
 # ---- the documents ----
 New-TextFile "docs\$Name\SPEC.md" @'
-# {{Name}} specification
+# {{Name}} {{Dash}} Specification
 
 Status: first draft written by `tools/new-app.ps1` on {{Date}}; nothing below is decided yet. Requirements are
 numbered {{P}}-n.m. The bundle's rules are `docs/axKit/SPEC.md` (AX-7 accessibility, AX-8 keys); "SPEC.md" in
@@ -562,7 +563,7 @@ numbered {{P}}-n.m. The bundle's rules are `docs/axKit/SPEC.md` (AX-7 accessibil
 
 ## 3. Scenarios
 
-## 4. Requirements
+## 4. Functional requirements
 
 ### {{P}}-1 Start
 
@@ -588,9 +589,11 @@ Every key is bundle-wide (AX-8) or window-specific, in `{{Project}}Keys`. None o
 The window is `src/{{Project}}` on the bundle's navigator, `AxKit.Forms/ItemForm`; the pure code is `src/{{Project}}.Core`, tested in
 `tests/{{Project}}.Tests`.
 
-## 6. Decisions
+## 6. Design decisions
 
-## 7. Testing
+## 7. Open questions
+
+## 8. Status
 
 The unit tests, and the NVDA test plan `docs/{{Name}}/nvda-test-plan.md`.
 '@
@@ -602,7 +605,7 @@ New-TextFile "docs\$Name\user-guide.md" @'
 
 ## Install
 
-{{Name}} is part of axKit. Installing axKit (see the axKit guide in the Help, About) gives you a Start menu entry `axKit {{Name}}` and a console command `{{Name}}`. Any axKit window starts one too: Alt+K, Apps (or Access layers, for an access layer), {{Name}}, or its key, which F1 lists.
+{{Name}} is part of axKit. Installing axKit (see the axKit guide: Help, About, axKit guide) gives you a Start menu entry `axKit {{Name}}` and a console command `{{Name}}`. Any axKit window starts one too: Alt+K, Apps (or Access layers, for an access layer), {{Name}}, or its key, which F1 lists.
 
 ## Start
 
@@ -625,19 +628,19 @@ Options, Text sets the font and its size; Options, General the update check.
 
 ## Updates
 
-The Help, Check for updates.
+One update brings every app of axKit up to date. {{Name}} asks for a newer axKit when it starts, unless Options, Check for updates at start is off, and offers it in a notice where Enter and Escape keep the version you have; Help, Check for updates asks at any time.
 
 ## If something goes wrong
 
 Options, Developer, Copy diagnostics copies what helps a bug report.
 
-## About
+## About {{Name}}
 
-The Help, About.
+{{Name}} is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), free software under the GNU AGPL 3. Help, About names the version, and its Licence has the terms (`NOTICE.md`).
 
 ## Disclaimer
 
-{{Name}} comes with no warranty; see the licence in the Help, About.
+{{Name}} comes with no warranty of any kind, and you use it at your own risk; the full disclaimer is in `NOTICE.md` (Help, About, Licence).
 '@
 
 New-TextFile "docs\$Name\nvda-test-plan.md" @'

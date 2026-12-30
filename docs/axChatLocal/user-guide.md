@@ -149,16 +149,16 @@ When such a request comes while you are reading the conversation, its question a
 
 ## Updates
 
-Help, Check for updates.
+One update brings every app of axKit up to date. axChatLocal asks for a newer axKit when it starts, unless Options, Check for updates at start is off, and offers it in a notice where Enter and Escape keep the version you have; Help, Check for updates asks at any time.
 
 ## If something goes wrong
 
 Options, Developer, Copy diagnostics copies what helps a bug report; it holds no address, key, message or reply.
 
-## About
+## About axChatLocal
 
-Help, About.
+axChatLocal is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), free software under the GNU AGPL 3. Help, About names the version, and its Licence has the terms (`NOTICE.md`).
 
 ## Disclaimer
 
-axChatLocal comes with no warranty; see the licence in Help, About. The replies are a language model's and can be wrong.
+axChatLocal comes with no warranty of any kind, and you use it at your own risk; the full disclaimer is in `NOTICE.md` (Help, About, Licence). The replies are a language model's and can be wrong.

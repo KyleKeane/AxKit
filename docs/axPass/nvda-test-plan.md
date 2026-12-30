@@ -1,5 +1,7 @@
 # axPass NVDA test plan
 
+The files for this plan are in `manual_tests/axPass`, made and reset by `.\manual_tests\prepare.ps1 axpass`; its `_main.md` says which folder or file each section uses.
+
 Run with NVDA before a release, with KeePassXC installed, on the database of `manual_tests/axPass` (made and reset by
 `.\manual_tests\prepare.ps1 axpass`, whose master password is `test-master-1`), after
 `.\run.ps1 -App pass manual_tests\axPass\test.kdbx`, never on your own database. The database holds the groups `Email`

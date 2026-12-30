@@ -48,7 +48,7 @@ dotnet build AxKit.sln
    question names no file and its Yes is not refused because the selection moved. Faster, Slower and Normal speed
    change the kept speed (`_settings.Speed`), so they are `CommandPalette.NeverForAxKitTools`, as every setting is.
 
-## Gotchas already learned
+## Gotchas
 
 - Enter in a `ListBox` reaches `ProcessCmdKey` as `Keys.Return`; handled there by the command list (the item window's commands, which act while the navigator has the focus), and returning true keeps the list from dinging. Delete and Space are the same.
 - The video area's handle must exist before the engine is made (`_video.Handle` creates it, hidden or not); the engine needs it at creation and draws nothing in it for a sound file.

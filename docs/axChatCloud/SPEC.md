@@ -1,4 +1,4 @@
-# axChatCloud — Project Specification
+# axChatCloud — Specification
 
 Describes axChatCloud, one app of the axKit bundle (`docs/axKit/SPEC.md`), formerly axClaude (bundle AX-1.1a: the verb `claude` and the command `axClaude` start it too, its settings are taken over once, FR-12.1, and the agreement to start Claude Code is kept under the key "axClaude", AX-11.4). Every feature is built; this document is kept in step with the code (a behaviour change updates it in the same commit), and section 12 says where each release is described.
 

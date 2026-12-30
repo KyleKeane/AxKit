@@ -69,7 +69,7 @@ Everything axCalc keeps is in `%APPDATA%\AxKit\axCalc.json`: the font and text s
 
 ## Updates
 
-axCalc checks for a newer axKit when it starts and offers it in a notice; the Help menu has Check for updates at any time. One update brings every app of axKit up to date.
+One update brings every app of axKit up to date. axCalc asks for a newer axKit when it starts, unless Options, Check for updates at start is off, and offers it in a notice where Enter and Escape keep the version you have; Help, Check for updates asks at any time.
 
 ## If something goes wrong
 
@@ -77,8 +77,8 @@ axCalc's log is `%LOCALAPPDATA%\AxKit\logs\axCalc.log`; it never holds what you 
 
 ## About axCalc
 
-axCalc is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), GNU AGPL 3 licence. The Help menu's About names the version and the licence.
+axCalc is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), free software under the GNU AGPL 3. Help, About names the version, and its Licence has the terms (`NOTICE.md`).
 
 ## Disclaimer
 
-axCalc calculates with double-precision numbers, as most calculators and programming languages do: about 15 significant digits, and a decimal fraction such as 0.1 is held as the nearest binary value. Check an answer that matters another way.
+axCalc comes with no warranty of any kind, and you use it at your own risk; the full disclaimer is in `NOTICE.md` (Help, About, Licence). axCalc calculates with double-precision numbers, as most calculators and programming languages do: about 15 significant digits, and a decimal fraction such as 0.1 is held as the nearest binary value. Check an answer that matters another way.

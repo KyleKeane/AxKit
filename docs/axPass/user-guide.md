@@ -158,11 +158,11 @@ Each menu with its commands and their keys, as the window lists them:
 
 Options, Filter (Alt+O, then F) shows only what has a text in its name: type part of a name, Enter, and the list holds only those rows and says so in its name, "Home, 4 items, filter tap, 1 shown". An empty text clears the filter, and so does Ctrl+Delete in the list; going into another list drops it. Options, Sort by puts the list in the order of its names, or back in its own order. Both are the same in every list of axKit's navigators, and neither changes anything that is stored.
 
-## About
+## About axPass
 
-axPass is part of axKit by Dr. Kyle Keane, www.kylekeane.com. KeePassXC is a separate project; axPass only runs its
-command-line tool. Help, About has the licence and the version.
+axPass is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), free software under the GNU AGPL 3. Help, About names the version, and its Licence has the terms (`NOTICE.md`). KeePassXC is a separate project; axPass only runs its
+command-line tool.
 
 ## Disclaimer
 
-axPass is provided as it is, without warranty of any kind. Keep a backup of your database.
+axPass comes with no warranty of any kind, and you use it at your own risk; the full disclaimer is in `NOTICE.md` (Help, About, Licence). Keep a backup of your database.

@@ -118,6 +118,6 @@ dotnet build AxKit.sln
 3. No second window (bundle AX-7.2): questions and errors are notices; the folder picker, File Explorer and the shell's own dialogs and menu are the system's own windows. Playing and reading are other apps' windows, started with the paths (AF-D2).
 4. Run the `accessibility-review` skill on a change here before it is pushed, and hear it with NVDA following the test plan at the time `docs/axKit/process.json` gives.
 
-## Gotchas already learned
+## Gotchas
 
 They are in `src/AxFile/notes/gotchas.md`, one bullet each: Enter and the other keys in the list, a read that comes back late, a rename refused by another process, the address field, the operations kept by object, the shell's COM interfaces and its menu, the keys of an open menu, the clipboard's file list, the menu bar's drop-downs, the selection's marks, and Delete with its count, its question and its undo.

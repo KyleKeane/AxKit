@@ -124,7 +124,7 @@ Before a custom shell or a shell of your own first starts, axTerminal asks once 
 
 ## Updates
 
-Alt+H, Check for updates asks GitHub for a newer axKit; Update to installs it and starts axTerminal again with a new shell in the same folder. Options, Check for updates at start turns the check at start off, for every app.
+One update brings every app of axKit up to date. axTerminal asks for a newer axKit when it starts, unless Options, Check for updates at start is off, and offers it in a notice where Enter and Escape keep the version you have; Help, Check for updates asks at any time. Help, Update to installs a newer axKit and starts axTerminal again with a new shell in the same folder.
 
 ## If something goes wrong
 
@@ -135,8 +135,8 @@ Alt+H, Check for updates asks GitHub for a newer axKit; Update to installs it an
 
 ## About axTerminal
 
-axTerminal is part of axKit, made by Dr. Kyle Keane, www.kylekeane.com, free under the GNU AGPL 3 licence. Alt+H, About has the version, the licence and the axKit guide.
+axTerminal is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), free software under the GNU AGPL 3. Help, About names the version, and its Licence has the terms (`NOTICE.md`); it also has the axKit guide.
 
 ## Disclaimer
 
-The software is provided "as is" and "as available", without warranty of any kind, express or implied. The developer has no obligation to provide support, maintenance, updates or corrections, and, to the fullest extent permitted by law, is not liable for any claim, damages or other liability arising from or in connection with the software or its use, including loss of data or work and anything a command run through it does. You use axTerminal at your own risk.
+axTerminal comes with no warranty of any kind, and you use it at your own risk; the full disclaimer is in `NOTICE.md` (Help, About, Licence). A command you run through it does what it does, with your rights, and loss of data or work from it is not axTerminal's.

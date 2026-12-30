@@ -1,4 +1,4 @@
-# axMCP specification
+# axMCP — Specification
 
 axMCP, access layer for MCP servers (bundle `docs/axKit/SPEC.md` AX-11): a window that starts a Model Context Protocol
 server the way an AI client does and lets the user do by hand what the client does: see the server's tools, resources
@@ -50,7 +50,7 @@ with Enter; a prompt is filled and fetched like a tool.
 - A server in `.claude.json` is remote (`"type": "http"`): its row reads "github, http, not started by this version";
   Right says why and starts nothing.
 
-## 4. Requirements
+## 4. Functional requirements
 
 ### MP-1 The servers
 
@@ -303,7 +303,7 @@ the audit's list, the maintainer's to refuse). It stays a standard app in every 
 - The one outside call is the server's process start, with its comment (B-17); `tools/outside-calls.ps1`'s tables
   carry the kind "MCP servers".
 
-## 6. Decisions
+## 6. Design decisions
 
 - **MP-D1 The item apps' window.** Servers, capabilities and tools are lists of typed things, and a tool's arguments are
   fields: exactly item-apps.md's shape, with its keys the user knows from axTask and axPass. A transcript window (the

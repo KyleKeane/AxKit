@@ -627,10 +627,10 @@ F1 lists every key, after a short section, "How the keys go", on the rules of th
 
 Options, Filter (Alt+O, then F) shows only what has a text in its name: type part of a name, Enter, and the list holds only those rows and says so in its name, "Home, 4 items, filter tap, 1 shown". An empty text clears the filter, and so does Ctrl+Delete in the list; going into another list drops it. Options, Sort by puts the list in the order of its names, in the order of its Due dates (in a list whose items have one, and in a smart list), in the order of work (in a list whose items have an Estimate), or back in its own order. Both are the same in every list of axKit's navigators, and neither changes anything that is stored.
 
-## About
+## About axTask
 
-axTask is part of axKit by Dr. Kyle Keane, www.kylekeane.com. Help, About has the licence and the version.
+axTask is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), free software under the GNU AGPL 3. Help, About names the version, and its Licence has the terms (`NOTICE.md`).
 
 ## Disclaimer
 
-axTask is provided as it is, without warranty of any kind. Keep a copy of files that matter.
+axTask comes with no warranty of any kind, and you use it at your own risk; the full disclaimer is in `NOTICE.md` (Help, About, Licence). Keep a copy of files that matter.

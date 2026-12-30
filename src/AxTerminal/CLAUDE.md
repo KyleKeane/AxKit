@@ -33,7 +33,7 @@ dotnet build src/AxTerminal/AxTerminal.csproj -o <scratch dir>   # while AxKit r
    pinned in `CommandMarkTests`); Remove a shell is never for the tools (a kept setting), and `RemoveShellInUse` starts
    no other shell when `ForgetUserShell` was refused.
 
-## Gotchas already learned (do not rediscover)
+## Gotchas
 
 - The gotchas of the EDIT control, NVDA's reading after a key press, the notice state and the sounds are axChatCloud's and live in `src/AxChatCloud/CLAUDE.md`; the shell's own are in `src/AxTerminal.Core/CLAUDE.md` (PSReadLine off with a screen reader, the empty line that ends a block, the exit code rule, cls).
 - The state in the status bar is empty until the shell's first mark arrives: a custom shell without marks shows no state at all, by design (SPEC.md AT-1.4).

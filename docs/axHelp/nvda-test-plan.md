@@ -1,8 +1,8 @@
 # axHelp NVDA test plan
 
-The manual checks of axHelp (`docs/axHelp/SPEC.md`, HE-n.m), run with NVDA before a release. Before starting: Claude
-Code installed and logged in, axChatCloud's agreement given, `.\run.ps1 -App help` (or quit a running axHelp first, axHelp,
-Quit axHelp). The automated part is `tests/scripts/axHelp`, which `nvda-pass.ps1 axHelp` runs; the steps marked "(real)"
+Run with NVDA before a release, after `.\run.ps1 -App help`. Every step says what NVDA should read; a step that reads
+differently is a defect. The specification is `docs/axHelp/SPEC.md` (HE-n.m). Before starting: Claude Code installed and
+logged in, axChatCloud's agreement given, and a running axHelp quit first (axHelp, Quit axHelp). The automated part is `tests/scripts/axHelp`, which `nvda-pass.ps1 axHelp` runs; the steps marked "(real)"
 need a real reply and a real screen and are the user's by ear.
 
 ## 1. axHelp's window (HE-1, HE-2.2)

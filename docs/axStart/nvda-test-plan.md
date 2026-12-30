@@ -1,10 +1,10 @@
-# axStart — NVDA test plan
+# axStart NVDA test plan
 
-The manual checks of axStart (`docs/axStart/SPEC.md`), run with NVDA before a release. axStart needs no files of its
-own: it reads the Start menu's programs. Write each pass into `docs/axKit/nvda-test-record.md`, by step.
+Run with NVDA before a release, after `.\run.ps1 -App start`. Every step says what NVDA should read; a step that reads
+differently is a defect. The specification is `docs/axStart/SPEC.md` (AS-n.m). axStart needs no files of its own: it
+reads the Start menu's programs. Write each pass into `docs/axKit/nvda-test-record.md`, by step.
 
-Before starting: install the build (`publish.ps1`), or quit any running axStart (Session, Quit axStart) and run
-`.\run.ps1 -App start`. Have Notepad and Calculator installed (they are, on Windows 11).
+Before starting: install the build (`publish.ps1`), or quit any running axStart (Session, Quit axStart). Have Notepad and Calculator installed (they are, on Windows 11).
 
 ## 1. Bringing it up and putting it away
 

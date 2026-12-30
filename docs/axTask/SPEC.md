@@ -1030,7 +1030,7 @@ now: "Build it now". Code: `src/AxTask/TaskForm.QuickAdd.cs`, the pure half `AxT
   with its refusal, an open axTask window behind it not asked. Whether the form is withheld from reading is the
   maintainer's to decide.
 
-## 8. Decisions
+## 8. Design decisions
 
 - **TK-D1 The All tasks entry is not a file.** It is the one smart list nobody can delete or break; every other one is
   a file the user owns.

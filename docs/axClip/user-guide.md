@@ -60,7 +60,7 @@ axClip keeps the font, the text size, the update check, the hotkey, Start with W
 
 ## Updates
 
-axClip checks for a newer axKit when it starts and offers it in a notice; the Help menu has Check for updates at any time. One update brings every app of axKit up to date; axClip is started again after it, and its history starts empty.
+One update brings every app of axKit up to date. axClip asks for a newer axKit when it starts, unless Options, Check for updates at start is off, and offers it in a notice where Enter and Escape keep the version you have; Help, Check for updates asks at any time. axClip is started again after an update, and its history starts empty.
 
 ## If something goes wrong
 
@@ -70,8 +70,8 @@ axClip's log is `%LOCALAPPDATA%\AxKit\logs\axClip.log`. If Enter does not paste,
 
 ## About axClip
 
-axClip is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), GNU AGPL 3 licence. The Help menu's About names the version and the licence.
+axClip is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), free software under the GNU AGPL 3. Help, About names the version, and its Licence has the terms (`NOTICE.md`).
 
 ## Disclaimer
 
-A clipboard history holds whatever you copy. Pause recording before you copy something private that no password manager marks, and clear the history (Ctrl+Shift+Delete) before you leave this computer to others while axClip runs.
+axClip comes with no warranty of any kind, and you use it at your own risk; the full disclaimer is in `NOTICE.md` (Help, About, Licence). A clipboard history holds whatever you copy. Pause recording before you copy something private that no password manager marks, and clear the history (Ctrl+Shift+Delete) before you leave this computer to others while axClip runs.

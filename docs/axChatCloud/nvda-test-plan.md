@@ -1,6 +1,8 @@
-# NVDA manual test plan
+# axChatCloud NVDA test plan
 
 The files for this plan are in `manual_tests/axChatCloud`, made and reset by `.\manual_tests\prepare.ps1 axchatcloud`; its `_main.md` says which folder or file each section uses.
+
+Run with NVDA before a release, after `.\run.ps1 -App chatcloud`. Every step says what NVDA should read; a step that reads differently is a defect. The specification is `docs/axChatCloud/SPEC.md` (FR-n.m).
 
 Start NVDA before the app. Use the default NVDA settings unless a step says otherwise. Note the app build, the Claude Code version (`claude --version`) and the NVDA version at the top of each run.
 

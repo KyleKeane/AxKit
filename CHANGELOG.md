@@ -5,6 +5,7 @@
 - axKit: Options has Keep recent files and folders, off at first on a new computer, and Clear recent files and folders, which asks first and empties every app's Open recent and the Window menu's Recently closed.
 - axKit: AI help reads only in Claude's working folder and the folders you allowed; a lasting yes once given in that folder's own Claude Code no longer widens it.
 - axKit: the log of axKit Tools names the program that called, and any path in a call's words, by its kind and the length of its name, like every other log; the full names only while Options, Developer, Detailed log is on.
+- axKit: the user guides say About, Updates and the disclaimer in the same words in every app, the full legal text staying in Help, About, Licence; axFile, axMedia, axProcess and axTemplate's guides gain their Filter and sort section, and axStart's its disclaimer.
 - For developers: the scaffold of a new app (tools/new-app.ps1) builds again on today's shapes, and its check lists the six steps a new app still owes by hand.
 - For developers: every app reads its name from the one table of the apps, Dispatch.Apps, and so do the shared tables of apps (the opening sounds, the template checks, the runner's rules).
 - For developers: a sentence that takes an app's name is a constant with named holes, filled by one function (AxKit.Core/TextHoles); the F1 and About texts first, word for word as before.

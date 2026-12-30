@@ -1,5 +1,7 @@
 # axTask NVDA test plan
 
+The files for this plan are in `manual_tests/axTask`, made and reset by `.\manual_tests\prepare.ps1 axtask`; its `_main.md` says which folder or file each section uses.
+
 Run with NVDA before a release, on the files of `manual_tests/axTask` (made and reset by
 `.\manual_tests\prepare.ps1 axtask`), after `.\run.ps1 -App task manual_tests\axTask\tasks`, never on the folder of your
 real tasks. The folder holds the lists `Home` (`Fix the tap`, due 2026-10-30; `Water plants`, done, which also holds value `Sprint` that the list does not name), `Shopping` (`Washer`), `Jottings`, a plain list (`Milk`), `Old format`, list written in the earlier format, `No configuration`, a folder of one item without a `list.json`, and `Course plan`

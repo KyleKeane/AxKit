@@ -1,4 +1,4 @@
-# axAutomate specification
+# axAutomate — Specification
 
 axAutomate, workflows of steps that drive axKit's windows: a window where the user opens a workflow, hears its steps
 one per line, changes them as fields, runs it and hears each step passed or failed. Its first workflows are the
@@ -381,7 +381,7 @@ keys in place of its words on a line:
 - AU-6a.3 A file not understood still shows what was read, with "not all understood" in its row and what in the
   detail pane.
 
-## 6. Decisions
+## 6. Design decisions
 
 - AU-D1 JSON, one file per workflow (the user's decision of 2026-11-10: JSON for anything structured that may need
   links or conditions). One file per step, as axTask's items are, would make a script of forty steps forty files;

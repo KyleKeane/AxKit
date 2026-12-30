@@ -66,16 +66,20 @@ axProcess keeps the font, the text size, the update check, the window's place an
 
 ## Updates
 
-axProcess checks for a newer axKit when it starts and offers it in a notice; the Help menu has Check for updates at any time. One update brings every app of axKit up to date.
+One update brings every app of axKit up to date. axProcess asks for a newer axKit when it starts, unless Options, Check for updates at start is off, and offers it in a notice where Enter and Escape keep the version you have; Help, Check for updates asks at any time.
 
 ## If something goes wrong
 
 axProcess's log is `%LOCALAPPDATA%\AxKit\logs\axProcess.log`; it names every process you ended, every service you started or stopped and every startup program you turned off, turned on or removed. Help, Diagnostics, Copy diagnostics copies its end with the versions, for a bug report.
 
+## Filter and sort
+
+Options, Filter (Alt+O, then F) shows only what has a text in its name: type part of a name, Enter, and the list holds only those rows and says so in its name, "Home, 4 items, filter tap, 1 shown". An empty text clears the filter, and so does Ctrl+Delete in the list; going into another list drops it. Options, Sort by puts the processes in the order of their Memory, Processor or Name. Both are the same in every list of axKit's navigators, and neither changes anything that is stored.
+
 ## About axProcess
 
-axProcess is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), GNU AGPL 3 licence. The Help menu's About names the version and the licence.
+axProcess is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), free software under the GNU AGPL 3. Help, About names the version, and its Licence has the terms (`NOTICE.md`).
 
 ## Disclaimer
 
-Ending a process loses anything unsaved in it, and ending a part of Windows can make the computer unstable until you sign in again. axProcess asks before it ends anything; read the question. A startup program you remove is gone from the programs that start with Windows, and axProcess cannot bring it back; a program you turn off may be one you rely on without knowing it, such as a driver's helper or a backup, so turn it on again if something stops working after the next sign-in.
+axProcess comes with no warranty of any kind, and you use it at your own risk; the full disclaimer is in `NOTICE.md` (Help, About, Licence). Ending a process loses anything unsaved in it, and ending a part of Windows can make the computer unstable until you sign in again. axProcess asks before it ends anything; read the question. A startup program you remove is gone from the programs that start with Windows, and axProcess cannot bring it back; a program you turn off may be one you rely on without knowing it, such as a driver's helper or a backup, so turn it on again if something stops working after the next sign-in.

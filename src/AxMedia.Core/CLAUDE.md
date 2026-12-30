@@ -16,7 +16,7 @@ Everything of axMedia that needs no window: the one seam to Windows' media stack
 - `MediaFolder` (AM-1.1, AM-3.2, AM-D2): `Files` (a folder's media files in natural order, hidden and system ones left out), `Queue` (what a play of paths makes: one file with its folder's media files around it and its index, a folder from the first, several paths expanded), `Expand` (what an add appends: files as they are, folders as their media files).
 - `MediaSettings` (AM-7.1): the settings file, on the bundle's `WindowSettings`, with `SayEachFile`, `Speed`, `SeekSeconds` and `Recent` (the files and folders added by command, ten).
 
-## Gotchas already learned
+## Gotchas
 
 - In a COM interface a C# `bool` marshals as a two-byte VARIANT_BOOL, not the four-byte BOOL MFPlay uses: the BOOL parameters are `int`.
 - MFPlay's events arrive as a pointer to a header, on a thread of MFPlay's choosing (a worker thread was seen); only the header's first two fields (the type and the HRESULT) are read there, and everything else happens on the window's thread through the `post` action the window hands the player (its `BeginInvoke`), so the engine is only ever called from the thread that made it. Calling it from another thread fails with E_NOINTERFACE: Windows has no proxy for MFPlay's interfaces, and `SynchronizationContext.Current` was found not to be the WinForms one in an off-screen probe, which is why the window passes its own marshalling in.

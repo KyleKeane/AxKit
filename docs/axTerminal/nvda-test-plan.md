@@ -2,7 +2,7 @@
 
 The files for this plan are in `manual_tests/axTerminal`, made and reset by `.\manual_tests\prepare.ps1 axterminal`; its `_main.md` says which folder or file each section uses.
 
-Manual checks with NVDA running, before a release that changes axTerminal (`docs/axTerminal/SPEC.md`). Each line is what to do and what must be heard.
+Run with NVDA before a release, after `.\run.ps1 -App terminal`. Every step says what NVDA should read; a step that reads differently is a defect. The specification is `docs/axTerminal/SPEC.md` (AT-n.m). Each line is what to do and what must be heard.
 
 ## 1. Start (AT-1, AT-2)
 

@@ -1,4 +1,4 @@
-# axTemplate, the windows
+# axTemplate, the window
 
 The WinForms side of axTemplate: two windows, each a start of its own and each on a window type of the bundle (SPEC.md TP-D8): the browser on the item window, the launcher on the hotkey window. The pure code is `src/AxTemplate.Core`, with its own `CLAUDE.md`. The spec is `docs/axTemplate/SPEC.md` ("SPEC.md" below); the guide `docs/axTemplate/user-guide.md` is embedded by `AxTemplate.csproj` for Help, User guide; the manual test plan is `docs/axTemplate/nvda-test-plan.md`. The bundle rules are in the root `CLAUDE.md`.
 

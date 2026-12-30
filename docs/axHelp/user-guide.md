@@ -1,9 +1,11 @@
 # axHelp user guide
 
-axHelp, access layer for Claude Code, is your conversation with Claude from anywhere on your computer: one hotkey
-brings it up, another drops a picture of the screen into it. It is part of axKit, made for screen reader users. axHelp
-only brings the conversation up and passes your words and pictures to Claude Code; Claude Code, Anthropic's program,
-answers and works under your own Anthropic account and Anthropic's terms, which are yours to follow.
+**axHelp, access layer for Claude Code.** axHelp only brings the conversation up and passes your words and pictures to
+Claude Code; Claude Code, Anthropic's program, answers and works under your own Anthropic account and Anthropic's
+terms, which are yours to follow.
+
+axHelp is your conversation with Claude from anywhere on your computer: one hotkey brings it up, another drops a
+picture of the screen into it. It is part of axKit, made for screen reader users.
 
 ## The conversation
 
@@ -207,12 +209,12 @@ folders Claude may read and Claude's working folder, and in the other apps a she
 repository you answered for. Starting a program a settings file names still asks the first time, where the app asks
 before it starts one.
 
-## About
+## About axHelp
 
-Help, About.
+axHelp is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), free software under the GNU AGPL 3. Help, About names the version, and its Licence has the terms (`NOTICE.md`).
 
 ## Disclaimer
 
-axHelp comes with no warranty; see the licence in Help, About. What you type and the pictures you send go to Anthropic
+axHelp comes with no warranty of any kind, and you use it at your own risk; the full disclaimer is in `NOTICE.md` (Help, About, Licence). What you type and the pictures you send go to Anthropic
 under your account and Anthropic's terms, and a screenshot shows whatever was on your screen: check what is in front
 before you press the key.

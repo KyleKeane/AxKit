@@ -346,7 +346,7 @@ On top of IA-3, in `AxPassKeys`:
 | Ctrl+O | anywhere | open another database |
 | Ctrl+M | navigator, on an entry | move it to another group (PW-6.5) |
 
-## 8. Decisions
+## 8. Design decisions
 
 - **PW-D1 KeePassXC's command-line tool is the engine** (plan, B-10): Argon2, ChaCha20 and the format stay KeePassXC's.
   The cost: KeePassXC must be installed, with the Visual C++ runtime its installer brings (kdbx-notes 7). Superseded,
