@@ -88,8 +88,16 @@ public static class BundleHelp
     /// folder holds it (<see cref="Ai.AiDocumentation.WorkflowPageName"/>, docs/axKit/ai-help.md AH-7.1), which Ask
     /// about this window answers from, and the user guide in the Help menu. One sentence, no key typed.
     /// </summary>
-    public static string HowToLine(string app) =>
-        $"  How to do a task: Help, User guide is {app}'s guide; with AI help on, Ask about this window answers from the steps of {app}'s tasks.";
+    public static string HowToLine(string app) => TextHoles.Fill(HowToWords, ("app", app));
+
+    // The sentences that take the app's name, each a constant with named holes that TextHoles fills: app, the app's
+    // name; title, its title; program, the program an access layer is over; does, what Alt+F4 does; where, what a
+    // notice covers.
+    private const string HowToWords = "  How to do a task: Help, User guide is {app}'s guide; with AI help on, Ask about this window answers from the steps of {app}'s tasks.";
+    private const string LayerWords = "{title}: {app} only shows what {program} does and passes your commands to it; {program} does the work under its maker's terms, which are yours to follow. Help, About, Licence has the reminders";
+    private const string AltF4Words = "  Alt: the menu. Alt+F4: {does}";
+    private const string CloseWords = "close {app}";
+    private const string NoticesWords = "  {app}'s questions, errors and help texts appear inside the window, in place of {where}.";
 
     /// <summary>
     /// The first line and the bundle's section, ending in a blank line so that the app's own sections follow. In the
@@ -117,7 +125,7 @@ public static class BundleHelp
         // AX-11.2: an access layer says what it is before its keys.
         if (Dispatch.ByName(app) is { IsAccessLayer: true } layer)
         {
-            text.Append($"{layer.Title}: {layer.Name} only shows what {layer.AccessLayerFor} does and passes your commands to it; {layer.AccessLayerFor} does the work under its maker's terms, which are yours to follow. Help, About, Licence has the reminders\r\n");
+            text.Append(TextHoles.Fill(LayerWords, ("title", layer.Title), ("app", layer.Name), ("program", layer.AccessLayerFor))).Append("\r\n");
         }
 
         text.Append("\r\n");
@@ -145,7 +153,7 @@ public static class BundleHelp
         // AX-9.11: one Context menu in every window, opened the same way everywhere.
         text.Append("  Shift+F10, the Applications key or Ctrl+Period: the Context menu, what acts on what you are on\r\n");
         text.Append(KeyTestLine).Append("\r\n");
-        text.Append("  Alt: the menu. Alt+F4: ").Append(altF4 ?? "close " + app).Append("\r\n");
+        text.Append(TextHoles.Fill(AltF4Words, ("does", altF4 ?? TextHoles.Fill(CloseWords, ("app", app))))).Append("\r\n");
         text.Append("  ").Append(BundleMenusLine).Append("\r\n");
         text.Append("\r\n");
         return text.ToString();
@@ -173,6 +181,6 @@ public static class BundleHelp
     /// <param name="navigateMenu">Whether the Navigation menu's keys work in a notice's text too (the editors with that menu).</param>
     public static string NoticesSection(string app, string inPlaceOf, bool navigateMenu = false) =>
         "\r\n\r\n## Notices\r\n"
-        + $"  {app}'s questions, errors and help texts appear inside the window, in place of {inPlaceOf}.\r\n"
+        + TextHoles.Fill(NoticesWords, ("app", app), ("where", inPlaceOf)) + "\r\n"
         + $"  Tab moves between the text, a field and the buttons. Enter chooses the main button. Escape closes the notice. In a notice's text, h, 1 to 6{(navigateMenu ? ", the Navigation keys" : string.Empty)} and Ctrl+F work as in this one";
 }

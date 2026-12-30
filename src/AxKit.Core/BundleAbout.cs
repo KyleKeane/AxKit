@@ -16,11 +16,19 @@ public static class BundleAbout
     public static string Version(string latestRelease) =>
         $"axKit {BundleInfo.Version}.\n" +
         (PackageIdentity.IsPackaged ? $"Installed from the Microsoft Store, which keeps it current by itself (the package {PackageIdentity.FullName}; {StoreListing.WebUrl}).\n" : string.Empty) +
-        $"Standalone apps, which need only Windows: {string.Join(", ", Dispatch.Apps.Where(app => !app.IsAccessLayer).Select(app => app.Name))}.\n" +
-        $"Access layers, which only show and pass on the work of a program you install, under its maker's terms: {string.Join(", ", Dispatch.Apps.Where(app => app.IsAccessLayer).Select(app => $"{app.Name} for {app.AccessLayerFor}"))}. About, Licence has the reminders and what you have agreed to.\n" +
+        TextHoles.Fill(StandaloneWords, ("apps", string.Join(", ", Dispatch.Apps.Where(app => !app.IsAccessLayer).Select(app => app.Name)))) +
+        TextHoles.Fill(LayersWords, ("layers", string.Join(", ", Dispatch.Apps.Where(app => app.IsAccessLayer).Select(app => TextHoles.Fill(LayerWords, ("app", app.Name), ("program", app.AccessLayerFor)))))) +
         "The axKit guide below says what each app is.\n\n" +
         $"Latest release on GitHub: {latestRelease}\nReleases: {UpdateCheck.ReleasesPage}\n\n" +
-        $"Settings: {AppPaths.SettingsFolder}, one file per app ({string.Join(", ", Dispatch.Apps.Select(app => app.Name + ".json"))})\nLogs: {AppPaths.LogsFolder}";
+        TextHoles.Fill(FilesWords, ("folder", AppPaths.SettingsFolder), ("files", string.Join(", ", Dispatch.Apps.Select(app => app.Name + ".json"))), ("logs", AppPaths.LogsFolder));
+
+    // The sentences of the version text that take the apps' names, each a constant with named holes that TextHoles
+    // fills: apps and layers, the names in a row; app and program, one access layer and the program it is over;
+    // folder and logs, the two folders; files, the settings files' names.
+    private const string StandaloneWords = "Standalone apps, which need only Windows: {apps}.\n";
+    private const string LayersWords = "Access layers, which only show and pass on the work of a program you install, under its maker's terms: {layers}. About, Licence has the reminders and what you have agreed to.\n";
+    private const string LayerWords = "{app} for {program}";
+    private const string FilesWords = "Settings: {folder}, one file per app ({files})\nLogs: {logs}";
 
     public const string LicenceTitle = "Licence";
 

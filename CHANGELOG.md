@@ -5,6 +5,7 @@
 - axKit: Options has Keep recent files and folders, off at first on a new computer, and Clear recent files and folders, which asks first and empties every app's Open recent and the Window menu's Recently closed.
 - axKit: AI help reads only in Claude's working folder and the folders you allowed; a lasting yes once given in that folder's own Claude Code no longer widens it.
 - axKit: the log of axKit Tools names the program that called, and any path in a call's words, by its kind and the length of its name, like every other log; the full names only while Options, Developer, Detailed log is on.
+- For developers: a sentence that takes an app's name is a constant with named holes, filled by one function (AxKit.Core/TextHoles); the F1 and About texts first, word for word as before.
 - For developers: the hotkey window writes its four notice hooks once; axStart, axClip and axTemplate's launcher no longer repeat them.
 - For developers: the shared window code declares each Windows function once.
 - For developers: axTask's sentences said in two places are written once, in AxTask.Core/TaskWords.
