@@ -381,7 +381,7 @@ public static class ItemFolder
     }
 
     /// <summary>What an empty list's name is refused with.</summary>
-    public const string NoListName = "Type the list's name";
+    public const string NoListName = TaskWords.TypeListName;
 
     /// <summary>What a list's name holding a character a file's name cannot hold, or starting or ending in a full stop, is refused with.</summary>
     public const string ListNameCharacters = "A list's name cannot hold \\ / : * ? \" < > | or start or end in a full stop";

@@ -82,11 +82,11 @@ public sealed record ConfiguredAction(string Name, string Does, JsonNode Source)
         ListActions.RunKind => $"runs {Program}"
             + (Arguments.Count == 0 ? " without arguments" : $" with {MenuText.Count(Arguments.Count, "argument")}: {string.Join(", ", Arguments)}")
             + (Input is null ? string.Empty : $"; gives it {Input} as input")
-            + (Folder is null ? string.Empty : $"; in the folder {Folder}")
+            + (Folder is null ? string.Empty : TaskWords.InTheFolder(Folder))
             + (Seconds == ListActions.DefaultSeconds ? string.Empty : $"; for {Seconds} seconds at most")
             + (Then.Count == 0 ? string.Empty : "; then sets " + ActionKeys.SpokenSet(Then)),
         ListActions.TerminalKind => $"puts a command of {MenuText.Count(Command.Count, "part")} into axTerminal's command field, for you to send: {string.Join(", ", Command)}"
-            + (Folder is null ? string.Empty : $"; in the folder {Folder}"),
+            + (Folder is null ? string.Empty : TaskWords.InTheFolder(Folder)),
         _ => "does nothing",
     };
 }
@@ -545,14 +545,14 @@ public static class ListActions
 
         if (node is not JsonArray array)
         {
-            return $"its {member} are not a list of texts";
+            return TaskWords.NotAListOfTexts(member);
         }
 
         foreach (var entry in array)
         {
             if (Text(entry) is not { } text)
             {
-                return $"its {member} are not a list of texts";
+                return TaskWords.NotAListOfTexts(member);
             }
 
             read.Add(text);

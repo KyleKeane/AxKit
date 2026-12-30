@@ -36,7 +36,7 @@ public sealed partial class TaskForm
 
         if (!InOrderedList())
         {
-            return "Items are moved in a list of yours: open one first";
+            return TaskWords.MovedInAListOfYours;
         }
 
         if (SelectedRow() is { Tag: UnreadableTag })
@@ -58,7 +58,7 @@ public sealed partial class TaskForm
     {
         if (SelectedRow() is not { Tag: ItemFile item })
         {
-            Refuse("Items are moved in a list of yours: open one first");
+            Refuse(TaskWords.MovedInAListOfYours);
             return;
         }
 

@@ -63,7 +63,7 @@ public sealed partial class TaskForm
             new OverlayChoice("&Cancel", IsCancel: true),
         ])
         {
-            Input = new OverlayInput("Passphrase:", $"Type your approval passphrase to {verb}", string.Empty, $"Type your approval passphrase to {verb}", Hidden: true),
+            Input = new OverlayInput("Passphrase:", TaskWords.TypePassphraseTo(verb), string.Empty, TaskWords.TypePassphraseTo(verb), Hidden: true),
             // The entry is read before it is signed: the focus starts in the text, the passphrase field is the next stop (OR-5.1).
             FocusText = true,
         }.ByUser());
@@ -87,7 +87,7 @@ public sealed partial class TaskForm
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            failed = "The approval key could not be read: " + ex.Message;
+            failed = TaskWords.ApprovalKeyNotRead(ex.Message);
         }
 
         if (signature is null)
@@ -141,7 +141,7 @@ public sealed partial class TaskForm
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ApprovalException)
         {
-            Fail("The approval key could not be read: " + ex.Message);
+            Fail(TaskWords.ApprovalKeyNotRead(ex.Message));
             return;
         }
 
@@ -158,7 +158,7 @@ public sealed partial class TaskForm
             new OverlayChoice("&Cancel", IsCancel: true),
         ])
         {
-            Input = new OverlayInput("Current passphrase:", "Type your current approval passphrase", string.Empty, "Type your current approval passphrase", Hidden: true),
+            Input = new OverlayInput("Current passphrase:", TaskWords.TypeCurrentPassphrase, string.Empty, TaskWords.TypeCurrentPassphrase, Hidden: true),
         }.ByUser());
     }
 
@@ -201,7 +201,7 @@ public sealed partial class TaskForm
             new OverlayChoice("&Cancel", IsCancel: true),
         ])
         {
-            Input = new OverlayInput("New passphrase:", "Type a new approval passphrase", string.Empty, "Type a new approval passphrase", Hidden: true),
+            Input = new OverlayInput("New passphrase:", TaskWords.TypeNewPassphrase, string.Empty, TaskWords.TypeNewPassphrase, Hidden: true),
         }.ByUser());
     }
 

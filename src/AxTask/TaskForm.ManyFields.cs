@@ -45,7 +45,7 @@ public sealed partial class TaskForm
         var controls = ManyFields.Controls(first.Document);
         if (controls.Count == 0)
         {
-            Refuse("This list has no fields but the title");
+            Refuse(TaskWords.NoFieldsButTheTitle);
             return;
         }
 
@@ -103,7 +103,7 @@ public sealed partial class TaskForm
         var titles = ManyFields.Clearable(first.Document);
         if (titles.Count == 0)
         {
-            Refuse("This list has no fields but the title");
+            Refuse(TaskWords.NoFieldsButTheTitle);
             return;
         }
 

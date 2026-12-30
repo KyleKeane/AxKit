@@ -396,7 +396,7 @@ public sealed partial class TaskForm
             "Words to find in the titles and text fields of the items of every list: your own lists and every project's. An item holding every word is found.",
             "Type the words to find in every list:", "Type the words to find in every list", _lastWords, "&Find",
             typed => RunSearch(typed.Trim()),
-            typed => Projects.Words(typed).Count == 0 ? "Type a word to find" : null, emptyMessage: "Type a word to find", byUser: true);
+            typed => Projects.Words(typed).Count == 0 ? TaskWords.TypeWordToFind : null, emptyMessage: TaskWords.TypeWordToFind, byUser: true);
     }
 
     /// <summary>
@@ -488,13 +488,13 @@ public sealed partial class TaskForm
 
     /// <summary>The detail pane of a project folder's section and of a project.</summary>
     private ItemDetail ProjectDetail(ItemRow row) => row.Tag is ProjectTag { Project: var project }
-        ? new ItemDetail("Details of " + project.Name, null, null,
+        ? new ItemDetail(TaskWords.DetailsOf(project.Name), null, null,
         [
             new ItemDetailLine(row.Label),
             new ItemDetailLine("Its folder: " + project.Path),
             new ItemDetailLine("Right opens it as a top folder of its own: its lists, smart lists and Archive, changed in place"),
         ])
-        : new ItemDetail("Details of " + row.Name, null, null,
+        : new ItemDetail(TaskWords.DetailsOf(row.Name), null, null,
         [
             new ItemDetailLine(row.Label),
             new ItemDetailLine("The project folder: " + ((ProjectSectionTag)row.Tag!).Root),

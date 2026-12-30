@@ -147,7 +147,7 @@ public sealed partial class TaskForm
             return (ItemFolder.StarterConfig(folder), null);
         }
 
-        Refuse(ConfigurationProblem(folder) ?? "The list's configuration does not read");
+        Refuse(ConfigurationProblem(folder) ?? TaskWords.ConfigurationDoesNotRead);
         return null;
     }
 
@@ -228,7 +228,7 @@ public sealed partial class TaskForm
             return;
         }
 
-        AskText("New item", $"In {listName}.", "Title:", "Title", string.Empty, "&Add", title => AddItem(folder, listName, title, inList), typed => typed.Trim().Length == 0 ? "Type the item's title" : null, byUser: true);
+        AskText("New item", $"In {listName}.", "Title:", "Title", string.Empty, "&Add", title => AddItem(folder, listName, title, inList), typed => typed.Trim().Length == 0 ? TaskWords.TypeItemTitle : null, byUser: true);
     }
 
     /// <summary>The new item written in <paramref name="folder"/>, from the notice or from the title typed in place.</summary>
@@ -289,7 +289,7 @@ public sealed partial class TaskForm
 
         var folder = TopFolder;
         var section = NewListSection();
-        AskText("New list", InSection(section), "Name:", "Type the list's name", string.Empty, "&Make",
+        AskText("New list", InSection(section), "Name:", TaskWords.TypeListName, string.Empty, "&Make",
             name => MakeList(folder, name.Trim(), ListTemplates.NewList(section, ListTemplates.Simple), "Made " + name.Trim()),
             typed => ItemFolder.RefusedNewListName(folder, typed), byUser: true);
     }
@@ -439,7 +439,7 @@ public sealed partial class TaskForm
         { Tag: SmartList { BuiltIn: true } smart } => smart.Name + " is built in and keeps its name",
         { Tag: SmartList } => $"Rename a smart list's file in axFile: {BundleKeys.Text(AxTaskKeys.ShowInAxFile)}",
         { Tag: ItemFile } => null,
-        { Tag: FoundItem } => "Open it where it lives first: Enter",
+        { Tag: FoundItem } => TaskWords.OpenWhereItLivesFirst,
         { Tag: ProjectTag } => $"A project's folder is renamed in axFile: {BundleKeys.Text(AxTaskKeys.ShowInAxFile)}",
         { Tag: ProjectSectionTag } => "A project folder's section keeps its folder's name",
         { Tag: UnreadableTag } => NotAnItem,
@@ -451,7 +451,7 @@ public sealed partial class TaskForm
     {
         if (row.Tag is ItemFile)
         {
-            return name.Length == 0 ? "Type the item's title" : null;
+            return name.Length == 0 ? TaskWords.TypeItemTitle : null;
         }
 
         if (name.Equals(row.Name, StringComparison.OrdinalIgnoreCase))
@@ -539,7 +539,7 @@ public sealed partial class TaskForm
 
         if (row.Tag is FoundItem)
         {
-            Refuse("Open it where it lives first: Enter");
+            Refuse(TaskWords.OpenWhereItLivesFirst);
             return;
         }
 
@@ -632,7 +632,7 @@ public sealed partial class TaskForm
         var items = Targets();
         if (items.Count == 0)
         {
-            Refuse("Move to an item first");
+            Refuse(TaskWords.MoveToAnItemFirst);
             return;
         }
 
@@ -943,7 +943,7 @@ public sealed partial class TaskForm
         var read = ItemFolder.ReadConfig(folder);
         if (read.Config is not { } config)
         {
-            return read.Text is null ? "The list's configuration is gone" : ConfigurationProblem(folder) ?? "The list's configuration does not read";
+            return read.Text is null ? "The list's configuration is gone" : ConfigurationProblem(folder) ?? TaskWords.ConfigurationDoesNotRead;
         }
 
         var said = $"The list's configuration changed: {Count(config.ItemFields.Count, "field")}, {Count(config.Actions?.Count ?? 0, "action")}";

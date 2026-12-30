@@ -152,7 +152,7 @@ public sealed partial class TaskForm
         List<ItemFile> items = onSelected ? Targets() : SelectedRow() is { Tag: ItemFile one } ? [one] : [];
         if (items.Count == 0)
         {
-            Refuse("Move to an item first");
+            Refuse(TaskWords.MoveToAnItemFirst);
             return;
         }
 
@@ -568,7 +568,7 @@ public sealed partial class TaskForm
         var (terminal, refused) = ActionValues.Terminal(action, context);
         if (terminal is null)
         {
-            Refuse(refused ?? $"{action.Name} cannot be filled for this item");
+            Refuse(refused ?? TaskWords.CannotBeFilled(action.Name));
             return;
         }
 
@@ -600,10 +600,10 @@ public sealed partial class TaskForm
 
         // The AI caution first, and in the question's name, heard every time (bundle rule 11, AX-11.12).
         var text = new StringBuilder()
-            .AppendLine("# Read this first").AppendLine()
+            .AppendLine(TaskWords.ReadThisFirst).AppendLine()
             .AppendLine(AiCaution.Action).AppendLine()
-            .AppendLine("# The action").AppendLine()
-            .AppendLine($"It is in the file {Path.Combine(folder, ItemDocument.ListFile)}.")
+            .AppendLine(TaskWords.TheAction).AppendLine()
+            .AppendLine(TaskWords.InTheFile(Path.Combine(folder, ItemDocument.ListFile)))
             .AppendLine()
             .AppendLine($"{action.Name} {action.Described}.")
             .AppendLine()
@@ -644,7 +644,7 @@ public sealed partial class TaskForm
         var (run, refused) = ActionValues.Run(action, context);
         if (run is null)
         {
-            Refuse(refused ?? $"{action.Name} cannot be filled for this item");
+            Refuse(refused ?? TaskWords.CannotBeFilled(action.Name));
             return;
         }
 
@@ -672,7 +672,7 @@ public sealed partial class TaskForm
 
         if (_running is { } other)
         {
-            Refuse($"{other} is still running: Actions, Stop the running action ends it");
+            Refuse(TaskWords.StillRunning(other));
             return;
         }
 
@@ -692,10 +692,10 @@ public sealed partial class TaskForm
         var typedUnseen = action.Input is { } input && action.Fields.Any(field => field.Hidden && (ActionValues.Names(input) ?? []).Any(name => field.Title.Equals(ActionValues.FormFieldOf(name), StringComparison.OrdinalIgnoreCase)));
         // The AI caution first, and in the question's name, heard every time (bundle rule 11, AX-11.12).
         var text = new StringBuilder()
-            .AppendLine("# Read this first").AppendLine()
+            .AppendLine(TaskWords.ReadThisFirst).AppendLine()
             .AppendLine(AiCaution.Action).AppendLine()
-            .AppendLine("# The action").AppendLine()
-            .AppendLine($"It is in the file {Path.Combine(folder, ItemDocument.ListFile)}.")
+            .AppendLine(TaskWords.TheAction).AppendLine()
+            .AppendLine(TaskWords.InTheFile(Path.Combine(folder, ItemDocument.ListFile)))
             .AppendLine()
             .AppendLine($"{action.Name} {action.Described}.")
             .AppendLine()
@@ -739,7 +739,7 @@ public sealed partial class TaskForm
     {
         if (_running is { } other)
         {
-            Refuse($"{other} is still running: Actions, Stop the running action ends it");
+            Refuse(TaskWords.StillRunning(other));
             return;
         }
 

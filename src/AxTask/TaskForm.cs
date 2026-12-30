@@ -584,7 +584,7 @@ public sealed partial class TaskForm : ItemForm
 
             if (level.NotShown > 0)
             {
-                name += $", {Count(level.NotShown, "file")} not shown";
+                name += TaskWords.FilesNotShown(level.NotShown);
             }
 
             // AF-11.7: a configuration that does not read is said with the level, and where it is mended.
@@ -740,7 +740,7 @@ public sealed partial class TaskForm : ItemForm
         }
 
         var name = $"{_projectName ?? "Lists"}, {Count(top.Lists.Count, "list")}";
-        return top.NotShown > 0 ? name + $", {Count(top.NotShown, "file")} not shown" : name;
+        return top.NotShown > 0 ? name + TaskWords.FilesNotShown(top.NotShown) : name;
     }
 
     /// <summary>Your lists, the lists in no section, then a heading of level 2 for each section of the user's own (TK-3a.1).</summary>
@@ -836,7 +836,7 @@ public sealed partial class TaskForm : ItemForm
             case { Tag: FoundItem found }:
                 return DetailOfItem(row.Name, found.Item, [new ItemDetailLine($"In {found.Hit.Place} / {found.Hit.List}; Enter in the navigator opens it there")]);
             case { Tag: UnreadableTag { Path: { } unreadable } }:
-                return new ItemDetail("Details of " + row.Name, null, null,
+                return new ItemDetail(TaskWords.DetailsOf(row.Name), null, null,
                     [new ItemDetailLine(row.Label), new ItemDetailLine($"The file is JSON that is not an item, or not JSON: Enter in the navigator or {BundleKeys.Text(AxTaskKeys.OpenInAxJson)} opens it in axJSON to mend; {BundleKeys.Text(AxTaskKeys.ShowInAxFile)} shows it in axFile"), new ItemDetailLine(unreadable)]);
             case { Tag: UnreadableTag }:
                 return new ItemDetail("Details of files not readable", null, null,
@@ -844,7 +844,7 @@ public sealed partial class TaskForm : ItemForm
             case { Tag: ProjectTag or ProjectSectionTag }:
                 return ProjectDetail(row);
             case { Tag: SectionTag section }:
-                return new ItemDetail("Details of " + section.Name, row.Key, null,
+                return new ItemDetail(TaskWords.DetailsOf(section.Name), row.Key, null,
                 [
                     new ItemDetailLine(row.Label),
                     new ItemDetailLine(section.About ?? (section.Custom ? string.Empty : section.Name) switch
@@ -859,7 +859,7 @@ public sealed partial class TaskForm : ItemForm
                     }),
                 ]);
             case { Tag: var tag } when ReferenceEquals(tag, ArchivedItemsTag):
-                return new ItemDetail("Details of " + ArchivedItemsName, row.Key, null,
+                return new ItemDetail(TaskWords.DetailsOf(ArchivedItemsName), row.Key, null,
                     [new ItemDetailLine(row.Label), new ItemDetailLine("Items Delete moved out of their lists; Right shows them")]);
             case { Tag: SmartList smart }:
                 var lines = new List<ItemDetailLine>
@@ -872,7 +872,7 @@ public sealed partial class TaskForm : ItemForm
                 }
 
                 lines.Add(new ItemDetailLine(smart.BuiltIn ? "Built in; a smart list of your own is List, New smart list" : $"Its file: {Path.GetFileName(smart.Path)}; {BundleKeys.Text(AxTaskKeys.OpenInAxJson)} changes it in axJSON"));
-                return new ItemDetail("Details of " + smart.Name, null, null, lines);
+                return new ItemDetail(TaskWords.DetailsOf(smart.Name), null, null, lines);
             default:
                 return DetailOfList(row);
         }
@@ -915,14 +915,14 @@ public sealed partial class TaskForm : ItemForm
         var listFile = Path.Combine(row.Key, ItemDocument.ListFile);
         if (ItemFolder.IsEarlier(row.Key))
         {
-            return new ItemDetail("Details of " + row.Name, listFile, null,
+            return new ItemDetail(TaskWords.DetailsOf(row.Name), listFile, null,
                 [new ItemDetailLine(row.Label), new ItemDetailLine("This list is written in axTask's earlier format. Enter in the navigator asks to convert it; a copy is kept among the Archived lists")]);
         }
 
         var read = ItemFolder.ReadConfig(row.Key);
         if (read is { Config: null, Text: not null })
         {
-            return new ItemDetail("Details of " + row.Name, listFile, null,
+            return new ItemDetail(TaskWords.DetailsOf(row.Name), listFile, null,
             [
                 new ItemDetailLine(row.Label),
                 new ItemDetailLine(ConfigurationProblem(row.Key) ?? string.Empty),
@@ -939,7 +939,7 @@ public sealed partial class TaskForm : ItemForm
                 : "Fields of its items: " + string.Join(", ", config.ItemFields.Select(field => field.Title)), ExplainFields),
         };
         lines.AddRange(config.Problems.Select(problem => new ItemDetailLine("In the list's configuration, " + problem)));
-        return new ItemDetail("Details of " + row.Name, listFile, DetailsDocument(config), lines, new FileSource(listFile, read.Text, List: config));
+        return new ItemDetail(TaskWords.DetailsOf(row.Name), listFile, DetailsDocument(config), lines, new FileSource(listFile, read.Text, List: config));
     }
 
     /// <summary>

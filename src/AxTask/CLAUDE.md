@@ -60,6 +60,8 @@ The bundle rules are in the root `CLAUDE.md`.
    (`McpRun.TakesBack`, `StepHistory.Newest`), which its Yes compares; pinned in `CommandMarkTests` and
    `CommandPayloadTests`. The undo keeps every step until the window closes (`StepHistory.NoCap`, the maintainer's decision of 2026-12-16), a tool's adds among them.
 
+7. A sentence the window says or shows in two places is a constant or a function of `AxTask.Core/TaskWords`, used in both and never typed a second time; one written once stays where it is said. A menu's label and a key's name are not moved there.
+
 ## Gotchas
 
 - A row may be a file that does not read as an item (SPEC.md TK-4.6): its `Tag` is an `UnreadableTag` with the path, or without one on the gathering lists' last row that counts such files (`_unreadable`, set by `GatheredItems`). Enter on it is the command "Open the file in axJSON" (`OpenUnreadable`), registered before the shared keys; a command that falls through to "a list" for a row it does not know needs a case for this tag (`RenameRefused`, `DeleteRow`, `OpenInAxJson`, `ShowInAxFile`, `DetailOf` have one; `OrderRefused` and `CanMove` keep it out of the moves).
