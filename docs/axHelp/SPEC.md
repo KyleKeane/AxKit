@@ -23,6 +23,10 @@ Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 
 - **Becomes**: itself, axHelp, rebuilt local in phase 4 with no AI in it (`docs/axKit/local-help.md`). Its Claude Code
   part goes, and a conversation with Claude is axAI's.
+- **Its window**: a conversation (the maintainer's answer of 2026-12-31): a text that grows with a field under it, where it
+  starts, opened by its key from any program. Escape in the field hides it, and the user is back where they were. When
+  it needs a choice it asks with a question (`docs/axKit/pieces.md`, "Windows"). The window of HE-2.2, a text that names
+  the two hotkeys, goes.
 - **Local or connected** (rules 1 and 4): local. Its update and report requests move to axNetwork (rule 1's table).
 - **Protected or ordinary** (rules 4 and 11): protected. No axKit Tools, no MCP and no API ever reads or controls it. The
   axHelp app alone holds more than a window's permissions; a window's own axHelp, a later design, never does.

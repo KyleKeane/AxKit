@@ -25,11 +25,39 @@ Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`;
   axWorkflow: an action names a workflow and holds no command of its own.
 - **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
 - **Protected or ordinary** (rule 11): ordinary. A window with an encrypted list unlocked is closed to programs whole.
-- **Keeps** (rule 7): each list in one file, a zip of its items, plain or encrypted, with an extension of axList's own.
+- **Keeps** (rule 7): each list in one file, a zip of its items, plain or encrypted, with an extension of axList's own,
+  kept in the folder the user chose, its archived items in it.
 - **Leaves it**: the name of a workflow and the item's values, to axWorkflow; a link in an item, to the browser, at the
   user's own key (the assistant's recommendation, theirs to change).
 - **The hold** (rule 6): the whole list is held from opening to closing. The item the user is on changes only by the
   window's commands; any other at once, under the window's permission.
+
+**The window of release 6.** The maintainer's walk through axList of 2026-12-31, approved and not built; it is walked
+once more on the bench before the build. The pieces' own keys are `docs/axKit/pieces.md`'s, "List" and "Navigator". The
+sections below tell what is built today; where they say otherwise, this list is what is built next.
+
+- **The list is all there is.** There is no detail pane. F8 reads an item's details as information, and Enter opens its
+  form, where Ctrl+Enter saves and Escape drops the changes. Ctrl+Tab plays the edge sound.
+- **The start** is the list used last, on the row that was left. Left goes to the lists, in sections of the user's own
+  of one level, and Right goes into a list.
+- **Ctrl+N** types a new item in place. **Ctrl+Enter** marks one done. **Space** selects.
+- **Delete archives** without a question, and Ctrl+Z takes it back (bundle AX-8.20). An archived item stands in the
+  section Archived of its own list, the last one, shown only while it holds something. There is no Archive folder.
+- **Ctrl+M** moves an item to a section and **Ctrl+Shift+M** to another list. **Alt+Up and Alt+Down** move the item,
+  and with Shift the whole section.
+- **Context on a list** holds its settings and Fields and actions: a list of them, with a small form for a field and
+  one for an action. A list is no longer opened as JSON.
+- **A saved search** takes the smart list's place. The user runs a query or a search, and Save as a list in Context
+  keeps it. Delete removes it. To change one, it is run again and saved under the same name. It is never a file to edit,
+  and saved searches are not grouped by their first word: the user puts them into sections with Ctrl+M.
+- **Add a list from elsewhere** takes a list from any folder and remembers it, in place of Top folder and Recent top
+  folders (TK-4.5a).
+- **What goes besides**: project folders (section 7b, but for Find in every list), the Tags headings (TK-5.5) and the
+  level jumps Ctrl+1 to Ctrl+3 in the list of lists.
+- **What stays**: Find in every list, queries, filter, sort, the review of due items, the action keys, export, the
+  approval of outside reports, and Ctrl+Shift+Period, which adds a task from any program.
+- **Everything starts fresh** (bundle AX-5.14): no older list or folder is read or converted, and none is deleted. The
+  development list alone moves, by the tools.
 
 ## 2. Goals and non-goals
 
@@ -1165,11 +1193,11 @@ now: "Build it now". Code: `src/AxList/TaskForm.QuickAdd.cs`, the pure half `AxL
    has a state of its own: an item that needs the password is moved to a sealed list. Programs have the full API
    on the plain lists. A sealed list is invisible to them: no name, no count. While one is unlocked and open in
    a window, that window is closed to programs whole, and a second window on plain lists keeps answering. The
-   master password is asked only after his own key. Built in layer e. His answers of the night of that day
+   master password is asked only after his own key. Built in step 6 of the plan. His answers of the night of that day
    (`docs/axKit/plan.md`, "The sittings before layer a, held 2026-12-25"): whether a new list starts plain or
-   encrypted is a setting of axList, and the New list form shows the choice (plain at first is the assistant's
-   reading, his to change); every unlock has a type (for this operation, for the session, or one of a few timed
-   choices), picked before the password is typed; a window with an unlocked sealed list is said to be in use;
+   encrypted is a setting of axList, and the New list form shows the choice (plain at first, his answer of
+   2026-12-31); unlocking is the bundle's one form, the password first and then the ways to unlock
+   (`docs/axKit/pieces.md`, "Unlocking"); a window with an unlocked sealed list is said to be in use;
    and the database commands (New, Add from elsewhere, Remove from the list, Encrypt, Remove encryption, Lock,
    Export a copy) stand in Actions under the names every app uses.
 3. An action that runs a program, or puts a command into axTerminal, names a workflow of axWorkflow in place of the
@@ -1177,14 +1205,13 @@ now: "Build it now". Code: `src/AxList/TaskForm.QuickAdd.cs`, the pure half `AxL
    that set a field, move the item or open something stay in the list.
 4. The hold (2026-12-31; bundle SPEC.md AX-11.24): the whole list is held from opening to closing. The item the user is
    on changes only by the window's own commands, each heard, and while it has unsaved edits a program's change of it is
-   refused with the outcome "held by his edit" and logged, so that the program may try again after the save. A list
-   gone out of date stays still and says so with one short sound, and F5 updates it and keeps the user's row. Of two
-   axList windows on the same list the second is read-only and offers to go to the first. The parts are the bundle's,
-   built with layers a, b and e.
+   refused with the outcome "held by his edit" and logged, so that the program may try again after the save. A list its
+   window holds cannot go out of date, since that window is its one writer. Of two
+   axList windows on the same list the second is read-only and offers to go to the first. The parts are the bundle's.
 5. Sections inside a list, of one level (2026-12-31), the same in the list of lists. Typing jumps by name.
    Ctrl+Shift+Up and Ctrl+Shift+Down go to the section before or after; Alt+Up and Alt+Down move the item within its
    section; Alt+Shift+Up and Alt+Shift+Down move the whole section, as built; Ctrl+M moves an item to a section the
-   user chooses. The level jumps Ctrl+1 to Ctrl+3 and Ctrl+Shift+1 to Ctrl+Shift+3 leave the list of lists:
+   user chooses, and Ctrl+Shift+M to another list. The level jumps Ctrl+1 to Ctrl+3 and Ctrl+Shift+1 to Ctrl+Shift+3 leave the list of lists:
    Ctrl with a number is the action keys alone.
 
 ## 9. Open questions

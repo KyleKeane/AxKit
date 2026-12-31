@@ -14,6 +14,11 @@ axJSON (Options, Theme, Edit theme file in every window), so the user's own tool
 colour picker window. Nothing NVDA hears changes: a colour is drawing only. The same file holds the display settings every window shares (section TH-6): the editors' word wrap, one value for axDown,
 axJSON and axRead, written by F11 in any of them.
 
+**Decided 2026-12-31, not built**: word wrap and the other display switches become settings inherited like every other,
+the bundle's value with an app's or a window's own over it (`docs/axKit/SPEC.md` AX-5.13), and move to the settings file. The
+colours stay in this file. Word wrap has no key and is a menu command, since F11 is the full editor (AX-8.18). Section
+TH-6, TH-5.3 and TH-D7 say what is built until then.
+
 Who it is for: the sighted helpers who read over a blind user's shoulder (the console field is tinted so that a
 helper does not take the white message field for more of the white conversation), and users with low vision who need their own
 contrast. The blind user keeps Windows' colours and loses nothing.
@@ -166,7 +171,8 @@ No key of its own: three menu items, reached by the menu, by the palette (AX-10)
 
 The `display` object of the same file (the user's request of 2026-11-09: one JSON with the adjustable display
 properties): what every window shares of how it shows its text, apart from colours. Read
-whatever `enabled` says and under high contrast too, since none of it is a colour.
+whatever `enabled` says and under high contrast too, since none of it is a colour. In release 6 these are inherited
+settings and no longer in this file (section 1, "Decided 2026-12-31").
 
 - TH-6.1 `display.wordWrap` (true by default): whether the editors, axDown, axJSON and axRead, wrap long lines at
   the window's edge. Every other text of the bundle always wraps (a notice's text, a field, a transcript), since a line
@@ -249,7 +255,8 @@ switch to (`theme.json` stays the one that is read).
   and heard.
 - **TH-D6 Colours are integers in Core.** `System.Drawing.Color` would tie the pure project to the Windows desktop
   assemblies; `#RRGGBB` to an `int` and back is six lines and tested.
-- **TH-D7 Display settings in the theme file, not a file of their own and not per app.** The user asked for one JSON
+- **TH-D7 Display settings in the theme file, not a file of their own and not per app.** (Taken back on 2026-12-31, not
+  built: section 1.) The user asked for one JSON
   of the adjustable display properties; the theme file is that file already, edited the same way, re-read on the same
   activation check, and a second file would be a second place to look. No refresh key is added for it: the activation
   check and Reload theme are the refresh, and Ctrl+R is axTerminal's recent commands.

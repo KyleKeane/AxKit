@@ -114,7 +114,10 @@ The words of sections 11 to 17, which are not built:
   not have.
 - EV-3.3 **A kind has one meaning.** Where one kind sounds two ways (`nothing-found`: the buzz, the edge, or words
   alone; `no-command`: the bonk or the edge; `program-asks`: the trill or two notes), either the kind is split in two on purpose, each with its
-  meaning, or it gets one sound. Which, is settled kind by kind with the maintainer's ear (section 9).
+  meaning, or it gets one sound. Decided on 2026-12-31 with the table of events, not built: each of the three has one
+  sound. `nothing-found` is the edge sound, and the low buzz goes; `no-command` is the wooden bonk, and where it plays
+  the edge sound today it becomes the kind `edge`; `program-asks` is the trill. The approved table has 56 kinds, five of
+  them new, for the pieces' own sounds (`docs/axKit/pieces.md`, "The sounds"). A bookmarked row keeps its bell.
 - EV-3.4 **Small enough to hold in the head.** The list is spoken in `families.md` in one sitting. A proposal to add
   a kind says which existing kind it is not.
 
@@ -235,7 +238,8 @@ Each line is a test over the sources, of the kind the repository has (`LayoutTes
    (`docs/axChatCloud/stream-mode.md`).
 2. The kinds' names, heard: `families.md` reads them in one sitting. A name he would not say is changed before it is
    code.
-3. The ten sound choices on the earcon item: for each, one sound, two kinds, or as it is.
+3. The ten sound choices on the earcon item: for each, one sound, two kinds, or as it is. The three kinds with two
+   sounds were decided on 2026-12-31 (EV-3.3).
 4. Whether an event that has only words and no sound still goes through the door from the first day (so that the
    checks see every event), or only sounds first. **Through the door from the first day** (the maintainer's
    decision, 2026-11-25; section 10).
@@ -384,9 +388,9 @@ asked later the same day; the sentences it changes are named there and at the he
     (EV-11.11; SPEC AX-11.25). The id `password` is the assistant's naming, his to change. Point 26's seven
     consents are eight by it.
 32. A list gone out of date. **It stays still and says so with one short sound** (his decision of the same
-    night, at the sitting on one editor at a time): a new kind of event, owed. Its kind enters `EventKind` and
-    `families.json` together when layer a's tables are written, and its sound is chosen by his ear (root rule
-    13); until then neither holds it. F5 updates the list and keeps his row (`docs/axKit/plan.md`, "The
+    night, at the sitting on one editor at a time). Its sound is chosen, the double tick (the maintainer, 2026-12-30).
+    It is the kind `changed-on-disk`, which is there already, and no new kind is made for it (the table of events
+    approved on 2026-12-31); not built. F5 updates the list and keeps his row (`docs/axKit/plan.md`, "The
     sittings before layer a, held 2026-12-25").
 33. A request's id. **Not spoken in the quick review** (his decision of the same night, on the outcomes of a
     call): the id of a request, the window's id and a count, stands in the log, in the alert's record and in the
@@ -539,7 +543,8 @@ same moment, by the same switch.
   are not at the door; the switches are the presenter's later column.
 - **The record of kinds for the automated checks** (EV-5.5). The automation channel records `say` without the kind,
   and a script still expects a sound by its name.
-- **The three kinds with two sounds** (EV-3.3, section 9 point 3), which wait for the maintainer's ear. The other
+- **The three kinds with two sounds** (EV-3.3, section 9 point 3): what the maintainer decided on 2026-12-31 is in EV-3.3,
+  not built. The other
   inconsistencies noted on the earcon item are places that say words and play no sound, or one sound with two
   meanings; they are met when the words go through the door.
 - **EV-6.1, EV-6.3 and EV-6.5**, which are the adapters' (steps 3 and 4).

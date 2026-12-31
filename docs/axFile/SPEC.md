@@ -30,6 +30,16 @@ Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 - **Becomes**: itself, axFile, with axMedia's player at layer e of phase 3, in release 6. The folder list itself plays: a
   play key on the file in focus, the folder plays on as its playlist, play keys only where none of axFile's are, and a
   short status of what plays. In 7, zip and unzip (AF-4.12) move to axZip.
+- **What opens here**: a folder opened with axKit and no app named, and a sound or video file (the maintainer's answer of
+  2026-12-31; bundle AX-1.2).
+- **Its window**: the folder list and nothing beside it. The address field is a small box opened by its key, no stop of
+  its own, and Ctrl+Tab plays the edge sound (`docs/axKit/pieces.md`, "Navigator"); it takes the place of AF-2.1's two
+  stops. Ctrl+Space stays the bookmark. What Start in (AF-2.1a) becomes, and the playing keys, are settled at axFile's
+  walk.
+- **Deleting** (bundle AX-8.20): Delete no longer asks where the Recycle Bin takes the entry; Ctrl+Z brings it back. It
+  asks, starting on No, where the entry would be deleted for good or may be (AF-4.3's other three answers), and so does
+  an undo that would delete for good (AF-4.14). A bookmark removed comes back with Ctrl+Z
+  too (the assistant's reading of the rule).
 - **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
 - **Protected or ordinary** (rule 11): ordinary.
 - **Keeps** (rule 7): no database; its bookmarks and its Open with programs are in its settings.
@@ -89,8 +99,8 @@ Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 
 - AF-1.1 `AxKit.exe file [<folder or file>]` (a file opens its folder with the file selected); the console command
   `axFile`; the Start menu entry "axKit axFile"; axFile under "Open with axKit" on folders and on files in File
-  Explorer (AX-2.3). A folder or file given alone to `AxKit.exe` still means axChatCloud or an editor (AX-1.2); axFile is
-  always named by its verb. Without a path: the last folder opened, or the user's profile folder. A last folder that
+  Explorer (AX-2.3). A folder or file given alone to `AxKit.exe` still means axChatCloud or an editor (AX-1.2; a folder is
+  to be axFile's, "In 7"); axFile is always named by its verb. Without a path: the last folder opened, or the user's profile folder. A last folder that
   is not on a drive of this computer is not looked at during the start (bundle AX-9.5a): the profile folder opens
   and the window says "<path> is on the network and was not opened at start; Open recent opens it." A path given is
   looked at off the window's thread.
@@ -497,7 +507,7 @@ Every operation here is an entry of the window's history (AF-9.2) as well as its
   AF-4.13): Windows would keep both files, and the list would then read one name twice, which a user takes for a
   rename onto an existing name. A name that is exactly taken is Windows' own refusal,
   "Failed: There is already an entry named <name>".
-- AF-4.3 **Delete…** (Delete): the notice "Delete <name>? It goes to the Recycle Bin." (for a folder: "… with
+- AF-4.3 **Delete…** (Delete; the question goes where Ctrl+Z can bring the entry back, "In 7"): the notice "Delete <name>? It goes to the Recycle Bin." (for a folder: "… with
   everything in it.") with the buttons Delete and Cancel; the deletion goes through the shell (`SHFileOperationW` with
   `FOF_ALLOWUNDO`, silent and without the shell's own confirmation), so that the Recycle Bin takes it; "Deleted
   <name>", the selection moves to the next entry. With entries marked (AF-3.7): "Delete n items? They go to the
@@ -1150,10 +1160,10 @@ and b, and "The sittings before layer a, held 2026-12-25"). Nothing above change
    Navigation, so that the selection pair leaves Context; Find and Up one level join the navigators' menus;
    Context keeps its two axKit submenus and gains Send to. Alt+D stays as it is, and no File or Data menu joins
    the bar (his answer of the night of 2026-12-25).
-2. In layer b the address field and the folder list (AF-2.1, AF-3.3) become one shared component of
-   `AxKit.Forms`, the place picker (his idea and his yes of the night of 2026-12-25): in every New form a field
-   with this window's address keys and a button that expands it, in the same window, into the address and the
-   item list, filtered by kind; and in every Open and Save as. It takes the place of Windows' folder and file
+2. The address field and the folder list (AF-2.1, AF-3.3) become one shared component of
+   `AxKit.Forms`, the place picker (his idea and his yes of the night of 2026-12-25), which is the field with a list
+   under it of `docs/axKit/pieces.md`: used in every New form, and in every Open and Save as. In this window the
+   address is a small box ("In 7"). It takes the place of Windows' folder and file
    pickers in every window, at his word when it is built.
 3. A program added to Open with (AF-4.11) is a kept command line (bundle SPEC.md AX-11.21): changed only by his
    own hands, its first start his hands' alone, the yes kept in axSettings' encrypted record of agreements.

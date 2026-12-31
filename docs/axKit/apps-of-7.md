@@ -52,10 +52,12 @@ is named. An app's entry below never says otherwise.
 7. **What axKit keeps is one file**, plain or encrypted, a zip of JSON with an extension of the app's own (SPEC
    AX-11.25). Shared formats, Markdown and JSON among them, stay the files they are.
 8. **Settings are inherited**, axKit's value and then the app's own; two switches of all of axKit, one for AI and one for
-   the network, stand above every value (SPEC AX-5.13). AI off ends every AI conversation, starts no AI program and refuses every
-   request of an AI or its tools to any window; axHelp keeps working. Network off refuses every request axKit makes and
-   starts no cloud AI's program, nor a command a workflow hands over; a program the user runs in axTerminal can still reach the network, and axKit says so as
-   the switch is turned off. Permissions alone go down to the window, and everything starts
+   the network, stand above every value (SPEC AX-5.13; the maintainer's later answers of 2026-12-31). **AI off** stops
+   axAI and all of axKit Tools, scripts included: every AI conversation ends, no AI program starts, and no request
+   reaches any window through axKit Tools. The user's keys, their own workflows and axHelp go on. **Network off** refuses
+   every request axKit makes off this computer and starts no cloud AI's program, no MCP server made by others, no
+   installer, and no command a workflow hands over. A model on this computer still answers, and that alone. A program
+   the user runs in axTerminal can still reach the network, and axKit says so as the switch is turned off. Permissions alone go down to the window, and everything starts
    closed: opening a window is the moment of informed consent. An AI needs two things open: axAI says which AI has which
    tools, the window says what any program may do in it, and the stricter wins. An AI started outside axKit meets the
    window's permissions alone.
@@ -193,7 +195,7 @@ clipboard asks every time, and no box ends that question.
       has that AI's tools, no more and no fewer. A new conversation asks which AI, the last one first, and a folder where
       that AI works in one.
     - A question about a tool: No, where the focus starts, this once, this conversation, always; always changes the
-      AI's entry, and the caution of rule 11 of the root notes comes first. No MCP editor inside axAI
+      AI's entry and takes the harder gesture of a grave alert (SPEC AX-11.20), and the caution of rule 11 of the root notes comes first. No MCP editor inside axAI
       and no editor nested in a form: the servers are one more shared list inside axAI, with axList's keys, sections and
       filters, a server made from a template. It is not a list of axList's, where a program the user allows may change an
       item: a server's entry holds the command that starts it (the maintainer, 2026-12-31, "Inside axAI"). axMCP is
@@ -240,7 +242,8 @@ clipboard asks every time, and no box ends that question.
   - Core features: one folder as a plain list; open, rename, delete, cut, copy, paste, new folder; play the folder in
     view, audio and video, as an album or an audiobook. Played in the folder list itself (2026-12-31): a play key on
     the file you are on, the folder plays on as its playlist, play keys only where none of axFile's are, a short status
-    of what plays; no list of the player's own.
+    of what plays; no list of the player's own. A folder opened with axKit and no app named opens here (the
+    maintainer, 2026-12-31).
   - From the codebase: axFile (`src/AxFile`); the player from axMedia (`src/AxMedia`), joining it (item "axFile plays
     a folder of audio and video").
 - **G, axGraph**: mind maps
@@ -267,7 +270,8 @@ clipboard asks every time, and no box ends that question.
   - From the codebase: New; the hotkey window.
 - **L, axList**: lists from templates
   - Core features: a plain list to full task management, by template; one file per list, held whole while it is open
-    (rules 6 and 7); sections inside a list, one level; lists filtered and sorted.
+    (rules 6 and 7); sections inside a list, one level; lists filtered and sorted; a search saved as a list; an
+    archived item in the section Archived of its own list.
   - From the codebase: axList (`src/AxList`, the item window), renamed from axTask.
 - **M, axMail**: mail and messages from people
   - Core features: mail read and written; later messaging services, as each allows a client of one's own; every
@@ -289,8 +293,9 @@ clipboard asks every time, and no box ends that question.
     key curriculum as one set.
   - From the codebase: New (the practice app of 2026-12-20); the item window.
 - **R, axRead**: read a file without changing it
-  - Core features: every reading key of the editor, read-only, over a copy whose time it says (rule 6); the text taken out of a zip, a PDF, a Word document
-    or a picture (the extraction tool).
+  - Core features: the text of a file and nothing beside it, read-only, with the jump letters of every text,
+    over a copy whose time it says (rule 6); the text taken out of a zip, a PDF, a Word document or a picture (the
+    extraction tool).
   - From the codebase: axRead (`src/AxRead`, the text editor shell), renamed from axPreview.
 - **S, axSettings**: every setting in one place
   - Its first form, in 6: the forms of Settings and Permissions, and the encrypted record of the permissions and the
@@ -331,7 +336,8 @@ clipboard asks every time, and no box ends that question.
     that axAI can then give to an AI. Each workflow has them, and so has a section, for everything in it; a workflow's
     own value wins, and an inherited one says which section it is from. Putting a workflow into a section that offers
     says so. The user's own save is the consent to what they changed, so the switches stay as they are.
-  - No program ever changes a workflow that is there (rule 11). An AI, or a file someone shared, brings a draft, which waits in a section of its own, marked with who it is from, that no switch covers and nothing runs, until the
+  - No program ever changes a workflow that is there, or puts one in (rule 11). An AI, or a person who shares one, gives
+    an ordinary file, which the user opens in axWorkflow with their own hands. It is a draft, which waits in a section of its own, marked with who it is from, that no switch covers and nothing runs, until the
     user has read what differs, and every window and command it uses, and accepts it; the workflows rest in one encrypted file, whose seal is the signature;
     axKit's own are read-only, and a copy of one is the user's.
   - Whoever starts it, a run stays inside the permissions of the windows it acts in (rule 4). Protected.

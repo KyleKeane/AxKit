@@ -144,7 +144,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   or to axJSON when its extension is `.json`, to axPass when it is `.kdbx`, or to axMedia when it is a sound or video
   file (`MediaFiles.IsMedia`),
   with the remaining arguments. A path that does not exist is reported with the usage text (a message box, since no
-  window exists yet, as `--help` does).
+  window exists yet, as `--help` does). Decided 2026-12-31, not built (the maintainer's answer): a folder goes to
+  axFile, a picture to axRead, a sound or a video to axFile, and a text or a JSON file to axEdit.
 - AX-1.3 Without any argument, `AxKit.exe` starts axChatCloud on the current folder, which is what `axChatCloud` does
   (B-8). axChatCloud keeps its own rule for a current folder that is the program's own folder.
 - AX-1.4 `--help` and `--version` answer for the bundle and list the verbs; `AxKit.exe chatcloud --help` is the app's own
@@ -696,7 +697,8 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
     user's own puts it in a folder of its own beside them. Decided and not built (AX-11.25): what a
     protected app keeps rests in encrypted databases of the protected store, and not as plain files here, with an
     export to plain JSON by the user's hands; a database of an ordinary app is one file, plain or, where the user
-    encrypts it, sealed; the templates stay plain files here until axTemplate joins axVault at layer e.
+    encrypts it, sealed; the templates stay plain files here until axTemplate joins axVault. A list, a vault or a set
+    of templates is kept where the user chooses.
   - No start moves an earlier folder of the user's content: what an earlier version kept elsewhere in Documents is left
     where it is (the fresh start of 2026-12-30).
   - Where Windows names no Documents folder, the folder is `Documents\axKit` in the profile folder
@@ -757,7 +759,14 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   - To confirm with the maintainer when it is built: what an app only remembers (recent folders, window places) is no
     setting and is stored apart.
 
+  - The settings are one plain text file, and the keys the user changed are another (`docs/axKit/pieces.md`, "The keys
+    can be changed by the user").
+
   Until it is built, the settings are as AX-5.1 to AX-5.12 say.
+- AX-5.14 **Release 6 starts fresh** (the maintainer's answer of 2026-12-31: "Everything starts fresh"; decided, not
+  built). No setting, list, template, history or agreement of an earlier axKit is read, brought in or converted, and no
+  importer is built. The old files stay where they are, and axKit never deletes them. The maintainer's development list
+  alone moves, for the tools. What AX-5.4 to AX-5.8 say of an earlier version's files is today's code, until then.
 
 ### AX-6 Shared pieces
 
@@ -777,6 +786,11 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   window asks the same way: a notice has a title, a text, named buttons that Enter and Escape reach, the key line and
   the chime; a question in the message field's place is a list or a field named with the question, Enter answers
   (in a list that arrived by itself the second Enter, below), Escape cancels. An app that needs to ask uses these and does not draw its own dialog.
+  **Decided 2026-12-31, not built**: one dialog for information, a question and a form, and one queue for what arrives
+  (`docs/axKit/pieces.md`, "The dialog" and "The queue"). What arrives never moves the focus. F6 goes to it, one Enter
+  answers, and Escape leaves it in the queue. A form opens only by the user's own action. The points below tell what is
+  built today: the list that can take the focus, the second Enter and the second Escape. Of them the grave alert's
+  gesture (AX-11.20) and the hold of a question that comes under the user's keys (security record SR-38) go on.
   - **A list that arrives by itself is named by its kind, after the user's word** (the maintainer's words of
     2026-12-20; AX-9.1, Word said before a question): its name starts with its kind, "Question: ", "Permission
     request: " (a program's leave to use a tool), "Approval: " (a plan) or "Automation request: " (what offers to run
@@ -1081,20 +1095,18 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
     The plan of 2026-11-27 to make every question a list that starts on its confirming answer was dropped by the
     maintainer on 2026-12-21 (`docs/axKit/plan.md`, layer b): notices stay standard forms, and for what an AI or a
     program asks, No stays where the answers start (root rule 11, SR-41). The update notice starts on Later
-    (AX-3.1), and a form of a first start never starts on yes (`docs/axKit/plan.md`, phase 2, 11). Decided on
-    2026-12-24 and not built: a program's alert starts on a deny and keeps the charged answer above. The alert of
-    the most dangerous class of acts, the grave alert, is the one exception to where the answers start and to how
+    (AX-3.1), and a form of a first start never starts on yes (`docs/axKit/plan.md`, phase 2, 11). Decided and not
+    built: a program's alert starts on a deny (2026-12-24), and one Enter answers it once F6 has gone to it
+    (2026-12-31). The alert of the most dangerous class of acts, the grave alert, is the one exception to where the answers start and to how
     a list that arrived is answered: it starts on allow, and an allow is given only by a
     gesture of its own, Shift held and two Enters or four Enters; a plain Enter, Ctrl+Enter, one Shift+Enter and a
     number answer nothing there. The leaving rule holds there as a deny: Escape pressed twice denies, and
     Shift+Escape is one deny (the maintainer's answers of 2026-12-31; AX-11.19, AX-11.20). Decided on 2026-12-31 and
-    not built: **a form or a notice that arrives while the user types in another field moves nothing**. His typing is
-    never interrupted and his caret stays; the arrival sound is heard and "<title>, form" is said, once; a key takes
-    him to it; and a notice he opened himself closes on one Enter. This is the default. His words: "we should try to
+    not built: **what arrives by itself moves nothing**, whether the user types or not, and it is said once. The rules
+    are the queue's (`docs/axKit/pieces.md`). His words: "we should try to
     use the answer 1 that does not move focus as the defauly behaviour, but i suspect there will be subtle moments when
     we need to figure out how to gracefully handle this". Those moments are found and handled one by one, each brought
-    to him. axChatCloud's own way with questions, where Enter sends or opens the next question, is that window's alone
-    and not the general rule ("only suitable for the specific chat interface").
+    to them.
     The hold and the charged answer above are the one thing between a doubled, held or typed-ahead Enter and a yes the
     user never heard, so a change to them is a change to that protection, and a new way for a question to appear
     goes through the question area or a notice and nowhere else: a question built on them has rules 4 and 5
@@ -1191,10 +1203,11 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   window's place, and `Change`, one change of the file, AX-5.7; the update check at start is the bundle's,
   `BundleSettings`, AX-3.1), which every app's settings class derives from while its file keeps its own shape. The base is one class
   in partial files, one per section (the hooks and the menus, the notices, find, the fonts, the updates, the palette).
-- AX-6.7 **The words of every window are in tables** (the maintainer's answer of 2026-12-31; decided, not built;
-  `docs/axKit/plan.md`, phase 3, layer e). Each app has one table of its words, a JSON file, and the bundle has one
-  shared table. Code names a sentence by its row. A test fails on words typed in a window's code that are not from its
-  table, as `HandKeyTests` does for keys. The words move into the tables app by app, in the refactor.
+- AX-6.7 **The words of every window are in tables** (the maintainer's answers of 2026-12-31; decided, not built;
+  `docs/axKit/plan.md`, step 2). Each app has one table of its words and the bundle has one shared table, all rows in
+  C# as every contract table is (canon rule 10). Files are for translations alone, one for each language. Code names a
+  sentence by its row. A test fails on words typed in a window's code that are not from its table, as `HandKeyTests`
+  does for keys. The words move into the tables app by app.
 
 ### AX-8 Keys
 
@@ -1216,12 +1229,15 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   line, Ctrl+Shift+Up and Ctrl+Shift+Down the start of the previous and next paragraph, Ctrl+Page Up and Ctrl+Page
   Down the start and the end of the paragraph, Alt+Enter a new line after the paragraph and Alt+Shift+Enter one at
   the end of the field (AX-8.19); F4 a report to axKit's maintainer (docs/axKit/reports.md RP-2.1); F9 the status bar said by axKit itself, in a notice too (`BundleKeys.SayStatus`, AX-7.10); F7 read in full what you are on, in a notice its text (`BundleKeys.ReadInFull`, AX-8.18 rule 5); Ctrl+Space edit mode or navigation mode in an editable text of several lines (`BundleKeys.ToggleMode`, AX-8.13); Ctrl+Enter the main action of where the focus is (`BundleKeys.MainAction`, AX-8.10 rule 3); Shift+F1 a question to Claude about this window, Windows' own key for help about the thing in front (`docs/axKit/ai-help.md` AH-6), and Ctrl+Slash a further key of the same command (`BundleKeys.AskClaudeAlso`, AX-8.15); Ctrl+Period the context menu where the focus is, as Shift+F10 and the Applications key open it (`BundleKeys.ContextMenu`, AX-8.15); Alt+F4 exit; Alt and F10 the menu. Everything else is window-specific.
+  Decided 2026-12-31, not built: F6 goes to what waits for an answer, and Ctrl+Tab and Ctrl+Shift+Tab alone move
+  between the parts of a window; F11 is the full editor (AX-8.18 rule 5); Ctrl+F1 is the list of the apps, Alt+F1 lets
+  programs ask this window or stops them, and Alt+Shift+F1 ends every permission given for a session (AX-8.18 rule 6). Shift+F1 goes with AI help (canon rule 5).
 - AX-8.3 Window-specific keys are defined once per window, in one table (`<Project>Keys` in the app's window project, `AxDownKeys` and `AxChatCloudKeys`; one for every app of `Dispatch.Apps`, which `InventoryTests` and `KeyTests` hold), as constants
   with names that say what the key does. Changing a key is a change to that one line: the menu item and the key
   handler read the table, and the F1 text's list of every key is made from the window's commands (AX-7.2a). Single-letter quick keys
   (axChatCloud's `h`, `i`, `o`) are in the table too. The text editor shell's keys (`AxKit.Forms/EditorKeys`: Ctrl+N new,
-  Ctrl+O open, Ctrl+Shift+S save as, F12 go to line, F11 word wrap; New window and Show in File Explorer have their
-  menu items without a key) are
+  Ctrl+O open, Ctrl+Shift+S save as, F12 go to line, F11 word wrap, which loses its key in release 6, AX-8.18 rule 5;
+  New window and Show in File Explorer have their menu items without a key) are
   defined once for every editor window, and each editor app's table includes them, so that one table per window
   still holds every key and the collision test sees them.
 - AX-8.4 A unit test in `tests/AxKit.Tests` fails when a window-specific key equals a bundle-wide key, and lists the
@@ -1286,7 +1302,8 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   window takes the key and the control moves nothing (the caret and the text as they were). The key stays the
   control's: nothing is said, and NVDA reads the row again as it does; a key held down sounds at each repeat, as in a
   list. In every text of the bundle, the editors, the conversation (once the output held back is put in, which Down
-  on its last row does first), a notice's text, a form's field and the message field alike; a field of one line has none. Built into
+  on its last row does first), a notice's text, a form's field and the message field alike; a field of one line has none today, and in release 6 Up and Down
+  play it there too (decided 2026-12-31, not built; `docs/axKit/pieces.md`, "Field of one line"). Built into
   `AxKit.Forms/AxKitTextBox` (`AxKit.Core/TextEdge` the rule, tested).
 - AX-8.7 F2 renames in place in every list whose items can be renamed (the user's rule, 2026-10-24; axFile's AF-4.2): a box named "New name" over the item, holding its name with the part that changes selected (a
   file's name before its extension); Enter takes it, and a name the window refuses is said and the box stays; Escape,
@@ -1334,7 +1351,10 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   reason: a screen reader user in a field knows only that they are in a field. No visual clue tells what kind of
   form it is, and an interface used rarely must not need a remembered name or a change of mode. So a form is made of
   the controls every Windows user already knows, behaving as they do everywhere, so that what the user expects holds
-  and good habits are taught. The rules:
+  and good habits are taught. **Decided 2026-12-31, not built** (`docs/axKit/pieces.md`, "The dialog"): Enter acts on
+  the control the focus is on and never sends or closes a form, Ctrl+Enter alone sends it, and Escape closes it without
+  a question; it has no navigation mode; and one field alone is the small box, where Enter still does its one thing. So
+  rules 4, 5, 9 for a notice, 17 for the detail pane, and 18 are today's. The rules:
   1. **A form opens with the focus in its first field, ready to type.**
   2. **Tab and Shift+Tab move between the fields and the buttons, in order.** Each is a real control with its
      `AccessibleName`, read by NVDA itself: a text box (`AxKitTextBox`), a list for a choice (`AxKitList`), a check
@@ -1592,6 +1612,9 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
 - AX-8.13 **Edit mode and navigation mode: Ctrl+Space, the mode key** (the user's decision of 2026-11-15; he is not sure it is the right key and will take his own confusion in use as the sign to change it, so it is
   one line, `BundleKeys.ToggleMode`). The words and the rule of the keys are `AxKit.Core/TextModes` (tested in
   `TextModesTests`); the control is `AxKitTextBox` and the key is handled by the window base (`AxKitForm.Modes.cs`).
+  Decided 2026-12-31, not built: navigation mode is in axEdit and the full editor alone, and Ctrl+Space plays the edge
+  sound in every other text (`docs/axKit/pieces.md`, "Text of several lines"). A letter that finds nothing of its kind
+  plays the edge sound, and the low buzz goes. What follows is built.
   - **Which texts have the two modes: every editable text of several lines, that is every `AxKitTextBox` that is
     multi-line and not read-only** (`AxKitTextBox.HasModes`), wherever it is, a notice included, **but a message
     field**. That covers: the editors' text (axDown, axJSON); axTerminal's command field; and the fields of several
@@ -1706,6 +1729,8 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   - **What a selection is.** A list stays a single-selection list box, where the arrow keys choose the current
     row and NVDA reads it; the selection the commands act on is a set of marks on top of it. A selected row's item
     reads "<its words>, selected", so that an arrow key onto it says so and nothing is said on the others.
+    Decided 2026-12-31, not built: a row says its name, then its state, then its details (`docs/axKit/pieces.md`,
+    "Row").
   - **The keys**, the same in every window that has a selection, defined once in `AxKit.Forms/SelectionKeys`:
     **Space** selects the current row, or deselects it again, "Selected" or "Deselected", with ", n selected" when
     more than that one is ("Selected, 3 selected"). **Shift+Down**, **Shift+Up**, **Shift+Home** and **Shift+End**
@@ -1822,7 +1847,9 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   2. Ctrl with a letter: act on what you are on. Ctrl+Shift with the same letter: its reverse or wider form. In a
      text, Ctrl with NVDA's browse-mode letter jumps while you type (h a heading, k a link, l a list, i a list item,
      q a block quote, t a table in the editors; axJSON's k, j, l, i and e), since the letter alone types there and
-     moves only in navigation mode (the maintainer's decision of 2026-11-26).
+     moves only in navigation mode (the maintainer's decision of 2026-11-26). Decided 2026-12-31, not built: Ctrl with
+     a jump letter jumps in axEdit and the full editor alone; in a text that is only read the plain letter jumps, the
+     same letters in every one (`docs/axKit/pieces.md`, "Read-only text").
   3. Ctrl with a number: the window's own numbered action (a heading level in the editors, an action key in
      axList). Ctrl+Shift with the same number: its reverse. Nothing on numbers works outside the window. A place is
      Alt with a number, never Ctrl (rule 4): axList's All tasks is Alt+0.
@@ -1841,7 +1868,9 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
      the edge sound where it has none); **F8** reads with details, a key of each window
      (Information in axFile, axOpen and axMedia, the favorite's folder, axCalc's other bases, axChatCloud's background
      work, axTerminal's current folder, axWorkflow's last report); **F9** says the status, a bundle key (AX-7.10);
-     **F11** shows the text another way (the editors' word wrap);
+     **F11** shows the text another way (the editors' word wrap; decided 2026-12-31, not built: F11 opens a field of
+     several lines as the full editor and means nothing else, it plays the edge sound in axEdit and axRead, and Word
+     wrap is a menu command with no key, `docs/axKit/pieces.md`, "Text of several lines" 8);
      **F12** goes to: the go-to field (Go to line in the editors, Go to folder in axFile, Go to time in axMedia).
      The keys Windows taught stay as listed exceptions: F2 rename, F3 find
      next, F4 the report, F5 refresh and reload, F6 the next pane. Decided by the maintainer on 2026-12-31, not
@@ -1874,9 +1903,13 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
      table that holds: Apps and Access layers, the F1 texts (the default blocks, then the keys the file changed) and
      what F1 lists from the window's commands; `apps.md` and the guides give the defaults. No window's table holds a
      Ctrl or Ctrl+Shift function key (`KeyTests`), so a key the user gives an app ends no window's command.
-     Decided 2026-12-31, not built: Ctrl+F1 in every window opens a short list of the apps, and an app's letter opens
-     it (the canon, "The apps"); all of this rule 6 goes then, the user's own table and the key kept free with it, and
-     every other Ctrl and Ctrl+Shift function key is free.
+     Decided 2026-12-31, not built: Ctrl+F1 in every window opens the Apps submenu of the axKit menu, and an app's
+     letter there opens it (the canon, "The apps"); all of this rule 6 goes then, the user's own table of app keys and
+     the key kept free with it, and
+     every other Ctrl and Ctrl+Shift function key is free. Alt+F1 lets programs ask this window or
+     stops them, and Alt+Shift+F1 ends every permission given for a session, in every window at once (AX-11.18). Alt+F2 to Alt+F12 stay empty but
+     for Alt+F4. The keys themselves can be changed by the user, in one file (`docs/axKit/pieces.md`, "The keys can be
+     changed by the user").
   7. Ctrl+Shift with Space or a punctuation key: the few keys that work anywhere in Windows, one per background app
      (AX-8.11). Not Ctrl+Alt, which NVDA's table keys, Windows Magnifier and the AltGr letters of many keyboards take.
 
@@ -1960,8 +1993,8 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   - **Decided and not built** (the maintainer's answer of 2026-12-31): a row may be moved in every list whose order is
     the user's (axList's items, bookmarks, a workflow's steps, a playlist); never in a list of fixed order (folders,
     search results). The keys stay today's, by their later answer of the same day ("Keep today's keys"): Alt+Up and
-    Alt+Down the item within its section, Alt+Shift+Up and Alt+Shift+Down the whole section, and Ctrl+M an item to a
-    section the user chooses.
+    Alt+Down the item within its section, Alt+Shift+Up and Alt+Shift+Down the whole section, Ctrl+M an item to a
+    section the user chooses, and Ctrl+Shift+M to another list.
 
 - AX-8.19 **The text field's units and their keys** (the maintainer's asks of 2026-11-30; one shared
   piece, `AxKit.Forms/EditKeys` in `AxKitTextBox`, AX-8.9, with the definitions in `AxKit.Core/TextUnits`):
@@ -2004,6 +2037,15 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
     AD-2.3b); in any other file there (a .txt, a log) the four keep the paragraph, and so do their notices.
   - The F1 texts name the keys from the table (`EditKeys.KeysLine`); the key test names them by the bundle's names
     (AX-8.12).
+- AX-8.20 **Deleting, one rule for every app** (the maintainer's answer of 2026-12-31: "Yes, one rule for all"; decided,
+  not built). Until it is built each app deletes as its own specification says.
+  - Delete never asks where the thing can be brought back, and Ctrl+Z brings it back.
+  - A file goes to the Recycle Bin. An item of a list or a vault goes to the archive of that list or vault.
+  - A question comes first only where nothing can bring the thing back, and it starts on No: ending a program, clearing
+    a history, and a file on a drive with no Recycle Bin or one the bin may not take.
+  - In axClipboard a deleted clip comes back with Ctrl+Z until the window hides, from memory alone.
+  - A program's request to delete for good, or to end a program, is asked every time with the harder gesture
+    (AX-11.20).
 
 ### AX-9 The bundle's menus: Options, Window, axKit, Help
 
@@ -2102,7 +2144,8 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   - **Help** (H; `AxKitForm.CreateHelpMenu`, which the window calls with its guide and pages): Command palette… (P,
     F1, AX-10; never opened through axKit Tools, and refused when a tool's run would open it, `mcp.md`
     MC-7.1), Keyboard shortcuts (K, the F1 text as a text of its own, with its
-    heading keys and find; no key), User guide (G), Sounds (O: every sound of axKit in words, what is heard, when,
+    heading keys and find; no key; decided 2026-12-31, not built: it goes from every app, since F1 lists every key),
+    User guide (G), Sounds (O: every sound of axKit in words, what is heard, when,
     and the switch that turns it off; the page `docs/axKit/sounds.md`, written from the file the sounds come from, the
     same in every window), the app's resources ▸; Send a report… (S, F4),
     Your reports (Y, docs/axKit/reports.md RP-2.2) and Diagnostics ▸ (D; `CreateDiagnosticsMenu`, the user's
@@ -2146,7 +2189,9 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   and axKit's Claude and axKit Tools (switches with their commands), each one subject.
   Actions, Navigation and Context are never empty: one with nothing yet holds one enabled item that says so ("No
   actions here yet", "Nothing to move to here yet", "Nothing for the focus here yet"), since WinForms skips a disabled
-  item and NVDA reads nothing.
+  item and NVDA reads nothing. Decided 2026-12-31, not built (`docs/axKit/pieces.md`, "Menu"): a command that cannot be
+  used now stays in its menu, can be landed on, reads "unavailable" at its end, and says why when it is chosen; and Left
+  and Right never leave an open menu for its neighbour.
 
   **Decided and not built: Session is the window and its access, and the bar gains no menu** (the maintainer's
   answers of the night of 2026-12-25; built with the command rows of phase 3's layer a, until which everything
@@ -2161,7 +2206,7 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   Options become one item that opens them.
 - AX-9.2 **Apps ▸** (A) **and Access layers ▸** (L), in the axKit menu (AX-9.1): one item per app of the bundle (`Dispatch.Apps`), the standalone
   apps under Apps and the access layers under Access layers (the maintainer, 2026-11-23), each item with the letter after ax as the mnemonic and
-  its key (AX-8.18 rule 6). It starts `AxKit.exe <verb>` with no arguments: a new process and a new window (B-2), the
+  its key (AX-8.18 rule 6, which also says what Ctrl+F1 is to be). It starts `AxKit.exe <verb>` with no arguments: a new process and a new window (B-2), the
   app starting as it does from its Start menu entry. The apps stand in groups, a separator between them, each group
   on its block of four function keys (`AppGroup`, by what the apps are for): the apps
   getting around, documents and media, and tools; the access layers programs, AI, and utilities (the maintainer,
@@ -2329,6 +2374,8 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   bar, which hands the ones it does not use up to the window's `ProcessCmdKey`; the window base gives a key that
   comes from a `ToolStrip` to the menu alone, never to the window's keys, F1 and the palette included (so that
   Right moves along the bar and does not open the entry in axFile's list, and F1 opens nothing over an open menu).
+  In release 6 Left and Right in an open menu play the edge sound where there is no submenu to go into or out of (AX-9.1;
+  decided 2026-12-31, not built).
 
 - AX-6.6a **The window's own keys work from an open menu** (the maintainer, 2026-11-23). In menu mode the keys belong to the menu (AX-6.6), except the keys
   of the whole window, which need no selection and no caret: the command palette (F1 and Ctrl+Comma), F4, asking Claude, Ctrl+S and
@@ -2351,8 +2398,8 @@ keys' help as well, palette and help in one (the maintainer, 2026-11-26).
   list that never takes the focus, axOpen's shape (docs/axOpen/SPEC.md AS-3.1, AS-D2), named "Keys and commands,
   n" while the field is empty and "Commands, n" once something is typed. **Ctrl+Comma** (`CommandPaletteAlso`)
   opens the same, a second key (on trial from 2026-11-26; the maintainer's answer of 2026-12-14 after his use of both: both stay).
-  The keyboard shortcuts' text is Help → Keyboard shortcuts, without a key (AX-7.2a), and is the text that Ask about
-  this window and AI help's documentation read. Help → Command palette… (the first item of Help, AX-9.1) opens the palette too, so
+  The keyboard shortcuts' text is Help → Keyboard shortcuts, without a key (AX-7.2a; the item goes, AX-9.1), and is the
+  text that Ask about this window and AI help's documentation read. Help → Command palette… (the first item of Help, AX-9.1) opens the palette too, so
   that it is found from the menus. While another notice shows the key does nothing; from an open menu it closes the
   menu first (AX-6.6a). In axTerminal's screen view with the keys going to the program, F1 still reaches the
   window, Ctrl+Comma goes to the program.
@@ -2360,7 +2407,8 @@ keys' help as well, palette and help in one (the maintainer, 2026-11-26).
   included: every enabled item that does something when chosen, in menu order. An entry reads its name, then its menu
   path, then its key when it has one, then "checked" for a checked item: "Save as, File, Ctrl+Shift+S", "Larger text,
   Options, Text, Ctrl+Plus", "Word wrap, Edit, Ctrl+Shift+W, checked". The name is the item's text without its
-  mnemonic ampersand and its trailing dots. Left out: separators, items that only open a submenu and disabled items.
+  mnemonic ampersand and its trailing dots. Left out: separators, items that only open a submenu and disabled items
+  (decided 2026-12-31, not built: an unavailable command is there and says why, AX-9.1).
   The recent lists are filled before the palette reads them, as on opening, so that each is one search away (the
   user's ask of 2026-11-13): every Open recent submenu, axFile's Favorites, and the Window menu's
   Open windows and Recently closed, an entry reading "1. notes.md (C:\...), Open recent file, Session". The lists that
@@ -2914,8 +2962,10 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   what is stored for an app stays. The setting offers these values (his answer of 2026-12-31, decided and not built):
   when the window closes, the default and the most secure; when the app's last window closes; when he signs out of
   Windows; and also after 5, 15 or 60 minutes, whichever comes first. Until the store exists the default holds
-  everywhere. His answer does not name the other moments of the default's list above: whether each of them ends a
-  session under every value, and where what was given is held once it outlives its window, is open (AX-11.29).
+  everywhere. A permission given for a time or until sign-out ends as well when Windows locks, when the computer sleeps,
+  at a switch of user and when a remote session ends (the maintainer's later answer of the same day, "Yes, it ends"). The
+  value "when the app's last window closes" ends at those moments too, by the same rule. Where what was given is held
+  once it outlives its window is open (AX-11.29).
   A minimized window keeps its session and answers nothing
   while it is not shown (SR-110). A window opened from another inherits nothing of the first one's session.
 - AX-11.17 **The askers** (5 to 10a). There are two askers until the handshake below is built and tested: **the
@@ -3061,6 +3111,10 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   asker or permission is on none of the closed lists; `docs/axKit/capabilities.json` is sorted under these seven
   permissions, with the asker of each row, and its undecided rows are settled before the gate of layer a. (Decided
   2026-12-31, not built: such a table is rows in C#, canon rule 10; the JSON file, if it stays, is written from them.)
+  With Ask on, a program may ask for six things that today's axKit refuses outright, each asked of the user (the
+  maintainer's answer of 2026-12-31, "Yes, they may ask"): to paste, to change an ordinary setting, to open an app, to
+  run something, with its whole text shown, to delete for good, and to end a program. The last two take the harder
+  gesture every time (AX-11.20). With Ask off a program gets nothing.
   The seven, each with the phrase heard, its boxes and the scopes it may be set in:
   - **Ask**, "Programs may ask" (22 to 27): requests from every asker but the user's hands reach this window at all:
     axHelp, a locked workflow, and an outside program through the API and axKit Tools; Ask is the door, and the six
@@ -3187,25 +3241,23 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   window, until the window's session ends (AX-11.16), never a whole permission, and for a send what AX-11.18 says of
   Run commands; "Deny for this session" ends the asking for that command in that window; after a deny, the minute in
   which the window asks nothing again stays (SR-13), but not after Shift+Escape in a grave alert (AX-11.20). An
-  alert in a window that is not in front makes its sound once, takes no focus and waits. An alert never takes the user's first key: no key is held back for a time; an alert lands
-  on its list, and an answer is sent by Enter pressed twice, as the charged answer is built today (AX-6.4,
-  `AxKit.Core/AnswerCharge`): both presses come after the alert was shown, the second a new press with the key let go
-  between, a held or repeated Enter never counts, and another key, a selection changed without a key or the focus
-  leaving the list loses the charge. Shift+Enter, Ctrl+Enter and an answer's number answer an ordinary alert in one
-  press, as the maintainer decided on 2026-12-24; in a grave alert none of them answers (AX-11.20). What keeps a key
-  meant for elsewhere away is that the list starts on a deny (in a grave alert, that no plain key answers) and
-  that the alert waits for the user: no alert takes
-  the focus of the window in front within three seconds of his own input there (SR-12, MC-7.8), and behind a message
-  or a command being typed it waits for his Enter (MC-7.3b); a notice or a form that arrives by itself lands on its
-  read-only Markdown element, and one that arrives while he types in another field moves nothing until his key takes
-  him to it (AX-6.4; the maintainer's answer of 2026-12-31). Alerts of several windows queue. At most three wait in one window; a further request
+  alert in a window that is not in front makes its sound once, takes no focus and waits, and is said once more as that
+  window comes to the front (the coordinator's). No alert ever moves the user: it waits in its window's queue, F6 goes
+  to it, and one Enter answers an ordinary one (the maintainer's answer of 2026-12-31, in place of the Enter pressed
+  twice; AX-6.4, `docs/axKit/pieces.md`, "The queue"). A held or repeated Enter never counts, and an alert that opens
+  under the user's keys, as the next of a queue does, takes no answer in its first second (SR-38). In a grave alert no
+  plain key answers (AX-11.20). What keeps a key
+  meant for elsewhere away is that the alert waits for the user and that its list starts on a deny. At most three
+  requests wait in one window; a further one
   is refused and told so (SR-109, widened from axChatCloud). One command of the user's ends every permission given for
   a session at once (AX-11.29). The alert keeps every guard of the question it takes the place of (MC-7.3): it shows exactly
   what would be sent or done, and nothing happens when that changed before the yes (SR-8, SR-9); what the allowed
   command sets off is held at the same gate (SR-11); the window's permissions are read again at the yes (SR-111); no
   asker reads an alert past its name (SR-107); the program's own texts stand in it as data, hidden characters written
   out and no line of theirs a heading (SR-114, SR-121); a process is named by its program file and its number, never
-  by a window's title. Until it is built, a call past what is on is refused or asked as MC-7.3 says.
+  by a window's title. **A program that is refused** is told a short reason and never the title of what is open, and a
+  protected app says nothing to it (the maintainer's answer of 2026-12-31; less than axKit Tools tell a program
+  today). Until it is built, a call past what is on is refused or asked as MC-7.3 says.
 - AX-11.20 **The four confirmations, and the grave alert** (56a to 64). Four kinds of act confirm whatever is on, in
   every role and with every box ticked: allow once, deny once, deny for this session, and no yes for the session.
   Each is a grave alert, names the act and its target in one sentence and opens with the caution of root rule 11
@@ -3231,9 +3283,10 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   that a proved axHelp requests of the user, the request to turn Ask on among them (AX-11.18); and an act that a box's named exclusion keeps
   out of the box (AX-11.18). Joined at the maintainer's word on 2026-12-25: the answer that lets every later text of a program
   through for a session (AX-11.18, Run commands); and, on the night of that day, for 6: a program's change of a
-  kept command line (AX-11.21). A secure request is answered by the same gesture (AX-11.24). The alert's classes are
+  kept command line (AX-11.21). Joined at the maintainer's word on 2026-12-31: the answer "always" in an AI's question
+  about a tool, which gives a lasting yes (canon, axAI); the question's other answers stay ordinary. A secure request is answered by the same gesture (AX-11.24). The alert's classes are
   drawn as a table at layer b's sitting, so that a third, stronger class, which only a proposal names (the table
-  of trust, PR-1), would be a row and no rewrite. Every other alert of a program is ordinary and keeps the charged answer of AX-11.19.
+  of trust, PR-1), would be a row and no rewrite. Every other alert of a program is ordinary and is answered by one Enter (AX-11.19).
   A confirmation offers the three answers above. A grave alert that is not a confirmation offers allow once, deny,
   and allow for this session (the maintainer's answer of 2026-12-31, against the recommendation that it never offer the
   last). An act of the class that a rule of its own asks each time (AX-11.21, AX-11.27) offers no allow for this
@@ -3377,7 +3430,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   transcript, Clear history, Clear queue, Remove), and each clearing gets an undo held in memory, so that everything a
   program does under Edit here the user can take back; the undo is the user's way back from what a program cleared,
   so no program's Undo brings back what the user's own hands cleared or removed, or what a form cleared at his
-  answer, and in a protected app a clearing by his hands keeps nothing to undo (axClipboard CP-4.4). The undo moved out
+  answer, and in a protected app a clearing by his hands keeps nothing to undo (axClipboard CP-4.4). One clip the user
+  deletes there is not a clearing: Ctrl+Z brings it back until the window hides (AX-8.20). The undo moved out
   of 6 on 2026-12-25 (`docs/axKit/plan.md`, "Moved out of 6 on 2026-12-25"); until those undos are built, a
   clearing stays as MC-7.0's gate marks it. No program composes in a field where the user's Enter has a
   large consequence (axTerminal's command field, a message field his Enter sends): it puts the line on the clipboard
@@ -3435,7 +3489,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   - **A window that only reads holds nothing** ("read only does not need to lock", 2026-12-31): it reads the file into
     memory once, shows that copy and says its time, and other programs may change the file meanwhile. When its copy is
     out of date it stays still and says so with one
-    short sound, the double tick the maintainer chose on 2026-12-30, a new kind of event of layer a's tables (root rule 13);
+    short sound, the double tick the maintainer chose on 2026-12-30, on the kind `changed-on-disk` (the table of events
+    approved on 2026-12-31; root rule 13);
     F5 reads the file again and keeps the row.
 - AX-11.25 **The two kinds of app, and the protected apps** (75 to 79, 88). There are two kinds of app, sorted by one
   fact: whether what the app holds is a secret (the maintainer's ask of 2026-12-25, "so that i can just know there
@@ -3550,9 +3605,12 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     app's start, and never at a program's request, so a password question that arrives by itself is not axKit's.
     **Every unlock has a type** (his words of the night of 2026-12-25, decided and not built; it takes the place
     of the unlock for the session alone that the analysis proposed): for this operation, which serves
-    axWorkflow, axHelp and the insert and replace keys; for the session, which lasts until Windows locks or
-    sleeps, he signs out, or his Lock command; or one of a few timed choices, which are a setting of axKit and
-    of each app. He picks the type and then types the password. A request of axHelp's or axWorkflow's names the
+    axWorkflow, axHelp and the insert and replace keys; for the session, which lasts until that app closes, his Lock
+    command, or the moment Windows locks or sleeps, the user is switched or a remote session ends (the maintainer's
+    answer of 2026-12-31, "They lock too", one rule with the permissions, and a timed choice ends then as well); or one of a few timed choices, 5, 15 or 60 minutes, which are a
+    setting of axKit and of each app. Unlocking is one form everywhere: the password first, where the cursor is, then
+    the ways to unlock as a list of answers; Ctrl+Enter unlocks in the way set in the settings
+    (`docs/axKit/pieces.md`, "Unlocking"). A request of axHelp's or axWorkflow's names the
     type it asks for, and his password grants it (the assistant's reading, his to change: such a request is
     raised in that program's own window, after his own key there, so that no password question arrives by
     itself). There is no hidden idle clock: a timed unlock is a choice he makes, and a KeePass database keeps
@@ -3585,7 +3643,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     its items can be mended by hand. An encrypted one is the same zip sealed whole with AES-GCM from .NET, never
     with zip's own password, which leaves the names inside readable; it opens anywhere with the master password
     alone. Each app has one extension of its own for both, a row of `Dispatch.Apps`, so that Windows opens the right
-    app; the extensions are not chosen yet. This is for the data axKit owns: Markdown, JSON and every other shared
+    app: .axlist, .axvault, .axworkflow, .axai, .axutility and .axsettings (the coordinator's, 2026-12-31, the
+    maintainer's to change). This is for the data axKit owns: Markdown, JSON and every other shared
     format stay the files they are. There is no second form of a database, a folder of its items least of all: the
     maintainer's own development list is one file too, its scripts write through one library, and Git is given a
     readable copy of it at each sync. Cryptomator's vault is sized after 6, beside
@@ -3648,9 +3707,10 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   locked the workflow, and nothing of a consent is remembered between runs without the lock.
   - **Who changes and who runs a workflow** (the maintainer's answers of 2026-12-31; decided, not built; the canon's
     entry axWorkflow). The user's own save is the consent to what they changed, and the switches and the lock stay as
-    they are. No program ever changes a workflow that is there: an AI hands in a draft, which waits in a section of
-    its own, marked as an AI's, covered by no switch and run by nothing, until the user has read what differs and
-    accepts it; the acceptance counts as their own save. A workflow or a utility someone shares is one file and
+    they are. No program ever changes a workflow that is there, and nothing reaches into axWorkflow: an AI hands over a
+    draft as an ordinary file, which the user opens in axWorkflow with their own hands (the later answer of the same
+    day). There it waits in a section of its own, marked as an AI's, covered by no switch and run by nothing, until the
+    user has read what differs and accepts it; the acceptance counts as their own save. A workflow or a utility someone shares is one file and
     arrives as a draft in the same way. axKit's own workflows are read-only, and a copy of one is the user's. A
     workflow offered to axHelp is run by its name there; one offered to AI is a row of axWorkflow's MCP, which axAI
     can give to an AI: run by name, one at a time, its steps never read or changed that way.
@@ -3833,8 +3893,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   same day).
   Open, for the maintainer (`docs/axKit/plan.md`, the list under "What waits", says what each waits for): the grave
   alert's charging sound, by his ear
-  (AX-11.20); which moments end a session under the
-  values that outlast the window, and where what was given is held then (AX-11.16); the words of each box's
+  (AX-11.20); where what was given is held once it outlives its
+  window (AX-11.16); the words of each box's
   implications; his review of the two
   designs still to write (the handshake's protocol is decided, AX-11.17: how a proved axHelp asks for a change of
   a permission and requests that Ask be turned
@@ -4196,6 +4256,9 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   `tests/nvda-scripts/axHelp-working-folder-not-made.txt`.
 - AX-7.4 Enter and Escape reach a notice's buttons from every control (`AcceptButton`, `CancelButton`); handled keys
   set `SuppressKeyPress`; NVDA's own key combinations are never intercepted and no global keyboard hook is installed.
+  Decided 2026-12-31, not built: Enter acts on the control the focus is on alone, never on a button elsewhere in the
+  dialog; Ctrl+Enter acts on the whole dialog and Escape goes back (`docs/axKit/pieces.md`, "The three keys of every
+  dialog").
 - AX-7.5 The UI thread never blocks on I/O; background work is marshalled to the UI thread and batched.
 - AX-7.6 Any change to focus handling, key handling, announcements or an edit control is checked with NVDA against
   the app's test plan before a release.
@@ -4259,7 +4322,11 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   (`BundleHelp.StatusLine`), the command palette and the menu, marked read for axKit Tools.
 - AX-7.11 **What the focus enters says its kind: a sound, one word for a form, and the explanation on demand**
   (the maintainer, 2026-11-22: only the essential words as the focus moves, a sound with some character for each
-  way of working that starts, and raised at every focus entry, as automatically as possible).
+  way of working that starts, and raised at every focus entry, as automatically as possible). **Decided 2026-12-31, not
+  built**: every primitive has its own short sound at each landing, the button and the controls inside a form too, and
+  information, a question and a form each have theirs, chosen by the maintainer's ear (`docs/axKit/pieces.md`, "The
+  sounds"); they take the place of the four below. As a dialog opens its text is read, whatever kind it is. What
+  follows is built.
   - **What NVDA says by itself and what axKit adds.** NVDA names the kind of each control as the focus lands on
     it: "list", "edit", "check box", "button". That is NVDA's and stays. A form of axKit is a part of the window
     and no dialog (AX-7.2), so NVDA never says that a form opened; that is axKit's to say.

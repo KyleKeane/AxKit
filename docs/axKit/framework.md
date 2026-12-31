@@ -44,7 +44,8 @@ This section says what stands today. The maintainer decided on 2026-12-31 that t
 layers, primitives, components and windows, each piece written anew from its specification and locked on a bench (not
 built): `plan.md`, "The component library". There the list, the text to read and the field below are primitives, and the
 choice, the form and the notice components. The specification of each, worked out with the maintainer that day, is
-`pieces.md`: there the choice, the form and the notice are one component, the dialog.
+`pieces.md`: there the choice, the form and the notice are one component, the dialog. Sections 3 and 4 say what stands
+today; what the window types become is "Decided on 2026-12-31, not built", at the end of section 9.
 
 - FW-3.1 **The list** (`AxKitList`, with `ListSelection` for selecting): rows moved through with the arrow keys.
   Type-to-find, the edge sound at an end with the row said after it, rename in place and the selection are the
@@ -213,7 +214,8 @@ choice, the form and the notice components. The specification of each, worked ou
   the arrow keys move through from the field. Enter does the app's thing with the row; Escape hides.
 - Apps: axOpen, axClipboard, axTemplate's launcher (the app's second window, beside its browser on the
   navigator), and axHelp, whose own window is one text to read and no list: its conversation
-  is an axChatCloud window titled "axHelp", which the hotkey brings up (docs/axHelp/SPEC.md HE-2).
+  is an axChatCloud window titled "axHelp", which the hotkey brings up (docs/axHelp/SPEC.md HE-2). In release 6 axHelp
+  is a conversation window of its own (section 9, decision 8).
 - FW-4.12 Its list never takes the focus, and is the canonical list in this one mode (`AxKitList.Field`): no tab
   stop, a focus it is given goes back to the field,
   no entry sound, and the field's keys move it (`MoveFromField`: the edge sound at an end, the sound of nothing
@@ -342,9 +344,11 @@ Each removed something an app had.
 8. **axHelp** stays a hotkey window, since being called from anywhere is its point. Its conversation is an
    axChatCloud window titled "axHelp" (his ask of 2026-11-10: a seamless conversation, just like axChatCloud's), so
    the conversation is the conversation window whole, and axHelp's own window is one text to read, a component
-   (FW-3.2).
+   (FW-3.2). So it is built. The maintainer decided on 2026-12-31 that axHelp's window is a conversation window, still
+   opened by its key from any program; not built.
 9. **The second pane of the navigator** in three kinds (fields, text, log), no more. (Superseded: the log kind
-   went with axFile's Favorites list on 2026-12-20, so two kinds stand, FW-4.7 point 2.)
+   went with axFile's Favorites list on 2026-12-20, so two kinds stand, FW-4.7 point 2. In release 6 there is no second
+   pane; decided 2026-12-31, not built.)
 10. **Enter on a row** keeps the app's own opening (a form in axList, the file in axFile, the text in axGIT, the
     details in axProcess, play in axMedia): the one key in which apps of the type differ.
 
@@ -356,15 +360,31 @@ From the sittings of that night (`plan.md`, "The sittings before layer a, held 2
 built with its step of `plan.md`; until then everything above stands as built.
 
 1. **The place picker**, a shared component of `AxKit.Forms` made of axFile's address field and folder list
-   (step 4; put together from pieces of today, no new one): what it is and where it stands is SPEC AX-7.2, "Decided and not built".
+   (step 4; since 2026-12-31 it is the piece "The field with a list under it" of `pieces.md`): what it is and where it
+   stands is SPEC AX-7.2, "Decided and not built".
 2. **Every New of a thing with properties opens a form** (his words: "every app that creates a new thing that
-   has any properties that can be set should open a form"), as a new chat's does.
+   has any properties that can be set should open a form"), as a new chat's does. A new item of axList is typed in
+   place since 2026-12-31 (`docs/axList/SPEC.md`, "In 7").
 3. **Session is the window and its access; the contents commands are in Actions.** No menu is added to the bar
    (SPEC AX-9.1).
-4. **A list gone out of date stays still and says so** with one short sound, a kind of event that is owed; F5
-   updates it and keeps his row. Since 2026-12-31 this is only for a window that reads: one that edits holds its file
+4. **A list gone out of date stays still and says so** with one short sound, the double tick (the maintainer's
+   choice of 2026-12-30); F5 updates it and keeps his row. Since 2026-12-31 this is only for a window that reads: one that edits holds its file
    from opening to closing, so its list cannot go out of date (SPEC AX-11.24; rule 6 of `apps-of-7.md`).
 5. **Of two axKit windows on the same thing the second is read-only**, and offers to go to the first (step 6). It
    shows the copy it read and says that copy's time (2026-12-31).
 6. Taken back on 2026-12-30: there is no main app. The inbox's window is axInbox's, on one list (step 6), and the
    forms of settings and permissions are axSettings' (step 6), each one page on the standard form mechanism.
+
+### Decided on 2026-12-31, not built
+
+The four window types stay. What each becomes in release 6 is `pieces.md`, "Windows", and which app is on which was approved
+by the maintainer with the table of apps and windows. What changes from sections 3 and 4:
+
+1. **The conversation window** (FW-4.1): Enter in the text does nothing, and no longer takes a line into the field. What
+   waits for an answer waits in the queue, and F6 goes to it.
+2. **The editor** (FW-4.3): the text alone. axRead has no list of details under it; F8 shows them as information.
+3. **The navigator** (FW-4.5, FW-4.7 points 2 and 8, FW-4.8): one list and nothing beside it, in every app. F8 reads a
+   row's details, Enter opens the row. axFile's address field is a small box opened by its key.
+4. **The hotkey window** (FW-4.11): axOpen and axClipboard. axHelp is a conversation window (decision 8).
+5. **The launch sequence** (FW-6.5) stays. In axHelp the line goes into the message field of its own window, with no
+   hand-over to axChatCloud's (the assistant's reading of decision 8).

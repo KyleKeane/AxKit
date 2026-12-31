@@ -39,12 +39,30 @@ Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 - **The hold** (rule 6): it holds nothing. It shows the copy it read and says that copy's time, and other programs may
   change the file meanwhile. The reload by itself on coming back (AP-2.4) goes.
 
+**The window of release 6.** The maintainer's walk through axRead of 2026-12-31, approved and not built; it is walked
+once more on the bench before the build. The pieces' own keys are `docs/axKit/pieces.md`'s, "Read-only text". Sections 1
+to 9 tell what is built today; where they say otherwise, this list is what is built next.
+
+- **The text is all there is.** A file opens on the first line of its text. The Details list under it goes (AP-6): F8
+  shows the same details as information over the text, and Escape goes back to the line.
+- **Plain letters jump** (h, 1 to 6, k, l, i, t, q, p, with Shift back). The Ctrl jumps of AP-2.3 go, and `l` for the
+  line number: that is Shift+F12 alone, which stays, and F12 goes to a line. Any other letter plays the bonk.
+- **Ctrl+C with nothing selected** copies the whole line the caret is on.
+- **F9** says when this copy was read and where the user is in it. When the file changes, one short sound is heard, and
+  F5 reads it again.
+- **F11** plays the edge sound; Word wrap is a menu command with no key (bundle AX-8.18 rule 5).
+- **Ctrl+E** opens the file in axEdit, and Ctrl+F finds.
+- **What goes**: New window (Ctrl+F1, then R, opens another one), the Markdown resources of the Help menu, which are
+  axEdit's, and Keyboard shortcuts, which goes from every app (bundle AX-9.1).
+- **Pictures** open here when no app is named (bundle AX-1.2).
+
 ## 2. Goals and non-goals
 
 - **G1 One text, native.** A read-only EDIT control NVDA reads line by line, a status bar, the bundle's notices
   (AX-7.1); nothing is edited here, so nothing can be lost here.
 - **G2 Reading first.** Every key is a reading key; the editors' Ctrl letters work the same, so that a file read in
-  axRead and edited in axDown is the same text under the same keys.
+  axRead and edited in axDown is the same text under the same keys. In release 6 the plain letters are the jumps here
+  and the Ctrl letters are the editor's alone ("In 7"; decided 2026-12-31, not built).
 - **G3 One viewer.** axFile hands files to the axRead window that is open; a second window is a deliberate act (the
   axKit menu's Apps).
 - **G4 Every file, as text.** Every kind, each through its renderer into the same read-only text (AP-D6), with the details pane beside it in the reading order (AP-6).
@@ -104,7 +122,7 @@ Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 ### AP-2 The text
 
 - AP-2.1 One read-only, multi-line EDIT control named with the file's name (axDown AD-2.1), word wrap on by default
-  (Options → Text → Word wrap, F11; the bundle's one setting for the editors, in the theme file,
+  (Options → Text → Word wrap, F11 until "In 7" is built; the bundle's one setting for the editors, in the theme file,
   `docs/axKit/theme.md` TH-6), the caret on the first line when a file opens; the arrows,
   Home, End, Ctrl+Home, Ctrl+End, Ctrl+Left and Ctrl+Right, Shift with any of them, Ctrl+A and Ctrl+C are the
   control's own; Page Up and Page Down one screen (AX-8.2); Ctrl+Up and Ctrl+Down the previous and next line
@@ -124,7 +142,8 @@ Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
   become one of these shows the same notice and keeps the text it had. A file handed over while a notice shows
   closes the notice first, so that the window read on activation is the file's; the update's progress notice stays,
   the file loading behind it.
-- AP-2.3 **Navigation**, the window-specific keys of `AxReadKeys` (AX-8), axDown's letters (axDown §9): Ctrl+H
+- AP-2.3 **Navigation** (as built; the plain letters take the Ctrl letters' place, "In 7"), the window-specific keys of
+  `AxReadKeys` (AX-8), axDown's letters (axDown §9): Ctrl+H
   heading, Ctrl+1 to Ctrl+6 a heading of that level, Ctrl+K link, Ctrl+L list, Ctrl+I list item, Ctrl+Q block quote,
   Ctrl+T table, each the next one and with Shift the previous one, through the bundle's `TextJump` over
   `MarkdownOutline`, announcing "Install, heading level 2" or "No next heading"; they work in every file (a plain

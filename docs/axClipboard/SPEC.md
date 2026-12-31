@@ -22,6 +22,8 @@ Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 - **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
 - **Protected or ordinary** (rule 11): protected, closed to every program for good.
 - **Keeps** (rule 7): no file but its settings. The history is in memory alone (CP-D5).
+- **Deleting** (the maintainer's answer of 2026-12-31; bundle AX-8.20): Ctrl+Z brings a deleted clip back until the
+  window hides, from memory alone. Clearing the whole history still asks first.
 - **Leaves it**: the text the user pastes, to the program that was in front, at their own Enter.
 - **The hold** (rule 6): nothing to hold; it opens no file.
 
@@ -163,7 +165,7 @@ Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
   copy that failed keeps the window and says why.
 - CP-4.3 F7 (the bundle's read in full) shows the item's whole text in a notice titled "Clipboard text, <n> lines", read with the arrows;
   Escape closes it.
-- CP-4.4 Delete removes the selected item: "Removed". Ctrl+Shift+Delete asks "Clear the clipboard history? Its N items
+- CP-4.4 Delete removes the selected item: "Removed"; nothing brings it back today ("In 7"). Ctrl+Shift+Delete asks "Clear the clipboard history? Its N items
   cannot be brought back." with Clear and Cancel; Clear says "Clipboard history cleared". The clipboard itself is not
   changed.
 - CP-4.5 A command with no item says "The clipboard history is empty" or the no-match line.

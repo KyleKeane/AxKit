@@ -9,9 +9,14 @@ list app.
 
 **Decided 2026-12-31, not built: a list is one file, never a folder** (rules 6 and 7 of `docs/axKit/apps-of-7.md`;
 SPEC AX-11.24, AX-11.25). The file is a zip of JSON files, plain or sealed whole, and the window holds it from its
-opening to its closing. It is built first in layer d of `docs/axKit/plan.md`. Where this page speaks of a list's
+opening to its closing. It is built with axList in step 5 of `docs/axKit/plan.md`. Where this page speaks of a list's
 folder, of an item's file or of reading a file again before a write, it says what is built until then. axPass becomes
-axVault with axTemplate, at layer e.
+axVault with axTemplate, in step 6. No older list is converted: everything starts fresh (SPEC AX-5.14).
+
+**The window of release 6, decided the same day, not built**: one list and nothing beside it. The detail pane goes: F8
+reads a row's details, and Enter on an item opens its form, where Ctrl+Enter saves and Escape drops the changes. Its
+keys are `docs/axKit/pieces.md`, "Windows", Navigator; axList's are "In 7" of `docs/axList/SPEC.md`. What sections 1, 2,
+3 and 5 say of a detail pane is today's window. Deleting is one rule for every app (SPEC AX-8.20).
 
 ## 1. Summary
 
@@ -269,7 +274,9 @@ both apps in the same commit.
   items Delete put into the Archive itself before that day stay there. Ctrl+Z brings it back; in the archive, Delete says that axFile (Ctrl+E) deletes
   for good. A task done stays where it is, marked done, until the user archives it (the user's thought of
   2026-10-24: "delete could just remove them and add them into an archive"). The Recycle Bin was the first draft;
-  the archive is a list like the others, read by ear and by axFile, with no shell call behind it.
+  the archive is a list like the others, read by ear and by axFile, with no shell call behind it. Decided 2026-12-31,
+  not built: a deleted item goes to the section Archived, the last of its own list, and there is no Archive list
+  (`docs/axList/SPEC.md`, "In 7"; SPEC AX-8.20).
 - **IA-D5 Built once, shared on the second use** (bundle rule 4). axList is built first with the window and the format
   in its own projects. When axPass is built, the window, the field editors and the format move unchanged to
   `AxKit.Core` and `AxKit.Forms`, one piece per commit, and the two apps keep only what section 6 lists.

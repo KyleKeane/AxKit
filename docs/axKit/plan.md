@@ -92,15 +92,26 @@ the tables it does not need are written.
   or no to a new component, which is the only way one is added.
 - *Closes it*: every table approved, every gap answered or put after 6 by the maintainer, and the guard's row that keeps
   the contracts installed. That row is a change of the guard, so the maintainer's yes puts it in.
+- *Where it stands* (2026-12-31):
+  - Approved by the maintainer, not yet written as rows: apps and windows, keys, events, connections, permissions,
+    settings, files. The specification of the pieces is `pieces.md`.
+  - axRead and axList are walked in words, with their commands and screens: "In 7" of `docs/axRead/SPEC.md` and of
+    `docs/axList/SPEC.md`.
+  - Left: the commands and the screens of each other app, each at its walk; the rows of the pieces; the words.
+  - Before step 3 (the assistant's): the columns still missing of apps, files and keys; the reasons of a refusal and
+    the kinds of alert; the kinds of value. What is known of Windows and NVDA stands under each piece in `pieces-measured.md`.
+    There is no tenth table: what else was found becomes a column or a short list of one of the nine.
 
 ### Step 3, clear the ground
 
 - *Goes in*: the table of apps and windows; what the canon retires.
 - *What is done*, in this order:
   1. **A built copy of axChatCloud is set aside**, in a folder of its own outside the repository, before the first
-     removal. The maintainer uses it as it is, and nobody touches it until axAI takes its place. It uses the same
-     settings folder of this account as every axKit build, so how the new builds leave what it reads alone is settled
-     before the copy is made (the assistant's; open).
+     removal. The maintainer uses it as it is, and nobody touches it until axAI takes its place. It gets its own
+     folders and its own program name, so that a new build cannot change its settings, and closing every window in a new
+     build does not close it (approved by the maintainer with the table of files, 2026-12-31). The names are the
+     assistant's: the folders `AxKit-kept` under AppData and Temp, the pipe prefix `AxKit-kept-mcp-`, the program
+     `AxKitKept.exe`. They are changed in the copy's source alone, and its update check is off.
   2. **Claude leaves every window but its chat** (AI help, rule 5 of the canon; unit u108). Add axKit to Claude Code
      stays until axAI holds it.
   3. **What is retired is deleted.** What an app of 7 will need of an app that goes stays as pure code until then:
@@ -128,9 +139,10 @@ From here until step 7 no window answers a question about itself; the maintainer
   5. **The walk**: the bench shows each screen from its row, with stand-in data and nothing behind it, and the maintainer
      walks a real window with NVDA, app by app. What the walk changes, it changes in the row.
 - *In what order*: by what rests on what, and each layer locked before the next.
-  1. Primitives: the read-only text, the row and the list, the fields; then the button, the check box and the rest.
-  2. Components: the choice and the form, then the notice, then the attention alert; then the menus and the list of
-     commands, the status bar and waiting, the item pane, the conversation, the terminal view.
+  1. Primitives: the read-only text, the row and the two lists, the fields with the full editor; then the button, the menu
+     and the status bar.
+  2. Components: the dialog, first of information, then of a question, then of a form; then the queue, and the field with
+     a list under it.
   3. Windows: the hotkey window, the navigator, the editor, the conversation window.
 - *Comes out*: the closed list of pieces, built and locked, and the bench that proves each again whenever it changes.
 - *The maintainer*: hears each piece once, in small sittings, and walks the screens of the two proving apps.
@@ -144,8 +156,8 @@ From here until step 7 no window answers a question about itself; the maintainer
   1. **The settings store**, with inheritance and the two switches, and **the gate** with the handshake and the doors.
   2. **axRead**, which only reads.
   3. **The one library for the one-file database**, with the hold and the table of places.
-  4. **axList**, which writes. The maintainer's development list moves with it, and the scripts of `tools` that write the
-     lists write through the same library.
+  4. **axList**, which writes. Everything starts fresh (SPEC AX-5.14): the maintainer's development list alone moves, and
+     the scripts of `tools` that write the lists write through the same library.
 - *Comes out*: two apps that hold rows, their data and nothing built by hand.
 - *The maintainer*: uses both, and says what is wrong in a contract. It is mended there, with their yes, before step 6.
 - *Closes it*: both apps pass their tests and their pass with NVDA; no contract is known to be wrong; and
@@ -255,7 +267,8 @@ The second part: each piece in full, under its step. What a specification says i
   **The columns of the contract tables** (the assistant's plan of 2026-12-31, the maintainer's to change; decided
   that a table is rows in C#, rule 10 of `apps-of-7.md`). What each table has in its first version. A *seat* is a
   value that is there and marked not built. Words the user hears stand in one table and are named by their id. All of
-  them are written in step 2.
+  them are written in step 2. Where the content of a table was approved on 2026-12-31 (step 2, "Where it stands"), what
+  was approved stands over a column here.
 
   - *Apps of 7* (25 rows and the retired ids): id; letter; name; what it is; state (built, joining, planned,
     retired); local or connected; the outside programs it is an access layer over, or none; the programs it starts
@@ -293,7 +306,7 @@ The second part: each piece in full, under its step. What a specification says i
     window, with how long each lasts.
   - *Places*: id; what is kept; app of today; app of 7; path; form (one plain file, one sealed file, a shared format,
     a setting, a log, remembered); extension; held while open or not; who writes; data class; whether a program may
-    reach it; whether an older form is read once.
+    reach it. No older form is read (SPEC AX-5.14).
   - *Connections*: id; kind (request, program start, pipe); what it reaches (this computer, the local network, the
     internet) and the address or the program; app of today; the app of 7 that owns it; the process that makes it; the
     switch that stops it (network, AI, both); shut by default; who opens it; what crosses, and when; whether the
@@ -303,8 +316,8 @@ Which of the eight tables of step 2 holds which of these: *apps and windows* hol
 *commands* holds Commands and Tools; *permissions* holds Who asks and What is answered, beside the seven permissions,
 their boxes and the roles (SPEC AX-11.18, AX-11.28); *files* holds Places; *events* is `families.json` and the four
 tables of `events.md`, as rows; *keys*, *settings* and *connections* are as named. The words the user hears are in tables
-of their own, one for each app and one shared (SPEC AX-6.7): the shared words and the words of the pieces with the
-contracts, an app's words with its app.
+of their own, rows in C# like every table, one for each app and one shared; a file is for a translation alone (SPEC
+AX-6.7). The shared words and the words of the pieces come with the contracts, an app's words with its app.
 
 ### The command rows, the menus and the keys (steps 2 and 4)
 
@@ -344,7 +357,8 @@ operating system level is the threat model's line (AX-11.13).
 **The keys.** One table (rule 5 of the root notes). The list of `HandKeyTests` ends empty, since no source types a key by
 hand. Alt+F1 turns Ask on and off (SPEC AX-11.18), Alt+Shift+F1 ends every permission given for a session, F6 goes to a
 request that waits, Ctrl+F1 opens the short list of the apps (`apps-of-7.md`, "The apps"), and Alt+F2 to Alt+F12, but for
-Alt+F4, stay without a use (SPEC AX-11.29). The keys of the read-only text are settled from the table with its page.
+Alt+F4, stay without a use (SPEC AX-11.29). The keys of the read-only text are in `pieces.md`. The table is the default:
+the user may change a key in a file of their own (`pieces.md`, "The keys can be changed by the user").
 
 **The six designs** of 2026-12-25 ("The designs owed before layer a", below) are part of these tables: the origin of a
 call, its outcomes, the command row's fields, the protected door and the table of trust's columns.
@@ -373,89 +387,38 @@ until something in the far future requres it. we have a simple set of components
 them"). It holds what exists today and nothing new. The one way to add a component: a screen that cannot be made from the
 list, shown to the maintainer, and their yes. Naming a piece of today more finely adds nothing.
 
-**Its three layers** are **primitives**, **components** and **windows**, with the apps over them (names the maintainer
-suggested on 2026-12-31, theirs to change). Primitives are told apart by what the user meets, not by the code. Today's
-`components.json` calls the first two layers components: its list, text and field are primitives, and its choice, form and
-notice are components. The file is put right with the contract. The list as it is to be written, each with the class of
-`src/AxKit.Forms` that does it today (the assistant's sorting, settled as each page is approved):
+**The list and what each piece does are `pieces.md`**, worked out with the maintainer on 2026-12-31: primitives, components
+and windows, their keys, their sounds, and what each changes in SPEC.md. This page keeps no list of its own. The terminal's
+screen and the surface a video is drawn on, built by hand in axTerminal and axMedia today, are primitives too
+(the assistant's): the screen is in `pieces.md` as it is today, the video's surface is not specified yet. `components.json` describes the pieces of today and is put right with the contract.
 
-| Layer | Piece | Today |
-| --- | --- | --- |
-| Primitive | read-only text | `TranscriptView`, a read-only `AxKitTextBox`, a notice's text |
-| Primitive | field of one line; its kinds with a path and with a secret | `AxKitTextBox` |
-| Primitive | field of several lines | `AxKitTextBox` |
-| Primitive | button | Windows' own |
-| Primitive | check box | `AxKitCheckBox` |
-| Primitive | row, and list | `AxKitList` |
-| Primitive | list whose rows are set, with checks | `FormCheckList` |
-| Primitive | the terminal's screen | built by hand in axTerminal |
-| Primitive | the surface a video is drawn on | built by hand in axMedia |
-| Component | choice in the field's place | `ControlArea` |
-| Component | form | `FormControls` |
-| Component | notice: information with buttons | `OverlayPanel` |
-| Component | attention alert | no class of its own: the choice, a notice and the window base |
-| Component | menu bar and Context | `WindowMenu`, `ContextBarMenu` |
-| Component | list of commands | `CommandPalette` |
-| Component | status bar, and what says that something waits or runs | `StatusLayout`, the notice's progress |
-| Component | item pane | the second pane of `ItemForm` |
-| Component | conversation: a text that grows | `TranscriptView` in `ConversationForm` |
-| Component | terminal view | the screen in the conversation's place |
-| Window | conversation, editor, navigator, hotkey | `ConversationForm`, `TextEditorForm`, `ItemForm`, `HotkeyForm` |
+**What `pieces.md` does not say, decided already.**
 
-**The names.** The six names of the furniture are kept (2026-12-31): the menu bar, the Context menu, the palette (the list
-of commands), the status bar, the details pane (the item pane) and F1, which opens a notice. The name of each other piece
-is the maintainer's to give with its page.
-
-**What was agreed before and is not built.** None of it is new, so none waits for a yes to a new component:
-
-| What | It is | How |
-| --- | --- | --- |
-| The read-only Markdown element | in place of a piece of today | it is the read-only text, for every form, notice and alert |
-| The one notice for something long running | put together | a notice with its progress and a button |
-| The place picker | put together | a field with a path, a button and a list |
-| The alert's details page | put together | a full-screen form: read-only text and buttons |
-
-**What each specification must hold, decided already.**
-
-- *Read-only text*: a control in the Tab order. A key that would type makes the refusal sound and the whole text is read.
-  The arrows read by line at once, and the heading jumps are axDown's. A control of a form says the text it is tied to
-  when it takes the focus. It stands beside axEdit's editor and never replaces it (2026-12-31).
 - *List*: selecting many, moving a row, sorting and filtering, marks seen on a row and levels are switches of one list,
   never kinds of list. A row may be moved in every list whose order is the user's (SPEC AX-8.18), and never in a list of
   fixed order.
-- *Choice*: it plays the edge sound and says its ends.
-- *Form*: fixed steps (SPEC AX-7), one page, nothing hidden below it; what more it holds is a last row that says its values
-  and opens a second form (2026-12-31). Every New of a thing with properties opens one.
-- *Notice*: a standard form whose text is read with the arrows ("every question a list of answers" is dropped, the
-  maintainer, 2026-12-21). While something long runs: Escape cancels, Tab reads on, any other key says so, Enter never
-  closes it.
-- *Notice, form*: one that arrives while the user types in another field moves nothing (SPEC AX-6.4).
-- *Alert*: its four answers, deny once, deny for this session, allow once, allow for this session, and its start on a deny
-  (SPEC AX-11.19). Its record is data: the kinds of alert are a table (the answer it starts on, its gesture, its kind of
-  sound, where it may be answered), so that a new kind is a row. A program's own question fills the same record through
+- *Form*: one page, nothing hidden below it; what more it holds is a last row that says its values and opens a second form
+  (2026-12-31). A New of a thing with properties opens one. A new item of axList is typed in place, in the small box.
+- *Alert*: a question of the queue. Its four answers are deny once, deny for this session, allow once and allow for this
+  session, and it starts on a deny (SPEC AX-11.19). Its record is data: the kinds of alert are a table (the answer it
+  starts on, its gesture, its kind of sound, where it may be answered), so that a new kind is a row. A program's own question fills the same record through
   that program's adapter (root rule 12); an app without an adapter lists the question and offers only to go to its window
   (the assistant's).
 - *Grave alert*: a kind of the alert. It starts on allow and is answered only by its own gesture (SPEC AX-11.20). Its
-  charging sound is a new kind of event, chosen by the maintainer's ear on the bench.
+  charging sound is chosen by the maintainer's ear on the bench.
 - *Form or alert*: a question whose whole answer is one choice out of a fixed set is an alert; a form is for what holds
   more.
 - *A refusal is never silent*: where the window in front is a password field, a console or a protected window, a key that
   takes the selection shows a notice that warns, explains the danger and lets the user decide. It changes security rule
   SR-104, so it is specified first and read a second time.
-- *Place picker*: axFile's address keys and a button that expands it, in the same window, into the address and the list,
-  filtered by kind; in every New form and every Open and Save as (SPEC AX-7.2).
+- *Place picker*: the field with a list under it, Enter on a folder going into it, filtered by kind; in every New form and
+  every Open and Save as (SPEC AX-7.2).
 
-**Known faults are lines of a specification**, not work before it: of the alert, the row shown and the row spoken part
-company, a question that arrives is spoken over and over, and the window goes blank for a moment.
+**Known faults are lines of a specification**, not work before it: the row shown and the row spoken part company, a
+question that arrives is spoken over and over, and the window goes blank for a moment. Each is a line of `pieces.md`.
 
-**The evaluation of 2026-12-31** read each of today's pieces against its ideal. What it recommends is the assistant's, not
-decided, and is settled for each piece when its page is approved: the read-only text, the choice and the alert written
-anew; the notice, the list and the field trimmed; the form kept; about ten jobs moved out of the window base; and one
-table of commands. Its sizes are estimates.
-
-**Open, for the alert's page**: security rule SR-38 holds the answering keys for a moment after a question arrives. The
-design of two presses of Enter would take its place, but Ctrl+Enter answers with one. SR-38 stands until the maintainer
-decides.
+**Security rule SR-38 stands**: a question that opens under the user's keys takes no Enter and no Ctrl+Enter for its first
+second. The first of the queue, reached by F6, needs no such second (`pieces.md`, "The queue", 7).
 
 **Checked by composition** (from step 4 on). Every step of a window script is typed by the piece it acts on, and a check
 without a window holds the step to that piece's contract: the key is one the piece takes in that state, and what is
@@ -496,16 +459,16 @@ program.
 ### The settings store (step 5, first)
 
 Its contract begins with a sitting in step 2, which draws the line between a plain setting and a grant. Every setting is
-inherited, with the two switches above every value (SPEC AX-5.13), and any setting can be changed by its name. No setting
-of the user's is lost: an older file is still read. A program's change of a setting comes no earlier than this store, and
-the Options menu stays closed to programs until then. It is read a second time in full.
+inherited, with the two switches above every value (SPEC AX-5.13), and any setting can be changed by its name. The store
+starts fresh: no older file is read, and none is deleted (SPEC AX-5.14). A program's change of a setting comes no
+earlier than this store, and the Options menu stays closed to programs until then. It is read a second time in full.
 
 ### The one-file library (step 5, before axList)
 
 Rules 6 and 7 of `apps-of-7.md`; SPEC AX-11.24, AX-11.25. The file, plain at first, the hold inside the library, so that no
-app writes a hold of its own, and the table of places. Two designs are owed in step 2: the extension of each app, and how
-an item links to another inside one file (`item-apps.md` IA-D3). The sealed form is added to the same library in step 6,
-so that axList opens a plain and a sealed file the same way. axList's actions that run a program are not built into it:
+app writes a hold of its own, and the table of places. The extension of each app is in SPEC AX-11.25 (the assistant's). One
+design is owed in step 2: how an item links to another inside one file (`item-apps.md` IA-D3).
+The sealed form is added to the same library in step 6, so that axList opens a plain and a sealed file the same way. axList's actions that run a program are not built into it:
 they become workflows (step 6).
 
 ### What the others rest on (step 6, first)
@@ -859,8 +822,8 @@ of his statements and answers it rests on; a statement it does not carry in full
 
 53. The alert, its four answers and its start on a deny: SPEC AX-11.19 (S4, S5; R2).
 54. What "Allow for this session" and "Deny for this session" cover: SPEC AX-11.19 (S7, SR-13).
-55. An alert waits, never takes his first key, and is answered by the charged answer: SPEC AX-11.19 (S7; his
-    decision of 2026-12-24).
+55. An alert waits and never takes his first key. One Enter answers an ordinary one since 2026-12-31, and the charged
+    answer is the grave alert's alone: SPEC AX-11.19 (S7; his decision of 2026-12-24).
 56. The command that ends every permission given for a session (its permissions, boxes and roles, those given for a
     limited time, and the answers of alerts), the alert's guards, and the outcomes of a call: SPEC
     AX-11.19 and AX-11.24 (S7; his answers of the night of 2026-12-25).
@@ -1038,8 +1001,9 @@ of his statements and answers it rests on; a statement it does not carry in full
     asked of the user or decided by axhelp or axworkflow. if the user does it they should choose the type of
     unlock and then enter their password", and then: "add the timed option as well. i guess just give a few
     discrete options"). The types are three: for this operation, which serves axWorkflow, axHelp and the
-    insert and replace keys; for the session, which lasts until Windows locks or sleeps, he signs out, or his
-    Lock command; and one of a few timed choices. He picks the type and then types the password. A request of
+    insert and replace keys; for the session, which lasts until that app closes, his Lock command, or the
+    moment Windows locks or sleeps, the user is switched or a remote session ends (the maintainer, 2026-12-31); and one of a few timed choices. One form asks: the password first, then the type (`pieces.md`,
+    "Unlocking"). A request of
     axHelp's or axWorkflow's names the type it asks for, and his password grants it (the assistant's reading,
     his to change: such a request is raised in that program's own window, after his own key there, so that no
     password question arrives by itself). The timed choices are a setting of axKit and of each app; defaults
@@ -1153,9 +1117,9 @@ of his statements and answers it rests on; a statement it does not carry in full
 
 Still open, and what each waits for from him:
 
-- On the alerts, security rule SR-38 alone ("The component library", above). The maintainer answered the rest on 2026-12-31 (SPEC AX-11.18 to AX-11.20, AX-11.27).
-  Alt+Shift+F1 ends every permission given for a session, in every axKit window at once, and F6 goes to a request that
-  waits. The assistant settled the last point, theirs to change: a grave alert that offers two allows starts on allow
+- On the alerts, nothing: the maintainer answered it on 2026-12-31 (SPEC AX-11.18 to AX-11.20, AX-11.27), and security
+  rule SR-38 stands ("The component library", above). Alt+Shift+F1 ends every permission given for a
+  session, in every axKit window at once, and F6 goes to a request that waits. The assistant settled the last point, theirs to change: a grave alert that offers two allows starts on allow
   once, the smaller, and an act that a rule asks each time offers no allow for this session.
 - His ear, on the bench (step 4): the charging sound of the grave alert, and whether its gesture (Shift held and two
   Enters, or four Enters) is right in the hand. The mark of the charge for the eye waits for later.
@@ -1183,8 +1147,6 @@ Still open, and what each waits for from him:
   stands beside "for the session" stood here: he answered both on the night of 2026-12-25, every unlock has a
   type, and at the store's sitting of that night he gave the word for a window with an unlocked database, in
   use, and the names of the database commands ("The sittings before layer a, held 2026-12-25").
-- His ear, when the table of events is written (step 2): the sound of a list gone out of date, a new kind of event (root
-  rule 13).
 - His word on each named exclusion of a box (statement 17), as the table of capabilities is sorted again and names
   them.
 - The route by which a program fills a secret field where nothing is lost, and any further row of exceptions for
@@ -1476,9 +1438,8 @@ thing at a time, through the window that holds it.
    manner is planned.
 5. *A list gone out of date stays still and says so* with one short sound; F5 updates it and keeps his row. That
    happens only in a window that reads (a folder's list, axRead's copy): a list that is held cannot go out of date.
-   The sound is a new kind of event, owed: its kind enters `EventKind` and `families.json` together with
-   step 2's tables (root rule 13), its sound is chosen by his ear, and until then the enumeration does not
-   hold it.
+   The sound is chosen: the double tick (the maintainer, 2026-12-30), on the kind `changed-on-disk`
+   (the table of events approved on 2026-12-31; not built).
 6. *Two axKit windows on the same thing: the second is read-only.* It says that the thing is open in another
    window and offers to go there (against the recommendation that Save ask, as today; step 6).
 
@@ -1498,15 +1459,15 @@ from his answers of the evening (statements 76a and 79).
 3. *A New database asks its place every time*, in a form like a new chat's (his words: "ask every time and we
    can use a form like we do for new chats. so every app that creates a new thing that has any properties
    that can be set should open a form"). The general rule is his: every New of a thing with properties opens
-   a form. A database anywhere is in the app's list by its place; one that is not found is said as missing
-   and is never removed by itself. The assistant's reading, his to change: the form offers the app's own
+   a form. A new item of a list is typed in place since 2026-12-31 (`docs/axList/SPEC.md`, "In 7"). A database
+   anywhere is in the app's list by its place; one that is not found is said as missing and is never removed by itself. The assistant's reading, his to change: the form offers the app's own
    folder under Documents\axKit first.
 4. *The shape*: a database is one file, a zip of JSON files, and an encrypted one is that zip sealed whole (the
    maintainer, 2026-12-31; SPEC AX-11.25). Cryptomator's vault is sized after 6, beside KeePass ("Moved out of 6
    on 2026-12-25", above).
 
 5. *Every unlock has a type*, his words later that night: for this operation, for the session, or one of a few
-   timed choices; he picks the type and then types the password (statement 76a).
+   timed choices, in one form with the password (statement 76a).
 6. *A new list of axList starts plain or encrypted by a setting of axList*, and the New list form shows the
    choice. It starts plain (the maintainer, 2026-12-31, "Plain").
 
@@ -1527,7 +1488,7 @@ window's menus stay as they are.
 **The place picker** (his idea and his yes, at the same sitting). axFile's address field and folder list become
 one shared component of `AxKit.Forms`. In every New form it is a field with axFile's address keys and a button
 that expands it, in the same window, into the address and the item list, filtered by kind; and it stands in
-every Open and Save as. It takes the place of Windows' folder and file pickers in every window, so the
+every Open and Save as. As a piece it is the field with a list under it (`pieces.md`). It takes the place of Windows' folder and file pickers in every window, so the
 exception of root rule 2 narrows to the font picker and the shell's own dialogs, at his word when it is built.
 Step 4.
 
