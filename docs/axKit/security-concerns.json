@@ -20,7 +20,9 @@
     { "id": "stranger", "means": "A stranger: someone with a copy of axKit, or a server the user connects to" },
     { "id": "axkit-as-designed", "means": "axKit's own act, as designed" }
   ],
-  "retired": [],
+  "retired": [
+    { "id": "SC-97", "why": "A program given Read in an axChatLocal window would have read the conversation with the local model. The change that would have opened that window, of 2026-12-24, is dropped since 2026-12-31: axChatLocal stays closed as a sensitive app until it joins axAI, a protected app, so no program is given Read there (docs/axKit/SPEC.md AX-11.25)." }
+  ],
   "concerns": [
     {
       "id": "SC-1",
@@ -67,7 +69,7 @@
       "concern": "A program connected through axKit Tools reads a sensitive app's window (passwords, the clipboard's history, a private conversation), or with the door's Read and control runs its commands.",
       "who": [ "ai-with-tools", "ai-with-shell" ],
       "decision": "asked-once",
-      "why": "The user may want an assistant's help inside axPass, axClipboard or axChatLocal for one task. These windows show what a program cannot read from his files, so their door is in no file a program could write: it opens only by his answer in that window, is held in that window's memory, and closes when the window hides or closes, when Windows locks, he switches away or the computer goes to sleep, and in axPass at every lock. Decided on 2026-12-24, not built (docs/axKit/SPEC.md AX-11.25): the sensitive apps become the protected apps, whose one list is docs/axKit/trust.json, and a protected app's window answers no program at all, so this door and its question go with the gate of the framework's layer a; axChatLocal leaves them and is treated as axChatCloud is, a standard window under the permissions. By his answer of the evening of 2026-12-25, not built, nothing of such an app reaches another asker through its window: while an encrypted database is unlocked, axHelp and axWorkflow read it, each after the user's master password typed in that program, and nothing else does.",
+      "why": "The user may want an assistant's help inside axPass, axClipboard or axChatLocal for one task. These windows show what a program cannot read from his files, so their door is in no file a program could write: it opens only by his answer in that window, is held in that window's memory, and closes when the window hides or closes, when Windows locks, he switches away or the computer goes to sleep, and in axPass at every lock. Decided on 2026-12-24, not built (docs/axKit/SPEC.md AX-11.25): the sensitive apps become the protected apps, whose one list is docs/axKit/trust.json, and a protected app's window answers no program at all, so this door and its question go with the gate of the framework's layer a; axChatLocal stays closed as a sensitive app until it joins axAI, a protected app (2026-12-31). By his answers of the evening of 2026-12-25 and of 2026-12-31, not built, nothing of such an app reaches another asker through its window: while an encrypted database is unlocked, axHelp alone reads it, after the user's master password typed in axHelp, and nothing else does.",
       "decidedBy": "the maintainer, 2026-12-02, docs/axKit/road-to-6.md section 4, point 8; docs/axKit/mcp.md MC-4.6",
       "rules": [ "SR-3", "SR-4", "SR-37" ],
       "confirmation": { "type": "AxKitToolsSetup", "member": "OpenThisWindow", "words": "docs/axKit/mcp.md MC-4.6" },
@@ -185,7 +187,7 @@
       "concern": "A program changes through axKit Tools a setting of axKit, its own permission, or one of the user's agreements.",
       "who": [ "ai-with-tools" ],
       "decision": "refused",
-      "why": "Settings decide what axKit later runs and lets through, the switches' file is the permission, and the consent file holds every yes: a yes to one command is no yes to change them. An assistant needs none of it to help. So the Options, Window and axKit menus, the palette and every check item are never a tool's, no setting is written in any run but a window's place, and axKit's own folders are reached by no path, nor read through a window that holds a file of them. Decided on 2026-12-24, not built (docs/axKit/SPEC.md AX-11.18, AX-11.21): no program changes a permission, in any window or scope; under the permission Change settings a program may ask to change an app's own setting by its name, each time, never one marked as trust or one that names a server, an address, a program's path or a command line; the two exceptions for a permission are a workflow the user locked as approved and an axHelp proved to be axKit's own. Neither turns Ask on itself: each may only request it of the user. A proved axHelp's change of a permission is asked of him as a grave alert, answered by its own gesture. That a locked workflow likewise changes no permission itself and only requests each change, a grave alert at every run, is his decision of 2026-12-25 on his answers of that day (docs/axKit/SPEC.md AX-11.21).",
+      "why": "Settings decide what axKit later runs and lets through, the switches' file is the permission, and the consent file holds every yes: a yes to one command is no yes to change them. An assistant needs none of it to help. So the Options, Window and axKit menus, the palette and every check item are never a tool's, no setting is written in any run but a window's place, and axKit's own folders are reached by no path, nor read through a window that holds a file of them. Decided on 2026-12-24, not built (docs/axKit/SPEC.md AX-11.18, AX-11.21): no program changes a permission, in any window or scope; under the permission Change settings a program may ask to change an app's own setting by its name, each time, never one marked as trust or one that names a server, an address, a program's path or a command line; the one exception for a permission is an axHelp proved to be axKit's own. It does not turn Ask on itself: it may only request it of the user, as it requests each change of a permission, a grave alert answered by its own gesture. A workflow, locked or not, requests no change of a permission (2026-12-31, docs/axKit/apps-of-7.md rule 4; docs/axKit/SPEC.md AX-11.21).",
       "decidedBy": "the lock-down of 2026-12-03, docs/axKit/mcp.md MC-7.0",
       "rules": [ "SR-10", "SR-21", "SR-24", "SR-28" ],
       "confirmation": null,
@@ -1260,15 +1262,15 @@
     },
     {
       "id": "SC-95",
-      "concern": "An act that a box of a permission covers runs for a program with no question at that moment: a Save, a copy, a write to another file, or a text sent to a shell or an agent.",
+      "concern": "An act that a box of a permission covers runs for a program with no question at that moment: a Save, a write to another file, or a text sent to a shell or an agent.",
       "who": [ "ai-with-tools", "his-own-slip" ],
       "decision": "open",
-      "why": "Decided on 2026-12-24 and not built. A box is consent given ahead for one kind of act. The maintainer keeps the boxes, against the recommendation of the security review that nothing be approved ahead, because finding a window to approve each request disorients him and is then no safer. Each box says its implications when it is ticked and is placed at the role its full reach belongs to: Save and Copy without asking at Assistant, Write without asking at Operator, Run without asking at Delegate, as full trust. A box may be ticked only in the scopes its role may be given in, by his answer of the same day on the editor's reading: Save and Copy without asking for the session or one app, Write and Run without asking for the session alone, never stored. Where a box would open a destructive path in one app, that operation is a named exclusion and asks as a grave alert.",
+      "why": "Decided on 2026-12-24 and not built. A box is consent given ahead for one kind of act. The maintainer keeps the boxes, against the recommendation of the security review that nothing be approved ahead, because finding a window to approve each request disorients him and is then no safer. Each box says its implications when it is ticked and is placed at the role its full reach belongs to: Save without asking at Assistant, Write without asking at Operator, Run without asking at Delegate, as full trust. A box may be ticked only in the scopes its role may be given in, by his answer of the same day on the editor's reading: Save without asking for the session or one app, Write and Run without asking for the session alone, never stored. The box for a copy is removed since 2026-12-31: a copy, a cut and a paste by a program ask every time, with the text to read. Where a box would open a destructive path in one app, that operation is a named exclusion and asks as a grave alert.",
       "decidedBy": "the maintainer, 2026-12-24, docs/axKit/SPEC.md AX-11.18, AX-11.28 (decided, not built)",
       "rules": [],
       "confirmation": null,
       "cost": "Today: none, since the boxes are not there.",
-      "remains": "Once it is built: an act a box covers happens before the user has heard a single request for it; Copy without asking lets a program put a text on the clipboard for his next paste; and under Run without asking a text sent to a shell or an agent is not judged, a shell reaches axKit's own files directly, and no rule of what no program does holds against that text. Save and Copy without asking, ticked for one app, last across that app's sessions; Write and Run without asking end with the session.",
+      "remains": "Once it is built: an act a box covers happens before the user has heard a single request for it; and under Run without asking a text sent to a shell or an agent is not judged, a shell reaches axKit's own files directly, and no rule of what no program does holds against that text. Save without asking, ticked for one app, lasts across that app's sessions; Write and Run without asking end with the session.",
       "where": [ "docs/axKit/SPEC.md AX-11.18, AX-11.21, AX-11.28" ]
     },
     {
@@ -1281,28 +1283,15 @@
       "rules": [],
       "confirmation": null,
       "cost": "Today: none, since every send through axKit Tools is asked about.",
-      "remains": "Once it is built: one such yes is the whole shell, or the whole agent, for the rest of the session, until the user's one command ends every answer he gave or the session ends.",
+      "remains": "Once it is built: one such yes is the whole shell, or the whole agent, for the rest of the session, until the user's one command ends every permission given for a session or the session ends.",
       "where": [ "docs/axKit/SPEC.md AX-11.18, AX-11.19" ]
-    },
-    {
-      "id": "SC-97",
-      "concern": "A program the user gives Read in an axChatLocal window reads the conversation with the local model.",
-      "who": [ "ai-with-tools" ],
-      "decision": "open",
-      "why": "Decided on 2026-12-24 and not built. axChatLocal is a sensitive app today, opened only in its window. The maintainer decided that it is a chat app like axChatCloud, treated as axChatCloud is in every rule, against the recommendation of the security review that it stay protected and with its implication heard; his reason, in his words of the same day: \"leave it as a chat app since it is going to some model anyway\". The privacy rules it holds as a sensitive app go with the change.",
-      "decidedBy": "the maintainer, 2026-12-24, docs/axKit/SPEC.md AX-11.25 (decided, not built)",
-      "rules": [],
-      "confirmation": null,
-      "cost": "Today: none, since axChatLocal is still a sensitive app.",
-      "remains": "Once it is built: a cloud agent the user gives Read in that window reads the local conversation, the one thing a person who chose a local model may have wanted to keep on the computer.",
-      "where": [ "docs/axKit/SPEC.md AX-11.25", "docs/axKit/mcp.md MC-12.6" ]
     },
     {
       "id": "SC-98",
       "concern": "A workflow acts in a window the user already has open, under a consent he gave at its start.",
       "who": [ "handed-workflow", "his-own-slip" ],
       "decision": "open",
-      "why": "Decided on 2026-12-24 and not built. The maintainer keeps his decision that a workflow may act in his open windows under its consent, corrected, against the recommendation of the security review that a workflow be a program like any other there, and with its implication heard. It is bounded: a run is started by his hands alone; in a window the run did not start it acts by named commands through that window's gate, never by keys or typing; it is given only what that window itself said; a window asks him once the first time a workflow touches it; and a workflow he locked as approved is known by a proof and a signed approval of its content, with three acts asked at every run. Narrowed by his answer of the same day on the editor's readings: only a workflow he locked as approved acts in his open windows; one that is not locked acts only in the windows its own run started, nothing of its consent is remembered between runs, and it writes past no inbox, requests no change of a permission and ends no process of axKit's but those its own run started. A locked workflow never turns Ask on: it may request that he turn it on, and that request, like its ending of one of axKit's own processes, is asked as a grave alert at every run. That a locked workflow changes no other permission itself either, and requests each change its consent listed as a grave alert at every run, is his decision of 2026-12-25 on those answers (docs/axKit/SPEC.md AX-11.21).",
+      "why": "Decided on 2026-12-24 and not built. The maintainer keeps his decision that a workflow may act in his open windows under its consent, corrected, against the recommendation of the security review that a workflow be a program like any other there, and with its implication heard. It is bounded: a run is started by his hands, by axHelp by name for a workflow offered to it, or by an AI through axWorkflow's MCP for one offered to AI (the last two of 2026-12-31), and stays inside the permissions of the windows it acts in; in a window the run did not start it acts by named commands through that window's gate, never by keys or typing; it is given only what that window itself said; a window asks him once the first time a workflow touches it; and a workflow he locked as approved is known by a proof and rests in axWorkflow's encrypted database, nothing signed, with three acts asked at every run. Narrowed by his answer of the same day on the editor's readings: only a workflow he locked as approved acts in his open windows; one that is not locked acts only in the windows its own run started, nothing of its consent is remembered between runs, and it ends no process of axKit's but those its own run started. No workflow, locked or not, turns Ask on, requests that or any other change of a permission, or reads an encrypted database (2026-12-31, docs/axKit/apps-of-7.md rule 4). What a locked one is asked at every run, each as a grave alert: ending the screen reader, ending one of axKit's own processes, and an act whose target is known only at the run.",
       "decidedBy": "the maintainer, 2026-12-23 and 2026-12-24, docs/axKit/SPEC.md AX-11.27 (decided, not built)",
       "rules": [],
       "confirmation": null,

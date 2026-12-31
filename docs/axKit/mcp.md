@@ -165,8 +165,8 @@ in each:
   recognition of the screen (OCR) gets nothing of it; the maintainer runs Magnifier at times.
 
   Decided, not built (bundle SPEC.md AX-11.25, MC-12.6): the sensitive apps become the protected apps, whose one
-  list is the table of trust (`docs/axKit/trust.json`), and axChatLocal becomes a chat app under the permissions, treated as axChatCloud is in every rule, so
-  that the privacy rules it holds here as a sensitive app go, until axChatLocal, axChatCloud and axMCP become axAI at
+  list is the table of trust (`docs/axKit/trust.json`). axChatLocal stays closed as a sensitive app, with the privacy
+  rules it holds here, until axChatLocal, axChatCloud and axMCP become axAI at
   layer e, a protected app; a protected app's window answers no program and is on
   no list, and the door and its question (Read, Read and control) go with the gate of layer a, nothing taking their
   place. The change is made in the code, the specifications, the security rules and the table of capabilities
@@ -1461,8 +1461,8 @@ MC-11.7 are kept below with what replaced or changed each, for the documents tha
   through to decide which commands each permission opens (the table of capabilities, MC-12.3).
 - MC-11.7 **The switch itself is never a tool's** (changed): the Permissions form and the key of Ask are the user's
   own, and no program changes a switch: a permission, Ask, a box or a role, in any window (bundle SPEC.md AX-11.21,
-  the maintainer's answer of 2026-12-24). The two exceptions AX-11.21 names, a workflow the user locked as approved
-  and a proved axHelp, come through no door of axKit Tools.
+  the maintainer's answer of 2026-12-24). The one asker AX-11.21 names, a proved axHelp, only requests a change of the
+  user, and comes through no door of axKit Tools; a workflow requests none.
 
 ## 12. Decided, not built: the permissions as axKit Tools meet them
 
@@ -1502,7 +1502,7 @@ asked.
   door starts closed today (SR-1). While a window's Ask is off, every request to it is refused with no alert, the
   answer saying only that the window takes no requests, and `axkit_windows` does not list it (as a closed door is left
   out today, MC-6.2). No call through these doors turns Ask on or asks for it: the one request a window with Ask
-  off still takes, a proved axHelp's or a locked workflow's request that the user turn Ask on, which he answers in
+  off still takes, a proved axHelp's request that the user turn Ask on, which he answers in
   a grave alert, comes through no door of axKit Tools (AX-11.18). While Ask is on, a request past the other
   permissions raises the alert in its window (AX-11.19):
   four answers for that one command, a yes for the session never a whole permission, but that a yes for the session
@@ -1525,10 +1525,10 @@ asked.
   which passes through no door of axKit Tools (AX-11.25; the maintainer's answers of the evening of 2026-12-25 and of
   2026-12-31, which took axWorkflow out). An ordinary app's encrypted database, a
   sealed list of axList, is invisible to every tool, with no name and no count,
-  and a window in which one is unlocked is closed to programs whole (decided, not built, layer e). Decided on
-  2026-12-25 and not built: what a program asks of a protected app waits as a secure request inside that app
-  (AX-11.24), and a server of axMCP, like every kept command line, is changed only by the user's hands or by a
-  secure request that nobody writes past (AX-11.21); axMCP stays an ordinary app until it is part of axAI, and the
+  and a window in which one is unlocked is closed to programs whole (decided, not built, layer e). Decided and not
+  built: no program asks anything of a protected app (AX-11.25), and a server of axMCP, like every kept command line,
+  is changed only by the user's hands or by a
+  secure request that nobody writes past (AX-11.21, AX-11.24); axMCP stays an ordinary app until it is part of axAI, and the
   list of servers is then kept inside axAI, never as a list of axList's (the maintainer, 2026-12-31).
 - MC-12.7 **The tools that name no window.** `axkit_apps`, `axkit_open` and `axkit_draft_report` are judged by the
   permissions set for all of axKit (AX-11.28): listing the apps by Read, opening an app by Send to my apps, which is

@@ -203,7 +203,8 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   Decided on 2026-12-25 and not built (`plan.md`, "The API's reach, his answers of 2026-12-25", question 2): the
   question a command itself raises, such as the confirmation a Delete asks, may be answered beforehand only by the
   axHelp app, proved, and by a locked workflow of axWorkflow, each over the trusted path, the handshake of
-  LH-6.5; never by a plain script, by an AI or by a window's own axHelp. A workflow does it only for a command the
+  LH-6.5; never by a plain script, by an AI or by a window's own axHelp. A question of the kind secret nobody answers
+  beforehand (the maintainer, 2026-12-31). A workflow does it only for a command the
   window's permissions allow it (rule 4). That path is the one policy for every exception of this
   kind, hardened first and then enforced for anything like it.
 - LH-6.3 An action is the user's own command, found from his own words: one exact match runs by its mark, as a
@@ -232,9 +233,10 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   Decided on 2026-12-25 and not built (bundle SPEC.md AX-11.21, AX-11.24, AX-11.25; `plan.md`, statements 8, 48a
   and 74a). What axHelp itself keeps rests in the protected
   store of layer d when its own phase reaches it; of a conversation it keeps nothing past the window, and a log of
-  questions only where the user turned it on (decision D7, 2026-12-31). What a program asks of a protected app reaches it only as a
-  secure request, and a proved axHelp writes past none of them (the maintainer's answer of the evening of
-  2026-12-25, which takes back that morning's: only the user's hands change a database, in its own app's window):
+  questions only where the user turned it on (decision D7, 2026-12-31). No program asks anything of a protected app,
+  and only the user's hands change a database, in its own app's window (the maintainer's answers of the evening of
+  2026-12-25 and of 2026-12-31). A secure request is a program's change of a kept command line in an ordinary app, and
+  a proved axHelp writes past none:
   axHelp, proved or not, changes no kept command line (a shell, an MCP server, an Open with program, the server
   program of a chat connection, a workflow's command, Start with Windows) past the user's own answer. And no program
   asks anything of axHelp itself: nothing reaches it (rule 4). And axHelp adds no MCP

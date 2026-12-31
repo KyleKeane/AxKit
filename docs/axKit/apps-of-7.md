@@ -70,6 +70,11 @@ is named. An app's entry below never says otherwise.
     may reach into one is named here and nowhere else: axHelp and the user's own key put a request into axAI, with
     nothing coming back; axWorkflow's MCP names and runs the workflows the user offered, and reads and changes none.
     What an outside AI's program keeps in files of its own is not axKit's to seal, and axAI says so.
+12. **axKit can do without NVDA** (the maintainer, 2026-12-31; built after 6). Everything a user hears is an event, so
+    that all of it can go to another program or to axKit's own voice. The protected apps are spoken by axKit's voice
+    alone. One command in the axKit menu of every window turns the voice on or off for all of axKit, and the choice is
+    kept; axKit never looks for a screen reader, and nothing switches by itself. A setting, off at first, lets the
+    protected apps give their text to no other program while the voice is on.
 
 ### What moves by rule 1
 
@@ -109,6 +114,9 @@ through axai".
     by a Windows Firewall rule per program.
   - A connected app whose connection is shut says so and names axNetwork. A local app has none to shut.
   - His picture: a gate in a wall, "a real world thing to help people think about their vulnerabilities".
+  - Events leave axKit by it alone (the maintainer, 2026-12-31; after 6): axSettings holds the rules of which apps,
+    which events and which fields leave, each window applies them itself, and axNetwork sends what it is given and
+    filters nothing. Nothing of a protected app leaves.
 - **axAI is the one door to AI.**
   - Every AI that axKit lets act or speak is started, set and seen in axAI: a cloud agent (Claude Code, later a
     second agent of the same kind), a local model, the rewrite key's program.
@@ -287,7 +295,8 @@ clipboard asks every time, and no box ends that question.
   - Its first form, in 6: the forms of Settings and Permissions, and the encrypted record of the permissions and the
     agreements given; axProcess joins it at layer e. Protected, the programs running included.
   - Core features: axKit's own settings; Windows' settings, Wi-Fi and Bluetooth first; the programs running, the
-    services and the programs that start at sign-in.
+    services and the programs that start at sign-in. The rules of the events that leave axKit, and how axKit speaks: a
+    screen reader, a speech program of the user's, or a voice of axKit's own.
   - From the codebase: axProcess (`src/AxProcess`) joins it; axKit's settings today in each window's Options.
 - **T, axTerminal**: the command line
   - Core features: your shell's output as a transcript, your commands passed to it; a command an AI handed in says

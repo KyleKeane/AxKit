@@ -75,7 +75,7 @@ No program runs these and no alert names them, whatever is on; each names its en
 - Change a saved connection, in the Session menu. No program: N-16. Reach: permissions, another-program. Askers: his hands alone (N-16). CR-11.
 - Exit, in the Session menu. No program: N-10. Reach: no-undo. Askers: no program; a locked workflow's run with the privileges it needs, a grave alert at every run (AE-5). CR-70.
 - Forget the kept key, in the Session menu. No program: N-9. Reach: no-undo. Askers: his hands alone (N-9). CR-24.
-- Open this window to axKit Tools, in the Session menu. No program: N-6. Reach: permissions. Askers: no program; a proved axHelp only requests each change of him, a grave alert in the window whose permission changes, which names who asks, and may request that he turn Ask on; its design is his to review, and its row is not written in code before (AE-2); a locked workflow's run never makes the change itself: it requests of him each change its second consent listed, the request that he turn Ask on among them, each a grave alert at the run (AE-4). CR-74.
+- Open this window to axKit Tools, in the Session menu. No program: N-6. Reach: permissions. Askers: no program; a proved axHelp only requests each change of him, a grave alert in the window whose permission changes, which names who asks, and may request that he turn Ask on; its design is his to review, and its row is not written in code before (AE-2). CR-74.
 
 ## Undecided, 3 commands
 

@@ -14,7 +14,7 @@ File Explorer's Open with axKit submenu and its own console command, and all of 
 version number and one release workflow. The apps are **axChatCloud**, the front end for the Claude Code CLI,
 **axDown**, a barebones editor for Markdown and text files, **axJSON**, **axTerminal**, **axFile**,
 **axMedia**, **axRead**, **axOpen**, **axProcess**, **axList**, **axPass**, **axCalc**, **axClipboard**, **axChatLocal**, a conversation with a language model on a local server, and the others of section 3. The apps of release 7, what each is built from, what joins what and what is
-retired are `docs/axKit/apps-of-7.md` (below: the canon), whose eleven rules every app keeps.
+retired are `docs/axKit/apps-of-7.md` (below: the canon), whose twelve rules every app keeps.
 
 ## 2. Goals and non-goals
 
@@ -3088,10 +3088,9 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     axKit window, turns Ask on and off in that window and says the new state, "Programs may ask this window: on" or
     "Programs may ask this window: off", so that a person who is stuck can be told one key, after which axHelp
     can help through the alerts; it joins the bundle's key table with the menus and keys of layer a; in a
-    protected app it turns nothing on and says "This app is protected: programs cannot ask it" (AX-11.25). Alt+F1 to
-    Alt+F12, never Alt+F4 (Windows' Close), are one family of toggles and cycles, the same in every axKit window and
-    inside axKit's windows alone, never system-wide; each key of it but Alt+F1 is given out when its setting comes,
-    at layer d's sitting (the maintainer's answer of 2026-12-24). No program turns Ask on or off, in any window
+    protected app it turns nothing on and says "This app is protected: programs cannot ask it" (AX-11.25). Alt+F2 to
+    Alt+F12, but for Alt+F4 (Windows' Close), stay without a use until the maintainer asks for one (AX-11.29).
+    No program turns Ask on or off, in any window
     (AX-11.21), and no proved asker does either: a proved axHelp may only request that the
     user turn it on, as above. No boxes; all three scopes.
   - **Read**, "Programs may read" (28 to 30): nothing changes; the program sees what the window shows and holds,
@@ -3200,8 +3199,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   or a command being typed it waits for his Enter (MC-7.3b); a notice or a form that arrives by itself lands on its
   read-only Markdown element, and one that arrives while he types in another field moves nothing until his key takes
   him to it (AX-6.4; the maintainer's answer of 2026-12-31). Alerts of several windows queue. At most three wait in one window; a further request
-  is refused and told so (SR-109, widened from axChatCloud). One command of the user's ends every answer he gave for
-  a session at once. The alert keeps every guard of the question it takes the place of (MC-7.3): it shows exactly
+  is refused and told so (SR-109, widened from axChatCloud). One command of the user's ends every permission given for
+  a session at once (AX-11.29). The alert keeps every guard of the question it takes the place of (MC-7.3): it shows exactly
   what would be sent or done, and nothing happens when that changed before the yes (SR-8, SR-9); what the allowed
   command sets off is held at the same gate (SR-11); the window's permissions are read again at the yes (SR-111); no
   asker reads an alert past its name (SR-107); the program's own texts stand in it as data, hidden characters written
@@ -3237,8 +3236,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   of trust, PR-1), would be a row and no rewrite. Every other alert of a program is ordinary and keeps the charged answer of AX-11.19.
   A confirmation offers the three answers above. A grave alert that is not a confirmation offers allow once, deny,
   and allow for this session (the maintainer's answer of 2026-12-31, against the recommendation that it never offer the
-  last). Some acts of the class are asked each time by a rule of their own (AX-11.21, AX-11.27): how those rules and
-  this answer meet is open (AX-11.29). A grave alert starts on
+  last). An act of the class that a rule of its own asks each time (AX-11.21, AX-11.27) offers no allow for this
+  session (AX-11.19: the assistant's, 2026-12-31, the maintainer's to change). A grave alert starts on
   allow, the grave class alone: every other alert starts on a deny (AX-11.19). An answer on its list, allow or deny,
   is given only by
   a gesture of its own (his words: "start on allow and make that the gesture to accept and arrow to deny still
@@ -3271,7 +3270,7 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   user's hands reaches, reads past its name, answers, moves the focus into or changes: an alert; a confirmation; a
   Permissions form in any of its three places; a consent of a workflow, its lock, and the question a window asks
   about a workflow; the question for the password of an encrypted database; a form of a first start; axInbox's
-  answers; a secure request and its answer (AX-11.24); a workflow's draft and its acceptance (AX-11.27); Alt+F1's command; the command that ends every answer for a
+  answers; a secure request and its answer (AX-11.24); a workflow's draft and its acceptance (AX-11.27); Alt+F1's command; the command that ends every permission given for a
   session. Each is withheld from every outside
   door for the reason permission, on the parity check's closed list. Edit here, `axkit_window_field` and Move my
   focus never reach their controls. A test over the command inventory holds it.
@@ -3403,7 +3402,7 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     third proved role of the handshake, shipped all at once (AX-11.17, AX-11.21); and it lists the answers that stand
     for a session, each of which the user can end (that view is of 7.0; the
     one command of AX-11.19 still ends them all). A request that waits has no timer:
-    it ends by the user's answer, by the command that ends every answer, by the session's end or by the asker leaving,
+    it ends by the user's answer, by the command that ends every permission given for a session, by the session's end or by the asker leaving,
     and by nothing else.
     Its id, the window's id and a count, is in the log, in the alert's record and in the answer, and is not
     spoken in the quick review; every request has a details page, a full-page form with all its details in a
@@ -3452,9 +3451,10 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   built as a sensitive app of MC-4.6, whose door closes for good with the gate of layer a. The protected apps that
   are decided and not built: axHelp, axWorkflow, axAI, axInbox and axSettings. They and axVault, which axPass and
   axTemplate become at layer e, are the list of canon rule 11 (the maintainer's answers of 2026-12-24 to 2026-12-31).
-  An app is protected exactly when its data class is secret, one fact (the maintainer's answer of the night of 2026-12-25):
-  each app gets the class secret in the change that makes it protected, and a
-  test holds the two as one set. Until each is built, the app is what the code makes it today. The
+  An app is protected exactly when its data class is secret, one fact (the maintainer's answer of the night of 2026-12-25),
+  with one exception: axChatLocal, whose class is secret, stays closed as a sensitive app, as it is today, until it joins
+  axAI (the assistant's, 2026-12-31, the maintainer's to change). Each app gets the class secret in the change that makes
+  it protected, and a test holds the two as one set but for that exception. Until each is built, the app is what the code makes it today. The
   decision of the maintainer that is pending: none. Ordinary until each joins its protected app at layer e, inside
   6: axTemplate, which joins axPass as axVault, its templates plain files until then; and axChatCloud and
   axMCP, which become axAI with axChatLocal, itself closed until then as it is today. Ordinary for good: axTerminal, whose danger is what runs and is held by the rule of the
@@ -3463,7 +3463,7 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   conversation windows keep it as built). axTemplate's windows are left out of
   pictures, and the reading D30 of the table of capabilities is retired, only at its join. Proposed, never
   decided, never built on as if it were, and moved after 6 by the maintainer's answer of the evening of 2026-12-25: a query
-  language of axPass by which axTemplate, axWorkflow and axHelp ask for a password's value only at the moment it is
+  language of axPass by which a proved axHelp alone asks for a password's value only at the moment it is
   needed, each request an alert stronger than a grave one (the table of trust, PR-1; the maintainer may take it back
   once it is designed and analysed for security).
   "Protected" names the kind of app and nothing else: no item, no folder and no database is called protected,
@@ -3511,7 +3511,13 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   "never is what i am thinking", which takes back the form that opened a protected app for a session). What it
   holds, shows and says reaches no program, which is what lets the design leave out a confirmation for sending the
   user's secrets. Its window says in one sentence what this protects against and what not: a program running as the
-  user reads an unlocked app. Until its content is sealed, a protected window's sentence says that as well (his
+  user reads an unlocked app. A setting in axSettings, off at first, lets the protected apps give their text to no
+  screen reader and no other program that reads windows while axKit's own voice is on, which stops AI assistants,
+  automation tools and simple snooping programs, not a program running as the user that records keys or reads memory,
+  and leaves a braille display with nothing from those apps while it holds; with the voice off they work with NVDA as
+  today (the maintainer, 2026-12-31; decided, not built, after 6; `docs/axKit/events.md`, EV-16.20). A protected
+  window's events leave by no route, the user's own speech program included; where axKit does without a screen reader,
+  axKit's own voice speaks them (AX-7.17). Until its content is sealed, a protected window's sentence says that as well (his
   yes of the night of 2026-12-25): "axWorkflow is protected: closed to programs. Its workflows are not encrypted
   yet." No window is the exception: what axHelp reads of an unlocked database, it reads from the
   database and never through a window (below). Its pipe is served for a proved role alone, each role with a closed
@@ -3584,7 +3590,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     maintainer's own development list is one file too, its scripts write through one library, and Git is given a
     readable copy of it at each sync. Cryptomator's vault is sized after 6, beside
     KeePass. A New
-    database opens a form that asks its place every time, as every New of a thing with properties opens a form;
+    database opens a form that asks its place every time, as every New of a thing with properties opens a form; a new
+    list of axList starts plain, and a setting changes that (the maintainer, 2026-12-31, "Plain");
     a database anywhere is in the app's list by its place, and one that is not found is said as missing and
     never removed by itself. The database commands have the same names in every app and stand in Actions (New,
     Add from elsewhere, Remove from the list, Encrypt, Remove encryption, Lock, Export a copy).
@@ -3758,7 +3765,7 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   a's gate; the gate of layer a judges a
   program's calls by the seven permissions and their boxes, and the handshake (AX-11.17) is built and tested with
   it; until layer b brings the alert a call past them is refused or asked as today; the alert, the grave alert and
-  the command that ends every answer for a session come with layer b, and the confirmations with them: until then
+  the command that ends every permission given for a session come with layer b, and the confirmations with them: until then
   each act they cover keeps today's rule; the three forms, the roles, the form of the first start that asks about
   Ask and each app's setting for what ends a session come with the settings store and axSettings' first form, in layer d, and a program's
   change of a setting no earlier; the protected store and its unlock in layer d as well, beside the settings store
@@ -3808,7 +3815,7 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   app answers no program. With layer b: the alert as AX-11.19 says it; the grave alert's start on allow and its
   gesture, its two ways to deny by Escape, and that nothing else answers in it, to allow or to deny; the confirmations ask in every role (one test
   over the roles times the acts); "allow for this
-  session" holds only for what the alert named, a send apart; the command that ends every answer. With layer d: the
+  session" holds only for what the alert named, a send apart; the command that ends every permission given for a session. With layer d: the
   store refuses a scope the form does not offer and every stored value for a protected app; what AX-11.18 says of a
   program's change of a setting; what ends a session; the protected store's seal and its unlock. With layer b,
   for the inbox: the inbox role and what it may carry, and that a kept command line is written past by no
@@ -3819,8 +3826,9 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   not start. One test class a group: AskTests, AskerDoorTests,
   HandshakeTests, NeverTests, AlertTests, GraveAlertTests, ConfirmationTests, PermissionStoreTests,
   ProtectedAppTests, ExceptionsTests.
-  The command that ends every answer given for a session is **Alt+Shift+F1**, in every axKit window and for all of them
-  at once: it acts with no question and says what it ended, and a lasting permission stays (the maintainer,
+  The command that ends every permission given for a session is **Alt+Shift+F1**, in every axKit window and for all of them
+  at once: the permissions, boxes and roles given for the session, those given for a limited time, and the answers of
+  alerts. It acts with no question and says what it ended, and a lasting permission stays (the maintainer,
   2026-12-31; layer b). Alt+F2 to Alt+F12, but for Alt+F4, stay without a use until the maintainer asks for one (the
   same day).
   Open, for the maintainer (`docs/axKit/plan.md`, the list under "What waits", says what each waits for): the grave
@@ -4477,81 +4485,72 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
     queue, the speech record and the log of events. The speech queue as one a window and the one place words reach
     the screen reader, joining what is said at one moment and holding what a window says before it is in front,
     each as it is heard today (AX-7.3). That what the screen reader reads by itself (the focus, a name, a value, a
-    menu, a typed character, a title) is no event and is never recorded as said, routed or silenced, with one
+    menu, a typed character, a title) is not raised as an event in 6 and is never recorded as said, with one
     exception, a list's resting row sent again after a burst of keys (AX-7.14), which is an event of the kind
     `landed`. The contract as data, four tables with the checks that hold the code to them (root rule 14), and the
     build in small steps. And that the move changes nothing a user hears.
+  - **Since the maintainer's decisions of 2026-12-31** (AX-7.17), the schema of 6 has a place for each thing a screen
+    reader reads by itself, found by an inventory of what it says that axKit does not raise. They are raised after 6
+    (the assistant's reading, the maintainer's to change). The native controls stay, so that a screen reader reads them
+    as before.
   - Until it is built, the door stands as `events.md` section 10 says it.
-- AX-7.17 **A route of events to a program on this computer** (not built, and not of 6: the maintainer's answer of
-  2026-12-25 puts the outside engine's route after 6, while the bus, the router, the handler and the sorting of
-  every place stay in 6; where a sentence below says "the end of layer d" or "layer d's sitting" for the route, it
-  is read as the route's own sitting, after 6;
-  `docs/axKit/events.md`, sections 14 to 17, where each requirement says whether it is decided, directed, proposed
-  or open). axKit sends no event to any program today, and none until a route is built, made by the user and
-  turned on by the user. A route sends packets to a program the user named, the engine: the router's second
-  client (AX-7.16), and the only one outside the process.
-  - **Directed and decided**, by the maintainer on 2026-12-25 (`events.md` section 9, points 20, 22 to 25, 27 and
-    28). The engine is the sibling of axKit's own handler and takes the raw packets. A route is given the outside
-    view, which the router's filter for an outside client makes of the canonical packet, and nothing else: the
-    engine is given events, never what axKit's handler made of them, and never what the handler alone may have.
-    Where this changes the text of the sitting below, it wins: the message is the packet itself, and the route's
-    file, a text with slots in the sitting's picture, is a plain list of the packet's fields that this route
-    sends; its rule stands, that only what the file names leaves. How axKit knows the real engine is decided: a
-    key the user carries to the engine once, proved by both sides; the program Windows reports at the other end,
-    agreed to by the user once; and every message sealed after the proof. Each window connects for itself. Only sorted
-    words are sent: every place that raises an event says what produced it before any route is built, the route's
-    build waits for that, and no `unsorted` value ever leaves a window. The assistant's plan built on his words
-    "not urgent; sequence strategically to avoid redundant work", not his decision: the sorting is done with each
-    layer of the framework as it rewrites a place, never as a pass of its own.
-  - **Decided**, in the maintainer's sitting of 2026-12-24 (`events.md` section 9, points 9, 10, 13 to 17 and 19).
-    The engine listens; axKit connects out to it on this computer and opens no listening port. The way is a named
-    pipe, never a network port, since a local app makes no network request (canon rule 1): the assistant's
-    recommendation of 2026-12-31, told to the maintainer and theirs to change; it takes the place of the WebSocket
-    chosen on 2026-12-24, before that rule. A
-    route has its own list of apps, apart from the permissions of AX-11.18: a window sends on a route only while its
-    app is on that route's list, and each app is put on the list by the user's hands. Each route has a file of its
-    own in axKit's settings folder, never written by a program through axKit, whose template names the fields of
-    the event's record that are slotted into the message sent: only the fields the template names leave, a new
-    route's template sends kinds and sounds and no words, the template language, still to design, is kept plain
-    (named fields, no code) and checked against the record's fields, and private, protected and AI-marked fields
-    obey their bounds whatever the template asks. The engine may send back only its hello: any other message ends the route. As that point
-    is read here, to be confirmed at layer d's sitting: it is the route itself that ends and not one window's
-    connection, and a route so ended is not tried again; only the user's hands turn it on again. A route runs no command, answers no question and changes no setting. How long a route stays on is a
-    setting of the route, whose default ends it at sign-out. The first route is in parallel only: the screen reader
-    is given everything as with no route; a route as a separate channel comes after, built once the maintainer has
-    heard the first. One command in every window turns every route off, its key given out from the Alt+F family at
-    layer d's sitting. The route was to be built at the end of layer d; by his answer of 2026-12-25 it is built
-    after 6, and nothing is sent until then. What a route sends is JSON.
-  - **Not decided**: what of a protected app (the table of trust, `docs/axKit/trust.json`, is the one list of
-    them) may be rendered beyond axKit's own handler.
-    The maintainer's word of 2026-12-25 (`events.md` section 9, point 24) gives a protected app's events a path of
-    their own in the router, the protected apps' path, which reaches the handler and no route, and keeps three futures open, none built or
-    designed: it stays so; a second rendering path managed within axKit, with security of its own; or an outside
-    program that becomes a trusted handler by an authentication protocol, proving that the data is protected
-    there as much as inside axKit, and only where the user adds that connection himself. Until he decides,
-    AX-11.25 stands as it is written, what a protected app holds, shows and says reaches no program, and the
-    engine is a program: nothing of a protected app goes on a route, held three times, since the protected
-    apps' path of the router gives its events to no route, a protected app cannot be put on a route's list, and a protected
-    app's window opens no connection. The decision changes AX-11.25 in the same commit. Until it is made, no route
-    sends at all: the line of the sitting of 2026-12-24, which stands. As it is read here, the assistant's reading
-    of point 24, his to refuse and to be confirmed at layer d's sitting: the route may be built before the
-    decision, since a protected app's events reach no route whichever way he decides.
-  - **Proposed**, the design around those decisions, which the maintainer has not decided and which is settled at
-    layer d's sitting before it is built (`events.md` EV-15.7 lists what is still to design). The bound on words,
-    which is applied by the router's outside filter from the marks the bus set, and until that sitting is the
-    least an outside view withholds, whatever a list or a route's file says: the word said before a question; a
+- AX-7.17 **Events out of axKit, and axKit without a screen reader** (not built, and built after 6, while the bus, the
+  router, the handler, the schema and the sorting of every place are of 6; `docs/axKit/events.md`, sections 14 to 17,
+  where each requirement says whether it is decided, directed or proposed). axKit sends no event to any program today,
+  and none until a route is built, made by the user and turned on by the user. A route sends packets to a program on
+  this computer that the user named, the engine: the router's second client (AX-7.16), and the only one outside axKit.
+  - **Three places, with one job each** (decided by the maintainer on 2026-12-31; `events.md` section 9, point 35).
+    axSettings holds all of the configuration: the rules of which apps, which kinds of event and which fields leave,
+    as rows of the schema's own names, off at first, everything not named staying in. Each window applies the rules to
+    its own events, in its own process, before anything leaves it. axNetwork does the transport alone: it holds the
+    connection to the engine, a WebSocket on this computer, adds no filter, and is the one app that opens it. No other
+    window opens a connection, so that every local app stays local (canon rule 1).
+  - **What stands of the earlier decisions** (`events.md` section 9, points 9, 10, 13, 15 to 17, 19, 20, 22, 25 and 27).
+    The engine listens; axKit connects out to it and opens no listening port. The engine is the sibling of axKit's own
+    handler and takes the raw packets, never what the handler made of them and never what the handler alone may have.
+    The packet's format has a number, a packet says what happened, never what to play or to say, and what is sent is
+    JSON. An app is named in a route's rules by the user's hands, apart from the permissions of AX-11.18. How axKit
+    knows the real engine: a key the user carries to the engine once, proved by both sides; the program Windows
+    reports at the other end, agreed to by the user once; and every message sealed after the proof. Only sorted words
+    are sent: every place that raises an event says what produced it before any route is built. Private, protected and
+    AI-marked fields obey their bounds whatever a rule names. The engine may send back only its hello, and any other
+    message ends the route until the user's hands turn it on again. A route runs no command, answers no question and
+    changes no setting. How long it stays on is its own setting, whose default ends it at sign-out. One command in
+    every window turns every route off, with no key until the maintainer asks for one (AX-11.29).
+  - **A screen reader can be left out whole** (decided, the same day). A route is either a copy beside the screen
+    reader, which is given everything as with no route, or the whole output, speech included.
+  - **A protected app's events never leave** (decided, the same day: "Never, use a voice inside axKit"), to the user's
+    own speech program neither. The protected apps' path of the router reaches axKit's own handler and no route, no
+    rule can name a protected app, and its window hands nothing to axNetwork.
+  - **axKit's own voice** (decided, the same day). It speaks the protected apps where axKit does without a screen
+    reader, and comes in time for every window. One command in the axKit menu of every window turns it on or off for
+    all of axKit at once, and the choice is kept over restarts; it is never set for one window. axKit never looks
+    whether a screen reader runs, and nothing switches by itself, when the engine stops neither. While the voice is on,
+    NVDA is quiet in axKit's windows; that is measured first, with a braille display. The setting that lets the
+    protected apps give their text to no other program is AX-11.25's.
+  - **The assistant's reading**, the maintainer's to change, settled at the route's own sitting (`events.md`, "axKit
+    without a screen reader"). One choice in axSettings says how axKit speaks: a screen reader; the user's speech
+    program, with axKit's voice for the protected apps; or axKit's voice for all; the protected apps speak while the
+    choice is one of the last two, so that they are never read twice. Everything heard must be an event, or it is
+    silent without a screen reader (AX-7.16). The hop through axNetwork is measured before it is built upon, speech and
+    its stop go before everything else, and no key press waits for it. When the engine stops, a sound of its own says
+    so, chosen by the maintainer's ear, and nothing else happens until the user's command. axNetwork keeps, shows and
+    logs no word it hands on, only the kinds and counts, and takes them over the proved channel (AX-11.17). The network
+    switch ends every route, and axKit's voice keeps working. axKit speaks for its own windows alone: Windows and
+    other programs still need a screen reader.
+  - **Proposed**, settled at the same sitting. The bound on words, applied by the router's outside filter from the
+    marks the bus set, whatever a rule names: the word said before a question; a
     secret or anything read from one; a withheld notice's words; words raised while a notice withheld from
     programs is open or while the window is on a place of axKit's own folders; the shorter words kept for the
     recent actions; what Read never gives a program (AX-11.18: command lines the user typed, folder lists,
-    agreements); and anything raised before the route was sending. Words that may be an AI's are marked as an AI's
-    in the bus and leave only with the mark (root rule 11). The words of a question and of a notice are data of
-    their event and obey the same bounds, the private and the AI-marked, whatever a route's file asks. A window whose app is on
-    no route's list opens no connection, and while no route is sending in a window no outside view is made there.
-    The packet's format has a number, and a packet says what happened, never what to play or to say.
-    Making a route, taking an app off its list and turning a route on or off are the user's hands' alone, withheld
-    from every outside door, and each change is said in its window and written in that app's log. The separate
-    channel's detail is `events.md` EV-15.13.
-  - When the route is built it joins the page of the outside calls (B-17) as a pipe, and `PRIVACY.md` says it in the
+    agreements); and anything raised before the route was sending. How the user hears these words when the engine is
+    the whole output is open (EV-16.15). Words that may be an AI's are marked as an AI's
+    in the bus and leave only with the mark (root rule 11). While no route is sending in a window no outside view is made there.
+    Making a route, every change of its rules and turning it on or off are the user's hands' alone, withheld
+    from every outside door, and each change is said in its window and written in that app's log.
+  - AX-7.3's rule that nothing speaks on a plain arrow key is a rule beside a screen reader. axKit's own voice must say
+    what the arrows reach, so that rule gains its exception when the voice is designed.
+  - When the route is built it joins the page of the outside calls (B-17), as axNetwork's, and `PRIVACY.md` says it in the
     same commit.
 
 ## 5. Architecture

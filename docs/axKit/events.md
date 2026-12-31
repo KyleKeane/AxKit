@@ -7,7 +7,10 @@ are numbered EV-n.m; decisions left to him are in section 9.
 
 Sections 11 to 17 are the architecture behind the door, in four separated parts: the emitter (the bus), the router,
 axKit's own client (the augmentation handler, which plays and speaks alongside the screen reader) and the route to
-an outside engine. They hold three things. What the maintainer decided in his sitting of 2026-12-24 (section 9,
+an outside engine. They hold four things. What the maintainer decided on 2026-12-31 (section 9, point 35), which
+stands over every earlier text of the route: axSettings holds all the configuration, each window applies it to its
+own events, and axNetwork alone sends; a protected app's events never leave; axKit can do without NVDA, and gets a
+voice of its own. What he decided in his sitting of 2026-12-24 (section 9,
 points 8 to 19). What he directed and decided on 2026-12-25 (section 9, points 20 to 30): the bus is separated from
 what receives its events; the bus makes one canonical packet and applies the base sanitizing, and the router,
 inside axKit, filters that packet for each client before it is given; and every event carries what produced it and
@@ -15,14 +18,12 @@ the consent it carries. Where that changes what the sitting's text said, the lat
 each such change. And, marked as proposed, the design around both, which he has not decided: each requirement says
 which it is, and what is proposed is settled at the sittings of layer b and layer d before it is built. By his
 answer of 2026-12-25 (section 9, point 30) the route to an outside engine is not of 6: it is built after 6, and
-the bus, the router, the handler and the sorting of every place stay in 6. Where a sentence below says "the end
-of layer d" or "layer d's sitting" of the route, read the route's own sitting, after 6. **Nothing
+the bus, the router, the handler and the sorting of every place stay in 6. **Nothing
 of them is built, and axKit sends no event to any program today.** Until each part is built, what is built stands
-as section 10 says it. Of the route's two decisions left open on 2026-12-24 (section 9, points 11 and 12), one is
-made (point 25) and one is not (points 11 and 24). The line of that sitting stands: until both are made, nothing of
-a protected app goes on a route and no route sends at all. Until then an event of a protected app takes a path of
-its own that reaches no route. And no route is built before every place that raises an event has said what
-produced it (point 27).
+as section 10 says it. The route's two decisions left open on 2026-12-24 (section 9, points 11 and 12) are both
+made: how axKit knows the real engine (point 25), and that a protected app's events never go out (point 24). They
+take a path of their own that reaches no route. No route is built before every place that raises an event has said
+what produced it (point 27).
 
 ## 1. Summary
 
@@ -43,6 +44,12 @@ a moment sounds like and says, and each access layer would read its outside prog
   for each client and gives it. The clients are a closed list of two, written in code: axKit's own augmentation
   handler (the sounds, the speech queue, the speech record, the log of events), and an outside engine on a route.
   A protected app's events take a path of their own, which reaches the handler and no route. Sections 11 to 17.
+- **One way out, in three places with one job each** (decided 2026-12-31; built after 6). axSettings holds the rules
+  of what leaves: which apps, which kinds, which fields. Each window applies them to its own events, in its own
+  process. axNetwork sends what it is given and filters nothing. Section 15.
+- **axKit can do without a screen reader** (decided 2026-12-31; built after 6). Everything a user hears becomes an
+  event, so that all of it can go to another program or to a voice of axKit's own. Section 16, "axKit without a
+  screen reader".
 - **A boundary held by tests**, not by memory: where an outside program's words may stand, and where a sound may be
   played.
 
@@ -83,7 +90,12 @@ The words of sections 11 to 17, which are not built:
 - **Subscriber**: the word of the sitting of 2026-12-24 for what are now the handler's four parts and the route.
 - **Utterance**: what the speech queue gives the screen reader at one moment: the words of one event or of several
   joined.
-- **Route**: a connection, on this computer alone, on which axKit sends packets to a program the user named.
+- **Route**: the way, on this computer alone, by which axKit sends packets to a program the user named: from a
+  window to axNetwork over the proved channel, and from axNetwork to that program.
+- **The rules of a route**: the rows in axSettings that name the apps, the kinds and the fields that leave on it.
+  What no row names stays in.
+- **The proved channel**: the handshake of SPEC AX-11.17, by which two processes of axKit know each other.
+- **axKit's voice**: a voice of axKit's own that speaks its windows with no screen reader (section 16).
 - **The engine**: the program at the other end of a route, an outside client. The first is a sound and speech
   engine another developer builds (`docs/axKit/event-record.md`). It is a sibling of the augmentation
   handler: it is given the same events in its own view, never what the handler made of them.
@@ -194,13 +206,13 @@ Each line is a test over the sources, of the kind the repository has (`LayoutTes
    component of its own, the speech queue a plain class with a clock. Its own small steps are EV-17.16, of which
    the first four go before layer b's sitting (point 29). It is the first step of layer b of the framework
    (`docs/axKit/plan.md`, phase 3). Nothing a user hears changes, and nothing is sent to any program.
-6. **A route out** (sections 15 and 16; the route decided on 2026-12-24, its detail proposed; not built), in
-   parallel with the screen reader. It is built after 6 (point 30; it stood at the end of layer d before), and
-   only after every place that raises an event has said what produced it (point 27). Until then nothing is sent. An event of a protected app goes on no
-   route until the maintainer decides its path (point 24), and until he has decided no route sends at all
-   (EV-14.5).
-7. **A route as a separate channel** (EV-15.13, a proposal), settled at a sitting of its own and built only after
-   the maintainer has heard step 6.
+6. **A route out** (sections 15 and 16; decided on 2026-12-24 and, for its shape, on 2026-12-31; its detail
+   proposed; not built): the rules in axSettings, each window applying them, axNetwork sending. It is built after 6
+   (point 30), and only after every place that raises an event has said what produced it (point 27). Until then
+   nothing is sent. An event of a protected app goes on no route, ever (point 24).
+7. **axKit without a screen reader** (section 16; decided on 2026-12-31, point 35; not built): the outside program
+   as the whole output, and axKit's own voice. The schema has a place for everything a screen reader says from layer
+   b of 6 on; raising those events, and the voice, come after 6.
 
 ## 8. What this is not, and what it costs
 
@@ -242,7 +254,7 @@ Each line is a test over the sources, of the kind the repository has (`LayoutTes
    `tools\owed.ps1` says.
 
 The event bus and the route, his sitting of 2026-12-24: ten decided, two left open (points 11 and 12; point 12 was
-decided on 2026-12-25, point 11 is still not decided). Nothing of them is built. Sections 11 to 17 hold these points and, marked as proposed, the design around them, which is not his decision
+decided on 2026-12-25, point 11 on 2026-12-31). Where a point below is changed by point 35, its last line says so. Nothing of them is built. Sections 11 to 17 hold these points and, marked as proposed, the design around them, which is not his decision
 until he has settled it.
 
 8. Whether there is one bus. **Yes, one bus**: one function with a closed list of five subscribers written in code
@@ -253,9 +265,10 @@ until he has settled it.
    receives is still closed and written in code; but the bus now gives to a router, the router's clients are two,
    and four of the five subscribers are the parts of one client, axKit's own handler.
 9. Which side of a route listens. **The engine listens**: axKit connects out to 127.0.0.1 on the port he names and
-   opens no port.
+   opens no port. Since 2026-12-31 (point 35) the one app that connects is axNetwork.
 10. What bounds a route. **A route's own list of apps**, apart from the permissions and against the recommendation,
-    which was the window's own permissions. Each app on the list is added by his hands.
+    which was the window's own permissions. Each app on the list is added by his hands. Since 2026-12-31 (point 35)
+    the list is part of the route's rules in axSettings.
 11. Protected apps on a route. **Open**, in his words: "let us come back to this since it is a very important
     question that we need to ensure is thoroughly considered. i will be using it as a screenreader, but it is true
     that i want to be very careful about data in these apps." Until it is decided, nothing of a protected app goes
@@ -263,7 +276,8 @@ until he has settled it.
     axPass, axClipboard and axHelp at that sitting) cannot be put on
     a route's list. To weigh at that sitting: with a separate channel (point 14), the engine would then say nothing
     in those apps. Taken up again on 2026-12-25 and still not decided: point 24 gives a protected event a path of
-    its own, which reaches no route, and names the three futures he keeps open.
+    its own, which reaches no route, and names the three futures he keeps open. **Decided on 2026-12-31**: never
+    (point 24).
 12. How axKit knows the real engine: the route's key. **Open** at the sitting, for later ("when we have a bit more
     detail"). **Decided on 2026-12-25**: point 25.
 13. How long a route stays on. **A setting, with the secure default**: a setting of the route, whose default ends
@@ -271,7 +285,9 @@ until he has settled it.
     then the first window in front after a sign-in says once that the route is on.
 14. The separate channel, with the first route or after. **After**: the first route is in parallel only, and NVDA
     says everything as today; the separate channel is specified with its list of what never leaves NVDA and is
-    built once he has heard the route.
+    built once he has heard the route. **Changed on 2026-12-31** (point 35): NVDA can be left out whole, so the
+    outside program can be the whole output, speech included, and not only a copy beside the screen reader; and
+    nothing gives the words back to a screen reader by itself. A copy beside the screen reader stays possible.
 15. What a route sends. **Its own file says it**, in his words: "a route should have a config file that determines
     which data will be sent over it. i am almost thinking it should be something like a templated script that has
     named data for the variables that can get slotted into the string that will be sent." Each route has a file of
@@ -279,13 +295,14 @@ until he has settled it.
     into the message; only the fields the template names leave. A new route's template sends kinds and sounds, no
     words. To design before the route is built: the template language, kept plain (named fields, no code) and
     checked against the record's fields, and the rule that private, protected and AI-marked fields obey their bounds
-    whatever the template asks.
+    whatever the template asks. Since 2026-12-31 (point 35) the file is gone: what is sent is said by rows in
+    axSettings, by app, kind and field, and the rule stands that only what they name leaves.
 16. What the engine may send back. **Only its hello**: any other message ends the route.
 17. When it is built. **The bus in layer b, the route at the end of layer d** (`docs/axKit/plan.md`, phase 3):
     nothing is sent until then. Changed by point 30 of 2026-12-25: the route is built after 6.
 18. Whether a window's speech record holds only what that window said. **Yes, its own words.**
-19. Whether one command turns every route off. **Yes**: in every window, its key from the Alt+F family, given out at
-    layer d's sitting; what a window's title says of a route is settled with the open question of how a title says
+19. Whether one command turns every route off. **Yes**: in every window. (Its key was to come from the Alt+F family;
+    since 2026-12-31 those keys stay without a use until he asks for one, SPEC AX-11.29.) What a window's title says of a route is settled with the open question of how a title says
     its permissions (SPEC AX-11.29).
 
 The separation, his direction of 2026-12-25. Nothing of it is built. Points 20 and 21 are his words. Points 22 to
@@ -320,24 +337,24 @@ asked later the same day; the sentences it changes are named there and at the he
     section 14).
 23. The form of a route's file. **A list of fields** (his decision of 2026-12-25, as recommended): a plain list of
     the packet's fields that this route sends, in place of the text with slots of point 15, whose rule stands,
-    that only what the file names leaves (EV-15.7).
-24. Protected apps on a route, point 11. **Not decided** (2026-12-25), in his words: "manage a differentiated path
+    that only what the file names leaves (EV-15.7). Since 2026-12-31 (point 35) the list is rows in axSettings.
+24. Protected apps on a route, point 11. **Decided on 2026-12-31: never**, to the user's own speech program neither
+    ("Never, use a voice inside axKit"). axKit speaks the protected apps itself, with a voice of its own, and
+    nothing of them leaves axKit; of the three futures below it is the second, inside axKit, and the other two are
+    closed. What stood here before, as history: not decided (2026-12-25), in his words: "manage a differentiated path
     for that info and decide later: either ignore it or an alternative output rendering path managed within axKit
     with appropriate security; or an external program may engage in an authentication protocol to become a
     trusted handler if it proves the data is handed to it with as much protection as inside axKit, only at the
     user's discretion by adding that connection." So a protected event takes a path of its own in the router, a
-    class of client of its own, and that path reaches no route until he decides. Three futures stay open: it is
+    class of client of its own, and that path reached no route until he decided. Three futures stayed open: it is
     never rendered outside axKit's handler; a second rendering path managed within axKit, with its own security;
     or an outside program that becomes a trusted handler by an authentication protocol, proving that the data is
     protected there as it is inside axKit, and only where the user adds that connection himself (EV-12.13,
-    EV-14.5). The line of the sitting of 2026-12-24 stands: until this is decided, no route sends at all. As it is
-    read here, the assistant's reading of his words, his to refuse and to be confirmed at layer d's sitting: the
-    route may be built before he decides, since a protected event's path reaches no route whichever future he
-    takes; a route so built still sends nothing until he has decided (EV-17.16).
+    EV-14.5). Until it was decided, no route was to send at all.
 25. How axKit knows the real engine, point 12. **The key, the process, and sealed messages** (his decision of
     2026-12-25, as recommended): a key he carries to the engine once, proved by both sides; the program Windows
     reports at the other end, agreed to by him once; and every message after the proof sealed (EV-15.4). Point 12
-    is no longer open.
+    is no longer open. Since 2026-12-31 (point 35) axNetwork is the side of axKit that proves and checks.
 26. The closed lists of point 21. **Ten steps, seven consents, and one router table with a row for each path**
     (his decision of 2026-12-25, as recommended): the lists of EV-11.11, and one router whose table has a row for
     each path, not a router in code for each (EV-12.18).
@@ -348,8 +365,9 @@ asked later the same day; the sentences it changes are named there and at the he
     assistant's plan built on his words "sequence strategically", not his decision, and his to change: the sorting
     is not a pass of its own; each place is sorted when its layer of the framework next rewrites it, and what is
     left is sorted before the route (EV-17.16).
-28. One connection for each window, or one for all of axKit. **Each window connects for itself** (his decision of
-    2026-12-25, as recommended; EV-15.3).
+28. One connection for each window, or one for all of axKit. **Changed on 2026-12-31: axNetwork holds the
+    connection, for all of axKit, and no other window opens one** (point 35; EV-15.3). As decided on 2026-12-25, as
+    recommended, and history since: each window connects for itself.
 29. Whether the first steps go before layer b's sitting. **Yes** (his decision of 2026-12-25, as recommended):
     steps 1 to 4 of EV-17.16, the tables, the speech queue as a plain class with a clock, the record made at the
     door, and the sanitizing with its cases.
@@ -357,12 +375,12 @@ asked later the same day; the sentences it changes are named there and at the he
     since a route may send nothing until he decides what of a protected app may be heard (point 24). **After 6**
     (his decision of 2026-12-25, as recommended): the outside engine's route, steps 10 to 13 of EV-17.16, is built
     after 6; the bus, the router, the handler and the sorting stay in 6. This changes point 17 and every sentence
-    of sections 15 to 17 that places the route at the end of layer d or settles its detail at layer d's sitting:
-    the route has a sitting of its own, after 6.
+    of sections 15 to 17 that placed the route at the end of layer d or settled its detail at layer d's sitting:
+    the route has a sitting of its own, after 6, and those sections say so.
 31. An eighth consent. **A consent of its own kind for the password** (his decision of the night of 2026-12-25, on
     the design of the origin of a call, against the recommendation that the session's consent serve): a read of
     an unlocked encrypted database by axHelp or axWorkflow, after his master password typed in that program,
-    carries a consent named for the password, so that the log tells it from an answer given for a session
+    (axHelp alone since 2026-12-31: no workflow reads one) carries a consent named for the password, so that the log tells it from an answer given for a session
     (EV-11.11; SPEC AX-11.25). The id `password` is the assistant's naming, his to change. Point 26's seven
     consents are eight by it.
 32. A list gone out of date. **It stays still and says so with one short sound** (his decision of the same
@@ -373,11 +391,41 @@ asked later the same day; the sentences it changes are named there and at the he
 33. A request's id. **Not spoken in the quick review** (his decision of the same night, on the outcomes of a
     call): the id of a request, the window's id and a count, stands in the log, in the alert's record and in the
     answer, and on the request's details page; no announcement of the quick review says it.
-34. How a route reaches the engine. **Recommended by the assistant on 2026-12-31, not the maintainer's word**: a named
-    pipe on this computer in place of point 9's connection to 127.0.0.1, and never a network port. Rule 1 of
-    `docs/axKit/apps-of-7.md`, of that day, says that a local app makes no network request at all, and a window of any
-    app may be on a route. If it is taken, point 9 keeps that the engine listens, and the address, the port and the
-    WebSocket of sections 15 to 17 change with it. It is settled at the route's own sitting, after 6 (point 30).
+34. How a route reaches the engine. **Decided on 2026-12-31: through axNetwork, over a WebSocket** (point 35). The
+    local apps stay local, since none of them connects. What stood here the same day, as history: the assistant's
+    recommendation of a named pipe from each window in place of point 9's connection, so that a local app makes no
+    network request (rule 1 of `docs/axKit/apps-of-7.md`). It is not taken.
+35. Events out of axKit, and axKit without NVDA. **His decisions of 2026-12-31**, which stand over every earlier text
+    of the route. His words: "i need to have the option to completely remove nvda and route everything to a different
+    end place including speech and other things currently handled by nvda. i do think it is wise to have each window
+    handle its own sanitization as defined by the settings ... axsettings is where all configuration would happen and
+    then each window handles events using the rules set by axsettings and then axnetwork handles the actual
+    transpoer. i do not think axnetwork needs to do any extra filtering since we will do that in each window."
+    - *Three places, one job each.* axSettings holds all the configuration: the rules of which apps, which kinds of
+      event and which fields leave, off at first, everything not named staying in, as rows of the schema's own names.
+      Each window applies the rules to its own events, in its own process, before anything leaves it. axNetwork does
+      the transport alone: it holds the connection to the outside program, adds no filter, and is the one app that
+      opens it (points 28 and 34).
+    - *NVDA can be left out whole.* Everything can go to another end place, speech included (point 14).
+    - *Protected apps never go out* (point 24).
+    - *A voice of axKit's own*, in time for every window: "i do think we should eventually have self voicing since we
+      will have it for the most sensitive data. i think it should not try to autodetect nvda and should rather just be
+      a simple command in every window menu since i think we will still need an axkit menu it sould be in there. i do
+      not think we should try to do it by window." So one command in the axKit menu of every window turns the voice on
+      or off for all of axKit at once. It is never set for one window, axKit never looks whether a screen reader runs,
+      and nothing switches by itself, when the outside program stops neither.
+    - *The voice as a standing choice.* "we should also have a self voicing mode that a user to use by default that
+      would hide or at least other screenreader software. i am not sure if we could completely hide axkit from
+      screenreaders as an option. i think it might be difficult?" Decided: the voice can be the user's standing
+      choice, kept over restarts; and NVDA is made quiet in axKit's windows while the voice is on ("let us start with
+      the silencing nvda when self voicing mode is on").
+    - *The text of the protected apps.* Asked whether, while the voice is on, the protected apps should also stop
+      giving their text to screen readers and to every program that uses the same hooks of Windows: "Yes, as a
+      separate setting".
+
+    What follows from these is the assistant's reading, his to change, and is marked so where it stands: section 16,
+    "axKit without a screen reader". Nothing of it is built; it comes after 6, but for the schema's places, which are
+    layer b's.
 
 ## 10. As built
 
@@ -496,18 +544,20 @@ same moment, by the same switch.
   meanings; they are met when the words go through the door.
 - **EV-6.1, EV-6.3 and EV-6.5**, which are the adapters' (steps 3 and 4).
 - **The bus, the router, the augmentation handler and the route** (sections 11 to 17; section 7, steps 5 to 7):
-  decided in part on 2026-12-24, directed in part on 2026-12-25 and proposed in part, as section 11's first
-  paragraph says; not built. Until each part is built this section stands as it is written, and axKit sends no
+  decided in part on 2026-12-24, on 2026-12-25 and on 2026-12-31, directed in part and proposed in part, as section
+  11's first paragraph says; not built. Until each part is built this section stands as it is written, and axKit sends no
   event to any program.
 
 ## 11. The event and its packet
 
 Sections 11 to 17 are not built. They hold four kinds of statement, and each requirement says which it is.
 **Decided**: what the maintainer decided, with its point of section 9: in his sitting of 2026-12-24 (points 8 to
-19) or on 2026-12-25 (points 22 to 30). **Directed**: what he directed on 2026-12-25 (points 20 and 21).
+19), on 2026-12-25 (points 22 to 30) or on 2026-12-31 (points 24 and 35). **Directed**: what he directed on
+2026-12-25 (points 20 and 21).
 **Proposed**: the design written around those, which he has not decided; it is settled at layer b's sitting
-(sections 11 to 14) or, for the route (sections 15 and 16), at the route's own sitting after 6 (point 30; it was
-layer d's sitting before) before it is built, and this page changes then.
+(sections 11 to 14) or, for the route and for axKit without a screen reader (sections 15 and 16), at the route's own
+sitting after 6 (point 30) before it is built, and this page changes then. What is marked the assistant's reading
+is proposed too.
 **Open**: a question he has yet to decide. In a requirement that holds both a decision and a proposal, the word
 "Proposed" stands where the proposal begins, and everything after it in that requirement is proposed. The names of
 code are proposed throughout: the code that builds a part fixes its names, and this page follows. The maintainer
@@ -523,11 +573,20 @@ The path of one event, in five parts, each with one job:
 3. **The router** (section 12). Still inside axKit. It filters the packet for each client, and gives each its
    view.
 4. **The augmentation handler** (section 13). axKit's own client. It plays the sound and gives the words to the
-   screen reader, as today.
-5. **An engine on a route** (sections 15 and 16). An outside client. It is given the outside view and nothing
-   else, and may filter further by itself.
+   screen reader, as today, or, once it is built and chosen, to axKit's own voice (section 16).
+5. **An engine on a route** (sections 15 and 16). An outside client. It is given the outside view, narrowed in the
+   window by the rules of axSettings, and nothing else. The window hands that to axNetwork, which sends it as it is.
+   The engine may filter further by itself.
 
 Section 17 holds them: the tables, the checks, and the build in small steps.
+
+What his words of 2026-12-31 changed (points 24 and 35):
+
+- What a route sends was a file of its own; it is rows in axSettings (EV-15.7).
+- Each window connected for itself; now no window connects, and axNetwork does for all of them (EV-15.3).
+- The end of a protected app's path was open; it is axKit's own handler and voice, for good (EV-14.5).
+- The screen reader always received everything, and a separate channel was to give the words back to it; now the user
+  can leave it out whole, and nothing switches by itself (EV-15.12, EV-15.13, EV-16.6).
 
 What his words of 2026-12-25 changed in these sections, against the text of the sitting of 2026-12-24:
 
@@ -543,8 +602,8 @@ What his words of 2026-12-25 changed in these sections, against the text of the 
 - What was given to the screen reader is no longer a record on the bus. It is the handler's own output, kept in the
   handler and never broadcast: an engine is given events, never what axKit's handler made of them (EV-11.6,
   EV-15.17).
-- A route sends the raw packet. Its file names which fields go, as a list; the text with slots of point 15 gives
-  way in its form (EV-15.7; point 23).
+- A route sends the raw packet, narrowed to the fields the user names, as a list; the text with slots of point 15
+  gives way in its form (EV-15.7; point 23).
 - `from`, which had five values, becomes a path of steps and a consent (EV-11.11; points 21 and 26).
 - How axKit knows the real engine is decided (EV-15.4; point 25), and no route is built before every place is
   sorted (point 27).
@@ -611,12 +670,15 @@ What his words of 2026-12-25 changed in these sections, against the text of the 
   event it was made of; the words as given, joined; whether they interrupted; where they went, one of
   `screen-reader`, `notification`, `none`; with `none`, why, one of a closed list (the user turned these words
   off, SPEC AX-7.3c; the window is put away; older than the last four before the window's first activation; taken
-  back; no window; a sound while the sounds are muted; diverted to a route, EV-15.13); and the strictest marks of
-  the events it was made of (EV-11.10). The marks "Not spoken: " and "Notified: " in what a window said are
+  back; no window; a sound while the sounds are muted; axKit speaks through the user's speech program, EV-15.13);
+  and the strictest marks of the events it was made of (EV-11.10). Once axKit's voice is built, where words went has
+  a fourth value, `voice`. The marks "Not spoken: " and "Notified: " in what a window said are
   written from it and stay word for word.
 - EV-11.7 **What an event never holds.** Proposed: a word of an outside program's protocol (EV-3.1); a secret, or a
   character of one; a path, a title or a name beyond what its words say; the content of a field; a picture; a key
-  the user pressed. What the user types is no event: the screen reader echoes it.
+  the user pressed. What the user types is no event in 6: the screen reader echoes it. For the day it is raised, the
+  schema has a place for the typed character as something heard (EV-16.12), never for the key, and in a field that
+  hides what is typed it never says which character.
 - EV-11.8 **The format has a number**, 1. Proposed. It is the packet's `v`. A new field does not change it; a
   changed meaning does. A reader passes over a field it does not know.
 - EV-11.9 **One canonical packet for each event** (decided, point 22: "a single thing that preps a canonical event
@@ -663,8 +725,8 @@ What his words of 2026-12-25 changed in these sections, against the text of the 
   3. `session`: an answer he gave for the session covers it.
   4. `stored`: a stored permission, box or role covers it (SPEC AX-11.18).
   5. `lock`: the consents of a locked workflow cover it (SPEC AX-11.27).
-  6. `password`: his master password, typed in the program that reads, covers it: a read of an unlocked
-     encrypted database by axHelp or axWorkflow (SPEC AX-11.25). It is never the consent of a session.
+  6. `password`: his master password, typed in axHelp, covers it: a read of an unlocked
+     encrypted database by axHelp, the one program that reads one (SPEC AX-11.25). It is never the consent of a session.
   7. `none`: nothing of his was asked or covers it: what a program does by itself, its output, its question
      arriving.
   8. `unsorted`: the place has not said.
@@ -697,8 +759,8 @@ What his words of 2026-12-25 changed in these sections, against the text of the 
   that writes a file or a connection takes the packet into a queue of its own and returns; a thread of the pool
   writes.
 - EV-12.6 **One bus a process, on the window's thread** (decided, point 8). Proposed: there is no bus between
-  processes; one process's events are ordered by `seq`, two processes' by `time`; no event crosses from one axKit
-  process to another.
+  processes; one process's events are ordered by `seq`, two processes' by `time`. One thing alone crosses from one
+  axKit process to another: what a window has already filtered for a route, handed to axNetwork (EV-12.19).
 - EV-12.7 **The bus never.** Proposed: it never plays a sound, speaks, decides whether an event is heard, knows or
   counts its clients, changes a record, keeps a record or a packet, or carries anything back to the place that
   raised it.
@@ -713,17 +775,20 @@ What his words of 2026-12-25 changed in these sections, against the text of the 
      marked. It is the same for every client, because the bus knows none.
   2. In the router, a filter for each client: what that client may have of the packet. It differs by client.
      axKit's own handler is given more than an outside engine.
-  3. In a receiver, whatever it does further by itself: the route narrows by its file (EV-15.7), and an engine may
-     drop what it does not want. This third place can only take out. It is no part of axKit's guarantee.
+  3. In a receiver, whatever it does further by itself: an engine may drop what it does not want. This third place
+     can only take out. It is no part of axKit's guarantee.
+
+  The user's rules (EV-15.7) belong to the second place: the window applies them, after the filter's own bounds and
+  before anything leaves its process (decided, point 35). axNetwork is no place of sanitizing: it filters nothing.
 
   Proposed: the first two are pure functions of `AxKit.Core/Events/EventSanitizer` (section 14), `Canonical`,
   called by `Publish` alone, and `ViewFor`, called by `Deliver` alone. Both run inside axKit, in the window's own
   process, before anything is given to a client.
 - EV-12.10 **No outside client is given what the handler alone may have** (decided, point 22, that this guarantee
   stays and is the router's). Proposed, how it holds:
-  1. The screen reader is still given everything. The word before a question, a sentence that names a password's
-     entry, and every word of a protected app reach the handler in full: SPEC AX-11.25 keeps them from programs,
-     not from the user.
+  1. The handler is still given everything. The word before a question, a sentence that names a password's
+     entry, and every word of a protected app reach it in full, and through it the user, by the screen reader or by
+     axKit's voice: SPEC AX-11.25 keeps them from programs, not from the user.
   2. A route is never handed the canonical packet. It is handed its view, which is a type of its own with no place
      for a field the handler alone may have (EV-11.9), and the router makes that view by the filter before it
      calls the route (EV-12.14).
@@ -750,11 +815,11 @@ What his words of 2026-12-25 changed in these sections, against the text of the 
   that the list is closed and in code; directed, point 20, that axKit's handler is one client and the engine
   another; decided, point 24, that a protected event takes a path of its own). One: the augmentation handler. Two:
   the routes. The plain path gives a packet to the handler, and then to the routes. The protected apps' path, for a
-  packet whose `privacy` is `protected`, gives it to the handler and to no route. Proposed: the protected apps' path has
-  a place in the table for a class of client of its own, a trusted handler, and that place is empty: no code
-  fills it until the maintainer decides which of the three futures of EV-14.5 it is. No client is added at run
+  packet whose `privacy` is `protected`, gives it to the handler and to no route, for good (decided, point 24).
+  axKit's voice is no third client: it is a place the handler gives its words to, as the screen reader is (EV-16.13).
+  No client is added at run
   time, by a setting, by an app or by a file; a third is a line someone wrote there, with its row in
-  `docs/axKit/event-clients.json` and its section here. The file of a route (EV-15.7) adds no client: it says what
+  `docs/axKit/event-clients.json` and its section here. The rules of a route (EV-15.7) add no client: they say what
   a route that the user made by his hands sends.
 - EV-12.14 **Each client is given its own view, made by its own filter, and never the packet of another**
   (decided, point 22: the router "can apply filters to the packet before broadcasting"). Proposed. The handler's
@@ -776,13 +841,15 @@ What his words of 2026-12-25 changed in these sections, against the text of the 
 - EV-12.18 **Routing is by the packet's marks and its path, never by its words** (directed, point 21: "a router
   for each path"; decided, point 26: one router whose table has a row for each path, not a router in code for
   each). Proposed: `event-clients.json` holds that table. For each step of a path and each value of `privacy` it
-  says which clients are given the packet, and by which filter: the handler every one; a route those its file
-  names, every plain and private one by default (EV-15.7), and never a protected one. The router reads of a
+  says which clients are given the packet, and by which filter: the handler every one; a route those that the user's
+  rules name and no other (EV-15.7), and never a protected one. The router reads of a
   packet its window, its app, its marks and its path. It never reads words: a filter takes words out by a mark,
   never by what they say.
-- EV-12.19 **What crosses the process boundary.** Proposed. Only an outside view, only on a route, only to
-  127.0.0.1, only after the proof, and sealed (section 15). The canonical packet never leaves the process: not on
-  a pipe, in a window message, on the hand-over, on a socket or in a file. What the handler keeps of it leaves
+- EV-12.19 **What crosses the process boundary.** Only an outside view, already narrowed by the user's rules in the
+  window's own process, and only to axNetwork (decided, point 35). Proposed: it goes over the proved channel, sealed,
+  and axNetwork sends it on to 127.0.0.1 alone, after the proof of EV-15.4 and sealed again (section 15). The
+  canonical packet never leaves the process: not on a pipe, in a window message, on the hand-over, on a socket or in
+  a file. What the handler keeps of it leaves
   only by the handler's own bounded doors: the log of events, a kind and a time (EV-13.9); what a window said,
   read through axKit Tools under its mark (EV-14.2); the recent actions of a report, under theirs (EV-14.7).
 - EV-12.20 **The router never.** Proposed: it never changes or keeps the canonical packet; sets or changes a mark
@@ -792,7 +859,9 @@ What his words of 2026-12-25 changed in these sections, against the text of the 
 
 ## 13. The augmentation handler
 
-axKit's own client, the first of the router's two. It is the component that plays and speaks alongside the screen
+axKit's own client, the first of the router's two. What this section says is what is built in 6, where the screen
+reader is always there; what changes in it when the screen reader is left out is section 16, "axKit without a screen
+reader". It is the component that plays and speaks alongside the screen
 reader: what the direction of 2026-12-25 calls the queue management and screen reader augmentation handler, to be
 hardened into a component of its own (point 20). It has four parts, which the sitting of 2026-12-24 decided as
 subscribers (point 8): the sounds, the speech queue, the speech record and the log of events. This section is its
@@ -833,8 +902,8 @@ contract first, then its parts.
   chord of background work. A notice that shows is a fact that says where an utterance goes, and is no state of
   the queue. The states and the moves between them are data (`augmentation.json`, EV-17.11).
 - EV-13.16 **What it never does.** Proposed; it gathers EV-13.4 with the rest. It never: reads a clock, a file, a
-  setting or a control itself; opens a connection or a pipe; names a route, or asks whether one exists, but as
-  EV-15.13 says later; works out what may leave, since the marks are the bus's (EV-11.10); changes a packet; calls
+  setting or a control itself; opens a connection or a pipe; names a route, or asks whether one exists (how axKit
+  speaks, EV-16.11, comes to it as a fact of its third input); works out what may leave, since the marks are the bus's (EV-11.10); changes a packet; calls
   the bus, the router or the door; says words that no event carries; plays a sound that no kind has in the table;
   speaks on a plain arrow key; moves the focus or the caret; gives one window's words on another window; holds
   words back for a length of time the user would have to reason about.
@@ -845,8 +914,8 @@ contract first, then its parts.
   contract is the whole of what a handler is: it is given packets, times and facts, and it gives outputs of the
   closed list. One that rendered the same packets another way, a display for the eye, would be a third client: a
   line in the router with a filter of its own, a row in `event-clients.json`, a contract of its own in a section
-  here, and tests of its own against the same kept packets. None is planned; a second rendering path within axKit
-  for protected events is one of the three futures point 24 keeps open (EV-14.5). The engine is its sibling
+  here, and tests of its own against the same kept packets. None is planned: axKit's voice is an output of this
+  handler and no second one (EV-16.13). The engine is its sibling
   outside the process (section 15): it is given the same events in the outside view, and makes of them what it
   will.
 
@@ -892,7 +961,9 @@ contract first, then its parts.
 - EV-13.4 **What the speech queue never does.** Proposed: speak on a plain arrow key (SPEC AX-7.3); move the focus
   or the caret; say words that no event carries; give one window's words on another window; hold words back for a
   length of time the user would have to reason about.
-- EV-13.5 **What the screen reader reads by itself is no event.** Proposed, and as it stands today: the focus as it
+- EV-13.5 **What the screen reader reads by itself is no event in 6.** Proposed, and as it stands today; the schema
+  has a place for each of these from the start, and they are raised after 6, so that axKit can be heard with no
+  screen reader (EV-16.12): the focus as it
   lands, a control's name and value, a list's selection, a menu, a typed character, a window's title. axKit shapes
   it (a name is an instruction; a question is the name of the control the focus lands on) and never routes it,
   records it as said, or silences it. So no packet holds it and no engine is given it. One exception is a record:
@@ -903,7 +974,7 @@ contract first, then its parts.
   `late-notice`) carries the request's name, its text and its answers as fields of the record, though the screen
   reader reads them from the focus and the speech queue says only the word before them. They are in the canonical
   packet, and so in the handler's view. They are in an outside view only as section 14 allows: there they obey the
-  same bounds as all other words, whatever a route's file names (EV-14.6). Built with the notices and forms of
+  same bounds as all other words, whatever a rule of a route names (EV-14.6). Built with the notices and forms of
   layer b.
 - EV-13.7 **The speech record holds a window's own words** (decided, point 18): what that window said, and nothing
   another window of the same process said. Proposed: it keeps the records of what was given (EV-11.6), each with
@@ -947,45 +1018,40 @@ giving, and each rule says in which of the two places it runs.
   `docs/axKit/mcp.md` MC-6.1, and a sensitive window's door, MC-4.6), and that no bound of EV-14.4 holds back.
   Since the mark is set as the event is raised, words raised before the reading was allowed are not handed on
   when it is allowed later (SR-34). The window's gate still judges each reading at its own moment.
-- EV-14.3 **To a route** (decided, points 10 and 15): only an event of a window whose app is on that route's own
-  list (EV-15.6), and of that event only the fields the route's file names (EV-15.7). The list is apart from the
-  permissions of EV-14.2. Proposed: the list and the file are the route's, the user's own choices, and they only
-  narrow: they are the third place of EV-12.9. The bounds of EV-14.4 to EV-14.6 are the router's outside filter:
-  the outside view never holds what they withhold, so no list and no file can ask for it. Nothing raised before
+- EV-14.3 **To a route** (decided, points 10, 15 and 35): only an event whose app and whose kind the user's rules
+  name, and of that event only the fields they name (EV-15.6, EV-15.7). The rules are apart from the
+  permissions of EV-14.2, and the window itself applies them. Proposed: they only narrow. The bounds of EV-14.4 to
+  EV-14.6 are the router's outside filter and run first:
+  the outside view never holds what they withhold, so no rule can ask for it. Nothing raised before
   the route was sending in that window is sent (EV-15.9).
-- EV-14.4 **Private, protected and AI-marked fields obey their bounds whatever a route's file asks** (decided,
-  point 15). Proposed, what the bound on words is, and until layer d's sitting settles it the least the outside
-  filter withholds. Never to a program, by any door or any route, whatever is on, listed or named in a file: words
+- EV-14.4 **Private, protected and AI-marked fields obey their bounds whatever a route's rules ask** (decided,
+  point 15). Proposed, what the bound on words is, and until the route's sitting settles it the least the outside
+  filter withholds; how these words are heard when the engine is the whole output is EV-16.15. Never to a program, by
+  any door or any route, whatever is on or named in a rule: words
   marked `neverLeaves` (the word said before a question, anything of a secret, a withheld notice's own words);
   words raised while a notice withheld from programs is open, or while the window is on a place of axKit's own
   folders (`withheldNow`; SR-106, MC-7.0a); a secret or anything read from one (SR-81; a secret as SPEC AX-11.21
   defines it); the `recordedAs` words; and what Read never gives a program (SPEC AX-11.18): command lines the user
   typed, folder lists and agreements. Of such an event the outside view holds its kind and its sound, never its
   words, and says `withheld`.
-- EV-14.5 **A protected app's events take a path of their own, which reaches no route** (decided, point 24, that
-  the path is a differentiated one and that its end is decided later; points 11 and 24, not decided, what that end
-  is). Until he decides, SPEC AX-11.25 stands as it is written: what a protected app (the one list of them is
+- EV-14.5 **A protected app's events take a path of their own, which reaches no route, ever** (decided, points 11,
+  24 and 35: "Never, use a voice inside axKit"). What a protected app (the one list of them is
   `docs/axKit/trust.json`)
-  holds, shows and says reaches no program, and the engine is a program (EV-15.5). So nothing of a protected app's
-  window goes on any route: no kind, no sound, no word and no moment. And until he decides, no route sends at
-  all: the line of the sitting of 2026-12-24, which stands. Proposed, how it is held, three times: the
+  holds, shows and says reaches no program (SPEC AX-11.25), and the engine is a program (EV-15.5), the user's own
+  speech program among them. So nothing of a protected app's
+  window goes on any route: no kind, no sound, no word and no moment. axKit's own handler alone renders it: through
+  the screen reader, as today, or by axKit's own voice where axKit does without one (EV-16.11). Proposed, how it is
+  held, three times: the
   bus marks such a packet `protected`, and the router's protected apps' path gives it to the handler and to no route
-  (EV-12.13); a protected app cannot be put on a route's list; and its window opens no connection (EV-15.3). The
-  three futures he keeps open, none of them built or designed:
-  1. It stays so: a protected event is rendered by axKit's own handler and nowhere else.
-  2. A second rendering path managed within axKit, with security of its own: a further client inside the process,
-     on the protected apps' path.
-  3. An outside program that becomes a trusted handler: it engages in an authentication protocol and proves that
-     the data is protected there as much as inside axKit, and only where the user, at his own discretion, adds
-     that connection himself. It would be a class of client of its own on the protected apps' path, never a route.
-
-  The decision, when it is made, changes AX-11.25 in the same commit. What a protected app gives a program through
+  (EV-12.13); no rule of a route can name a protected app; and its window hands nothing to axNetwork (EV-15.3).
+  axChatLocal, closed today as a sensitive app, is judged in the same way until it joins axAI
+  (the assistant's reading, his to change). What a protected app gives a program through
   axKit Tools is AX-11.25's, and until that is built MC-4.6's.
 - EV-14.6 **Words an AI wrote leave with their mark, only sorted words leave, and a notice's words obey the same
-  bounds.** That AI-marked fields obey their bound whatever the file asks is decided (point 15), and that only
+  bounds.** That AI-marked fields obey their bound whatever the rules ask is decided (point 15), and that only
   sorted words are sent (point 27). Proposed, what the bounds are. The bus sets `ai` on every event whose path or
   whose words may be an AI's (EV-11.3). In an outside view such words stand only with the mark, whether or not the
-  route's file names it. A packet that holds the value `unsorted`, in its path, its consent or its `from`, is
+  route's rules name it. A packet that holds the value `unsorted`, in its path, its consent or its `from`, is
   given to no route at all: the value never leaves, and since every place is sorted before any route is built,
   this rule is the last hold and not the working one. The words of a question and of a notice are data of their
   event (EV-13.6) and obey the same bounds as all other words, the private and the AI-marked.
@@ -1019,6 +1085,8 @@ giving, and each rule says in which of the two places it runs.
   11. SZ-11. Never a field of an outside view, for any event: `recordedAs`, `neverLeaves`, `lines`, the marks
       `programsMayRead` and `reportKeeps`, and the window's facts but one. `putAway` stays, so that an engine can
       keep silent for a window put away, as axKit's handler does.
+  12. SZ-12. The user's rules, last (EV-15.7): no view where no rule of the route names the app and the kind; a field
+      no rule names is taken out, but for the four that every message has and the mark `ai`.
 - EV-14.10 **By the path** (directed, point 21; decided, point 26). Proposed. A rule may name a step of the path,
   or a consent, as its condition; SZ-3 and SZ-8 do. A later rule for one path (what a workflow's run produced;
   what came with no consent of his) is a new row with its cases, and no code but the two functions changes.
@@ -1028,45 +1096,51 @@ giving, and each rule says in which of the two places it runs.
   a secret's notice, a command line the user typed, a folder list or an agreement carries `neverLeaves`, held from
   the sources (EV-17.6).
 - EV-14.12 **What a receiver does further is its own** (decided, point 22: "the receiver can do its own if they
-  want"). Proposed. A route narrows its view by its file (EV-15.7), and an engine may drop or reshape what it is
-  given. axKit counts on none of it: every bound of this section holds before the view is given.
+  want"). Proposed. An engine may drop or reshape what it is
+  given. axNetwork is no such receiver: it sends what it is given (decided, point 35). axKit counts on none of it: every bound of this section holds before the view is given.
 
 ## 15. A route: the engine as an outside client
 
 A route sends packets to a program on this computer that the user named: the engine. It is the router's second
-client, and the only one outside the process. The first engine is a sound and speech engine another developer
+client, and the only one outside axKit. The first engine is a sound and speech engine another developer
 builds; by the direction of 2026-12-25 it is the sibling of axKit's own handler and takes the raw
-packets (point 20). That there is a route, and points 9, 10, 14 to 17, 23, 25, 27 and 28 of section 9, are
-decided; the rest of this section is proposed, for the route's own sitting (written below as layer d's sitting,
-which it was before point 30). Nothing of it is built. It is built after 6 (decided, point 30; `docs/axKit/plan.md`,
-phase 3, layer d), and until then axKit sends nothing (decided, point 17). It is not
-built before every place that raises an event has said what produced it (decided, point 27). Of the two decisions
-the sitting left open, EV-15.4 is made and EV-14.5 is not. The sitting's line stands: until both are made, nothing
-of a protected app goes on a route and no route sends at all. Until then an event of a protected app takes a path
-that reaches no route. Where this section and sections 16 and 17 say 127.0.0.1, a port or a WebSocket, a recommendation
-of 2026-12-31 stands beside it: a named pipe, never a network port (section 9, point 34).
+packets (point 20). That there is a route, and points 9, 10, 13 to 16, 19, 23 to 25, 27, 28, 34 and 35 of section 9,
+are decided; the rest of this section is proposed, for the route's own sitting. Nothing of it is built. It is built
+after 6 (decided, point 30), and until then axKit sends nothing (decided, point 17). It is not
+built before every place that raises an event has said what produced it (decided, point 27).
+
+**The way of one event out of axKit, in three places with one job each** (decided, point 35):
+
+1. *axSettings holds the rules.* Which apps, which kinds of event and which fields leave, on which route. All of the
+   configuration is there and nowhere else. Everything is off at first, and what no rule names stays in.
+2. *The window applies them, to its own events, in its own process.* Its router makes the outside view, with the
+   bounds of section 14 first and the user's rules last. Nothing leaves the window before that.
+3. *axNetwork sends.* It holds the one connection to the engine and sends what a window hands it, as it is. It adds
+   no filter. It is the one app that opens such a connection; every other window stays local.
 
 - EV-15.1 **Off until the user makes one.** Proposed. axKit sends no event to any program unless the user has made
-  a route and turned it on (section 16). No route exists on a fresh install, and no update makes one. While no
-  route is sending in a window, no outside view is made there at all (EV-12.14).
-- EV-15.2 **JSON over a WebSocket, on this computer alone.** This is the maintainer's choice of the morning of
-  2026-12-24, about 11:50, made before the sitting; it is no point of section 9. Proposed: each packet sent is one
-  message: the outside view as one JSON object (EV-15.15), narrowed to the fields the route's file names
+  a route in axSettings and turned it on (section 16). No route exists on a fresh install, and no update makes one.
+  While no route is sending in a window, no outside view is made there at all (EV-12.14).
+- EV-15.2 **JSON over a WebSocket, on this computer alone.** The WebSocket is the maintainer's choice of the morning
+  of 2026-12-24, kept on 2026-12-31 with axNetwork as the one that opens it (points 34 and 35). Proposed: each packet
+  sent is one message: the outside view as one JSON object (EV-15.15), narrowed by the user's rules
   (EV-15.7), and sealed (EV-15.4). The classes are .NET's own (`System.Net.WebSockets`), with no package
   (`StackTests`).
-- EV-15.3 **The engine listens; axKit connects** (decided, point 9): axKit connects out to 127.0.0.1 on the port the
-  user names and opens no listening port (SPEC AX-11.16). **Each window connects for itself** (decided, point 28):
-  every window is a process with its own bus, so no event crosses from one axKit process to another, and no
-  further program of axKit stands between a window and the engine. Proposed: the address is built by axKit from
+- EV-15.3 **The engine listens; axNetwork connects, for all of axKit** (decided, points 9, 28 and 35): it connects out
+  to 127.0.0.1 on the port the user names, and axKit opens no listening port (SPEC AX-11.16). No other window opens
+  a connection, so a local app stays local (canon rule 1). The connection is an entry of axNetwork's list like any
+  other. Proposed: the address is built by axNetwork from
   the port: the host is always the literal `127.0.0.1`, no name is looked up, no proxy is used, no redirect is
   followed, and no cookie is sent; what proves the route to the engine and the engine to axKit is EV-15.4. A
-  window whose app is on no route's list opens no connection and sends nothing, a first message of axKit's own
-  included, so that the engine does not learn that such a window is open; a protected app's window opens none
-  (EV-14.5).
+  window hands its views to axNetwork over the proved channel (the handshake of SPEC AX-11.17), so that no other
+  program reads them, and none adds to them. A
+  window whose app no rule names hands over nothing, not even that it is open; a protected app's window hands over
+  nothing, ever (EV-14.5).
 - EV-15.4 **How axKit knows the real engine: the key, the process, and sealed messages** (decided, point 25, which
-  closes point 12). Three things must all hold; their detail is proposed, for layer d's sitting.
+  closes point 12). Three things must all hold; their detail is proposed, for the route's sitting. axNetwork is the
+  side of axKit in each of them.
   One: the route has a key that the user carries to the engine once; each side proves to the other that it holds
-  the key, the key itself is never sent, and the engine says nothing before axKit has proved itself. Two: axKit
+  the key, the key itself is never sent, and the engine says nothing before axKit has proved itself. Two: axNetwork
   asks Windows which program holds the other end of its connection, and goes on only if it is the program file
   the user agreed to, once, running under his account. Three: from the proof on, every message is sealed under a
   key of that one connection, made from the route's key and a fresh number of each side, so that a message can be
@@ -1077,104 +1151,99 @@ of 2026-12-31 stands beside it: a named pipe, never a network port (section 9, p
   program: the name it gives is its own word and holds no exception. Where that name is shown or logged it is shown
   as data, its hidden and reordering characters written out, as an alert shows a program's text (SR-114, SR-121). A
   route is no door for a request: it runs no command, answers no question and changes no setting (EV-15.8).
-- EV-15.6 **A route has its own list of apps** (decided, point 10), apart from the permissions. A window sends on a
-  route only while its app is on that route's list, and an app is put on the list by the user's hands alone
-  (EV-16.1). A protected app (`docs/axKit/trust.json` is the one list of them) cannot be put on a route's list until point 11 is decided
-  (EV-14.5). An app that is not on the list sends nothing on that route, whatever its permissions; an app that is on
-  it sends as EV-14.3 to EV-14.6 bound it, whether or not programs may read its windows through axKit Tools.
-  Proposed: a new route's list is empty, and an app is taken off the list by the user's hands alone as well.
-- EV-15.7 **A route has its own file, and the file says what is sent** (decided, point 15: a file of the route's
-  own determines which data is sent, and only what it names leaves). The file is one for each route, in axKit's
-  settings folder, which is one of axKit's own folders: no program reaches it through any door of axKit (SPEC
-  AX-11.21, AX-11.22, within what AX-11.13 says axKit defends against). A new route's file names the kind and the
-  sound and no words. Private, protected and AI-marked fields obey their bounds whatever the file names (section
+- EV-15.6 **A route has its own list of apps** (decided, point 10), apart from the permissions; it is part of the
+  route's rules (EV-15.7). A window hands over an event only while its app is named there, and an app is named by the
+  user's hands alone (EV-16.1). A protected app (`docs/axKit/trust.json` is the one list of them) can never be named
+  (EV-14.5). An app that is not named sends nothing on that route, whatever its permissions; an app that is named
+  sends as EV-14.3 to EV-14.6 bound it, whether or not programs may read its windows through axKit Tools.
+  Proposed: a new route names no app, and an app is taken out by the user's hands alone as well.
+- EV-15.7 **The rules are rows in axSettings, and only what they name leaves** (decided, point 35, which takes the
+  place of the file of points 15 and 23 and keeps their rule). They say which apps, which kinds and which fields
+  leave, in the schema's own names: the apps of the bundle, the kinds of `families.json`, the fields of the outside
+  view. So the user can say, for one app and one kind, that the kind and the sound leave and the words do not. Off at
+  first; what no row names stays in. axSettings is a protected app, so no program reads or changes the rules.
+  Private, protected and AI-marked fields obey their bounds whatever a rule names (section
   14), the words of a question and of a notice among them (EV-14.6).
 
-  **A list of fields** (decided, point 23, which changes the form of point 15). Point 15 pictured a text with
-  named slots, and the message built by slotting values into it. Since the engine takes the raw packet, the
-  message is the packet itself, and the file is a plain list of the names of the outside view's fields that this
-  route sends. Proposed, the rest: it also lists the steps of a path it sends (EV-12.18), every step where it
-  names none. It holds no text of a message, no condition, no loop and nothing read from a file or a program. It
-  names fields and steps only, never an app: which apps send is the list's alone (EV-15.6). It can only narrow: a
-  name the outside view does not have is refused, and no name brings back what the router's filter took out. The
-  file is checked when the route is turned on; a
-  route whose file does not read, or names a field or a step that does not exist, is not turned on and says why.
-  axKit writes the file only at the user's own command. Four fields are in every message, whatever the file
-  names: `v`, `seq`, `time` and `kind`; and with words that are an AI's, the mark `ai`.
+  Proposed, the rest. A rule may also name the steps of a path it sends (EV-12.18), every step where it
+  names none. A rule holds no text of a message, no condition, no loop and nothing read from a file or a program.
+  It can only narrow: a
+  name the schema does not have is refused, and no rule brings back what the filter's bounds took out. The
+  rules are checked when the route is turned on; a
+  route whose rules do not read is not turned on and says why, and a window that cannot read them hands over
+  nothing. The form offers a start for the two uses, a copy beside a screen reader (kinds and sounds, no words) and
+  the whole output (EV-16.11), and shows what each names. Four fields are in every message, whatever the rules
+  name: `v`, `seq`, `time` and `kind`; and with words that are an AI's, the mark `ai`. The message is JSON written by
+  .NET's own writer from the packet's fields, so a value can never stand as a field of the message or take one away.
 
-  Settled by this and by his decisions of 2026-12-25, of the seven things the text of 2026-12-24 left to design.
-  How each bound is applied: by the router's outside filter, from the marks the bus set (EV-14.9). Whether words
-  that hold the user's content leave: they do where the user's file names the words, since every place is sorted
-  before a route exists (point 27). The records of what was given: they are never broadcast (EV-11.6). The mark of
-  an AI's words: EV-14.6. How a slotted value is escaped: there is no slot;
-  the message is JSON written by .NET's own writer from the packet's fields, so a value can never stand as a field
-  of the message or take one away.
-
-  Still to design before the route is built, each read with the maintainer at layer d's sitting:
-  1. When the file is read, and what a file changed while the route is on does. Proposed: it is read once, as the
-     route is turned on, and a changed file takes effect when the route is next turned on.
-  2. Where the file is kept and what it is called; its place enters `docs/axKit/data-map.json` then.
-  3. Where a route's on-state is kept: across windows, each a process; across a restart or an update of axKit
-     within one sign-in; and for a settings folder copied from another computer or brought back from a backup.
+  Still to design before the route is built, each read with the maintainer at the route's sitting:
+  1. How a window reads the rules. axSettings answers an axKit window one question today, whether a kept command line
+     is approved (SPEC AX-11.21); to ask for the rules is a second one, a row of the table of trust at his word. A
+     window must have them while axSettings' encrypted record is locked, or axKit would be silent until a password is
+     typed.
+  2. When a changed rule holds. Proposed: at once, in every open window; an event already handed over is not called
+     back.
+  3. Where a route's on-state is kept: across a restart or an update of axKit
+     within one sign-in; and for settings copied from another computer or brought back from a backup.
      Whatever the design, a route that is off is turned on by the user's hands and by nothing else: not by an
      update, a restart, or a file copied or restored.
-- EV-15.8 **One way: the engine may send only its hello** (decided, point 16). Any other message ends the route.
-  Decided as that point is read here, and to be confirmed with EV-16.1 at layer d's sitting: it is the route itself
-  that ends, in every window, and not one window's connection alone; a route so ended is off, it is not tried
+- EV-15.8 **One way: the engine may send only its hello** (decided, point 16). Any other message ends the route, for
+  all of axKit at once, since the connection is one. Decided as that point is read here, and to be confirmed with
+  EV-16.1 at the route's sitting: a route so ended is off, it is not tried
   again, and only the user's hands turn it on again. A route carries no command, no answer to a
   question, no setting and no request. Proposed: the engine sends its hello as the connection opens, and what the
   hello holds is settled with EV-15.4; nothing the engine sends is shown, said or acted on as anything but its
   hello.
 - EV-15.9 **No past.** Proposed. Nothing raised before a route was sending in a window is ever sent on it, and what
-  waits unsent is dropped the moment the route is turned off or the window's app leaves its list.
-- EV-15.10 **A slow or a dead engine never holds a window.** Proposed. The window's thread puts the message into
-  the route's queue, which has a fixed length, and returns; one writer on the pool sends. A full queue drops its
-  oldest message and counts, and the engine is told how many were dropped. A send that does not finish in its time,
-  or a connection that drops, ends the sending for that window, and it is tried again at that window's next event,
-  after a fixed wait. A route that the engine's own message ended (EV-15.8) is never tried again. The numbers are
-  fixed when the route is built and are no settings.
+  waits unsent, in a window or in axNetwork, is dropped the moment the route is turned off or the rules stop naming
+  the window's app.
+- EV-15.10 **A slow or a dead engine never holds a window, and speech is never held behind anything else.** Proposed;
+  the second half is the assistant's reading of point 35, his to change. The window's thread puts the message into
+  a queue of the window's own, of a fixed length, and returns; a writer on the pool hands it to axNetwork, which has
+  one queue for the connection. In both, words and the message that stops them go before everything else, and words
+  that interrupt drop the older words that still wait, so that the user hears where they are and not where they
+  were. No key press ever waits for a queue, for axNetwork or for the engine. A full queue drops its
+  oldest message that carries no words first, and counts, and the engine is told how many were dropped. A send that
+  does not finish in its time, or a connection that drops, ends the sending, and it is tried again at the next
+  event, after a fixed wait. A route that the engine's own message ended (EV-15.8) is never tried again. The numbers
+  are fixed when the route is built and are no settings.
 - EV-15.11 **Text an AI wrote says so** (root rule 11). Proposed. An event whose words an AI wrote carries the mark
-  `ai` in the outside view (EV-14.6), set in the bus and sent whatever the file names. The caution's words come
+  `ai` in the outside view (EV-14.6), set in the bus and sent whatever the rules name. The caution's words come
   from `AxKit.Core/AiCaution` and are never written afresh: axKit's first message on a connection carries them
   once (EV-15.15), and `docs/axKit/event-record.md` tells the engine's builder that words with the mark are to be
   presented as an AI's.
-- EV-15.12 **In parallel** (decided, point 14). The first route receives a copy, and the screen reader says
-  everything as with no route. Proposed: what axKit plays and what the records keep are the same with a route on as
-  with none, and the augmentation handler never asks whether a route exists.
-- EV-15.13 **As a separate channel**, after the first route and not in its build (decided, point 14: it is
-  specified with its list of what never leaves the screen reader, and built once the maintainer has heard the
-  route). Proposed, all that follows, and settled at a sitting of its own before it is built. For one
-  route at a time, the user names kinds whose words that route speaks in place of the screen reader. Only kinds of
-  the classes "something arrived", "where the program stands" and "work that goes on behind" can be named. While
-  that route is sending in the window and its queue is not full, the speech queue gives those events' words to no
-  one and the route sends them. Never diverted, named or not: an event of the class "something asks you"; a
-  refusal, a failure, a key with no command and nothing found; anything an AI asks or ran, and every caution; the
-  state of a route, a permission or a switch; a protected app's event; an event whose words the route may not
-  receive. The moment the route ends, falls behind or is turned off, the diversion ends in that window: the words
-  still unsent are given to the screen reader as one utterance, and the window says that speech is back with the
-  screen reader. The sounds are never diverted. What the screen reader reads by itself is never axKit's to move
-  (EV-13.5). This requirement is read again with the maintainer before it is built.
-- EV-15.14 **What a route never does.** This gathers the requirements above, and each clause is decided, proposed
-  or open as its own requirement says. A route never: listens for a connection; reaches an address that is not
-  127.0.0.1; exists before every place is sorted (point 27); sends before the decision of EV-14.5 is made; sends
-  before the proof of EV-15.4 is complete; opens
-  a connection from a window whose app is on no list; sends from an app that is not on its list; sends a field its
-  file does not name, but the four every message has and the mark of an AI's words; holds, reads or sends the
+- EV-15.12 **A copy beside the screen reader** (decided, point 14; one of the two uses of a route since point 35).
+  The engine receives a copy, and the screen reader says
+  everything as with no route. Proposed: what axKit plays and what the records keep are the same with such a route on
+  as with none.
+- EV-15.13 **The whole output** (decided, point 35: "completely remove nvda and route everything to a different end
+  place including speech"). The other use of a route: the user has chosen their speech program as how axKit speaks
+  (EV-16.11), and no screen reader is needed for axKit's windows. The route is then the one way the words of an
+  ordinary app reach the user, and axKit's voice speaks the protected apps. Nothing gives the words back to a screen
+  reader or to the voice by itself when the route ends or falls behind (EV-16.14). The separate channel for single
+  kinds that stood here, with its own way back to the screen reader, was a proposal and is gone.
+- EV-15.14 **What a route never does.** This gathers the requirements above, and each clause is decided or proposed
+  as its own requirement says. A route never: listens for a connection; reaches an address that is not
+  127.0.0.1; exists before every place is sorted (point 27); sends
+  before the proof of EV-15.4 is complete; is opened by any app but axNetwork; takes anything from a window
+  whose app no rule names; sends a field no
+  rule names, but the four every message has and the mark of an AI's words; holds, reads or sends the
   canonical packet, or anything the router's outside filter did not make; brings back what a filter took out;
   sends anything of a protected app's event, or anything that holds the value `unsorted`; sends what EV-14.4
   withholds (a
   secret, a withheld notice's words, words raised on a place of axKit's own folders, the word before a question,
   the `recordedAs` words, a command line the user typed, a folder list, an agreement), a title, a path or a key
   pressed; sends the past; sends a message in the clear after the proof; carries anything back; goes on, or is
-  tried again, after the engine sent anything but its hello; makes a sound or speaks in axKit; silences the screen
-  reader but as EV-15.13 says; starts, stops or changes by anything but the user's hands; sends from a test run to
-  anything but the run's own stand-in.
+  tried again, after the engine sent anything but its hello; makes a sound or speaks in axKit; silences a screen
+  reader; keeps, shows or logs a word in axNetwork (EV-15.19); starts, stops or changes by anything but the user's
+  hands; sends from a test run to anything but the run's own stand-in.
 - EV-15.15 **What the engine receives: the raw packet** (directed, point 20). Proposed.
-  1. The first message of a connection is axKit's hello: `v`, that it is axKit and its version, the app and the
-     window's id, the names of the fields this route sends, and the caution's sentences (EV-15.11).
+  1. The first message of a connection is axKit's hello, from axNetwork: `v`, that it is axKit and its version, the
+     names of the fields this route sends, and the caution's sentences (EV-15.11). It names no window: each message
+     says its own app and window where the rules name them.
   2. Every message after it is one outside view, one JSON object in UTF-8. Always: `v`, `seq`, `time`, `kind`,
-     and the route's own count `n`, from 1 for each connection. Where the file names them and the filter left
-     them:
+     and the route's own count `n`, from 1 for each connection, which axNetwork sets. Where the rules name them and
+     the filter left them:
      `moment`, `app`, `window`, `class`, `path`, `consent`, `source`, `asker`, `sound`, `soundState`, `words`,
      `interrupt`, `manner`, `from`, `putAway`, and a question's or a notice's data. The marks: `ai`, `withheld`.
      And `dropped`, set by the route on the first message after a loss.
@@ -1185,14 +1254,15 @@ of 2026-12-31 stands beside it: a named pipe, never a network port (section 9, p
   5. A packet says what happened, never what to do: it holds no instruction to play or to speak. `sound` is the
      name of the sound that axKit's table gives the kind, as a fact, and each receiver makes of it what it will.
 - EV-15.16 **What the engine can never receive.** It gathers the requirements above and of section 14, and each
-  clause is decided, proposed or open as its own requirement says. Never: the canonical packet, or a field that
+  clause is decided or proposed as its own requirement says. Never: the canonical packet, or a field that
   the handler alone may have; anything of a protected app, the moment of an event included (EV-14.5); words under
   a bound of EV-14.4; anything that holds the value `unsorted`; an AI's words without their
   mark; what was given
-  to the screen reader, or whether, or why not (EV-11.6); what the screen reader reads by itself, the focus, a
-  name, a value, a typed character, a title (EV-13.5); a key the user pressed; the user's switches and settings;
-  anything of an app that is not on the route's list; anything raised before the route was sending; anything of
-  another route.
+  to the screen reader, or whether, or why not (EV-11.6); a key the user pressed; a character typed into a field that
+  hides what is typed; the user's switches and settings;
+  anything of an app the route's rules do not name; anything raised before the route was sending; anything of
+  another route. What a screen reader reads by itself, the focus, a name, a value, a typed character, a title, is no
+  event until it is raised as one, after 6 (EV-16.12); then it leaves by the rules and the bounds of every other.
 - EV-15.17 **A sibling of the handler, not behind it** (directed, point 20: "the sibling", "the raw event stream
   directly"). Proposed. The engine is given events, not utterances. It is not told what axKit's speech queue
   joined, held, dropped or said, and it queues and renders by its own rules. The handler is not told what the
@@ -1201,53 +1271,128 @@ of 2026-12-31 stands beside it: a named pipe, never a network port (section 9, p
   the tables when the route is built. Proposed. The engine listens on 127.0.0.1 alone and shares its port with no
   program. It says and plays nothing before the proof of EV-15.4 is complete. It refuses a connection that carries
   a browser's `Origin`. It keeps the route's key under Windows' protection for the user's account, never in a
-  plain file. It presents words marked `ai` as an AI's. It passes over a field it does not know.
+  plain file. It presents words marked `ai` as an AI's. It passes over a field it does not know. Where it is the
+  user's speech, it stops speaking at once when words that interrupt arrive.
+- EV-15.19 **axNetwork hands words on and keeps none.** That it filters nothing is decided (point 35); the rest is the
+  assistant's reading, his to change. It holds a message only until it is sent. It never keeps, shows or logs a word
+  of one: its window and its log say that the route is open, and the kinds and their counts. Its own window's events
+  go by the rules like any ordinary app's. It takes a view only from a window of axKit that proved itself over the
+  proved channel, and it does not start a route by itself.
 
 ## 16. The user's control
 
-Decided in this section: points 10, 13, 14 and 19 of section 9, where a requirement names them. The rest is
-proposed, for layer d's sitting.
+Decided in this section: points 10, 13, 14, 19, 24 and 35 of section 9, where a requirement names them. The rest is
+proposed, for the route's sitting.
 
-- EV-16.1 **A route is the user's hands' alone.** Each app on a route's list is put there by the user's hands
-  (decided, point 10). Proposed: making a route, removing one, taking an app off its list, turning it on or off and
+- EV-16.1 **A route is the user's hands' alone.** Each app a route's rules name is put there by the user's hands
+  (decided, point 10), in axSettings (decided, point 35). Proposed: making a route, removing one, every change of its
+  rules, turning it on or off and
   changing how long it stays on are commands of the user's hands as well, withheld from every outside door (axKit
   Tools, the API, the command line, a workflow) and never done by anything the engine sends. When the route is
   built, its form and its commands join the closed list of SPEC AX-11.21, what no asker but the user's hands
-  reaches. The form that lists the routes is reached from the settings of all of axKit and is designed at layer d's
-  sitting, with the settings store.
+  reaches. The form of the routes and their rules is axSettings', designed at the route's sitting on the settings
+  store and the forms that layer d built.
 - EV-16.2 **How long a route stays on is a setting of the route** (decided, point 13). Its default: the route ends
   at sign-out, and after signing in the user turns it on again. Its other value: until the user turns it off, and
-  then the first axKit window in front after a sign-in says once that the route is on.
+  then the first axKit window in front after a sign-in says once that the route is on. To settle at the route's
+  sitting: a route that is the user's whole speech (EV-16.11) would leave them in silence after each sign-in by that
+  default.
 - EV-16.3 **Every change is said and logged.** Proposed: in the window where the user made it, as an event at the
   door, and as a line with the time in that app's own log (its file under axKit's logs folder, SPEC AX-5), which is
-  not the log of events: that one holds kinds and times alone (EV-13.9). The words are settled at layer d's
+  not the log of events: that one holds kinds and times alone (EV-13.9). The words are settled at the route's
   sitting, by the maintainer's ear.
-- EV-16.4 **A route that ends without the user's hands is said once.** Proposed. A route that the engine's message
-  ended (EV-15.8), or whose connection dropped (EV-15.10), is said once, in the axKit window in front, with why in
-  plain words; not again for each window, and not for each try. It is a kind of event of its own, added to the
-  enumeration and to `families.json` together when the route is built (rule 13); its sound, if it is to have one,
-  is the maintainer's by ear.
-- EV-16.5 **One command turns every route off at once** (decided, point 19), in every window. Its key is of the
-  Alt+F family (`docs/axKit/plan.md`, phase 3, layer a) and is given out from the key table at layer d's sitting.
+- EV-16.4 **A route that ends without the user's hands is heard once.** Proposed. A route that the engine's message
+  ended (EV-15.8), or whose connection dropped (EV-15.10), is a kind of event of its own, added to the
+  enumeration and to `families.json` together when the route is built (rule 13). Its sound is the maintainer's by
+  ear, and plays once, not again for each window or each try. Where something still speaks, the axKit window in front
+  says why in plain words as well; where the route was the whole output, the sound is all there is (EV-16.14).
+- EV-16.5 **One command turns every route off at once** (decided, point 19), in every window. It has no key until the
+  maintainer asks for one (SPEC AX-11.29). The network switch ends every route too (EV-16.16).
   What a window's title says while it sends is settled with the open question of how a title says its permissions
   (SPEC AX-11.29). Proposed: the command says what it did.
-- EV-16.6 **What the screen reader still receives**: everything, as with no route, while every route is in parallel
-  (decided, point 14; EV-15.12). Proposed: with a separate channel, everything but the words of the named kinds
-  while that route is keeping up (EV-15.13), and at once everything again when it is not.
+- EV-16.6 **What the screen reader still receives**: everything, as with no route, while the user's choice of how
+  axKit speaks is a screen reader (EV-15.12). With one of the other two choices axKit gives it no words of its own
+  (EV-16.11), and nothing gives them back but the user's command (decided, point 35).
 - EV-16.7 **Turning an engine on, step by step.** Proposed; it gathers the requirements above in the order the user
-  meets them, each step his hands' alone. One: he makes a route and names its port. Two: he carries the route's key
-  to the engine, once (EV-15.4). Three: he puts apps on its list, one by one; a protected app is refused.
-  Four: he leaves its file as it is, kinds and sounds and no words, or names more fields. Five: he turns it on,
-  and the window says so. At the first true proof axKit names the program at the other end and asks him once,
-  starting on No. Nothing of this is done by an update, a restart, a file or a program.
+  meets them, each step his hands' alone. One: in axSettings he makes a route and names its port. Two: he carries the
+  route's key to the engine, once (EV-15.4). Three: he names the apps, the kinds and the fields that leave, from one
+  of the two starts the form offers (EV-15.7); a protected app is refused. Four: he turns it on,
+  and the window says so. At the first true proof axNetwork names the program at the other end and asks him once,
+  starting on No. Five, only if that program is to be his speech: he chooses it as how axKit speaks (EV-16.11). Nothing of this is done by an update, a restart, a file or a program.
 - EV-16.8 **Turning an engine off.** Decided: the one command, in every window (point 19); and by the default,
-  sign-out (point 13). Proposed: also the route's own switch in the form of the routes, and taking an app off its
-  list for that app alone. Off is at once: what waits unsent is dropped (EV-15.9), the connection closes, and no
+  sign-out (point 13). Proposed: also the route's own switch in axSettings, its entry in axNetwork's list of
+  connections, and taking an app out of its
+  rules for that app alone. Off is at once: what waits unsent is dropped (EV-15.9), the connection closes, and no
   outside view is made any more (EV-12.14).
 - EV-16.9 **axKit's own handler is no route and has no such switch.** Proposed. It is the window's own speaking and
   sounding, and its parts keep the switches they have today: the switches of the sounds, Say why a command is
-  refused, Keep a log of events. Turning a route on or off changes nothing he hears from axKit or from the screen
-  reader (EV-15.12).
+  refused, Keep a log of events. Turning a route on or off as a copy changes nothing he hears from axKit or from the
+  screen reader (EV-15.12).
+
+### axKit without a screen reader
+
+The maintainer's decisions of 2026-12-31 (point 35), and what follows from them. Not built. The schema's places for
+what a screen reader says are made in 6, with layer b's tables; raising those events, the route and the voice are
+built after 6. In this part a requirement is **decided** where it says so, and everything else is **the assistant's
+reading**, his to change, settled at the route's sitting.
+
+- EV-16.10 **What is decided.**
+  1. NVDA can be left out whole: everything can go to another end place, speech included.
+  2. A protected app's words never go to an outside program, the user's own speech program neither. axKit speaks
+     them itself, with a voice of its own.
+  3. That voice comes in time for every window, and it can be the user's standing choice, kept over restarts.
+  4. One command in the axKit menu of every window turns the voice on or off, for all of axKit at once. It is never
+     set for one window.
+  5. axKit never looks whether a screen reader runs, and nothing switches by itself, when the outside program stops
+     neither.
+  6. NVDA is quiet in axKit's windows while axKit's voice is on (EV-16.18).
+  7. A setting, off at first, lets the protected apps give their text to no other program while the voice is on
+     (EV-16.20).
+- EV-16.11 **One choice, how axKit speaks.** It has three values: a screen reader, as today and at first; the user's
+  speech program, with axKit's voice for the protected apps; or axKit's voice for all. It stands in axSettings, for
+  all of axKit, and the command of the axKit menu turns the voice on and off. The protected apps speak by the voice
+  while the choice is one of the last two, and not while it is a screen reader, so that they are never read twice.
+  The command's name, and what turning the voice off goes back to, are settled at the sitting. Proposed: the choice
+  that stood before.
+- EV-16.12 **Everything heard must be an event.** Today NVDA reads much by itself from the native controls: the
+  focus; a control's name, kind and state; the row, the line, the word or the character the caret comes to; the
+  selection; typed characters; menus; a window's title. With NVDA out, each of these is an event of the door or it is
+  silent. So the schema of 6 has a place for each of them (layer b, with the tables of EV-17.11), found by an
+  inventory of what a screen reader says that axKit does not raise. In 6 each is marked as not raised, so nothing a
+  user hears changes. A typed character in a field that hides what is typed says that one was typed, never which. The
+  native controls stay as they are, so that NVDA reads them as before; the one exception is the protected apps' under
+  the setting of EV-16.20.
+- EV-16.13 **The voice is an output of the augmentation handler.** The handler gives an utterance to the screen
+  reader or to the voice, by the choice of EV-16.11; its queue, its record and its rules are the same. The voice runs
+  in axKit's own processes and comes from Windows, with no package, no network and no language model. Two windows
+  never speak at once. Which of Windows' voices, and how its speed is set, are chosen by the maintainer's ear.
+- EV-16.14 **When the outside program stops, a sound of its own says so**, chosen by the maintainer's ear (EV-16.4).
+  Nothing else happens until the user's command: they turn the voice on from the axKit menu, or start their program
+  again. (That nothing switches by itself is decided; the sound is the reading.)
+- EV-16.15 **Nothing may be silent because a bound kept it in.** The bounds of EV-14.4 withhold words in ordinary apps
+  too: the word before a question, a withheld notice, a folder list, a command line the user typed, a place of axKit's
+  own folders. Beside a screen reader nobody misses them. When the engine is the whole output they would be unheard.
+  Open, for the route's sitting. The assistant's recommendation: axKit's voice speaks what a bound or a rule keeps in,
+  in every app, while the choice is the user's speech program, as it does for the protected apps.
+- EV-16.16 **The network switch ends every route** (canon rule 8), and axKit's voice keeps working, since it needs no
+  network.
+- EV-16.17 **Speech on this path must be quick.** The hop from a window through axNetwork to the engine is measured
+  before anything is built upon it, from the key press to the message sent, beside what NVDA takes today. Speech and
+  its stop go before everything else, and key presses never wait for it (EV-15.10).
+- EV-16.18 **NVDA is quiet in axKit's windows while the voice is on** (decided). It is the first step of the voice's
+  work, and it begins with a measurement: NVDA's sleep mode set for axKit's windows alone, with a braille display, and
+  speech and braille both back at once when the voice goes off. Other screen readers are measured after it. The
+  ordinary apps keep the information of their controls always, so that braille, magnifiers and a screen reader still
+  work when the voice is off or fails.
+- EV-16.19 **axKit speaks for its own windows alone.** Windows and every other program still need a screen reader. The
+  shell's own dialogs and the font picker that an axKit window opens are Windows' too, and the voice does not read
+  them.
+- EV-16.20 **The protected apps can keep their text to themselves** (decided: "Yes, as a separate setting"). A setting
+  in axSettings, off at first. While it is on and axKit's voice is on, the protected apps give their text to no screen
+  reader and to no other program that reads windows. With the voice off they work with NVDA as today, whatever the
+  setting says. Ordinary apps are not touched by it. Its limit is said in plain words wherever it is offered: it stops
+  AI assistants, automation tools and simple snooping programs that read windows; it does not stop a program running
+  as the user that records keys or reads memory; and a braille display gets nothing from those apps while it holds.
 
 ## 17. Holding it: the tables, the checks, the build
 
@@ -1264,13 +1409,14 @@ in small steps.
   1. `docs/axKit/event-record.json`: the fields of the event, of the canonical packet and of the outside view. For
      each: its name; when it is there; its closed list of values (the ten steps of a path, the eight consents, the
      manners, the marks, where words went, why they did not); whether the outside view may hold it; whether a
-     route's file may name it. Held to `AxEvent`, `EventPacket` and `OutsidePacket`, both ways (EV-17.3).
+     route's rule may name it. The places for what a screen reader reads by itself today (EV-16.12) are among them,
+     each marked as not raised. Held to `AxEvent`, `EventPacket` and `OutsidePacket`, both ways (EV-17.3).
   2. `docs/axKit/event-clients.json`: the router's clients and its table of paths. For each client: its id; what
      it is; its filter; whether it is inside the process; how it is given its view (at once on the window's
      thread, or into a queue of its own); its place in the order; its files; its section here; built or not. For
      each step of a path and each value of `privacy`, a row: which clients are given it (EV-12.18). The protected
-     path's place for a trusted handler is a row with no client. Held to the router's body, both ways (EV-17.2).
-  3. `docs/axKit/event-sanitizing.json`: the rules SZ-1 to SZ-11 of EV-14.9, each with its place, the bus or the
+     path reaches the handler alone, and no row of it may name a route. Held to the router's body, both ways (EV-17.2).
+  3. `docs/axKit/event-sanitizing.json`: the rules SZ-1 to SZ-12 of EV-14.9, each with its place, the bus or the
      router with its client, and their cases under `tests/fixtures/events`: an event in, the canonical packet and
      each client's view out. Held to the two functions, both ways (EV-17.5).
   4. `docs/axKit/augmentation.json`: the handler's contract. Its inputs, its outputs, its states and the moves
@@ -1294,7 +1440,7 @@ with the part it holds.
   its row; a fault in one client does not stop the next; a record published during a delivery goes after the one
   in hand (`EventRouterTests`, with stand-in clients).
 - EV-17.3 The fields in code, of the event, of the canonical packet and of the outside view, in
-  `event-record.json` and in what a route's file may name are the same lists, both ways, and every closed list of
+  `event-record.json` and in what a route's rules may name are the same lists, both ways, and every closed list of
   values is the file's (`EventRecordTests`); the page is written from the file (the quick checks).
 - EV-17.4 The speech queue's ten rules, each as cases with a clock and no window, and its numbers pinned
   (`SpeechQueueTests`).
@@ -1310,17 +1456,18 @@ with the part it holds.
   list or an agreement lacks `neverLeaves` (`EventDoorTests`, from the sources). The count of places still
   `unsorted` is kept and may only fall; it is zero before the first step of the route (decided, point 27), and
   from then on a place that does not say what produced it fails the test.
-- EV-17.7 A route's file, its messages, its queue and its sealing from kept files, with no socket: a file that
-  names an unknown field or step, or holds anything but names, is refused; no file brings back a field the filter
-  took out; a message is the view's fields, and no value forges one; a sealed message opens only under its own
-  connection's key, and a changed one does not open; a protected app is refused on a route's list; a message from
+- EV-17.7 A route's rules, its messages, its queues and its sealing from kept files, with no socket: a rule that
+  names an unknown app, kind, field or step, or holds anything but names, is refused; what no rule names stays in; no
+  rule brings back a field the filter's bounds took out; speech and its stop leave before what waited longer; a message is the view's fields, and no value forges one; a sealed message opens only under its own
+  connection's key, and a changed one does not open; a protected app is refused in a rule; a message from
   the engine that is not its hello turns the route off (tests of the pure pieces, fixtures under
   `tests/fixtures/routes`).
-- EV-17.8 What a route never does, from the sources: one file makes the connection and its address is the literal
-  127.0.0.1; no file of `src` listens on a socket; a window whose app is on no list makes no connection; one place
-  writes a route's message, and it takes `OutsidePacket` alone; the commands of EV-16.1 and EV-16.5 are withheld
+- EV-17.8 What a route never does, from the sources: one file makes the connection, it is axNetwork's, and its address
+  is the literal 127.0.0.1; no file of `src` listens on a socket; no window but axNetwork's makes a connection; a
+  window whose app no rule names hands nothing over; axNetwork writes no word it was handed into its window, its log
+  or a file; one place writes a route's message, and it takes `OutsidePacket` alone; the commands of EV-16.1 and EV-16.5 are withheld
   from every outside door; the route's code names no control and no secret.
-- EV-17.9 With a route on, a window's script hears and records what it does with none (window scripts against the
+- EV-17.9 With a route on as a copy, a window's script hears and records what it does with none (window scripts against the
   runner's own stand-in engine on the run's desktop), and the pass with NVDA hears the same.
 - EV-17.10 The route's rules enter `docs/axKit/security.json` with the route, each with its comment in `src` and its
   holder (`SecurityRecordTests`), and the route joins the places of root rule 8 where axKit's own code opens a
@@ -1329,7 +1476,7 @@ with the part it holds.
   of code.
 - EV-17.12 The separation, from the sources (`EventLayersTests`). The bus's file names no client, no filter, no
   sound, no `Announcer` and no socket. The router's file names no field of words: it calls the filter and reads
-  marks. The handler's files, `AugmentationHandler`, `SpeechQueue` and `SpeechRecord` in `AxKit.Core/Events`, name
+  marks. The filter reads the user's rules last. The handler's files, `AugmentationHandler`, `SpeechQueue` and `SpeechRecord` in `AxKit.Core/Events`, name
   no bus, no router, no door and no route, and nothing of WinForms, which their project does not have.
   `AugmentationOutput` is the one file that names `Sounds`, `Announcer` and
   `BackgroundNotice`. The route's files name no `EventPacket`, no `AxEvent`, no control, no `Announcer` and no
@@ -1389,17 +1536,24 @@ with the part it holds.
   once to be sorted and again to be rewritten. What is still `unsorted` when layer d's store is done is sorted
   then, and the count of EV-17.6 is zero before step 10 begins.
 
-  The route, after 6 and after the sorting (decided, point 30; it stood at the end of layer d before). Steps 10
-  to 13 are not of 6. No route sends at all until the decision on protected apps
-  is made (EV-14.5), the hearing of step 13 included. As it is read here, the assistant's reading of point 24, his
-  to refuse and to be confirmed at the route's own sitting: steps 10 to 12 do not wait for that decision, since a
-  protected app's events are on a path that reaches no route whichever way he decides.
-  10. The route's pure pieces from kept files, with no socket: the file, the message, the queue, the sealing.
-  11. The stand-in engine of the test runner. Every app's run is recorded with its outside views (EV-17.14).
-  12. The connection and the proof; the form of the routes and the command that turns every route off; the new
+  The inventory of what a screen reader says by itself and axKit does not raise (EV-16.12) belongs to layer b's
+  tables, before step 1 is closed: the tables have the places, and nothing is raised in 6.
+
+  The route, axKit's voice and axKit without a screen reader: after 6 and after the sorting (decided, points 30 and
+  35). Steps 10 to 16 are not of 6. The order is the assistant's, his to change.
+  10. The route's pure pieces from kept files, with no socket: the rules, the message, the queues, the sealing.
+  11. The hop from a window through axNetwork to a stand-in engine, measured before anything is built upon it
+      (EV-16.17). The stand-in is the test runner's; every app's run is recorded with its outside views (EV-17.14).
+  12. The connection and the proof in axNetwork; the rules and the form of the routes in axSettings; the command that
+      turns every route off; the new
       kind of event for a route that ended (EV-16.4). The documents of root rule 8 and the security record change
       in the same commit as the first line that connects (EV-17.10).
-  13. His hearing with the engine. The separate channel (EV-15.13) comes only after it, at a sitting of its own.
+  13. His hearing with the engine as a copy beside the screen reader (EV-15.12).
+  14. axKit's voice. First the measurement of NVDA's quiet (EV-16.18); then the voice as an output of the handler, with
+      the choice of EV-16.11 and the command in the axKit menu; then the setting of the protected apps' text
+      (EV-16.20).
+  15. The events a screen reader reads by itself today, raised one group at a time and heard by the voice first.
+  16. The whole output (EV-15.13): his hearing with NVDA out, the protected apps spoken by the voice.
 
 ### Where the requirements of 2026-12-24 went
 
@@ -1410,13 +1564,15 @@ No id was removed. An id whose meaning stayed kept its number; what is new has a
 - EV-13.1 to EV-13.11 stay: the subscribers are the handler's parts. Rule 6 of EV-13.2 is written as built.
   EV-13.10 is settled: the automation channel is no client.
 - EV-14.1 to EV-14.8 stay: the one function, `EventLeave` in the earlier text, is `EventSanitizer`, with its two
-  parts, the base sanitizing in the bus and a filter for each client in the router. EV-14.5 is no longer only
-  open: a protected event has its path, and its end is not decided.
+  parts, the base sanitizing in the bus and a filter for each client in the router. EV-14.5 is decided
+  (2026-12-31): a protected event never leaves, and axKit's own voice speaks it.
 - EV-15.4 stays and is decided: the key, the process, and sealed messages.
-- EV-15.7 stays: a route's file says what is sent. A text with slots becomes a list of names, and its list of
-  things to design goes from seven to three.
+- EV-15.7 stays: only what is named leaves. The text with slots became a list of names in a file, and since
+  2026-12-31 it is rows of rules in axSettings.
+- EV-15.3 changed on 2026-12-31: axNetwork connects for all of axKit, and no longer each window. EV-15.13 changed
+  with it: the separate channel gives way to the whole output.
 - EV-17.1, EV-17.2, EV-17.5, EV-17.7 and EV-17.8 stay, each widened to the new parts. `EventBusTests` of the
   earlier text is now two, `EventBusTests` for the bus and `EventRouterTests` for the clients and their filters,
   and `EventLeaveTests` is `EventSanitizerTests`.
 - New: EV-11.9 to EV-11.11, EV-12.9 to EV-12.20, EV-13.12 to EV-13.18, EV-14.9 to EV-14.12, EV-15.15 to EV-15.18,
-  EV-16.7 to EV-16.9, EV-17.11 to EV-17.16.
+  EV-16.7 to EV-16.9, EV-17.11 to EV-17.16; and of 2026-12-31, EV-15.19 and EV-16.10 to EV-16.20.
