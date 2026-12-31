@@ -24,8 +24,8 @@ is named. An app's entry below never says otherwise.
    permission in it that would let one through: an optional network feature is essential to its app or it is removed. No
    window is local and connected at once ("it will be too confusing"). Connected: axAI, axBrowse, axMail, axNetwork
    and axTerminal (the maintainer, 2026-12-31: the shell's commands reach what they reach). Every other app is local.
-   Two local apps have steps that run a program on its own terms, axWorkflow and axUtilities. Proposed, waiting for the
-   maintainer's yes: every such command runs in axTerminal, from release 6 on, so that both are local without a footnote. Opening a file, a link or a program the user picks
+   One local app has steps that run a command, axWorkflow, and each goes through one function that hands it to
+   axTerminal, from release 6 on: there it is flagged, asked and stopped by the switches. No other app runs one. Opening a file, a link or a program the user picks
    hands it to Windows and is no request of the app's (axOpen, axFile and the like); axVault runs KeePassXC's tool,
    which reaches nothing.
 2. **An access layer** is an interface with clear boundaries over an outside program, which does what it does on its own
@@ -50,14 +50,14 @@ is named. An app's entry below never says otherwise.
 8. **Settings are inherited**, axKit's value and then the app's own; two switches of all of axKit, one for AI and one for
    the network, stand above every value (SPEC AX-5.13). AI off ends every AI conversation, starts no AI program and refuses every
    request of an AI or its tools to any window; axHelp keeps working. Network off refuses every request axKit makes and
-   starts no cloud AI's program; a program the user runs in axTerminal can still reach the network, and axKit says so as
+   starts no cloud AI's program, nor a command a workflow hands over; a program the user runs in axTerminal can still reach the network, and axKit says so as
    the switch is turned off. Permissions alone go down to the window, and everything starts
    closed: opening a window is the moment of informed consent. An AI needs two things open: axAI says which AI has which
    tools, the window says what any program may do in it, and the stricter wins. An AI started outside axKit meets the
    window's permissions alone.
 9. **Every MCP tool is one row of the same shape**: its name, what it says it does, the values it takes, its permission,
-   what it runs. axKit Tools are the locked exemplar, a list that can be read and not edited. axUtilities' functions are a
-   list in axList, made from a template, each off until it is turned on in axAI and off again when it changes.
+   what it runs. axKit Tools are the locked exemplar, a list that can be read and not edited. axUtilities' own
+   functions are rows too, each off until it is turned on in axAI.
    axWorkflow's MCP offers workflows the same way, one row a workflow, run by name (its entry, below).
 10. **A contract is a table, written as rows in C#**: the apps, the keys, the commands, the settings, the places, the
     connections. Code names a row, so that the compiler holds it, and never repeats a row's words.
@@ -79,12 +79,12 @@ agreed by the maintainer the same day ("i think you got all the right decisions"
 | Sending a report (F4 stays and writes the sealed report) | every window | axNetwork |
 | Add axKit to Claude Code | every window | axAI |
 | The model's download | axChatLocal | axNetwork |
-| Actions that run a program | axList | axUtilities, the action naming a utility |
+| Actions that run a program | axList | axWorkflow, the action naming a workflow |
 | Web request | axData, planned | axBrowse, its answer saved as a file (his word) |
 | A service's calendar kept in step | axPlan, planned | gone; a calendar file is imported |
 
 The assistant's recommendations, told to the maintainer and theirs to change: a link in the user's own text still opens
-the browser, at the user's own key; a script that needs the network may live in axUtilities, marked so and asked; Git's
+the browser, at the user's own key; a script, whatever it needs, is a step of a workflow and runs in axTerminal; Git's
 GitHub side has no app and is typed in axTerminal until Git's return is designed; the update of axKit is axNetwork's,
 and so are the installers of outside programs (KeePassXC, llama.cpp), which the app that misses one only names.
 
@@ -145,8 +145,8 @@ none if at all possible and i do like the routing through the single app for sma
     (Wi-Fi and Bluetooth are Windows' own settings, not a request of axKit's), axVault, axXray, axZip.
   - Through axNetwork's door: axAI (a cloud agent's program, a chat server anywhere), axBrowse (pages),
     axMail (mail and messaging services), GitHub's side of Git (push, pull, issues; its app is open).
-  - Programs the user starts, reaching what they reach: axTerminal's shell, axWorkflow's run steps, axUtilities'
-    scripts; each start the user's act, shown in axNetwork as a program that may reach the network.
+  - Programs the user starts, reaching what they reach: axTerminal's shell, and the commands axWorkflow's run steps
+    hand to it; each start the user's act, shown in axNetwork as a program that may reach the network.
   - axKit's own, today in every window and moving to axNetwork: the update check and download, the report sender, the model's download.
 
 ## The apps
@@ -261,13 +261,18 @@ below opens it; the Ctrl+F and Ctrl+Shift+F keys of today's Apps menu go.
   - Core features: your shell's output as a transcript, your commands passed to it; a command an AI handed in says
     so first (rule 11).
   - From the codebase: axTerminal (`src/AxTerminal`), as it is.
-- **U, axUtilities**: small tools and your own scripts
-  - Its first form, in 6: axCalc's functions and axList's actions that run a program.
-  - Core features: one list of small tools and scripts, each with a clear interface, run from the list or a key of
-    the user's. A large collection of single-page utilities, each launched on its own: converters, number bases,
+- **U, axUtilities**: small helper functions
+  - The contract (the maintainer, 2026-12-31: "axutilities is just helper functions and does not run any network or ai
+    code"): a utility takes a value and gives a value back. It touches no file, no window, no program, no network and no
+    AI. A workflow or an AI may call one, and that gives the caller no power it did not have.
+  - A utility of the user's own is a recipe of building blocks axKit provides, data and never code. One that is shared is
+    a file, and arrives as a draft to read and accept, as a workflow does. Code of the user's own is a script, and a
+    workflow runs it.
+  - Its first form, in 6: axCalc's functions.
+  - Core features: one list of small tools, each with a clear interface, run from the list or a key of the user's. A large collection of single-page utilities, each launched on its own: converters, number bases,
     simple math (2026-12-31, the maintainer's word: "axutilities should be plural ... the one place to try to gather extra little
-    bits of useful thngs"); each can have an MCP of its own, configurable.
-  - From the codebase: New (the plan's custom keys to scripts).
+    bits of useful thngs"); each can be offered to an AI as a row of axUtilities' MCP.
+  - From the codebase: New; the functions of axCalc (`src/AxCalc`).
 - **V, axVault**: passwords, secrets and templates
   - Core features: passwords and secrets kept encrypted; templates put in where the caret is; a folder of the user's files sealed as one file. One
     meaning per key for every entry (2026-12-31): Enter opens it, Ctrl+Enter copies its main value, Ctrl+N makes one,
@@ -275,7 +280,8 @@ below opens it; the Ctrl+F and Ctrl+Shift+F keys of today's Apps menu go.
   - From the codebase: axPass (`src/AxPass`) and axTemplate (`src/AxTemplate`), joined (item "axPass: axTemplate
     folds into axPass"), renamed.
 - **W, axWorkflow**: workflows
-  - Core features: workflows as lists of steps, read and run; later found by the workflow discovery program.
+  - Core features: workflows as lists of steps, read and run, a script or a command among the steps, from
+    the list or a key of the user's; later found by the workflow discovery program.
   - Sections and filters as axList has them, the same shared list, so that the user groups and orders the workflows.
   - An MCP of its own (the maintainer, 2026-12-31): one row a workflow, its name, what it does and what it takes. A
     workflow is run by name, one at a time; its steps are never read or changed that way.
@@ -283,9 +289,8 @@ below opens it; the Ctrl+F and Ctrl+Shift+F keys of today's Apps menu go.
     that axAI can then give to an AI. Each workflow has them, and so has a section, for everything in it; a workflow's
     own value wins, and an inherited one says which section it is from. Putting a workflow into a section that offers
     says so. The user's own save is the consent to what they changed, so the switches stay as they are.
-  - No program ever changes a workflow that is there (rule 11). Proposed, waiting for the maintainer's yes: an AI hands in
-    a draft, which waits in a section of its own, marked as an AI's, that no switch covers and nothing runs, until the
-    user has read what differs and accepts it; the workflows rest in one encrypted file, whose seal is the signature;
+  - No program ever changes a workflow that is there (rule 11). An AI, or a file someone shared, brings a draft, which waits in a section of its own, marked with who it is from, that no switch covers and nothing runs, until the
+    user has read what differs, and every window and command it uses, and accepts it; the workflows rest in one encrypted file, whose seal is the signature;
     axKit's own are read-only, and a copy of one is the user's.
   - Whoever starts it, a run stays inside the permissions of the windows it acts in (rule 4). Protected.
   - From the codebase: axWorkflow (`src/AxWorkflow`), renamed from axAutomate.
