@@ -105,6 +105,10 @@ command list per window (section 2) and one place for an app (section 4).
      and files the user said yes to (`SPEC.md` AX-11.5a), and its notice's text (`mcp.md` MC-6.5).
   4. A setting changed through axKit Tools is said in the window like any command it runs (MC-5.1); the consent and
      access settings of AX-11 are under exception 3.
+
+  Decided 2026-12-31, not built: a protected app's window answers no tool at all, opened or not (rule 11 of
+  `apps-of-7.md`), AI help and its settings go (rule 5), and Add axKit to Claude Code moves to axAI.
+
   Not security, and kept as few as possible: axFile's Drives and the Open with submenus are filled only when opened,
   since reading them can stall on a network drive or the shell's handlers; the menus themselves and their keys work.
   No reader has entries the others have not: the command palette holds commands only, in every app, never a
@@ -155,6 +159,8 @@ command list per window (section 2) and one place for an app (section 4).
   disagrees (a field outside its list, a row withheld from a door with no reason of that door's, an exception that
   names no row or equals its default); `tests/AxWorkflow.Tests/ApiContractTests` holds it, and `tools/api-page.ps1`
   writes the page `docs/axKit/api.md`, one heading an app, which the quick checks hold current.
+  Decided 2026-12-31, not built: these closed lists are rows in C#, the command table's (layer a), and the JSON is
+  written from them (rule 10 of `apps-of-7.md`; the columns are in `plan.md`, layer a).
 
   The lock is the window's, under every door, never a wrapper's: an app's door of axKit Tools closed by default, the
   withheld commands, each run said in the window and logged, the same whatever door the call came through. Every door
@@ -177,9 +183,10 @@ command list per window (section 2) and one place for an app (section 4).
   - *Commands first, the menus inherit* (layer a's governing principle): a command's row is pure data in a `.Core`
     project, the window binds each row to what runs, and the menus, the keys, the palette, axKit Tools and the
     command line are made from the rows; nothing reads a command back from a built menu.
-  - *An answer given beforehand* to the question a command itself raises: only a proved axHelp and a locked workflow
-    of axWorkflow, over the trusted path (the handshake, bundle `SPEC.md` AX-11.17), never a plain script and never
-    an AI; that path is the one policy for every exception of this kind.
+  - *An answer given beforehand* to the question a command itself raises: only the axHelp app, proved, and a locked
+    workflow of axWorkflow, over the trusted path (the handshake, bundle `SPEC.md` AX-11.17), never a plain script,
+    an AI or a window's own axHelp, which follows that window's permissions; a workflow only for a command those
+    permissions allow it (rule 4 of `apps-of-7.md`); that path is the one policy for every exception of this kind.
   - *A setting's value* is read by a program by the setting's name, the settings of consent and of access
     excepted; changing a setting stays withheld, and the Options menu stays closed to programs, whole, until the
     settings store (layer d).
@@ -215,3 +222,6 @@ commands as AK-2 says.
   so are code, not data (`KeyTests.The_tables_name_exactly_the_apps`). `tools/new-app.ps1` writes these for a new app,
   with the `Dispatch.Apps` entry and the rest `adding-an-app.md` marks **(script)**, and prints what stays by hand.
   Still copies with no test: install.ps1's `$background` table and run.ps1's restart of the background apps.
+- AK-4.3 **Decided 2026-12-31, not built**: an app's row also says whether the app is local or connected, and the
+  extension of its own file where it keeps one (rules 1 and 7 of `apps-of-7.md`; the columns of the table of the apps
+  are in `plan.md`, layer a).

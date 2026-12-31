@@ -6,6 +6,10 @@ program: its launcher, its parser, the table of its texts and keys, its protocol
 window never reads a program's text itself. When the program changes, that place is adjusted, and what the user hears
 and presses stays.
 
+An access layer is an interface with clear boundaries over an outside program, which does what it does on its own
+terms. Whether an app is connected to the network or local is a separate fact about it (rules 1 and 2 of
+`apps-of-7.md`, 2026-12-31).
+
 This page says, layer by layer, which program it is, where its one place is, what is read from it and how, what
 guards it, and what is still outside the one place and why. It was written from an audit of the code on 2026-11-14.
 Change it in the same commit as a change to any of these places.
@@ -122,6 +126,8 @@ What every layer shares:
 
 ## AI help: Claude Code in print mode
 
+AI help is retired (decided 2026-12-31, rule 5 of `apps-of-7.md`): this section goes with its code.
+
 - The program: `claude -p`, one process per question, the prompt on its standard input.
 - Its one place: `src/AxKit.Core/Ai`. `AiRequest` holds the command line (`-p --output-format json --permission-mode dontAsk --setting-sources user,project`,
   `--add-dir`, `--model`, `--resume`), the working folder, the time limit and the run. `AiAnswer.Parse` reads the
@@ -135,6 +141,8 @@ What every layer shares:
   stand in one method, and the audit left the folder as it was because other work was changing it that day.
 
 ## axMCP: MCP servers
+
+Decided 2026-12-31, not built: axMCP becomes a part of axAI at layer e of `plan.md`.
 
 axMCP's servers speak a protocol, not screen text, so the one place is the protocol code. `McpClient` in
 `src/AxMCP.Core/McpClient.cs` is the Model Context Protocol as a client speaks it: JSON-RPC 2.0, one message per

@@ -38,7 +38,11 @@ is named. An app's entry below never says otherwise.
    axKit Tools, no MCP and no API ever reads or controls it. A window's own axHelp, a request form inside an app, acts in
    that window alone and strictly under that window's permissions; only the axHelp app holds more than a window does.
    No other asker does: a workflow, stored and locked or not, stays inside the permissions of the windows it acts in,
-   and its lock saves only repeated questions about what they already allow. The specification of the window's helper is written after the local axHelp is built.
+   and its lock saves only repeated questions about what they already allow. One exception is named: a stored workflow
+   of the user's own may end or restart the screen reader, or end one of axKit's own processes, asked by a grave alert
+   at every run; no program, AI or draft may. No workflow reads an encrypted database: a step that needs a secret
+   stops, and the user puts it in with axVault's own key (both the maintainer's, 2026-12-31). The specification of the
+   window's helper is written after the local axHelp is built.
 5. **AI help is retired** (Shift+F1, Claude's answers inside a window). Claude leaves every window but axAI's; what stays
    is Add axKit to Claude Code, which moves to axAI.
 6. **What is open to edit is held** by its window from opening to closing, against every program; another's change comes
@@ -151,8 +155,14 @@ none if at all possible and i do like the routing through the single app for sma
 
 ## The apps
 
-From one app to another (2026-12-31): one key in every window opens a short list of the apps, and an app's letter
-below opens it; the Ctrl+F and Ctrl+Shift+F keys of today's Apps menu go.
+From one app to another (2026-12-31): Ctrl+F1 in every window opens a short list of the apps, and an app's letter
+below opens it; the Ctrl and Ctrl+Shift function keys of today's Apps menu go.
+
+Three more keys are the same in every window (the maintainer, 2026-12-31): F6 goes to a request that waits for an
+answer, over a full-screen program in axTerminal too, while Ctrl+Tab alone moves between the parts of a window;
+Alt+Shift+F1 ends every permission given for a session, in every axKit window at once, and says what it ended; Alt+F2 to
+Alt+F12, but for Alt+F4, stay without a use until the maintainer asks for one. A program's or an AI's text on the
+clipboard asks every time, and no box ends that question.
 
 - **A, axAI**: every conversation with an AI, and every AI's permissions
   - Core features
@@ -176,7 +186,9 @@ below opens it; the Ctrl+F and Ctrl+Shift+F keys of today's Apps menu go.
       that AI works in one.
     - A question about a tool: No, where the focus starts, this once, this conversation, always; always changes the
       AI's entry, and the caution of rule 11 of the root notes comes first. No MCP editor inside axAI
-      and no editor nested in a form: a server is an item of a list in axList, made from a template. axMCP is
+      and no editor nested in a form: the servers are one more shared list inside axAI, with axList's keys, sections and
+      filters, a server made from a template. It is not a list of axList's, where a program the user allows may change an
+      item: a server's entry holds the command that starts it (the maintainer, 2026-12-31, "Inside axAI"). axMCP is
       redesigned from the ground into these forms. Where every MCP tool is kept is rule 9.
     - Protected as a whole (his answer of 2026-12-31, "Closed for good"; rule 11).
   - From the codebase

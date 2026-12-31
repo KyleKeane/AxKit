@@ -357,9 +357,9 @@ built with its layer; until then everything above stands as built.
 3. **Session is the window and its access; the contents commands are in Actions.** No menu is added to the bar
    (SPEC AX-9.1).
 4. **A list gone out of date stays still and says so** with one short sound, a kind of event that is owed; F5
-   updates it and keeps his row.
-5. **Of two axKit windows on the same thing the second is read-only**, and offers to go to the first (layer e).
-6. **axHome**, the main app, has five regions reached by Tab, and its forms are each one page on the standard
-   form mechanism (SPEC AX-11.24). Which window type holds it is settled with its design, before layer c builds
-   it (the assistant's note: it was planned as a navigator on the item window, before his design of the
-   regions).
+   updates it and keeps his row. Since 2026-12-31 this is only for a window that reads: one that edits holds its file
+   from opening to closing, so its list cannot go out of date (SPEC AX-11.24; rule 6 of `apps-of-7.md`).
+5. **Of two axKit windows on the same thing the second is read-only**, and offers to go to the first (layer e). It
+   shows the copy it read and says that copy's time (2026-12-31).
+6. Taken back on 2026-12-30: there is no main app. The inbox's window is axInbox's, on one list (layer c), and the
+   forms of settings and permissions are axSettings' (layer d), each one page on the standard form mechanism.

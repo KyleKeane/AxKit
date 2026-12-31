@@ -166,7 +166,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: tools-door
 - Why: A program running as the user (an AI assistant among them) finds axKit's windows through axKit Tools. Were a door open by default, or opened by a half-written file, such a program could read what any window shows the moment axKit is installed, without the user ever deciding it. The switches are the permission (docs/axKit/mcp.md MC-6.4, the maintainer's decision of 2026-12-02; per app since 2026-12-03): the maintainer, 2026-12-02: "the whole point is to let users automate things as they wish, but with informed consent".
 - Cost: An assistant can read or control nothing of axKit until the user turns the app's switch on in that app's axKit menu (axKit Tools can read, axKit Tools can control), or for all apps at once in the axKit menu.
-- Turn back: The maintainer's to decide. An open door by default would hand every window's content to any program of the account without a choice of the user's. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.18), not built: the door becomes each window's permission Ask, off where the user has set nothing, as the door is today (his answer in the security sitting of that day, which turns back the Ask on of the morning); a form of the first start asks once whether Ask is on for all of axKit, never starting on yes, and in a protected app Ask is never on. No program turns Ask on: an axHelp or a locked workflow proved by the handshake of AX-11.17 may only request that the user turn it on in a window, a grave alert there which he answers (his answer of the same day on the editor's readings). Until the gate of layer a is built the rule holds as written.
+- Turn back: The maintainer's to decide. An open door by default would hand every window's content to any program of the account without a choice of the user's. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.18), not built: the door becomes each window's permission Ask, off where the user has set nothing, as the door is today (his answer in the security sitting of that day, which turns back the Ask on of the morning); a form of the first start asks once whether Ask is on for all of axKit, never starting on yes, and in a protected app Ask is never on. No program turns Ask on: an axHelp proved by the handshake of AX-11.17 may only request that the user turn it on in a window, a grave alert there which the user answers; no workflow requests it (docs/axKit/apps-of-7.md, rule 4). Until the gate of layer a is built the rule holds as written.
 - Held by: McpTests.The_file_holds_a_member_per_app_and_every_door_is_closed_without_one, McpTests.One_entry_that_does_not_read_costs_itself_alone, McpTests.Control_implies_read_both_ways, McpTests.A_file_that_names_an_app_twice_reads_every_door_closed_and_no_switch_writes_it, McpTests.A_table_in_memory_that_names_an_app_twice_has_its_first_entry_s_door_and_a_change_keeps_that_entry_alone, McpAccessStartTests, SettingsFileTests.Switches_of_axKit_Tools_in_a_file_that_names_a_member_twice_read_as_every_door_closed, tests/scripts/mcp/01-read-and-pair.txt
 - Where: src/AxKit.Core/Mcp/McpAccess.cs, McpAccess.AccessIn; src/AxKit.Core/SettingsFile.cs, SettingsFile.MutexName
 
@@ -176,7 +176,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: tools-door
 - Why: The user cannot see a switch in another window or a file; a door left open from yesterday would let a program read a window the user believes private. The title is read by NVDA at every switch of windows, so the state is heard without asking. The maintainer's decision of 2026-12-02, "the title always says its state" (docs/axKit/SPEC.md AX-9.6).
 - Cost: The title of every window is a few words longer.
-- Turn back: The maintainer's to decide. Without it the user would not know which windows a program can read or control. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.18) puts seven permissions in place of read and control; how the title says them is open (AX-11.29), and until then the rule holds as written.
+- Turn back: The maintainer's to decide. Without it the user would not know which windows a program can read or control. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.18) puts seven permissions in place of read and control. His answer of 2026-12-31, not built: the title says Permissions and then the mode, closed in place of none (AX-9.6); until then the rule holds as written.
 - Held by: WindowTitleTests, tests/scripts/mcp/16-title-says-the-door.txt
 - Where: src/AxKit.Forms/AxKitForm.cs, AxKitForm.ShowTitle
 
@@ -186,7 +186,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: tools-door
 - Why: These windows show what a program cannot read from the user's files: passwords unlocked by a typed secret, the clipboard's history, a private conversation. Were their door in a file, a program running as the user could write the file and read them. The maintainer's decision of 2026-12-02 (docs/axKit/road-to-6.md section 4, point 8): a sensitive app's door is never opened by a settings file, so that no file a program wrote can open it, and the consent is given each time.
 - Cost: The user opens a sensitive window to an assistant each time, with Session, Open this window to axKit Tools, and it is closed again when the window closes; the axKit menu's actions for all apps never include these three.
-- Turn back: The maintainer's to decide. A door kept in a file would let any program of the account open the password database, the clipboard history and the local conversation to itself. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.25), not built: the sensitive apps become the protected apps, whose one list is docs/axKit/trust.json, axChatLocal going under the permissions and treated as axChatCloud is in every rule; after the security review of the same day a protected app is opened to no program at all, by no form and no key. The consent it was to keep for a proved axHelp is dropped by his answer of the evening of 2026-12-25: axHelp and axWorkflow read an encrypted database only while it is unlocked, each after his master password typed in that program, and never through the app's window. The change is made in the code, the specifications, these rules and the table of capabilities together, and until the gate of layer a the rule holds as written.
+- Turn back: The maintainer's to decide. A door kept in a file would let any program of the account open the password database, the clipboard history and the local conversation to itself. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.25), not built: the sensitive apps become the protected apps, whose one list is docs/axKit/trust.json, axChatLocal staying closed as it is until it and axChatCloud become axAI at layer e, a protected app (his answer of 2026-12-31, "Closed for good"); after the security review of the same day a protected app is opened to no program at all, by no form and no key. The consent it was to keep for a proved axHelp is dropped by his answer of the evening of 2026-12-25: axHelp and axWorkflow read an encrypted database only while it is unlocked, each after his master password typed in that program, and never through the app's window. The change is made in the code, the specifications, these rules and the table of capabilities together, and until the gate of layer a the rule holds as written.
 - Held by: SensitiveDoorTests, McpTests.A_sensitive_app_s_entry_opens_nothing_and_is_never_written, tests/scripts/mcp/09-sensitive-door.txt
 - Where: src/AxKit.Core/Mcp/McpAccess.cs, McpAccess.AccessIn; src/AxKit.Core/Mcp/McpAccess.cs, McpAccess.OnlyStandard; src/AxKit.Core/Mcp/McpAccess.cs, McpAccess.With; src/AxKit.Forms/AxKitForm.Mcp.cs, AxKitForm.OpenSensitiveDoor
 
@@ -196,7 +196,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: tools-door
 - Why: A door opened for one task should not stay open while the user is away: an assistant left running could read passwords or the clipboard's history while the computer is locked or another account is in front, and a door opened for one database is no yes to the next (docs/axKit/mcp.md MC-4.6; docs/axPass/SPEC.md PW-4.6).
 - Cost: After a lock, a switch of account, a sleep or a hide, the user opens the window to axKit Tools again.
-- Turn back: The maintainer's to decide. The door would stay open while nobody watches. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.16), not built: kept, and widened from a sensitive window's door to what was given for a session in every window, as the default, the most secure value, of a setting each app has for what ends a session, changed by the user's hands alone. A remote session's end is in that default (his answer of the same day on the editor's readings, its cost heard: for a user who works over a remote session, each disconnect ends what was given for the session).
+- Turn back: The maintainer's to decide. The door would stay open while nobody watches. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.16), not built: kept, and widened from a sensitive window's door to what was given for a session in every window, as the default, the most secure value, of a setting each app has for what ends a session, changed by the user's hands alone. A remote session's end is in that default (his answer of the same day on the editor's readings, its cost heard: for a user who works over a remote session, each disconnect ends what was given for the session). The setting's values, his answer of 2026-12-31, not built: the window's close, the default; the app's last window's close; the sign-out from Windows; and also after 5, 15 or 60 minutes, whichever comes first.
 - Held by: CommandPayloadTests.A_locked_or_left_session_closes_a_sensitive_door, CommandPayloadTests.The_computers_sleep_closes_a_sensitive_door, SensitiveDoorTests.The_door_closes_as_the_window_hides, PassWindowTests.Every_lock_closes_the_door_first, tests/scripts/mcp/10-sensitive-door-hides.txt
 - Where: src/AxKit.Forms/AxKitForm.Mcp.cs, AxKitForm.DoorOnPowerModeChanged; src/AxKit.Forms/AxKitForm.Mcp.cs, AxKitForm.DoorOnSessionSwitch; src/AxKit.Forms/HotkeyForm.cs, HotkeyForm.HideWindow; src/AxPass/PassForm.cs, PassForm.ForgetDatabase; src/AxPass/PassForm.cs, PassForm.Lock
 
@@ -256,7 +256,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: tools-door
 - Why: The palette reaches every command, Options and the check items hold the settings, the Window menu starts and closes windows, and the axKit menu holds the doors: a program allowed them could open its own door wider or change how a window behaves for the user.
 - Cost: An assistant cannot change an option or open the palette; the user does that himself.
-- Turn back: The maintainer's to decide. A program could change the user's settings and its own permission. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.18, AX-11.21), not built: the forms of the permissions, Alt+F1's command, every alert and every confirmation join what no program runs, and no program changes a permission; the two proved askers, an axHelp and a workflow the user locked, change none themselves: each may only request a change of him, Ask turned on among them, and every such request is a grave alert he answers (his answers of the same day on the editor's readings; for a locked workflow's change of a permission other than Ask it is his decision of 2026-12-25, AX-11.21); what AX-11.18 says of a program's change of a setting comes with the store of layer d. Until then the rule holds as written.
+- Turn back: The maintainer's to decide. A program could change the user's settings and its own permission. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.18, AX-11.21), not built: the forms of the permissions, Alt+F1's command, every alert and every confirmation join what no program runs, and no program changes a permission; a proved axHelp changes none itself: it may only request a change of the user, Ask turned on among them, and every such request is a grave alert the user answers (AX-11.21); a workflow, locked or not, requests none (his answer of 2026-12-31; docs/axKit/apps-of-7.md, rule 4); what AX-11.18 says of a program's change of a setting comes with the store of layer d. Until then the rule holds as written.
 - Held by: ToolsWithheldTests.No_app_lists_the_palette_or_the_bundles_menus_to_the_tools, ToolsWithheldTests.The_palette_and_the_bundles_menus_are_withheld_where_they_are_made, ToolsWithheldTests.No_option_is_offered_to_the_tools_and_every_save_and_export_is_act
 - Where: src/AxKit.Forms/AxKitForm.cs, AxKitForm.PlaceMenuBar; src/AxKit.Forms/AxKitForm.Palette.cs, AxKitForm.ShowCommandPalette
 
@@ -286,7 +286,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: tools-door
 - Why: A program that asks again and again wears the user down until a yes slips out; one no buys a minute of quiet, whichever of the three questions it answered, and axChatCloud drops the requests that wait in line (docs/axKit/mcp.md MC-7.3).
 - Cost: An assistant that was refused waits a minute before it may ask in that window again; its requests that waited in line in axChatCloud are dropped and must be asked again.
-- Turn back: The maintainer's to decide. A program could repeat its question until it is answered yes.
+- Turn back: The maintainer's to decide. A program could repeat its question until it is answered yes. His answer of 2026-12-31 (docs/axKit/SPEC.md AX-11.19, AX-11.20), not built: no quiet minute follows Shift+Escape in a grave alert.
 - Held by: CommandGateTests, McpTests.Every_refusal_of_the_gate_is_known_by_its_kind, McpTests.A_No_to_any_question_a_program_raised_starts_the_minute_and_each_such_question_is_refused_inside_it, McpTests.Requests_in_line_dropped_inside_the_minute_are_said_with_the_minutes_words, QuestionGuardTests.A_programs_requests_in_line_are_dropped_unshown_while_the_minute_after_the_users_No_runs
 - Where: src/AxChatCloud/MainForm.Mcp.cs, MainForm.DropOffersInMinute; src/AxKit.Core/CommandGate.cs, CommandGate.OfCommand; src/AxKit.Forms/AxKitForm.Mcp.cs, AxKitForm.McpQuestionDenied; src/AxKit.Forms/ReportFlow.cs, ReportFlow.DraftCancelled
 
@@ -477,7 +477,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: tools-door
 - Why: The user needs to see afterwards what a program asked of axKit; but the arguments can hold what the program read, and a sensitive window's words are private, so the log keeps a fingerprint of the arguments and no words of a sensitive window (docs/axKit/mcp.md MC-6.6).
 - Cost: The log does not show what text a program sent, only that it sent something and what came of it.
-- Turn back: The maintainer's to decide. Plain arguments would put what the program read into a file. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.25), not built: axChatLocal leaves the sensitive apps and is held as axChatCloud is, so it leaves this rule; axHelp joins the protected apps and gains it. Until that change is made, in the code, the specifications and these rules together, the rule holds as written.
+- Turn back: The maintainer's to decide. Plain arguments would put what the program read into a file. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.25), not built: axChatLocal stays under this rule as it is, and with axChatCloud becomes axAI, which is protected and has it (2026-12-31); axHelp joins the protected apps and gains it. Until that change is made, in the code, the specifications and these rules together, the rule holds as written.
 - Held by: McpTests.The_log_line_hashes_the_arguments_and_keeps_to_one_line, McpTests.Every_call_is_logged_by_the_window_that_answers_it, McpTests.A_sensitive_window_s_refusal_is_logged_by_its_kind_without_its_words, McpAuditRollTests.Two_windows_writing_at_once_lose_no_line
 - Where: src/AxKit.Core/Mcp/McpAudit.cs, McpAudit.Append; src/AxKit.Forms/McpChannel.cs, McpChannel.Answer
 
@@ -497,7 +497,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: tools-door
 - Why: A window keeps what it said for a program to read; without the bound, a program let in later would read what was said while the user believed the door closed.
 - Cost: An assistant let in reads only what the window said from that moment on.
-- Turn back: The maintainer's to decide. Opening a door would open the past as well. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.18, AX-11.25), not built: 'since the switch last changed' becomes 'since Read was last turned on in that window'; kept. A protected app answers no program, so the half about a sensitive window's door goes with that door, and axChatLocal, which leaves the sensitive apps, is held as axChatCloud is.
+- Turn back: The maintainer's to decide. Opening a door would open the past as well. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.18, AX-11.25), not built: 'since the switch last changed' becomes 'since Read was last turned on in that window'; kept. A protected app answers no program, so the half about a sensitive window's door goes with that door, and axChatLocal stays closed as it is until it and axChatCloud become axAI, a protected app (2026-12-31).
 - Held by: tests/scripts/mcp/17-axkit-place.txt, CommandPayloadTests.What_a_window_said_while_its_door_was_closed_is_never_handed_over
 - Where: src/AxKit.Forms/McpChannel.cs, McpChannel.AnswerTo; src/AxKit.Forms/McpChannel.cs, McpChannel.Said
 
@@ -517,7 +517,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: tools-door
 - Why: An added item is seen and taken back with Ctrl+Z; a change or a delete through a typed tool would bypass the window's own commands and their questions (docs/axKit/mcp.md MC-8).
 - Cost: An assistant cannot change or delete a task through the typed tools; it asks the user or runs a window command, which asks.
-- Turn back: The maintainer's to decide. A program could change or remove the user's tasks unseen. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.24), not built: a program's change in an item window waits in the inbox for the user's approval, and who writes past the inbox is no setting. Until the inbox of layer e the rule holds as written.
+- Turn back: The maintainer's to decide. A program could change or remove the user's tasks unseen. His answer of 2026-12-31 (docs/axKit/SPEC.md AX-11.24), not built: a program's change goes in at once under the window's permission, made and written by the window that holds the list, said, logged and taken back by Ctrl+Z. Until that hold is built the rule holds as written.
 - Held by: TaskToolsTests, AxKitPlaceWindowTests.An_axList_window_holds_its_folders_and_its_typed_tools_find_no_list_in_axKits_folders, tests/scripts/mcp/04-task-items.txt
 - Where: src/AxKit.Core/Mcp/McpTools.cs, McpTools.AppTools; src/AxList/TaskForm.Mcp.cs, TaskForm.OutsideAxKit
 
@@ -537,7 +537,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: answers
 - Why: An Enter meant for the message being typed, or a doubled Enter on the question before, would otherwise answer a new question the user has not heard, approving a file or a command unheard (docs/axKit/SPEC.md AX-6.4).
 - Cost: A question that arrives by itself ignores keys for about a second.
-- Turn back: The maintainer's to decide. Without the hold a stray Enter answers a question nobody heard. His decisions of 2026-12-23 and 2026-12-24 (docs/axKit/SPEC.md AX-11.19, AX-11.20), not built: no key is held back for a time; a notice or a form that arrives by itself lands on its read-only Markdown element, a list that arrived is answered by Enter pressed twice, a program's alert starts on a deny and waits for the user's pause (SR-12), and the alert of the most dangerous class of acts, the grave alert, starts on allow and is answered, to allow or to deny, only by a gesture of its own, Shift held and two Enters or four Enters: a plain Enter, Ctrl+Enter, one Shift+Enter and a number answer nothing there, and Shift+Escape closes it with nothing allowed. The hold leaves with layer b; until then the rule holds as written.
+- Turn back: The maintainer's to decide. Without the hold a stray Enter answers a question nobody heard. His decisions of 2026-12-23 and 2026-12-24 (docs/axKit/SPEC.md AX-11.19, AX-11.20), not built: no key is held back for a time; a notice or a form that arrives by itself lands on its read-only Markdown element, a list that arrived is answered by Enter pressed twice, a program's alert starts on a deny and waits for the user's pause (SR-12), and the alert of the most dangerous class of acts, the grave alert, starts on allow and is answered, to allow or to deny, only by a gesture of its own, Shift held and two Enters or four Enters: a plain Enter, Ctrl+Enter, one Shift+Enter and a number answer nothing there; Escape pressed twice denies, and Shift+Escape is one deny (his answers of 2026-12-31). The hold leaves with layer b; until then the rule holds as written.
 - Held by: KeyHoldTests, NoticeHoldTests, ControlAreaHoldTests, OverlayPanelHoldTests, HeldEnterTests
 - Where: src/AxKit.Core/KeyHold.cs, KeyHold.Start
 
@@ -637,7 +637,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: trust
 - Why: Any folder on the search path could hold a winget.exe of someone else's, and another source could offer a package of the same name. Claude Code's script is fetched and run under -ExecutionPolicy Bypass, unpinned: what the maker serves at that moment runs.
 - Cost: Without Windows' own winget nothing but Claude Code installs from axKit.
-- Turn back: The maintainer's to decide. An install could come from a planted program or another source.
+- Turn back: The maintainer's to decide. An install could come from a planted program or another source. The installs move to axNetwork, and the rule with them (decided 2026-12-31, not built).
 - Held by: ProgramInstallTests.WingetInstallsTheExactPackageFromItsOwnSourceSilently, ProgramInstallTests.EachProgramComesFromItsMaker
 - Where: src/AxKit.Core/ProgramInstall.cs, ProgramInstall.Winget; src/AxKit.Core/ProgramInstall.cs, ProgramInstall.WingetArguments
 
@@ -647,7 +647,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: trust
 - Why: The updater runs what it downloads as the user; a zip from anyone but the maintainer, or an older signed one offered as new, would be run (SECURITY.md; docs/axKit/SPEC.md AX-3.4).
 - Cost: A release without its signature is not installed; the user waits for a signed one.
-- Turn back: The maintainer's to decide. An unsigned update is code from anyone.
+- Turn back: The maintainer's to decide. An unsigned update is code from anyone. The update's download moves to axNetwork, and this rule, SR-50 and SR-51 with it (decided 2026-12-31, not built).
 - Held by: UpdaterDownloadTests, ReleaseSigningTests, UpdaterTests.A_downloaded_program_is_installed_only_when_it_is_the_version_named_and_newer_than_the_one_running
 - Where: src/AxKit.Core/Updates/Updater.cs, Updater.DownloadAsync
 
@@ -677,7 +677,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: trust
 - Why: A model file is loaded by llama.cpp's parser; a file changed on the way or offered by another host could attack it, and a download unasked would reach the network unasked (docs/axChatLocal/SPEC.md CH-10.4a).
 - Cost: Only the one pinned model is downloaded by axKit; another model the user downloads himself.
-- Turn back: The maintainer's to decide. An unpinned download trusts whoever answers.
+- Turn back: The maintainer's to decide. An unpinned download trusts whoever answers. The model's download moves to axNetwork, and the rule with it (decided 2026-12-31, not built).
 - Held by: ModelDownloadTests
 - Where: src/AxChatLocal.Core/ModelDownload.cs, ModelDownload.MatchesAsync; src/AxChatLocal.Core/ModelDownload.cs, ModelDownload.Taken
 
@@ -697,7 +697,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: trust
 - Why: Claude Code started this way does not ask before it works in a folder, and a folder from elsewhere can hold files Claude Code obeys (docs/axChatCloud/stream-mode.md SM-7).
 - Cost: One question per new folder.
-- Turn back: The maintainer's to decide. Claude Code would work in any folder the window is pointed at. The no default follows rule 11; his decision of 2026-11-27 (docs/axKit/SPEC.md AX-6.4), not built, that every question start on its confirming answer (but the update notice, which starts on Later, AX-3.1, the maintainer's decision of 2026-12-22, and a form of a first start, which never starts on yes, docs/axKit/plan.md, phase 2, 11) would change it.
+- Turn back: The maintainer's to decide. Claude Code would work in any folder the window is pointed at. The no default follows rule 11.
 - Held by: FolderTrustTests, RefusingDefaultTests.The_folders_trust_question_answers_no_to_Enter_and_Escape
 - Where: src/AxChatCloud/MainForm.Stream.cs, MainForm.AskStreamTrust; src/AxChatCloud/MainForm.Stream.cs, MainForm.StartStream
 
@@ -707,7 +707,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: trust
 - Why: AI help runs in whatever folder the user is in; a folder's .mcp.json and hooks would start that folder's programs the moment the user asks a question (docs/axKit/ai-help.md AH-2.6).
 - Cost: AI help's Claude Code has none of the folder's own tools.
-- Turn back: The maintainer's to decide. A question of AI help would run a folder's programs.
+- Turn back: The maintainer's to decide. A question of AI help would run a folder's programs. AI help is retired (2026-12-31; docs/axKit/apps-of-7.md, rule 5): the rule goes in the commit that takes it out.
 - Held by: AiTests
 - Where: src/AxKit.Core/Ai/AiRequest.cs, AiRequest.Arguments
 
@@ -717,7 +717,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: trust
 - Why: AI help answers questions about what is on the screen and in the user's files; it is given what reads and nothing that writes or runs (docs/axKit/ai-help.md AH-2.2). Measured 2026-12-29 on Claude Code 2.1.358 (model haiku): with the three read tools allowed ahead by name (--allowedTools Read,Glob,Grep), a file outside the allowed folders was read and answered; with the don't-ask mode and no allow rule, Read, Glob and Grep outside the folders were each denied (Read also through ..) and the allowed folder's file was read. A bare allow rule {"permissions":{"allow":["Read"]}} in the working folder's .claude/settings.local.json, where a lasting yes given in axHelp's Claude Code lands, opened the outside file even in the don't-ask mode; the same rule in .claude/settings.json was denied; with --setting-sources user,project the rule in settings.local.json was denied and the allowed folder's read answered. A path rule Read(//C:/.../**) was not seen to allow anything. Not measured: a bare allow rule in the user's own settings.
 - Cost: AI help answers from what it reads in the folders; axKit gives it no tool to change a file or run a command, and a read outside the folders is refused. A lasting yes given in axHelp's Claude Code does not widen a question of AI help (its settings.local.json is not read); the user's and the project's settings are.
-- Turn back: The maintainer's to decide. A question of AI help could read any file of the computer, or change files or run commands.
+- Turn back: The maintainer's to decide. A question of AI help could read any file of the computer, or change files or run commands. AI help is retired (2026-12-31; docs/axKit/apps-of-7.md, rule 5): the rule goes in the commit that takes it out.
 - Held by: AiTests.No_allowedTools_is_on_the_line_and_the_dont_ask_mode_is, AiTests.The_working_folders_local_settings_are_not_read_the_users_and_the_projects_are, AiTests.The_command_line_is_print_mode_in_the_dont_ask_mode_the_other_folders_the_model_and_the_session
 - Where: src/AxKit.Core/Ai/AiRequest.cs, AiRequest.Arguments
 
@@ -727,7 +727,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: trust
 - Why: A folder's settings, skills, agents and commands can make Claude Code start programs; the user should know before a conversation starts there (docs/axKit/ai-help.md AH-7.8).
 - Cost: A question when such a file is new or changed.
-- Turn back: The maintainer's to decide. A folder's files would steer Claude Code unseen. The Cancel default follows rule 11; his decision of 2026-11-27 (docs/axKit/SPEC.md AX-6.4), not built, that every question start on its confirming answer (but the update notice, which starts on Later, AX-3.1, the maintainer's decision of 2026-12-22, and a form of a first start, which never starts on yes, docs/axKit/plan.md, phase 2, 11) would change it.
+- Turn back: The maintainer's to decide. A folder's files would steer Claude Code unseen. The Cancel default follows rule 11. axHelp's Claude Code goes when axHelp is local (docs/axKit/apps-of-7.md, rule 4), and this rule with it, not before.
 - Held by: AiFolderCheckTests, RefusingDefaultTests.The_working_folders_files_question_answers_cancel_to_Enter_and_Escape
 - Where: src/AxHelp/HelpForm.cs, HelpForm.OpenConversation; src/AxHelp/HelpForm.cs, HelpForm.StartConversationHidden
 
@@ -737,7 +737,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: trust
 - Why: A list's file can come from anywhere (a shared folder, a clone, an AI that wrote it) and names a program to run on the selected item (SECURITY.md; docs/axList/forms-framework.md section 7).
 - Cost: A question at an action's first run and after every change to it.
-- Turn back: The maintainer's to decide. Opening a list from elsewhere could run its programs. The Cancel default follows rule 11; his decision of 2026-11-27 (docs/axKit/SPEC.md AX-6.4), not built, that every question start on its confirming answer (but the update notice, which starts on Later, AX-3.1, the maintainer's decision of 2026-12-22, and a form of a first start, which never starts on yes, docs/axKit/plan.md, phase 2, 11) would change it.
+- Turn back: The maintainer's to decide. Opening a list from elsewhere could run its programs. The Cancel default follows rule 11. Decided 2026-12-31, not built: the actions that run a program are axWorkflow's alone, each command run in axTerminal (docs/axKit/SPEC.md AX-11.27).
 - Held by: ListActionsTests, RefusingDefaultTests.A_list_actions_run_question_answers_cancel_to_Enter_and_Escape
 - Where: src/AxList.Core/ListActions.cs, ListActions.Accepted; src/AxList/TaskForm.Actions.cs, TaskForm.StartRun; src/AxList/TaskForm.Actions.cs, TaskForm.StartTerminal
 
@@ -797,7 +797,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: trust
 - Why: A workflow from elsewhere could otherwise write over the user's files or settings, or the settings and agreements the run's own windows start with (docs/axWorkflow/SPEC.md AU-6b.8, AU-D11).
 - Cost: A workflow's files stay in its run's folder, and a workflow that runs a command, writes its windows' settings, starts a window with a program or a record file it names, or is live asks once before each run.
-- Turn back: The maintainer's to decide. A workflow could write anywhere the user can. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.27), not built: the statement of a workflow, and the lock by which the user approves it, take the place of this rule's question; a workflow that is not locked acts only in the windows its own run started, and nothing of its consent is remembered between runs (his answer of the same day on the editor's readings). Until they are built the rule holds as written.
+- Turn back: The maintainer's to decide. A workflow could write anywhere the user can. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.27), not built: the statement of a workflow, and the lock by which the user approves it, take the place of this rule's question; a workflow that is not locked acts only in the windows its own run started, and nothing of its consent is remembered between runs (his answer of the same day on the editor's readings). His answers of 2026-12-31, not built: every command of a workflow runs in axTerminal, no program changes a stored workflow, and no workflow goes past its windows' permissions. Until they are built the rule holds as written.
 - Held by: SensitiveStepsTests.The_window_runs_every_workflow_hosted_and_confined, WorkflowConfinementTests, WorkflowSettingsQuestionTests
 - Where: src/AxWorkflow.Core/Run.cs, Run.StepOf; src/AxWorkflow.Core/ScriptLines.cs, ScriptLines.Inside; src/AxWorkflow.Core/ScriptLines.cs, ScriptLines.Outside; src/AxWorkflow.Core/ScriptLines.cs, ScriptLines.SettingsWritten; src/AxWorkflow.Core/ScriptLines.cs, ScriptLines.Started; src/AxWorkflow.Core/ScriptLines.cs, ScriptLines.StartWrites; src/AxWorkflow.Core/ScriptLines.cs, ScriptLines.Untaken; src/AxWorkflow/AutomateForm.Run.cs, AutomateForm.RunJobs
 
@@ -988,7 +988,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: secrets
 - Why: The screenshot goes to Claude with the user's question; a sensitive window in the picture would hand its passwords or conversation to the AI (docs/axKit/threat-model.md).
 - Cost: The user moves the sensitive window away before asking about the screen.
-- Turn back: The maintainer's to decide. A sensitive window's content would reach the AI.
+- Turn back: The maintainer's to decide. A sensitive window's content would reach the AI. Once axHelp is local, with no AI, the picture stays on this computer unless the user sends it to axAI (docs/axKit/apps-of-7.md, rule 4; not built).
 - Held by: ScreenshotWindowTests
 - Where: src/AxHelp.Core/ScreenshotWindow.cs, ScreenshotWindow.Refusal
 
@@ -1028,7 +1028,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: user-privacy
 - Why: The recent actions, the log and reports are read by AI help and sent with reports; an entry's name or a copied text there would leak what the sensitive app keeps (docs/axKit/road-to-6.md section 4, point 8: nothing of its content, whatever the door's state).
 - Cost: The recent actions of a sensitive app say what was done, not to what.
-- Turn back: The maintainer's to decide. A sensitive app's content would reach AI help and reports. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.25), not built: axChatLocal leaves the sensitive apps and is held as axChatCloud is, so it leaves this rule; axHelp joins the protected apps and gains it. Until that change is made, in the code, the specifications and these rules together, the rule holds as written.
+- Turn back: The maintainer's to decide. A sensitive app's content would reach AI help, which is retired and goes in a commit of its own (2026-12-31), and reports. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.25), not built: axChatLocal stays under this rule as it is, and with axChatCloud becomes axAI, which is protected and has it (2026-12-31); axHelp joins the protected apps and gains it. Until that change is made, in the code, the specifications and these rules together, the rule holds as written.
 - Held by: SensitiveRecordTests, SensitiveCallSiteTests, RecentActionsTests.A_sensitive_window_records_a_notice_by_its_fixed_words_and_never_by_its_title
 - Where: src/AxKit.Core/RecentActions.cs, RecentActions.NoticeText
 
@@ -1038,7 +1038,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: user-privacy
 - Why: The log's tail goes into a report; a sensitive app's log can still hold a path in an exception's text.
 - Cost: A report from axPass, axClipboard or axChatLocal has no log to help the maintainer.
-- Turn back: The maintainer's to decide. A path of a sensitive app's could reach a report. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.25), not built: axChatLocal leaves the sensitive apps and is held as axChatCloud is, so it leaves this rule; axHelp joins the protected apps and gains it. Until that change is made, in the code, the specifications and these rules together, the rule holds as written.
+- Turn back: The maintainer's to decide. A path of a sensitive app's could reach a report. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.25), not built: axChatLocal stays under this rule as it is, and with axChatCloud becomes axAI, which is protected and has it (2026-12-31); axHelp joins the protected apps and gains it. Until that change is made, in the code, the specifications and these rules together, the rule holds as written.
 - Held by: ReportPrivacyTests.A_sensitive_window_s_report_takes_no_log_line
 - Where: src/AxKit.Core/Reports/ReportPrivacy.cs, ReportPrivacy.LogLinesOf
 
@@ -1078,7 +1078,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: user-privacy
 - Why: The arguments can name the database axPass opens, and the log's tail goes into reports (docs/axKit/mcp.md MC-4.6).
 - Cost: The log does not say which database axPass was started on.
-- Turn back: The maintainer's to decide. A database's path would go into the log. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.25), not built: axChatLocal leaves the sensitive apps and is held as axChatCloud is, so it leaves this rule; axHelp joins the protected apps and gains it. Until that change is made, in the code, the specifications and these rules together, the rule holds as written.
+- Turn back: The maintainer's to decide. A database's path would go into the log. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.25), not built: axChatLocal stays under this rule as it is, and with axChatCloud becomes axAI, which is protected and has it (2026-12-31); axHelp joins the protected apps and gains it. Until that change is made, in the code, the specifications and these rules together, the rule holds as written.
 - Held by: CommandLineTextTests.A_sensitive_app_s_start_line_counts_its_arguments
 - Where: src/AxKit.Forms/AppHost.cs, AppHost.Run
 
@@ -1088,7 +1088,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: local-first
 - Why: CLAUDE.md rule 8 and PRIVACY.md promise every standalone app works with the network off and name exactly where axKit's code makes a request; a new request anywhere else would break that promise unseen.
 - Cost: A new network feature needs its documents changed in the same commit.
-- Turn back: The maintainer's to decide, with PRIVACY.md, README.md and SECURITY.md in the same commit.
+- Turn back: The maintainer's to decide, with PRIVACY.md, README.md and SECURITY.md in the same commit. Decided 2026-12-31, not built (docs/axKit/apps-of-7.md, rule 1 and "What moves by rule 1"): a local app makes no network request, and every connection of axKit's is an entry of axNetwork's; until each has moved the rule holds as written.
 - Held by: LocalFirstTests.Only_the_four_places_reach_the_network, DataFlowsTests
 - Where: src/AxKit.Core/AxKitHttp.cs, AxKitHttp; tools/outside-calls.ps1, outside src
 
@@ -1098,7 +1098,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: local-first
 - Why: The server gets the whole conversation and the key; a name that resolves outside, or an address typed by mistake, would send them across the internet (docs/axChatLocal/SPEC.md CH-7.2, since 2026-12-02).
 - Cost: A chat server on the internet cannot be used from axChatLocal.
-- Turn back: The maintainer's to decide. Private conversations could leave the local network.
+- Turn back: The maintainer's to decide. Private conversations could leave the local network. Decided 2026-12-31, not built: axAI connects to any endpoint the user names, on another computer too (docs/axKit/apps-of-7.md, rule 3); until axAI is built the rule holds as written.
 - Held by: AddressRuleTests
 - Where: src/AxChatLocal.Core/AddressRule.cs, AddressRule.AddressesFor; src/AxChatLocal.Core/AddressRule.cs, AddressRule.Check
 
@@ -1118,7 +1118,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: local-first
 - Why: The sending token ships in every copy and can read every issue of the reports repository, so a report's content must be unreadable there (SECURITY.md; docs/axKit/reports.md RP-6.7, RP-6.9).
 - Cost: A report the seal fails on is not sent; the user tries again or sends it another way. A file another program put into the reports folder is sent with the user's next Send.
-- Turn back: The maintainer's to decide. Sent plain, a report could be read with the token anyone can take.
+- Turn back: The maintainer's to decide. Sent plain, a report could be read with the token anyone can take. F4 stays in every window and writes the sealed report; axNetwork sends it, and this rule and SR-101 move with the sending (decided 2026-12-31, not built).
 - Held by: ReportSenderTests.A_report_that_cannot_be_sealed_is_never_sent_plain, ReportSealTests
 - Where: src/AxKit.Core/Reports/ReportSender.cs, ReportSender.SendUnsentAsync
 
@@ -1158,7 +1158,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: secrets
 - Why: The maintainer's decision of 2026-12-19 (docs/axTemplate/SPEC.md TP-4.9, TP-4.10, TP-D11), on a reader's findings: a copy key sent to take a selection is Copy password on a row of axPass, copies files in axFile, ends the running command in a terminal that is not on the console list, and costs the user's clipboard; a password field's text or a sensitive window's would reach the launcher's field, which NVDA reads, or a template file; and a paste into a place that moved would put the wrong text over the user's. His yes of 2026-12-21 to the selection as the title of axList's Add a task (docs/axList/SPEC.md TK-10.1) brought that key under the same rule, through the same take; his decision of the same day that axOpen's key opens its search with the selection (docs/axOpen/SPEC.md AS-4.5) brought that key under it as well. His word of 2026-12-22 (docs/axKit/SPEC.md AX-8.11a: "all apps in and out of axkit should just act on the selection, people need to be aware of their actions") brought axClipboard's hotkey and axHelp's conversation hotkey under it, through the same launch sequence, with the brief's rule of that day that no start by a program, axKit Tools among them, takes another program's selection. The decision of 2026-12-23: the refusals are judged of one window, so the text is read from that window alone; and a test run takes from its own processes' windows alone, so that the scripts played with NVDA on the user's desktop hear the take itself, while the take and Put in of a run read no window but one of the run's own processes.
 - Cost: Where a program gives no text to UI Automation, the three keys take nothing and say so: the user selects nothing there and uses the launcher's own search; Add a task opens with an empty title, axOpen and axClipboard with an empty search field, and axHelp's conversation with nothing added. A sensitive app's window (axClipboard, axPass, axChatLocal) never gives its text to them.
-- Turn back: The maintainer's to decide. A password could become a template or be read aloud, and a lookup could run a command in another window. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.25), not built: axChatLocal leaves the sensitive apps and is held as axChatCloud is, so it leaves this rule; axHelp joins the protected apps and gains it. Until that change is made, in the code, the specifications and these rules together, the rule holds as written.
+- Turn back: The maintainer's to decide. A password could become a template or be read aloud, and a lookup could run a command in another window. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.25), not built: axChatLocal stays under this rule as it is, and with axChatCloud becomes axAI, which is protected and has it (2026-12-31); axHelp joins the protected apps and gains it. Until that change is made, in the code, the specifications and these rules together, the rule holds as written.
 - Held by: TakeInHandSourceTests, SensitiveWindowTests, StartSelectionSourceTests, LaunchSequenceSourceTests, LaunchSelectionTests, HelpTests.The_hotkey_takes_nothing_from_the_conversation_itself
 - Where: src/AxKit.Forms/FocusedText.cs, FocusedText.FocusedIn; src/AxKit.Forms/LaunchSelection.cs, LaunchSelection.FrontToTakeFrom; src/AxKit.Forms/LaunchSelection.cs, LaunchSelection.Take; src/AxKit.Forms/LaunchSelection.cs, LaunchSelection.TakeAsync; src/AxKit.Forms/LaunchSelection.cs, LaunchSelection.TakeInHandAsync; src/AxKit.Forms/LaunchSelection.cs, LaunchSelection.WindowOfRun; src/AxKit.Forms/SelectionInFront.cs, SelectionInFront.InHand; src/AxKit.Forms/SelectionInFront.cs, SelectionInFront.SensitiveOrUntold
 

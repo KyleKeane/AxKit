@@ -1564,14 +1564,14 @@ public sealed class CapabilitiesTests
         JsonNode Box(string id) => permissions.SelectMany(permission => Items(permission!["boxes"])).Single(box => Word(box, "id") == id);
         Box("save-without-asking")["ends"]!.AsArray().Add("twice");
         Box("run-without-asking")["scopes"]!.AsArray().Add("this app");
-        Box("copy-without-asking")["role"] = "Nobody";
+        Box("save-without-asking")["role"] = "Nobody";
         var found = Problems(file, rows);
         Assert.Contains("The permissions have one door, Ask, and it stands first.", found);
         Assert.Contains("The permission Read does not say what he hears or its sentence.", found);
         Assert.Contains("The permission Edit here has scopes that are not of: axKit's default, this app, this session.", found);
         Assert.Contains("The box save-without-asking ends the asking by twice, which is not of the closed list.", found);
         Assert.Contains("The box run-without-asking is given this app, where its permission is not.", found);
-        Assert.Contains("The box copy-without-asking is placed at Nobody, which is no role.", found);
+        Assert.Contains("The box save-without-asking is placed at Nobody, which is no role.", found);
 
         // The roles: the first without the door, one adding what is no permission, one adding what another added,
         // one given where not everything it holds may be set.

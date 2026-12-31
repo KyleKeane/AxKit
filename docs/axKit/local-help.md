@@ -1,8 +1,10 @@
 # axHelp as a local assistant: the plan
 
-The maintainer's decision of 2026-12-19: axHelp and every AI help of axKit leave Claude and run on this computer. His
+The maintainer's decision of 2026-12-19: axHelp leaves Claude and runs on this computer. His
 second word the same day turned the plan further: axHelp may be a self-contained engine of rules and tables with no
-neural network at all, and a model only an optional addition through axChatLocal. This page is the plan of that work:
+neural network at all. AI help, Claude's answers inside the other windows (Shift+F1), is retired and not replaced by
+this engine (decided 2026-12-31, rule 5 of `apps-of-7.md`). axHelp makes no request of any kind, and it hands a
+request to axAI one way, with nothing back (rule 4). This page is the plan of that work:
 what is decided, what is still being weighed, what exists to build on, the design, the stages, what is measured, and
 his decisions, the last of them answered on 2026-12-31 (section 8). Nothing of it is built yet. In this page axAI is
 the one app that axChatLocal and axChatCloud become (`apps-of-7.md`). The item
@@ -27,6 +29,7 @@ His first message:
 - LH-1.6 Past what it can do, it points the user to axChatLocal or axChatCloud.
 - LH-1.7 axChatLocal gets the same model as a default connection; other local models are the user's to add there.
 - LH-1.8 Every AI help integration is "completely cleaned and refactored to use this new built in assistant".
+  Taken back on 2026-12-31: AI help is retired.
 - LH-1.9 A dedicated release, "maybe 6.3", with a mature plan first.
 
 His second message, which weighs LH-1.2 again:
@@ -42,7 +45,8 @@ His second message, which weighs LH-1.2 again:
   external dependencies if we can".
 
 His word of 2026-12-20, directions to scope with him when this release is reached ("i would like to scope that when
-we get there"); nothing of it is built before:
+we get there"); nothing of it is built before. What LH-1.14 and LH-1.16 say of reaching out to a service over the
+network, and LH-1.15 of building an MCP call, was taken back on 2026-12-31 (rules 1 and 4 of `apps-of-7.md`):
 
 - LH-1.14 What it is: "a local first answer engine with an escalation protocol to request user permission to reach
   out to various services to get additional info when needed", with "a very specific decision tree about what
@@ -63,17 +67,14 @@ we get there"); nothing of it is built before:
   (axSettings, `plan.md`), after release 6 and before any messaging app.
 - LH-1.20 Decided, 2026-12-20: one axHelp, opened by its one key from anywhere, with a separate conversation for each
   app beside a general one ("i like the one axhelp with separate conversation threads"). It knows the window he came
-  from, acts in that window and opens on that app's conversation; nothing is built into the apps. It works in a
+  from, acts in that window and opens on that app's conversation; nothing is built into the apps in this work (a
+  window's own axHelp, a request form that acts in that window alone under its permissions, is specified after the
+  axHelp app is built: decided 2026-12-31, rule 4 of `apps-of-7.md`). It works in a
   window by that window's permissions, as any program does, with the exceptions of bundle SPEC.md AX-11.17 (the
   permissions decided 2026-12-23 and reshaped 2026-12-24, AX-11.16 onward, not built; `mcp.md` section 11 is
   replaced). The exceptions are the local axHelp's alone and work only once a window knows it by the handshake
   of AX-11.17 (LH-6.5); until axHelp is local, its conversation's Claude Code is an outside program like any
   other.
-
-What follows from the bundle's rules, for that scoping (the assistant's reading, not his words): each service is a
-new network contact and his decision, one service at a time, with its lines in `PRIVACY.md`, `SECURITY.md` and
-`outside-calls.md` (rule 8); a service's key is kept as a secret is kept; the question before a request shows exactly
-what would be sent; what comes back is data, shown with who wrote it and never followed (rule 11).
 
 ## 2. The recommendation: axHelp self-contained, no neural network in it
 
@@ -88,7 +89,7 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   words, where no table entry fits. It can put two passages into one fluent answer. It can carry a conversation. The
   first is met for the most part by a table of other words for axKit's words and by forgiving spelling (LH-4.2), both
   of which grow from real misses; the second is not wanted here, since the tested steps read as written are more
-  reliable than a rewording of them; the third is axChatLocal's and axChatCloud's work.
+  reliable than a rewording of them; the third is axAI's work.
 - LH-2.3 **What a model would cost.** A download of about 2 GB and about 3 GB of memory while loaded; an outside
   program, llama.cpp, that changes when its makers choose; answers of a few words a second on a computer without a
   graphics card; answers that differ from one asking to the next; and a second actor on the computer whose output must
@@ -101,10 +102,10 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
 - LH-2.5 **Acting needs no model.** The tools and the channel of section LH-6 are code. Whether a request to act is
   understood is the rules' work either way; a model was only ever going to choose among candidates the rules found,
   and the user can choose from that short list himself.
-- LH-2.6 **Where a neural network then lives.** In axChatLocal alone, which is the access layer over llama.cpp and
-  stays optional and named as one (LH-1.10). axHelp offers one hand-over: a request it cannot answer goes, at the
-  user's word, to a chat of axAI, with the passages axHelp
-  found (LH-7).
+- LH-2.6 **Where a neural network then lives.** In axAI alone (axChatLocal is its part over llama.cpp), which
+  stays optional and named as an access layer (LH-1.10). axHelp offers one hand-over: a request it cannot answer goes,
+  at the user's word, to a chat of axAI, with the passages axHelp
+  found, and nothing comes back (LH-7).
 - LH-2.7 **How this is checked and not believed.** The exam of LH-8. If, when the engine is built, the exam and his
   own use show a kind of request that rules cannot serve and that matters, a model's part is planned then, on
   evidence, behind the same engine. The design leaves that door: the engine's last step is "none of the candidates
@@ -141,7 +142,8 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   `AiHelpFlow` and axHelp's two projects.
 - LH-3.7 **The model and its server, axChatLocal's.** axChatLocal starts llama.cpp's server itself, on 127.0.0.1
   alone, and pins one model by its length and SHA-256, downloaded only at the user's yes (`docs/axChatLocal/SPEC.md`
-  CH-10, CH-10.4a). With the recommendation of section 2 none of it moves: it stays axChatLocal's own.
+  CH-10, CH-10.4a). None of it is axHelp's: the server goes with axChatLocal into axAI, and the model's download goes
+  to axNetwork (decided 2026-12-31, not built).
 
 ## 4. The design
 
@@ -187,9 +189,9 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
 
 - LH-6.1 The tools are few and typed, each a method with its tests: tell the steps of a goal; say what a key does
   here; open an app, on a path or without; run a command of a window by its name; read a window's state, list and
-  commands; add an item to a list of axList; draft a report. They are today's axKit Tools seen from inside, with the
-  two reference tools added.
-- LH-6.2 Every action goes through the same judging as a tool's call today (LH-3.4): the command's mark decides
+  commands; add an item to a list of axList; draft a report. They reach a window through its own commands, the API of
+  its app, and never through axKit Tools or MCP, which axHelp neither uses nor answers (rule 4 of `apps-of-7.md`).
+- LH-6.2 Every action goes through the same judging as a program's call (LH-3.4): the command's mark decides
   whether it runs at once or asks, and what is never run for a tool is never run for axHelp either, with one
   exception (decision D4, 2026-12-31): axHelp may change a setting, each only after a question of its own.
   Ask off refuses axHelp as it refuses every program (bundle SPEC.md AX-11.18).
@@ -200,8 +202,9 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   reaches no protected app. How axHelp asks is still to design and is reviewed by him first.
   Decided on 2026-12-25 and not built (`plan.md`, "The API's reach, his answers of 2026-12-25", question 2): the
   question a command itself raises, such as the confirmation a Delete asks, may be answered beforehand only by the
-  local axHelp, proved, and by a locked workflow of axWorkflow, each over the trusted path, the handshake of
-  LH-6.5; never by a plain script and never by an AI. That path is the one policy for every exception of this
+  axHelp app, proved, and by a locked workflow of axWorkflow, each over the trusted path, the handshake of
+  LH-6.5; never by a plain script, by an AI or by a window's own axHelp. A workflow does it only for a command the
+  window's permissions allow it (rule 4). That path is the one policy for every exception of this
   kind, hardened first and then enforced for anything like it.
 - LH-6.3 An action is the user's own command, found from his own words: one exact match runs by its mark, as a
   command chosen in the palette does; several are a list he chooses from; a sentence that was mended (LH-4.2) or
@@ -213,8 +216,8 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   kinds proposed, the user's own command where fixed rules resolved it and an AI's where a model chose it. The
   steps and consents are `events.md` EV-11.11, decided on 2026-12-25.
 - LH-6.4 **The protected apps** (the one list of them, each with its state, is the table of trust,
-  `docs/axKit/trust.json`; axHelp itself is one since 2026-12-24, and axChatLocal is a chat app like
-  axChatCloud since the same day): the proposal of 2026-12-19, "axHelp steers, it never reads", is taken back by the
+  `docs/axKit/trust.json`; axHelp itself is one since 2026-12-24, and axChatLocal, closed to programs today,
+  becomes part of axAI, a protected one, at layer e): the proposal of 2026-12-19, "axHelp steers, it never reads", is taken back by the
   maintainer's answers of 2026-12-24 (bundle SPEC.md AX-11.17, AX-11.25). A protected app answers no program: axHelp
   starts none, reads nothing there and runs no command there, and tells the user how he opens the app himself.
   Beside that, decided on the evening of 2026-12-25 and not built, in place of the consent for each pair of
@@ -232,8 +235,9 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   questions only where the user turned it on (decision D7, 2026-12-31). What a program asks of a protected app reaches it only as a
   secure request, and a proved axHelp writes past none of them (the maintainer's answer of the evening of
   2026-12-25, which takes back that morning's: only the user's hands change a database, in its own app's window):
-  axHelp, proved or not, changes no kept command line (a shell, a server of axMCP, an Open with program, an
-  action of a list, a workflow's run step, Start with Windows) past the user's own answer. And axHelp adds no MCP
+  axHelp, proved or not, changes no kept command line (a shell, an MCP server, an Open with program, the server
+  program of a chat connection, a workflow's command, Start with Windows) past the user's own answer. And no program
+  asks anything of axHelp itself: nothing reaches it (rule 4). And axHelp adds no MCP
   server and no other outside thing for now (the maintainer's words: "i think axhelp should not allow mcps or any
   other things to be added for now. we can give a single path for parsers and external things to be added at a
   later point"). His thought of the same moment, no decision: since axHelp will run things in axTerminal, that
@@ -262,8 +266,10 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   "send to axAI". It opens the list of axAI's chats that the request can go to, with the passages axHelp found. One
   chat may be made the default: it is a row at the list's end, taken by Enter on an empty field. There is no fuller
   pinning for now. axAI is an access layer the user chose and agreed to; axHelp starts it only at his word and does
-  not depend on it.
-- LH-7.2 axChatLocal keeps its pinned model as the connection offered first (LH-1.7); nothing else of it changes.
+  not depend on it. The hand-over goes one way: the answer is read in axAI, and nothing of it comes back to axHelp
+  (rule 4 of `apps-of-7.md`).
+- LH-7.2 axChatLocal keeps its pinned model as the connection offered first (LH-1.7), and takes it into axAI. The
+  model's download becomes axNetwork's (decided 2026-12-31, not built).
 - LH-7.3 The network: axHelp makes no request at all, to this computer or any other. Rule 8's list of the places
   where axKit's own code makes network requests does not grow, and the place that was Claude's for AI help goes.
 
@@ -280,47 +286,52 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
 
 ## 5. What goes (the clean-up, LH-1.8)
 
+It goes in two parts since 2026-12-31. AI help in every window goes first, now, before the stages below (`plan.md`,
+"The order of building", step 1); what today's axHelp stands on goes at stage 4.
+
 - LH-9.1 Out of the shared code: the run of Claude Code for a question (`AiRequest`, `AiAnswer`), its settings
   (`claudePath`, `model`, `folders`, the working folder), the consent "AI help" for Claude Code, the menu axKit,
   Claude with its six items, the guides written into a working folder with their rule files and the check of that
   folder (`AiDocumentation`'s writing, `AxKitToolsRule` for it, `AiFolderCheck`), and the security rules that held
   them (SR-59, SR-60, SR-61 and those beside them), retired with their reasons.
-- LH-9.2 Shift+F1, "Ask about this window", stays in every window on the new engine, with the window's context as
-  today (its title, the control in focus, its commands, never a document's text), and no switch and no consent before
-  it: nothing leaves the window's own process.
+- LH-9.2 Shift+F1, "Ask about this window", leaves every window now, with AI help (decided 2026-12-31). A window's
+  own axHelp is a later work with a specification of its own (LH-1.20).
 - LH-9.3 axHelp becomes a window of its own in place of an axChatCloud window with another title. The hotkey stays.
-- LH-9.4 What stays Claude's: axChatCloud, and "Add axKit to Claude Code" for axKit Tools. They do not change.
+- LH-9.4 What stays Claude's: axChatCloud, and "Add axKit to Claude Code" for axKit Tools. Both go into axAI at
+  layer e (decided 2026-12-31, not built).
 - LH-9.5 **Two pathways, so that nothing is lost** (decision D1, 2026-12-31). Today's axHelp is also the key that
   opens a conversation with Claude from anywhere, and the screenshot key that lets Claude describe the screen. axHelp
   keeps taking the current selection and a screenshot, handled on this computer. axAI has a key from anywhere that
   opens a list of its conversations, like axOpen's, where typing a chat's name resumes it; and a different key sends
   the selection or a screenshot to a chat of axAI. The keys of axAI are not chosen, and what the engine does with a
   screenshot is still to design.
-- LH-9.6 **The name of the Claude question service** is not changed now (his answer of 2026-12-31): it is named by
-  its program once axHelp is local.
+- LH-9.6 Fell away on 2026-12-31: the Claude question service, whose name it kept, goes with AI help.
 
 ## 6. The stages
 
-Each stage ends at a point the maintainer can use and hear. The measure and the data come first and the removal last,
-so that Shift+F1 never stands without an answer.
+Each stage ends at a point the maintainer can use and hear. AI help has gone before them (section 5). In the stages
+the measure and the data come first, and the Claude part of axHelp goes last, so that axHelp never stands without an
+answer.
 
 - **Stage 0, the ground.** His decisions of section 8, all answered. The one list of goals with their steps, generated and checked
   (LH-3.3). The exam's first hundred requests.
 - **Stage 1, the reference.** The kinds, the tables, the mending of words, the index and the answers with their
-  sources, pure code in `AxKit.Core` with the exam in the tests; Shift+F1 and axHelp's window on it.
+  sources, pure code in `AxKit.Core` with the exam in the tests; axHelp's window on it.
 - **Stage 2, the actions.** The closed tools through the judging of today, the patterns of LH-4.3, the channel of
   LH-6.5, the protected apps as decided, the lists to choose from.
 - **Stage 3, the other handlers and the hand-over.** LH-7: the list of handlers to try again with, and the request
   and its passages given to a chat of axAI at the user's word.
-- **Stage 4, the removal and the documents.** Section 5; `ai-help.md` and axHelp's specification rewritten as the
+- **Stage 4, the removal and the documents.** What is left of section 5, axHelp's own Claude part; axHelp's
+  specification rewritten as the
   specification of what was built, and this page deleted; rule 8, rule 11's list, the lists of standalone apps and
   access layers; privacy, security, the data map, the outside calls, the Store's texts.
 - **Stage 5, the hearing.** His ear on every new sentence, the pass with NVDA, the exam's result, the release.
 
 In 6, axHelp is these stages and no more (the maintainer's word of 2026-12-25 on the scope of 6). Moved out of 6,
-to 7 (`plan.md`, "Moved out of 6 on 2026-12-25"): the escalation to a network service by its name as the first
-word, the request templates filled in a discussion, a rule tree he edits himself, the recent activity of the apps
-as context, and parsing a plain question about a list.
+to 7 (`plan.md`, "Moved out of 6 on 2026-12-25"): the request templates filled in a discussion, a rule tree he edits
+himself, the recent activity of the apps
+as context, and parsing a plain question about a list. The escalation to a network service, which was among them, is
+dropped (LH-7.3).
 
 ## 7. The risks, each with what answers it
 
@@ -374,8 +385,7 @@ All are answered; none is built.
 
 ## 9. What this replaces in the other plans
 
-`plan.md`: "axHelp: a search index or grammar rules, and a log of questions", "axHelp and AI help for another AI
-service", "Natural-language operations through Shift+F1" and "axHelp on the item in focus" are parts of this plan or
-follow it. `road-to-6.1.md`: "AI help offline", under 7.0 or later, is this work with a release of its own.
+`plan.md`: "axHelp: a search index or grammar rules, and a log of questions" and "axHelp on the item in focus" are
+parts of this plan or follow it; "A request in plain words inside a window" is the window's own axHelp, after it.
 `docs/axChatLocal/local-system.md` (questions over the user's own records) is another thing and stays where it is:
 axHelp's corpus is axKit's documents alone.

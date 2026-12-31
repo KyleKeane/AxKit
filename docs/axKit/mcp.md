@@ -166,7 +166,8 @@ in each:
 
   Decided, not built (bundle SPEC.md AX-11.25, MC-12.6): the sensitive apps become the protected apps, whose one
   list is the table of trust (`docs/axKit/trust.json`), and axChatLocal becomes a chat app under the permissions, treated as axChatCloud is in every rule, so
-  that the privacy rules it holds here as a sensitive app go; a protected app's window answers no program and is on
+  that the privacy rules it holds here as a sensitive app go, until axChatLocal, axChatCloud and axMCP become axAI at
+  layer e, a protected app; a protected app's window answers no program and is on
   no list, and the door and its question (Read, Read and control) go with the gate of layer a, nothing taking their
   place. The change is made in the code, the specifications, the security rules and the table of capabilities
   together; until then MC-4.6 stands as written.
@@ -516,7 +517,8 @@ The doors, the pipes and the tools:
   that asks again at once after "not known" can still start the app a second time: the priorities list has it.
 - MC-5.2 **The audit log**, `%LOCALAPPDATA%\AxKit\mcp-audit.log`, its lines as MC-6.6 says: axKit menu, axKit Tools,
   Read the log opens it in axRead (MC-6.1).
-- MC-6.8 **Added to Claude Code**: Claude Code found where axChatCloud finds it (`AxKit.Core/ClaudeCodeProgram`, one
+- MC-6.8 **Added to Claude Code** (decided 2026-12-31, not built: the command leaves every window and moves to axAI):
+  Claude Code found where axChatCloud finds it (`AxKit.Core/ClaudeCodeProgram`, one
   search for both, axChatCloud FR-1.2: `claude.exe` or `claude.cmd` in every PATH folder, then its
   installer's `%USERPROFILE%\.local\bin\claude.exe`, then npm's `%APPDATA%\npm\claude.cmd`; a `.cmd` runs through
   cmd.exe by FR-1.2's rule, every argument quoted, and a path holding a percent sign, an exclamation mark or a double
@@ -1295,6 +1297,11 @@ The second part of the request of 2026-11-10: data, not keys. An AI client (axHe
 reminder or a task to the user's axList lists by words ("remind me next week to call the dentist") and reads the
 lists without driving the window. axList's own side is `docs/axList/SPEC.md` section 7c (TK-8).
 
+Decided 2026-12-31, not built: a list is one file, never a folder, and while a window holds it that window is its one
+writer, so a tool's change comes through it. The change goes in at once under the window's permission, said, logged
+and taken back by Ctrl+Z; what the user is on changes only by the window's own commands (rules 6 and 7 of
+`apps-of-7.md`; bundle SPEC.md AX-11.24, AX-11.25). Below, a list's folder is what is built.
+
 - MC-8.1 **The shape.** A typed data tool belongs to one app (`McpTools.AppTools`: the tool, the app's verb, whether
   it changes something). The broker sends it to the newest open window of that app as the pipe's `app` request (the
   tool, its arguments, the client's name); the window base refuses what every app refuses
@@ -1428,8 +1435,8 @@ MC-11.7 are kept below with what replaced or changed each, for the documents tha
 
 - MC-11.1 **Everything the user can do in a window, a tool can do there while he allows it** ("axhelp become the main
   operation hub that can in theory do absolutely everything i can do within the app, but only with my permission",
-  given for one window and for a controlled time during the session (whether a limited time returns is open, bundle
-  SPEC.md AX-11.29); to do things himself he switches the tools
+  given for one window and for a controlled time during the session (a permission may be given for 5, 15 or 60
+  minutes and ends by itself: decided 2026-12-31, bundle SPEC.md AX-11.18); to do things himself he switches the tools
   off and runs the program by hand). What stays withheld is short and each has its reason (his word: to be "very
   strategic and essential" about any operation the tools are refused, "since that will become a point of
   friction").
@@ -1444,8 +1451,8 @@ MC-11.7 are kept below with what replaced or changed each, for the documents tha
 - MC-11.5 **The durations** (replaced): a permission is set for this session, for one app across its sessions, or as
   axKit's default, the three scopes of the Permissions form, each permission only in the scopes its reach allows
   (Run commands for the session alone); what ends a session is a setting of each app, its default the most secure
-  value; the plan names these scopes and no limited time, and whether a limited time returns is the maintainer's
-  to say (bundle SPEC.md AX-11.16, AX-11.18, AX-11.29).
+  value; and since 2026-12-31 a permission may also be given for 5, 15 or 60 minutes, after which it ends by itself
+  (bundle SPEC.md AX-11.16, AX-11.18).
 - MC-11.6 **The catalogue, built first** (built 2026-12-20: MC-7.0, *The catalogue*; its page script left on 2026-12-29, `docs/axKit/removed.md`).
   Every command has a generated row that says its mark, whether it takes a
   text and of which kind, and whether it is withheld from the tools and why, from a closed list of reasons; a key
@@ -1502,25 +1509,27 @@ asked.
   to a send covers every later send in that window, which the alert says in plain words. The alert starts on a deny
   and keeps the guards of MC-7.3's question (AX-11.19). The acts of the most dangerous class, a closed list, raise
   a grave alert, which starts on allow and is answered, to allow or to deny, only by a gesture of its own; a plain
-  Enter, Ctrl+Enter, one Shift+Enter and a number answer nothing there, and Shift+Escape closes it with nothing
-  allowed (AX-11.20).
+  Enter, Ctrl+Enter, one Shift+Enter and a number answer nothing there, a plain Enter says which key allows, and
+  Shift+Escape is one deny, with no quiet minute after it (AX-11.20).
 - MC-12.5 **The program's questions.** Unchanged: no program answers what the agent under a window asks the user
   (MC-7.0, SR-22; the maintainer's answer of 2026-12-24, "Never", which took the permission Answer the program's
   questions away).
 - MC-12.6 **The protected apps.** The protected apps take the place of MC-4.6's sensitive apps; the one list of
   them, each with its state, is the table of trust (`docs/axKit/trust.json`), and this page keeps none. axChatLocal
-  goes under the permissions and is treated as axChatCloud is in every rule (AX-11.25). A protected app's window
+  stays closed as it is today until it, axChatCloud and axMCP become
+  axAI, a protected app, at layer e of `plan.md` (the maintainer, 2026-12-31). A protected app's window
   answers no program and is on no list: Ask cannot be turned on there, and no form opens it. `axkit_open` of a
-  protected app stays refused (SR-5), axHelp's too; axChatLocal's, refused today, is judged as any app's under Send
-  to my apps (MC-12.7). No tool of axKit Tools reaches an encrypted database, ever, locked or unlocked: while one
-  is unlocked, only axHelp and axWorkflow read it, each after the user's master password typed in that program,
-  which passes through no door of axKit Tools (AX-11.25; the maintainer's answer of the evening of 2026-12-25,
-  which takes the place of the consent between the protected apps). An ordinary app's encrypted database, a
-  sealed list of axList or axChat's local conversations, is invisible to every tool, with no name and no count,
+  protected app stays refused (SR-5), axHelp's and axChatLocal's too. No tool of axKit Tools reaches an encrypted
+  database, ever, locked or unlocked: while one
+  is unlocked, only axHelp reads it, after the user's master password typed in axHelp,
+  which passes through no door of axKit Tools (AX-11.25; the maintainer's answers of the evening of 2026-12-25 and of
+  2026-12-31, which took axWorkflow out). An ordinary app's encrypted database, a
+  sealed list of axList, is invisible to every tool, with no name and no count,
   and a window in which one is unlocked is closed to programs whole (decided, not built, layer e). Decided on
   2026-12-25 and not built: what a program asks of a protected app waits as a secure request inside that app
   (AX-11.24), and a server of axMCP, like every kept command line, is changed only by the user's hands or by a
-  secure request that nobody writes past (AX-11.21); axMCP stays an ordinary app.
+  secure request that nobody writes past (AX-11.21); axMCP stays an ordinary app until it is part of axAI, and the
+  list of servers is then kept inside axAI, never as a list of axList's (the maintainer, 2026-12-31).
 - MC-12.7 **The tools that name no window.** `axkit_apps`, `axkit_open` and `axkit_draft_report` are judged by the
   permissions set for all of axKit (AX-11.28): listing the apps by Read, opening an app by Send to my apps, which is
   never set for all of axKit, so that `axkit_open` always asks, and a drafted report is sent only by the user's own
@@ -1532,3 +1541,19 @@ asked.
   that is not a read, in a window that is not in front, is said in the axKit window in front, or is not done. Every
   change of a permission, of Ask or of a role is said in its window and written in the log, whoever made it, the
   user's hands among them.
+- MC-12.9 **One table of tools, and two grants** (decided 2026-12-31, not built; rules 8 and 9 of `apps-of-7.md`).
+  Every MCP tool, axKit's own and any other, is one row of the same shape: its name, what it says it does, the values
+  it takes, its permission, what it runs. axKit Tools are the locked exemplar: their rows can be read and never
+  edited. axUtilities' functions are rows as well, each with values in and one value out and no permission to act,
+  since a utility touches no file, window, program, network or AI, and an AI that calls one gains no power by it. Each
+  is off until the user turns it on in axAI, and off again when it changes. An AI started in axKit needs both grants:
+  axAI says which AI has which tools, the window says what any program may do in it, and the stricter wins. An AI
+  started outside axKit meets the window's permissions alone.
+- MC-12.10 **A passage replaced in an open editor** (decided 2026-12-31, not built). A command of the editors by which
+  a program replaces one passage of the open text, under the window's permission, as one step of its undo. It is built
+  before the hold, since a program can then no longer change the file of an open editor by itself (bundle SPEC.md
+  AX-11.24).
+- MC-12.11 **axWorkflow's own MCP** (decided 2026-12-31, not built; `apps-of-7.md`, axWorkflow). It names and runs the
+  workflows the user has offered to AI, one row a workflow, run by name, and reads and changes none. A workflow is
+  offered by a switch that is off at first. An AI may hand in a workflow only as a draft. A workflow it runs stays
+  inside the permissions of the windows it acts in, so the AI gains no power by it.

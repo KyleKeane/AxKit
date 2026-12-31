@@ -373,6 +373,11 @@ asked later the same day; the sentences it changes are named there and at the he
 33. A request's id. **Not spoken in the quick review** (his decision of the same night, on the outcomes of a
     call): the id of a request, the window's id and a count, stands in the log, in the alert's record and in the
     answer, and on the request's details page; no announcement of the quick review says it.
+34. How a route reaches the engine. **Recommended by the assistant on 2026-12-31, not the maintainer's word**: a named
+    pipe on this computer in place of point 9's connection to 127.0.0.1, and never a network port. Rule 1 of
+    `docs/axKit/apps-of-7.md`, of that day, says that a local app makes no network request at all, and a window of any
+    app may be on a route. If it is taken, point 9 keeps that the engine listens, and the address, the port and the
+    WebSocket of sections 15 to 17 change with it. It is settled at the route's own sitting, after 6 (point 30).
 
 ## 10. As built
 
@@ -623,7 +628,7 @@ What his words of 2026-12-25 changed in these sections, against the text of the 
   the compiler refuses the canonical packet where a route's code wants its view.
 - EV-11.10 **The marks are set in the bus, and the router's filters read them.** Proposed. The bus sets, on the
   canonical packet: `ai` (EV-11.3); `privacy`, one of `plain`, `private`, `protected`, where `private` is an event
-  with `neverLeaves` or `withheldNow` and `protected` is an event of a protected app or an answer of AI help
+  with `neverLeaves` or `withheldNow` and `protected` is an event of a protected app
   (EV-14.5); `programsMayRead`, yes or no, whether a program reading what this window said may be handed these
   words (EV-14.2); and `reportKeeps`, one of `words`, `recorded`, `nothing`, what the recent actions of a report
   may keep (EV-14.7). The router's filter for an outside client sets one more, on that view alone: `withheld`,
@@ -983,9 +988,7 @@ giving, and each rule says in which of the two places it runs.
   route's file names it. A packet that holds the value `unsorted`, in its path, its consent or its `from`, is
   given to no route at all: the value never leaves, and since every place is sorted before any route is built,
   this rule is the last hold and not the working one. The words of a question and of a notice are data of their
-  event (EV-13.6) and obey the same bounds as all other words, the private and the AI-marked. Proposed as well: an
-  answer of AI help, in whatever window it is said, is axHelp's and is marked `protected`, so that it takes the
-  protected apps' path with the rest of point 24's question.
+  event (EV-13.6) and obey the same bounds as all other words, the private and the AI-marked.
 - EV-14.7 **To a report.** Proposed: the mark `reportKeeps`, as RP-4.2 and SR-91 say; this section moves their rule
   into the one function and does not change it.
 - EV-14.8 **A new client, or a new reader.** Proposed: it is a new filter and new rows of the table, with their
@@ -1001,7 +1004,7 @@ giving, and each rule says in which of the two places it runs.
   2. SZ-2. A value that is not of its closed list, a step, a consent or a manner, becomes `unsorted`, and is logged
      once as a fault of the place. The handler still speaks it; nothing with `unsorted` leaves (SZ-8).
   3. SZ-3. `ai` is set, from the path and from `from` (EV-11.3).
-  4. SZ-4. `privacy` is set: `protected` for a protected app's event and for an answer of AI help; `private` for
+  4. SZ-4. `privacy` is set: `protected` for a protected app's event; `private` for
      `neverLeaves` or `withheldNow`; else `plain`.
   5. SZ-5. `programsMayRead` is set (EV-14.2), and `reportKeeps` (EV-14.7).
 
@@ -1040,7 +1043,8 @@ phase 3, layer d), and until then axKit sends nothing (decided, point 17). It is
 built before every place that raises an event has said what produced it (decided, point 27). Of the two decisions
 the sitting left open, EV-15.4 is made and EV-14.5 is not. The sitting's line stands: until both are made, nothing
 of a protected app goes on a route and no route sends at all. Until then an event of a protected app takes a path
-that reaches no route.
+that reaches no route. Where this section and sections 16 and 17 say 127.0.0.1, a port or a WebSocket, a recommendation
+of 2026-12-31 stands beside it: a named pipe, never a network port (section 9, point 34).
 
 - EV-15.1 **Off until the user makes one.** Proposed. axKit sends no event to any program unless the user has made
   a route and turned it on (section 16). No route exists on a fresh install, and no update makes one. While no
@@ -1183,7 +1187,7 @@ that reaches no route.
 - EV-15.16 **What the engine can never receive.** It gathers the requirements above and of section 14, and each
   clause is decided, proposed or open as its own requirement says. Never: the canonical packet, or a field that
   the handler alone may have; anything of a protected app, the moment of an event included (EV-14.5); words under
-  a bound of EV-14.4; an answer of AI help; anything that holds the value `unsorted`; an AI's words without their
+  a bound of EV-14.4; anything that holds the value `unsorted`; an AI's words without their
   mark; what was given
   to the screen reader, or whether, or why not (EV-11.6); what the screen reader reads by itself, the focus, a
   name, a value, a typed character, a title (EV-13.5); a key the user pressed; the user's switches and settings;
@@ -1253,7 +1257,9 @@ in small steps.
 
 ### The tables
 
-- EV-17.11 **Four tables, written before the code they hold.** Each begins as an inventory of what the code does
+- EV-17.11 **Four tables, written before the code they hold.** Decided 2026-12-31, not built: each is written as rows
+  in C#, and its JSON file is written from the rows (rule 10 of `docs/axKit/apps-of-7.md`); `families.json` stays the
+  place of the words for people and of the choices made by ear. Each begins as an inventory of what the code does
   today (step 0 of EV-17.16), and then says what it must do.
   1. `docs/axKit/event-record.json`: the fields of the event, of the canonical packet and of the outside view. For
      each: its name; when it is there; its closed list of values (the ten steps of a path, the eight consents, the
@@ -1294,7 +1300,7 @@ with the part it holds.
   (`SpeechQueueTests`).
 - EV-17.5 `EventSanitizer`, a case for every cell, for the base sanitizing and for each client's filter: each rule
   alone, and with each stricter rule; each field of the packet against each mark; programs reading or not; a
-  protected app; an answer of AI help; a withheld notice; a place of axKit's own; `neverLeaves`; each step of a
+  protected app; a withheld notice; a place of axKit's own; `neverLeaves`; each step of a
   path and each consent; a value it does not know; `unsorted`; words raised before the reading began. One case
   holds the guarantee by itself: for every kept packet, the outside view holds no field and no word that the
   handler alone may have. Every rule of the table has a case, and every case names its rule

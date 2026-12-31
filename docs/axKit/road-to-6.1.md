@@ -23,14 +23,14 @@ the maintainer's word alone.
   essential for security or privacy or performance".
 - **The release after 6.1 is for stability**: the remaining faults. He agreed to it; its number is set when the
   releases after 6.1 are sequenced with him.
-- **For 7.0 or later, as three bundles he named**: the app for axKit's own settings with the unified settings of
-  every event (its earcon and its spoken string), and with them the events file and the events sent as JSON; the
+- **For 7.0 or later, as three bundles he named**: the unified settings of
+  every event (its earcon and its spoken string) in axSettings, whose first form is in 6 (`plan.md`, phase 3, layer d), and with them the events file and the events sent as JSON; the
   window and component framework unified and every existing app refactored onto it, before any new app; the key
   curriculum with a prune of the workflows in the tests and axWorkflow's workflow work. axKit speaking for itself,
   without NVDA, is not a major priority and comes last of the work on events.
 - **axHelp becomes a local assistant in a release of its own, 6.4** (his decisions of 2026-12-19; he said 6.3,
   and the split of the same day put two releases before it): on this computer alone, in
-  place of Claude, a self-contained engine with no neural network, a model being axChatLocal's alone. Its plan is
+  place of Claude, a self-contained engine with no neural network, a model being axAI's alone. Its plan is
   `local-help.md`; it is a feature he has named for a 6.x release himself, and nothing of it is built before he
   has gone through the plan's other decisions.
 - **Localization comes after the refactor, and its date of 2027-01-31 is dropped.** His words: "going for
@@ -189,7 +189,7 @@ No window changes in this stage, so no window checks are owed for it.
    "i want the axstart to just be a simple list of apps"). The recently closed files leave its search
    (`docs/axOpen/SPEC.md` AS-2.5, now its decision AS-D7): a deletion, so it went first of the three points added
    that day, and it is built (2026-12-18; the field's new name is owed his ear). A recent file
-   is found in the app that opens it; axRecent, a window of its own for them, is a new app and for 7.0
+   is found in the app that opens it; in 7.0 they are a second list of axOpen, on a key of its own
    (`plan.md`, "Still to come").
 9. **Every app of axKit is in axOpen's search** (added 2026-12-18, his ask). On an install from the Store only the
    eight apps with a Start menu entry are found, by Windows' search and by axOpen alike: the Store allows eight
@@ -242,8 +242,8 @@ Each is asked once, through the question form, when its stage begins. The assist
   left this list on 2026-12-24 for the end of layer d of phase 3 and came back to it on 2026-12-25: the route of
   events is built after 6, `docs/axKit/events.md` section 9, points 17 and 30); the settings bundle; the
   refactor onto one framework; localization; the learning and automation bundle; the queue of waiting questions; a refused step
-  offered to the user; the stream's missing operations; the second interrupt with the list of messages; AI help
-  offline; axSettings; Agreements; background apps on demand; permissions given ahead; the summary line of a turn;
+  offered to the user; the stream's missing operations; the second interrupt with the list of messages;
+  Windows' settings in axSettings; Agreements; background apps on demand; permissions given ahead; the summary line of a turn;
   a vault for axClipboard's history, opened by a secret he types (his answer of 2026-12-16).
 - **Dropped**: every question a list of answers (stage 4, his word of 2026-12-21).
 - **For the stability release**: axFile's rare roads of Delete; a question that Claude Code ended; the release

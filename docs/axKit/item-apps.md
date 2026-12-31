@@ -4,8 +4,14 @@ Written 2026-10-24 at the user's direction, before either app is built. axList (
 axPass (passwords, `docs/axPass/SPEC.md`, with the format in `docs/axPass/kdbx-notes.md`) are both an *item app*: lists of items, each
 item a set of typed fields. This document is the part they share, so that the two stay alike and the places they
 differ are written down in one table (section 6). Requirements are numbered `IA-n.m` and decisions `IA-Dn`; each app's
-spec cites them and does not repeat them. It took the place of the Markdown design of axList for tasks (IA-D1); axList
-itself, for lists to remember, is parked for later (`docs/axKit/plan.md`, Later apps).
+spec cites them and does not repeat them. It took the place of an earlier Markdown design (IA-D1); axList is the one
+list app.
+
+**Decided 2026-12-31, not built: a list is one file, never a folder** (rules 6 and 7 of `docs/axKit/apps-of-7.md`;
+SPEC AX-11.24, AX-11.25). The file is a zip of JSON files, plain or sealed whole, and the window holds it from its
+opening to its closing. It is built first in layer d of `docs/axKit/plan.md`. Where this page speaks of a list's
+folder, of an item's file or of reading a file again before a write, it says what is built until then. axPass becomes
+axVault with axTemplate, at layer e.
 
 ## 1. Summary
 
@@ -51,7 +57,7 @@ Window-specific keys, in one table per app (AX-8); the ones here are the same in
 | Backspace | up a level | nothing |
 | Enter | open: a list opens its items; an item moves to its fields, as Tab (IA-D2); in axList an item opens its form (docs/axList/SPEC.md TK-4.0a) | change the field (section 5); in axList, on a field of an item, the item's form with the focus in that field |
 | Tab, Shift+Tab | to the detail pane | back to the navigator |
-| Ctrl+Tab, Ctrl+Shift+Tab, F6 | to the detail pane (the bundle's pane keys, AX-8.2, since 2026-11-09) | back to the navigator |
+| Ctrl+Tab, Ctrl+Shift+Tab, F6 | to the detail pane (the bundle's pane keys, AX-8.2, since 2026-11-09; F6 is to become the key that goes to a request that waits, decided 2026-12-31, not built) | back to the navigator |
 | Escape | where the app has a selection: deselect all, while any is selected (bundle AX-8.16) | back to the navigator |
 | Space | the bundle's key that selects the row, where the app's navigator has a selection (AX-8.16, 2026-11-22: axList, whose items it selects, docs/axList/SPEC.md TK-4.7); on a row that cannot be selected, refused with the app's words for it (IA-2.3b), the item window's own "Nothing to select here" where it has none | on a check: checked or not (IA-5.2) |
 | Shift+Space, Shift+Down, Shift+Up, Shift+Home, Shift+End, Ctrl+A, Ctrl+Shift+A | the rest of the bundle's selection keys, where the app has a selection (`ItemForm.HasSelection`); a Shift key that moves from a selection onto a row that cannot be selected says the app's words after the move, without interrupting, and one pressed on such a row whose range reaches no row that can is refused as Space is there, nothing moving (AX-8.16); the list's own keys elsewhere | — |
@@ -132,7 +138,8 @@ a date", and stays as it is until the field is given a new value (AF-11.6; `Fiel
 
 ### 4.3 A list
 
-A folder. Its configuration is `list.json` in it, never shown in the navigator:
+A folder, as built; one file once the decision of 2026-12-31 at this page's head is built. Its configuration is
+`list.json` in it, never shown in the navigator:
 
 ```json
 {
@@ -202,7 +209,8 @@ A folder. Its configuration is `list.json` in it, never shown in the navigator:
   is written as UTF-8 from then on, never with a question mark in the character's place (docs/axDown/SPEC.md
   AD-3.3a).
 - **IA-5.5** Before every write the file is read again; if it changed since it was shown (axJSON, a script, a sync),
-  the change is refused with "The item changed on disk; it has been read again" (axList's LI-D5).
+  the change is refused with "The item changed on disk; it has been read again" (axList's LI-D5). Decided 2026-12-31,
+  not built: this goes with the hold, since nothing else then writes a list its window holds (SPEC AX-11.24).
 - **IA-5.6** Right and Left change the field in focus (bundle AX-8.10 rule 4; the user's decision, 2026-11-14). On a
   choice, Right is the next option and Left the previous, stopping at the first and the last with the edge earcon,
   never wrapping; a choice that is empty takes the first option on Right. On a check, Right checks and Left unchecks;
@@ -240,16 +248,18 @@ both apps in the same commit.
   user found it more than was needed and too close to axFile and axDown. Typed fields (a start and a due date as
   dates) need a format that says each field's type; JSON says it, axJSON already edits it, and an AI system or a
   script reads it as easily. One file per item keeps the navigator the same shape as axFile's and lets axJSON open one
-  item at a time (the user's choice over one file per list). The Markdown lists stay the right format for a list of
-  lines whose order and nesting carry the meaning, which is axList's own ground (2026-11-06; `docs/axKit/plan.md`,
-  Later apps).
+  item at a time (the user's choice over one file per list). **Taken back on 2026-12-31, not built**: one file for each
+  list, a zip of JSON files, so an item stays JSON inside it. No second list app on Markdown is planned; a Markdown
+  list is a file of the editor.
 - **IA-D2 Enter opens** (the user, 2026-10-24). In axFile, Enter on a folder opens it and Enter on a file opens the
   file; here Enter on a list opens it and Enter on an item opens its fields. The worry on record: Enter does two
   things. It is the same word, open, in both places, and the announcement says which happened ("Fields of Fix the
   tap" against "Home, 4 items"). Right stays the key that only goes into lists.
 - **IA-D3 Links are paths** relative to the item's file, so that a folder moved or synced whole keeps them. The app
   changes them when it renames or moves an item; a link changed by another program to a file that is not there reads
-  "Waits on, link, missing: Washer".
+  "Waits on, link, missing: Washer". Decided 2026-12-31, not built: with one file for each list a path no longer names
+  an item. The form of a link is a design owed before the format is built; the assistant's proposal is an id inside the
+  list, and a path only for a file outside it.
 - **IA-D4 Delete archives.** Delete moves an item or a list into the app's archive: for axList the list `Archive` in
   the top folder (made by the first Delete, shown last at the top, left out of All tasks and the smart lists), for
   axPass KeePass's Recycle Bin group. In axList a list goes there whole, and an item into its list's own folder there,

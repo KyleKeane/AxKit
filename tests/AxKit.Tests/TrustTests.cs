@@ -184,8 +184,8 @@ public sealed class TrustTests
         Assert.Contains("axHelp is a sensitive app in code (Dispatch.App.Sensitive), and the table neither marks it built nor says that it left the list and is still sensitive in code.", CodeProblems(Table, built));
 
         // An app said to be of the bundle that is not, and the reverse.
-        var early = Changed(table => ProtectedApp(table, "axHome")["inBundle"] = true);
-        Assert.Contains("axHome is said to be an app of the bundle, and Dispatch.Apps does not have it.", CodeProblems(early, apps));
+        var early = Changed(table => ProtectedApp(table, "axInbox")["inBundle"] = true);
+        Assert.Contains("axInbox is said to be an app of the bundle, and Dispatch.Apps does not have it.", CodeProblems(early, apps));
 
         var late = Changed(table => ProtectedApp(table, "axWorkflow")["inBundle"] = false);
         Assert.Contains("axWorkflow is said not to be an app of the bundle, and Dispatch.Apps has it.", CodeProblems(late, apps));
@@ -212,8 +212,8 @@ public sealed class TrustTests
         var section = Changed(table => Asker(table, "proved-axhelp")["decided"] = Decisions("""{ "in": "spec", "at": "AX-11.99" }"""));
         Assert.Contains("The asker 'proved-axhelp' names SPEC AX-11.99, which docs/axKit/SPEC.md does not have.", DecisionProblems(section, Spec, Plan, Capabilities));
 
-        var row = Changed(table => Act(table, "RA-5")["decided"] = Decisions("""{ "in": "capabilities", "at": "AE-99" }"""));
-        Assert.Contains("The act 'RA-5' names AE-99, which docs/axKit/capabilities.json does not have.", DecisionProblems(row, Spec, Plan, Capabilities));
+        var row = Changed(table => Act(table, "RA-2")["decided"] = Decisions("""{ "in": "capabilities", "at": "AE-99" }"""));
+        Assert.Contains("The act 'RA-2' names AE-99, which docs/axKit/capabilities.json does not have.", DecisionProblems(row, Spec, Plan, Capabilities));
 
         var answer = Changed(table => Act(table, "RA-1")["decided"] = Decisions("""{ "in": "answer", "at": "2026-12-25", "question": "", "answer": "Yes." }"""));
         Assert.Contains("The act 'RA-1' names an answer without its date, its question or its words.", DecisionProblems(answer, Spec, Plan, Capabilities));
