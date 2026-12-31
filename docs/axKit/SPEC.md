@@ -3486,10 +3486,10 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     2. *Everything else in the same database*: axKit Tools change it directly, and the window makes the change and
        writes it. It never moves his row, his caret or the focus.
     What decides is where he is, never what the screen happens to show. A database unlocked from its sealed file
-    stays closed to programs whole (AX-11.25), so neither way exists there. A list kept as a folder (AX-11.25) is
-    held the same way, every file of it. axKit Tools gain the command that replaces a passage in an open editor
-    before the hold is built, so that a refused write always has a way through the window. Not settled: whether
-    axRead holds a file it only shows.
+    stays closed to programs whole (AX-11.25), so neither way exists there. A window that only reads
+    holds nothing (his word of the same day: "read only does not need to lock"): it reads the file into memory once,
+    shows that copy and says its time, and other programs may change the file meanwhile. axKit Tools gain the command that replaces a passage in an open editor
+    before the hold is built, so that a refused write always has a way through the window.
 - AX-11.25 **The two kinds of app, and the protected apps** (75 to 79, 88). There are two kinds of app, sorted by one
   fact: whether what the app holds is a secret (the maintainer's ask of 2026-12-25, "so that i can just know there
   are two types of apps and what the differences are", and his answers of that day on the analysis he asked for;
@@ -3631,8 +3631,9 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     with zip's own password, which leaves the names inside readable; it opens anywhere with the master password
     alone. Each app has one extension of its own for both, a row of `Dispatch.Apps`, so that Windows opens the right
     app; the extensions are not chosen yet. This is for the data axKit owns: Markdown, JSON and every other shared
-    format stay the files they are. axList also opens the same contents as a folder, for a list kept in Git or
-    written by scripts; one file is the normal choice for a new list. Cryptomator's vault is sized after 6, beside
+    format stay the files they are. There is no second form of a database, a folder of its items least of all: the
+    maintainer's own development list is one file too, its scripts write through one library, and Git is given a
+    readable copy of it at each sync. Cryptomator's vault is sized after 6, beside
     KeePass. A New
     database opens a form that asks its place every time, as every New of a thing with properties opens a form;
     a database anywhere is in the app's list by its place, and one that is not found is said as missing and

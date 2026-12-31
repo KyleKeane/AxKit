@@ -1144,8 +1144,7 @@ now: "Build it now". Code: `src/AxList/TaskForm.QuickAdd.cs`, the pure half `AxL
 1. axList is an ordinary app under the permissions of phase 3. A program's change of a list is to wait in the
    standard inbox; that inbox moved out of 6, to 7, and until it is built a program's change is taken as section
    7c says.
-2. A list is one file, a zip of its items, and axList also opens the same contents as a folder, for a list kept in
-   Git or written by scripts; an open list is held whole by its window (his yes of 2026-12-31; bundle AX-11.24 and
+2. A list is one file, a zip of its items, and never a folder; an open list is held whole by its window (his yes of 2026-12-31; bundle AX-11.24 and
    AX-11.25). A list may be an encrypted database, a sealed list (his words of that day: "can we have a split of encrypted
    lists and decrypted lists ... the full api and just the data access is locked for encrypted lists"; his answer
    of that evening: yes). A list is encrypted or it is not, and an encrypted one is locked or unlocked. No item
