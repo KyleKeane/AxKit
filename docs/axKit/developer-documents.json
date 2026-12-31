@@ -3,6 +3,7 @@
   "entries": [
     { "path": "docs/axKit/SPEC.md", "why": "the bundle's specification" },
     { "path": "docs/axKit/pieces.md", "why": "the specification of the pieces for the rebuild of release 6, not yet built; what a user can do today is in the guides" },
+    { "path": "docs/axKit/pieces-measured.md", "why": "what Windows and NVDA do under each piece, for whoever builds the pieces of release 6" },
     { "path": "docs/axKit/apps-of-7.md", "why": "the apps of release 7, a plan not yet built; what a user can do today is in the guides" },
     { "path": "docs/axKit/ai-help.md", "why": "the specification of AI help" },
     { "path": "docs/axKit/mcp.md", "why": "the specification of axKit Tools; what a user needs is in the guides" },

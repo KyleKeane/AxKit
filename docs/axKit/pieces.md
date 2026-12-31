@@ -4,7 +4,8 @@ What each piece of a window does, for the rebuild of release 6 (`plan.md`, steps
 maintainer, page by page, on 2026-12-31. **Decided, not built, and tried on the bench before it is final.** What a user
 meets today is in `SPEC.md` and the guides; where this page says otherwise than `SPEC.md`, this page is what is built
 next ("What it changes", at the end). "The assistant's" marks what the maintainer was shown and did not object to, or
-has not been asked: theirs to change.
+has not been asked: theirs to change. What Windows and NVDA were found to do under each piece, with how each is proved,
+is in `pieces-measured.md`: its rows bind as the lines here do.
 
 ## The rules of the layers
 
@@ -23,19 +24,23 @@ has not been asked: theirs to change.
 
 ## Primitives
 
-Every primitive: Tab enters and leaves it, it has a name, and it has a short sound of its own as the focus lands on it
-from another ("The sounds"). NVDA says its name and kind; axKit adds no words to that. Nothing but the user's own key
-moves the user.
+Every primitive, but the row, the menu and the status bar: Tab enters and leaves it, it has a name, and it has a short
+sound of its own as the focus lands on it from another ("The sounds"). NVDA says its name and kind; axKit adds no words to
+that. The terminal's screen, kept from today, has its own keys. In all of them nothing but the user's own key moves the
+user.
 
 ### Button
 
 For: do one named thing, now.
 
 1. Windows' own button, made in one place. The name says what it does, a verb first, never "OK" or "Yes" alone.
-2. Enter or Space presses it, once for one press; a held key does not press again.
+2. Enter or Space presses it, once for one press; a held key does not press again. A held key is told by time where NVDA
+   hides the difference, so a second press of the same key within the time a key takes to repeat, about a second, counts
+   as held and is passed over in silence.
 3. Alt with its letter presses it from anywhere in the same dialog. A plain letter never does.
 4. The arrows move nothing and play the edge sound. (Windows would move to the next button.)
-5. Pressing makes no sound; the outcome is what is heard.
+5. Pressing makes no sound; the outcome is what is heard. An action that closes or hides its window says its outcome
+   first, and the window goes once the words had their time: NVDA drops the words of a window that is gone.
 6. When it cannot be used it stays, can be landed on, and says why when it is pressed (the assistant's). Never greyed
    out, never gone while its dialog shows.
 
@@ -49,7 +54,8 @@ For: say what one thing in a list is, in one line.
 4. The name starts with what tells it from its neighbours. A typed letter finds by the name alone.
 5. NVDA reads the line and its place in the list. axKit adds a sound before it for a heading and for a selected row.
 6. A state changed by the user's key: the new state alone is said, not the row again.
-7. "Not selected" is never said. A row that can be checked always says "checked" or "not checked".
+7. axKit never writes "not selected"; whether NVDA adds it to the new list is shown on the bench. A row
+   that can be checked always says "checked" or "not checked".
 8. A row that changes while the user is on it says nothing; it reads anew the next time.
 9. A row that cannot be selected says why when the user tries.
 
@@ -63,6 +69,7 @@ For: move through rows and choose one, or several.
 4. A letter finds by name, more letters narrow, the same letter goes on, Shift goes back. None found: the edge sound.
 5. Where several may be selected: Space, Shift with the arrows, Shift+Space, Ctrl+A, Ctrl+Shift+A, Escape.
 6. After quick arrows the row it rests on is always heard. Hearing it twice is accepted, silence is not.
+   **Not yet proven**: the bench shows whether it can be held.
 7. When the list changes the user stays on the same thing and nothing is said. If it is gone, the nearest row, which is
    said.
 8. Empty: one row that says why.
@@ -79,8 +86,11 @@ selecting, so that Space means one thing in a list.
 For: read what the user did not write, at their own pace, and take from it. A conversation, a help text and the words of
 a question are all this.
 
-1. Entered on the line it was left on. The arrows, Home, End and the page keys are Windows' own; NVDA reads.
-2. Ctrl+Up and Ctrl+Down go by the whole line, with Shift by paragraph or heading.
+1. Entered on the line it was left on. The arrows, Home and End are Windows' own; NVDA reads. The page keys are axKit's:
+   a screen from the caret, and near an end the last row or the first and then the end itself. Windows' own
+   page keys never reach the first or the last row.
+2. Ctrl+Up and Ctrl+Down go by the whole line, with Shift by paragraph or heading. All of the line is heard, however word
+   wrap shows it; whether NVDA says it or axKit is settled on the bench.
 3. Down on the last line and Up on the first play the edge sound.
 4. A letter jumps to the next thing of its kind, with Shift to the one before, the same in every text: h a heading, 1 to
    6 a heading of that level, k a link, l a list, i a list item, t a table, q a quote, p a paragraph. None there: a sound
@@ -107,7 +117,7 @@ For: type or correct one short thing.
    character.)
 4. A pasted text of several lines goes in as one line, and that is said (the assistant's; what Windows does by itself is
    to be measured).
-5. Nothing is refused in silence.
+5. Nothing is refused in silence. The one exception is a key that counts as held (button 2).
 6. Hidden, for a password: the same field with one switch. What is in it is never read, copied or logged.
 7. What is wrong with it is said when the user goes on, never while they type; the focus comes back to it with the text
    still there.
@@ -117,12 +127,13 @@ For: type or correct one short thing.
 For: write more than a line.
 
 1. Tab leaves it, but in an editor's window, where Tab types a tab.
-2. Moving by line, word and paragraph as in the read-only text. In axEdit and in the full editor (8) alone Ctrl with a
-   jump letter jumps; elsewhere Ctrl with a letter is the window's (a chat's Ctrl+I, Ctrl+K and Ctrl+P among them).
+2. Moving by line, word, paragraph and page as in the read-only text, all of a wrapped line heard here too.
+   In axEdit and in the full editor (8) alone Ctrl with a jump letter jumps; elsewhere Ctrl with a letter is the
+   window's (a chat's Ctrl+I, Ctrl+K and Ctrl+P among them).
 3. Down on the last line and Up on the first play the edge sound. A line break says "new line", behind a setting.
 4. Navigation mode is in axEdit and the full editor alone. Elsewhere Ctrl+Space plays the edge sound.
 5. Nothing puts text in or moves the caret while the user types. Leaving, or something that arrives, loses nothing.
-6. No length limit.
+6. No length limit is set. How quick a very long text stays is measured on the bench.
 7. Saving, and whether a chat's message field sends with Enter, are the window's.
 8. **The full editor: F11** in any such field, a chat's message field too, shows the same text over the whole window with
    navigation mode and the Ctrl jumps on. It is one text, never a copy, so nothing is lost either way; F11 or Escape goes
@@ -142,6 +153,8 @@ For: find any command of the window, with its key.
    nothing moves and the edge sound plays. On the bar itself, no menu open, they go along it. (Asked by the maintainer:
    "i stumble out of menus sometimes by accident".)
 4. A command that cannot be used now stays, can be landed on, reads "unavailable" at its end, and choosing it says why.
+   It is an ordinary item that carries the word and refuses; Windows' disabled state is not used, since the arrows pass
+   over it.
 5. Never deeper than menu, submenu, command. A submenu with nothing in it says so.
 6. Context holds what can be done with the thing the focus is on.
 7. Every item is a row of the table of commands.
@@ -150,6 +163,27 @@ For: find any command of the window, with its key.
 
 For: say how the window stands, when asked. F9 says it, in every window. It is no Tab stop and never speaks by itself.
 The most needed thing first, always in the same order. A change that matters is an event of its own as well.
+
+### The terminal's screen
+
+For: work in a program that takes the whole screen of the terminal, such as `edit`. **Kept from today, not new**: axTerminal
+alone has it, and it does what it does now (`docs/axTerminal/SPEC.md`, AT-9) and nothing more.
+
+1. It opens with the focus as a program takes the whole screen, in place of the conversation and its field. It closes when
+   the program leaves the whole screen or ends, and the focus is back where it was.
+2. One read-only text, a line for each row, with no word wrap, every character as the program drew it. Its name says the
+   program, "Screen of edit", and never which way the keys go.
+3. **Keys to the program**, as it opens: every key goes to the program but Ctrl+Space, F1 and Alt+F4; Alt alone opens the
+   menu bar. The caret stands where the program's cursor is, and NVDA reads its line.
+4. **Reading the screen**, by Ctrl+Space and back by the same key: the arrows read, the window's commands work, find
+   searches the screen, and nothing reaches the program. The change is said: "Reading the screen", "Keys to edit".
+5. Nothing is said when the program draws again. What it marks, the entry of an open menu or a button, is said once as the
+   mark moves, and cuts nothing off.
+6. Only the rows that changed are changed. In reading the screen the caret and both ends of a selection stay on their row
+   and column.
+7. The keys to the window's other places move nothing and say where the user is and when those places come back.
+8. A question that arrives waits in the queue.
+9. Not done, as today: the mouse and the program's colours. Its rows never enter the conversation or its export.
 
 ## Components
 
@@ -160,7 +194,8 @@ One component for information, for a question and for a form. In place of what t
 1. Its shape: a text; then what is asked, which is nothing, a list of answers, or fields; then the buttons.
 2. **As it opens its text is read, and the cursor is on the first thing after the text**: a question's first answer, a
    form's first field. Where nothing is asked the cursor is in the text (the assistant's). Shift+Tab goes back to the
-   text, F7 reads it again.
+   text, F7 reads it again. **The riskiest line of this page**: a window does not decide in which order NVDA speaks. It is
+   tried first on the bench, and if the order cannot be held the maintainer is asked, with the choices.
 3. **Enter**: on a text the bonk; on a button presses it; in a text of several lines a new line; on an answer gives that
    answer; in a field of one line, and in a list that is one of a form's values, the edge sound.
 4. **Ctrl+Enter**, from anywhere in it: sends the form, gives the answer the list is on, is done with the information.
@@ -185,8 +220,9 @@ were (the assistant's). A chat's message field is no dialog either: Enter sends 
 What arrives by itself waits in one queue for each window. A form never does: it opens only by the user's own action, so
 what needs a form arrives as a question whose answer opens it.
 
-1. What arrives never moves the user, whether they type or not. Its sound and one short line, once; never said again by
-   itself (a known fault). **F6** goes to the first that waits.
+1. What arrives never moves the user, whether they type or not. Its sound and one short line, heard once; never said again
+   by itself (a known fault). NVDA says nothing from a window that is behind another, so there the line is said as the
+   window comes to the front. **F6** goes to the first that waits.
 2. What an action waits for comes first, then the rest, each in the order it came.
 3. The action that asked stands still until the answer. Everything else in the window goes on. Nothing is checked over
    and over, and nothing runs out of time.
@@ -198,7 +234,8 @@ what needs a form arrives as a question whose answer opens it.
 8. What a program or an AI asks starts on a refusal, and its caution is in its text. The grave alert keeps its own
    gesture (`SPEC.md` AX-11.20).
 9. A question taken back leaves the queue, and that is said if the user is in it.
-10. A window closed with questions waiting says how many, and closing answers them no (the assistant's).
+10. A window closed with questions waiting says how many, and closing answers them no (the assistant's). The words come
+    first, and the window goes once they had their time.
 11. An alert that comes while a form is open leaves the form as it is; the user comes back to the same field.
 
 ### The field with a list under it
@@ -218,20 +255,77 @@ to the maintainer only by its name so far.
 
 ## Windows
 
-Every window: a menu bar, one part or two, a status bar; a dialog takes the place of the parts while it is
-open. Ctrl+Tab goes to the next part, and Tab does too but in an editor's text. A window come back to is where it was left.
+Every window, the hotkey window too: a menu bar, one part or two, a status bar; a dialog takes the place of the parts
+while it is open. Ctrl+Tab goes to the next part, and Tab does too but in an editor's text. A window come back to is where
+it was left.
 F6 goes to what waits, F9 says the status, F1 lists the commands. A window adds nothing inside its parts.
 
 - **Conversation** (axAI, axTerminal, axHelp): the read-only text that grows, and the field under it, where it starts. Enter
   sends, Shift+Enter makes a new line, Escape in the text goes to the field. axHelp's is opened by its key from any
   program, and Escape in its field hides it, the user back where they were; when it needs a choice it asks with a question.
+  In axTerminal the terminal's screen takes the place of both while a program has the whole screen.
 - **Editor** (axEdit; axRead, read-only): one text, where it starts.
 - **Navigator** (axFile, axList, axVault, axSettings and others): a list in levels and nothing beside it, in every app.
   Right goes in, Left and Backspace go out, Enter opens the row, F8 reads its details as information. At the top Left
   plays the edge sound, and Ctrl+Tab does everywhere in it. axFile's address field is a small box opened by its key, and
   its Ctrl+Space, which adds a bookmark, stays: a list has no modes.
-- **Hotkey window** (axOpen, axClipboard): the field with a list under it and nothing else. Escape hides it, and the user is
+- **Hotkey window** (axOpen, axClipboard): its one part is the field with a list under it. Escape hides it, and the user is
   back in the program they came from. Listening for the key is a service beside it.
+
+## Under the pieces
+
+Three parts that nobody lands on. They are not new: a line is what today's code does, or what was measured asks for,
+unless it names the maintainer. Which of today's lines are kept is the assistant's.
+
+### The window base
+
+For: what is the same in every window, written once.
+
+1. NVDA says the window's title as it opens. The title is right before NVDA reads it, also when it changed while the
+   window was behind.
+2. Where the focus starts is set before the window is first shown, so that nothing else is read first.
+3. A window that is to stay out of pictures of the screen is left out before anything else is done.
+4. After a dialog, a small box or a dialog of Windows the focus is back where it was. The focus moves before what had it is
+   hidden.
+5. An Alt let go after an Alt chord, or carried in from another window, opens no menu. F9 works in an open menu too.
+6. A window closes or hides only after its last words had their time (button 5).
+7. A second start of an app that keeps one window hands over what it brings: the first answers at once, comes to the front,
+   and does the work after.
+8. Nothing in it waits for a disk, a network or another program.
+9. The test of a key says which key reached the window and what it does there.
+
+### The hotkey service
+
+For: the keys that work in every program.
+
+1. One process with no window holds every such key and opens the app's window (the maintainer, 2026-12-31). Each app's key
+   has a switch in axSettings.
+2. It takes the keys first of all as it starts, and keeps them until it ends. A key pressed before the app is ready is kept
+   and answered.
+3. A key that Windows does not give, since another program has it, is said once, with its name.
+4. When a key takes the selection or a picture of the program in front, that is read before any window of axKit shows. The
+   same key pressed meanwhile is passed over.
+5. The window is shown, then brought to the front, and then has the focus, in that order: otherwise NVDA says nothing. If
+   the front did not come, it is asked for once more.
+6. As the window hides, the program the user came from has the front again, and what is typed goes there.
+7. Keys are sent into another program only when it is in front and Ctrl, Shift, Alt and the Windows key are up.
+8. In a test it takes none of the user's keys.
+
+### The event door
+
+For: the one way to a sound and to the screen reader. The events are in `events.md`; this is what a piece may rely on.
+
+1. A piece raises a kind of event and says what happened. It never plays a sound or speaks to NVDA itself.
+2. Each kind has one sound or none, from one table, and says whether its words cut off what NVDA is saying or wait.
+3. Words that wait and come close together are joined into one, since NVDA drops the second of two. Words that cut take
+   along what still waited.
+4. One key gives one sound. When the focus passes through several pieces, the last one's sound is heard, and none if the
+   key made another.
+5. In a window that is not in front the words are kept, and said once it is in front and NVDA has read where the user is.
+   In a hidden window a failure is its sound and a notification of Windows: one fixed sentence, nothing of the user's.
+6. What a held Enter cut off is said again once the key is let go.
+7. Words that still wait are dropped when what they are about is gone.
+8. It never moves the focus or the caret.
 
 ## Unlocking
 
@@ -280,11 +374,21 @@ events (`events.md`) with the contracts.
 
 ## What the bench must prove
 
-Beside every line above, on a bare control: a held Enter as NVDA sends it on; the arrows between two buttons and in a
-field of one line; Left and Right in an open menu, a submenu and the Context menu; a menu item that is unavailable and
-still landed on; the caret at the start of a wrapped row, and Up and Down from there while text arrives; and, first for
-the dialog, that its text and what NVDA says of the first answer or field are both heard whole, in that order, with a
-short and with a long text, and that a key pressed meanwhile stops them.
+First of all, for the dialog: that its text and what NVDA says of the first answer or field are both heard whole, in that
+order, with a short and with a long text, and that a key pressed meanwhile stops them.
+
+Then, beside every line above, on a bare control:
+
+- a held Enter as NVDA sends it on;
+- the arrows between two buttons and in a field of one line;
+- after quick arrows, the row the list rests on, and whether NVDA adds "not selected";
+- Left and Right in an open menu, a submenu and the Context menu, with the bench's window in front, since a hidden desktop
+  has no open menus;
+- a menu item that is unavailable and still landed on;
+- the caret at the start of a wrapped row, and Up and Down from there while text arrives;
+- all of a wrapped line after Ctrl+Up and Ctrl+Down;
+- the last words of a window that closes or hides, and the line of a queue in a window that was behind;
+- how quick a very long text stays.
 
 ## What it changes in SPEC.md
 
