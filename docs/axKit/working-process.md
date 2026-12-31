@@ -2,15 +2,15 @@
 
 The one place that says how a session of the assistant works on axKit: where to start, how a batch of work runs from
 its brief to its pushed commit and its second look, what an agent may and may not do, and where the state is kept. The
-root `CLAUDE.md` holds the rules of the bundle; the road of the release in hand holds the order of the work
-(`road-to-6.1.md`); `process.json` holds when each test, check and pass runs;
+root `CLAUDE.md` holds the rules of the bundle; the plan holds the order of the work
+(`plan.md`, "The seven steps"); `process.json` holds when each test, check and pass runs;
 this file holds the process between them. A process step that changes changes here first. Written at the maintainer's word of 2026-12-01; the
 priorities list turns its manual steps into tools.
 
 ## 1. At the start of a session
 
 1. `.\tools\session-start.ps1`, and act on every line that does not end in ok.
-2. Read the road (`road-to-6.1.md`: which stage, which batch), then the working notes beside the lists:
+2. Read the plan's first part (`plan.md`, "The seven steps": which step is in hand), then the working notes beside the lists:
    `..\axkit-management\.process\HANDOFF.md` (what is running, what is next) and the last lines of `review-ledger.md`
    there. The notes are committed and pushed with the lists at every push of the code, so a new computer has them
    with its clone, and so is the copy of the assistant's memory (the folder `.memory` there, brought up to date by
@@ -25,8 +25,8 @@ priorities list turns its manual steps into tools.
    change is applied at the maintainer's word (`apply <name>`) or rewritten where `-Stale` names it (`process.json`,
    the step proposals of the moment session; held by hand).
 
-Nothing else is the plan: an older handoff, an archived brief or a memory that disagrees with the road is out of
-date, and the road wins.
+Nothing else is the plan: an older handoff, an archived brief or a memory that disagrees with `plan.md` is out of
+date, and `plan.md` wins.
 
 ## 2. A batch, from brief to pushed commit
 
@@ -243,7 +243,7 @@ ask first, putting it through the form) is words only.
 | Responsibility | The one source |
 | --- | --- |
 | The rules of the bundle | root `CLAUDE.md` |
-| The order of the work | `road-to-6.1.md` |
+| The order of the work | `plan.md`, "The seven steps" |
 | When each test, check and pass runs | `process.json` (`tools/process.ps1`) |
 | Which check holds which rule | `rules.json` and the test classes' own lines (`tools/rules.ps1`) |
 | How a session and a batch run | this file |
@@ -420,7 +420,7 @@ move on to the next stage", without slowing the work). The steps are as large as
 
 Each stage's last line below, "Closed when", is its test of the fifth step.
 
-A stage of a layer of 6 is closed by its gate item, tagged #gate: it is closed only while `tools\trace.ps1 -Gate
+A stage of 6 (which step of the plan each falls in: `plan.md`, "Where each stage of the priorities list falls") is closed by its gate item, tagged #gate: it is closed only while `tools\trace.ps1 -Gate
 <stage>` passes (every item of the stage closed or given another stage, the window passes current, every commit of the
 stage at a security rule with its second reader): **enforced** (`tools\item.ps1 done` and the commit's `Item done:`
 through the commit-msg hook refuse it otherwise; `process.json`, the moment "layer"). The five steps themselves are
@@ -431,7 +431,7 @@ by hand.
 - `tools/session-start.ps1` and acting on each line that is not ok: **enforced** (Claude Code's SessionStart hook in
   `.claude/settings.json` runs it; the acting on its lines is by hand).
 - A changed outside program verified (`tools/upstream.ps1 -Verify`) before other work: **by hand**.
-- Reading `road-to-6.1.md`, this file, the handoff and the ledger first: **by hand**.
+- Reading the first part of `plan.md`, this file, the handoff and the ledger first: **by hand**.
 - Closed when: every ask of the maintainer's and every promise the assistant made in a reply of the session is done
   or on an item (a promise made in passing is written as its item in the same turn), nothing runs in the background
   unsaid, and the handoff's newest line says where things stand: **by hand**.
@@ -742,7 +742,7 @@ in this order:
 New work names the values it touches and their tables first. A value missing a layer is open work. An inventory comes
 before a contract: what exists is listed, then judged, then decided (the security record, the permissions and the
 data audit each went so). The repository reads as a tree, clear at the top and more detailed down each branch, and is
-refactored toward that at the close of each phase. All of it, the method included, is shared openly.
+refactored toward that at the close of each step of the plan. All of it, the method included, is shared openly.
 
 Reflection is a moment, not a mood. The named inventories are one table, `docs/axKit/inventories.json`: each with its
 moment of the release pipeline (session-start, unit-hand-back, release, phase-close, major-start), what it reads, its

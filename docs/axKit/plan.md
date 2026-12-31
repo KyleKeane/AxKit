@@ -1,421 +1,268 @@
 # The plan: what is still to come
 
-What has been asked for or suggested and is not built. What was built is described by the specifications
-(`docs/axKit/SPEC.md`, `docs/ax<Name>/SPEC.md`) and held in `CHANGELOG.md` and the commit history. Work in hand has
-its items in the priorities list (root `CLAUDE.md`, rule 9); an idea on this page comes back by a new item that
-points here. An app's own small ideas and unsettled points are the "Open questions" at the end of its `SPEC.md`,
-and nowhere else; `tools/open-work.ps1` prints every place where open work or an idea can stand
+The order of the work of release 6, and what has been asked for or suggested and is not built. **A builder reads the
+first part, "The seven steps", and the piece its brief names in the second, "What each step builds".** What was built is
+described by the specifications (`docs/axKit/SPEC.md`, `docs/ax<Name>/SPEC.md`) and held in `CHANGELOG.md` and the commit
+history. Work in hand has its items in the priorities list (root `CLAUDE.md`, rule 9); an idea on this page comes back by
+a new item that points here. An app's own small ideas and unsettled points are the "Open questions" at the end of its
+`SPEC.md`, and nowhere else; `tools/open-work.ps1` prints every place where open work or an idea can stand
 (`working-process.md` section 9.5).
 
 ## The direction
 
-- **The core mechanics first** (the maintainer, after 5.9.1, 2026-11-15): stable through his own use; his reports
-  and the problems he meets first, faults in what exists before anything new, new features only where they remove
-  friction he met. New apps and large features wait.
+- **Decisions become contracts** (the maintainer, 2026-12-31): "we need to get this all locked down to the core of the
+  codebase so that things are determinsitically built from all these decisions as immutable contracts". Asked whether
+  the plan is written again around that: "yes rewrite the plan".
+- **Built from the ground up where that is fastest** (the same day): "scrapping lots of stuff and building things from
+  the ground up using whatever things we have as the first components". The apps need not keep working meanwhile, but for
+  axChatCloud.
 - **Held in code, for decades** (the maintainer, 2026-11-27): what is finished is locked in by a test, a check or a
-  generated page, never by a practice. Every window is held to account by the workflow graph
-  (`workflow-graph.md`) and the automated window checks (`automation.md`), so that a drift shows itself.
+  generated page, never by a practice.
 - **No goal over four actions, three where it can be** (bundle SPEC G7; `tools/graph-check.ps1 -Page` lists the goals that
   are over, and the list never grows).
 
-## The order of the work in hand
+## The seven steps
 
-The order of the work is the five phases below (the maintainer's yes of 2026-12-21: "i really like the updated
-plan"). `road-to-6.1.md` keeps the scope of each piece of phase 1 and the dated record of where the work stands;
-`road-to-6.md` keeps the decisions of 6.0.0 that are still cited.
+Decided by the maintainer on 2026-12-31. They take the place of the phases 3 to 5 and the layers a to e of 2026-12-21,
+whose text is in git (this file at commit 505bb657). What is marked as the assistant's is the maintainer's to change. No
+release is made between the steps, and a release is made at the maintainer's word alone.
 
-### The phases of 6, the Phoenix
-
-On 2026-12-19 the work of 6 was split into six releases. On 2026-12-21 the maintainer made them phases, with no
-release between them ("we can just call them phases"), said that the framework is "foundational work we should do
-sooner", and that the split is for priority and no fence: an item of a later phase that needs no decision of his may
-be taken up at once. The Phoenix stays the creature of 6 ("we should arise as the core axkit at the end of this",
-2026-12-19); the names of the releases within it are dropped. A release is made at his word alone, and the next
-one is expected where phase 5 ends. Every step is his to change when it is reached.
-
-**The reasoning, in four rules.** Each phase below says which of them puts it where it is.
-
-1. **Each thing is touched once.** A window, a flow or a layer that is put in order for him becomes a component
-   of the framework in the same pass: decided with him, written as a contract, proved on the bench, and the apps
-   moved onto it. Nothing is polished in one phase and rebuilt in the next. So the menus are not gone through
-   before the framework and again inside it, and the forms are no release of their own.
-2. **Locked before it is changed.** Before the code under a behaviour is moved, a window script or a test holds
-   that behaviour as he approved it, and that check has been seen to fail on a planted fault. The proof of a move
-   is then the app's own scripts, unchanged and passing. So phase 2 comes before phase 3.
-3. **What every workflow begins with is settled first.** Starting an app, taking the selection, the forms of a
-   first start: every goal of every app passes through them. They are settled and locked before the larger work,
-   so that it never has to move the first step of every script (his word of 2026-12-21: pull the taking of the
-   selection and the consent forms earlier where that helps to "get those foundational workflows and tests
-   stable").
-4. **His ear once for each thing.** A component is heard once, on the bench, and what he approves there is
-   approved in every app. A decision is asked once, in the sitting of its layer, the recommendation first. What a
-   script can hear, a script hears (the pass with NVDA); his ear is asked only for what no script can judge: how a
-   thing feels, and sound.
-
-**An item's Release field says its phase**: 6.1 is phase 1, 6.2 phase 2, 6.3 phase 3, 6.4 phase 4 and 6.5 phase
-5, so that `tools\item.ps1 plan -Release 6.3` prints phase 3 in the order of work and axList shows one list for
-each phase. The numbers name no release. Where another page still names a release of the split of 2026-12-19: the
-inventory of 6.2 is phase 2 and its menus are layer a of phase 3; the forms of 6.3 are layer b of phase 3; 6.4 is
-phase 4; 6.5 is phase 3; 6.6 is phase 5, its consent forms in phase 2.
-
-#### Phase 1, the burn-down (in hand since 6.0.0)
-
-*What it is.* The faults of daily use and his decisions of each day, one item after another, with `road-to-6.1.md`
-as the scope of each piece.
-
-*Why first.* Phase 2 locks what exists, and a fault that is locked is a fault that is kept. So the faults he meets
-go first, and the phases after start from a build that is green.
-
-*In it, as it stood on 2026-12-21.*
-
-- axChatCloud: a permission asked again after "Yes, and do not ask again" (it waits for a recording of the
-  moment); Down in the conversation reading the same line again while output arrives; Clear the conversation as a
-  command of the window (built; it waits for one run at a clear point).
-- axFile: his round of testing of 2026-12-21 (the start in the list, the address field's keys, the bookmark's
-  words and sound); Alt+D and the address field; the key that now and then does nothing in a path field or a
-  notice, measured at the next pass with NVDA.
-- The hotkey windows: four failures behind his own program said by a Windows notification, and the sound of
-  success when a template picked in the launcher was put in.
-- axProcess: the Startup list shows the startup entries of Store apps, axKit's own among them.
-- axList: a query over a list's items by a field's value, the command and its pure code. The tool of axKit Tools
-  for it follows the command; the question axHelp can parse is phase 4's.
-- The small ones: the name of Record raw stream, the settings' copy kept for mending, the settings Lows left, what
-  the question's two Enters left, NVDA+End saying blank, the sound design written down as a system in the sounds
-  page.
-- The development procedure, each only where the lack of it has cost twice (his word of 2026-12-20, pace over
-  machinery): a builder's work brought with its generated files settled, the log of every batch with its times, a
-  line of health for every push, the repeated mistakes each given a check, the checklist of a release enforced, the
-  practices still held by care.
-
-*From him.* The recording when a permission is asked again, the one run of Clear the conversation, and the
-hearings on the list of what is owed his ear (`tools\owed.ps1`).
-
-*It ends* when its High and Normal items are closed or wait on him alone. The Low ones are worked last and may
-ride into phase 2.
-
-#### Phase 2, lock what exists and settle what every workflow begins with
-
-*What it is.* Two halves. The first changes nothing he hears: it turns what exists into checks and data. The
-second he does hear: the start of an app and the forms of a first start are settled once, and then locked like the
-rest.
-
-*Why here.* Rules 2 and 3. Phase 3 moves code under every window, and its only honest proof is that the scripts
-written before the move still pass after it. A script that says half a sentence, a check that cannot fail, or a
-first step that is still changing would each make that proof worth less.
-
-*The locks.*
-
-1. **Every command is in the catalogue and can be run by its name**, held by tests for every app: the four findings
-   of the catalogue's reading are mended (the item "everything the user can do in a window is a command").
-   With it, **the API as a contract** (his decision of 2026-12-22: "the api would be the actual interface and the mcp
-   would be the llm style wrapper with context around the api ... the menu just runs the api call and the mcp just
-   runs the api call and hotkeys just run the api ... i would want parity across all of these"; "do the full api
-   layer and lock at the window for the api"): the catalogue is the API. Phase 2 writes it down as data, for every
-   command its name, what it takes (a path, a text, a choice, nothing) and what it gives back as data beside what it
-   says, where it may run and why it is withheld from a door when it is. The lock stays in the window, under the
-   API, never in a wrapper: a program's permissions of the window (below, "The permissions, decided 2026-12-23 and reshaped 2026-12-24"),
-   the withheld commands, each run heard and logged, the same whatever door the call came through. The doors themselves, each a thin caller, the command line and the
-   check of parity are phase 3's first layer.
-   1a. **The security record's rules as data** (his decision of 2026-12-22: the record is split): every rule of
-   axKit Tools and the flows of the data written down with their reasons, as the guide the API, the framework and
-   the local axHelp are built against. The proof, each rule tied to code and tests both ways with a violation
-   flagged, stays in phase 5.
-2. **The scripts say whole sentences.** An expectation that holds only the start of an announcement is written
-   whole, unless what follows changes with the computer, the day or the run (a path, a date, a count). The reading
-   of 2026-12-21: in ten folders every cut one ends before such a part and is no fault; three whole texts the page
-   writer read as cut now read whole; about thirty in the other folders are read next.
-3. **Every check has been seen to fail**: a planted fault for every check, and no refusal in a window script that
-   can pass by never matching. This was last in the split of 2026-12-19 and is pulled here by rule 2: a lock nobody
-   has seen fail is no lock, and phase 3 leans on every one of them. The whole run of the planted faults stays a
-   step recorded once before each release (his decision of 2026-12-22).
-   3a. **The window checks played from a snapshot of the commit** (his decision of 2026-12-22), so that the
-   checkout stays free while they run; read a second time in full, since the record of the passes is what a
-   release depends on.
-4. **The checks heard with NVDA in two named classes**, workflows and refinements of the keys and the speech, each
-   script saying its class, `nvda-pass.ps1` running one class when asked, and nothing a script can hear left on
-   the list for his ear.
-5. **The host checks and the window script repairs** left after the prune of the window scripts.
-6. **The measurements phase 3 is planned from**: the shape of the code as a page (which window replaces which
-   member of its type), what a new app of each window type must write itself, and where the time of a start goes
-   for every app, cold and warm. Each is measured again after the layer that changes it.
-7. **Every item names its component**, the closed ones too, so that the work of phase 3 can be listed by component
-   and the past shows what each component has cost. The query of phase 1 comes first, since it is how the list is
-   then read. His six answers of 2026-12-22 took the proposal as it stood: 24 names, one for each item, "app-logic"
-   and "outside-adapters" each one name, a closed item of a retired app named by the code that holds its work
-   today, an umbrella item named window-base, the four kinds of development work apart, "item-window" kept.
-8. **The inventory**: every app's workflows and goals read and counted, and the tasks a person does on a computer
-   as a hierarchy of goals, each with every way to reach it, held as data. Its rules and its questions are
-   `inventory.md`. It counts every control of every window against the candidates for components (question 47a),
-   and its result is the list of decisions for phase 3. It is the last of the locks. His word of 2026-12-22: the IT
-   report is in hand, and the merged collection is to become a taxonomy of activities, goals and tasks, "extremely
-   detailed and comprehensive so that we can know the full benchmark of what the software can achieve"; only the
-   hierarchy is public, in axKit's own words, never the report's.
-
-*The beginnings.*
-
-9. **One launch sequence for every app**: start it by name, take the selection of the program in front, put it in
-   the app's field, selected, so that typing replaces it, then the opening sound. axOpen is the first (built
-   2026-12-21: what is taken is announced exactly as typed text is, and nothing found says "No matching programs"
-   for both). The sequence becomes one piece of shared code, and each app whose first field can take a selection
-   joins it, axHelp among them (his answer of 2026-12-22: "all apps in and out of axkit should just act on the
-   selection, people need to be aware of their actions ... let us now make all decisions under the assumption that
-   axhelp is secure and local; and we will design for where it will be when 6 is fully complete"). Each such app
-   gets two window scripts, started with a selection and started with none, and one script with NVDA.
-10. **The global hotkey that was gone after an update from the Microsoft Store**: the cause found and the
-    registration mended here, since it is a fault of the same beginning. Its lasting answer is the one background
-    process of phase 3, layer c.
-11. **The forms of a first start.** A fresh install asks many consent forms on its first starts. In order: a
-    script on a fresh profile starts every app and writes down each form it meets, with its words and what a yes
-    allows (a count, nothing changed); a proposal to him of which forms may be asked once for the bundle, which
-    stay with their app and which with their folder; his sitting, one question for each form that would merge; the
-    build, read a second time in full, since it is trust; then a window script on a fresh profile for every app,
-    and the pass with NVDA. The assistant's limits for the proposal: no two forms merge where a yes allows
-    different things, no form starts on yes, and no agreement already given is asked again or taken as given for
-    more. It was the polish of the last release in the split of 2026-12-19 and is pulled here by rule 3: on a
-    fresh profile these forms come before everything else, and the form component of phase 3 is then written from
-    the flow as settled, its first proved use. Decided ahead of the sitting, 2026-12-22: the update notice starts
-    on its other answer, so that one Enter never installs.
-
-*From him.* The sitting on the consent forms; one hearing of the launch sequence and one of a first start. (The IT
-report, the apps that take a selection, the components' questions, the snapshot, the planted faults' step and the
-security record's split he answered on 2026-12-22.)
-
-*It ends* with the window scripts of every app recorded once on the code as locked, which is the baseline phase 3
-is measured against, the pass with NVDA of every app once, and the counts written down: goals, commands, scripts,
-and checks with a planted fault.
-
-#### Phase 3, the framework, one layer at a time
-
-*The order of building* (the assistant's check of this plan against `apps-of-7.md`, 2026-12-31; a judgement, and the
-maintainer's to change). It is the one statement of the order; "rule" and a number is a rule of that page. The
-seven steps after it say what the maintainer hears at the end of each.
-
-| Step | What is built | Why here |
+| Step | What it is | It ends when |
 | --- | --- | --- |
-| 0 | This page, the designs and the specifications say what the canon says | The tables of step 2 are written from them |
-| 1 | Claude leaves every window (AI help, rule 5) | No row, key or folder move is made for what goes |
-| 2 | The tables of the apps and of the windows | Every other table names an app and a window |
-| 3 | The shared code in its folders, Core and then Forms; then the baseline is recorded | Step 3a below |
-| 4 | Side by side: the rows of axKit Tools; the chord type with the bundle's keys; the connections | All three need only step 2, and a command's row names the connection it reaches |
-| 5 | Who asks, and what is answered; the columns of the table of trust | A command's row names an asker's limit and an outcome |
-| 6 | The commands, one app at a time, axFile first; the gate and the handshake with them; the command that replaces a passage in an open editor | Layer a. That command comes before the hold of step 9 |
-| 7 | The event bus, then notices, forms and alerts | Layer b |
-| 8 | The background process, then axInbox's first form | Layer c |
-| 9 | In this order: the one library for the one-file database, with the hold and the table of places; the settings with their inheritance and the two switches; the sealed store; axSettings' first form, with the grants and the Permissions form; axNetwork's first form, with axKit's own requests | Layer d. The grants rest in the store, and the network switch is there before axNetwork takes the requests |
-| 10 | The one function that hands a command to axTerminal, then axList's program actions into axWorkflow; the joins (axEdit, axFile with the player, axVault, axAI, axSettings with axProcess); axUtilities' first form, then axCalc out; Add axKit to Claude Code into axAI; the words into tables | Layer e. The joins need the store and the settings |
-| 11 | The local axHelp; then the specification of a window's own axHelp | Phase 4, rule 4 |
-| 12 | The proofs and the release | Phase 5 |
+| 1 | Freeze: the canon and the pages agree | every decision has an id in one list |
+| 2 | Contracts: nine tables, the specification of each piece, a row for each screen | the maintainer has approved them, once |
+| 3 | Clear the ground: what is retired is deleted | nothing retired is left in the code |
+| 4 | The bench: each piece alone, built, heard and locked | every piece is locked, and the proving apps' screens are walked |
+| 5 | Two proving apps: axRead, then axList | both stand on the tables and the locked pieces alone |
+| 6 | The other apps, in groups | every app of 6 stands, and the copy of axChatCloud is gone |
+| 7 | Finish: axHelp, the proofs, the passes, the release | the maintainer says the word |
 
-A command's row is written for the window of today, but its id carries the name of the app of 7 from the first day,
-since an id is never used again. Two apps that join have their rows in one table from the start, with a column for
-the window. Of axCalc only what becomes a utility gets a row. Between step 1 and step 11 no window answers a question
-about itself; the maintainer accepted that on 2026-12-31 ("we do not need to move incrementally since we have no
-users").
+A step may begin while the one before it ends, where it needs nothing that is still open there: the bench is built while
+the tables it does not need are written.
 
-*The seven steps from here* (his question of 2026-12-23: how large is all this, and what is the simple plan).
-They run from today through phase 4, in this order. Where a step
-below says "decided 2026-12-25", it is decided and not built; the statements under "The permissions" and "The
-decisions of 2026-12-25" below say each in full.
+### The rules of all seven
 
-1. **Today's audit brought to main.** The audit of the whole repository of 2026-12-23 is brought to `main` batch by
-   batch, with its small mends. At its end nothing he hears changes but those small mends, each said in the
-   changelog (one of them: axProcess's question of End process says first when the process is the screen reader);
-   what holds instead is the checks the batches add, run on GitHub at every push.
-2. **Phase 2 closed**, as its text above says: what is left of its locks and beginnings finished, every app's window scripts recorded on the code as locked,
-   the pass with NVDA of every app, and the counts written down. At its end he hears a fresh install ask the forms
-   of a first start as his sitting settled them, and every app whose first field takes a selection start with that
-   selection in its field, selected; the rest is held by the recorded baseline phase 3 is measured against.
-3. **The table of capabilities.** Every command of every window, every tool of axKit Tools, every kind of step of a
-   workflow and every setting, each with the permission it needs, on one page, held by a test that fails on a
-   command with no row. At its end nothing he hears changes; the page holds it, and it is what the gate of layer a
-   reads.
-   3a. **The shared code in its folders** (his answers of 2026-12-25 on the refactor plan of the shared code).
-   Before layer a, only the moves that change no behaviour: the tree of the shared window code as a table with its
-   check; the files of `AxKit.Core` into its folders, twelve new ones beside the ten that exist (his decision of
-   2026-12-25: "Core's folders: move now, the twelve names"), Core first, the foundation before the framing; then
-   the files of `AxKit.Forms` into its twelve folders; and the notice's records into a file of their own. In both
-   projects a folder is a namespace. (The rename that stood here is done: axPreview is axRead since 2026-12-30.)
-   Every other move waits for the layer that rewrites its code
-   (below, "The shared code is moved with the layers"). At its end nothing he hears changes,
-   and every app's window scripts, recorded once after the last move, are the baseline layer a is measured
-   against.
-   3b. **Six designs before layer a's first build line** (the assistant's plan, from the review of the
-   architecture of 2026-12-25; his to change). Each is a page or a table and none is code; each shapes what layer
-   a builds first, and a later layer would otherwise rebuild it. They are listed below, "The designs owed before
-   layer a", with the five sittings that stood before layer a; by his answer of 2026-12-25 the sittings may be
-   held while the folders of 3a move, and layer a's build waits for both. On the night of 2026-12-25 he held the
-   sittings and answered the six designs question by question: each is decided and not built, the test run
-   as an asker among them, after the analysis he asked for (below, "The designs owed before layer a" and "The
-   sittings before layer a, held 2026-12-25").
-4. **Layer a built**: commands, menus and keys, as its text below says. At its end he hears every window's menus
-   in the order his sitting decided, axFile first and axList's Context menu in submenus one level deep; and in
-   every window one key turns Ask (whether programs may ask that window at all) on and off and says the new state.
-   A program's calls are judged in the window's gate by the seven permissions, and the handshake by which a window
-   knows axHelp and a workflow's run from every other program is built and tested with the gate; until layer b
-   brings the alert, a call past a boundary is refused or asked as it is today, and no build between two layers
-   lets a program do what the build before it refused or asked (the permissions, statement 90).
-5. **Layer b**: notices and forms, after the event bus, its router and axKit's own handler behind it as the
-   layer's first step, which changes nothing he hears;
-   of its components the read-only Markdown element first. At its end he hears a form or a notice
-   that arrives by itself land on its read-only text, which he reads with the arrows, and one that arrives while he
-   types in another field move nothing until his key takes him to it; a program's request past a
-   boundary raises an alert in its window, with four answers and its text in the same element, starting on a deny;
-   the most dangerous acts raise a grave alert, which starts on allow and is allowed only by a
-   gesture of its own, with a charging sound of its own, and denied by that gesture, by Escape twice or by
-   Shift+Escape;
-   and one command of his ends every permission given for a session at once. The gate's side of the inbox is built
-   and tested here, with no window (decided 2026-12-25): the alert's record, and the inbox's role with what it may
-   ask a gate.
-6. **Layers c, d and e**: starting and global keys, the settings as one store, the windows themselves. At its end
-   he hears his global keys come from one background process with one Startup entry, and finds the Permissions
-   form in the axKit menu, the Options menu and the Session menu, with the seven roles and the seven permissions in
-   it, Ask among them; a setting can be changed by its name, and each app has its setting for what ends a session,
-   the most secure value its default. In layer c, after the run key, one global key opens axInbox's first form,
-   where every request that waits in any window is listed and can be answered. In layer d a database becomes one
-   file, held by the window that edits it; the protected store with its unlock is built, so that his workflows and
-   the kept yeses rest in encrypted databases opened by one master password; his agreements and permission
-   grants rest there too, in axSettings' database, so the Permissions form is built after it; and the password is
-   asked only after his own key, in the app he is in, never at an app's start (his answers of the evening of
-   2026-12-25; the permissions, statements 76a and 79). The updates, the reports' sending and the downloads leave
-   every window for axNetwork's first form. In layer e every join is made and axUtilities takes axCalc's
-   functions (the maintainer, 2026-12-31, "Every join in 6"): what he hears changes there with each join, and only
-   there; every other window's scripts, unchanged and passing, hold that nothing else does.
-7. **Phase 4, local AI.** At its end he hears axAI's one page set up a
-   local model and axHelp answer locally and self-contained. Moved out of 6 on 2026-12-25, to 7: axKit's own
-   handling of the KeePass format in place of KeePassXC's program, and the rest of the list below ("Moved out of 6
-   on 2026-12-25"). The one list of the protected apps is the table of trust (`docs/axKit/trust.json`).
+1. **Each thing is built once.** A piece is not mended, moved or polished before the step that writes it anew. A known
+   fault of today's piece becomes a line of its specification, which the new piece must pass (the maintainer,
+   2026-12-31: "we do not need to fix broken things now, we just need to extract their ideal spec").
+2. **No bridge, no old and new side by side.** Nothing is kept alive for its own sake. The one exception is
+   axChatCloud, which the maintainer uses every day (step 3).
+3. **A contract is a table, written as rows in C#** (rule 10 of `apps-of-7.md`). Code names a row, so that the compiler
+   holds it. After the maintainer's approval a row changes only with their approval, held by the guard.
+4. **The list of pieces is closed** (step 2). A piece outside it does not pass the checks.
+5. **A higher layer is simpler than the one below it.** A component, a window and an app say only which pieces of the
+   layer below they hold, in what order, where the focus starts and returns, and what Enter and Escape do. They add no
+   key handling, sound or speech of their own inside a piece, and mend no fault of a piece: the piece is mended. A check
+   holds it (the assistant's reading of the maintainer's "increasingly simple as things get higher level").
+6. **The maintainer's ear once for each thing.** What a script can hear, a script hears. What the maintainer approves on
+   the bench is approved in every app.
+7. **Settings, secrets, trust, the network and a program start are read a second time in full**, in whichever step they
+   are built, and no build lets a program do what the build before it refused or asked, but where a decision says so by
+   name (SPEC AX-11.29).
+8. **Each step starts from the values and the rules that govern it** (the maintainer, 2026-12-25), read from
+   `tools\rules.ps1` (`-Value <id>`, `-Gaps`); a rule's missing table, check or tool is made before the code.
 
-*What it is.* The component library (below), built as five layers in turn, and with each layer the part of the
-apps he uses put in order: rule 1.
+### Step 1, freeze
 
-*Every layer starts from the values that govern it* (his command of 2026-12-25). Before its audit, a layer names
-the values and the contracts (the rules of `docs/axKit/rules.json`) that govern it, read from `tools\rules.ps1`
-(`-Value <id>` for each value it touches), and fills its rules' gaps (`tools\rules.ps1 -Gaps`) before its code: each
-rule is held in five layers in order, its principle, its table, its checks, its tooling and the code built inside
-them, and a table, a check or a tool written as none is made first, so that the code of the layer is built inside
-what holds it.
+- *Goes in*: the canon (`apps-of-7.md`), the specifications, this plan, the table of trust, the maintainer's answers.
+- *What is done*: the pages are made to say what the canon says (units u109 to u112), and every decision gets an id in
+  one list. A new idea goes to "Still to come" or "Later apps" below, not into the work.
+- *Comes out*: the one list of decisions, each with its id, its words and where it is written.
+- *The maintainer*: answers what two pages say differently.
+- *Closes it*: no page says otherwise than the canon, and no decision is without an id.
 
-*Every layer takes the same six steps.*
+### Step 2, contracts
 
-1. **The audit**, read-only: the code of the layer and the inventory's counts, each difference between two apps of
-   one window type listed, each place where code is stacked on code that is not right and then turned back.
-2. **His sitting**: the decisions of the layer, one question each, the recommendation first.
-3. **The contract, as data**: the states, the keys in each, the kinds of events, the words, and what the component
-   never does. Written from the specifications as they are; a difference between a specification and the code is
-   an item, never a silent choice.
-4. **The bench**: the component alone on stand-in data, its window scripts, its pass with NVDA, then his ear on
-   it, once.
-5. **The apps moved**, one at a time, each app's own window scripts unchanged as the proof that nothing changed
-   for him.
-6. **The prune**: a test that repeats what the bench proves goes (`tools\rules.ps1 -Holder` says what else holds
-   the same rule).
+- *Goes in*: the list of decisions; the columns drafted on 2026-12-31 ("The contract tables", below); the evaluation of
+  today's pieces; the six designs and the sittings of 2026-12-25 (below).
+- *What is done*:
+  1. **Eight tables**: apps and windows, keys, commands, permissions, events, settings, files, connections.
+  2. **The ninth, the pieces**, a closed list in three layers: primitives, components, windows. For each piece its ideal
+     specification: its states, the keys it takes in each, how it is entered and left, what it raises, where the focus
+     goes after. It is worked out from what is built and what is known. Nothing is mended.
+  3. **The screens**, one row for each window, form over it, notice and alert of each app: its window type, its pieces in
+     Tab order, what each holds, what opens it, where Escape goes. This is the wireframe, in words. A screen the list
+     cannot make is a named gap, with the simplest way to make it from what exists put first.
+  4. **Each decision id points to its row or its test.** One with neither is a named gap.
+- *In what order* (the assistant's): apps and windows first, since every other table names one. Then keys, events and
+  the pieces, which the bench needs. Then connections, permissions, commands, settings and files, and the screens as
+  the commands of each app are written.
+- *Comes out*: the tables, the specifications, the screens, and the check that holds decisions to rows.
+- *The maintainer*: approves each table once, as a short plain summary, and each piece's page; answers the gaps; says yes
+  or no to a new component, which is the only way one is added.
+- *Closes it*: every table approved, every gap answered or put after 6 by the maintainer, and the guard's row that keeps
+  the contracts installed. That row is a change of the guard, so the maintainer's yes puts it in.
 
-A layer is closed in the code before the next is opened; the audit of the next may run beside it, since it only
-reads.
+### Step 3, clear the ground
 
-*The shared code is moved with the layers* (his answers of 2026-12-25). The two shared projects, `AxKit.Core` and
-`AxKit.Forms`, are put in order by the refactor plan of the shared code, fifteen steps written for his review that
-day: a private working paper, the source of the steps, which is not copied here. Its order as he decided it:
-before layer a go only the steps that change no behaviour, in which nothing he hears changes. The tree of the
-shared window code is written first as a table in `components.json`, with its page and its check, before any file
-of `AxKit.Forms` moves (root rule 14). Core's folders move now, and not at the close of phase 3 (his decision of
-2026-12-25: "Core's folders: move now, the twelve names"): the files of `AxKit.Core` that lie beside its ten
-folders of today go into twelve new folders, Apps, Files, Settings, Commands, KeyPresses, Lists, Items, Markdown,
-Text, Programs, Trust, Starting, and Core moves before the folders of `AxKit.Forms`, the foundation before the
-framing. Then the files of `AxKit.Forms` go into
-twelve folders, under the names he chose: Window, Services, Commands, Notices, Events, Controls, Conversation,
-Editor, Navigator, HotkeyWindows, Doors, Win32. In both shared projects a folder is a namespace (his answer of
-2026-12-25, his choice against the recommendation that the namespace of `AxKit.Forms` stay as it is): every window
-file of every app gains its `using` lines. The folder of the hotkey window was first named Hotkey, which clashed
-with Core's type `Hotkey`; his decision of 2026-12-25, in its last form: the folder is HotkeyWindows, its
-namespace `AxKit.Forms.HotkeyWindows`, the type `HotkeyForm` keeps its name and Core's type `Hotkey` keeps its
-name. (He first chose Launcher, then asked for the type's own name, HotkeyForm; a namespace named as the type
-inside it brings the clash back, and he chose HotkeyWindows, over Launcher and Hotkeys. The name Launcher is
-taken back everywhere.) The word launcher then keeps its two uses of today: a program's launcher of root rule 12
-(`ClaudeLauncher`, `ShellLauncher`), and the launcher window of axTemplate, which a person hears. Then the
-notice's records go into a file of their own. Every other
-move goes with the layer that rewrites its code, so that nothing a check pins is moved once and rewritten after: a
-program's requests out of the window base, the command rows, the one builder of menus and the gate as one function
-with layer a; the speech queue, the hold on the answering keys and the request area with layer b; the global keys
-and the command line with layer c; the table of settings and one row a sound with layer d; what exists for one app
-alone with layer e; and the rest of the clarity refactor at the close of phase 3. The order follows his principle
-of sequencing: phase 3 is built like a house, with no shortcut on the foundation or the framing and no rush, in
-whichever order avoids redundant work and gives the most solid foundations, by parallel builders in a planned
-sequence ("do whichever avoids redundant work and gives us the most solid foundations ... building a house ... no
-shortcuts on the foundation or framing ... no rush ... parallel agents and strategic sequenced planning to avoid
-redundant changes").
+- *Goes in*: the table of apps and windows; what the canon retires.
+- *What is done*, in this order:
+  1. **A built copy of axChatCloud is set aside**, in a folder of its own outside the repository, before the first
+     removal. The maintainer uses it as it is, and nobody touches it until axAI takes its place. It uses the same
+     settings folder of this account as every axKit build, so how the new builds leave what it reads alone is settled
+     before the copy is made (the assistant's; open).
+  2. **Claude leaves every window but its chat** (AI help, rule 5 of the canon; unit u108). Add axKit to Claude Code
+     stays until axAI holds it.
+  3. **What is retired is deleted.** What an app of 7 will need of an app that goes stays as pure code until then:
+     axCalc's functions for axUtilities.
+  4. **The files of `AxKit.Core` that remain go into their folders** (below).
+- *Comes out*: a smaller code base, green on GitHub, with nothing retired in it.
+- *The maintainer*: works in the copy that was set aside, and says that it does what they need before the first removal.
+- *Closes it*: a search for each retired thing finds nothing, and GitHub's build passes.
 
-*The layers, and why in this order.*
+From here until step 7 no window answers a question about itself; the maintainer accepted that on 2026-12-31.
 
-- **a. Commands, menus and keys.** First, because it is what he touches most and because its data, the catalogue,
-  is locked in phase 2. **Its governing principle: commands first, and the menus inherit** (his words of
-  2026-12-25: "refactor to have commands sorted and designed first and then menu inherit rather than the menu first
-  way"). The commands are sorted and designed first. A command's row is pure data in a `.Core` project, there before
-  any window exists, and the window binds each row to what runs; the menus, the keys, the palette, axKit Tools and
-  the command line are made from the rows, and nothing reads a command back from a built menu. **The API's doors** (his decision of 2026-12-22, phase 2's lock 1): a menu item, a key, the
-  palette, a tool of axKit Tools and a command line of `AxKit.exe` each become a thin caller of the same call, with
-  no code of their own beside it; axKit Tools is the wrapper for a language model, with the context a model needs,
-  and the command line the plain door for a person or a script; the lock is the window's, under the API, the same
-  for every door; and a check of parity fails when a command can be reached through one door and not another
-  without a reason from the closed list. **A program reaches a window only through the API** (his answer of
-  2026-12-25, D32, which extended the palette's rule to the menus): a command by name, through the gate; no door
-  opens a menu, types into the palette or sends a key for a program, so that the menus and the palette stay away from
-  every program, and a check holds it; a program running as him that sends keys at the operating system level is
-  the threat model's line (AX-11.13). Read a second time in full, since it is trust. The sitting on the menus and the framework's work on menus are one job: every window's
-  menus gone through with him, axFile first as the model, and axList's long context menu gathered into submenus
-  one level deep. **His sitting of 2026-12-24 settled it**: no fixed length, each long menu decided by ear; every
-  command has a menu item, the keys that only move or select gathered in a submenu "Move and select" at the end of
-  Navigation (so the selection pair leaves Context), with Find and Up one level added to the navigators; the order
-  within a menu is Enter's command, the main action, Windows' order where Windows has one, then the groups open,
-  read, change in place, clipboard, move and order, remove, hand to another app or to Windows, select; names are a
-  verb and its object in everyday words, Windows' words where it has them, without articles; a setting lives only
-  in Options or in a program's own menu; the settings of all of axKit in one submenu "All of axKit" at the end of
-  Options; F7 and F8 in Context when they read the row and in Actions when they read the window; the hotkey type
-  builds the bar, the status pair and Context for its four apps; axTerminal gains a Shell menu; the navigator
-  type names and makes the menu items of its shared commands; axFile's Context keeps its two axKit submenus and
-  gains Send to; axList's Context on an item gathers Read, Edit and Move into submenus; the console type's places
-  (Alt+1 to Alt+3) and its field's Send and guard move into the conversation window (`ConversationForm`), so that
-  axCalc gains the places and axChatLocal drops its own copy (his answer of 2026-12-24, D4). **Insert template
-  leaves the other apps' menus in this layer** (his yes of 2026-12-25, decided and not built): the editors' and
-  the conversation windows' Insert template go as an edit of the command rows, which are then never seeded for
-  those apps; a template is put in through axTemplate's own launcher and its keys, which stay as they are; the
-  marks' code (`TextTemplate`) and the store of templates then serve axTemplate alone, and where that code
-  rests afterwards is settled with the rows (the assistant's note). **Session is the window and its access, and
-  there is no new menu** (his answers of the night of 2026-12-25, decided and not built; below, "The sittings
-  before layer a, held 2026-12-25"): every window's Session gains Say the status (F9, from the Window menu),
-  Programs may ask this window (Alt+F1, a checked item) and, with layer d, Permissions for this session; the
-  commands about what a window holds (new, open, save, export, refresh, the database commands, the clears) go
-  into Actions, in a few submenus for each app where needed; and no File or Data menu joins the bar. The rows
-  of the database commands are written in this layer, marked not built, and the command inventory changes only
-  when the menus are built. **The six designs' tables are this layer's first data** (his answers of the same
-  night, below, "The designs owed before layer a"): the origin of a call, the outcomes of a call with "held by
-  his edit" among them, the command row's fields, the protected door with its four roles, and the table of
-  trust's columns. With it: a program's seven permissions and their boxes in the gate, Ask among them, and
-  Ask's one key, Alt+F1, which says "Programs may ask this window: on" or "Programs may ask this window: off" (his
-  answer of 2026-12-24; below, "The permissions, decided 2026-12-23 and reshaped 2026-12-24"; they take the place of the one key with a
-  level and a duration that was planned here, which falls away). With the gate, and tested with it: the handshake
-  by which a window knows axHelp and a workflow's run from every other program (statement 10a there), its protocol
-  decided by his answers of 2026-12-25: at this layer it is built and tested with the tests' own console programs
-  and the window scripts of the refusal, the list of exceptions empty, and the background process's run key joins
-  it at layer c; until it is built and tested every asker but his hands is a program. From
-  this layer until layer d's forms a window's permissions come from today's two switches and from nothing else, so
-  that no build between the layers is weaker than today's (statement 90 there). Alt+F2 to Alt+F12, but for Alt+F4
-  (Windows' Close), stay without a use until the maintainer asks for one (2026-12-31; SPEC AX-11.29). All of it after the table of capabilities and read a second
-  time in full since it is trust; the source files that still type key names by hand, until the list of `HandKeyTests` is empty; the keys
-  of the conversation window in one shared table. The component is the furniture: the menu bar, the Context menu,
-  the palette, the status bar, F1.
+### Step 4, the bench: each piece alone
+
+- *Goes in*: the tables of keys, events and pieces, and the screens for the walk.
+- *What is done*:
+  1. **The event bus** inside the process, with its router and axKit's own handler (below), since every piece raises
+     through it. The bench is built beside it.
+  2. **The bench**: one window that shows one piece on stand-in data, with no app and no workflow. For every key press it
+     records side by side what the piece did, which event it raised and what NVDA said, so that a fault is axKit's or
+     the screen reader's by the record and not by a guess.
+  3. **Each piece, written anew from its specification** by default. What survives of today's code is what was learned
+     about Windows and NVDA, as lines of the specification, each proved on the bench.
+  4. **For each piece, the same path**: its contract; its tests of every state and every key, entry and exit by Tab, a
+     held key, a fast run of keys, an empty and a long case; the pass with NVDA; the maintainer's ear, once; locked.
+  5. **The walk**: the bench shows each screen from its row, with stand-in data and nothing behind it, and the maintainer
+     walks a real window with NVDA, app by app. What the walk changes, it changes in the row.
+- *In what order*: by what rests on what, and each layer locked before the next.
+  1. Primitives: the read-only text, the row and the list, the fields; then the button, the check box and the rest.
+  2. Components: the choice and the form, then the notice, then the attention alert; then the menus and the list of
+     commands, the status bar and waiting, the item pane, the conversation, the terminal view.
+  3. Windows: the hotkey window, the navigator, the editor, the conversation window.
+- *Comes out*: the closed list of pieces, built and locked, and the bench that proves each again whenever it changes.
+- *The maintainer*: hears each piece once, in small sittings, and walks the screens of the two proving apps.
+- *Closes it*: every piece on the list is locked, and axRead and axList are walked. **An app's walk is owed before that
+  app is built**, not every walk before any app.
+
+### Step 5, two proving apps
+
+- *Goes in*: the locked pieces, the approved tables, the two walks.
+- *What is done*, in this order:
+  1. **The settings store**, with inheritance and the two switches, and **the gate** with the handshake and the doors.
+  2. **axRead**, which only reads.
+  3. **The one library for the one-file database**, with the hold and the table of places.
+  4. **axList**, which writes. The maintainer's development list moves with it, and the scripts of `tools` that write the
+     lists write through the same library.
+- *Comes out*: two apps that hold rows, their data and nothing built by hand.
+- *The maintainer*: uses both, and says what is wrong in a contract. It is mended there, with their yes, before step 6.
+- *Closes it*: both apps pass their tests and their pass with NVDA; no contract is known to be wrong; and
+  `adding-an-app.md` is written anew from how they were made.
+
+### Step 6, the other apps, in groups
+
+- *Goes in*: the mended contracts, and the walk of each app before its build.
+- *What is done*: several builders at once inside a group, and the groups in this order.
+  1. **What the others rest on**: the background process with the run key; the protected store with its unlock; then
+     **axSettings**, with axProcess in it.
+  2. **axEdit, axFile with the player, axOpen, axClipboard, axTerminal.** axList's sealed lists are added here.
+  3. **axVault, axNetwork, axInbox.**
+  4. **axAI, axWorkflow, axUtilities.** axAI before axWorkflow's MCP. axCalc goes when axUtilities has its functions, and
+     the copy of axChatCloud goes when axAI stands.
+- An app's window is composed; nothing is built by hand in it. An app of today goes when the app of 7 that takes its
+  functions stands.
+- *Comes out*: every app of 6, and none of today's that joined another.
+- *The maintainer*: one walk for each app before its build, then its use.
+- *Closes it*: each app's tests and its pass with NVDA; nothing on the list "built by hand" of `components.json`; the
+  copy of axChatCloud removed at the maintainer's word.
+
+### Step 7, finish
+
+- *Goes in*: every app of 6.
+- *What is done*: axHelp, local (`local-help.md`), then the specification of a window's own axHelp; the security proofs;
+  every document read once; the window scripts of every app and the pass with NVDA.
+- *Comes out*: release 6 ready.
+- *The maintainer*: hears axHelp, and says the word for the release.
+- *Closes it*: the checks of a release (`process.json`, the moment "release") and the maintainer's word.
+
+### What each step rests on
+
+The order of the steps was checked against what each shared piece needs (the assistant, 2026-12-31). This is where each is
+built, and before what.
+
+| Piece | Built in | Before | Why there |
+| --- | --- | --- | --- |
+| Event bus, router, handler | step 4, first | every piece | a piece raises through it, and the bench records what it raised |
+| One table that runs a command | step 4 | the menus and the list of commands | both are made from its rows |
+| Settings store, the two switches | step 5, first | axRead | every app reads its settings, the text size first |
+| Gate, handshake, doors | step 5 | axRead | a window binds its commands through it; the alert it raises is locked in step 4 |
+| One-file library, hold, places | step 5 | axList | axList is the first app that writes a database |
+| Background process, run key | step 6, first | axOpen, axClipboard, axVault, axInbox, axAI | each has a key that works in any program |
+| Protected store, unlock | step 6, first | axSettings, axVault, axAI, axWorkflow, axHelp | what a protected app keeps rests in it |
+| axSettings, the grants | step 6, first | axFile, axTerminal | each asks it whether a kept command line is approved |
+| axNetwork, the door | step 6, third group | axAI | axAI's requests and the model's download go through it |
+| The one function that hands a command to axTerminal | with axTerminal | axWorkflow | every command of a workflow goes through it |
+
+Until axSettings' forms stand, a window's permissions come from today's two switches and from nothing else (SPEC
+AX-11.29).
+
+### Where each stage of the priorities list falls
+
+An item's Stage and Release fields still carry the names of 2026-12-21 until the coordinator moves the items. **The
+Release numbers 6.1 to 6.5 name no release.** Where another page, a script or an item says a phase or a layer, this table
+says the step.
+
+| Stage | Old name | What it held | Step |
+| --- | --- | --- | --- |
+| 3.0 | before layer a | tables, designs, sittings | 2 |
+| 3.0 | | the shared code's folders | 3 |
+| 3.a | layer a | the rows of commands, menus, keys, permissions | 2 |
+| 3.a | | menus, Context, list of commands, status bar | 4 |
+| 3.a | | the gate, the handshake, the doors | 5 |
+| 3.b | layer b | kinds of alert, the rows of the forms | 2 |
+| 3.b | | event bus, read-only text, fields, choice, form, notice, alert | 4 |
+| 3.b | | the gate's side of the inbox | 5 |
+| 3.c | layer c | background process, global keys, run key, axInbox | 6 |
+| 3.d | layer d | settings store, the switches, the one-file library | 5 |
+| 3.d | | protected store, axSettings, the Permissions form, axNetwork | 6 |
+| 3.e | layer e | list, Markdown view, item pane, windows, steps typed by piece | 4 |
+| 3.e | | words of the apps, axList's change | 5 and 6, each with its app |
+| 3.e | | the joins, sealed lists, the function to axTerminal, axUtilities | 6 |
+| 3.z | the close of phase 3 | `adding-an-app.md` | 5 |
+| 3.z | | the rest of the clarity work, the prune of tests | 6, each with its app |
+| 4 | phase 4 | the page that sets up a local model in axAI | 6 |
+| 4 | | the local axHelp; the specification of a window's own | 7 |
+| 4.z | the close of phase 4 | its passes and its sweep | 7 |
+| 5 | phase 5 | proofs, documents, the release | 7 |
+
+What is still open of phases 1 and 2 (stages 1 and 2) is not in the table: by rule 1 a fault of a piece or a window that is
+written anew becomes a line of its specification, and the rest goes on as items. The numbered points of phase 2 that code
+and pages cite are below ("The locks of phase 2").
+
+### What was moved after 6 or dropped
+
+- **After 6, with their places held in the contracts**: axKit's own voice and axKit without NVDA; events to an outside
+  program; the other apps of 7; and the list "Moved out of 6 on 2026-12-25", below.
+- **Dropped, with the reason** (each follows from rule 1 or 2):
+  - The apps of today moved one at a time onto each layer, their window scripts unchanged as the proof. An app is built
+    once, from its rows; what proves it is its contract, the locked pieces and its walk.
+  - The record of every app's scripts as the baseline of phase 3. Nothing is compared with it. The goals of today's
+    scripts stay, as the list of what the new app must still reach (the assistant's).
+  - Moving the files of `AxKit.Forms` into folders before they are changed. Each file goes to its folder as its piece is
+    written.
+  - Sorting today's places that raise an event. A place says what produced its event when it is written anew.
+  - Rows for today's windows, with a column for the window of today. A row is written for the app of 7.
+  - A component kept because it exists. The specification comes first.
+
+## What each step builds
+
+The second part: each piece in full, under its step. What a specification says in full stands here as its number.
+
+### The contract tables, column by column (step 2)
 
   **The columns of the contract tables** (the assistant's plan of 2026-12-31, the maintainer's to change; decided
   that a table is rows in C#, rule 10 of `apps-of-7.md`). What each table has in its first version. A *seat* is a
-  value that is there and marked not built. Words the user hears stand in one table and are named by their id. The
-  tables of places and of settings are built with layer d; their columns stand here with the others.
+  value that is there and marked not built. Words the user hears stand in one table and are named by their id. All of
+  them are written in step 2.
 
   - *Apps of 7* (25 rows and the retired ids): id; letter; name; what it is; state (built, joining, planned,
     retired); local or connected; the outside programs it is an access layer over, or none; the programs it starts
     (none, opens what the user picks, on their own terms); ordinary or protected, from its data class; what it keeps
     (one file of its own, a shared format, nothing) and its extension; its command table.
   - *Apps of today* (18 rows): every field of today's row but the one for AI help; the id of the app of 7 it stays as
-    or joins.
+    or joins. A row goes when that app stands.
   - *Windows*: id; app of today; app of 7; project; window type; command table; edits (holds its file) or only reads
     (holds nothing); left out of pictures or not; a seat for its own axHelp.
   - *Tools*: one shape for the rows of axKit Tools, of axUtilities and of axWorkflow's MCP (rule 9): name; what it
@@ -452,253 +299,271 @@ redundant changes").
     switch that stops it (network, AI, both); shut by default; who opens it; what crosses, and when; whether the
     program acts on its own terms.
 
-- **b. Notices and forms.** Second, because every later layer asks him through them. **The layer's first step is
-  the event bus inside the process** (his sitting of 2026-12-24 and his direction of 2026-12-25;
-  `docs/axKit/events.md`, sections 11 to 14 and 17), before the element below, since every notice and alert
-  arrives through it. Every event is one record with its window, its asker, its time, its id, whether it is
-  private or an AI's, and, by his direction, what produced it, one or more of ten steps, and one of seven consents (eight since the night
-  of 2026-12-25: a consent of its own kind for his password, `events.md` section 9, point 31).
-  By the same direction and his decisions of that day (`events.md` section 9, points 20 to 29) the bus is
-  separated from what receives its events, in three parts. The bus stamps each record, applies the base
-  sanitizing, what no client at all may have, and makes one canonical packet. A router, still inside axKit,
-  filters the packet for each client of a closed list written in code and gives it; its one table has a row for
-  each path, and a protected app's events take a path of their own. The first client, the only one in this layer,
-  is axKit's own augmentation handler, the component that plays and speaks alongside the screen reader: the
-  sounds, the speech queue, the speech record and the log of events, with a contract of its own, its deciding
-  pure code that is tested alone with a clock. The second client, an outside engine on a route, is not of 6: its
-  route is built after 6 (his decision of 2026-12-25; the bus, the router, the handler and the sorting stay in
-  6), and it is never given what the handler alone may have. **An inventory of what a screen reader says that axKit
-  does not raise** joins this step (2026-12-31, `events.md` EV-16.12): the focus, a control's name, kind and state,
-  the row, the line, the word or the character the caret comes to, the selection, typed characters, menus. The schema
-  has a place for each; raising them is after 6. The contract is data first (four tables and
-  their checks, root rule 14), and the build is in small steps (`events.md` EV-17.16), of which the first four go
-  before this layer's sitting (his decision of 2026-12-25): the tables, the speech queue as a plain class with a
-  clock, the record made at the door, and the sanitizing with its cases. Each layer of this phase also sorts the
-  places it rewrites, so that each says what produced its event, and no place is edited once to be sorted and
-  again to be rewritten (the assistant's plan, built on his words of the same day, "sort them first", "not
-  urgent; sequence strategically to avoid redundant work"; the sequence is his to change). Nothing he hears changes by it, which every app's window
-  scripts, unchanged, hold, and nothing is sent to any program by it. Notices stay standard forms
-  whose text he arrows through (his decision of 2026-12-21; "every question a list of answers", planned on
-  2026-11-27, is dropped), and for what an AI asks, No stays where the answers start (root rule 11). With it: the
-  notice shown while something long runs as one component (Escape cancels, Tab reads on, any other key says so,
-  Enter never closes it); the choice list in a field's place, which is to play the edge sound and say its ends;
-  what the question's two Enters left. The components are the notice with its progress, the form of fixed steps
-  (AX-7), the field (one line, several, a path with its levels, a secret) and the choice in the field's place.
-  **First in this layer, before the inventory of forms and the consent flow** (his design of 2026-12-23, after an
-  offer came up while he typed and he did not notice it): the read-only Markdown element, one component for the
-  text of every form, notice and attention alert. It is a control in the Tab order; a key that would type makes
-  the refusal sound and the whole text is read; the arrows read by line at once and the heading jumps are
-  axDown's; a control of a form says the element it is tied to when it takes the focus, as a control of an HTML
-  form is tied to its label, and with no tie the form's main element. The attention alert of axChatCloud is built
-  from it, and a form's elements are data the API reads. Its keys are settled from the key table at the layer's
-  sitting. Item: "one read-only Markdown element for the text of every form, notice and attention alert".
-  The rule the inventory of forms holds every question to (his words of the same day): a question whose whole
-  answer is one choice out of a fixed set is an attention alert, and a form is only for what holds more (a text
-  to type, several values); each question that is one choice and is no alert today is named and moved. And no
-  key that takes a selection refuses silently: where the window in front is a password field, a console or a
-  protected window, the receiving app shows a notice that warns, explains the danger and lets him decide, the
-  same for every such key (it changes security rule SR-104, so it is specified first and read a second time).
-  With layer a, to be weighed there and built no earlier (his thought of the same day): the keys of Markdown
-  editing as the keys of structure in every window that has a hierarchy (a heading or group and indenting to a
-  sub-item in axList, blocks in axWorkflow), which moved out of 6 on the evening of 2026-12-25, layer a's key
-  inventory leaving those keys unassigned ("Moved out of 6 on 2026-12-25", below); and the reach of the API he asked for: every action a key performs
-  as a named command, reading and writing at the caret by units of text, direct queries of the data an app holds,
-  events a program can listen for, with parity between a script, an AI and the user's own doors as the goal (the
-  measurement of 2026-12-23 counts what is missing; his answers on it are below, "The API's reach, his answers of
-  2026-12-25"). **The attention alert** for a program's request past a
-  boundary is built in this layer, after the element, and ships with the command of his that ends every permission
-  given for a session (below, "The permissions, decided 2026-12-23 and reshaped 2026-12-24"); layer a closes with the gate and no alert.
-  **The grave alert** is built with it (statement 56a there; his answers of 2026-12-24): the alert of the most
-  dangerous class of acts, a closed list. It starts on allow, where every other alert starts on a deny, and an
-  answer on its list, allow or deny, is given only by a gesture of its own (Shift held and two Enters, or four Enters;
-  a plain Enter, Ctrl+Enter, one Shift+Enter and a number answer nothing there); Escape twice denies, and
-  Shift+Escape is one deny (his answers of 2026-12-31, below). It has a charging sound of its own, a new kind of event whose sound is
-  chosen by his ear on the bench; the confirmations come with it, and until then each act they cover keeps
-  today's rule. **The gate's side of the inbox** is built and tested in this layer, with the alert's contract and
-  with no window (his answer of 2026-12-25 to the review of the architecture: "the window in layer c after the
-  run key, its gate side in layer b"): the alert's record with its id, and the inbox's role, the third proved
-  role of the handshake, with the closed list of what it may ask a gate; they are tested with the tests' own
-  console programs, as the handshake is. Its window is axInbox's, in layer c. The design of the secure requests moved
-  out of 6 (below, "Moved out of 6 on 2026-12-25"). The assistant's plan for this layer's sitting,
-  from the review of the architecture, his to change (its first point, that layer e adds the editing to the read-only
-  Markdown element, is overtaken by his answer of 2026-12-31: the read-only view of notices and forms stands beside
-  axEdit and never replaces the editor): the record of a program's own question is a row of the alert's contract, filled by that
-  program's adapter (root rule 12), and an app without an adapter lists the question and offers only to go to its
-  window; and the alert's classes are a table (the answer it starts on, its gesture, its kind of sound, where it
-  may be answered), so that a class stronger than grave, which is only proposed (`trust.json`, PR-1), would be a
-  row and no rewrite. **Decided on the night of 2026-12-25 for this layer, and not built** (below, "The designs
-  owed before layer a" and "The sittings before layer a, held 2026-12-25"): a request that waits has no timer;
-  in 6 a program's change of a kept command line raises a grave alert that he answers on the spot, where it was
-  to be refused; every request has a details page, a full-page form with all its details in a Markdown pane
-  and a button for every action, reporting included, and its id is not spoken in the quick review; every New of
-  a thing with properties opens a form; and **the place picker**, one shared component of `AxKit.Forms` made of
-  axFile's address field and folder list, stands in every New form and in every Open and Save as, in place of
-  Windows' folder and file pickers.
-  **Decided on 2026-12-31 for this layer, and not built**: an alert's four answers in the order deny once, deny for
-  this session, allow once, allow for this session (SPEC AX-11.19); the grave alert's answers, its leaving and its
-  words at a plain Enter (AX-11.20), Ask allowed for that window's session (AX-11.18), a locked workflow's run that
-  stops where he denies (AX-11.27), and the plain question before a program's text goes on the clipboard (AX-11.18,
-  Edit here); a form or a notice that arrives while he types in another field moves nothing, the default, each subtle
-  moment brought to him (AX-6.4); and in axChatCloud the notice that /clear gives while background work runs comes for
-  /compact and New session too, the same notice, with Cancel first.
-- **c. Starting and global keys.** One small background process, with no window, holds every key that works in any
-  program and opens the app's window (his answer of 2026-12-31), and is
-  the one Startup entry; axOpen, axClipboard, axHelp and axTemplate's launcher come up from it. One app's key is
-  silenced by a switch for each app in axSettings (the same answer). Two keys of axAI join it when that app is
-  joined at layer e, neither chosen yet: one opens a list of its conversations, like axOpen's, and one sends the
-  selection or a screenshot to a chat (his answer of 2026-12-31; SPEC AX-8.11; `local-help.md`, D1). With it comes the run
-  key of the handshake (the permissions, statement 10a; SPEC AX-11.17; `local-help.md` LH-6.5), which means that
-  from this layer every start of axKit goes through the background process. The launch sequence of
-  phase 2 is its contract and that sequence's scripts, unchanged, its proof. The time of every start is measured
-  before and after. It is read a second time in full, since it runs at sign-in. **axInbox's first form is built in
-  this layer, after the run key** (decided 2026-12-31, not built): a protected app with one list, the requests of
-  programs that wait for the user's answer, opened by one
-  global key that the background process holds and that this layer's sitting decides. Every answer the inbox may
-  carry ships at once, under both keys of the handshake, the grave ones included (his answer of 2026-12-25 on the
-  inbox's design, "all at once"). The view of the answers that stand for a session
-  moved out of 6 on 2026-12-25 (below); layer b's one command still ends them all. The background process itself
-  stays small: axInbox is a window it starts, never a part of it. The assistant's recommendation, not the
-  maintainer's word: from this layer a bare `AxKit.exe` and the Store's first entry open axOpen, the list of apps,
-  which is local and needs no account; axChatCloud keeps its own verb and entry (SPEC B-8).
-  For this layer's sitting, from the analysis of the join of axTemplate and axPass: the launcher's put-in is
-  named once as a contract, shaped to take rows from more than one source, and after the join the launcher asks
-  for an unlock in a process that runs all day, which that design must hold.
-- **d. Stored data and settings, each as one store.** **The layer's first step is one library for the one-file
-  database** (rules 6 and 7 of `apps-of-7.md`; SPEC AX-11.24, AX-11.25; decided 2026-12-31, not built): the file,
-  plain or sealed, the hold inside the library, so that no app writes a hold of its own, and the table of places,
-  whose columns are the format, the extension and the hold. axList's lists move onto it first, the maintainer's
-  development list with them, whose scripts write through the same library; the templates and the workflows follow
-  when their apps are rebuilt. Two designs are owed before it is built: the extension of each app, and how an item
-  links to another inside one file (`item-apps.md` IA-D3). Then the settings: a small API by which any setting is
-  changed by its name, a sound among them, so that axHelp and axKit Tools can do it. It begins with a design sitting with him. It comes before phase 4, whose
-  axHelp changes a setting through it, and it is read a second time in full. What must hold: every file stays
-  where it is, an older file is still read, and no setting of his is lost or changed by the move. With it: the
-  Permissions form in its three places (below, "The permissions, decided 2026-12-23 and reshaped 2026-12-24"), the
-  form being the first use of a value that inherits, and built after the protected store of this layer, since
-  what it writes rests there (his answer of 2026-12-25, below in this entry); the form of the first start that asks once whether
-  Ask is on for all of axKit, never starting on yes; and each app's setting for what ends what he gave for a
-  session, its default the most secure value (statements 25 and 4 there). A protected app has no form: it answers
-  no program (statement 76 there). A program's change of a setting comes no earlier than this store. **The reach of a
-  setting, decided on 2026-12-31 and not built** (SPEC AX-5.13): every setting is inherited, a value for all of axKit
-  that any app may replace; only what is about the bundle itself stands apart (checking for updates, the question
-  word); and the permissions alone go down to the window. Two switches of all of axKit, one for AI and one for the
-  network, stand above every value; what each stops is rule 8 of `apps-of-7.md`. **The permissions, decided the same day and not built**: what ends a session is chosen among the window's closing, the
-  app's last window's closing, signing out of Windows, and 5, 15 or 60 minutes, whichever comes first (AX-11.16); a
-  permission may be given for 5, 15 or 60 minutes (AX-11.18); nothing is carried over from read and control, every
-  window starting with all seven off (AX-11.18, "Everything starts closed"); the words of the first start's question
-  are settled (AX-11.18, Ask); and the title says "Permissions: <mode>", closed in place of none (AX-9.6).
-  The menus sitting of 2026-12-24 put the settings of all of axKit
-  into one submenu, "All of axKit", at the end of Options: the first step. **axSettings' first form is built in this
-  layer** (decided 2026-12-31, not built): a protected app that holds the forms of Settings and Permissions, each
-  one page on the standard form mechanism, and the encrypted record of the permissions and the agreements given. Once
-  it has them, that submenu becomes one item that opens axSettings. axProcess joins it at layer e.
-  **With this layer, the protected store and its unlock** (his decision of 2026-12-25, on the analysis of the two
-  kinds of app; the permissions, statement 79): the one-file database of this layer's first step, sealed,
-  export to plain JSON by
-  his hands alone, and one master password for all of axKit, axPass's own, which the store itself checks, so that
-  the unlock needs neither KeePassXC nor a KeePass database. It comes after the settings store, so that a
-  workflow and a kept yes each meet the store once. **The database is the store's one unit** (his answers of
-  the evening of 2026-12-25, decided and not built; the permissions, statements 76a and 79): a database is
-  encrypted or not, and an encrypted one is locked or unlocked; no folder and no item has a state, and nothing is
-  signed. The password is asked only after his own key, in the app he is in. Its shape on the drive (his
-  answer of the night of 2026-12-25, after he had Cryptomator weighed; changed by him on
-  2026-12-31, SPEC AX-11.25; decided, not built): a database is one file, a zip of JSON files, and an encrypted one is that zip sealed
-  whole with AES-GCM from .NET, which opens anywhere with the master password alone; Cryptomator's vault is sized after 6, beside
-  KeePass. axHelp opens the sealed file itself, read-only, with the password typed in axHelp, and needs no other
-  window for it; no workflow reads one (statement 76a). **Agreements and permission grants
-  rest in the protected store** (his answer of 2026-12-25, decided and not built; asked: do all
-  agreements and permission grants, not only a kept command line's yes, rest there): a plain setting goes in the
-  settings store, and anything that grants rests where no program can write: with the
-  kept command lines' yeses in the encrypted database of axSettings, which an ordinary window asks over
-  the proved connection (statement 48a). So the order inside this layer is
-  the one-file library, the settings store, the protected store, what moves into it, axSettings with the Permissions
-  form, then axNetwork (the order is the assistant's plan): the Permissions form is built once, over that
-  database, and never first over a plain file of agreements; and the settings sitting draws the line between
-  a plain setting and a grant. Its design comes first, for his review, and it is read a second time in full,
-  since it is secrets. While that database is locked, a kept command line asks him for that one start, and a
-  lasting grant counts as not given: the window asks or refuses (his answer of the same night). **Every unlock
-  has a type** (his words of that night, decided and not built; statement 76a): for this operation, for the
-  session, or one of a few timed choices, which are a setting of axKit and of each app; he picks the type and
-  then types the password. axKit's own handling of the KeePass format comes after 6.
-  **axNetwork's first form closes this layer** (decided 2026-12-31, not built): the updates, the installers of
-  outside programs, the sending of reports, the model's download and the list of connections. What leaves which
-  window is the table "What moves by rule 1" of `apps-of-7.md`; F4 stays in every window and writes the sealed report.
-  **Events out of axKit, and axKit without NVDA, are not of this layer, and not of 6** (his decisions of 2026-12-25,
-  "after 6", and of 2026-12-31; `docs/axKit/events.md`, sections 15 and 16; SPEC AX-7.17).
-  The bus, the router, axKit's own handler and the sorting stay in 6: every place that raises an event still says
-  what produced it, each when its layer rewrites it, and what the layers before left unsorted is sorted with this
-  layer, so that the count of unsorted places is zero when 6 closes. This layer's settings store and axNetwork's
-  first form are built so that what follows fits them: axSettings holds the rules of which apps, which kinds of event
-  and which fields leave, each window applies them to its own events, and axNetwork does the transport alone and is
-  the one app that opens the connection. The rest is in "Moved out of 6 on 2026-12-25", points 16 to 18.
-- **e. The windows themselves.** The code consolidation and audit first, then the rest of the component library:
-  the list, the text to read, the Markdown view, the details pane; every app a composition; the steps of the
-  scripts typed and the workflows checked by composition; the words into tables, one for each app and one shared, app
-  by app (his answer of 2026-12-31; SPEC AX-6.7); the tests pruned; a new
-  `adding-an-app.md`. It is the largest layer and it is last, because layers a to d first take out of the windows
-  what would otherwise be moved with them and then moved again. **Every join is made in this layer** (the
-  maintainer, 2026-12-31, "Every join in 6"; not built): axEdit (axDown and axJSON), axFile with axMedia's player,
-  axVault (axPass and axTemplate), axAI (axChatCloud, axChatLocal and axMCP, with Add axKit to Claude Code) and
-  axSettings with axProcess, each earlier layer having written its tables once for the joined app. What each keeps
-  and drops is its entry in `apps-of-7.md`; axVault's rules of the join are below ("The decisions of 2026-12-25").
-  **Before them, the one function that hands a command to axTerminal** (decided 2026-12-31, not built). Every command
-  of axWorkflow goes through it and through nothing else: axTerminal runs it, and there it is flagged, asked and
-  stopped by the switches; with the network off it is refused. Then axList's actions that run a program become
-  workflows of axWorkflow. An AI hands in a workflow only as a draft (`apps-of-7.md`, axWorkflow); its MCP, its
-  sections and its two switches are built after axAI is joined (the assistant's placing). **axUtilities' first form**
-  (decided 2026-12-31, not built) is helper functions alone, a value in and a value out, axCalc's first. A utility
-  touches no file, window, program, network or AI, and a workflow or an AI that calls one gains no power by it. A
-  utility of the user's own is a recipe of building blocks axKit provides, data and never code. A shared utility or
-  workflow is one file and arrives as a draft, as an AI's does. axCalc goes once axUtilities has all its functions.
-  Decided 2026-12-25, and built in this layer: an ordinary app's encrypted databases, axList's sealed lists
-  first, with the window that closes to programs whole while one is unlocked in it
-  (his answer of the evening of that day; the permissions, statement 75). Decided on the night of that day for
-  this layer, and not built (below, "The sittings before layer a, held 2026-12-25"): a window with an unlocked
-  encrypted database is said to be in use; an app's databases are a list, each by its place, a missing one
-  said as missing and never removed by itself; a New database opens a form that asks its place; and of two
-  axKit windows on the same thing the second is read-only and offers to go to the first. The undo for every clearing
-  moved out of 6 on 2026-12-25 (below, "Moved out of 6
-  on 2026-12-25"). The assistant's plan for this layer, his to change: the item
-  windows of the protected apps are composed over layer d's store, and axWorkflow's database of stored workflows
-  is built here on layer d's unlock, once, in place of an unlock built first on KeePassXC's tool. axRead's extraction is drawn on this layer's
-  Markdown view and is not of 6: it is the first work of 7, its specification written during 6 (his answer of
-  2026-12-25).
+Which of the eight tables of step 2 holds which of these: *apps and windows* holds Apps of 7, Apps of today and Windows;
+*commands* holds Commands and Tools; *permissions* holds Who asks and What is answered, beside the seven permissions,
+their boxes and the roles (SPEC AX-11.18, AX-11.28); *files* holds Places; *events* is `families.json` and the four
+tables of `events.md`, as rows; *keys*, *settings* and *connections* are as named. The words the user hears are in tables
+of their own, one for each app and one shared (SPEC AX-6.7): the shared words and the words of the pieces with the
+contracts, an app's words with its app.
 
-*From him.* One sitting for each layer, the menus first, and his ear once for each component on the bench. The
-decisions already known are kept under the component library below.
+### The command rows, the menus and the keys (steps 2 and 4)
 
-*What bounds it.* This is the largest phase and the least bounded. Measured in December 2026, the lines that reuse
-saves are few: the gain is that a change is checked in minutes and that two apps of one type no longer differ, and
-each layer is judged by those two numbers, written into `process.json` and `components.json`. A layer gets one
-audit, one sitting, one build and one pass; what it finds beyond itself becomes an item of a later layer, never a
-longer layer.
+**Commands first, and the menus inherit** (the maintainer, 2026-12-25: "refactor to have commands sorted and designed
+first and then menu inherit rather than the menu first way"). A command's row is pure data in a `.Core` project, there
+before any window exists, and the window binds each row to what runs. The menus, the keys, the list of commands, axKit
+Tools and the command line are made from the rows, and nothing reads a command back from a built menu.
 
-#### Phase 4, local AI
+**The doors** (the maintainer's decision of 2026-12-22; built in step 5). A menu item, a key, the list of commands, a tool
+of axKit Tools and a command line of `AxKit.exe` are each a thin caller of the same call, with no code of their own beside
+it. The lock is the window's, under the API, the same for every door. A check of parity fails when a command can be
+reached through one door and not another without a reason from the closed list. **A program reaches a window only through
+the API** (his answer of 2026-12-25, D32): a command by name, through the gate. No door opens a menu, types into the list
+of commands or sends a key for a program, and a check holds it. A program running as the user that sends keys at the
+operating system level is the threat model's line (AX-11.13).
 
-*What it is.* The one page that sets up a local model in axAI, today's axChatLocal (the models of one folder listed,
-Import a model, then one button to start; the download of a model and the installer of llama.cpp are axNetwork's, and
-the page points there), and then axHelp local and self-contained (`local-help.md`; its decisions are all answered, the last of them, D1, D3, D4
-and D7, on 2026-12-31). The one page's answers of the same day are in `docs/axChatLocal/SPEC.md` section 8. In 6, axHelp is the stages 0 to 5 of `local-help.md` and no more (his answer of the evening of
-2026-12-25 on the scope of 6): what he asked for beyond them moved out of 6, below.
+**The menus, settled at the sitting of 2026-12-24** and written as rows in step 2:
 
-*Why here.* Everything the local axHelp stands on is finished first: the list of goals (phase 2), commands run by
-name (layer a), the form its page is made of (layer b) and a setting changed by its name (layer d). Built
-earlier, it would be built on each of them as it was and then again. (Parsing a plain question about a list
-stood here as a use of phase 1's query: it moved out of 6, below.)
+- No fixed length: each long menu is decided by ear. Every command has a menu item.
+- The keys that only move or select are gathered in a submenu "Move and select" at the end of Navigation, so the
+  selection pair leaves Context. Find and Up one level join the navigators' menus.
+- The order within a menu: Enter's command, the main action, Windows' order where Windows has one, then the groups open,
+  read, change in place, clipboard, move and order, remove, hand to another app or to Windows, select.
+- Names are a verb and its object in everyday words, Windows' words where it has them, without articles.
+- A setting lives only in Options or in a program's own menu. The settings of all of axKit are one submenu, "All of
+  axKit", at the end of Options, and one item that opens axSettings once that app stands (step 6).
+- F7 and F8 stand in Context when they read the row and in Actions when they read the window.
+- axTerminal gains a Shell menu. axFile's Context keeps its two axKit submenus and gains Send to. axList's Context on an
+  item gathers Read, Edit and Move into submenus, one level deep.
+- The window type makes the menu items its apps share: the hotkey window the bar, the status pair and Context, the
+  navigator its shared commands, the conversation window the console type's places (Alt+1 to Alt+3) and the field's Send
+  and guard.
+- **Insert template** stands in axVault's own windows alone. A template is put in through its launcher and its keys (the
+  maintainer's yes of 2026-12-25).
+- **Session is the window and its access, and the bar gains no menu**: SPEC AX-9.1.
 
-*What may run beside phase 3.* The two design sittings, since they only decide: axChatLocal's page, and axHelp's
-engine, which is pure code without a window.
+**The keys.** One table (rule 5 of the root notes). The list of `HandKeyTests` ends empty, since no source types a key by
+hand. Alt+F1 turns Ask on and off (SPEC AX-11.18), Alt+Shift+F1 ends every permission given for a session, F6 goes to a
+request that waits, Ctrl+F1 opens the short list of the apps (`apps-of-7.md`, "The apps"), and Alt+F2 to Alt+F12, but for
+Alt+F4, stay without a use (SPEC AX-11.29). The keys of the read-only text are settled from the table with its page.
 
-*From him.* His ear on both. The decisions of `local-help.md` and the questions on the page he answered on 2026-12-31.
+**The six designs** of 2026-12-25 ("The designs owed before layer a", below) are part of these tables: the origin of a
+call, its outcomes, the command row's fields, the protected door and the table of trust's columns.
 
-*After it*: the specification of a window's own axHelp, a request form that acts in that window alone, strictly under
-its permissions (rule 4 of `apps-of-7.md`; the maintainer, 2026-12-31). When it is built is not decided.
+### The forms of a first start (steps 2 and 4)
 
-#### Moved out of 6 on 2026-12-25
+They are screens like any other, each a row, walked with their app. The words of the first question, whether Ask is on for
+all of axKit, are settled (SPEC AX-11.18, Ask). The limits for merging two consent forms stand (phase 2, 11, below).
+
+### The shared code's folders (steps 3 and 4)
+
+The maintainer's answers of 2026-12-25. In both shared projects a folder is a namespace.
+
+- **`AxKit.Core`, in step 3** ("Core's folders: move now, the twelve names"): the files that lie beside its folders of
+  today go into Apps, Files, Settings, Commands, KeyPresses, Lists, Items, Markdown, Text, Programs, Trust and Starting.
+  The move comes after the deletion, so that nothing is moved and then deleted.
+- **`AxKit.Forms`, as each piece is written**: Window, Services, Commands, Notices, Events, Controls, Conversation, Editor,
+  Navigator, HotkeyWindows, Doors, Win32. The folder is HotkeyWindows, its namespace `AxKit.Forms.HotkeyWindows`; the
+  type `HotkeyForm` and Core's type `Hotkey` keep their names.
+- The tree is written first as a table in `components.json`, with its page and its check (root rule 14).
+
+### The component library (steps 2 and 4)
+
+**The closed list** (the maintainer, 2026-12-31: "i do not think we should add anything new beyond the things we have now
+until something in the far future requres it. we have a simple set of components now and we just need to refine and harden
+them"). It holds what exists today and nothing new. The one way to add a component: a screen that cannot be made from the
+list, shown to the maintainer, and their yes. Naming a piece of today more finely adds nothing.
+
+**Its three layers** are **primitives**, **components** and **windows**, with the apps over them (names the maintainer
+suggested on 2026-12-31, theirs to change). Primitives are told apart by what the user meets, not by the code. Today's
+`components.json` calls the first two layers components: its list, text and field are primitives, and its choice, form and
+notice are components. The file is put right with the contract. The list as it is to be written, each with the class of
+`src/AxKit.Forms` that does it today (the assistant's sorting, settled as each page is approved):
+
+| Layer | Piece | Today |
+| --- | --- | --- |
+| Primitive | read-only text | `TranscriptView`, a read-only `AxKitTextBox`, a notice's text |
+| Primitive | field of one line; its kinds with a path and with a secret | `AxKitTextBox` |
+| Primitive | field of several lines | `AxKitTextBox` |
+| Primitive | button | Windows' own |
+| Primitive | check box | `AxKitCheckBox` |
+| Primitive | row, and list | `AxKitList` |
+| Primitive | list whose rows are set, with checks | `FormCheckList` |
+| Primitive | the terminal's screen | built by hand in axTerminal |
+| Primitive | the surface a video is drawn on | built by hand in axMedia |
+| Component | choice in the field's place | `ControlArea` |
+| Component | form | `FormControls` |
+| Component | notice: information with buttons | `OverlayPanel` |
+| Component | attention alert | no class of its own: the choice, a notice and the window base |
+| Component | menu bar and Context | `WindowMenu`, `ContextBarMenu` |
+| Component | list of commands | `CommandPalette` |
+| Component | status bar, and what says that something waits or runs | `StatusLayout`, the notice's progress |
+| Component | item pane | the second pane of `ItemForm` |
+| Component | conversation: a text that grows | `TranscriptView` in `ConversationForm` |
+| Component | terminal view | the screen in the conversation's place |
+| Window | conversation, editor, navigator, hotkey | `ConversationForm`, `TextEditorForm`, `ItemForm`, `HotkeyForm` |
+
+**The names.** The six names of the furniture are kept (2026-12-31): the menu bar, the Context menu, the palette (the list
+of commands), the status bar, the details pane (the item pane) and F1, which opens a notice. The name of each other piece
+is the maintainer's to give with its page.
+
+**What was agreed before and is not built.** None of it is new, so none waits for a yes to a new component:
+
+| What | It is | How |
+| --- | --- | --- |
+| The read-only Markdown element | in place of a piece of today | it is the read-only text, for every form, notice and alert |
+| The one notice for something long running | put together | a notice with its progress and a button |
+| The place picker | put together | a field with a path, a button and a list |
+| The alert's details page | put together | a full-screen form: read-only text and buttons |
+
+**What each specification must hold, decided already.**
+
+- *Read-only text*: a control in the Tab order. A key that would type makes the refusal sound and the whole text is read.
+  The arrows read by line at once, and the heading jumps are axDown's. A control of a form says the text it is tied to
+  when it takes the focus. It stands beside axEdit's editor and never replaces it (2026-12-31).
+- *List*: selecting many, moving a row, sorting and filtering, marks seen on a row and levels are switches of one list,
+  never kinds of list. A row may be moved in every list whose order is the user's (SPEC AX-8.18), and never in a list of
+  fixed order.
+- *Choice*: it plays the edge sound and says its ends.
+- *Form*: fixed steps (SPEC AX-7), one page, nothing hidden below it; what more it holds is a last row that says its values
+  and opens a second form (2026-12-31). Every New of a thing with properties opens one.
+- *Notice*: a standard form whose text is read with the arrows ("every question a list of answers" is dropped, the
+  maintainer, 2026-12-21). While something long runs: Escape cancels, Tab reads on, any other key says so, Enter never
+  closes it.
+- *Notice, form*: one that arrives while the user types in another field moves nothing (SPEC AX-6.4).
+- *Alert*: its four answers, deny once, deny for this session, allow once, allow for this session, and its start on a deny
+  (SPEC AX-11.19). Its record is data: the kinds of alert are a table (the answer it starts on, its gesture, its kind of
+  sound, where it may be answered), so that a new kind is a row. A program's own question fills the same record through
+  that program's adapter (root rule 12); an app without an adapter lists the question and offers only to go to its window
+  (the assistant's).
+- *Grave alert*: a kind of the alert. It starts on allow and is answered only by its own gesture (SPEC AX-11.20). Its
+  charging sound is a new kind of event, chosen by the maintainer's ear on the bench.
+- *Form or alert*: a question whose whole answer is one choice out of a fixed set is an alert; a form is for what holds
+  more.
+- *A refusal is never silent*: where the window in front is a password field, a console or a protected window, a key that
+  takes the selection shows a notice that warns, explains the danger and lets the user decide. It changes security rule
+  SR-104, so it is specified first and read a second time.
+- *Place picker*: axFile's address keys and a button that expands it, in the same window, into the address and the list,
+  filtered by kind; in every New form and every Open and Save as (SPEC AX-7.2).
+
+**Known faults are lines of a specification**, not work before it: of the alert, the row shown and the row spoken part
+company, a question that arrives is spoken over and over, and the window goes blank for a moment.
+
+**The evaluation of 2026-12-31** read each of today's pieces against its ideal. What it recommends is the assistant's, not
+decided, and is settled for each piece when its page is approved: the read-only text, the choice and the alert written
+anew; the notice, the list and the field trimmed; the form kept; about ten jobs moved out of the window base; and one
+table of commands. Its sizes are estimates.
+
+**Open, for the alert's page**: security rule SR-38 holds the answering keys for a moment after a question arrives. The
+design of two presses of Enter would take its place, but Ctrl+Enter answers with one. SR-38 stands until the maintainer
+decides.
+
+**Checked by composition** (from step 4 on). Every step of a window script is typed by the piece it acts on, and a check
+without a window holds the step to that piece's contract: the key is one the piece takes in that state, and what is
+expected to be heard is a sentence of a table. A change to a piece runs its bench and that check of every workflow
+through it. The windows are played whole at the end of step 6, at a release, and for an app whose own code changed. The
+library of goals (`workflows.md`, the graph) stays whole, for help and for automation too.
+
+**What must not happen**: a second framework beside the window types; a piece with so many switches that every app
+differs again (a switch is plain, named in the table, and there is no threshold); a bench that grows into a product.
+
+**Measured** before and after (`measurements.json`, FW-7.6): how far two apps of one type differ, what a new app must
+write itself, and how fast a change is checked.
+
+### The event bus, inside the process (step 4, first)
+
+`events.md`, sections 11 to 14 and 17, is its design; the sections 15 and 16 are after 6. In short: each place that raises
+an event says what produced it; the bus stamps the record and takes out what no client may have; a router gives it to a
+closed list of clients; the one client of 6 is axKit's own handler, which plays the sounds, holds the speech queue and
+writes the record of what was said and the log. The first four steps of EV-17.16 come first: the tables, the speech queue
+as a plain class with a clock, the record made at the door, and the sanitizing with its cases. The inventory of what a
+screen reader says that axKit does not raise joins them (EV-16.12); raising those is after 6. A place says what produced
+its event when it is written anew, and the count of places that do not is zero when step 6 closes. Nothing is sent to any
+program.
+
+### The gate, the handshake and the doors (step 5, first)
+
+- The gate judges a program's call by the seven permissions and their boxes (SPEC AX-11.16 to AX-11.18), as one function,
+  and is read a second time in full. A call past a boundary raises the alert locked in step 4.
+- The handshake (SPEC AX-11.17) is built and tested with it, by the tests' own console programs, with its list of
+  exceptions empty. The run key joins it with the background process in step 6. Until then every asker but the user's
+  hands is a program.
+- The gate's side of the inbox is tested the same way: the alert's record with its id, and the inbox's role with the
+  closed list of what it may ask.
+- The command that ends every permission given for a session ships with it.
+- Until axSettings' forms stand, a window's permissions come from today's two switches and from nothing else (SPEC
+  AX-11.29, statement 90).
+
+### The settings store (step 5, first)
+
+Its contract begins with a sitting in step 2, which draws the line between a plain setting and a grant. Every setting is
+inherited, with the two switches above every value (SPEC AX-5.13), and any setting can be changed by its name. No setting
+of the user's is lost: an older file is still read. A program's change of a setting comes no earlier than this store, and
+the Options menu stays closed to programs until then. It is read a second time in full.
+
+### The one-file library (step 5, before axList)
+
+Rules 6 and 7 of `apps-of-7.md`; SPEC AX-11.24, AX-11.25. The file, plain at first, the hold inside the library, so that no
+app writes a hold of its own, and the table of places. Two designs are owed in step 2: the extension of each app, and how
+an item links to another inside one file (`item-apps.md` IA-D3). The sealed form is added to the same library in step 6,
+so that axList opens a plain and a sealed file the same way. axList's actions that run a program are not built into it:
+they become workflows (step 6).
+
+### What the others rest on (step 6, first)
+
+- **The background process**: small, with no window, the one Startup entry. It holds every key that works in any program
+  and opens the app's window; one app's key is silenced by a switch in axSettings (SPEC AX-8.11). Its contract is the
+  launch sequence (`framework.md` FW-6.5, FW-6.5a). With it comes the run key of the handshake (SPEC AX-11.17), so that
+  every start of axKit goes through it. axList's quick add joins it then. The time of every start is measured. It is read
+  a second time in full, since it runs at sign-in. The assistant's recommendation: a bare `AxKit.exe` and the Store's
+  first entry then open axOpen (SPEC B-8).
+- **The protected store and its unlock** (statements 76a and 79, below). Its design comes first, for the maintainer's
+  review, and it is read a second time in full. What grants anything rests in it; a plain setting does not. While it is
+  locked, a kept command line asks for that one start, and a lasting grant counts as not given.
+- **axSettings' first form**: a protected app with the forms of Settings and Permissions, each one page, and the encrypted
+  record of the grants. With it the Permissions form in its three places, the question of the first start, each app's
+  setting for what ends a session (SPEC AX-11.16, AX-11.18), and the title's words (AX-9.6). axProcess is built into it
+  at once.
+
+### The apps (steps 5 and 6)
+
+What each keeps and drops is its entry in `apps-of-7.md`. What the plan adds:
+
+- **axList**: its sealed lists, with the window that is in use while one is unlocked in it (statement 75), when the sealed
+  form is there. Its databases are a list, each by its place. Of two axKit windows on the same thing the second is
+  read-only ("The sittings before layer a", below).
+- **axFile, axTerminal**: each asks axSettings, over the proved connection, whether a kept command line is approved
+  (statement 48a). axTerminal brings the one function that a workflow's commands go through; with the network off it
+  refuses.
+- **axVault**: built once, on the protected store, without the KeePass format. Its rules are in "The decisions of
+  2026-12-25", below.
+- **axNetwork's first form**: the updates, the installers, the sending of reports, the model's download and the list of
+  connections ("What moves by rule 1" of `apps-of-7.md`). F4 stays in every window and writes the sealed report. The
+  documents of root rule 8 change with it.
+- **axInbox's first form**: one list of the requests of programs that wait for the user, opened by one global key, which
+  the walk of its screen decides. Every answer it may carry ships at once, the grave ones included (statement 74a).
+- **axAI**: axChatCloud, axChatLocal and axMCP in one window, with Add axKit to Claude Code, its two global keys (neither
+  chosen yet, SPEC AX-8.11) and the one page that sets up a local model (`docs/axChatLocal/SPEC.md` section 8; the
+  download and the installer of llama.cpp are axNetwork's, and the page points there). The notice that /clear gives while
+  background work runs comes for /compact and New session too, with Cancel first.
+- **axWorkflow**: its encrypted file of workflows, once, on the protected store; every command through axTerminal; the
+  actions axList had; its MCP, its sections and its two switches after axAI stands. Every kind of step is mapped to its
+  permission.
+- **axUtilities' first form**: helper functions, axCalc's first, a value in and a value out. axCalc then goes.
+
+### axHelp and the proofs (step 7)
+
+- axHelp is stages 0 to 5 of `local-help.md` and no more; its engine, which is pure code, may be written earlier. What it
+  rests on is there by then: the list of goals, commands run by name, the form, a setting changed by its name, and axAI
+  to hand a request to.
+- When the specification of a window's own axHelp is built is not decided (rule 4 of `apps-of-7.md`).
+- The security record finished: every rule tied to the code and the tests both ways. The rules a step touches are written
+  into the record in that step; this is the rest. Then the Store's text and every document, read once.
+
+### Moved out of 6 on 2026-12-25
 
 His answers of 2026-12-25, on the pass he asked for over the scope of 6 ("do a pass at the planned activities to
 figure out what things are not essential for 6 and push anything we can out of the 6 plan"). The join of axTemplate
-and axPass, which stood here after phase 4, is made at layer e; it does not need the KeePass format. Each point is of 7 now (Release 7.0 in the priorities list), and nothing of 6 waits on
+and axPass, which stood here, is made in step 6; it does not need the KeePass format. Each point is of 7 now (Release 7.0 in the priorities list), and nothing of 6 waits on
 any.
 
 1. axKit's own handling of the KeePass format in place of KeePassXC's program, with its sizing (his words: "push
@@ -707,7 +572,7 @@ any.
    join does not need it, and the clipboard serves until then.
 3. A secret named in an MCP server's starting line, filled from the store: the same mechanism. A token in an
    environment variable serves until then.
-4. The keys of Markdown editing as the keys of structure in every app. Layer a's key inventory leaves those keys
+4. The keys of Markdown editing as the keys of structure in every app. The table of keys leaves those keys
    unassigned.
 5. axHelp parsing a plain question about a list. The window command is built.
 6. axRead's extraction, the first work of 7 by his answer of that day.
@@ -724,8 +589,8 @@ any.
    no stored workflow runs before the session's first unlock (statement 12).
 10. An undo held in memory for every clearing inside a window (statement 71). Until it is built, each clearing
     keeps the permission it has today (statement 91).
-11. The view of the answers that stand for a session, in axInbox, sorted for a screen reader. Layer
-    b's one command still ends every permission given for a session, and layer d's Permissions form shows the grants that last.
+11. The view of the answers that stand for a session, in axInbox, sorted for a screen reader. One
+    command still ends every permission given for a session, and the Permissions form shows the grants that last.
 12. Every app's setting of where its window starts, with axFile's Start in as the model. axFile keeps its own.
 13. axWorkflow's analysis of a workflow under each role, its parts 2 to 4: the analysis for each role, the
     report of the consent dialogs and manual steps it would meet, and the live play. Part 1, every step kind
@@ -733,123 +598,59 @@ any.
 14. The timeline of how the guiding principles were sequenced and put into practice.
 15. Cryptomator's vault as a shape of an encrypted database, sized beside the KeePass format (his answer of the
     night of 2026-12-25, after he asked for it to be weighed). In 6 an encrypted database is one sealed file of
-    axKit's own (layer d).
+    axKit's own (step 6).
 16. The route of events to a program on this computer that he names (moved after 6 on 2026-12-25, settled anew on
     2026-12-31; SPEC AX-7.17). axSettings holds the rules, off at first; each window applies them to its own events;
     axNetwork sends over a WebSocket and filters nothing; nothing of a protected app leaves. The way through axNetwork
     is measured before it is built upon, speech and its stop first. The engine is known by a key he carries to it
     once, by the program Windows reports at the other end, and by sealing every message. The program can be a copy
     beside the screen reader or the whole output, speech included.
-17. Raising the events a screen reader says by itself today, for which layer b makes the places.
+17. Raising the events a screen reader says by itself today, for which the event bus of step 4 makes the places.
 18. axKit's own voice, for the protected apps first and in time for every window, turned on or off for all of axKit by
     one command in the axKit menu, the choice kept over restarts. Its first step is a measurement: NVDA made quiet in
     axKit's windows by its sleep mode while the voice is on, with a braille display, and back at once when it goes off.
     With it, a setting, off at first, by which the protected apps give their text to no other program while the voice is on.
 
-#### Phase 5, proofs and the release
+**7** gets a creature of its own, named when it is planned; it starts with new apps, and localization follows when a
+language is asked for. Its apps, one a letter, are `apps-of-7.md`.
 
-*What it is.* The security record finished: every rule of axKit Tools and the flows of the data as data, tied to
-the code and the tests both ways, a violation flagged; the decisions the code holds that are not yet rules. The
-rules that layers a, c and d touch are written into the record in their own layer; this is the rest. Then the
-Store's text and every document read once.
+### How a step closes, and how a release closes
 
-*Why last.* A proof of the whole is worth making once the whole has stopped moving.
+**A step.** No release is made. The tests of what the step changed have passed on GitHub; the apps and pieces it changed
+have had their pass with NVDA; every place open work can stand is swept into the list (`tools\open-work.ps1`); a step that
+changed settings, secrets, trust or the network has had one reading for security and privacy of all it changed; and the
+maintainer is told in a few lines what the step cost, what the procedure should change and where each item truly stands,
+with one question: whether anything important should be done before the next step. Work of the next step that needs no
+decision of the maintainer's does not wait for the answer.
 
-*It ends* with the close of a release as `process.json` has it, below, and, at his word, the release in which the
-core axKit is said to stand.
+**A release**, whenever the maintainer asks for one (`docs/axKit/process.json`, the moment of a release): one reading for
+security and privacy of everything changed since the last release; the window scripts of every app and the pass with NVDA;
+every place open work can stand swept into the list; and the same reflection with its one question. Each step done by hand
+is recorded when it is done with `tools\release-steps.ps1 -Done`, and `release.ps1` refuses while one owed before it is not
+recorded.
 
-**7** gets a creature of its own, named when it is planned; it starts with new apps, and localization follows
-when a language is asked for. Its apps, one a letter, are `apps-of-7.md`. Of the new ones axInbox, axSettings,
-axNetwork and axUtilities have a small first form in 6 already (phase 3, layers c to e; the maintainer, 2026-12-31).
+### The locks of phase 2, by the numbers that code and pages cite
 
-**How a phase closes.** No release is made. The tests of what the phase changed have passed on GitHub; the window
-scripts of every app it changed are recorded and those apps have had their pass with NVDA; every place open work
-can stand is swept into the list (`tools\open-work.ps1`); a phase that changed settings, secrets, trust or the
-network has had one reading for security and privacy of all it changed; and the maintainer is told in a few lines
-what the phase cost, what the procedure should change and where each item truly stands, with one question: whether
-anything important should be done before the next phase. Work of the next phase that needs no decision of his does
-not wait for the answer.
+Phase 2 is the old plan's name for "lock what exists". Its text is in git (commit 505bb657). A page, a script or a test that
+says "phase 2, lock 3" or "phase 2, 11" means:
 
-**How a release closes**, whenever he asks for one (`docs/axKit/process.json`, the moment of a release): one
-reading for security and privacy of everything changed since the last release; the window scripts of every app and
-the pass with NVDA; every place open work can stand swept into the list; and the same reflection with its one
-question. Each step done by hand is recorded when it is done with `tools\release-steps.ps1 -Done`, and
-`release.ps1` refuses while one owed before it is not recorded.
-
-### The component library, the heart of phase 3
-
-*What he asked for* (the maintainer, 2026-12-19): "lock things into a fixed set of components that can each be
-tested for stability and usability for modular workflow verification and testing"; "keep our full workflow library,
-but that will be more for user assistance and automation of accomplishing goals so that testing can be faster and
-any workflow will be known to work since the modular components are all working"; "a strong foundation before
-adding new apps". Nothing of it is built before its layer of phase 3; this is the plan to be thorough by. Its item
-is on the list under the same name.
-
-*Where it stands (measured 2026-12-19, `tools\components.ps1 -Shape`).* Six components and the furniture
-(`framework.md` section 3, `components.json`), four window types, every app on one (`ComponentsTests`). Of about
-132,000 lines of `src`, the two shared projects hold about 57,500 and the eighteen apps' windows about 31,500. Six
-places of the apps still build or lay out a control themselves (the four hotkey windows put their pieces into the
-window, axTerminal its screen, axMedia a bare panel for the video); `ComponentsTests` names them and fails on a
-seventh, and each goes with the library. A list whose
-rows can be moved and one view of Markdown are not components of their own yet.
-
-*What it is to be.*
-
-1. **A closed list of components**, in `components.json`, each decided with him. The candidates, from the
-   paradigms he names and from what the windows hold: the list (selecting many, moving a row, sorting and
-   filtering, marks seen on a row, levels: switches of one component, never kinds of list); the text to read; the
-   Markdown view (headings, lists, links and code read as what they are; one component, read-only, for notices and
-   forms, which stands beside axEdit and never replaces the editor, his answer of 2026-12-31); the field (one line, several, a path with its levels, a secret); the
-   choice in the field's place; the form (fixed steps, AX-7; nothing is hidden below a form, his answer of
-   2026-12-31: what more it holds is a last row that says its values and opens a second form); the notice (with progress; a standard form whose
-   text is read with the arrows, his decision of 2026-12-21); the furniture (the menu bar, the Context menu, the palette, the status bar, the details pane, F1).
-   What an app needs and no component gives is built into a component, never beside one.
-2. **A contract for each component, as data**: its states, the keys it takes in each (from the key tables), the
-   kinds of events it raises, the words it says and when (from the tables of words), and what it never does (move
-   the caret, take the focus, speak on an arrow). The contract is the one source of the component's page for
-   people, of its tests and of the check of workflows in point 5.
-3. **A bench**: one window of the runner's own that shows one component alone on stand-in data, played by window
-   scripts on the hidden desktop and heard with NVDA (`tests/scripts/components`, `tests/nvda-scripts`). There a
-   component's stability is proved once: every key of the contract in every state, both ends, the empty one, a
-   long one, a quick run of keys, a key held down. His ear walks each component once on the bench; what he
-   approves there is approved in every app.
-4. **Every app a composition**: `components.json` says which components stand where in each app's window, and
-   tests hold the code to it: no app builds, derives or lays out a control; an app replaces only the members of
-   its window type that its line names, so that a new difference between two apps of one type is a line someone
-   wrote; what differs between apps of one type is data, keys and what is sent, nothing else.
-5. **Workflows checked by composition.** Every step of a window script is typed by the component it acts on, and
-   a check without a window holds each step to that component's contract: the key is one the component takes in
-   that state, and what the step expects to hear is a sentence of the contract or of the app's table of words. A
-   change to a component then runs its bench and that check of every workflow through it, in minutes; the windows
-   themselves are played whole once, at the close of a phase and at a release (`process.json`), and for an app
-   whose own code changed.
-6. **The workflow library stays whole** (`workflows.md`, the graph, 818 goals today) and gains its two other uses:
-   help (the local axHelp of phase 4 finds a goal and reads its steps) and automation (a goal played for the user at
-   his word through the closed tools, with the caution of rule 11 where an AI asks for it). It remains the proof
-   of a release.
-
-*The order.* Every step is counted before and after (`inventory.md`, rule 2).
-
-- In phase 2, the inventory counts every control of every window against the candidates: which component it is,
-  what the app adds to it, which paradigm is missing (question 47a). Its result is the list of decisions for him.
-- In phase 3, each layer takes the six steps written there, and the components become final layer by layer: the
-  furniture in layer a; the notice, the form, the field and the choice in the field's place in layer b; the
-  hotkey window's start in layer c; the list, the text to read and the Markdown view in layer e.
-- The bench is built with layer a, for its first component, and every later layer adds its own to it.
-- Layer e closes the library: the steps of the scripts typed and the check without a window, its time measured
-  into `process.json`; the last tests pruned by `tools\rules.ps1 -Holder`, an app's test that repeats what a
-  component's bench proves; and `adding-an-app.md` rewritten: a new app chooses a window type, declares its
-  composition and writes its data, its keys and its words.
-
-*What must not happen.* A second framework beside the window types (the components are the same classes, closed
-and proved); a behaviour changed inside a move; a component with so many switches that every app differs again (a
-switch is plain, named in the file, and there is no threshold); a bench that grows into a product.
-
-*Decided on 2026-12-31, and not built:* a row may be moved in every list whose order is the user's, by the keys of
-SPEC AX-8.18, and never in a list of fixed order; and the read-only Markdown view stands beside axEdit and never
-replaces the editor. The details pane and progress become components of layer a, and the six names of the furniture
-are kept. *His decision it will need, kept here so that it is not lost:* the name of each other component as he wants
-to hear it.
+1. Every command is in the catalogue and can be run by its name, and the API is a contract, its lock in the window (`api.json`).
+   1a. The security record's rules as data.
+2. The window scripts say whole sentences: an expectation is cut short only before a part that changes with the computer,
+   the day or the run.
+3. Every check has been seen to fail: a planted fault for each, the whole run a step before each release.
+   3a. The window checks are played from a snapshot of the commit.
+4. The checks heard with NVDA in two named classes, workflows and refinements.
+5. The host checks and the repairs of the window scripts.
+6. The measurements, taken again after the work that changes them (`measurements.json`).
+7. Every item names its component, one of 24 names.
+8. The inventory of goals, tasks and controls (`inventory.md`).
+9. One launch sequence for every app (`framework.md` FW-6.5).
+10. The global hotkey that was gone after an update from the Microsoft Store. Its lasting answer is the background process
+    (step 6).
+11. The forms of a first start. The limits for merging them: no two forms merge where a yes allows different things, no form
+    starts on yes, no agreement already given is asked again or taken as given for more, and the update notice starts on its
+    other answer, so that one Enter never installs.
 
 ### The permissions, decided 2026-12-23 and reshaped 2026-12-24
 
@@ -1023,7 +824,7 @@ of his statements and answers it rests on; a statement it does not carry in full
     2026-12-25 on the outcomes of a call, "Ask me each time", against the recommendation that it be refused as
     his hands' alone; decided, not built): he answers it on the spot, in the window, by the grave alert's
     gesture (statement 56a), and nothing is changed without that answer; the secure request (statement 74a)
-    takes that seat in 7.0. Until layer b brings the grave alert, the change stays his
+    takes that seat in 7.0. Until step 4 brings the grave alert, the change stays his
     hands' alone (the assistant's reading of statement 90, his to change).
     Fourth, a line that a program proposed says so in its row for good (the analysis's proposal; his yes of
     the night of 2026-12-25). How a program's change of a kept command line is answered, by his yes of the same
@@ -1126,12 +927,12 @@ of his statements and answers it rests on; a statement it does not carry in full
     there; a grave alert is answered there, to allow and to deny, by the same special gesture as in its window;
     the inbox carries his answer as a third proved role of the handshake, all at once (statements 10a and 65);
     it lists the answers that stand for a session, each of which he can end (that view moved out of 6 on the
-    evening of that day, "Moved out of 6 on 2026-12-25", above; layer b's one command still ends every permission
+    evening of that day, "Moved out of 6 on 2026-12-25", above; one command still ends every permission
     given for a session); and of a secure request it says only
     that one waits, from whom and in which app, never its content, and Enter there opens that app's window.
     axInbox is a protected app (statement 75): closed to every program and left out of pictures of the
-    screen. The gate's side is built in layer b, the window
-    in layer c after the run key (his answer to the review of the architecture). A command that fits no app is in the
+    screen. The gate's side is built in step 5, the window
+    in step 6 after the run key (his answer to the review of the architecture). A command that fits no app is in the
     table `bundle`. Each request still shows in its own window as statements 53 to 56a say, and
     a window never depends on the inbox. The secure request moved
     out of 6, its design with it ("Moved out of 6 on 2026-12-25", above), so in 6 axInbox has none to list.
@@ -1152,14 +953,14 @@ of his statements and answers it rests on; a statement it does not carry in full
     data class is secret, one fact (his answer of the night of 2026-12-25 on the table of trust's columns), and a
     test holds the two as one set, with one exception: axChatLocal, whose class is secret, stays closed as a sensitive
     app until it joins axAI (the assistant's, 2026-12-31, his to change). Every other app is ordinary, and these are named here because a decision made them so.
-    axTemplate is ordinary until it joins axVault at layer e, and its templates stay plain files until then
+    axTemplate is ordinary until it joins axVault in step 6, and its templates stay plain files until then
     (his answer, "Ordinary until the merge", given twice on 2026-12-25 against the recommendation). axTerminal is
     ordinary, and axMCP until it joins axAI: what is dangerous in them is what runs, which the kept command line rule
     answers for both
     kinds of app alike (statement 48a). axList is ordinary. axChatCloud is ordinary until it joins axAI. axChatLocal
-    stays closed to programs, as the code has it today, until it joins: the step of layer a that was to open it (his
+    stays closed to programs, as the code has it today, until it joins: the step that was to open it (his
     answer of 2026-12-24, "Like axChatCloud", S59, S61, Q16) is dropped, since the maintainer's answer of 2026-12-31,
-    "Closed for good", would close it again at layer e. What Claude Code keeps in files of its own is not
+    "Closed for good", would close it again at the join. What Claude Code keeps in files of its own is not
     axKit's to seal, and axAI says so.
     "Protected" names the kind of app and nothing else: no item, no folder and no database is called protected,
     private or secret, and the three states of an item that stood in the day's earlier writing (plain, locked,
@@ -1195,11 +996,11 @@ of his statements and answers it rests on; a statement it does not carry in full
     at the unlock: "Bank unlocked. Window in use: programs are refused until you lock it." Programs are not
     told: a window in use gives a program exactly the refusal of Ask off, with no reason, and the record of
     spoken lines that programs can read keeps none of it. The code holds one status value, and the words come
-    from a table, localized later. It is built in layer e. That makes no third kind: a protected app's window is always
+    from a table, localized later. It is built in step 6. That makes no third kind: a protected app's window is always
     closed to programs, and an ordinary app's is open under the permissions and closed whole while an
     encrypted database is unlocked in it.
     Of his three answers of that morning on axTemplate's analysis, one stands by his own yes, given again after
-    "Ordinary until the merge": Insert template leaves the other apps' menus in layer a (decided, not built; the
+    "Ordinary until the merge": Insert template leaves the other apps' menus (decided, not built; the
     command stays in axTemplate's own windows). The other two were given for a protected axTemplate, and by
     his yes of 2026-12-25 they take effect only when it joins axVault: its windows left out of pictures, and the reading
     D30 retired. Until then a program's change of a template needs what D30 names (Edit here and Run commands). Proposed, never decided, and moved
@@ -1262,8 +1063,8 @@ of his statements and answers it rests on; a statement it does not carry in full
     the protected apps into a single framework that keeps their data protected so that nothing else can edit
     them ... i do not want a program to try to edit my workflows"). What a protected app keeps rests in one
     protected store, the same framework for every protected app that keeps something; axClipboard keeps no history on
-    the drive, sealed or not (axClipboard CP-D5 stands). His answers on it. It is built in layer d, with its unlock,
-    beside the settings store, and not after phase 4. Its format is axKit's own sealed format, not the KeePass
+    the drive, sealed or not (axClipboard CP-D5 stands). His answers on it. It is built at the start of step 6, with its unlock,
+    before every app that rests on it. Its format is axKit's own sealed format, not the KeePass
     format (which takes back his earlier wish that the stores be in the KeePass format; the export keeps him from
     being locked in): one sealed file for each database, so that a locked store tells no names and no count; inside,
     the items are today's JSON item format; and an export to plain JSON, by his hands alone, into a folder he
@@ -1295,11 +1096,11 @@ of his statements and answers it rests on; a statement it does not carry in full
     command line is kept in an encrypted database of axSettings, which an ordinary window asks over the
     proved connection (statement 48a), and by his answer of the same day so is every agreement and
     every permission grant, a plain setting staying in the settings store, so that
-    the Permissions form is built after the store in layer d (while that database is locked a kept command line asks
+    the Permissions form is built after the store (while that database is locked a kept command line asks
     him for that one start, and a lasting
     grant counts as not given, so the window asks or refuses); and so are his workflows and their consents, and by his
     answer to the data audit of the days before a chat's kept conversations and what axHelp keeps, each when its
-    own layer or phase reaches it. At layer e: the join of axTemplate and
+    own step reaches it. In step 6: the join of axTemplate and
     axPass into axVault, whose templates stay plain files until then. After 6: axKit's own handling of the KeePass format, which
     takes the place of KeePassXC's program and is aimed at compatibility with KeePassium Pro on a phone (his word
     of 2026-12-24), in stages (his answer of 2026-12-25: "push keepass into the after 6 category of things to
@@ -1338,7 +1139,7 @@ of his statements and answers it rests on; a statement it does not carry in full
     to Operator and Run without asking up to Delegate; Q5 and Q4, which took away what Delegate held beyond these).
 85. What he hears names the role: SPEC AX-11.28 (S77).
 86. Where a role may be given, and what still holds in every role: SPEC AX-11.28 (S75; Q7, which turns back S78).
-87. How the form shows the roles, a proposal to be heard at layer d: SPEC AX-11.28 (S67, S68).
+87. How the form shows the roles, a proposal to be heard at the walk of that form: SPEC AX-11.28 (S67, S68).
 88. A protected app has no Permissions form and no role: SPEC AX-11.25 (Q14, which turns back S72).
 
 #### What waits
@@ -1352,20 +1153,20 @@ of his statements and answers it rests on; a statement it does not carry in full
 
 Still open, and what each waits for from him:
 
-- Nothing more at layer b's sitting: the maintainer answered it on 2026-12-31 (SPEC AX-11.18 to AX-11.20, AX-11.27).
+- On the alerts, security rule SR-38 alone ("The component library", above). The maintainer answered the rest on 2026-12-31 (SPEC AX-11.18 to AX-11.20, AX-11.27).
   Alt+Shift+F1 ends every permission given for a session, in every axKit window at once, and F6 goes to a request that
   waits. The assistant settled the last point, theirs to change: a grave alert that offers two allows starts on allow
   once, the smaller, and an act that a rule asks each time offers no allow for this session.
-- His ear, at layer b's bench: the charging sound of the grave alert, and whether its gesture (Shift held and two
+- His ear, on the bench (step 4): the charging sound of the grave alert, and whether its gesture (Shift held and two
   Enters, or four Enters) is right in the hand. The mark of the charge for the eye waits for later.
-- His answer, before layer d is built: what his answer of 2026-12-31 on a session's end leaves open, listed in SPEC
+- His answer, before the Permissions form is built (step 6): what his answer of 2026-12-31 on a session's end leaves open, listed in SPEC
   AX-11.29. What an app only remembers is no setting (SPEC AX-5.13; the assistant's, theirs to change). The title, the values that end a session, the limited time, the start with everything closed and
   the words of the first start's question he answered that day (SPEC AX-9.6, AX-11.16, AX-11.18).
-- His ear, at layer d's bench: the words under each box that say its implications.
+- His ear, at the walk of the Permissions form: the words under each box that say its implications.
 - His review of two designs that are the assistant's to write first, none built before it (the handshake's
   protocol he reviewed and decided on 2026-12-25: statement 10a): how a proved axHelp, and no other asker, asks for a
   change of a permission and requests that he turn Ask on (statements 23 and 45a); and the
-  protected store and its unlock (statements 76a and 79), before layer d builds it. Two designs left what is
+  protected store and its unlock (statements 76a and 79), before step 6 builds it. Two designs left what is
   owed on the evening of 2026-12-25: the signed lock of a workflow, since nothing is signed (statement 12), and
   the consent between axPass, axClipboard and axHelp, since the password typed in axHelp is that consent (statement
   76a). A workflow may go into axWorkflow's database before its first run (his yes of 2026-12-30). A point for the
@@ -1377,12 +1178,12 @@ Still open, and what each waits for from him:
   himself with it (statement 48a), so what is left to design is the secure request;
   and a window opened at a request is closed by the closing token its proved opener was given, no identity
   claimed for any other program (statement 67, D31).
-- His ear, with layer d's design of the store: the words of a database's row and of its password prompt
+- His ear, with the design of the protected store: the words of a database's row and of its password prompt
   (statement 76a). The timed choices an unlock offers he has answered: 5, 15 and 60 minutes. What ends an unlock's session and whether "allow once"
   stands beside "for the session" stood here: he answered both on the night of 2026-12-25, every unlock has a
   type, and at the store's sitting of that night he gave the word for a window with an unlocked database, in
   use, and the names of the database commands ("The sittings before layer a, held 2026-12-25").
-- His ear, when layer a's tables are written: the sound of a list gone out of date, a new kind of event (root
+- His ear, when the table of events is written (step 2): the sound of a list gone out of date, a new kind of event (root
   rule 13).
 - His word on each named exclusion of a box (statement 17), as the table of capabilities is sorted again and names
   them.
@@ -1397,11 +1198,11 @@ Still open, and what each waits for from him:
 
 ### The API's reach, his answers of 2026-12-25
 
-The proposal of one API of commands under every door (phase 2's lock 1 and "The API's doors" of layer a, above;
+The proposal of one API of commands under every door ("The locks of phase 2", 1, and "The doors", above;
 the item "one API of commands under every door") put eight decisions to him on 2026-12-23. The first, whether a
 program may move his caret, his row or his focus, he answered that day, and it became the permission Move my focus
 (the permissions, statements 31 and 35). The others he answered on 2026-12-25, with a word on the Options menu.
-None is built; each is built with the layer that holds its part, and the API's contract keeps them in
+None is built; each is built with the step that holds its part, and the API's contract keeps them in
 `app-kit.md` AK-2.7.
 
 - **Question 2, an answer given beforehand to a command's own question** (the confirmation a Delete asks, a name
@@ -1428,7 +1229,7 @@ None is built; each is built with the layer that holds its part, and the API's c
 - **Question 5, three commands closed only by the menu they stand in.** Say the status, Filter and Clear the
   filter open to programs under Read. Statement 35 counts a filter with what moves him; for these two commands
   this later answer stands, and the table of capabilities, where Say the status still stands under its undecided
-  question U-2, takes it when it is sorted again. With the same answer he gave layer a its governing principle,
+  question U-2, takes it when it is sorted again. With the same answer he gave the commands their governing principle,
   commands first and the menus inherit (above).
 - **Question 6, a count and a sum.** No functions now ("functions eventually, not until things are mature enough
   ... not a priority"): the count and the sum he had asked for are not built either, and the query language
@@ -1443,7 +1244,7 @@ None is built; each is built with the layer that holds its part, and the API's c
 - **Question 8, an app's stored data read with no window of that app open.** Settled by his answer to the data
   audit's eighth question, of the same day: only through a window, which is the unit at which a boundary is
   enforced.
-- **The Options menu** stays closed to programs, whole, until the settings store of layer d.
+- **The Options menu** stays closed to programs, whole, until the settings store (step 5).
 
 ### The decisions of 2026-12-25
 
@@ -1454,8 +1255,8 @@ plan or reading is his to change.
 - **Two kinds of app, one protected store, one rule for the kept command lines, the secure requests.** The permissions,
   statements 75, 79, 48a and 74a; the one list of the protected apps is the table of trust
   (`docs/axKit/trust.json`). One thing of the store from his later answers of the day: agreements and
-  permission grants rest in it, so the Permissions form is built after it in layer d (decided,
-  not built; layer d, above).
+  permission grants rest in it, so the Permissions form is built after it (decided,
+  not built; step 6, above).
 - **The database is the one unit of stored data** (his answers of the evening, on the analysis of axPass's model
   that he asked for; they stand over the day's earlier writing; statements 12, 48a, 75, 76a and 79; the table
   of trust, "Stored data"). In short:
@@ -1475,7 +1276,7 @@ plan or reading is his to change.
      that one start.
   4. An ordinary app may keep encrypted databases too, axList's sealed lists first.
      Programs have the full API on the plain ones; an encrypted one is invisible to them; a window with one
-     unlocked in it is closed to programs whole. Built in layer e. Two kinds of app stay.
+     unlocked in it is closed to programs whole. Built in step 6. Two kinds of app stay.
   5. Dropped: the consent per pair of protected apps, per-item marks, the middle state. Moved after 6: the query
      language of axVault.
   Kept by the analysis and not asked as questions, so the assistant's reading until his ear settles them: axVault
@@ -1489,10 +1290,10 @@ plan or reading is his to change.
   change of Start with Windows by a proved axHelp is a secure request he answers himself
   with the master password (a locked workflow stood beside it until 2026-12-31; statement 48a); and the root notes: rule 11 and SPEC AX-11.12 carry the caution's
   sentence and the grave alert's start on allow since that day (statements 80 and 56a).
-- **Insert template leaves the other apps' menus in layer a** (his yes, though axTemplate stays ordinary until
-  the merge; layer a, above).
+- **Insert template leaves the other apps' menus** (his yes, though axTemplate stays ordinary until
+  the merge; "The command rows, the menus and the keys", above).
 - **One chat app, axAI** (his words: "having a unified chat framework would be much better than trying to manage two
-  similar apps"; merged at layer e; its name and its MCP forms since 2026-12-30 and 2026-12-31, `apps-of-7.md`).
+  similar apps"; merged in step 6; its name and its MCP forms since 2026-12-30 and 2026-12-31, `apps-of-7.md`).
   axChatLocal and axChatCloud become one app. Claude Code is one kind of connection beside a local server. axAI is
   connected as a whole: it promises of no conversation that it stays on this computer, and each says which AI gets
   the words (rule 3). A conversation
@@ -1500,23 +1301,21 @@ plan or reading is his to change.
   conversation. The two backends are two pure
   projects that never reference each other, held by the layout's test, so that the compiler keeps what the two
   apps keep apart today; the local backend alone holds an HTTP client, and root rule 8 keeps its count and its
-  terms until the join. Each layer of phase 3 writes its table once for axAI (one menu table and one key table in layer a, the
-  model's base and one reply speech in layer b, the verb in layer c with no former verb kept, one settings table in
-  layer d), and the two windows merge in layer e, the folders and scripts renamed once. Design now; no merge by
-  patch before the framework. It takes back "Two apps, two pathways" (`road-to-6.md`, section 4, decision 2 of
+  terms until the join. Each table is written once, for axAI (step 2), with no
+  former verb kept, and its window is built once (step 6). No merge by patch before that. It takes back "Two apps, two pathways" (`road-to-6.md`, section 4, decision 2 of
   the afternoon). Neither kind of connection is trusted (statement
   48a). The code of today is two apps, and their specifications say so.
 - **axRead becomes a text extraction tool** (his decision; the rename from axPreview is done since 2026-12-30):
   what a file holds, given as
   structured Markdown. Pulling text from a PDF is part of it, which changes "Not planned: a PDF reader" under
-  "Later apps". The extraction is not of 6: it is the first work of 7, drawn once on layer e's finished Markdown
-  view, and its specification is written during 6; how text is pulled from a PDF with no package (the stack's rule) is its design's first
+  "Later apps". The extraction is not of 6: it is the first work of 7, drawn once on the finished read-only
+  text, and its specification is written during 6; how text is pulled from a PDF with no package (the stack's rule) is its design's first
   question.
 - **axTemplate and axPass become axVault** (decided 2026-12-25 as a fold into axPass; its name of 2026-12-30, and
-  its place at layer e, 2026-12-31). One app of
+  its place in step 6, 2026-12-31). One app of
   databases: a database for each schema, as axList has lists; a KeePass database one kind among them; each
   database opted in to the insert and replace keys by his hands, off at first; the template keys shared. It is
-  built once, on layer d's store, before the KeePass format and without it (KeePass handling with its sizing is
+  built once, on the protected store, before the KeePass format and without it (KeePass handling with its sizing is
   after 6), and its design comes first. Until
   then axTemplate is an ordinary app of its own and its templates are plain files (statement 75). After the
   join, by the model of the same evening (statement 79): a database of templates that is not encrypted works
@@ -1532,7 +1331,7 @@ plan or reading is his to change.
   first. Where his earlier answer said that a secret named in a template is filled in at his own Enter: the
   password goes in by its own key only, and Enter pastes the rest.
 - **The route to an outside engine moves after 6** (his answer to the review of the architecture). The bus, the
-  router, axKit's own handler and the sorting of every place stay in 6: layer b's first step and layer d's close,
+  router, axKit's own handler and the sorting of every place stay in 6: the first piece of step 4,
   above. Its shape since 2026-12-31 is points 16 to 18 of "Moved out of 6 on 2026-12-25".
 - **Who closes a window opened at a request**: the permissions, statement 67.
 - **The log of axKit Tools**: `mcp-audit.log` takes the same rule as the other logs and stays a plain file (his
@@ -1552,13 +1351,14 @@ plan or reading is his to change.
 
 ### The designs owed before layer a
 
-Six designs, from the review of the architecture of 2026-12-25 (which found the order of the layers right, and
-six designs that sit in a later layer or in none and shape what layer a builds first). The assistant wrote a
+They are part of the contracts of step 2. "Layer a" in this heading and the next is the old plan's name for the commands,
+the menus and the keys; other pages cite the headings, so they stay. Six designs, from the review of the architecture of
+2026-12-25. The assistant wrote a
 draft of each for his review, a private working paper, and on the night of 2026-12-25 he went through its
 questions one by one. Each design is decided below with his answers, and not built: each becomes a table of
-layer a before that layer's first build line, and none is code. The one question he left open that night, the
+step 2, and none is code. The one question he left open that night, the
 test run as an asker, he answered on the analysis he asked for. What a draft proposed and he was not asked stays the assistant's plan, his to change. A seat, below,
-is a row and a member of a closed list that exist from layer a, marked not built, which no code serves; a test
+is a row and a member of a closed list that exist from step 2, marked not built, which no code serves; a test
 reads the sources and fails if one does.
 
 1. **The origin of a call.** One record in Core with one table, made once where a call enters and never
@@ -1582,7 +1382,7 @@ reads the sources and fails if one does.
      the window scripts move to that build, and three checks prove that the shipped Release has none of it.
      And the shipped window itself refuses the automation channel in a protected window, and in a run whose
      settings folder is not a run's own. The channel itself ships, for axWorkflow's runs. It is an item of its
-     own, before layer a's build.
+     own (the Test build, `test-build.json`).
 2. **The outcomes of a call.** A closed list, with the request's id: it ran; it was refused, with one of a
    closed list of reasons; it asks him and waits; it is held by his edit; it ended, with why; and one seat
    that 7.0 fills, it waits as a secure request. Every door's answer is
@@ -1596,7 +1396,7 @@ reads the sources and fails if one does.
      be refused as his hands' alone; the seat of the secure request fills in 7.0 (statement 48a).
    - *His answer: the id is not spoken, and every request has a details page.* The id is not said in the
      quick review. The details page is a full-page form with all of a request's details, the id among them,
-     in a Markdown pane, and a button for every action, reporting included (layer b).
+     in a Markdown pane, and a button for every action, reporting included (step 4).
    - "Queued behind his own edit", as this entry read before, is "held by his edit" since the sitting on one
      editor: refused at once and tried again after his save, never queued (below).
 3. **The command row's fields**, beside those the refactor plan names: an id, `<table>.<name>`, whose first
@@ -1613,13 +1413,13 @@ reads the sources and fails if one does.
      workflow reads a secret (statement 76a). The assistant's note of then,
      his to change: in 6 only from what axWorkflow may read under his answer of that evening, an unlocked
      database after his password typed in axWorkflow (statement 76a); the query language by which it would
-     ask axVault for a value moved out of 6 (above); how the two meet is a point of layer d's design.
+     ask axVault for a value moved out of 6 (above); how the two meet is a point of the protected store's design.
 4. **The protected door, with the four roles.** A protected app's window keeps its pipe and serves it for a
    proved role alone, each role with a closed list of what it may ask. Every other connection is answered
    nothing: the window reads at most one line, sends no byte, closes, and writes one log line by kind, the
    same in every state, so that nothing tells locked from unlocked or empty from full. Decided as rows of the
-   table of trust and of the handshake's table, so that the door is not built as "no pipe at all" in layer a
-   and built again in layers b and e. At layer a every list is empty in code, the door is tested with the
+   table of trust and of the handshake's table, so that the door is not built as "no pipe at all" first
+   and built again later. In step 5 every list is empty in code, the door is tested with the
    tests' own console programs, and its tests are born with the seat for the second key. The way a program
    hands in a secure request is a seat, not built until 7.0.
    - *His answer: a fourth proved role, an axKit window*, with one question on its list: is this exact kept
@@ -1628,11 +1428,11 @@ reads the sources and fails if one does.
    - *His answer: the readers open the sealed file themselves.* axHelp opens a sealed
      database read-only, with the password typed in axHelp; no other window is needed, and the door
      carries no content (statement 76a; axWorkflow stood here too until 2026-12-31).
-   - *The inbox of alerts stays in 6*, as axInbox's first form (layer c).
+   - *The inbox of alerts stays in 6*, as axInbox's first form (step 6).
 5. **The table of trust's columns**: for each app its kind in one field, where its content rests, from which
    layer it is sealed, from which layer its window is closed to programs, whether it takes secure requests (none of
    the protected does, since 2026-12-31),
-   and whether its window is left out of pictures. The columns are written into `trust.json` with layer a's
+   and whether its window is left out of pictures. The columns are written into `trust.json` with step 2's
    tables (the assistant's plan); his two answers are there now.
    - *His answer: protected exactly when the data class is secret*, one fact, and a test holds the two as one set
      (statements 75 and 91; axChatLocal the one exception until it joins axAI).
@@ -1649,11 +1449,9 @@ sizing moved after 6 with it.
 
 ### The sittings before layer a, held 2026-12-25
 
-Beside the six designs, five sittings with him stood before layer a: the main app, data that changes under his
-fingers (one editor at a time), the protected store and its unlock, the one chat app, and Insert template. His answer of
-2026-12-25: the sittings may be held while the folders of step 3a move, and layer a's build waits for both, the
-sittings and the moves. All five are held. Two were settled during the day: Insert template leaves the other
-apps' menus in layer a (his yes; layer a, above), and the two chats become one app, merged at layer e ("The
+Beside the six designs, five sittings were held with him: the main app, data that changes under his
+fingers (one editor at a time), the protected store and its unlock, the one chat app, and Insert template. Two were settled during the day: Insert template leaves the other
+apps' menus (his yes), and the two chats become one app, merged in step 6 ("The
 decisions of 2026-12-25", above). The other three he held on the night of 2026-12-25, each question a form with
 the recommendation first; what he decided is below, each decided and not built. Where an older line of this
 page or of a specification says otherwise, these stand. What is marked as the assistant's reading is his to
@@ -1661,7 +1459,7 @@ change.
 
 **There is no main app** (2026-12-30; his word, "axhome is gone indeed"). The inbox is axInbox, the list of the apps
 axOpen, axKit's settings, permissions and background apps axSettings (`apps-of-7.md`). The global key of axInbox is
-decided at layer c's sitting, from the table of SPEC AX-8.11.
+decided at the walk of its screen, from the table of SPEC AX-8.11.
 
 **One editor at a time**, for data that changes under his fingers. His direction stood: one actor changes a
 thing at a time, through the window that holds it.
@@ -1679,10 +1477,10 @@ thing at a time, through the window that holds it.
 5. *A list gone out of date stays still and says so* with one short sound; F5 updates it and keeps his row. That
    happens only in a window that reads (a folder's list, axRead's copy): a list that is held cannot go out of date.
    The sound is a new kind of event, owed: its kind enters `EventKind` and `families.json` together with
-   layer a's tables (root rule 13), its sound is chosen by his ear, and until then the enumeration does not
+   step 2's tables (root rule 13), its sound is chosen by his ear, and until then the enumeration does not
    hold it.
 6. *Two axKit windows on the same thing: the second is read-only.* It says that the thing is open in another
-   window and offers to go there (against the recommendation that Save ask, as today; layer e).
+   window and offers to go there (against the recommendation that Save ask, as today; step 6).
 
 **The databases: their words, commands, place and shape.** The sitting on the protected store, which started
 from his answers of the evening (statements 76a and 79).
@@ -1695,7 +1493,7 @@ from his answers of the evening (statements 76a and 79).
    localized later (statement 75).
 2. *The database commands* have the same names in every app, each app saying its own noun: New, Add from
    elsewhere, Remove from the list, Encrypt, Remove encryption, Lock, Export a copy. They stand in Actions,
-   in a submenu where an app needs one (the menus, below). Their rows are written in layer a, marked not
+   in a submenu where an app needs one (the menus, below). Their rows are written in step 2, marked not
    built.
 3. *A New database asks its place every time*, in a form like a new chat's (his words: "ask every time and we
    can use a form like we do for new chats. so every app that creates a new thing that has any properties
@@ -1712,7 +1510,7 @@ from his answers of the evening (statements 76a and 79).
 6. *A new list of axList starts plain or encrypted by a setting of axList*, and the New list form shows the
    choice. It starts plain (the maintainer, 2026-12-31, "Plain").
 
-What stays for his ear: the words of a database's row and of its password prompt, with layer d's design.
+What stays for his ear: the words of a database's row and of its password prompt, with the design of the protected store.
 
 **The menus**, which the sitting on the databases opened (his words: "every app window needs a session that
 controls the window and access. then things that are about the contents of the app in that session should have
@@ -1723,7 +1521,7 @@ His three answers, Session is the window and its access, the contents commands g
 menu and no Data menu, are written in SPEC AX-9.1, "Decided and not built: Session is the window and its access,
 and the bar gains no menu".
 
-It is written as layer a's command rows; until that layer builds the menus, the command inventory and every
+It is written as command rows in step 2; until the menus are built, the command inventory and every
 window's menus stay as they are.
 
 **The place picker** (his idea and his yes, at the same sitting). axFile's address field and folder list become
@@ -1731,21 +1529,21 @@ one shared component of `AxKit.Forms`. In every New form it is a field with axFi
 that expands it, in the same window, into the address and the item list, filtered by kind; and it stands in
 every Open and Save as. It takes the place of Windows' folder and file pickers in every window, so the
 exception of root rule 2 narrows to the font picker and the shell's own dialogs, at his word when it is built.
-Layer b.
+Step 4.
 
 ### The procedure held by code
 
 The maintainer, 2026-12-19: "tightened the enforcement through actual code rather than just hoping that you
 continue to remember the practices". `tools\rules.ps1` names each rule and what holds it, and `tools\process.ps1`
-each step still done by hand; a practice found resting on care gets its check or its tool in the phase in hand,
+each step still done by hand; a practice found resting on care gets its check or its tool in the step in hand,
 and the ones found so far are the item "the practices still held by care get their checks". At the close of every
-phase the reflection names what was done by hand more than once (`inventory.md`, questions 59
+step the reflection names what was done by hand more than once (`inventory.md`, questions 59
 and 62).
 
 ## Still to come
 
 **Which release a thing belongs to** (the maintainer's decision of 2026-12-02): every item of the priorities list has
-a Release (6.0.0, 6.1 to 6.6, 7.0 or Later; the releases of 6 are named above), set with `tools\item.ps1 release` or in axList, where a smart list per
+a Release (6.0.0, 6.1 to 6.5, 7.0 or Later; 6.1 to 6.5 name no release: "Where each stage of the priorities list falls", above), set with `tools\item.ps1 release` or in axList, where a smart list per
 release shows them; `tools\item.ps1 list -Field Release -Value 6.1` prints one. A thing is essential for a release
 only when without it something the maintainer uses daily is broken or unsafe, or it deletes code or infrastructure
 (deletions go first), or he named it for that release; everything else moves to the next one.
@@ -1758,19 +1556,19 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   GitHub Pages is on since 2026-12-22 at his word (https://kylekeane.github.io/AxKit/), its first page says how to
   install, the Store first, and he confirmed the three numbers of the benchmark's estimate. Still to come: his own
   reading of the site; each "what axKit does about it" links to the component of the code that holds it, after the
-  plan is done and axHelp works (phase 5). Item: "axKit: a site on GitHub Pages that says why axKit was built".
+  plan is done and axHelp works (step 7). Item: "axKit: a site on GitHub Pages that says why axKit was built".
 - **One table of the facts that documents repeat, and templates** (the maintainer's idea of 2026-12-22, "a big
   templating push", after README was found naming an old version of the Store's copy): the version, the Store's
   ID, the keys, the counts and the names each read from one source and never typed, documents written as templates
   that name a fact where they say one, and one script that writes every document from them, held by a check as the
-  generated pages are today. Not before phase 3 has settled the names of commands, menus and keys. Until then no
+  generated pages are today. Not before step 2 has settled the names of commands, menus and keys. Until then no
   document says a fact that changes by itself unless a check holds it. Item: "axKit: one table of the facts that
   documents repeat".
 - **The developer tools as one documented set with an API and MCP tools** (the maintainer's idea of 2026-12-22, "a
   big developer experience push"): each standing tool of `tools` declares its inputs and its result as data, a
   result can be had as one JSON object, and one MCP server for developers, apart from axKit Tools, offers them to
   the assistant, its builders and other agents, with a builder's limits as the server's own and never a way
-  around the guard. After layer a of phase 3, so that it follows the shape axKit Tools settles on. Item: "For
+  around the guard. After step 5, so that it follows the shape axKit Tools settles on. Item: "For
   developers: the developer tools as one documented set with an API and MCP tools".
 - **A sound design release** (the maintainer's word of 2026-12-21, a minor release of 7): the sounds developed as
   one design, and a second sound pack to choose in place of the first. Until then the rules already decided are kept
@@ -1812,7 +1610,7 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   practice category with settings of its own in its detail pane (on or off, how often); each item keeps the record of
   its answers, which sets its next time. Local only, the content and the record in the user's own files. Nothing is
   designed yet: the item "an app for timed interval practice" holds his words.
-- **An app for the rules by which axHelp reads a request** (pondered 2026-12-20, for the scoping of 6.4; working
+- **An app for the rules by which axHelp reads a request** (pondered 2026-12-20, for the scoping of the local axHelp; working
   names axParse or axDispatch): the decision tree as data the user can change, shown as a nested list with details per
   item on the item window, as axList shows lists; the user's own entries, each a phrase and what it runs: a window
   command, a template or a workflow (a script of the user's own is a workflow's command, 2026-12-31). Nothing is
@@ -1825,7 +1623,7 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   finding. With it: guided learning and the how-to pages read aloud (below). Item: "A key curriculum".
 
 - **axSettings, the settings of Windows** (asked 2026-12-02, high priority; the same app that in 6 gets axKit's own
-  settings and permissions, phase 3, layer d, and axProcess at layer e; Windows' settings in release 7.0, before
+  settings and permissions, and axProcess with them, in step 6; Windows' settings in release 7.0, before
   any messaging app, and reachable through axHelp as well as in its own window, by his word of 2026-12-20, where his
   answer of 2026-12-08 had said 6.1; it takes in system information, the Wi-Fi and
   Bluetooth app asked the same day, "doing that on windows is difficult with a screenreader"; the name axNet is kept
@@ -1840,11 +1638,11 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   logged, kept or shown to axKit Tools (never read under any permission, as axVault's secret fields are); pairing with a PIN to compare or type; what
   Windows allows without an administrator. Item: "axSettings, the Windows settings app".
 - **There is no main app** (2026-12-30; "axhome is gone indeed"). What was asked of one on 2026-12-02 is in three
-  apps: the inbox in axInbox (phase 3, layer c), the list of the apps in axOpen, and axKit's own settings and
-  permissions in axSettings (layer d). What stands of it, for axSettings: how a change reaches the
+  apps: the inbox in axInbox (step 6), the list of the apps in axOpen, and axKit's own settings and
+  permissions in axSettings (step 6). What stands of it, for axSettings: how a change reaches the
   windows that are open (the audit of the settings model, `road-to-6.md` section 4), and one list of the background
   apps, asked on 2026-12-03 ("a simple way for users to choose which apps start automatically so a
-  user can change our default decisions"): each with its switch, over the one background process of layer c.
+  user can change our default decisions"): each with its switch, over the one background process of step 6.
 - **A GitHub app over the gh tool** (the user's decision of 2026-11-14, when axList's GitHub lists were removed and
   axList became local only): a later project, an access layer over GitHub's own command-line tool.
 - **axGIT, access layer for Git, back** (the maintainer's word of 2026-12-17): an access layer over the user's own
@@ -1871,7 +1669,7 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   Anthropic and Ollama protocols, Ollama's preset, and the user's own dialects (its section 8); no preset names a
   cloud address (its CH-3.2). The
   window is the conversation window axChatCloud has, on one shared class. **Decided, not built**:
-  axChatLocal and axChatCloud become one app, axAI, at layer e, which connects to any endpoint, a cloud one too
+  axChatLocal and axChatCloud become one app, axAI, in step 6, which connects to any endpoint, a cloud one too
   (the maintainer, 2026-12-31), promises of no conversation that it stays on this computer, and moves none from one
   AI to another ("The decisions of 2026-12-25").
 
@@ -1936,9 +1734,9 @@ only when without it something the maintainer uses daily is broken or unsafe, or
     sound of work and "Asking <program>"; a suggestion: the caution, then the text, then "Enter inserts, Escape
     declines"; in place: "Replaced"; a failure: "<program> ended with an error: <its first line>", or "No program
     named: Options, Program".
-  - Its place: the hotkey window (HotkeyForm), a background process like axTemplate's launcher. When: after layer c,
+  - Its place: the hotkey window (HotkeyForm), a background process like axTemplate's launcher. When: after the background process,
     whose launch sequence and take it rides (FW-6.5); by the rule that new apps wait for 7 it is in 7, unless he
-    moves it to the close of phase 3. Item: "the rewrite key".
+    moves it to the close of step 6. Item: "the rewrite key".
 - **The recently opened files and workspaces, a list of axOpen** (the maintainer's idea of 2026-12-18 as an app of its
   own, axRecent; since 2026-12-30 a list of axOpen that a key of its own opens, `apps-of-7.md`; for 7.0): what was
   opened lately in
@@ -1951,7 +1749,7 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   yet): new users are coming, and on some days a person wants a thing done for them, on others they have the
   capacity to learn it. Three ways to one goal, all from the same source, the goals of `docs/axKit/workflows.md`
   (`user-workflows.md`): read the steps (built: the how-to pages, axHelp); have the local axHelp do it
-  (`local-help.md`, phase 4); and be talked
+  (`local-help.md`, step 7); and be talked
   through it, one step at a time, each step marked done as the user does it, the next one said only then. The
   third is this entry. What it would rest on, all of which exists or is being built: a goal's steps as data (the
   scripts' goal lines and `do` steps), the windows' own events to tell that a step happened (the automation
@@ -1960,7 +1758,7 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   of its own with its cautions. Its heuristics for learners are the bundle's rules already: a key has one meaning in
   every window (rule 5, AX-8), every action says a short message, nothing happens that the user did not ask for.
 - **The tasks a person does on a computer, each with every way to do it, as data** (the user's direction,
-  2026-12-20; to start once the foundations are stable, with the inventory of 6.2): disability is a limit on
+  2026-12-20; to start once the foundations are stable): disability is a limit on
   performing an activity, and an accessibility conformance report (a VPAT) answers it by naming another way to
   reach the same goal. So axKit holds the how of every goal in the open: a hierarchy of the tasks a person does on a
   computer, each leaf a goal of `docs/axKit/workflows.md`, and for each goal the five ways to it written down and
@@ -1969,8 +1767,8 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   of the tasks that take him time on a computer, a document of his that is not in this repository: it is gone
   through with him, each task placed in the hierarchy as a goal axKit reaches, a goal it reaches in part, or one
   it does not reach yet, and the last two become the plan's next work. What it rests on is built or planned: the
-  goals and their scripts (the workflow graph), the command catalogue held to parity with axKit Tools (6.2), the
-  key tiers (above), the local axHelp (6.4). What it adds: the hierarchy above the goals, the five ways as fields of
+  goals and their scripts (the workflow graph), the command catalogue held to parity with axKit Tools (step 5), the
+  key tiers (above), the local axHelp (step 7). What it adds: the hierarchy above the goals, the five ways as fields of
   a goal with a check that says which way a goal lacks, and a page a person outside can read as the evidence. Item:
   "axKit: the tasks a person does on a computer as a hierarchy of goals, each with every way to reach it, held as
   data".
@@ -2101,7 +1899,7 @@ title in the line. An idea comes back by a new item that points here.
   door (axKit Tools, the automation channel, the command inventory, templates, automations) holding the same list of
   what can be done; that part is in `local-help.md`'s item.
 - **Settings that cascade** (2026-12-19): one value for the whole bundle as the default, the font size first, and an
-  app's own value as a tweak over it. Decided on 2026-12-31 and in 6, phase 3, layer d (SPEC AX-5.13). Item: "axKit: settings that cascade".
+  app's own value as a tweak over it. Decided on 2026-12-31 and in 6, step 5 (SPEC AX-5.13). Item: "axKit: settings that cascade".
 - **A star beside a favorite and a check box beside a selected row, seen in the list** (2026-12-19, a
   consideration). Item: "axKit: a star beside a favorite and a check box beside a selected row".
 - **The consent forms of a fresh install made fewer without weakening the consent** (2026-12-19, for the last
@@ -2110,8 +1908,7 @@ title in the line. An idea comes back by a new item that points here.
   on from axList. Item: "axGitHub: an app of its own for GitHub issues".
 - **axGithubCopilot** (2026-11-13): an access layer over the GitHub Copilot CLI sharing axChatCloud's code and window.
   Item: "axGithubCopilot: an access layer".
-- **axHelp as a local assistant, in release 6.4** (the maintainer's decisions of 2026-12-19; he said 6.3, and it
-  became 6.4 the same day when the inventory and the menus got a release of their own before it):
+- **axHelp as a local assistant, in step 7** (the maintainer's decisions of 2026-12-19):
   axHelp leaves Claude and runs on this computer, with answers from axKit's own documents, requests
   sorted by rules, and a closed set of tools; no neural network has a part in axHelp, and it makes no request of a
   model or of the network (rule 1 of `apps-of-7.md`). AI help is retired (rule 5). The plan is `local-help.md`; the
@@ -2127,7 +1924,7 @@ title in the line. An idea comes back by a new item that points here.
   6.1: every Claude Code thing gathered into one home apart from the interface options. Item: "axChatCloud: a home
   in the menus for what belongs to the program behind it".
 - **A request in plain words inside a window** (2026-11-24, asked for Shift+F1): the window's own axHelp, whose
-  specification is written after the axHelp app is built (phase 4; rule 4 of `apps-of-7.md`). Item:
+  specification is written after the axHelp app is built (step 7; rule 4 of `apps-of-7.md`). Item:
   "axHelp and Shift+F1: natural-language operations".
 - **A class and an id for every element, recent items and actions, analytics** (2026-11-24): the scaffolding for
   localization and unambiguous automation. Item: "axKit: a unique id for every item".
@@ -2161,16 +1958,16 @@ infrastructure, then the build.
 
 - **The names of 7, one first letter each** (the maintainer's sitting of 2026-12-30, confirmed the same day as
   architectural canon; `apps-of-7.md` has each app's core features, the code it comes from and the network app by
-  app; the plain renames made since 2026-12-30, the joins at layer e): axAI (every AI conversation, cloud or local,
+  app; the plain renames made since 2026-12-30, the joins in step 6): axAI (every AI conversation, cloud or local,
   with the MCP tools), axBrowse, axClipboard, axData (spreadsheets, databases; local only, his word of 2026-12-31), axEdit (axDown and
   axJSON), axFile (with the media player), axGraph (mind maps, things and their links), axHelp, axInbox
   (every notification), axJournal, axKeep, axList, axMail, axNetwork, axOpen (with
   the recent files), axPlan (the calendar), axQuiz (interval practice), axRead, axSettings
   (axKit's and Windows', the programs running), axTerminal, axUtilities (helper functions alone, a value in and a
-  value out; phase 3, layer e),
+  value out; step 6),
   axVault (axPass and axTemplate), axWorkflow (with the user's own scripts and commands); X and Z with ideas (axXray, a look inside a window
-  NVDA cannot read; axZip, archives), Y free; axCalc retires at layer e, once axUtilities has its functions.
-- **axNetwork, the gate for every network connection** (his idea of 2026-12-30; its first form in 6, phase 3, layer d,
+  NVDA cannot read; axZip, archives), Y free; axCalc retires in step 6, once axUtilities has its functions.
+- **axNetwork, the gate for every network connection** (his idea of 2026-12-30; its first form in 6, step 6,
   the gate for 7, designed with him before
   anything is built): every connection axKit makes goes through it. Only a connected app has one (rule 1 of
   `apps-of-7.md`): an AI, the web reader with its requests, mail, the update check, the report sender, the model's
@@ -2255,4 +2052,4 @@ infrastructure, then the build.
   2026-12-25 (Windows has no built-in way to pull text from a PDF; axRead's picture renderer reads scanned
   pages through Windows' own OCR): by his decision of that day, pulling the text of a PDF into structured
   Markdown is part of axRead ("The decisions of 2026-12-25"), decided and not
-  built, its extraction the first work of 7, on layer e's Markdown view.
+  built, its extraction the first work of 7, on the finished read-only text.

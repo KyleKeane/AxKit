@@ -40,6 +40,11 @@ prints them as one page.
 
 ## 3. The components
 
+This section says what stands today. The maintainer decided on 2026-12-31 that the pieces are one closed list in three
+layers, primitives, components and windows, each piece written anew from its specification and locked on a bench (not
+built): `plan.md`, "The component library". There the list, the text to read and the field below are primitives, and the
+choice, the form and the notice components.
+
 - FW-3.1 **The list** (`AxKitList`, with `ListSelection` for selecting): rows moved through with the arrow keys.
   Type-to-find, the edge sound at an end with the row said after it, rename in place and the selection are the
   component's. Every list of
@@ -274,7 +279,7 @@ apps" (`.\tools\components.ps1`). No list of the apps is kept here.
   through the same take and refusals, and keep the text whole with its place, so that Put in and Replace at once
   replace it there as before). The other apps have no key of the bundle that starts them over another program, and
   join when one is made.
-- FW-6.5a **The contract of phase 3, layer c** (docs/axKit/plan.md, phase 3, "Starting and global keys"): the one
+- FW-6.5a **The contract of the background process** (docs/axKit/plan.md, step 6, "What the others rest on"): the one
   background process that is to hold every key that works in any program starts each app by this sequence, unchanged:
   its steps above, its refusals (SR-104), the take at a key's press alone, and the scripts of each app started with a
   selection and with none (the test run's door hands words in place of a take: axOpen's and axClipboard's
@@ -304,15 +309,14 @@ apps" (`.\tools\components.ps1`). No list of the apps is kept here.
   only from the window it judged (`LaunchSelectionTests` holds both rules), takes every failure for no selection and
   logs no text.
   `LaunchTextTests` holds the line's limits.
-- FW-7.6 `MeasureScriptTests`: `docs/axKit/measurements.json` is phase 3's baseline: dated measurements of the shape
+- FW-7.6 `MeasureScriptTests`: `docs/axKit/measurements.json` is the baseline the steps of `plan.md` are measured against: dated measurements of the shape
   of the code, what a new app of each window type must write itself, the counts of scripts, goals, checks and
   commands, and where the time of a start goes (the first start cold and the median warm, per app), each with its
   commit and the processors' load, taken by `tools/measure.ps1 -Write` and only ever appended; `tools/measure.ps1`
-  prints the newest against the one before. The first measurement (commit 9d4de250) is what each layer is judged
-  against. The layer of menus and keys, the layer of notices and forms and the layer of the windows are measured again
-  in `shape` and `newApp` (how far two apps of one type differ, what a new app writes); the layer of starting and the
-  settings store in `starts` (`-StartTimes`, at a quiet time); every layer in `counts`, since a layer's change is also
-  how fast a change is checked.
+  prints the newest against the one before. The first measurement (commit 9d4de250) is what each is judged
+  against. Steps 4 to 6 of `plan.md` are measured again in `shape` and `newApp` (how far two apps of one type differ,
+  what a new app writes); the settings store of step 5 and the background process of step 6 in `starts` (`-StartTimes`,
+  at a quiet time); every step in `counts`, which is also how fast a change is checked.
 
 ## 9. Decisions
 
@@ -347,11 +351,11 @@ No point is open.
 
 ### Decided by him on the night of 2026-12-25, not built
 
-From the sittings before phase 3's layer a (`plan.md`, "The sittings before layer a, held 2026-12-25"). Each is
-built with its layer; until then everything above stands as built.
+From the sittings of that night (`plan.md`, "The sittings before layer a, held 2026-12-25"). Each is
+built with its step of `plan.md`; until then everything above stands as built.
 
 1. **The place picker**, a shared component of `AxKit.Forms` made of axFile's address field and folder list
-   (layer b): what it is and where it stands is SPEC AX-7.2, "Decided and not built".
+   (step 4; put together from pieces of today, no new one): what it is and where it stands is SPEC AX-7.2, "Decided and not built".
 2. **Every New of a thing with properties opens a form** (his words: "every app that creates a new thing that
    has any properties that can be set should open a form"), as a new chat's does.
 3. **Session is the window and its access; the contents commands are in Actions.** No menu is added to the bar
@@ -359,7 +363,7 @@ built with its layer; until then everything above stands as built.
 4. **A list gone out of date stays still and says so** with one short sound, a kind of event that is owed; F5
    updates it and keeps his row. Since 2026-12-31 this is only for a window that reads: one that edits holds its file
    from opening to closing, so its list cannot go out of date (SPEC AX-11.24; rule 6 of `apps-of-7.md`).
-5. **Of two axKit windows on the same thing the second is read-only**, and offers to go to the first (layer e). It
+5. **Of two axKit windows on the same thing the second is read-only**, and offers to go to the first (step 6). It
    shows the copy it read and says that copy's time (2026-12-31).
-6. Taken back on 2026-12-30: there is no main app. The inbox's window is axInbox's, on one list (layer c), and the
-   forms of settings and permissions are axSettings' (layer d), each one page on the standard form mechanism.
+6. Taken back on 2026-12-30: there is no main app. The inbox's window is axInbox's, on one list (step 6), and the
+   forms of settings and permissions are axSettings' (step 6), each one page on the standard form mechanism.

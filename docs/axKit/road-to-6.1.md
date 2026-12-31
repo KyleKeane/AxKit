@@ -1,35 +1,29 @@
 # The road to 6.1
 
-The plan of release 6.1, written on 2026-12-15 from the maintainer's decisions of that day and from a reading of every
-open item against the code as it stood at commit 1b4af58e. It takes over from `road-to-6.md` as the order of the work on
-the day 6.0.0 is released. Each piece of work has its item on the priorities list (root `CLAUDE.md` rule 9); this page
-holds the order, the scope of each piece in a few lines, and what is the maintainer's to decide. A figure marked
-"read" was read from the code and not yet measured.
-
-Since 2026-12-21 this page is phase 1 of the five phases of `plan.md` ("The phases of 6, the Phoenix"), which is
-where the order of all the work of 6 is stated. No release 6.1 is made at this page's end: a release is made at
-the maintainer's word alone.
+**A record, and no longer the order of the work.** The order of the work is `plan.md`, "The seven steps" (the maintainer,
+2026-12-31). This page is kept for its stages and points, which code, scripts and other pages cite, and for the
+decisions in it. It was written on 2026-12-15 from the maintainer's decisions of that day and from a reading of every
+open item against the code as it stood at commit 1b4af58e. What is still open of it is on the priorities list (root
+`CLAUDE.md` rule 9). A figure marked "read" was read from the code and not yet measured. No release 6.1 is made at
+this page's end: a release is made at the maintainer's word alone.
 
 ## 1. The frame (the maintainer, 2026-12-15)
 
 - **Development speed is absolutely the first priority.** His words: "even tiny edits take hours". Nothing else of 6.1
   starts before the first cuts of stage 1 are in.
-- **6.x closes faults and makes the existing system stable. New features are weighed for 7.0.** One of them has
-  moved since, and moved back: by his sitting of 2026-12-24 the events sent as JSON to a program on this computer,
-  a route of events, were to be built at the end of layer d of phase 3, and by his answer of 2026-12-25 the route
-  is built after 6, while the bus, the router, axKit's own handler and the sorting stay in 6
-  (`docs/axKit/events.md`, section 9, points 17 and 30; `docs/axKit/plan.md`, phase 3, layers b and d).
+- **6.x closes faults and makes the existing system stable. New features are weighed for 7.0.** The events sent
+  as JSON to a program on this computer are after 6, while the bus, the router, axKit's own handler and the sorting stay
+  in 6 (`docs/axKit/events.md`, section 9, points 17 and 30; `plan.md`, step 4).
 - **Right after 6.0.0**: "a testing and development inventory and prune for speed unless things are absolutely
   essential for security or privacy or performance".
 - **The release after 6.1 is for stability**: the remaining faults. He agreed to it; its number is set when the
   releases after 6.1 are sequenced with him.
 - **For 7.0 or later, as three bundles he named**: the unified settings of
-  every event (its earcon and its spoken string) in axSettings, whose first form is in 6 (`plan.md`, phase 3, layer d), and with them the events file and the events sent as JSON; the
+  every event (its earcon and its spoken string) in axSettings, whose first form is in 6 (`plan.md`, step 6), and with them the events file and the events sent as JSON; the
   window and component framework unified and every existing app refactored onto it, before any new app; the key
   curriculum with a prune of the workflows in the tests and axWorkflow's workflow work. axKit speaking for itself,
   without NVDA, is not a major priority and comes last of the work on events.
-- **axHelp becomes a local assistant in a release of its own, 6.4** (his decisions of 2026-12-19; he said 6.3,
-  and the split of the same day put two releases before it): on this computer alone, in
+- **axHelp becomes a local assistant** (his decisions of 2026-12-19; `plan.md`, step 7): on this computer alone, in
   place of Claude, a self-contained engine with no neural network, a model being axAI's alone. Its plan is
   `local-help.md`; it is a feature he has named for a 6.x release himself, and nothing of it is built before he
   has gone through the plan's other decisions.
@@ -39,16 +33,9 @@ the maintainer's word alone.
   tables, in English alone. Translation follows as one file for each language: a first draft by an AI, read by a
   speaker of the language; a missing line falls back to English; the tests and the window scripts run in English
   alone, so that English development never waits on a translation.
-- **The order of Phoenix** (his yes of 2026-12-19, each step his to change when it is reached). Each major release
-  is a mythical creature and its minor releases are names within that theme: 6 is the Phoenix, 6.0 was Ash, and
-  "we should arise as the core axkit at the end of this"; new apps and localization wait for 7. The releases of 6
-  in their order, and how each of them closes, are stated once, in `plan.md` ("The releases of 6, the Phoenix"):
-  6.1 Ember, the burn-down of this page; 6.2 the inventory and the menus, which left 6.1 the same day at his word
-  ("that seems like separate from the item burn down"); 6.3 questions and forms; 6.4 axHelp; 6.5 the framework
-  finished, which the bullet above placed in 7.0; 6.6 Rise. The Low items of 6.1 stay in it, worked last (his
-  answer of the same day).
-- So 6.1 is not held to three weeks by a date after it. It ends when its four stages are done; the assistant's
-  estimate is three to four weeks once stage 1 has cut the time of a change.
+- **6 is the Phoenix** (his yes of 2026-12-19): each major release is a mythical creature, and "we should arise as the core
+  axkit at the end of this"; new apps and localization wait for 7. The releases within 6, and then its five phases, are
+  dropped: `plan.md`, "The seven steps".
 
 ## 2. The order of the work
 
@@ -206,7 +193,7 @@ No window changes in this stage, so no window checks are owed for it.
 Dropped. On 2026-12-16 it moved to a later release ("you can move the question work to a later release"); on
 2026-12-21 he ended it: many notices hold text he reads with the arrows, and they stay standard forms ("please just
 leave them as standard forms"). What follows is the scope it had, kept so that nobody plans it again unknowing; the
-work on notices and forms that remains is layer b of phase 3 in `plan.md`.
+work on notices and forms that remains is steps 2 and 4 of `plan.md`.
 
 His decision of 2026-11-27, kept in 6.1 on 2026-12-15. About a hundred notices with choices become one list each:
 Enter goes forward, Escape goes back, any letter reads the question again. Four steps: the list in the notice; the
@@ -238,8 +225,7 @@ Each is asked once, through the question form, when its stage begins. The assist
 
 ## 4. What left 6.1
 
-- **For 7.0 or later**, new features, most with his own answer on the item: the events file (the events sent as JSON
-  left this list on 2026-12-24 for the end of layer d of phase 3 and came back to it on 2026-12-25: the route of
+- **For 7.0 or later**, new features, most with his own answer on the item: the events file (the route of
   events is built after 6, `docs/axKit/events.md` section 9, points 17 and 30); the settings bundle; the
   refactor onto one framework; localization; the learning and automation bundle; the queue of waiting questions; a refused step
   offered to the user; the stream's missing operations; the second interrupt with the list of messages;
@@ -259,155 +245,5 @@ Each is asked once, through the question form, when its stage begins. The assist
 
 ## 5. Where it stands
 
-- 2026-12-15: written. 6.0.0 is not released yet; nothing of this page has started.
-- 2026-12-15: one decision of section 3 is answered and left it. Before a question whose own name says its kind the
-  opening words are his word alone, "Action" and then "Permission request: ...", in place of the kind heard twice
-  (the maintainer by ear: "it is very weird to hear action question question"); built for 6.0.0. Seven remain.
-- 2026-12-16: 6.0.0 is released, and stage 1 has begun. Measured on an idle computer: the quick checks 76 seconds,
-  the build of the test projects 92, every test 549, twelve minutes in all; six of 363 test classes hold 1,462 of
-  the 2,281 summed seconds; GitHub's build takes 8 minutes and passed 99 of its last 100 runs. The maintainer's
-  direction of the day: be critical of the whole process, remove what repeats and what costs much for little, check
-  the wider context before anything is pruned, keep the procedure as simple diagrams, make the environment easy to
-  move to another computer. Decisions 1 and 2 of section 3 are answered. Built the same day: the procedure as data
-  (`process.json`, printed and checked by `tools\process.ps1`), with what was removed and why; the push check without
-  tests and with the privacy scan of the pushed commits (`tools\privacy-scan.ps1`), 81 seconds where it took about
-  25 minutes; `test.ps1` without the quick checks and without the slow set unless `-All`; `release.ps1` without a
-  test run of its own. Step 3 of stage 1, the stamp, is therefore not built. Left of stage 1, in this order: the map
-  of which check holds which rule, before any check is pruned or merged (on that day 89 test classes and 17 quick
-  checks read the repository itself, and some rules had three holders); the scripts consolidated (tests are run
-  five ways, the
-  window scripts through four front ends, GitHub's build awaited by three loops); one script that sets up and
-  checks a new computer, with the working notes and the assistant's memory moved into the management repository;
-  the reuse measure of the window framework, from which the first slice of the framework work is placed.
-- 2026-12-16: two of the four parts left of stage 1 are built. The map: `rules.json`, a closed list of rules (26
-  that day;
-  `tools\rules.ps1` prints today's), and a line on each of the 125 test classes of that day that says which rule it
-  holds; `tools\rules.ps1` prints it, answers before a
-  prune what a check holds and what else holds the same, and in the quick checks fails on a test class that reads
-  the repository, a script with `-Check`, a hook or a row of the guard that names no rule. What it showed at once:
-  rule 2 (no second window) is held by one test class alone, and rule 3 (the window's thread never waits) by one test
-  of the menus, so in truth by care. The security record of stage 2 grows in the same file, as finer rules of the
-  kind security, and is not a second structure. The new computer: `tools\new-computer.ps1` does what a person did in
-  about twenty steps, apart from the programs, the sign-ins and the keys, and with `-Check` is a line of every
-  session's start; the working notes are in the management repository's folder `.process` and the run outputs under
-  `%TEMP%`. Left: the guard's own sentence still names the old fixed folder (its edit asks the maintainer), and
-  whether the assistant's memory is copied beside the lists is his decision. Then the scripts, only where it cuts
-  time or a failure, and the reuse measure of the window framework.
-- 2026-12-16: added to stage 3, first: after `/clear` in axChatCloud the whole conversation is read, the clear is
-  confirmed late, and NVDA says the cleared line again and again (the maintainer by ear), with a workflow check that
-  stays.
-- 2026-12-16, later: the reuse measure of the window framework is done, and it is small: what repeats is under
-  3 percent of the apps' window code. Built from it: a list window runs a piece of work in the background through
-  one method (`ItemForm.RunWork`), and `tools\components.ps1 -Members <type>` prints what a window type gives an
-  app, from the summaries in the code, which the quick checks hold to be there. Found on the way and mended: a test
-  put its program in front of the maintainer's window, which NVDA read as the window arriving again; the tests now
-  run on a desktop of their own (`tools\own-desktop.ps1`), and the scripts' check holds that none starts them
-  another way. The fault after `/clear` has its standing check (script 63), which passes on the hidden desktop and
-  with NVDA listening; the fault as he heard it, in a long conversation, is not reproduced yet. The two things left
-  open in the entry above are closed by his answers: the guard names the run outputs' folder, and the assistant's
-  memory has its copy in the management repository, made at every push (`tools\sync-repos.ps1`) and put back by
-  `tools\new-computer.ps1`. Measured and decided against: the guard as a compiled program (0.6 to 1.3 seconds a
-  tool call today; his answer, "No, leave the guard"). Left of stage 1: the scripts, only where it cuts time or a
-  failure.
-- 2026-12-16, later: the scripts, the last part of stage 1, are closed by the rule "only where it cuts time or a
-  failure": the window scripts' runner makes its scratch build itself when the code is newer; the three loops that
-  wait for a run on GitHub and the four ways to start window scripts stay as they are, since one in their place
-  would save no time and prevent no failure seen. Stage 1 is built; what it leaves is on the item of the
-  development speed.
-- 2026-12-16, later: added to stage 3 by his word: how a yes to a permission question is remembered in axChatCloud.
-  His two decisions: a question that the guard forces says so and offers no "do not ask again"; an ordinary
-  question offers Claude Code's own lasting yes. Measured with six new cases of the probe
-  (`docs/axChatCloud/stream-mode.md` section 12, point 3): both need the question to come over Claude Code's own
-  channel on the stream in place of axKit's relay, which that move retires.
-- 2026-12-16, later: stage 3 point 6 is built, with his third decision (the fourth answer is only what Claude Code
-  itself suggests, with its true reach; axKit's own whole-tool answer for the session is gone). The window asks on
-  Claude Code's own channel, tested from four new recordings and three new window scripts, read by a second reader
-  and repaired. Left of it: the relay, its pipe and the verb `ask` taken out of the code (the next commit), the pass
-  with NVDA, and his ear on the new answers' words.
-- 2026-12-16, later: two words of his on the shape of 6.1. Stage 4, every question a list of answers, moves to the
-  stability release ("yes you can move the question work to a later release"). The flows of every app, as diagrams
-  and as checks, come into 6.1 (stage 2, point 3a): he asked whether they would be extended to all apps during
-  this release, after being told the diagram was planned one release later, and that is taken as his word; so
-  decision 6 of section 3 is answered, and the diagram does not wait. 6.1 is then three stages: speed (built),
-  security and privacy as data with the flows, and the faults of daily use.
-- 2026-12-16, later: the new computer once more, by his word ("as easy as possible to move to another computer").
-  Tried on a fresh clone (16 seconds; the check names what is missing). Found and mended: a new Windows refuses
-  every script, which nothing said, so the first run is started with the policy passed over and the script sets
-  this user's policy; the winget line for missing programs goes onto the clipboard; the page's two lists of what a
-  computer needs are one. What still does not travel, by design: the keys (his own import), each app's settings and
-  his content, and what he allowed the assistant in Claude Code on one computer.
-- 2026-12-16, later: the relay, its pipe, the verb `ask` and their tests are out of the code, with the probe's cases
-  of the relay and the bundle SPEC's one exception to AX-11.13, which now has none. Left of point 6: the pass with
-  NVDA and his ear on the new answers' words.
-- 2026-12-16, later: stage 2 begun with its two points of words. Point 5: `reports.md` RP-4.2, `PRIVACY.md` and
-  axChatCloud's guide say that no report holds a recording and that none sent to the maintainer is read; the item is
-  closed, and the option's name, which still says "for a bug report", is an item of 6.2 (a window word). Point 4: the
-  threat model says that a program running as him can read axClipboard's history out of memory and that encrypting it
-  there would not change that; decision 5 of section 3 is answered the same day: the vault is planned for 7.0.
-- 2026-12-16, later: his two reports from the Store's copy are repaired on `main`. Every menu bar wraps onto more
-  rows in a narrow window (axOpen had lost Options, Window, axKit and Help), and the first start after a Store
-  update starts the hotkey apps that Windows holds as on. Owed: his ear on the bar in two rows, the window checks of
-  every app (the bar is shared), and the proof of the restart at the update after the next submission.
-- 2026-12-16, later: the window checks of all nineteen apps ran on the wrapped bar and passed, but for one script
-  of axTerminal, which failed because Caps Lock was on at the computer; the checks' channel no longer depends on it.
-- 2026-12-16, later: stage 2 point 1 is built: `docs/axKit/unasked-commands.json`, 155 judged entries for the 397
-  commands a tool runs unasked, with `UnaskedCommandsTests`. Six commands were found that are none of the three
-  kinds (axGIT's Refresh, Repository hooks and Show diff, axPass's Refresh, axRead's Reload, axMCP's Add
-  server); each is to be marked act, which the lock-down's rule implies, with the window checks of those apps.
-  Decision 4 is answered: axList keeps every step of a session.
-- 2026-12-16, later: the six are act, the list holds every command with none waiting, and a source test
-  (`CommandMarkTests.An_apps_own_marks_are_the_inventorys`, 230 pairs) holds the marks of each app's own folder to
-  the inventory at the push; a mark in the shared windows is still seen only by a window run. Found on the way and
-  corrected in the documents: nothing had refused axMCP's Add server in a tool's run. Point 1 is done but for a
-  look at axMCP's Context, Rename (an item).
-- 2026-12-16, later: three reports from the Store's copy (16, 17, 18), reviewed, approved by him in axList and in
-  6.1 by his word: Copy and Cut say what they did (his words first), axClipboard after a Store update (covered by the
-  repair), and the row said again at a list's edge (his answer: in every list). And a fault he named in the
-  session, High: in a question's list quick arrows outrun what NVDA reads. Nothing has ever checked NVDA's own
-  speech after quick keys; a check that does is built first, then the fix is chosen from what it measures.
-- 2026-12-18: what the two days since built, each on `main` with GitHub's build passing, each owed his ear where it
-  changes what he hears (`tools\owed.ps1`). The quick arrows: a list says its resting row itself after a quick run,
-  measured first by a check that reads NVDA's own log. The edge of a list says its row again. Copy and Cut say what
-  they took. axList looks at its level again as its window comes to the front and says what another program
-  changed. axGIT is out of the bundle until the core is stable (his word). Stage 3 point 7, the window's own yes:
-  a yes for the session behind the extra sensitive words, and full permission in a folder; read by a second reader
-  and mended the same night (a call that names a place in axKit's own folders is always asked; the agreement is
-  read again before each yes). Stage 2: every rule of the security record is held by a test of its real path, each
-  seen to fail when its code was broken. The development tools he asked for on 2026-12-17: `commit.ps1` as one
-  whole step, `item.ps1 from`, `test.ps1 -Class`, the pages `toolbox`, `touches` and the shape of the code,
-  `bring.ps1` for a builder's work, and one lock so that tests and window runs take turns; the working process says
-  the protocol in use (two builders in worktrees, a second reader for trust work). Being built: stage 3 point 1
-  (axPass, two entries of one name) and point 2 (the consent file read and written off the window's thread). Left
-  of stage 3: point 3 (keys that do nothing and say nothing) and point 4 (the page for his friend). Waiting for
-  him, each one step: the guard's rows for the tooling, the two issue forms, and 6.1 sorted with him.
-- 2026-12-18, afternoon: points 1 to 4 and 7 of stage 3 are built and on GitHub, and every app was heard with NVDA
-  that morning. The edits that waited for him are made at his yes (the guard's rows, the issue forms, the commit
-  script). He added three points to stage 3 that day (8 to 10: axOpen a simple list of apps, every app of axKit in
-  its search, axFile's favorites) and one app to the plan for 7.0 (axRecent). Left of stage 3: the consent file
-  still read on a window's thread in the shared window base (axHelp, the report form, the updater's question,
-  About), two groups of one name in axPass, the fault after `/clear` in a long conversation, and points 8 to 10.
-- 2026-12-19: points 8 to 10 of stage 3 are built and on GitHub (axFile's favorites with the three sounds of his
-  ear, the Favorites list on the left, the one Context menu). His decisions of the day: a question that arrives
-  while he types waits behind the message (built in a worktree, read a second time before it comes to `main`);
-  axTemplate gets four system-wide keys side by side in place of a text expander, in 6.1 (being built); the
-  menus of every app are put in order soon; axHelp becomes self-contained and local in 6.3 (`local-help.md`). At
-  his ask the open items of 6.1 were sorted into six bundles, each one sprint with one set of window checks and
-  one hearing, written on the item "6.1 sorted with the maintainer": axChatCloud's questions; the hotkey windows
-  (axTemplate's keys, then axOpen's two faults and every app in its search); the menus, with the axKit menu and
-  Help in every app and the list windows' small differences; trust without a window (the closed list of what a
-  tool runs unasked, a sensitive app started through a file, the rules as data); axPass's doubles; and what he
-  heard that is not yet explained. The menus and the closed list come before 6.3, which is built on both.
-- 2026-12-21: his words of the day. No release 6.1 is needed now, and work planned for the later releases may be
-  taken up at once where it needs no decision of his. "Every question a list of answers" is dropped: notices stay
-  standard forms whose text he reads with the arrows. The six releases of 2026-12-19 become five phases with no
-  release between them, the framework sooner, written in `plan.md` at his yes, with the taking of the selection
-  and the forms of a first start pulled into phase 2, and, by the assistant's judgement, the planted fault for
-  every check pulled there too. His hearings of the day closed two items (the word Attention gone before a form a
-  global key opened; a charged question cancelled by Enter on a menu item) and approved the sound of success for a
-  template put in. On GitHub: the settings Lows and axHelp's screenshot said by a notification. In hand: axOpen
-  taking the selection, axFile's round, axProcess's Store entries, axList's query, four failures said by a
-  notification, the name of Record raw stream and the settings' copy kept for mending. Asked what fits in sixty
-  hours, the assistant's estimate: phase 1 apart from what waits on him; the locks of phase 2 apart from the
-  inventory, which waits for his IT report; the launch sequence in every app and the count and proposal of the
-  first start's forms, ready for his sitting; and of phase 3 the audit of layer a with a first proposal for
-  axFile's menus, read-only.
+The dated record that stood here, 2026-12-15 to 2026-12-21, is in git (this file at commit 505bb657). What was built is
+in `CHANGELOG.md` and the commit history, what is open is on the priorities list, and where the work stands is `plan.md`.
