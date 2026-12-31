@@ -82,6 +82,38 @@ function Get-WindowScripts([string]$Root, [string]$AppName) {
     return [pscustomobject]@{ Folder = $folder; Run = $run; Live = $live }
 }
 
+# The folders of tests\scripts that are no app's (those of axKit Tools' scripts), found by reading the folder: each
+# with Name and Code, the folders of the code its scripts drive. That is src\AxKit, the shared windows and code, and
+# each app its scripts open, read from the lines "start <verb>", "launch <verb>", "mcp start" and
+# mcp call axkit_open {"app":"<verb>"}; a folder whose scripts name a verb no app has, or none, stands on all of src.
+function Get-OtherScriptFolders([string]$Root, $Apps) {
+    $scripts = Join-Path $Root 'tests\scripts'
+    if (-not (Test-Path -LiteralPath $scripts)) { return }
+    $names = @($Apps | ForEach-Object { $_.Name })
+    foreach ($folder in @(Get-ChildItem -LiteralPath $scripts -Directory | Sort-Object Name)) {
+        if ($names -contains $folder.Name) { continue }
+        $files = @(Get-ChildItem -LiteralPath $folder.FullName -Filter '*.txt' -File)
+        if ($files.Count -eq 0) { continue }
+        $verbs = @{}
+        foreach ($file in $files) {
+            foreach ($line in [IO.File]::ReadAllLines($file.FullName)) {
+                if ($line -cmatch '^(?:start|launch)\s+(\S+)') { $verbs[$Matches[1]] = $true }
+                elseif ($line -cmatch '^mcp\s+start\b') { $verbs['mcp'] = $true }
+                elseif ($line -cmatch '^mcp\s+call\s+axkit_open\b.*"app"\s*:\s*"([^"]*)"') { $verbs[$Matches[1]] = $true }
+            }
+        }
+        $code = @('src/AxKit', 'src/AxKit.Forms', 'src/AxKit.Core')
+        $unread = $verbs.Count -eq 0
+        foreach ($verb in $verbs.Keys) {
+            $app = @($Apps | Where-Object { $_.Verb -ceq $verb })
+            if ($app.Count -eq 0) { $unread = $true; continue }
+            $code += "src/$($app[0].Project)", "src/$($app[0].Project).Core"
+        }
+        if ($unread) { $code = @('src') }
+        [pscustomobject]@{ Name = $folder.Name; Code = $code }
+    }
+}
+
 # An exclusive hold on a lock file, waited for up to an hour (a build of the program takes minutes); with -NoWait none
 # is waited for. The open file is the hold, so a process that ends lets it go whatever way it ended.
 function Lock-SnapshotFile([string]$Path, [switch]$NoWait) {

@@ -590,6 +590,84 @@ public sealed class WindowSnapshotScriptTests(BuiltRunner runner)
         Assert.Contains("recorded at a commit this branch does not hold", result.Printed, StringComparison.Ordinal);
     }
 
+    /// <summary>A record with one goal of each script given, its result and pass on the desktop tier at the commit.</summary>
+    private static string RecordOf(string commit, params string[] scripts) =>
+        "{\n  \"format\": \"axkit-workflow-record 1\",\n  \"goals\": [\n"
+        + string.Join(",\n", scripts.Select(script =>
+            "    {\"workflow\": \"" + script + "\", \"goal\": \"Answer\", \"script\": \"" + script + "\", \"tiers\": {\"desktop\": "
+            + "{\"last\": {\"result\": \"passed\", \"version\": \"6.0.0\", \"commit\": \"" + commit + "\", \"date\": \"2026-12-22\"}, \"passed\": {\"version\": \"6.0.0\", \"commit\": \"" + commit + "\", \"date\": \"2026-12-22\"}}}}"))
+        + "\n  ]\n}\n";
+
+    /// <summary>
+    /// A folder of tests/scripts that is no app of Dispatch.Apps (the folder of axKit Tools' scripts, found by reading
+    /// the folder) is judged and played beside the apps: its code is src/AxKit, the shared projects and the apps its
+    /// scripts open; one whose scripts name no app that can be read stands on all of src.
+    /// </summary>
+    [Fact]
+    public void Window_passes_judges_and_plays_the_script_folders_that_are_no_apps()
+    {
+        using var repository = Repository();
+        using var temp = new TempFolder("window-snapshot-temp");
+        var path = repository.Path;
+        var record = Path.Combine(path, "docs", "axKit", "workflow-record.json");
+        string[] scripts = ["tests/scripts/axCalc/01-basics.txt", "tests/scripts/bridge/01-answer.txt", "tests/scripts/blind/01-answer.txt"];
+        Write(path, scripts[1], "# Workflow: Answer\nstart calc\nmcp call axkit_windows\n");
+        Write(path, scripts[2], "# Workflow: Answer\nkeys enter\n");
+        Commit(path, "Two folders of scripts that are no app's");
+
+        var result = Run(path, temp.Path, "window-passes.ps1", "-Check");
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("bridge has no recorded pass", result.Printed, StringComparison.Ordinal);
+        Assert.Contains("script folders that are no app's: 0 current, 2 changed", result.Printed, StringComparison.Ordinal);
+
+        void Passed()
+        {
+            File.WriteAllText(record, RecordOf(Head(path), scripts));
+            Commit(path, "A record of passes");
+        }
+
+        Passed();
+        result = Run(path, temp.Path, "window-passes.ps1", "-Check");
+        Assert.True(result.ExitCode == 0, result.Printed + result.Error);
+        Assert.Contains("1 app(s) current, 0 changed", result.Printed, StringComparison.Ordinal);
+        Assert.Contains("script folders that are no app's: 2 current, 0 changed", result.Printed, StringComparison.Ordinal);
+
+        // The program's own project is no app's window code, and both folders drive it.
+        Write(path, "src/AxKit/Program.cs", "class Program { }\n");
+        Commit(path, "A change of the program");
+        result = Run(path, temp.Path, "window-passes.ps1", "-Check");
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("bridge's code changed after its last recorded pass", result.Printed, StringComparison.Ordinal);
+        Assert.Contains("1 app(s) current, 0 changed", result.Printed, StringComparison.Ordinal);
+        Assert.Contains("script folders that are no app's: 0 current, 2 changed", result.Printed, StringComparison.Ordinal);
+
+        // A project no script of bridge opens is not its code; blind's apps cannot be read, so all of src is.
+        Passed();
+        Write(path, "src/AxElsewhere/Other.cs", "class Other { }\n");
+        Commit(path, "A change of a project no script opens");
+        result = Run(path, temp.Path, "window-passes.ps1", "-Check");
+        Assert.Contains("blind's code changed", result.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("bridge", result.Printed, StringComparison.Ordinal);
+
+        // The window of an app a script opens is the folder's code too.
+        Passed();
+        Write(path, "src/AxCalc/CalcForm.cs", "class CalcForm { int changed; }\n");
+        Commit(path, "A change of the app's window");
+        result = Run(path, temp.Path, "window-passes.ps1", "-Check");
+        Assert.Contains("bridge's code changed", result.Printed, StringComparison.Ordinal);
+
+        result = Run(path, temp.Path, "window-passes.ps1", "-Check", "-Nvda");
+        Assert.Contains("bridge has no pass with NVDA", result.Printed, StringComparison.Ordinal);
+        Assert.Contains("script folders that are no app's: 0 current, 2 changed", result.Printed, StringComparison.Ordinal);
+
+        // -Only takes a folder's name, and -Run plays it from the snapshot (whose build fails here).
+        result = Run(path, temp.Path, "window-passes.ps1", "-Run", "-Only", "bridge");
+        Assert.Contains("1 folder(s) of scripts: bridge", result.Printed, StringComparison.Ordinal);
+        Assert.Contains("the build failed", result.Printed, StringComparison.Ordinal);
+        result = Run(path, temp.Path, "window-passes.ps1", "-Run", "-Only", "nothing");
+        Assert.Contains("No app or script folder is named nothing", result.Printed, StringComparison.Ordinal);
+    }
+
     /// <summary>The run that plays the real runner watches the lock and the holder file the runner names, or its limit would start at the ask again.</summary>
     [Fact]
     public void The_run_after_the_lock_watches_the_lock_and_the_holder_file_the_runner_names()

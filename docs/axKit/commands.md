@@ -99,7 +99,10 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   signed in, the network or GitHub) are said apart, after "Live, run with -Live", since a plain run never plays
   them: they are run with `tools/run-scripts.ps1 <scripts> -Live -Record`. `release.ps1` and its rehearsal run it with `-Check` and refuse
   while it names an app; `test.ps1` does not run it, since during ordinary work the windows are ahead of their
-  record. It reads and asks git; it writes nothing. `-Run` does what its lines ask for, from a snapshot of HEAD's
+  record. A folder of `tests/scripts` that is no app's (`mcp`, found by reading the folder) is judged and played
+  beside the apps: its code is `src/AxKit`, `src/AxKit.Forms`, `src/AxKit.Core` and each app its scripts open, or all
+  of `src` where no app can be read from them; `-Only` takes its name, and the last line counts it apart. It reads and
+  asks git; it writes nothing. `-Run` does what its lines ask for, from a snapshot of HEAD's
   commit (`git archive`'s tree in `%TEMP%\axkit-scratch\snapshot-<short id>`, `tools/window-run.ps1`): AxKit and the
   runner built once there, then the scripts folder of each app it names run from there on the hidden desktop with
   `--record`, one line per app (passed, or the failing scripts), each app's record brought into the checkout's goal by
@@ -746,8 +749,10 @@ made up for the occasion.
   the slow set. It passes when the only classes that fail are the ones its table names, the steps a new app's author
   owes by hand, each named in the script's "Still by hand" text and in `adding-an-app.md`; a class that fails and is
   not in the table, or one of the table that passes, fails the check, so the script and the list of what a new app
-  owes fall behind the framework only until it is run. Nothing starts it: run it by hand after a change to either or
-  to a check of every app's places, and before a release. Its whole output is in
+  owes fall behind the framework only until it is run. Run it by hand after a change to either or to a check of every
+  app's places. It is a step of the release as well (`process.json`, `new-app-check`, never at a push): run it, then
+  record it with `tools/release-steps.ps1 -Done new-app-check`; `release.ps1` refuses while it is not recorded or
+  `src` changed after its record. Its whole output is in
   `%TEMP%\axkit-work\check-new-app-<the checkout's folder>.txt`.
 - `tools/push-check.ps1`: what the pre-push hook runs before anything leaves the computer: first, where the
   priorities list is beside the repository, that every commit of the push that is no merge names its item (rule 9,

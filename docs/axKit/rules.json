@@ -181,7 +181,7 @@
       "rule": "One app, one set of folders; references point one way; every app is on one of the window types and its components; notes next to the code.",
       "others": [
         { "kind": "script", "name": "tools/components.ps1", "when": "push", "what": "components.json names what the windows are; every member of a window type an app can reach has a summary" },
-        { "kind": "script", "name": "tools/check-new-app.ps1", "when": "by hand", "what": "a new app has every place an app has" }
+        { "kind": "script", "name": "tools/check-new-app.ps1", "when": "release", "what": "the release runs it before release.ps1 goes on: a new app has every place an app has" }
       ]
     },
     {

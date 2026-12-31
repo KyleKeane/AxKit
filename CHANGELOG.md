@@ -11,6 +11,7 @@
 - axDown, axJSON, axRead: Shift+F12 says the line you are on, "Line 12 of 40", and Options, Text, Say line numbers (off at first) says the line's number each time you move to another line.
 - axKit: the user guides say About, Updates and the disclaimer in the same words in every app, the full legal text staying in Help, About, Licence; axFile, axMedia, axProcess and axTemplate's guides gain their Filter and sort section, and axOpen's its disclaimer.
 - For developers: twelve files that only the window-check runner uses moved out of the program into tools/AxAutomate, about 195 KB less in the published axKit.
+- For developers: a release now also asks for the window checks of axKit Tools and for the check of the new-app script, two checks nothing ran before.
 - For developers: the scaffold of a new app (tools/new-app.ps1) builds again on today's shapes, and its check lists the six steps a new app still owes by hand.
 - For developers: every app reads its name from the one table of the apps, Dispatch.Apps, and so do the shared tables of apps (the opening sounds, the template checks, the runner's rules).
 - For developers: a sentence that takes an app's name is a constant with named holes, filled by one function (AxKit.Core/TextHoles); the F1 and About texts first, word for word as before.

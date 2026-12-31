@@ -117,15 +117,16 @@ public sealed class ReleaseStepsScriptTests
         Record(repository, "open-work", "Swept.");
         Record(repository, "planted-faults", "Every fault planted; each check failed on its own.");
         Record(repository, "friction-review", "Every kind with entries given its verdict.");
+        Record(repository, "reflection", "Told; his answer is on the list.");
 
         var owed = Steps(repository, "-Version", "6.1.0", "-Check");
-        Record(repository, "reflection", "Told; his answer is on the list.");
+        Record(repository, "new-app-check", "The new-app script's app built and passed.");
         var current = Steps(repository, "-Version", "6.1.0", "-Check");
 
         Assert.Equal(1, owed.ExitCode);
-        Assert.Contains("reflection: owed. When it is done: tools\\release-steps.ps1 -Version 6.1.0 -Done reflection", owed.Printed);
+        Assert.Contains("new-app-check: owed. When it is done: tools\\release-steps.ps1 -Version 6.1.0 -Done new-app-check", owed.Printed);
         Assert.DoesNotContain("audit: owed", owed.Printed);
-        Assert.Contains("1 of 5 step(s) owed", owed.Printed);
+        Assert.Contains("1 of 6 step(s) owed", owed.Printed);
         // The Store's step comes after the tag and does not hold the release.
         Assert.True(current.ExitCode == 0, current.Printed + current.Error);
         Assert.Contains("every step owed before release.ps1 goes on is recorded and current", current.Printed);
@@ -140,6 +141,7 @@ public sealed class ReleaseStepsScriptTests
         Record(repository, "planted-faults", "Planted.");
         Record(repository, "friction-review", "Reviewed.");
         Record(repository, "reflection", "Told.");
+        Record(repository, "new-app-check", "Passed.");
         Commit(repository, "The record");
 
         repository.File("docs/notes.md", "notes, more of them\n");
@@ -155,14 +157,14 @@ public sealed class ReleaseStepsScriptTests
         Assert.Equal(1, afterCode.ExitCode);
         Assert.Contains("audit: owed again: src changed after it was recorded (1 commit, the newest", afterCode.Printed);
         Assert.Contains("reflection: owed again", afterCode.Printed);
-        Assert.Contains("5 of 5 step(s) owed", afterCode.Printed);
+        Assert.Contains("6 of 6 step(s) owed", afterCode.Printed);
 
         // Recorded again on the new commit, the step is current once more.
         Record(repository, "audit", "Read again.");
         var again = Steps(repository, "-Version", "6.1.0", "-Check");
         Assert.Equal(1, again.ExitCode);
         Assert.DoesNotContain("audit:", again.Printed);
-        Assert.Contains("4 of 5 step(s) owed", again.Printed);
+        Assert.Contains("5 of 6 step(s) owed", again.Printed);
     }
 
     [Fact]
@@ -254,6 +256,34 @@ public sealed class ReleaseStepsScriptTests
         }
         Assert.Contains("before", kinds);
         Assert.Contains("after", kinds);
+    }
+
+    /// <summary>The scaffold's check runs before each release, never at a push (the maintainer, 2026-12-30): a step of the release moment, recorded by hand, and its row of rules.json says the release runs it.</summary>
+    [Fact]
+    public void The_scaffolds_check_is_a_step_of_the_release_and_of_no_push()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        using var process = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "docs", "axKit", "process.json")));
+        var steps = process.RootElement.GetProperty("moments").EnumerateArray()
+            .SelectMany(moment => moment.GetProperty("steps").EnumerateArray(), (moment, step) => (Moment: moment.GetProperty("id").GetString(), Step: step))
+            .Where(pair => pair.Step.GetProperty("script").GetString() == "tools/check-new-app.ps1")
+            .ToList();
+        var only = Assert.Single(steps);
+        Assert.Equal("release", only.Moment);
+        Assert.Equal("new-app-check", only.Step.GetProperty("id").GetString());
+        Assert.Equal("before", only.Step.GetProperty("record").GetString());
+
+        using var rules = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "docs", "axKit", "rules.json")));
+        var row = Assert.Single(
+            rules.RootElement.GetProperty("rules").EnumerateArray()
+                .SelectMany(rule => rule.TryGetProperty("others", out var others) ? others.EnumerateArray().ToList() : []),
+            other => other.GetProperty("name").GetString() == "tools/check-new-app.ps1");
+        Assert.Equal("release", row.GetProperty("when").GetString());
+
+        foreach (var push in new[] { "tools/push-check.ps1", "tools/hooks/pre-push", "tools/pages.ps1" })
+        {
+            Assert.DoesNotContain("check-new-app", File.ReadAllText(Path.Combine(root, push.Replace('/', Path.DirectorySeparatorChar))), StringComparison.Ordinal);
+        }
     }
 
     [Fact]

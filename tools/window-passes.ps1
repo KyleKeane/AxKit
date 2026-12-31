@@ -31,6 +31,12 @@ tools\window-run.ps1) are said apart in the line, after "Live, run with -Live": 
 are no failure of it, and they are run with tools\run-scripts.ps1 <scripts> -Live -Record. The app stays named until
 they are.
 
+A folder of tests\scripts that is no app's (those of axKit Tools' scripts) is judged and played beside the apps, found
+by reading the folder. Its window code is src\AxKit, src\AxKit.Forms, src\AxKit.Core and each app its scripts open
+(start, launch, mcp start, axkit_open); one whose scripts name no app that can be read so stands on all of src
+(tools\window-run.ps1, Get-OtherScriptFolders). -Only takes its name, -Check, -Nvda and -Run include it, and the last
+line counts it apart from the apps.
+
 A pass recorded over work not yet committed carries a + after its commit (WF-6.3). The record cannot say what that
 work was, so the commit that later holds it counts as a change after the pass: the scripts are run with --record once
 more from the committed tree before a release. A record's own commit touches no window code and changes nothing.
@@ -54,7 +60,7 @@ app's scripts end (WF-6.8: a result the checkout recorded at a newer commit mean
 no app before it) and ends with what is still named. A script whose "# Needs:" line names Claude Code
 signed in, the network or GitHub is never run here: an app that has one is run script by script without it, and its
 line says how many were left out; an app with live scripts alone (axHelp) stays named until a person runs them.
--Only <app>, ... runs the named apps instead, changed or not. Until 2026-12-22 it refused while src or tests held a
+-Only <app or folder>, ... runs the named ones instead, changed or not. Until 2026-12-22 it refused while src or tests held a
 change not committed, since a pass recorded over such work carries the + and counts for nothing, and the checkout
 then stood still for the hours a run takes (six, the night of 2026-12-21): the snapshot holds no uncommitted work, so
 the record names exactly the commit whose code was played, and the checkout may change meanwhile. A build that fails
@@ -97,8 +103,19 @@ function Test-InHistory([string]$Commit) {
     return ($LASTEXITCODE -eq 0)
 }
 
-# The apps a release waits on: for each its Name, the Line that says why, and Plain, whether a plain run (-Run) has
-# something of it to mend (not so when only goals of live scripts are behind).
+# What a release waits on: every app of Dispatch.Apps and every folder of tests\scripts that is no app's, each with its
+# Name, Other (no app's) and Code, the folders its window code stands in.
+function Get-Checked {
+    foreach ($app in @(Get-AxKitApps $root)) {
+        [pscustomobject]@{ Name = $app.Name; Other = $false; Code = @("src/$($app.Project)", "src/$($app.Project).Core", 'src/AxKit.Forms', 'src/AxKit.Core') }
+    }
+    foreach ($folder in @(Get-OtherScriptFolders $root @(Get-AxKitApps $root))) {
+        [pscustomobject]@{ Name = $folder.Name; Other = $true; Code = $folder.Code }
+    }
+}
+
+# The apps and script folders a release waits on: for each its Name, Other, the Line that says why, and Plain, whether a
+# plain run (-Run) has something of it to mend (not so when only goals of live scripts are behind).
 function Get-ChangedWindows {
     $record = [IO.File]::ReadAllText((Join-Path $root 'docs\axKit\workflow-record.json')) | ConvertFrom-Json
 
@@ -126,10 +143,12 @@ function Get-ChangedWindows {
         }
     }
 
-    foreach ($app in @(Get-AxKitApps $root)) {
+    foreach ($app in @(Get-Checked)) {
         $folder = $app.Name.ToLowerInvariant()
+        # What the line calls the thing that changed: an app has a window, a folder of scripts has the code they drive.
+        $window = if ($app.Other) { 'code' } else { 'window' }
         if (-not $passes.ContainsKey($folder)) {
-            [pscustomobject]@{ Name = $app.Name; Plain = $true; Line = "$($app.Name) has no $pass of its window checks: $make" }
+            [pscustomobject]@{ Name = $app.Name; Other = $app.Other; Plain = $true; Line = "$($app.Name) has no $pass of its window checks: $make" }
             continue
         }
 
@@ -147,19 +166,18 @@ function Get-ChangedWindows {
             if ($fewest -lt 0 -or $after -lt $fewest) { $fewest = $after; $newest = $commit }
         }
         if (-not $newest) {
-            [pscustomobject]@{ Name = $app.Name; Plain = $true; Line = "$($app.Name)'s $pass is recorded at a commit this branch does not hold ($(@($passes[$folder].Keys) -join ', ')): $make" }
+            [pscustomobject]@{ Name = $app.Name; Other = $app.Other; Plain = $true; Line = "$($app.Name)'s $pass is recorded at a commit this branch does not hold ($(@($passes[$folder].Keys) -join ', ')): $make" }
             continue
         }
 
         # A notes file (a .md under src: CLAUDE.md, notes\) is built into nothing, so a commit that changes only such
         # files in these folders is no change of the window (the maintainer's decision of 2026-12-04). The user
         # guides and the pages the program embeds are under docs and at the root, never under src.
-        $folders = @(@("src/$($app.Project)", "src/$($app.Project).Core", 'src/AxKit.Forms', 'src/AxKit.Core') |
-            Where-Object { Test-Path -LiteralPath (Join-Path $root $_) }) + ':(exclude,glob)src/**/*.md'
+        $folders = @($app.Code | Where-Object { Test-Path -LiteralPath (Join-Path $root $_) }) + ':(exclude,glob)src/**/*.md'
         $changes = @(git -C $root log --format=%h "$($newest.TrimEnd('+'))..HEAD" -- $folders)
         if ($changes.Count -gt 0) {
             $over = if ($newest.EndsWith('+')) { ', which was recorded over work not yet committed' } else { '' }
-            [pscustomobject]@{ Name = $app.Name; Plain = $true; Line = "$($app.Name)'s window changed after its last $pass ($newest$over; $($changes.Count) commit(s) since, the newest $($changes[0])): $make" }
+            [pscustomobject]@{ Name = $app.Name; Other = $app.Other; Plain = $true; Line = "$($app.Name)'s $window changed after its last $pass ($newest$over; $($changes.Count) commit(s) since, the newest $($changes[0])): $make" }
             continue
         }
 
@@ -223,8 +241,19 @@ function Get-ChangedWindows {
         if ($Nvda) { $line += ' with NVDA' }
         if ($plain.Count -gt 0) { $line += ": $($plain -join '; '): $make" } else { $line += ' in its live scripts alone.' }
         if ($apart.Count -gt 0) { $line += " Live, run with -Live (tools\run-scripts.ps1 tests\scripts\$($app.Name) -Live -Record): $($apart -join '; ')." }
-        [pscustomobject]@{ Name = $app.Name; Plain = ($plain.Count -gt 0); Line = $line }
+        [pscustomobject]@{ Name = $app.Name; Other = $app.Other; Plain = ($plain.Count -gt 0); Line = $line }
     }
+}
+
+# The counts of a last line: the apps, then the script folders that are no app's, apart.
+function Get-CountsLine($Checked, $Named, [string]$What) {
+    $apps = @($Checked | Where-Object { -not $_.Other }).Count
+    $appsNamed = @($Named | Where-Object { -not $_.Other }).Count
+    $others = @($Checked | Where-Object { $_.Other }).Count
+    $othersNamed = @($Named | Where-Object { $_.Other }).Count
+    $line = "$($apps - $appsNamed) app(s) current, $appsNamed $What"
+    if ($others -gt 0) { $line += "; script folders that are no app's: $($others - $othersNamed) current, $othersNamed changed or with a goal behind" }
+    return "$line."
 }
 
 if ($Run -and $Nvda) {
@@ -232,12 +261,12 @@ if ($Run -and $Nvda) {
     exit 2
 }
 
-$apps = @(Get-AxKitApps $root)
+$checked = @(Get-Checked)
 $named = @(Get-ChangedWindows)
 
 if ($Nvda) {
     $named | ForEach-Object { Write-Host $_.Line }
-    Write-Host "The pass with NVDA against docs/axKit/workflow-record.json: $($apps.Count - $named.Count) app(s) current, $($named.Count) changed since their last pass with NVDA or with a goal behind."
+    Write-Host "The pass with NVDA against docs/axKit/workflow-record.json: $(Get-CountsLine $checked $named 'changed since their last pass with NVDA or with a goal behind')"
     if ($Check -and $named.Count -gt 0) { exit 1 }
     exit 0
 }
@@ -248,9 +277,9 @@ if ($Run) {
     if ($Only) {
         $names = @()
         foreach ($one in $Only) {
-            $known = @($apps | Where-Object { $_.Name -ieq $one })
+            $known = @($checked | Where-Object { $_.Name -ieq $one })
             if ($known.Count -eq 0) {
-                Write-Host "No app is named $one. The apps: $(@($apps | ForEach-Object { $_.Name }) -join ', ')."
+                Write-Host "No app or script folder is named $one. They are: $(@($checked | ForEach-Object { $_.Name }) -join ', ')."
                 exit 2
             }
             $names += $known[0].Name
@@ -290,7 +319,7 @@ if ($Run) {
             Write-Host "Not run: $refusal."
             exit 2
         }
-        Write-Host "Playing the commit $($snapshot.Short) from a snapshot of its own, so the checkout is free meanwhile: built once there, then $($names.Count) app(s): $($names -join ', ')."
+        Write-Host "Playing the commit $($snapshot.Short) from a snapshot of its own, so the checkout is free meanwhile: built once there, then $($names.Count) folder(s) of scripts: $($names -join ', ')."
         $built = Build-SnapshotRun $snapshot
         if (-not $built.Exe) {
             Write-Host 'Not run: the build failed. The record is as it was.'
@@ -346,6 +375,6 @@ if ($Run) {
 
 $named | ForEach-Object { Write-Host $_.Line }
 if ($named.Count -gt 0) { Write-Host ('To run them all with --record: tools\window-passes.ps1 -Run. One app''s: dotnet run --project tools\AxAutomate -c ' + (Get-BuildKind 'play') + ' -- tests\scripts\<app> --build --record. The live scripts, never run by either: tools\run-scripts.ps1 <scripts> -Live -Record') }
-Write-Host "Window checks against docs/axKit/workflow-record.json: $($apps.Count - $named.Count) app(s) current, $($named.Count) changed since the last recorded pass or with a goal behind."
+Write-Host "Window checks against docs/axKit/workflow-record.json: $(Get-CountsLine $checked $named 'changed since the last recorded pass or with a goal behind')"
 if ($Check -and $named.Count -gt 0) { exit 1 }
 exit 0

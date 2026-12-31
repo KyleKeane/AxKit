@@ -1183,6 +1183,13 @@ about once a month; their check is axTerminal's, run once for all the shells.
   what a release would say). An app whose newest pass is current is named all the same while a goal of its scripts
   is behind: its last result on either tier is not "passed", or it has no pass since the window's newest change;
   each such goal is said, a live script's apart ("Live, run with -Live"), since `-Run` never plays those.
+  A folder of `tests/scripts` that is no app's (those of axKit Tools, `tests/scripts/mcp`) is held the same way, found
+  by reading the folder: its window code is `src/AxKit`, `src/AxKit.Forms`, `src/AxKit.Core` and each app its scripts
+  open (`start`, `launch`, `mcp start`, `axkit_open`), or all of `src` where they name none that can be read;
+  `-Check`, `-Check -Nvda` and `-Run` include it, `-Only` takes its name, and the last line counts it apart from the
+  apps.
+  The scaffold's check (`tools/check-new-app.ps1`) is a step of each release too, never of a push: `release.ps1`
+  refuses while `tools/release-steps.ps1` has not recorded it.
   `test.ps1` does not run it: during ordinary work the windows are ahead of their record. The recorded runs
   (`tools/window-passes.ps1 -Run`, `tools/run-scripts.ps1 -Record`) play a snapshot of the commit, never the working
   tree: its tree copied by `git archive` into `%TEMP%\axkit-scratch\snapshot-<short id>`, the program and the runner

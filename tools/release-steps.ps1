@@ -9,7 +9,8 @@ The maintainer, 2026-12-19: "ensure whatever release work you do becomes documen
 that we are being systematic and will continue to respect whatever practices that are working". The checklist is
 docs\axKit\process.json, the moment "release", and stays its one statement: this script reads the steps from there.
 Each step says in its field "record" whether it is recorded here: "before" (done by hand before release.ps1 goes on:
-the audit, the sweep of open work, the reflection), "after" (done by hand after the tag: the Store) or empty (a
+the audit, the sweep of open work, the reflection, the check of the new-app script, tools\check-new-app.ps1,
+run by hand and recorded once it ended in ok), "after" (done by hand after the tag: the Store) or empty (a
 script's own step, or one release.ps1 holds itself). tools\process.ps1 -Check refuses a step of the moment that is
 done by hand and has no "record", so a new step done by hand joins the checklist or the quick checks fail.
 
