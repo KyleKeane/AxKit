@@ -251,6 +251,7 @@ clipboard asks every time, and no box ends that question.
   - Core features: a request in plain words answered by rules, from axKit's own documents and commands; its rules as a
     list the user changes; guided learning. No AI of its own. It takes the selection and a screenshot, and handles both
     here. When no way of it fits, it says so and offers a list of ways to try, sending the request to axAI among them.
+    Its window is a conversation, opened by its key from anywhere (the maintainer, 2026-12-31).
   - From the codebase: axHelp (`src/AxHelp`, a hotkey window over Claude Code today), rebuilt local (plan
     `local-help.md`); its Claude Code part goes, and a conversation with Claude is axAI's.
 - **I, axInbox**: every notification in one list

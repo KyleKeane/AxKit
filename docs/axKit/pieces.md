@@ -117,13 +117,19 @@ For: type or correct one short thing.
 For: write more than a line.
 
 1. Tab leaves it, but in an editor's window, where Tab types a tab.
-2. Moving by line, word and paragraph as in the read-only text. In axEdit alone Ctrl with a jump letter jumps; elsewhere
-   Ctrl with a letter is the window's (a chat's Ctrl+I, Ctrl+K and Ctrl+P among them).
+2. Moving by line, word and paragraph as in the read-only text. In axEdit and in the full editor (8) alone Ctrl with a
+   jump letter jumps; elsewhere Ctrl with a letter is the window's (a chat's Ctrl+I, Ctrl+K and Ctrl+P among them).
 3. Down on the last line and Up on the first play the edge sound. A line break says "new line", behind a setting.
-4. Navigation mode is in axEdit alone. Elsewhere Ctrl+Space plays the edge sound.
+4. Navigation mode is in axEdit and the full editor alone. Elsewhere Ctrl+Space plays the edge sound.
 5. Nothing puts text in or moves the caret while the user types. Leaving, or something that arrives, loses nothing.
 6. No length limit.
 7. Saving, and whether a chat's message field sends with Enter, are the window's.
+8. **The full editor: F11** in any such field, a chat's message field too, shows the same text over the whole window with
+   navigation mode and the Ctrl jumps on. It is one text, never a copy, so nothing is lost either way; F11 or Escape goes
+   back to the field, the caret where it was in the text. Enter makes a new line there, and nothing is sent or saved from
+   it (the assistant's). It is built and proven on the bench with this piece (the maintainer's choice), so what it has
+   is this piece's own and axEdit's window uses the same. In an editor's window, which is full size already, F11 stays
+   word wrap.
 
 ### Menu
 
@@ -215,8 +221,9 @@ Every window: a menu bar, one part or two, a status bar; a dialog takes the plac
 open. Ctrl+Tab goes to the next part, and Tab does too but in an editor's text. A window come back to is where it was left.
 F6 goes to what waits, F9 says the status, F1 lists the commands. A window adds nothing inside its parts.
 
-- **Conversation** (axAI, axTerminal): the read-only text that grows, and the field under it, where it starts. Enter sends,
-  Shift+Enter makes a new line, Escape in the text goes to the field.
+- **Conversation** (axAI, axTerminal, axHelp): the read-only text that grows, and the field under it, where it starts. Enter
+  sends, Shift+Enter makes a new line, Escape in the text goes to the field. axHelp's is opened by its key from any
+  program, and Escape in its field hides it, the user back where they were; when it needs a choice it asks with a question.
 - **Editor** (axEdit; axRead, read-only): one text, where it starts.
 - **Navigator** (axFile, axList, axVault, axSettings and others): a list in levels and nothing beside it, in every app.
   Right goes in, Left and Backspace go out, Enter opens the row, F8 reads its details as information. At the top Left
@@ -286,8 +293,8 @@ short and with a long text, and that a key pressed meanwhile stops them.
 | AX-7.4, AX-8.10 rule 5 | Enter presses the default button from most controls | Enter acts on the control alone |
 | AX-7.11 | a button has no sound, a form's controls are silent between them | each has its sound |
 | AX-8.6 | a field of one line has no edge | Up and Down play the edge sound |
-| AX-8.10, the two modes | navigation mode in every field of several lines but a message field | in axEdit alone |
-| AX-8.3, the conversation's letters | i, t, q, k, l, o, s of its own | the standard letters, and y, r, c, e, w, a, m, b |
+| AX-8.10, the two modes | navigation mode in every field of several lines but a message field | in axEdit and the full editor (F11) alone |
+| axChatCloud's FR-5, the conversation's letters | i, t, q, k, l, o, s of its own | the standard letters, and y, r, c, e, w, a, m, b |
 | the item window | a second part beside the list | one list |
 | AX-8.16 | ", selected" ends the row | name, state, details |
 | AX-9, AX-10.2 | an unavailable command is passed over and left out | it is there and says why |
