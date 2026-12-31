@@ -43,7 +43,8 @@ prints them as one page.
 This section says what stands today. The maintainer decided on 2026-12-31 that the pieces are one closed list in three
 layers, primitives, components and windows, each piece written anew from its specification and locked on a bench (not
 built): `plan.md`, "The component library". There the list, the text to read and the field below are primitives, and the
-choice, the form and the notice components.
+choice, the form and the notice components. The specification of each, worked out with the maintainer that day, is
+`pieces.md`: there the choice, the form and the notice are one component, the dialog.
 
 - FW-3.1 **The list** (`AxKitList`, with `ListSelection` for selecting): rows moved through with the arrow keys.
   Type-to-find, the edge sound at an end with the row said after it, rename in place and the selection are the

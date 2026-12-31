@@ -274,6 +274,8 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
 ## Plans and the process
 
 - `plan.md`: the direction, and what has been asked for and is not built yet; the order of the work is `road-to-6.1.md`.
+- `pieces.md`: the specification of every primitive and component for the rebuild of release 6, what each key does in
+  it and what is heard; decided with the maintainer on 2026-12-31 and not built.
 - `apps-of-7.md`: the apps of release 7 by letter, the architectural canon the maintainer confirmed on 2026-12-30,
   each with its core features and the code it comes from; axNetwork the one door to the network, axAI the one to AI.
 - `benchmark.json` (by hand: the three numbers of the time estimate, the six levels, the rules of a run, axKit's path

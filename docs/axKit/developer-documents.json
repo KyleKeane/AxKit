@@ -2,6 +2,7 @@
   "about": "The developers' documents: every Markdown document of docs/axKit and of the repository's top that is not carried into Claude's working folder (AiDocumentation.FurtherPages and the pages AiDocumentation writes), each with the reason a user's question is not answered from it. AiDocumentationTests.Every_document_of_the_bundle_is_carried_or_named_as_a_developers reads it: a new document fails until it is carried or named here, and a path here whose file is gone fails too. One entry a line, path and why, so that the bring settles two units' additions line by line (tools/bring.ps1).",
   "entries": [
     { "path": "docs/axKit/SPEC.md", "why": "the bundle's specification" },
+    { "path": "docs/axKit/pieces.md", "why": "the specification of the pieces for the rebuild of release 6, not yet built; what a user can do today is in the guides" },
     { "path": "docs/axKit/apps-of-7.md", "why": "the apps of release 7, a plan not yet built; what a user can do today is in the guides" },
     { "path": "docs/axKit/ai-help.md", "why": "the specification of AI help" },
     { "path": "docs/axKit/mcp.md", "why": "the specification of axKit Tools; what a user needs is in the guides" },
