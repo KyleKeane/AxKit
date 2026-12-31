@@ -276,8 +276,15 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   4.0.0 (B-16): its folder `%LOCALAPPDATA%\Programs\Axit`, its Start menu entries (`Axit <App>` by title, by name or by
   project, as the versions made them), `axit.cmd`, the `Open with Axit` keys, the ProgIDs `Axit.<App>` with their Open
   with values, the sign-in values `Axit axStart` and `Axit axClip`, and its Apps entry; and axClaude 1.x (any version):
-  its folder, Start entry, `axClaude.cmd`, registry keys and Apps entry. The installer says what it found, and stops an
-  `Axit.exe` running in the background as it stops `AxKit.exe`. Axit's settings and logs move on the first start
+  its folder, Start entry, `axClaude.cmd`, registry keys and Apps entry; and what axKit itself left under the names apps
+  had before: the Start entries `axKit <name>`, the console commands `<name>.cmd`, the ProgID `AxKit.axPreview` with its
+  Open with value, and the sign-in values `AxKit axStart` and `AxKit axClip` of axStart, axTask, axAutomate, axClip and
+  axPreview (up to 2026-12-30), axClaude's Start entries (up to 5.10.0) and command (up to 6.0.0), and axDescribe's Start
+  entries, command and sign-in value; each name is written out in `install.ps1`, never made from today's apps. The
+  installer says what it found, and stops an
+  `Axit.exe` running in the background as it stops `AxKit.exe`, and a background copy started under a verb of before
+  (`start`, `clip`, `describe`), each only when it runs from the installed folder or an earlier name's folder; none of
+  these is started again. Axit's settings and logs move on the first start
   (AX-5.4); the axClaude 1.x settings file is left where it is (AX-5.2). An
   installed Axit up to 4.0.0 cannot take the update to axKit itself: its updater accepts a release's files only under
   the old repository address, which GitHub rewrites to the new one once the repository is renamed (B-16), so its update
@@ -289,7 +296,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   this way; from 2.3.0 the apps use AX-2.8.
 - AX-2.8 In place: `install.ps1 -InPlace -LogFile <file>` installs while the app keeps running. The new files are
   written over the old ones, and what earlier versions left goes, as on a fresh install: their File Explorer
-  entries, axClaude 1.x's folder, Apps entry and Start menu entry, and files in the folder this version does not ship;
+  entries, what the names before left (AX-2.6), axClaude 1.x's folder, Apps entry and Start menu entry, and files in the folder this version does not ship;
   the running `AxKit.exe` is first renamed `AxKit.old.exe` (a running
   program file can be renamed but not overwritten or deleted), and `AxKit.exe` deletes any `AxKit.old*.exe` next to it
   when it starts. The shortcuts, menus, shims and the Apps entry are written again, so the version shown in Settings,
@@ -523,19 +530,8 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   `Get-LoggedText`); its console keeps them whole. The log of axKit Tools (`mcp-audit.log`) holds to the same rule: each line names its caller's program, and any path in the client's word or the result, by kind and length through `LogNames`, the full names only while Detailed log is on.
 - AX-5.2 (Withdrawn.) axClaude 1.x's `%APPDATA%\AxClaude\settings.json` is not taken over; no install of 1.x is
   left to take over.
-- AX-5.2a **The settings of axClaude become axChatCloud's** (the app's rename from axClaude). axChatCloud
-  keeps its settings in `axChatCloud.json`. At its start, when that file is absent and `axClaude.json` is there,
-  the old file is copied to the new name once (`SettingsFile.TakeOver`, called by `AppSettings.LoadTakingOver`): under
-  the new file's mutex, the one a change takes (AX-5.7), after the settings door, as for every write of settings
-  (docs/axKit/mcp.md MC-7), and through `SafeFile`, so the file is written whole or not at all; where SafeFile falls
-  back to a write in place and that write fails after making the file, the take-over deletes what it made, since the
-  file was absent under the lock. The new file is looked for before the mutex is taken and again under it, so a start
-  after the copy takes no lock. It is a copy: `axClaude.json` is never deleted or changed, so an earlier
-  version started again still finds its settings. When both files are there the new one is read and the old one is
-  left alone. When the copy fails (the old file held by another program, the lock not given), the window starts on
-  the defaults as a window whose load could not read its file (AX-5.3): nothing is written that run, and the next
-  start tries the copy again; the log names the two files without their folders. Tested in `SettingsFileTests` and
-  axChatCloud's `SettingsTests`.
+- AX-5.2a **axChatCloud reads its own settings file alone**, `axChatCloud.json`. A file of the name the app had before,
+  `axClaude.json`, is not read, copied, changed or deleted. Tested in axChatCloud's `SettingsTests`.
 - AX-5.3 The reading and writing of a settings file (JSON, a missing or unreadable file falls back to the defaults
   and the error is reported once) is one piece of shared code, `AxKit.Core/SettingsFile`; each app's settings class is
   its own plain record of properties. A file that is not valid JSON (a typo after Options → Developer → Open settings file) is
@@ -634,9 +630,7 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
     value that did not read, unless the change set that setting (AX-5.3).
   - A file that could not be opened, holds no JSON object or names a member twice, is never replaced: the change writes nothing and the
     window says so (AX-5.9). `Change` is the one member of `SettingsFile` that writes a settings file
-    (`SettingsFileTests`, `Change_is_the_one_member_that_writes_a_settings_file`), apart from `TakeOver`, which
-    writes a file only where none is, under the same mutex, and deletes only what a failed write of its own made
-    (AX-5.2a). The one exception: AI help's snapshot of what the last yes covered in
+    (`SettingsFileTests`, `Change_is_the_one_member_that_writes_a_settings_file`). The one exception: AI help's snapshot of what the last yes covered in
     Claude's working folder (`ai-folder-files.json`, AX-11.5a) decides nothing, so when a yes's change of it is
     refused and the file was opened and holds no JSON object or names a member twice, `AiFolderCheck.Remember` moves it aside whole to
     `ai-folder-files.json.bad` (an older copy there replaced) and makes the change once more on the file now missing;
@@ -697,20 +691,14 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
     axFile, back up or sync. axTemplate's templates, `Documents\axKit\Templates` (TP-2.1), and axList's
     lists for someone who set no top folder, `Documents\axKit\Lists`, named for the app (the names of 7,
     2026-12-30; no earlier place is read; a folder the user set stays), and AI help's working folder,
-    `Documents\axKit\Claude`, where Claude Code keeps its notes for the user (ai-help.md AH-D6; an earlier
-    `Documents\axKit Claude` stays in use on the same rule). A later app with content of the
+    `Documents\axKit\Claude`, where Claude Code keeps its notes for the user (ai-help.md AH-D6; no
+    earlier place is read). A later app with content of the
     user's own puts it in a folder of its own beside them. Decided and not built (AX-11.25): what a
     protected app keeps rests in encrypted databases of the protected store, and not as plain files here, with an
     export to plain JSON by the user's hands; a database of an ordinary app is one file, plain or, where the user
     encrypts it, sealed; the templates stay plain files here until axTemplate joins axVault at layer e.
-  - The update moves them in (the maintainer's choice of 2026-11-23;
-    `AppPaths.TakeOverUserFolders`, at the start of every process before anything reads a setting, never in a test
-    run): `Documents\axKit Claude` into `Claude` unless AI help's settings name it. The whole
-    folder in one step when the new one is not there yet (`AppPaths.TakeOverFolder`: a new folder made first and
-    filled entry by entry would, when a file in use holds the move up half way, leave the lists in two folders, the
-    new one already the one in use), and entry by entry only into a folder that exists;
-    a move held up by a file in use is made at a later start, the old folder whole and in use meanwhile (the rule
-    above). Claude Code finds its conversations by the folder's path, so axHelp starts a new one after the move.
+  - No start moves an earlier folder of the user's content: what an earlier version kept elsewhere in Documents is left
+    where it is (the fresh start of 2026-12-30).
   - Where Windows names no Documents folder, the folder is `Documents\axKit` in the profile folder
     (`AppPaths.DocumentsFolderFor`; Windows is asked without a look at the disk, so that a redirected folder that
     is away for the moment is still the one), and a folder that is no full path is never moved, so that an empty
@@ -2482,9 +2470,9 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
 - AX-11.5 **When it is asked.** Once per access layer and program, the first time it connects, kept with its date and
   axKit's version in `%APPDATA%\AxKit\consent.json` (`AxKit.Core/Consent`, unit tested); never again for the same pair,
   updates included (AX-11.7 covers those). The pairs:
-  - axChatCloud, Claude Code: before it first starts Claude Code. The agreement is kept under the app key "axClaude"
-    byte for byte whatever the window is called (`Consent.ChatCloudApp`, given by `Dispatch.App.ConsentApp`; the
-    app's name before its rename to axChatCloud), so that an agreement given before is still the agreement; the window's consent, the trust
+  - axChatCloud, Claude Code: before it first starts Claude Code. The agreement is kept under the app's name,
+    "axChatCloud", as every app's is (`Dispatch.App.ConsentApp`); one kept under the name the app had before counts for
+    nothing, so the user is asked again. The window's consent, the trust
     of a folder (AX-11.5a) and axHelp, which starts the window's conversation, read it under that key. AI help keeps
     its own agreement, under "AI help".
   - axTerminal, each shell on its own: before it first starts PowerShell, Command Prompt, Git Bash or PowerShell 7,
@@ -2588,7 +2576,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   and the yeses of AX-11.5a, such as "axChatCloud, Claude Code in the folder C:\Projects\notes, 2 December 2026, axKit
   5.10.0", "axList, an action of a list, 1a2b3c4d, …" and "AI
   help, the files of Claude's working folder, C:\Projects\Claude, …"),
-  "Nothing yet." when empty, and what deleting the file forgets, in one sentence: "Deleting consent.json in <the
+  "Nothing yet." when empty (an agreement kept under a name no app has now counts for nothing and is not listed), and what deleting the file forgets, in one sentence: "Deleting consent.json in <the
   settings folder> forgets every agreement at once: each program's first connection, each update's terms, the
   reports, the folders and repositories you trusted, the actions of your lists and the files of Claude's working
   folder, so that each is asked again." No menu of its own, to keep the controls few; About lists, the one take-back inside a window is
@@ -2821,7 +2809,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   at the first use of what it guards. Each form, with its decision in its last words:
   - axChatCloud, Claude Code (AX-11.4, AX-11.5): at the first start of Claude Code, "Before axChatCloud connects to
     Claude Code", the box unchecked; a yes lets axChatCloud start Claude Code, a Not now leaves the window not
-    connected and the next start asks again; `consent.json`, app "axClaude", once for the app (axHelp's conversation
+    connected and the next start asks again; `consent.json`, app "axChatCloud", once for the app (axHelp's conversation
     reads the same). Stays: its yes is the conversation's alone.
   - axChatCloud, the folder's trust (SM-7.1, AX-11.5a): before Claude Code's first start in a folder, "Start Claude Code
     in this folder?", Do not start the default; a yes lets Claude Code start there (a folder's settings can name

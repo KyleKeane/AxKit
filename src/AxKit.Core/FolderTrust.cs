@@ -6,17 +6,17 @@ namespace AxKit.Core;
 /// in a folder it has not seen, its stream does not, so axChatCloud's window asks; a "yes, I trust this folder" is
 /// remembered for that folder, and the window asks again only for a folder not yet trusted, or one whose trust the user
 /// forgot. Each yes is an agreement in the bundle's consent file (bundle AX-11.5a, <see cref="Consent"/>): the app
-/// axChatCloud's consent name (<see cref="App"/>), the target "Claude Code in the folder" and the folder's full path, read fresh at every decision. axChatCloud's
+/// axChatCloud (<see cref="App"/>), the target "Claude Code in the folder" and the folder's full path, read fresh at every decision. axChatCloud's
 /// window and axHelp, which trusts its own working folder before it starts its conversation there (docs/axHelp/SPEC.md
 /// HE-2.1), use it. Tested in <c>FolderTrustTests</c>.
 /// </summary>
 public static class FolderTrust
 {
     /// <summary>
-    /// The app the agreements are kept under: axChatCloud's consent name (<see cref="Consent.ChatCloudApp"/>, "axClaude",
-    /// kept byte for byte through the rename; AX-11.5), also for axHelp's conversation, which is an axChatCloud window.
+    /// The app the agreements are kept under: axChatCloud, by its name (AX-11.5), also for axHelp's conversation, which
+    /// is an axChatCloud window.
     /// </summary>
-    public static string App => Dispatch.Of(Dispatch.AxChatCloud).ConsentApp;
+    public static string App => Dispatch.Of(Dispatch.AxChatCloud).Name;
 
     /// <summary>What the yes is for, in the words About, Licence lists it with: one folder whatever a separator at its end.</summary>
     public static string Target(string folder) => "Claude Code in the folder " + folder.TrimEnd('\\', '/');

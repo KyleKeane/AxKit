@@ -8,7 +8,7 @@
 # it: the message stays in the field until his own next Enter. With the field empty the request is shown at once, as
 # before. The stand-in plays the recording of a turn, /clear and a message after it (tests/fixtures/streams/clear.jsonl).
 file home\AxKit\axChatCloud.json {}
-file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+file home\AxKit\consent.json {"items":[{"app":"axChatCloud","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir cl
 file clear.cmd @"%AXKIT_STANDIN%" standin --stream clear %*
 start chatcloud {temp}\cl --claude {temp}\clear.cmd

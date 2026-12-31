@@ -38,24 +38,24 @@ public sealed class ConsentTests
     {
         using var temp = new AxKit.TestShared.TempFolder("axkit-consent");
         var file = Path.Combine(temp.Path, "consent.json");
-        Assert.True(Consent.Record(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\repo", "6.0.0", new DateTime(2026, 12, 2), "NTFS 1 2"));
-        Assert.True(Consent.Given(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\repo", "NTFS 1 2"));
-        Assert.False(Consent.Given(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\repo", "ntfs 1 2"));
-        Assert.False(Consent.Given(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\repo"));
+        Assert.True(Consent.Record(file, FolderTrust.App, "Claude Code in the folder C:\\repo", "6.0.0", new DateTime(2026, 12, 2), "NTFS 1 2"));
+        Assert.True(Consent.Given(file, FolderTrust.App, "Claude Code in the folder C:\\repo", "NTFS 1 2"));
+        Assert.False(Consent.Given(file, FolderTrust.App, "Claude Code in the folder C:\\repo", "ntfs 1 2"));
+        Assert.False(Consent.Given(file, FolderTrust.App, "Claude Code in the folder C:\\repo"));
 
-        Assert.True(Consent.Record(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\repo", "6.0.0", new DateTime(2026, 12, 2), "NTFS 1 3"));
+        Assert.True(Consent.Record(file, FolderTrust.App, "Claude Code in the folder C:\\repo", "6.0.0", new DateTime(2026, 12, 2), "NTFS 1 3"));
         Assert.Equal("NTFS 1 3", Assert.Single(Consent.Read(file)).Mark);
-        Assert.True(Consent.Record(file, Consent.ChatCloudApp, "Claude Code", "6.0.0", new DateTime(2026, 12, 2)));
-        Assert.False(Consent.Given(file, Consent.ChatCloudApp, "Claude Code", "NTFS 1 3"));
+        Assert.True(Consent.Record(file, FolderTrust.App, "Claude Code", "6.0.0", new DateTime(2026, 12, 2)));
+        Assert.False(Consent.Given(file, FolderTrust.App, "Claude Code", "NTFS 1 3"));
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(file), "\"mark\""));
 
-        Assert.True(Consent.Withdraw(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\repo"));
-        Assert.False(Consent.Given(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\repo", "NTFS 1 3"));
+        Assert.True(Consent.Withdraw(file, FolderTrust.App, "Claude Code in the folder C:\\repo"));
+        Assert.False(Consent.Given(file, FolderTrust.App, "Claude Code in the folder C:\\repo", "NTFS 1 3"));
         File.SetAttributes(file, FileAttributes.ReadOnly);
         try
         {
-            Assert.False(Consent.Withdraw(file, Consent.ChatCloudApp, "Claude Code"));
-            Assert.True(Consent.Given(file, Consent.ChatCloudApp, "Claude Code"));
+            Assert.False(Consent.Withdraw(file, FolderTrust.App, "Claude Code"));
+            Assert.True(Consent.Given(file, FolderTrust.App, "Claude Code"));
         }
         finally
         {
@@ -122,7 +122,7 @@ public sealed class ConsentTests
             var items = new System.Text.Json.Nodes.JsonArray();
             foreach (var target in unmarked)
             {
-                items.Add(new System.Text.Json.Nodes.JsonObject { ["app"] = Consent.ChatCloudApp, ["target"] = target, ["version"] = "1", ["when"] = "2026-12-01T00:00:00" });
+                items.Add(new System.Text.Json.Nodes.JsonObject { ["app"] = FolderTrust.App, ["target"] = target, ["version"] = "1", ["when"] = "2026-12-01T00:00:00" });
             }
 
             for (var i = 0; i < Consent.MaxItems; i++)
@@ -138,7 +138,7 @@ public sealed class ConsentTests
         Assert.False(Consent.Given(file, "axList", "an action of a list, 0", "M0"));
         Assert.True(Consent.Given(file, "axList", "an action of a list, 1", "M1"));
         Assert.True(Consent.Given(file, "axList", "the newest", "N"));
-        Assert.All(unmarked, target => Assert.True(Consent.Given(file, Consent.ChatCloudApp, target)));
+        Assert.All(unmarked, target => Assert.True(Consent.Given(file, FolderTrust.App, target)));
 
         // One more without a mark pushes nothing out.
         Assert.True(Consent.Record(file, "axPass", "KeePassXC", "1", new DateTime(2026, 12, 2)));
@@ -160,7 +160,7 @@ public sealed class ConsentTests
             var items = new System.Text.Json.Nodes.JsonArray();
             for (var i = 0; i < 50; i++)
             {
-                items.Add(new System.Text.Json.Nodes.JsonObject { ["app"] = Consent.ChatCloudApp, ["target"] = "Claude Code in the folder C:\\w" + i, ["version"] = "1", ["when"] = i == 7 ? "a word" : "2026-12-02T00:00:00" });
+                items.Add(new System.Text.Json.Nodes.JsonObject { ["app"] = FolderTrust.App, ["target"] = "Claude Code in the folder C:\\w" + i, ["version"] = "1", ["when"] = i == 7 ? "a word" : "2026-12-02T00:00:00" });
             }
 
             items.Add(null);
@@ -168,12 +168,12 @@ public sealed class ConsentTests
             whole["items"] = items;
         });
         Assert.Equal(49, Consent.Read(file).Count);
-        Assert.False(Consent.Given(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\w7"));
-        Assert.True(Consent.Given(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\w8"));
+        Assert.False(Consent.Given(file, FolderTrust.App, "Claude Code in the folder C:\\w7"));
+        Assert.True(Consent.Given(file, FolderTrust.App, "Claude Code in the folder C:\\w8"));
 
         Assert.True(Consent.Record(file, "axPass", "KeePassXC", "1", new DateTime(2026, 12, 2)));
         Assert.Equal(50, Consent.Read(file).Count);
-        Assert.True(Consent.Given(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\w49"));
+        Assert.True(Consent.Given(file, FolderTrust.App, "Claude Code in the folder C:\\w49"));
         Assert.True(Consent.Given(file, "axPass", "KeePassXC"));
     }
 
@@ -203,7 +203,7 @@ public sealed class ConsentTests
         var file = TempFile();
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         File.WriteAllText(file, "{ not json");
-        Assert.False(Consent.Given(file, Consent.ChatCloudApp, "Claude Code"));
+        Assert.False(Consent.Given(file, FolderTrust.App, "Claude Code"));
         Assert.Empty(Consent.Read(file));
         Directory.Delete(Path.GetDirectoryName(file)!, recursive: true);
     }
@@ -265,20 +265,16 @@ public sealed class ConsentTests
     }
 
     /// <summary>
-    /// The rename of axClaude to axChatCloud (AX-11.5): Help, About, Licence says an agreement kept under the old name,
-    /// "axClaude", under the app's present name, while the key in the file keeps its bytes. Only the app whose
-    /// agreements are kept under that key is said so; an App no app keeps is said as stored.
+    /// AX-11.5: Help, About, Licence says an agreement's app as the file holds it, so that one kept under a name an app
+    /// had before, which counts for nothing, is never said as the app's.
     /// </summary>
     [Fact]
-    public void An_agreement_kept_under_the_former_name_is_said_under_the_present_one()
+    public void An_agreement_is_said_under_the_name_the_file_holds()
     {
-        var chatCloud = Dispatch.Of(Dispatch.AxChatCloud);
-        Assert.Equal("axClaude", Consent.ChatCloudApp);
-        Assert.Equal(Consent.ChatCloudApp, chatCloud.ConsentApp);
         Assert.Equal(
-            $"{chatCloud.Name}, Claude Code in the folder C:\\work, 2 December 2026, axKit 6.0.0",
-            Consent.Line(new ConsentRecord(Consent.ChatCloudApp, "Claude Code in the folder C:\\work", "6.0.0", new DateTime(2026, 12, 2))));
-        Assert.StartsWith("axChatCloud, Claude Code, ", Consent.Line(new ConsentRecord("axClaude", "Claude Code", "4.0.0", new DateTime(2026, 10, 29))), StringComparison.Ordinal);
+            "axChatCloud, Claude Code in the folder C:\\work, 2 December 2026, axKit 6.0.0",
+            Consent.Line(new ConsentRecord(FolderTrust.App, "Claude Code in the folder C:\\work", "6.0.0", new DateTime(2026, 12, 2))));
+        Assert.StartsWith("axClaude, Claude Code, ", Consent.Line(new ConsentRecord("axClaude", "Claude Code", "4.0.0", new DateTime(2026, 10, 29))), StringComparison.Ordinal);
         Assert.StartsWith("Someone else, ", Consent.Line(new ConsentRecord("Someone else", "Claude Code", "4.0.0", new DateTime(2026, 10, 29))), StringComparison.Ordinal);
     }
 

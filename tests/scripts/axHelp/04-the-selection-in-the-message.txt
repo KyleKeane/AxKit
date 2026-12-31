@@ -10,7 +10,7 @@
 # start it, over the stand-in that plays a recording of Claude Code's stream (as tests/scripts/axChatCloud/90), so that
 # axHelp hands it over by the window message, the one road the words take. The hotkeys are keys nobody uses.
 file home\AxKit\axHelp.json {"hotkey": "Ctrl+Alt+Shift+F9", "screenshotHotkey": "Ctrl+Alt+Shift+F11", "model": "haiku"}
-file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+file home\AxKit\consent.json {"items":[{"app":"axChatCloud","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 run mkdir "home\Documents\axKit\Claude"
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*
 

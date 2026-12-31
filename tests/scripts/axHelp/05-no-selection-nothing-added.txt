@@ -8,7 +8,7 @@
 # conversation is started first over the stand-in, as in 04-the-selection-in-the-message. The hotkeys are keys nobody
 # uses.
 file home\AxKit\axHelp.json {"hotkey": "Ctrl+Alt+Shift+F9", "screenshotHotkey": "Ctrl+Alt+Shift+F11", "model": "haiku"}
-file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+file home\AxKit\consent.json {"items":[{"app":"axChatCloud","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 run mkdir "home\Documents\axKit\Claude"
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*
 

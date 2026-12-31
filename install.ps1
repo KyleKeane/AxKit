@@ -32,8 +32,9 @@
   Windows' own roots (Get-DataFolders), and refuses any other path; Documents\axKit is never removed (AX-2.1a).
   An installation of Axit, the bundle's name up to 4.0.0, or of axClaude 1.x, from before the bundle, is removed
   completely first (AX-2.6). What Axit kept in %APPDATA%\Axit and %LOCALAPPDATA%\Axit moves into the AxKit folders the
-  first time an app starts (AX-5.4); axClaude 1.x's settings file stays in %APPDATA%\AxClaude, and axClaude copies it
-  on its first start.
+  first time an app starts (AX-5.4); axClaude 1.x's settings file stays in %APPDATA%\AxClaude, and nothing reads it.
+  What axKit itself installed under the names apps had before is removed too, from one list ($renamed), and a background
+  copy started under one of them is stopped with today's ($oldBackground).
 
 .EXAMPLE
   .\install.ps1                 # install or update
@@ -274,17 +275,18 @@ $menus = @(
 )
 
 # What the bundle's earlier names put on the machine (AX-2.6), all of it removed by an install or an uninstall: Axit,
-# the bundle's name up to 4.0.0 (B-16), whose places are this version's under the old name,
-# with the Start menu entries by title (4.0.0), by name (up to 3.7.6) and by project (up to 2.x, "Axit AxClaude");
-# and axClaude 1.x, the first app alone, with one entry per app in File Explorer's menus (up to 2.13.0). A ProgID's
-# Open with values live inside the file types' keys (Remove-OldOpenWith); Axit's axPreview had its own file types up
-# to 3.7.1 and every file since.
+# the bundle's name up to 4.0.0 (B-16), with the Start menu entries by title (4.0.0) and by name (before; Windows
+# minds no capitals, so "Axit AxClaude" of 2.x is among them); and axClaude 1.x, the first app alone, with one entry
+# per app in File Explorer's menus (up to 2.13.0). Every name here is written out as it was, never made from today's
+# apps, whose names have changed since.
 $earlier = @(
     @{ Name = 'Axit'; Target = Join-Path $env:LOCALAPPDATA 'Programs\Axit'; Exe = 'Axit.exe'
         AppsKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Axit'
-        StartMenu = @($apps | ForEach-Object { "Axit $($_.Title).lnk"; "Axit $($_.Name).lnk"; "Axit $($_.Project).lnk" } | Select-Object -Unique | ForEach-Object { Join-Path $programs $_ })
+        StartMenu = @('axClaude', 'axClaude, access layer for Claude Code', 'axTerminal', 'axTerminal, access layer for your shell',
+            'axGIT', 'axGIT, access layer for Git', 'axPass', 'axPass, access layer for KeePassXC', 'axFile', 'axDown', 'axJSON',
+            'axPreview', 'axMedia', 'axTask', 'axStart', 'axClip', 'axCalc', 'axProcess' | ForEach-Object { Join-Path $programs "Axit $_.lnk" })
         MenuKeys = @("$classes\Directory\shell\Axit", "$classes\Directory\Background\shell\Axit", "$classes\*\shell\Axit")
-        ProgIds = @($apps | Where-Object { $_.OpenWith } | ForEach-Object { "Axit.$($_.Name)" })
+        ProgIds = @('Axit.axDown', 'Axit.axJSON', 'Axit.axPreview', 'Axit.axMedia', 'Axit.axPass')
         Shims = @(Join-Path $bin 'axit.cmd'); RunValues = @('Axit axStart', 'Axit axClip') },
     @{ Name = 'axClaude'; Target = Join-Path $env:LOCALAPPDATA 'Programs\AxClaude'; Exe = 'AxClaude.exe'
         AppsKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AxClaude'
@@ -294,10 +296,31 @@ $earlier = @(
             "$classes\Directory\shell\AxTerminal", "$classes\Directory\Background\shell\AxTerminal", "$classes\*\shell\AxDown")
         ProgIds = @(); Shims = @(); RunValues = @() }
 )
-$oldPreviewTypes = @('.txt', '.md', '.markdown', '.log', '.json')
+# What axKit itself put on the machine under the five names apps had before 2026-12-30 (axOpen, axList, axWorkflow,
+# axClipboard and axRead since), under axClaude (axChatCloud since 6.0.0) and under axDescribe
+# (merged into axHelp in 5.7.0): removed as the earlier names' places are, never started and never read.
+$renamed = @{
+    StartMenu = @('axStart', 'axTask', 'axAutomate', 'axClip', 'axPreview', 'axClaude', 'axClaude, access layer for Claude Code',
+        'axDescribe', 'axDescribe, access layer for Claude Code' | ForEach-Object { Join-Path $programs "axKit $_.lnk" })
+    Shims = @('axStart', 'axTask', 'axAutomate', 'axClip', 'axPreview', 'axClaude', 'axDescribe' | ForEach-Object { Join-Path $bin "$_.cmd" })
+    ProgIds = @('AxKit.axPreview')
+    RunValues = @('AxKit axStart', 'AxKit axClip', 'AxKit axDescribe')
+}
+# The Open with values of the earlier ProgIDs, inside the file types' own keys (Remove-OldOpenWith): each ProgID and the
+# types it was registered for. axPreview had five types of its own up to 3.7.1 and every file since.
+$oldOpenWith = @(
+    @{ ProgId = 'Axit.axDown'; Types = @('.md', '.markdown', '.txt') },
+    @{ ProgId = 'Axit.axJSON'; Types = @('.json') },
+    @{ ProgId = 'Axit.axPreview'; Types = @('*', '.txt', '.md', '.markdown', '.log', '.json') },
+    @{ ProgId = 'Axit.axMedia'; Types = @('.mp3', '.wav', '.wma', '.m4a', '.m4b', '.aac', '.flac', '.ogg', '.opus', '.aiff', '.mp4', '.m4v', '.mov', '.avi', '.wmv', '.mkv', '.webm') },
+    @{ ProgId = 'Axit.axPass'; Types = @('.kdbx') },
+    @{ ProgId = 'AxKit.axPreview'; Types = @('*') }
+)
 # Everything but the folder that an earlier name left: its Apps entry, Start menu entries, File Explorer keys, ProgIDs
-# and console commands, as paths and registry paths.
+# and console commands, as paths and registry paths; and the sign-in values, by their names under the Run key.
 $earlierPlaces = @($earlier | ForEach-Object { $_.AppsKey; $_.StartMenu; $_.MenuKeys; $_.Shims; @($_.ProgIds | ForEach-Object { "$classes\$_" }) })
+$earlierPlaces += @($renamed.StartMenu) + @($renamed.Shims) + @($renamed.ProgIds | ForEach-Object { "$classes\$_" })
+$earlierRunValues = @($earlier | ForEach-Object { $_.RunValues }) + @($renamed.RunValues)
 # The apps that left the bundle, and what an earlier version put on the machine for each: its Start menu entry, by its
 # title and by its name, and its console command. They go with the earlier names' places, at an update, an install
 # over an installation and a removal, so that no entry stays that starts nothing. File Explorer's entries are made
@@ -316,10 +339,7 @@ function Remove-OpenWithValues([string]$progId, [string[]]$extensions) {
     }
 }
 function Remove-OldOpenWith {
-    foreach ($app in ($apps | Where-Object { $_.OpenWith })) {
-        $types = @($app.OpenWith) + $(if ($app.Name -eq 'axRead') { $oldPreviewTypes } else { @() })
-        Remove-OpenWithValues "Axit.$($app.Name)" $types
-    }
+    foreach ($old in $oldOpenWith) { Remove-OpenWithValues $old.ProgId $old.Types }
 }
 
 # Everything an installation puts on the machine, this version's and the earlier names', so that one removal clears
@@ -349,13 +369,20 @@ $background = @(
     # for everyone), unless its Start with Windows was turned off.
     @{ Verb = 'template'; Words = 'template\s+--(hidden|launcher)'; Name = 'axTemplate'; Settings = 'axTemplate.json'; What = "the templates' launcher"; Started = "axTemplate's launcher runs in the background: Ctrl+Shift+Right bracket, or the hotkey you chose, brings up your templates" }
 )
+# The background apps under the names and verbs they had before, which hold today's hotkeys until they end: stopped as
+# today's are, by the same bounds, and never started.
+$oldBackground = @(
+    @{ Verb = 'start'; Name = 'axStart'; What = 'the former launcher' },
+    @{ Verb = 'clip'; Name = 'axClip'; What = 'the former clipboard history' },
+    @{ Verb = 'describe'; Name = 'axDescribe'; What = 'the former screen description' }
+)
 function Stop-Background {
     # Only the copies this installation replaces: the ones that run from the installed folder, or from an earlier
     # name's folder (an Axit.exe from sign-in holds its folder and its hotkey). Were every AxKit.exe with a background
     # verb ended, whatever folder it ran from, a copy built from the source, or one unpacked elsewhere, would go with
     # it. Such a copy is left alone and named, since it keeps its hotkey from the one started below.
     $replaced = @($target) + @($earlier | ForEach-Object { $_.Target })
-    foreach ($app in $background) {
+    foreach ($app in $background + $oldBackground) {
         $words = if ($app.Words) { $app.Words } else { $app.Verb }
         $found = @(Get-CimInstance Win32_Process -Filter "Name = 'AxKit.exe' OR Name = 'Axit.exe'" -ErrorAction SilentlyContinue |
             Where-Object { $_.CommandLine -match ('^"?[^"]*\\(AxKit|Axit)[^"\\]*\.exe"?\s+' + $words + '(\s|$)') })
@@ -426,7 +453,7 @@ function Remove-Installation {
     foreach ($item in $places) {
         if (Test-Path -LiteralPath $item) { Remove-Item -LiteralPath $item -Recurse -Force }
     }
-    foreach ($value in @($background | ForEach-Object { "AxKit $($_.Name)" }) + @($earlier | ForEach-Object { $_.RunValues })) {
+    foreach ($value in @($background | ForEach-Object { "AxKit $($_.Name)" }) + $earlierRunValues) {
         if ((Test-Path -LiteralPath $runKey) -and (Get-ItemProperty -LiteralPath $runKey).PSObject.Properties[$value]) {
             Remove-ItemProperty -LiteralPath $runKey -Name $value
         }
@@ -616,7 +643,7 @@ if (-not $sameFolder) {
         foreach ($item in @($earlier | ForEach-Object { $_.Target }) + $earlierPlaces) {
             if (Test-Path -LiteralPath $item) { try { Remove-Item -LiteralPath $item -Recurse -Force } catch { } }
         }
-        foreach ($value in @($earlier | ForEach-Object { $_.RunValues })) {
+        foreach ($value in $earlierRunValues) {
             if ((Test-Path -LiteralPath $runKey) -and (Get-ItemProperty -LiteralPath $runKey).PSObject.Properties[$value]) { Remove-ItemProperty -LiteralPath $runKey -Name $value }
         }
         Remove-OldOpenWith

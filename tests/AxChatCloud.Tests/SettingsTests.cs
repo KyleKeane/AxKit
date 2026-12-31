@@ -100,7 +100,7 @@ public class SettingsTests
     public void An_old_file_with_the_screens_settings_loads_and_is_written_back_without_them()
     {
         using var temp = new TempFolder("axchatcloud-screen-settings");
-        var path = temp.File("axClaude.json", """
+        var path = temp.File("axChatCloud.json", """
             {
               "claudeSource": "screen", "claudeSourceChosen": true, "eventCore": "shadow", "claudeHooks": true,
               "groundInSessionFile": false, "dismissSurveys": true, "openFeedbackDrafts": false, "showProgressRows": true,
@@ -130,51 +130,23 @@ public class SettingsTests
     }
 
     /// <summary>
-    /// Bundle AX-5.2a, the rename to axChatCloud: the settings file is axChatCloud.json, and axClaude.json, the file of the
-    /// name before, is taken over once at the window's start; everything set in it is read, it stays as it was, and a
-    /// change goes into the new file alone.
+    /// Bundle AX-5.2a: the app reads axChatCloud.json alone. A file of the name before, beside it, is not read, copied,
+    /// changed or deleted: the window starts on the defaults.
     /// </summary>
     [Fact]
-    public void The_settings_of_axClaude_json_are_taken_over_once_into_axChatCloud_json()
+    public void The_settings_are_read_from_axChatCloud_json_alone()
     {
         Assert.Equal("axChatCloud.json", Path.GetFileName(AppSettings.DefaultPath));
-        Assert.Equal("axClaude.json", Path.GetFileName(AppSettings.FormerPath));
-        Assert.Equal(Path.GetDirectoryName(AppSettings.DefaultPath), Path.GetDirectoryName(AppSettings.FormerPath));
 
-        using var temp = new TempFolder("axchatcloud-takeover");
-        var old = temp.File("axClaude.json", """{ "speakToolCalls": true, "claudePath": "C:\\tools\\claude.exe", "fontSize": 14 }""");
+        using var temp = new TempFolder("axchatcloud-own-file");
+        var old = temp.File("axClaude.json", """{ "speakToolCalls": true, "claudePath": "C:\\tools\\claude.exe" }""");
         var oldText = File.ReadAllText(old);
         var path = Path.Combine(temp.Path, "axChatCloud.json");
-        var loaded = AppSettings.LoadTakingOver(old, path, out var error);
+        var loaded = AppSettings.Load(path, out var error);
         Assert.Null(error);
-        Assert.True(loaded.SpeakToolCalls);
-        Assert.Equal(@"C:\tools\claude.exe", loaded.ClaudePath);
-        Assert.Equal(14, loaded.FontSize);
-
-        Assert.True(loaded.Change(path, settings => ((AppSettings)settings).SpeakToolCalls = false));
-        Assert.Equal(oldText, File.ReadAllText(old));
-        Assert.False(AppSettings.LoadTakingOver(old, path, out _).SpeakToolCalls);
-    }
-
-    /// <summary>Bundle AX-5.2a: a take-over that failed gives the defaults with an error of a file not read, so that the window writes nothing this run.</summary>
-    [Fact]
-    public void A_take_over_that_failed_gives_the_defaults_as_from_a_file_not_read()
-    {
-        using var temp = new TempFolder("axchatcloud-takeover");
-        var old = temp.File("axClaude.json", """{ "speakToolCalls": true }""");
-        var path = Path.Combine(temp.Path, "axChatCloud.json");
-        AppSettings loaded;
-        string? error;
-        using (new FileStream(old, FileMode.Open, FileAccess.Read, FileShare.None))
-        {
-            loaded = AppSettings.LoadTakingOver(old, path, out error);
-        }
-
-        Assert.True(SettingsFile.NotRead(error));
         Assert.False(loaded.SpeakToolCalls);
-        Assert.Equal(240, loaded.PtyColumns);
+        Assert.Null(loaded.ClaudePath);
         Assert.False(File.Exists(path));
-        Assert.True(AppSettings.LoadTakingOver(old, path, out error).SpeakToolCalls);
-        Assert.Null(error);
+        Assert.Equal(oldText, File.ReadAllText(old));
     }
 }

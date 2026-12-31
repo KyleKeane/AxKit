@@ -5,7 +5,7 @@
 # its earlier part from the session's file. Each window passes --continue after "--", as a start without arguments
 # does.
 file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
-file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+file home\AxKit\consent.json {"items":[{"app":"axChatCloud","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir hand
 start chatcloud {temp}\hand -- --model haiku --effort low --permission-mode default --strict-mcp-config --continue
 expect said Start Claude Code in this folder?

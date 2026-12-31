@@ -27,8 +27,7 @@ public static class AxChatCloudApp
                 return null;
             }
 
-            // Bundle AX-5.2a: axClaude.json is taken over once, before the first read of axChatCloud.json.
-            var settings = AppSettings.LoadTakingOver(AppSettings.FormerPath, AppSettings.DefaultPath, out var settingsError);
+            var settings = AppSettings.Load(AppSettings.DefaultPath, out var settingsError);
             return new MainForm(options, settings, settingsError);
         });
 }

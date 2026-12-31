@@ -28,7 +28,7 @@ public sealed class FullPermissionTests
         Assert.True(FolderTrust.Trust(consent, @"C:\other", "6.1.0", new DateTime(2026, 12, 18)));
         Assert.False(FullPermission.IsGiven(consent, @"C:\other"));
         Assert.Equal(FolderTrust.App, FullPermission.App);
-        Assert.Equal(Consent.ChatCloudApp, FullPermission.App);
+        Assert.Equal("axChatCloud", FullPermission.App);
 
         // Switched off: withdrawn, and the trust beside it stays.
         Assert.True(FolderTrust.Trust(consent, @"C:\work", "6.1.0", new DateTime(2026, 12, 18)));

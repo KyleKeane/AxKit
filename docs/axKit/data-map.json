@@ -410,11 +410,11 @@
     },
     {
       "id": "earlier-folders", "kind": "program", "class": "personal",
-      "what": "What an earlier version kept moved into today's folders at a start: the Axit folders into AxKit, Documents\\axKit Claude into Documents\\axKit; and an app's settings file kept under its earlier name copied to its new one.",
-      "path": "%APPDATA%\\Axit and %LOCALAPPDATA%\\Axit into the AxKit folders, Documents\\axKit Claude into AppPaths.UserFolder (AppPaths.TakeOverFolder); an earlier settings file into AppPaths.SettingsFile(app) (SettingsFile.TakeOver)",
+      "what": "What an earlier version kept moved into today's folders at a start: the Axit folders into AxKit.",
+      "path": "%APPDATA%\\Axit and %LOCALAPPDATA%\\Axit into the AxKit folders (AppPaths.TakeOverFolder)",
       "apps": ["every app"],
-      "personal": "yes: the user's settings and Claude's folder, moved whole",
-      "protection": "judged in ToolDoorTests: the process's start, before any window; never in a test run; a settings file through the settings door and SafeFile, the old one kept",
+      "personal": "yes: the user's settings and logs, moved whole",
+      "protection": "judged in ToolDoorTests: the process's start, before any window; never in a test run",
       "kept": "once: the old folder goes when it is empty"
     },
     {

@@ -11,7 +11,7 @@ namespace AxChatCloud.Tests;
 public sealed class TrustedFoldersOfOldSettingsTests
 {
     /// <summary>
-    /// An axClaude.json with an older list of trusted folders: the list trusts nothing, its other values are read as
+    /// An axChatCloud.json with an older list of trusted folders: the list trusts nothing, its other values are read as
     /// they stand (bundle AX-5.6), and the next change does not write the list back.
     /// </summary>
     [Fact]
@@ -19,7 +19,7 @@ public sealed class TrustedFoldersOfOldSettingsTests
     {
         using var temp = new TempFolder("axchatcloud-trust");
         var consent = Path.Combine(temp.Path, "consent.json");
-        var path = temp.File("axClaude.json", """{"trustedFolders": ["C:\\work", "C:\\elsewhere"], "claudePath": "C:\\tools\\claude.exe", "seal": "c2VhbCBvZiBhbiBlYXJsaWVyIHZlcnNpb24=", "speakToolCalls": true}""");
+        var path = temp.File("axChatCloud.json", """{"trustedFolders": ["C:\\work", "C:\\elsewhere"], "claudePath": "C:\\tools\\claude.exe", "seal": "c2VhbCBvZiBhbiBlYXJsaWVyIHZlcnNpb24=", "speakToolCalls": true}""");
         var loaded = AppSettings.Load(path, out var error);
         Assert.Null(error);
         Assert.Equal(@"C:\tools\claude.exe", loaded.ClaudePath);

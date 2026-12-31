@@ -9,7 +9,7 @@
 # own scripts check the same without NVDA: tests/scripts/axChatCloud/55-stream-refused-why.txt and
 # 56-stream-typed-commands.txt.
 file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":false,"workingMusic":false,"backgroundAlert":false}
-file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+file home\AxKit\consent.json {"items":[{"app":"axChatCloud","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream denied %*
 start chatcloud {temp}\st --claude {temp}\claude.cmd

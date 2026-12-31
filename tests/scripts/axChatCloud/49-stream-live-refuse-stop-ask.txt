@@ -4,7 +4,7 @@
 # played against the real Claude Code: a permission refused (SM-7.4), a turn interrupted (SM-4.6: Interrupted, no
 # Done) and a question of Claude's own asked on the stream (SM-7.5). tools\upstream.ps1 -Verify claude runs it.
 file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
-file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+file home\AxKit\consent.json {"items":[{"app":"axChatCloud","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 start chatcloud {temp}\st -- --model haiku --effort low --permission-mode default --strict-mcp-config
 

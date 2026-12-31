@@ -25,18 +25,10 @@ public sealed class AiSettings
 
     /// <summary>
     /// Documents\axKit\Claude, a folder of Claude's own in axKit's folder of what the user keeps (AH-D6; bundle AX-5.11,
-    /// the maintainer's choice of 2026-11-23), made when first needed; for someone whose Documents\axKit Claude, the
-    /// earlier default, is there and the new folder is not, that folder still. Under a test run's own home.
+    /// the maintainer's choice of 2026-11-23), made when first needed. No earlier place is read. Under a test run's own
+    /// home.
     /// </summary>
-    public static string DefaultWorkingFolder =>
-        WorkingFolderFor(AppPaths.UserFolder, Path.Combine(Path.GetDirectoryName(AppPaths.UserFolder)!, "axKit Claude"), Directory.Exists);
-
-    /// <summary>The rule of <see cref="DefaultWorkingFolder"/>, pure: <c>Claude</c> in the user's axKit folder, unless only the earlier folder is there.</summary>
-    public static string WorkingFolderFor(string userFolder, string earlier, Func<string, bool> exists)
-    {
-        var now = Path.Combine(userFolder, "Claude");
-        return !exists(now) && exists(earlier) ? earlier : now;
-    }
+    public static string DefaultWorkingFolder => Path.Combine(AppPaths.UserFolder, "Claude");
 
     /// <summary>The working folder as a full path: the file's, or the default.</summary>
     public string ResolvedWorkingFolder() => WorkingFolder is null ? DefaultWorkingFolder : Path.GetFullPath(WorkingFolder);

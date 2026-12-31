@@ -28,34 +28,34 @@ public sealed class FolderTrustTests
         Assert.True(FolderTrust.Forget(consent, @"C:\WORK"));
         Assert.False(FolderTrust.IsTrusted(consent, @"C:\work"));
         Assert.True(FolderTrust.IsTrusted(consent, @"C:\other"));
-        Assert.True(Consent.Given(consent, Consent.ChatCloudApp, "Claude Code"));
+        Assert.True(Consent.Given(consent, "axChatCloud", "Claude Code"));
         Assert.Equal("axChatCloud, Claude Code in the folder C:\\other, 2 December 2026, axKit 6.0.0", Consent.Line(Consent.Read(consent).First(item => item.Target.EndsWith("other", StringComparison.Ordinal))));
     }
 
     /// <summary>
-    /// AX-11.5, the rename of axClaude to axChatCloud: the App axChatCloud's agreements are kept under is "axClaude",
-    /// byte for byte, apart from the name the window says, so that the yes to Claude Code and every folder trusted
-    /// before the rename still count. The window base, FolderTrust and axHelp read it from the one constant through
-    /// <see cref="App.ConsentApp"/>; every other app keeps its agreements under its name.
+    /// AX-11.5: every app's agreements are kept under its name, and a consent file that holds only the name axChatCloud
+    /// had before gives no yes: not to Claude Code, to a folder, to full permission there or to Add axKit to Claude
+    /// Code, so that the user is asked again. What the file holds is left as it was.
     /// </summary>
     [Fact]
-    public void The_consent_key_of_axChatCloud_keeps_its_bytes_apart_from_the_spoken_name()
+    public void An_agreement_under_the_name_before_gives_no_yes()
     {
-        Assert.Equal(new byte[] { 0x61, 0x78, 0x43, 0x6C, 0x61, 0x75, 0x64, 0x65 }, System.Text.Encoding.UTF8.GetBytes(Consent.ChatCloudApp));
+        Assert.All(Dispatch.Apps, app => Assert.Equal(app.Name, app.ConsentApp));
+        Assert.Equal("axChatCloud", FolderTrust.App);
         var chatCloud = Dispatch.Of(Dispatch.AxChatCloud);
-        Assert.Equal(Consent.ChatCloudApp, chatCloud.ConsentApp);
-        Assert.Equal(Consent.ChatCloudApp, chatCloud.ConsentName);
-        Assert.Equal(Consent.ChatCloudApp, FolderTrust.App);
-        Assert.All(Dispatch.Apps.Where(app => app.Verb != Dispatch.AxChatCloud), app => Assert.Equal(app.Name, app.ConsentApp));
 
-        // A yes written before the rename, under "axClaude", is the yes the app reads now.
         using var temp = new TempFolder("axchatcloud-consent");
         var consent = Path.Combine(temp.Path, "consent.json");
-        File.WriteAllText(consent, """{ "items": [ { "app": "axClaude", "target": "Claude Code", "version": "5.10.0", "when": "2026-11-18T10:00:00" }, { "app": "axClaude", "target": "Claude Code in the folder C:\\work", "version": "5.10.0", "when": "2026-11-18T10:00:00" } ] }""");
-        Assert.True(Consent.Given(consent, chatCloud.ConsentApp, ConsentTarget.ClaudeCode.Program));
-        Assert.True(FolderTrust.IsTrusted(consent, @"C:\work"));
+        File.WriteAllText(consent, """{ "items": [ { "app": "axClaude", "target": "Claude Code", "version": "5.10.0", "when": "2026-11-18T10:00:00" }, { "app": "axClaude", "target": "Claude Code in the folder C:\\work", "version": "5.10.0", "when": "2026-11-18T10:00:00" }, { "app": "axClaude", "target": "Full permission for Claude Code in the folder C:\\work", "version": "6.0.0", "when": "2026-12-18T10:00:00" } ] }""");
+        var before = File.ReadAllText(consent);
+        Assert.Equal(3, Consent.Read(consent).Count);
+        Assert.False(Consent.Given(consent, chatCloud.ConsentApp, ConsentTarget.ClaudeCode.Program));
+        Assert.False(FolderTrust.IsTrusted(consent, @"C:\work"));
+        Assert.False(FullPermission.IsGiven(consent, @"C:\work"));
+        Assert.False(Consent.AddToClaudeCodeAgreed(consent, chatCloud.ConsentApp));
+        Assert.Equal(before, File.ReadAllText(consent));
 
-        // The sources take the key from there, never from the name: the window base, FolderTrust and axHelp.
+        // The windows take the key from the app's entry, one place: the window base and axHelp.
         var root = SourceTexts.RepositoryRoot();
         var form = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Consent.cs"));
         Assert.Contains("Dispatch.ByName(AppName)?.ConsentApp ?? AppName", form, StringComparison.Ordinal);

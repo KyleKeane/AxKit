@@ -5,7 +5,7 @@
 # (docs/axChatCloud/SPEC.md FR-3.3, 2026-11-09): the view holds its output while NVDA moves the caret as it reads, so the
 # reading goes on; the lines are there once it stops. Run only with --nvda, the user away. NVDA+A starts Say all in NVDA's laptop layout, which this computer uses (NVDA+Down, the desktop layout's, only read the next line here).
 file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
-file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+file home\AxKit\consent.json {"items":[{"app":"axChatCloud","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir read
 start chatcloud {temp}\read -- --model haiku --effort low
 # The folder's question comes first (docs/axChatCloud/stream-mode.md SM-7.1): Enter is no, so the yes is its own button.

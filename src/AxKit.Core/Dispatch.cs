@@ -155,15 +155,8 @@ public sealed record App(string Name, string Verb, string Project, AppGroup Grou
     /// <summary>The sentence the report form adds in the app's windows (axChatLocal's: nothing of the conversation is in it); null for none.</summary>
     public string? Report { get; init; }
 
-    /// <summary>
-    /// The App the app's agreements are kept under in the consent file when it is not <see cref="Name"/>: the name it
-    /// had when the user agreed, kept byte for byte so that no yes is asked again after a rename (AX-11.5; axChatCloud
-    /// keeps <see cref="Consent.ChatCloudApp"/>, "axClaude"). Null for every other app.
-    /// </summary>
-    public string? ConsentName { get; init; }
-
-    /// <summary>The App the app's agreements are kept under (AX-11.5, AX-11.5a): <see cref="ConsentName"/>, else <see cref="Name"/>. What is said in the reminder is the name, never this.</summary>
-    public string ConsentApp => ConsentName ?? Name;
+    /// <summary>The App the app's agreements are kept under in the consent file (AX-11.5, AX-11.5a): its name, for every app. A yes kept under a name the app had before is none, so the user is asked again.</summary>
+    public string ConsentApp => Name;
 
     /// <summary>
     /// What the app's window holds and its class, one row of the table of each app's kind of data
@@ -398,7 +391,6 @@ public static class Dispatch
         {
             Data = new(DataClass.Personal, "Claude Code's conversation, which Claude Code sends to Anthropic itself"),
             AccessLayerFor = "Claude Code", Description = "axChatCloud, access layer for Claude Code: its conversation as plain text", Icon = new("Ax", 31, 78, 121), StoreEntry = true, Window = WindowType.Conversation, TemplateCheck = true,
-            ConsentName = Consent.ChatCloudApp,
         },
         new("axChatLocal", AxChatLocal, "AxChatLocal", AppGroup.Ai, Opens.Nothing)
         {

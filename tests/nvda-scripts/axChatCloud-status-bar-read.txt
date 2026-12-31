@@ -33,7 +33,7 @@ wait 2000
 
 # Check: The status bar keys in axChatCloud at a normal size, the message field empty
 file home\AxKit\axChatCloud.json {"window":{"x":40,"y":40,"width":900,"height":600,"maximized":false}}
-file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+file home\AxKit\consent.json {"items":[{"app":"axChatCloud","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream tool %*
 start chatcloud {temp}\st --claude {temp}\claude.cmd

@@ -37,6 +37,25 @@ public sealed class AppPathsSourceTests
         Assert.True(found.Count == 0, "These lines build a path under axKit's folders of AppData themselves; take it from a member of AppPaths (add one there when none gives it), which gives a test run its own folder:\n" + string.Join("\n", found));
     }
 
+    /// <summary>
+    /// AX-5.11, the fresh start of 2026-12-30: no start moves an earlier folder of the user's content, and no code names
+    /// the folder an earlier version kept for Claude, a folder beside axKit's own in Documents. The one move of a folder
+    /// left is the bundle's own under AppData (AX-5.4).
+    /// </summary>
+    [Fact]
+    public void No_start_moves_or_names_an_earlier_folder_of_the_users_content()
+    {
+        // Two members of AppPaths move a folder, the bundle's own and the one that does it, and a start calls the first alone.
+        var moves = System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), AppPathsFile.Replace('/', Path.DirectorySeparatorChar))), @"public static void (TakeOver\w*)\(");
+        Assert.Equal(["TakeOverOldFolders", "TakeOverFolder"], moves.Select(move => move.Groups[1].Value));
+        var calls = System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit", "Program.cs")), @"AppPaths\.(TakeOver\w*)\(");
+        Assert.Equal(["TakeOverOldFolders"], calls.Select(call => call.Groups[1].Value));
+        foreach (var file in new[] { AppPathsFile, "src/AxKit.Core/Ai/AiSettings.cs" })
+        {
+            Assert.DoesNotContain("axKit Claude", File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), file.Replace('/', Path.DirectorySeparatorChar))), StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
     [Fact]
     public void The_check_finds_a_folder_of_Windows_combined_with_AxKit_and_passes_over_the_rest()
     {

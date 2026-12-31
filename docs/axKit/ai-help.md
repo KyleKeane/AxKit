@@ -508,11 +508,9 @@ file of the working folder.
   Starting in the first allowed folder, or the user's profile, would scatter that; one folder,
   `Documents\axKit\Claude`, made when first needed and opened from the menu, gathers it and gives the user one place
   to write Claude standing instructions. The allowed folders are each an `--add-dir`. The folder is in axKit's
-  folder of what the user keeps (bundle AX-5.11; the maintainer's choice, 2026-11-23); an update moves an existing
-  `Documents\axKit Claude`, the folder of earlier versions, in at its first start, unless the settings name it
-  (`AppPaths.TakeOverUserFolders`, his choice, "Move both on update"); while it cannot be moved it stays in use
-  (`AiSettings.WorkingFolderFor`). Claude Code finds its sessions by the folder's path, so axHelp starts a new
-  conversation after the move; the folder's CLAUDE.md and the permissions given with "always" move with it.
+  folder of what the user keeps (bundle AX-5.11; the maintainer's choice, 2026-11-23). Since the fresh start of
+  the names of 7 (2026-12-30) no folder of an earlier version is read or moved: one stays where it is, and a folder
+  the settings name is used as they name it.
 - **AH-D7 The guides as files, the instruction as a rule file** (AH-7). Three ways to tell Claude about the guides
   were weighed. A line in the working folder's CLAUDE.md reaches only new folders: the file is the user's
   and is written once. Claude Code's `--append-system-prompt` works in print mode and in a conversation, but Claude

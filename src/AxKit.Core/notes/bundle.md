@@ -2,7 +2,7 @@
 
 - `Dispatch` (AX-1): which app a command line starts; `Apps`, each app's name, verb, project, `AppGroup`, what it
   `Opens` and whether Show in offers it, in the order every list of apps shows (AX-9.2), the one source of the axKit
-  menu's Apps and Access layers, axFile's Open with axKit apps and access layers, the Show in submenus and the inventory test; `Holds` (docs/axKit/mcp.md MC-4.6: what a sensitive app's window holds, said in its notice; `Sensitive` is computed from it, and `NoAiHelp` and `Report` are a sensitive app's words beside it; axClipboard, axPass and axChatLocal, `PrivateWindowsTests`), `SensitiveNames` (their names for a sentence); `Data` (the table of each app's kind of data: what its window holds and its `DataClass`; shown in docs/axKit/apps.md; an app is sensitive exactly when its class is secret, `PrivateWindowsTests`); `Of` (an app by its verb), `OfVerb` (by a verb in any case, null for none), `ByName` (by a name in any case), both reading the apps alone: a verb or a name an app had before starts nothing (AX-1.1a); `ConsentName` and `ConsentApp`, the key an app's agreements are kept under when it is not the name (axChatCloud's `Consent.ChatCloudApp`, "axClaude"); `PathFor` (the path an
+  menu's Apps and Access layers, axFile's Open with axKit apps and access layers, the Show in submenus and the inventory test; `Holds` (docs/axKit/mcp.md MC-4.6: what a sensitive app's window holds, said in its notice; `Sensitive` is computed from it, and `NoAiHelp` and `Report` are a sensitive app's words beside it; axClipboard, axPass and axChatLocal, `PrivateWindowsTests`), `SensitiveNames` (their names for a sentence); `Data` (the table of each app's kind of data: what its window holds and its `DataClass`; shown in docs/axKit/apps.md; an app is sensitive exactly when its class is secret, `PrivateWindowsTests`); `Of` (an app by its verb), `OfVerb` (by a verb in any case, null for none), `ByName` (by a name in any case), both reading the apps alone: a verb or a name an app had before starts nothing (AX-1.1a); `ConsentApp`, the key an app's agreements are kept under, its name for every app (a yes under a name it had before is none); `PathFor` (the path an
   app is started on from a file or folder in hand), `EditorOf`; `Window`, the type of the app's window
   (`Events/WindowType`, held to docs/axKit/components.json by `ComponentsTests`; the navigator unless said, as
   tools/new-app.ps1 makes an app), which a start's sound of a window opening says before the window is made, and
@@ -29,7 +29,7 @@
 - `StoreListing` (AX-13): the Store ID and the addresses made from it (the Store page `ms-windows-store:`,
   the web page, the `winget install` line).
 - `BundleInfo`: the version, read from the executable.
-- `AppPaths` (AX-5.1): settings, logs, updates and the recently closed list under the `AxKit` folders; `ChatKeysFolder` (docs/axChatLocal/SPEC.md CH-7.3), axChatLocal's keys under the local folder, one DPAPI file a server address; `UserFolder` (AX-5.11), what the user writes, in Documents, with `TemplatesRoot`, `ListsFolder` and `ChatConversationsFolder` (axChatLocal's kept conversations, CH-5.3, encrypted files written only while their option is on) in it, and `TakeOverUserFolders`, the first start's move of the earlier folders into it (guarded by `NamesFolder`); `ConsentFile`;
+- `AppPaths` (AX-5.1): settings, logs, updates and the recently closed list under the `AxKit` folders; `ChatKeysFolder` (docs/axChatLocal/SPEC.md CH-7.3), axChatLocal's keys under the local folder, one DPAPI file a server address; `UserFolder` (AX-5.11), what the user writes, in Documents, with `TemplatesRoot`, `ListsFolder` and `ChatConversationsFolder` (axChatLocal's kept conversations, CH-5.3, encrypted files written only while their option is on) in it (no earlier folder of it is read or moved); `ConsentFile`;
   `SettingsFolder`; `ClaudeCodeFilesFolder` (AX-5.1, AX-13.5), the one folder of the files Claude Code reads at its
   start (`McpClaudeConfigFile`, `ClaudeNoHooksFile`): `AxKit` in the temporary
   folder, a test run's home in a run, since a new folder the Store's package makes under AppData is private to it and
@@ -83,7 +83,7 @@
   (axMCP's `ServerConsent`, whose target holds the whole of what would run).
 - `FolderTrust` (docs/axChatCloud/stream-mode.md SM-7.1, CC-D5):
   the trust of a folder Claude Code works in over its stream, one agreement in the consent file under the app's
-  consent key, "axClaude" byte for byte after the rename (`App`, from `Dispatch.App.ConsentApp`; `Target`): `IsTrusted`, `Trust` and `Forget`, each on the file as it is now. axChatCloud's window asks before
+  name (`App`, `Target`; a yes under a name the app had before trusts nothing): `IsTrusted`, `Trust` and `Forget`, each on the file as it is now. axChatCloud's window asks before
   the stream starts in a folder not trusted; axHelp trusts its own working folder before it starts its conversation
   there (docs/axHelp/SPEC.md HE-2.1). Tested in `FolderTrustTests`.
 - `FullPermission` (docs/axChatCloud/SPEC.md FR-14.7, security record SR-103): full permission for Claude Code in a
@@ -125,10 +125,7 @@
   fresh `Load`). `Parse` is the same reading of a text the caller read, once, without the retries (`Events/RefusalWords`' switch, read at each activation). `Change` is the one write (AX-5.7): under the file's mutex (`MutexName`, waited for
   `MutexWaitMilliseconds`) the file read fresh, the change made on it and the file written whole (`SafeFile`); false,
   with the reason logged, when the mutex was not had, when the file could not be opened or read as an object (so it
-  is never replaced), or when the write failed. `TakeOver` (AX-5.2a) copies a file of an app's name before
-  to its present name once, under the new file's mutex and through `SafeFile`, only when the new file is absent and
-  the old one there, never changed; it answers the error of a failed copy (the window then starts as if
-  it could not read the file). No other member writes a settings file (`SettingsFileTests`,
+  is never replaced), or when the write failed. No other member writes a settings file (`SettingsFileTests`,
   `Change_is_the_one_member_that_writes_a_settings_file`, which names the write calls the file may hold:
   Change's `SafeFile` write, `KeepBadCopy`'s copy to `.bad`, `ReadObject`'s `FileCase.Match`). `HoldsNoObject`
   (internal) only answers, under the mutex, whether a file is there, opened and holds no object; the one exception of AX-5.7 uses it, in the snapshot's own words: AI help's snapshot decides nothing, so

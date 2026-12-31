@@ -246,11 +246,11 @@ public sealed class McpAccessStartTests : IDisposable
     public void Every_start_calls_it_once_as_the_statement_right_after_the_folders_are_taken_over()
     {
         // The line comments go first, so that a call commented out is no call; and the call stands as a statement of
-        // its own right after AppPaths.TakeOverUserFolders(), before anything reads a setting: under no condition
+        // its own right after AppPaths.TakeOverOldFolders(), before anything reads a setting: under no condition
         // of its own, and nowhere else in the file.
         var whole = WithoutComments(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit", "Program.cs")));
         var start = WithoutComments(SourceTexts.Member("src/AxKit/Program.cs", "private static void Start(string[] args)", bodyOnly: true));
-        Assert.Matches(@"AppPaths\.TakeOverUserFolders\(\);\s*AxKit\.Core\.Mcp\.McpAccess\.OnlyStandardAtStart\(\);", start);
+        Assert.Matches(@"AppPaths\.TakeOverOldFolders\(\);\s*AxKit\.Core\.Mcp\.McpAccess\.OnlyStandardAtStart\(\);", start);
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(whole, @"OnlyStandardAtStart\("));
     }
 

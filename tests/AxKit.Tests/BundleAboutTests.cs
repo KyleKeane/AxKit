@@ -46,7 +46,7 @@ public sealed class BundleAboutTests
             "Deleting consent.json in " + Path.GetDirectoryName(AppPaths.ConsentFile) + " forgets every agreement at once: each program's first connection, each update's terms, the reports, the folders and repositories you trusted, the actions of your lists and the files of Claude's working folder, so that each is asked again.\n",
             BundleAbout.LicenceWithAgreements([]));
         Assert.Contains("Nothing yet.", BundleAbout.LicenceWithAgreements([]));
-        var text = BundleAbout.LicenceWithAgreements([new ConsentRecord(Consent.ChatCloudApp, "Claude Code", "4.0.0", new DateTime(2026, 10, 31))]);
+        var text = BundleAbout.LicenceWithAgreements([new ConsentRecord(FolderTrust.App, "Claude Code", "4.0.0", new DateTime(2026, 10, 31))]);
         Assert.Contains("- axChatCloud, Claude Code, 31 October 2026, axKit 4.0.0", text);
 
         // An agreement to the reports' earlier words counts for nothing, so it is not listed; the current one is.
@@ -60,6 +60,24 @@ public sealed class BundleAboutTests
         Assert.DoesNotContain("- axKit, GitHub, encrypted reports", reports);
         Assert.Contains("- axKit, GitHub, reports encrypted for the maintainer, 14 December 2026, axKit 6.0.0", reports);
         Assert.Contains("Nothing yet.", BundleAbout.LicenceWithAgreements([new ConsentRecord("axKit", "GitHub, encrypted reports", "5.10.0", new DateTime(2026, 11, 18))]));
+    }
+
+    /// <summary>
+    /// AX-11.8: an agreement kept under a name no app has now (a name an app had before, an app that left) counts for
+    /// nothing and no window takes it back, so it is not listed; every app's own, the bundle's, an update's and AI
+    /// help's are.
+    /// </summary>
+    [Fact]
+    public void The_licence_notice_lists_no_agreement_under_a_name_no_app_has()
+    {
+        var when = new DateTime(2026, 11, 18);
+        ConsentRecord Kept(string app) => new(app, "something agreed to", "6.0.0", when);
+        string[] listed = [.. Dispatch.Apps.Select(app => app.ConsentApp), Consent.BundleApp, Consent.UpdateApp, AxKit.Core.Ai.AiFolderCheck.ConsentApp];
+        string[] before = ["axClaude", "axTask", "a name no app has"];
+        var text = BundleAbout.LicenceWithAgreements([.. before.Concat(listed).Select(Kept)]);
+        Assert.All(listed, app => Assert.Contains("\n- " + Consent.Line(Kept(app)), text, StringComparison.Ordinal));
+        Assert.All(before, app => Assert.DoesNotContain("\n- " + app + ",", text, StringComparison.Ordinal));
+        Assert.Contains("Nothing yet.", BundleAbout.LicenceWithAgreements([Kept("axClaude")]), StringComparison.Ordinal);
     }
 
     /// <summary>

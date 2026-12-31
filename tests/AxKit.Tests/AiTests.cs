@@ -209,13 +209,11 @@ public sealed class AiTests
         Assert.Empty(missing.Folders);
         Assert.Null(missing.Model);
         Assert.Null(missing.ResolvedClaudePath());
-        // The working folder (AH-2.1, AH-D6): Documents\axKit\Claude unless the file names one (AX-5.11);
-        // an earlier Documents\axKit Claude while it is the only one there.
+        // The working folder (AH-2.1, AH-D6): Documents\axKit\Claude unless the file names one (AX-5.11); no earlier
+        // place is looked for.
         Assert.Null(missing.WorkingFolder);
         Assert.Equal(AiSettings.DefaultWorkingFolder, missing.ResolvedWorkingFolder());
-        Assert.Equal(@"D:\Docs\axKit\Claude", AiSettings.WorkingFolderFor(@"D:\Docs\axKit", @"D:\Docs\axKit Claude", _ => false));
-        Assert.Equal(@"D:\Docs\axKit Claude", AiSettings.WorkingFolderFor(@"D:\Docs\axKit", @"D:\Docs\axKit Claude", path => path == @"D:\Docs\axKit Claude"));
-        Assert.Equal(@"D:\Docs\axKit\Claude", AiSettings.WorkingFolderFor(@"D:\Docs\axKit", @"D:\Docs\axKit Claude", _ => true));
+        Assert.Equal(Path.Combine(AxKit.Core.AppPaths.UserFolder, "Claude"), AiSettings.DefaultWorkingFolder);
 
         Assert.True(AiSettings.Change(path, settings =>
         {

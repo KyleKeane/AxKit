@@ -128,7 +128,7 @@ A place has the class of the most sensitive thing it can hold; the five are the 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | old-program-files | nothing-personal | The program files an update in place renamed aside, deleted at the next start. | AxKit.old*.exe and <app>.old.*.exe beside AxKit.exe (Program.DeleteOldProgramFiles) | every app | no | judged in ToolDoorTests: the process's start, before any window or tool | until the next start |
 | store-first-start | nothing-personal | The mark of the first start of the Store's copy after an install or an update. | %LOCALAPPDATA%\AxKit\store-first-start.done, StoreFirstStart.MarkerFile | every app | no: the version | judged in ToolDoorTests: the process's start in the Store's copy | written again after the next update |
-| earlier-folders | personal | What an earlier version kept moved into today's folders at a start: the Axit folders into AxKit, Documents\axKit Claude into Documents\axKit; and an app's settings file kept under its earlier name copied to its new one. | %APPDATA%\Axit and %LOCALAPPDATA%\Axit into the AxKit folders, Documents\axKit Claude into AppPaths.UserFolder (AppPaths.TakeOverFolder); an earlier settings file into AppPaths.SettingsFile(app) (SettingsFile.TakeOver) | every app | yes: the user's settings and Claude's folder, moved whole | judged in ToolDoorTests: the process's start, before any window; never in a test run; a settings file through the settings door and SafeFile, the old one kept | once: the old folder goes when it is empty |
+| earlier-folders | personal | What an earlier version kept moved into today's folders at a start: the Axit folders into AxKit. | %APPDATA%\Axit and %LOCALAPPDATA%\Axit into the AxKit folders (AppPaths.TakeOverFolder) | every app | yes: the user's settings and logs, moved whole | judged in ToolDoorTests: the process's start, before any window; never in a test run | once: the old folder goes when it is empty |
 
 ## Kind: registry
 
@@ -163,7 +163,7 @@ A place has the class of the most sensitive thing it can hold; the five are the 
 | updates | cache | nothing-personal | %LOCALAPPDATA%\AxKit\updates, AppPaths.UpdatesFolder (Updater) | no |
 | old-program-files | program | nothing-personal | AxKit.old*.exe and <app>.old.*.exe beside AxKit.exe (Program.DeleteOldProgramFiles) | no |
 | store-first-start | program | nothing-personal | %LOCALAPPDATA%\AxKit\store-first-start.done, StoreFirstStart.MarkerFile | no: the version |
-| earlier-folders | program | personal | %APPDATA%\Axit and %LOCALAPPDATA%\Axit into the AxKit folders, Documents\axKit Claude into AppPaths.UserFolder (AppPaths.TakeOverFolder); an earlier settings file into AppPaths.SettingsFile(app) (SettingsFile.TakeOver) | yes: the user's settings and Claude's folder, moved whole |
+| earlier-folders | program | personal | %APPDATA%\Axit and %LOCALAPPDATA%\Axit into the AxKit folders (AppPaths.TakeOverFolder) | yes: the user's settings and logs, moved whole |
 
 ## App: axCalc
 

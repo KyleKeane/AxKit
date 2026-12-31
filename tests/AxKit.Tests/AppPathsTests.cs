@@ -85,34 +85,6 @@ public sealed class AppPathsTests
         Assert.Equal(Path.Combine(AppPaths.UserFolder, "Lists"), AppPaths.ListsFolder);
     }
 
-    /// <summary>AX-5.11: a folder the user chose in a settings file is never moved by an update.</summary>
-    [Fact]
-    public void A_settings_file_names_a_folder_whatever_its_case_and_last_separator()
-    {
-        Assert.True(AppPaths.NamesFolder("""{ "folder": "D:\\Docs\\Tasks\\" }""", "folder", @"d:\docs\tasks"));
-        Assert.True(AppPaths.NamesFolder("""{ "WorkingFolder": "D:\\Docs\\axKit Claude" }""", "workingFolder", @"D:\Docs\axKit Claude"));
-        Assert.False(AppPaths.NamesFolder("""{ "folder": "D:\\Lists" }""", "folder", @"D:\Docs\Tasks"));
-        Assert.False(AppPaths.NamesFolder("""{ "folder": null }""", "folder", @"D:\Docs\Tasks"));
-        Assert.False(AppPaths.NamesFolder(null, "folder", @"D:\Docs\Tasks"));
-        Assert.False(AppPaths.NamesFolder("{ not json", "folder", @"D:\Docs\Tasks"));
-    }
-
-    /// <summary>
-    /// AX-5.11 and AX-5.3: a settings file that names the folder's property twice, capitals aside, is one its app does
-    /// not read, and which folder was meant is not guessed: it counts as naming the folder, so nothing is moved,
-    /// whichever of its values names another folder or none.
-    /// </summary>
-    [Theory]
-    [InlineData("""{ "folder": "D:\\Lists", "folder": "D:\\Other" }""", "folder")]
-    [InlineData("""{ "folder": null, "Folder": "D:\\Lists" }""", "folder")]
-    [InlineData("""{ "workingFolder": "D:\\Lists", "WORKINGFOLDER": 1 }""", "workingFolder")]
-    public void A_settings_file_that_names_the_folder_twice_counts_as_naming_it(string text, string name)
-    {
-        Assert.True(AppPaths.NamesFolder(text, name, @"D:\Docs\Tasks"));
-        // Another member named twice is not the folder's: the folder is read as before.
-        Assert.False(AppPaths.NamesFolder("""{ "folder": "D:\\Lists", "size": 1, "size": 2 }""", "folder", @"D:\Docs\Tasks"));
-    }
-
     [Fact]
     public void A_whole_folder_moves_when_the_new_one_is_missing_and_nothing_happens_without_an_old_one()
     {
@@ -158,16 +130,16 @@ public sealed class AppPathsTests
         Assert.False(Directory.Exists(old));
     }
 
-    /// <summary>AX-5.11: a move that cannot finish leaves the old folder whole and in use, never its files in two folders.</summary>
+    /// <summary>AX-5.4: a move that cannot finish leaves the old folder whole and in use, never its files in two folders.</summary>
     [Fact]
     public void A_folder_with_a_file_in_use_stays_whole_until_it_can_move()
     {
         using var temp = new TempFolder("axkit-tests");
-        var old = Path.Combine(temp.Path, "axKit Claude");
-        var current = Path.Combine(temp.Path, "axKit", "Claude");
-        temp.File(@"axKit Claude\CLAUDE.md", "{}");
-        temp.File(@"axKit Claude\notes\buy milk.md", "one");
-        var held = temp.File(@"axKit Claude\.claude\settings.local.json", "{}");
+        var old = Path.Combine(temp.Path, "Axit");
+        var current = Path.Combine(temp.Path, "below", "AxKit");
+        temp.File(@"Axit\CLAUDE.md", "{}");
+        temp.File(@"Axit\notes\buy milk.md", "one");
+        var held = temp.File(@"Axit\.claude\settings.local.json", "{}");
 
         using (new FileStream(held, FileMode.Open, FileAccess.Read, FileShare.Read))
         {

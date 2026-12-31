@@ -4,7 +4,7 @@
 # is spoken wherever the focus is, script 97). Off, the lines that arrive while the conversation has the focus are not
 # spoken and stay in the conversation; Done is still said.
 file home\AxKit\axChatCloud.json {}
-file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+file home\AxKit\consent.json {"items":[{"app":"axChatCloud","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream headings %*
 start chatcloud {temp}\st --claude {temp}\claude.cmd

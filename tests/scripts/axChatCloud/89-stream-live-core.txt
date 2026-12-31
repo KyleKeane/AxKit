@@ -5,7 +5,7 @@
 # lines, as the maintainer's project has (Claude Code runs it at the start and again after /clear). Each goal ends at
 # rest: Claude ready, the focus in the message field. tools\upstream.ps1 -Verify claude runs it.
 file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
-file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+file home\AxKit\consent.json {"items":[{"app":"axChatCloud","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 mkdir st\.claude
 file st\.claude\settings.json {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"ping -n 4 127.0.0.1"}]}]}}

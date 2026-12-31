@@ -36,6 +36,153 @@ public sealed class InstallScriptTests
     }
 
     /// <summary>
+    /// What an install clears of the names before (AX-2.6): the Start entries, the console commands, the ProgIDs with
+    /// their Open with values and the sign-in values of the five names of before 2026-12-30, the Start entries and console command of axClaude,
+    /// what axDescribe left, and Axit's, each written out in install.ps1. The lists are taken out of the script by PowerShell's own parser and built with no app at all, so
+    /// that none is made from today's names; nothing of the registry or the user's folders is read.
+    /// </summary>
+    [Fact]
+    public void The_installer_clears_what_the_names_before_left_from_its_own_lists()
+    {
+        using var temp = new TempFolder("axkit-install-names");
+        var lines = ProbeLines(temp, NamesProbe);
+
+        string[] before = ["axStart", "axTask", "axAutomate", "axClip", "axPreview"];
+        Assert.All(before, name => Assert.Contains($@"place={temp.Path}\Programs\axKit {name}.lnk", lines));
+        Assert.All(before.Append("axClaude").Append("axDescribe"), name => Assert.Contains($@"place={temp.Path}\bin\{name}.cmd", lines));
+        string[] merged = ["axClaude", "axClaude, access layer for Claude Code", "axDescribe", "axDescribe, access layer for Claude Code"];
+        Assert.All(merged, name => Assert.Contains($@"place={temp.Path}\Programs\axKit {name}.lnk", lines));
+        Assert.Contains(@"place=HKCU:\Software\Classes\AxKit.axPreview", lines);
+        Assert.Contains("open=AxKit.axPreview *", lines);
+        Assert.Equal(["run=Axit axStart", "run=Axit axClip", "run=AxKit axStart", "run=AxKit axClip", "run=AxKit axDescribe"], lines.Where(line => line.StartsWith("run=", StringComparison.Ordinal)));
+
+        // Axit's: the apps of 4.0.0 by the names they had then, whatever they are called now.
+        string[] axit =
+        [
+            "axClaude", "axClaude, access layer for Claude Code", "axTerminal", "axTerminal, access layer for your shell", "axGIT", "axGIT, access layer for Git",
+            "axPass", "axPass, access layer for KeePassXC", "axFile", "axDown", "axJSON", "axPreview", "axMedia", "axTask", "axStart", "axClip", "axCalc", "axProcess",
+        ];
+        Assert.All(axit, name => Assert.Contains($@"place={temp.Path}\Programs\Axit {name}.lnk", lines));
+        foreach (var progId in new[] { "Axit.axDown", "Axit.axJSON", "Axit.axPreview", "Axit.axMedia", "Axit.axPass" })
+        {
+            Assert.Contains(@"place=HKCU:\Software\Classes\" + progId, lines);
+            Assert.Contains(lines, line => line.StartsWith("open=" + progId + " ", StringComparison.Ordinal));
+        }
+
+        Assert.Contains("open=Axit.axPreview * .txt .md .markdown .log .json", lines);
+
+        // Nothing an app of today has: neither its entries by name nor its ProgID.
+        foreach (var app in Dispatch.Apps)
+        {
+            Assert.DoesNotContain($@"place={temp.Path}\Programs\axKit {app.Title}.lnk", lines, StringComparer.OrdinalIgnoreCase);
+            Assert.DoesNotContain($@"place={temp.Path}\bin\{app.Name}.cmd", lines, StringComparer.OrdinalIgnoreCase);
+            Assert.DoesNotContain(@"place=HKCU:\Software\Classes\AxKit." + app.Name, lines, StringComparer.OrdinalIgnoreCase);
+            Assert.DoesNotContain("run=AxKit " + app.Name, lines, StringComparer.OrdinalIgnoreCase);
+        }
+
+        // Both ways through the script use the lists: the removal of an installation, and the update in place.
+        var script = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "install.ps1"));
+        Assert.Contains("    @($earlier | ForEach-Object { $_.Target }) + $earlierPlaces", script, StringComparison.Ordinal);
+        Assert.Contains("foreach ($item in @($earlier | ForEach-Object { $_.Target }) + $earlierPlaces) {", script, StringComparison.Ordinal);
+        Assert.Contains("\"AxKit $($_.Name)\" }) + $earlierRunValues) {", script, StringComparison.Ordinal);
+        Assert.Contains("foreach ($value in $earlierRunValues) {", script, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// An install stops the background copies it replaces, today's and those started under the verbs of before (start,
+    /// clip, describe), only when they run from the installed folder or an earlier name's; a copy from another folder,
+    /// a window that is no background app and another program with the same words stay, and none of the old ones is
+    /// started again. Stop-Background and its tables are taken out of install.ps1 and run on processes the probe makes
+    /// up: the functions that read and stop processes are the probe's own, so no process of the computer is read or stopped.
+    /// </summary>
+    [Fact]
+    public void An_install_stops_the_background_copies_of_the_old_verbs_from_its_own_folders_alone()
+    {
+        using var temp = new TempFolder("axkit-install-background");
+        var lines = ProbeLines(temp, BackgroundProbe);
+        Assert.Equal(["stopped=1", "stopped=2", "stopped=3", "stopped=4", "stopped=5"], lines.Where(line => line.StartsWith("stopped=", StringComparison.Ordinal)).Order(StringComparer.Ordinal));
+        Assert.Equal(2, lines.Count(line => line.StartsWith("A copy of axStart from another folder is running and was left alone", StringComparison.Ordinal)) + lines.Count(line => line.StartsWith("A copy of axClip from another folder is running and was left alone", StringComparison.Ordinal)));
+        Assert.Contains("Stopped axStart, the former launcher, for the installation", lines);
+
+        // Started again: today's alone.
+        var script = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "install.ps1"));
+        var starting = script[script.IndexOf("function Start-Background {", StringComparison.Ordinal)..script.IndexOf("function Test-Running {", StringComparison.Ordinal)];
+        Assert.Contains("foreach ($app in $background) {", starting, StringComparison.Ordinal);
+        Assert.DoesNotContain("$oldBackground", starting, StringComparison.Ordinal);
+    }
+
+    /// <summary>What a probe of install.ps1 printed, run by Windows PowerShell with the script's path and a folder of the test's own.</summary>
+    private static List<string> ProbeLines(TempFolder temp, string text)
+    {
+        var probe = temp.File("probe.ps1", text);
+        var start = new ProcessStartInfo(SystemPrograms.PowerShell);
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", probe, "-Install", Path.Combine(SourceTexts.RepositoryRoot(), "install.ps1"), "-Root", temp.Path })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.False(result.TimedOut, "the probe of install.ps1 did not end");
+        Assert.True(result.ExitCode == 0, result.Error + result.Printed);
+        return result.Printed.Split('\n').Select(line => line.TrimEnd('\r')).Where(line => line.Length > 0).ToList();
+    }
+
+    /// <summary>The probe of Stop-Background: its tables and itself taken out of install.ps1, the processes made up, and the functions that would stop one printing its number.</summary>
+    private const string BackgroundProbe = """
+        param([string]$Install, [string]$Root)
+        $ErrorActionPreference = 'Stop'
+        $target = Join-Path $Root 'AxKit'
+        $axit = Join-Path $Root 'Axit'
+        $other = Join-Path $Root 'Other'
+        $earlier = @(@{ Target = $axit })
+        function Say([string]$text) { Write-Output $text }
+        function New-Row([int]$id, [string]$folder, [string]$file, [string]$words) {
+            $path = Join-Path $folder $file
+            [pscustomobject]@{ ProcessId = $id; ExecutablePath = $path; CommandLine = "`"$path`" $words" }
+        }
+        function Get-CimInstance {
+            New-Row 1 $target 'AxKit.exe' 'start --hidden'
+            New-Row 2 $target 'AxKit.exe' 'clip --hidden'
+            New-Row 3 $target 'AxKit.exe' 'describe --hidden'
+            New-Row 4 $axit 'Axit.exe' 'start --hidden'
+            New-Row 5 $target 'AxKit.exe' 'clipboard --hidden'
+            New-Row 6 $other 'AxKit.exe' 'start --hidden'
+            New-Row 7 $other 'AxKit.exe' 'clip --hidden'
+            New-Row 8 $target 'AxKit.exe' 'down start'
+            New-Row 9 $target 'AxKit.exe' 'started'
+        }
+        function Stop-Process { param($Id, [switch]$Force) Write-Host "stopped=$Id" }
+        function Wait-Process { param($Id, $Timeout) }
+        $tree = [System.Management.Automation.Language.Parser]::ParseFile($Install, [ref]$null, [ref]$null)
+        $names = @('$background', '$oldBackground')
+        foreach ($statement in $tree.EndBlock.Statements) {
+            if ($statement -is [System.Management.Automation.Language.AssignmentStatementAst] -and $names -contains $statement.Left.Extent.Text) { . ([scriptblock]::Create($statement.Extent.Text)) }
+            if ($statement -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $statement.Name -eq 'Stop-Background') { . ([scriptblock]::Create($statement.Extent.Text)) }
+        }
+        Stop-Background
+        """;
+
+    /// <summary>The probe of the names' lists: the assignments of install.ps1 that make them and Remove-OldOpenWith, run alone with folders of the test's own, no app, and the registry's removal replaced by a line.</summary>
+    private const string NamesProbe = """
+        param([string]$Install, [string]$Root)
+        $ErrorActionPreference = 'Stop'
+        $tree = [System.Management.Automation.Language.Parser]::ParseFile($Install, [ref]$null, [ref]$null)
+        $apps = @()
+        $programs = Join-Path $Root 'Programs'
+        $bin = Join-Path $Root 'bin'
+        $classes = 'HKCU:\Software\Classes'
+        $names = @('$earlier', '$renamed', '$oldOpenWith', '$leftApps', '$earlierPlaces', '$earlierRunValues')
+        foreach ($statement in $tree.EndBlock.Statements) {
+            if ($statement -is [System.Management.Automation.Language.AssignmentStatementAst] -and $names -contains $statement.Left.Extent.Text) { . ([scriptblock]::Create($statement.Extent.Text)) }
+            if ($statement -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $statement.Name -eq 'Remove-OldOpenWith') { . ([scriptblock]::Create($statement.Extent.Text)) }
+        }
+        function Remove-OpenWithValues([string]$progId, [string[]]$extensions) { Write-Output "open=$progId $($extensions -join ' ')" }
+        $earlierPlaces | ForEach-Object { Write-Output "place=$_" }
+        $earlierRunValues | ForEach-Object { Write-Output "run=$_" }
+        Remove-OldOpenWith
+        """;
+
+    /// <summary>
     /// The package written from a listing holds one alias per app, by its name, and none under a name an app had before
     /// (axClaude.exe, axDescribe.exe, axStart.exe and the rest are gone).
     /// </summary>

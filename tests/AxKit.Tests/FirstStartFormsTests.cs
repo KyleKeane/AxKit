@@ -26,13 +26,13 @@ public sealed class FirstStartFormsTests
         Assert.False(File.Exists(file));
 
         // AX-11.15's list: each access layer's first connection, AI help, the reports, Add axKit to Claude Code, the folder's trust.
-        Assert.False(Consent.Given(file, Consent.ChatCloudApp, ConsentTarget.ClaudeCode.Program));
+        Assert.False(Consent.Given(file, FolderTrust.App, ConsentTarget.ClaudeCode.Program));
         Assert.False(Consent.Given(file, "axTerminal", "Windows PowerShell"));
         Assert.False(Consent.Given(file, "axPass", ConsentTarget.KeePassXC.Program));
         Assert.False(Consent.Given(file, "AI help", ConsentTarget.AiHelp.Program));
         Assert.False(Consent.Given(file, Consent.BundleApp, ConsentTarget.GitHubReports.Program));
         Assert.False(Consent.AddToClaudeCodeAgreed(file, "axFile"));
-        Assert.False(Consent.AddToClaudeCodeAgreed(file, Consent.ChatCloudApp));
+        Assert.False(Consent.AddToClaudeCodeAgreed(file, FolderTrust.App));
         Assert.False(FolderTrust.IsTrusted(file, Path.Combine(temp.Path, "project")));
 
         // Asking writes nothing: the file is made only by a yes.
@@ -46,13 +46,13 @@ public sealed class FirstStartFormsTests
         var file = Path.Combine(temp.Path, "consent.json");
         Assert.True(Consent.Record(file, Consent.BundleApp, ConsentTarget.ClaudeCode.Program, "6.1.0", new DateTime(2026, 12, 21)));
 
-        foreach (var app in new[] { "axFile", "axDown", "axList", Consent.ChatCloudApp })
+        foreach (var app in new[] { "axFile", "axDown", "axList", FolderTrust.App })
         {
             Assert.True(Consent.AddToClaudeCodeAgreed(file, app), app);
         }
 
         // Taken for no more than it said: neither axChatCloud's own connection to Claude Code nor AI help's.
-        Assert.False(Consent.Given(file, Consent.ChatCloudApp, ConsentTarget.ClaudeCode.Program));
+        Assert.False(Consent.Given(file, FolderTrust.App, ConsentTarget.ClaudeCode.Program));
         Assert.False(Consent.Given(file, "AI help", ConsentTarget.AiHelp.Program));
         Assert.False(Consent.Given(file, Consent.BundleApp, ConsentTarget.GitHubReports.Program));
     }
@@ -65,7 +65,7 @@ public sealed class FirstStartFormsTests
 
         Assert.True(Consent.AddToClaudeCodeAgreed(file, "axFile"));
         Assert.False(Consent.AddToClaudeCodeAgreed(file, "axDown"));
-        Assert.False(Consent.AddToClaudeCodeAgreed(file, Consent.ChatCloudApp));
+        Assert.False(Consent.AddToClaudeCodeAgreed(file, FolderTrust.App));
         Assert.False(Consent.Given(file, Consent.BundleApp, ConsentTarget.ClaudeCode.Program));
     }
 
@@ -73,10 +73,10 @@ public sealed class FirstStartFormsTests
     public void AxChatClouds_earlier_yes_still_counts_in_its_own_window_and_nowhere_else()
     {
         using var temp = new TempFolder("axkit-first-start");
-        var file = FileOf(temp, Item(Consent.ChatCloudApp, "Claude Code"));
+        var file = FileOf(temp, Item(FolderTrust.App, "Claude Code"));
 
         // Its own connection, as it always did, and Add axKit to Claude Code in its window, as before (AX-11.5).
-        Assert.True(Consent.Given(file, Consent.ChatCloudApp, ConsentTarget.ClaudeCode.Program));
+        Assert.True(Consent.Given(file, FolderTrust.App, ConsentTarget.ClaudeCode.Program));
         Assert.True(Consent.AddToClaudeCodeAgreed(file, Dispatch.Of(Dispatch.AxChatCloud).ConsentApp));
         Assert.False(Consent.AddToClaudeCodeAgreed(file, "axFile"));
         Assert.False(Consent.Given(file, "AI help", ConsentTarget.AiHelp.Program));

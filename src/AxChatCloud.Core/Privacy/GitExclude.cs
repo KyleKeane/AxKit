@@ -3,7 +3,7 @@ using AxKit.Core;
 namespace AxChatCloud.Core.Privacy;
 
 /// <summary>
-/// Keeps axChatCloud's own files (raw recordings, exported conversations; all named <c>axchatcloud-…</c>, <c>axclaude-…</c> before the rename) out of the git
+/// Keeps axChatCloud's own files (raw recordings, exported conversations; all named <c>axchatcloud-…</c>) out of the git
 /// repository of the project folder Claude runs in (D34). The patterns go into the repository's local exclude file,
 /// <c>.git\info\exclude</c>, which git reads like a <c>.gitignore</c> but never commits, so the project's own files are
 /// not touched. A marked block holds them; off removes the block, to commit such a file on purpose.
@@ -11,28 +11,23 @@ namespace AxChatCloud.Core.Privacy;
 public static class GitExclude
 {
     /// <summary>
-    /// The block's first line. It stands in the users' repositories and <see cref="Apply"/> finds the block by it, so it
-    /// keeps its bytes for ever, the old name in it (the rename of axClaude to axChatCloud): a changed line
-    /// would leave the old block in every repository, where Off would no longer find it.
+    /// The block's first line. It stands in the users' repositories and <see cref="Apply"/> finds the block by it. A
+    /// block written under a name the app had before is lines like any other: neither found nor removed.
     /// </summary>
-    public const string BlockStart = "# axClaude: its recordings and saved conversations stay out of git (Options menu)";
+    public const string BlockStart = "# axChatCloud: its recordings and saved conversations stay out of git (Options menu)";
 
-    /// <summary>The block's last line, kept byte for byte as <see cref="BlockStart"/> is.</summary>
-    public const string BlockEnd = "# end axClaude";
+    /// <summary>The block's last line.</summary>
+    public const string BlockEnd = "# end axChatCloud";
 
     /// <summary>
-    /// The patterns: every file the app offers to save starts with its name, <c>axchatcloud-</c>, and did with
-    /// <c>axclaude-</c> before the rename; both are kept, so that what a project holds from before stays
-    /// out too. A recording of the stream (<c>axchatcloud-20261204-1300.jsonl</c> and its index) and an exported
-    /// conversation (<c>axchatcloud-myproject-20261205-0900.txt</c>) under the new name are matched in the case the
-    /// window writes the name in, so that git keeps them out also where it tells capitals apart (<c>core.ignorecase</c>
-    /// off); the older patterns, for the console recordings a project may still hold and for an exported conversation
-    /// of before, match those lower-case names only where git ignores case, which is Windows' default. A block written
-    /// with fewer patterns is written again whole at the next <see cref="Update"/>.
+    /// The patterns: every file the app offers to save starts with its name, <c>axchatcloud-</c>. A recording of the
+    /// stream (<c>axchatcloud-20261204-1300.jsonl</c> and its index) and an exported conversation
+    /// (<c>axchatcloud-myproject-20261205-0900.txt</c>) are matched in the case the window writes the name in, so that
+    /// git keeps them out also where it tells capitals apart (<c>core.ignorecase</c> off). A block written with other
+    /// patterns is written again whole at the next <see cref="Update"/>.
     /// </summary>
     public static readonly IReadOnlyList<string> Patterns =
     [
-        "axClaude-*.vt", "axClaude-*.vt.chunks.txt", "axClaude-*.txt", "axclaude-*.jsonl", "axclaude-*.jsonl.chunks.txt",
         "axchatcloud-*.txt", "axchatcloud-*.jsonl", "axchatcloud-*.jsonl.chunks.txt",
     ];
 

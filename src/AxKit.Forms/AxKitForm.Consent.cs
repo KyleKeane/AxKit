@@ -29,9 +29,7 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// The App this window's agreements are kept under in the consent file (AX-11.5): its app's
-    /// <see cref="App.ConsentApp"/>, which is the app's name except where the app was renamed after the user agreed
-    /// (axChatCloud keeps <see cref="Consent.ChatCloudApp"/>, "axClaude"); the window's name for a window of no app.
-    /// Only the key: the reminder's words say <see cref="AppName"/>.
+    /// <see cref="App.ConsentApp"/>, the app's name; the window's name for a window of no app.
     /// </summary>
     protected internal string ConsentApp => Dispatch.ByName(AppName)?.ConsentApp ?? AppName;
 

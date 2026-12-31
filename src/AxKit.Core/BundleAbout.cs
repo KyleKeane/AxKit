@@ -38,17 +38,29 @@ public static class BundleAbout
     /// <summary>
     /// About, Licence (AX-11.8): NOTICE.md, then what the user has agreed to on this computer, one line each, so that the
     /// record needs no menu of its own. An agreement to the reports' earlier words (<see cref="ConsentTarget.GitHubReportsBefore"/>)
-    /// counts for nothing, so it is not listed. <paramref name="wordsForMark"/> gives, for a record's mark, the words to say in place of its target, or null (the window's own names, worked out as About opens, never kept). Deleting consent.json forgets every agreement at once, which the last line says.
+    /// counts for nothing, nor does one under a name no app has now, which no window takes back: neither is listed
+    /// (<see cref="Counts"/>). <paramref name="wordsForMark"/> gives, for a record's mark, the words to say in place of its target, or null (the window's own names, worked out as About opens, never kept). Deleting consent.json forgets every agreement at once, which the last line says.
     /// </summary>
     public static string LicenceWithAgreements(IReadOnlyList<ConsentRecord> agreed, Func<string, string?>? wordsForMark = null)
     {
-        var counted = agreed.Where(item => !(item.App == "axKit" && ConsentTarget.GitHubReportsBefore.Contains(item.Target))).ToList();
+        var counted = agreed.Where(Counts).ToList();
         return Licence().TrimEnd() + "\n\n## What you have agreed to on this computer\n\n" +
             (counted.Count == 0
                 ? "Nothing yet."
                 : string.Join("\n", counted.Select(item => "- " + Consent.Line(item, item.Mark is { Length: > 0 } mark ? wordsForMark?.Invoke(mark) : null)))) +
             $"\n\nDeleting consent.json in {AppPaths.SettingsFolder} forgets every agreement at once: each program's first connection, each update's terms, the reports, the folders and repositories you trusted, the actions of your lists and the files of Claude's working folder, so that each is asked again.\n";
     }
+
+    /// <summary>
+    /// Whether an agreement still counts: one of an app of <see cref="Dispatch.Apps"/>, of the whole bundle (its reports
+    /// by their present words alone), of an update, or of AI help, which every window shares.
+    /// </summary>
+    private static bool Counts(ConsentRecord item) => item.App switch
+    {
+        Consent.BundleApp => !ConsentTarget.GitHubReportsBefore.Contains(item.Target),
+        Consent.UpdateApp or Ai.AiFolderCheck.ConsentApp => true,
+        _ => Dispatch.ByName(item.App) is not null,
+    };
 
     public const string AttributionTitle = "Attribution";
 

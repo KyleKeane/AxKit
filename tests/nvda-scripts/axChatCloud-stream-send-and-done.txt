@@ -7,7 +7,7 @@
 # and a turn (tests/fixtures/streams/start.jsonl). The window's own script checks the same without NVDA, sounds
 # included: tests/scripts/axChatCloud/37-stream-turn.txt, goal "Send a message and hear the reply and Done".
 file home\AxKit\axChatCloud.json {}
-file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+file home\AxKit\consent.json {"items":[{"app":"axChatCloud","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream start %*
 start chatcloud {temp}\st --claude {temp}\claude.cmd

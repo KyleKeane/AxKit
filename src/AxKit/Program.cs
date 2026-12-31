@@ -67,8 +67,6 @@ internal static class Program
         SystemPrograms.KeepCurrentFolderOffSearches();
         // The folders of Axit, the bundle's name up to 4.0.0, taken over before anything reads a setting (AX-5.4).
         AppPaths.TakeOverOldFolders();
-        // What the user keeps, moved into Documents\axKit by the first start of a version that keeps it there (AX-5.11).
-        AppPaths.TakeOverUserFolders();
         // axKit Tools' switches (docs/axKit/mcp.md MC-6.1): an entry no door is read from is taken out of the file by
         // the first start that meets one, before any window or the broker reads a door. A file without one is read
         // and not written, and nothing is thrown here, where no app's handling of a failure runs yet.

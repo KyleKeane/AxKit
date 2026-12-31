@@ -36,7 +36,7 @@ Writes:
 - updates, cache; personal: no.
 - old-program-files, program; personal: no.
 - store-first-start, program; personal: no: the version.
-- earlier-folders, program; personal: yes: the user's settings and Claude's folder, moved whole.
+- earlier-folders, program; personal: yes: the user's settings and logs, moved whole.
 
 Reaches:
 
@@ -318,7 +318,7 @@ Reaches, listed by its name (and what every app reaches):
 | updates | cache | every app | no |
 | old-program-files | program | every app | no |
 | store-first-start | program | every app | no: the version |
-| earlier-folders | program | every app | yes: the user's settings and Claude's folder, moved whole |
+| earlier-folders | program | every app | yes: the user's settings and logs, moved whole |
 | sign-in-start | registry | axOpen, axClipboard, axHelp, axTemplate | no: the program file's path |
 | run-registry-stand-in | registry | axWorkflow | no: a stand-in of the run's own |
 | startup-entries | registry | axProcess | no |

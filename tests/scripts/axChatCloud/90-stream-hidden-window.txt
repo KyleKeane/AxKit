@@ -11,7 +11,7 @@
 # The window place saved maximized, as a user's is: a hidden start must not lose it.
 file home\AxKit\axChatCloud.json {"window":{"x":40,"y":40,"width":900,"height":600,"maximized":true}}
 file home\AxKit\axHelp.json {"hotkey": "Ctrl+Alt+Shift+F9", "screenshotHotkey": "Ctrl+Alt+Shift+F11", "model": "haiku"}
-file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+file home\AxKit\consent.json {"items":[{"app":"axChatCloud","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 run mkdir "home\Documents\axKit\Claude"
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*
 file failure.cmd @"%AXKIT_STANDIN%" standin --stream failure %*

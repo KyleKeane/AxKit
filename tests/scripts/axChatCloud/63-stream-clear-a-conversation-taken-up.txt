@@ -8,7 +8,7 @@
 # no second time. The first window's stand-in writes the session file (as script 51 does); the second takes it up
 # and plays the recording of a turn, the command and a message after it (tests/fixtures/streams/clear.jsonl).
 file home\AxKit\axChatCloud.json {"replySpeech":"all","workingMusic":false,"backgroundAlert":false}
-file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+file home\AxKit\consent.json {"items":[{"app":"axChatCloud","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file older.cmd @set "CLAUDE_CONFIG_DIR=%~dp0home\.claude"& "%AXKIT_STANDIN%" standin --stream turn --session stream-session %*
 file clear.cmd @set "CLAUDE_CONFIG_DIR=%~dp0home\.claude"& "%AXKIT_STANDIN%" standin --stream clear %*

@@ -4,6 +4,7 @@
 
 - axPass: a new database made over an existing one no longer deletes the old one first: the old one goes into its backups folder once the new one is made, and stays as it was when the making fails.
 - axClipboard, axList, axOpen, axRead, axWorkflow: five apps take their new names, the first of the apps of release 7: axStart is now axOpen, axTask axList, axAutomate axWorkflow, axClip axClipboard and axPreview axRead. Their commands, Start menu entries, folders and settings files have the new names alone; the old names and commands start nothing.
+- axKit: nothing works under an app's former name any more: axChatCloud asks once again before it starts Claude Code and for each folder you trusted, and an install stops the old background apps and removes the Start menu entries, commands and sign-in entries the old names left.
 - axKit: Options has Keep recent files and folders, off at first on a new computer, and Clear recent files and folders, which asks first and empties every app's Open recent and the Window menu's Recently closed.
 - axKit: AI help reads only in Claude's working folder and the folders you allowed; a lasting yes once given in that folder's own Claude Code no longer widens it.
 - axKit: the log of axKit Tools names the program that called, and any path in a call's words, by its kind and the length of its name, like every other log; the full names only while Options, Developer, Detailed log is on.
