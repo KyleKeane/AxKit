@@ -523,9 +523,9 @@ redundant changes").
   the evening of 2026-12-25, decided and not built; the permissions, statements 76a and 79): a database is
   encrypted or not, and an encrypted one is locked or unlocked; no folder and no item has a state, and nothing is
   signed. The password is asked only after his own key, in the app he is in. Its shape on the drive (his
-  answer of the night of 2026-12-25, after he had Cryptomator weighed; decided, not built): a plain database is
-  a folder of JSON files, and an encrypted one is one sealed file, the folder zipped and sealed with AES-GCM
-  from .NET, which opens anywhere with the master password alone; Cryptomator's vault is sized after 6, beside
+  answer of the night of 2026-12-25, after he had Cryptomator weighed; changed by him on
+  2026-12-31, SPEC AX-11.25; decided, not built): a database is one file, a zip of JSON files, and an encrypted one is that zip sealed
+  whole with AES-GCM from .NET, which opens anywhere with the master password alone; Cryptomator's vault is sized after 6, beside
   KeePass. axHelp and axWorkflow open the sealed file themselves, read-only, with the password typed in that
   program, and need no other window for it. **Agreements and permission grants
   rest in the protected store** (his answer of 2026-12-25, decided and not built; asked: do all
@@ -1197,9 +1197,9 @@ of his statements and answers it rests on; a statement it does not carry in full
     picks. There is one master password for all of axKit, axPass's own, which the store itself checks; a KeePass
     database keeps its own password.
     *Its shape, place and list* (his answers of the night of 2026-12-25, at the sitting on the store; decided,
-    not built; in full under "The sittings before layer a, held 2026-12-25", below). A plain database is a
-    folder of JSON files; an encrypted one is one sealed file, that folder zipped and sealed with AES-GCM from
-    .NET, which opens anywhere with the master password alone; Cryptomator's vault, which he asked to have
+    not built; in full under "The sittings before layer a, held 2026-12-25", below). A database is one
+    file, a zip of JSON files (his yes of 2026-12-31, in place of the plain folder; SPEC AX-11.25); an encrypted
+    one is that zip sealed whole with AES-GCM from .NET, which opens anywhere with the master password alone; Cryptomator's vault, which he asked to have
     weighed, is sized after 6 beside KeePass. A New database opens a form that asks its place every time; a
     database anywhere is in the app's list by its place, and one that is not found is said as missing and
     never removed by itself. A window with an unlocked encrypted database is in use (statement 75).
@@ -1667,7 +1667,7 @@ from his answers of the evening (statements 76a and 79).
    a form. A database anywhere is in the app's list by its place; one that is not found is said as missing
    and is never removed by itself. The assistant's reading, his to change: the form offers the app's own
    folder under Documents\axKit first.
-4. *The shape.* A plain database is a folder of JSON files. An encrypted one is one sealed file: the folder
+4. *The shape* (changed by him on 2026-12-31: a plain database is one file too, the zip itself; SPEC AX-11.25). A plain database is a folder of JSON files. An encrypted one is one sealed file: the folder
    zipped and sealed with AES-GCM from .NET, which opens anywhere with the master password alone. He asked to
    have Cryptomator weighed first; its vault is sized after 6, beside KeePass ("Moved out of 6 on 2026-12-25",
    above).
@@ -2160,7 +2160,7 @@ infrastructure, then the build.
 - **The names of 7, one first letter each** (the maintainer's sitting of 2026-12-30, confirmed the same day as
   architectural canon; `apps-of-7.md` has each app's core features, the code it comes from and the network app by
   app; the plain renames once before layer a records its baseline, the joins at layer e): axAI (every AI conversation, cloud or local,
-  with the MCP tools), axBrowse, axClipboard, axData (spreadsheets, databases, web requests), axEdit (axDown and
+  with the MCP tools), axBrowse, axClipboard, axData (spreadsheets, databases; local only, his word of 2026-12-31), axEdit (axDown and
   axJSON, decided), axFile (with the media player), axGraph (mind maps, things and their links), axHelp, axInbox
   (every notification), axJournal, axKeep, axList (today's axTask), axMail, axNetwork, axOpen (today's axStart, with
   the recent files), axPlan (the calendar), axQuiz (interval practice), axRead (axPreview, decided), axSettings

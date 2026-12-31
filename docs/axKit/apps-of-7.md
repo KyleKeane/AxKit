@@ -22,7 +22,7 @@ through axai".
   - Every connection axKit makes is an entry of axNetwork's list: what it reaches, which app asked, whether it is
     open, what has crossed. Shut until the user opens it; closing it disconnects at once.
   - axKit's own requests pass through it in code: the update check and download, the report sender, a chat server on
-    the network, the model's download, and later axBrowse, axMail, axData's web requests and GitHub. Today each is
+    the network, the model's download, and later axBrowse, axMail and GitHub. Today each is
     marked by its "Outside call" comment (B-17) and listed in `outside-calls.md`: those are the places it takes over.
   - The programs an access layer starts (Claude Code, a shell, Git, an MCP server) reach the network themselves.
     axNetwork holds them by whether they start at all (their entry opened first) and, a question for the design,
@@ -63,11 +63,11 @@ none if at all possible and i do like the routing through the single app for sma
   Firewall rule per program (axKit writes one today, an outbound block for axChatLocal's server, with the user's
   administrator yes).
 - **What each app of 7 needs**:
-  - None, the network never reached: axClipboard, axEdit, axFile, axGraph, axHelp, axInbox, axJournal, axKeep,
+  - None, the network never reached: axClipboard, axData (his word of 2026-12-31), axEdit, axFile, axGraph, axHelp, axInbox, axJournal, axKeep,
     axList, axOpen, axQuiz, axRead (text from pictures is Windows' own reader, on this computer), axSettings
     (Wi-Fi and Bluetooth are Windows' own settings, not a request of axKit's), axVault, axXray, axZip.
   - Through axNetwork's door: axAI (a cloud agent's program, a chat server, the model's download), axBrowse (pages),
-    axMail (mail and messaging services), axData (web requests alone; sheets and databases are local), axPlan (only
+    axMail (mail and messaging services), axPlan (only
     if a service's calendar is ever synced; local first), GitHub's side of Git (push, pull, issues).
   - Programs the user starts, reaching what they reach: axTerminal's shell, axWorkflow's run steps, axUtilities'
     scripts; each start the user's act, shown in axNetwork as a program that may reach the network.
@@ -107,8 +107,9 @@ below opens it; the Ctrl+F and Ctrl+Shift+F keys of today's Apps menu go.
   - From the codebase: axClip (`src/AxClip`, the hotkey window), renamed.
 - **D, axData**: data as tables
   - Core features: spreadsheets (CSV and the common sheet formats) read row by row and cell by cell, and changed;
-    a database's tables and a query field (SQLite); a web request and its answer as a list, through axNetwork; a
-    budget as one kind of sheet. No calculator of its own: "i do not want to try to handle calculations ourselves".
+    a database's tables and a query field (SQLite); a budget as one kind of sheet.
+    Local only: a web request is axBrowse's, its answer saved as a file that axData opens. Its features are to be
+    thought through with the maintainer before anything is built. No calculator of its own: "i do not want to try to handle calculations ourselves".
   - From the codebase: New (axSQL, axHTTP and axBudget of the plan); the list and the item window.
 - **E, axEdit**: every text file
   - Core features: Markdown, plain text and JSON in one editor; navigation by heading, paragraph, list item and JSON

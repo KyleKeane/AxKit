@@ -3473,6 +3473,23 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     short sound, a new kind of event that is owed and whose sound is chosen by his ear (root rule 13);
     F5 updates the list and keeps his row. Of two axKit windows on the same thing the second is read-only: it
     says that the thing is open in another window and offers to go there.
+  - **What is open is held** (the maintainer's word of 2026-12-31, decided and not built: "i do not want to let
+    things change files on disk while i am working on them, all collaborative edits should come through my
+    boundaries as determined in the window"). A window holds the file or the database it lets him edit from its
+    opening to its closing, before any change and against every program, axKit's own included: it reads it into
+    memory, nothing else can write it, and the window is its one writer. A list is held whole, not by its item.
+    Any other actor's change therefore comes through the window, under the window's permissions, in one of two ways:
+    1. *What he is on*, the item his row or caret is on, or one with unsaved changes: nothing changes it directly.
+       It changes only through the window's own commands, each heard as it runs, and One editor at a time holds
+       over them: what has his unsaved changes is refused. In a document the unit is the whole file, so a change
+       of a passage is always such a command.
+    2. *Everything else in the same database*: axKit Tools change it directly, and the window makes the change and
+       writes it. It never moves his row, his caret or the focus.
+    What decides is where he is, never what the screen happens to show. A database unlocked from its sealed file
+    stays closed to programs whole (AX-11.25), so neither way exists there. A list kept as a folder (AX-11.25) is
+    held the same way, every file of it. axKit Tools gain the command that replaces a passage in an open editor
+    before the hold is built, so that a refused write always has a way through the window. Not settled: whether
+    axRead holds a file it only shows.
 - AX-11.25 **The two kinds of app, and the protected apps** (75 to 79, 88). There are two kinds of app, sorted by one
   fact: whether what the app holds is a secret (the maintainer's ask of 2026-12-25, "so that i can just know there
   are two types of apps and what the differences are", and his answers of that day on the analysis he asked for;
@@ -3607,9 +3624,16 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     user's hands alone, into a folder he picks, keeps him from being locked in. There is one master password for
     all of axKit, axPass's own, which the store itself checks; a KeePass database keeps its own password.
     **Its shape, its place and its commands** (his answers of the night of 2026-12-25, decided and not built;
-    `docs/axKit/plan.md`, "The sittings before layer a, held 2026-12-25"). A plain database is a folder of JSON
-    files. An encrypted one is one sealed file: the folder zipped and sealed with AES-GCM from .NET, which opens
-    anywhere with the master password alone; Cryptomator's vault is sized after 6, beside KeePass. A New
+    `docs/axKit/plan.md`, "The sittings before layer a, held 2026-12-25"). A database is one
+    file, plain or encrypted (the maintainer's yes of 2026-12-31, in place of the plain folder of JSON files of
+    2026-12-25): a zip of JSON files, one for each item. A plain one is that zip, so any zip program opens it and
+    its items can be mended by hand. An encrypted one is the same zip sealed whole with AES-GCM from .NET, never
+    with zip's own password, which leaves the names inside readable; it opens anywhere with the master password
+    alone. Each app has one extension of its own for both, a row of `Dispatch.Apps`, so that Windows opens the right
+    app; the extensions are not chosen yet. This is for the data axKit owns: Markdown, JSON and every other shared
+    format stay the files they are. axList also opens the same contents as a folder, for a list kept in Git or
+    written by scripts; one file is the normal choice for a new list. Cryptomator's vault is sized after 6, beside
+    KeePass. A New
     database opens a form that asks its place every time, as every New of a thing with properties opens a form;
     a database anywhere is in the app's list by its place, and one that is not found is said as missing and
     never removed by itself. The database commands have the same names in every app and stand in Actions (New,
@@ -3618,8 +3642,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     axPass's model that he asked for, his words: "a database can be encrypted or not ... we just lock or unlock
     the database"). A database is a folder of items. It is encrypted or it is not, and an encrypted one is
     locked or unlocked. Nothing else has a state: no folder, no item and no third state; finer control is another
-    database. A database that is not encrypted is plain files that any program with file tools reads and
-    changes. Locked, nothing reads an encrypted one. Unlocked, it is read and changed as the entry above says.
+    database. A database that is not encrypted is a plain file that any program with file tools reads, and changes
+    while no window holds it (AX-11.24). Locked, nothing reads an encrypted one. Unlocked, it is read and changed as the entry above says.
     This holds in axPass and in every app that keeps a database. The three states of an item written earlier
     that day (plain, locked, private) are dropped; a field of the type password inside a database stays (axPass
     PW-6.2). The unlock is the one
