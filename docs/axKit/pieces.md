@@ -128,8 +128,9 @@ For: write more than a line.
    navigation mode and the Ctrl jumps on. It is one text, never a copy, so nothing is lost either way; F11 or Escape goes
    back to the field, the caret where it was in the text. Enter makes a new line there, and nothing is sent or saved from
    it (the assistant's). It is built and proven on the bench with this piece (the maintainer's choice), so what it has
-   is this piece's own and axEdit's window uses the same. In an editor's window, which is full size already, F11 stays
-   word wrap.
+   is this piece's own and axEdit's window uses the same. F11 means this alone, as full screen in most programs: in
+   axEdit and axRead, which are full size already, it plays the edge sound. **Word wrap is a command of the menu with no
+   key**, the same in axEdit, axRead and the full editor.
 
 ### Menu
 
@@ -296,5 +297,6 @@ short and with a long text, and that a key pressed meanwhile stops them.
 | AX-8.10, the two modes | navigation mode in every field of several lines but a message field | in axEdit and the full editor (F11) alone |
 | axChatCloud's FR-5, the conversation's letters | i, t, q, k, l, o, s of its own | the standard letters, and y, r, c, e, w, a, m, b |
 | the item window | a second part beside the list | one list |
+| AX-8.18, F11 | word wrap in the editors | the full editor; word wrap is in the menu, with no key |
 | AX-8.16 | ", selected" ends the row | name, state, details |
 | AX-9, AX-10.2 | an unavailable command is passed over and left out | it is there and says why |
