@@ -163,8 +163,19 @@ below opens it; the Ctrl+F and Ctrl+Shift+F keys of today's Apps menu go.
     - A key from anywhere brings a list of the conversations, to go back to one by typing its name; another key sends the
       selection or a screenshot to one. What axHelp sends arrives the same way, one conversation the default.
     - One window (his answers of 2026-12-31): the MCP servers and the grants are two one-page forms over it, never a
-      window of their own: one form installs, turns on and off and removes the servers; one form for each chat model
-      gives it Closed, Read or Read and control over every server and over axKit's own tools. No MCP editor inside axAI
+      window of their own: one form installs, turns on and off and removes the servers; one form for each AI
+      gives it Closed, Ask, Read or Read and control over axKit's own tools, and Closed, Ask or Allowed over each server
+      made by others, since only that server says what its tools do. Closed: refused, and no alert reaches the user. Ask:
+      nothing is given, each request is a question. Read: reading goes without one, anything else is asked. They are the
+      window's own permissions said short (SPEC AX-11.18, where Ask is on by itself too). Where axAI and the window would
+      both ask about one act, the user is asked once, in the window it acts in, with the AI named.
+    - The AIs are named entries (2026-12-31): a name, where it runs (a program, a server's address, a model on this
+      computer), the model, and its tools. They are the shared list, with axList's sections and filters, inside the one
+      window, as the servers and the conversations are. One model may have several entries. Every conversation with an AI
+      has that AI's tools, no more and no fewer. A new conversation asks which AI, the last one first, and a folder where
+      that AI works in one.
+    - A question about a tool: No, where the focus starts, this once, this conversation, always; always changes the
+      AI's entry, and the caution of rule 11 of the root notes comes first. No MCP editor inside axAI
       and no editor nested in a form: a server is an item of a list in axList, made from a template. axMCP is
       redesigned from the ground into these forms. Where every MCP tool is kept is rule 9.
     - Protected as a whole (his answer of 2026-12-31, "Closed for good"; rule 11).
@@ -193,7 +204,16 @@ below opens it; the Ctrl+F and Ctrl+Shift+F keys of today's Apps menu go.
     structure; Ctrl+Enter adds a section or a list item; the line number on a key; JSON's Format and repair.
   - The keys (2026-12-31): the file decides, dead simple. A key keeps one idea in every file ("the next unit of this
     kind"), and the file's type says what the unit is; the keys every type shares are stated apart and unified as far
-    as they go.
+    as they go. Decided one by one the same day, not built:
+    - The arrows: Alt acts on what the caret is on, Alt+Shift on its parent, in every file, Right and Left a level in or
+      out with everything under it. One heading line's own level is in the Format menu.
+    - Ctrl+H is the next name, a heading or a JSON key, and Ctrl+1 to Ctrl+6 the next at that depth; Ctrl+K is a link and
+      nothing else; Ctrl+L a list or an array, Ctrl+I its item; Ctrl+P a paragraph and nothing else. Shift with each goes
+      back.
+    - Ctrl+Enter adds another of what the caret is in, in every file; Ctrl+S alone saves.
+    - Ctrl+D, in JSON, opens the values to choose from; the keys that stepped through them, and Ctrl+M, go.
+    - A key whose kind this sort of file has none of says so in a few words ("No tables in a JSON file"), and the caret
+      stays. No key does something else because the file is another.
   - From the codebase: axDown (`src/AxDown`) and axJSON (`src/AxJSON`), both on the text editor shell
     (`TextEditorForm`), joined at layer e.
 - **F, axFile**: files and folders, and playing them
