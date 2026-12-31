@@ -19,6 +19,20 @@ UserName, Password, URL and Notes, read "UserName, user name, sam" and "Password
 the user name and Ctrl+C the password, which the clipboard loses again after 30 seconds. Ctrl+L locks: the window
 forgets the master password and shows only the notice that asks for it.
 
+## In 7
+
+Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+
+- **Becomes**: axVault, joined with axTemplate at layer e of phase 3, in release 6 (`docs/axTemplate/SPEC.md`, section 9).
+- **Local or connected** (rule 1): local. It runs KeePassXC's tool, which reaches nothing. Its update and report requests
+  and the installing of KeePassXC move to axNetwork (rule 1's table).
+- **Protected or ordinary** (rule 11): protected as a whole, closed to every program for good.
+- **Keeps** (rule 7): each database in one file, plain or encrypted, with an extension of axVault's own. A `.kdbx` stays
+  in its own format.
+- **Leaves it**: a value the user copies, to the clipboard; one they put in, to the field they are in; an entry's
+  address, to the browser, at the user's own key (the assistant's recommendation, theirs to change).
+- **The hold** (rule 6): the open database is held by its window from opening to closing, and no program changes it.
+
 ## 2. Goals and non-goals
 
 - **G1 Read and use passwords by ear.** Find an entry (type-to-find, Ctrl+F), copy its user name and password, open
@@ -391,7 +405,8 @@ each is built; each is designed first, for his review.
 2. The database is the one unit of stored data (his answers of the evening of 2026-12-25 to the analysis of
    axPass's model; bundle SPEC.md AX-11.25, `docs/axKit/trust.json`, "Stored data"). A database is encrypted or
    it is not, and an encrypted one is locked or unlocked. No folder and no item has a state, and there is no
-   third state: finer control is another database. A database that is not encrypted is plain files. The field
+   third state: finer control is another database. A database that is not encrypted is one plain file, a zip of its items
+   (2026-12-31). The field
    type password inside a database stays as PW-6.2 has it, hidden everywhere. The words plain, locked and
    private as three states of an item, written earlier that day, are dropped.
 3. Who reads an unlocked database, when the master password is asked and the type of every unlock (this
@@ -406,13 +421,10 @@ each is built; each is designed first, for his review.
    The words of a database's row and of its password prompt are left to his ear.
 5. After 6 (his answer of 2026-12-25): axKit's own handling of the KeePass format, which takes the place of
    KeePassXC's program (G3 and PW-D1 above are superseded by it), aimed at compatibility with KeePassium Pro on a
-   phone, in stages. A `.kdbx` is then one kind of database in axPass.
-6. The fold of axTemplate into axPass, under the name axPass ("it is about passing data"), after phase 4,
-   inside 6, with the store and before the KeePass format, is written once, in `docs/axTemplate/SPEC.md`,
-   section 9 (point 1 there). axPass stays an app of its own on the item window, no part of axFile, where an
-   encrypted database is one file and Enter on it opens axPass (the analysis's recommendation, not asked as a
-   question). The analysis written for that
-   merge assumed that KeePassXC's program stays the engine of a KeePass database; point 5 replaces that
+   phone, in stages. A `.kdbx` is then one kind of database in axVault.
+6. The join of axPass and axTemplate, as axVault at layer e, is written once, in `docs/axTemplate/SPEC.md`,
+   section 9 (point 1 there). It is an app of its own on the item window, no part of axFile. The analysis written for
+   that merge assumed that KeePassXC's program stays the engine of a KeePass database; point 5 replaces that
    assumption wherever it is read. Its rule that nothing of axKit's own goes into a `.kdbx` file stays, as a rule
    of the format. Three of its questions he answered on the night of 2026-12-25, yes to each (the table of
    trust, axPass): Replace at once never pastes a field of the type password; a password goes in only by a key
@@ -422,3 +434,6 @@ each is built; each is designed first, for his review.
    and axHelp would ask axPass for a password's value (the table of trust, PR-1).
 8. This takes back the rule of 2026-12-02 that axKit does not encrypt its own data (`docs/axKit/road-to-6.md`,
    section 4, decision 8).
+9. One meaning per key for every entry of axVault (2026-12-31): Enter opens it, Ctrl+Enter copies its main value, Ctrl+N
+   makes one, and Delete archives it. A second value, the user name, has its own key. A template's browser is opened
+   from the menu.

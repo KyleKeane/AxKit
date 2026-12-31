@@ -19,6 +19,18 @@ list, the fields of the one you are on beside it, and the commands that make, re
 same templates show in the command palette of the axKit apps the user checks for them. Nothing is spoken but the
 answer to a key.
 
+## In 7
+
+Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+
+- **Becomes**: axVault, joined with axPass at layer e of phase 3, in release 6 (section 9).
+- **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
+- **Protected or ordinary** (rule 11): ordinary until it joins; then protected, closed to every program for good.
+- **Keeps** (rule 7): the templates, in databases of one file each, plain or encrypted, in place of today's folder of
+  items.
+- **Leaves it**: the template the user puts in, to the program that was in front.
+- **The hold** (rule 6): the open database is held by its window from opening to closing.
+
 ## 2. Goals and non-goals
 
 - **G1 Any program.** A template reaches every program that takes a paste: a browser's form, a mail, a terminal, an
@@ -613,37 +625,36 @@ was, shown or hidden, a match never pasted where the words have no place, Option
 must never do by `TakeInHandSourceTests`, and their taking of a text in another program in the NVDA pass
 (`axTemplate-put-in.txt`), with Replace at once's notifications heard there (`axTemplate-background-words.txt`).
 
-**Decided and not built** (the maintainer, 2026-12-25; `docs/axKit/plan.md`, the permissions' statement 75 and "The
-decisions of 2026-12-25"; `docs/axKit/trust.json`). Nothing above changes until it is built.
+**Decided and not built** (the maintainer, 2026-12-25 and 2026-12-31; `docs/axKit/plan.md`, the permissions'
+statement 75 and "The decisions of 2026-12-25"; `docs/axKit/trust.json`). Nothing above changes until it is built.
 
-1. axTemplate folds into axPass, under the name axPass, after phase 4 and inside 6, before the KeePass format,
-   which is after 6: the merge waits for the protected store
-   and is designed first, for his review. Its templates then become databases of axPass, each encrypted or not
+1. axTemplate and axPass join as axVault at layer e of phase 3, inside 6 (2026-12-31), before the KeePass format,
+   which is after 6: the join needs the protected store of layer d
+   and is designed first, for his review. Its templates then become databases of axVault, each encrypted or not
    (his answers of the evening of 2026-12-25: the database is the one unit of stored data, bundle SPEC.md
    AX-11.25): one that is not encrypted works from sign-in with no password, his everyday texts, and an
    encrypted one he opted in gives no rows until it is unlocked. No template and no folder has a state of its
    own, and the toggle on one template that was thought of that morning is dropped: a template that needs the
    password is moved into an encrypted database. Its command, its Start menu entry, its settings file, its documents, its window scripts and its row of
-   `Dispatch.Apps` go into axPass's in one change, the three keys kept as they are.
-2. Until that fold axTemplate is an ordinary app, and its templates stay plain files in `Documents\axKit\Templates`
+   `Dispatch.Apps` go into axVault's in one change, the three keys kept as they are.
+2. Until that join axTemplate is an ordinary app, and its templates stay plain files in `Documents\axKit\Templates`
    (TP-2.1): his answer "Ordinary until the merge", given twice against the recommendation, which takes back until
-   the fold his answer of the same morning that axTemplate be a protected app like axClipboard. Under the permissions
-   of phase 3 a program's change of a template is Edit here and Run commands and waits in the standard inbox
-   (`docs/axKit/capabilities.json` D20, D30). That inbox moved out of 6, to 7, on the evening of 2026-12-25
-   (`docs/axKit/plan.md`, "Moved out of 6 on 2026-12-25", point 7): until it is built a program's change of a
-   template stays as bundle `docs/axKit/mcp.md` MC-7.0 and MC-8 say.
+   the join his answer of the same morning that axTemplate be a protected app like axClipboard. Under the permissions
+   of phase 3 a program's change of a template is Edit here and Run commands (`docs/axKit/capabilities.json` D20, D30),
+   and no inbox holds it (rule 6 of `docs/axKit/apps-of-7.md`, 2026-12-31). Until those permissions are built it stays
+   as bundle `docs/axKit/mcp.md` MC-7.0 and MC-8 say.
 3. Insert template leaves the other apps' menus in layer a of phase 3 (his yes of 2026-12-25, given after
    "Ordinary until the merge"): the editors' Insert template and the conversation windows' Actions, Insert
    template go, and a template is put in only through axTemplate's own launcher and its keys (TP-4.9 to TP-4.11).
-   His two other answers of that morning, given for a protected axTemplate, take effect only at the fold into
-   axPass, by his yes of the evening of 2026-12-25: the windows left out of pictures of the screen, and no program
+   His two other answers of that morning, given for a protected axTemplate, take effect only at the join into
+   axVault, by his yes of the evening of 2026-12-25: the windows left out of pictures of the screen, and no program
    changing a template.
 4. Not decided: how a secret reaches a template. A query language of axPass is proposed, never decided, and
-   moved out of 6 on 2026-12-25 (the table of trust, PR-1): the fold does not need it, and the clipboard serves
+   moved out of 6 on 2026-12-25 (the table of trust, PR-1): the join does not need it, and the clipboard serves
    until then. Three questions on the one app's rules for a password he answered on the night of 2026-12-25,
    yes to each (the table of trust, axPass): Replace at once never pastes a field of the type password; a
    password goes in only by a key of its own, and only into a field that says it is a password field; and each
    database has two opt-ins, one for the search key and one for Replace at once, both off at first.
 5. The put-in is named once as a contract in phase 3, in layer c with the hotkey window's start, shaped to take
-   rows from more than one source, so that the fold does not build it again (the assistant's plan, from the
-   analysis of the fold).
+   rows from more than one source, so that the join does not build it again (the assistant's plan, from the
+   analysis of the join).

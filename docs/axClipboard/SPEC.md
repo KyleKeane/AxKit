@@ -14,6 +14,17 @@ while it runs; its hotkey, Ctrl+Shift+Comma unless the user chose another, bring
 the newest first. Typing narrows it, Down and Up move through it with the caret kept in the field, as in axOpen, and
 Enter pastes the item into the program that was in front. Nothing is spoken but the answer to a key.
 
+## In 7
+
+Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+
+- **Becomes**: itself, axClipboard. Its global key moves to the one background process of layer c (section 8).
+- **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
+- **Protected or ordinary** (rule 11): protected, closed to every program for good.
+- **Keeps** (rule 7): no file but its settings. The history is in memory alone (CP-D5).
+- **Leaves it**: the text the user pastes, to the program that was in front, at their own Enter.
+- **The hold** (rule 6): nothing to hold; it opens no file.
+
 ## 2. Goals and non-goals
 
 - **G1 Everything copied, a key away.** The text of each copy, newest first, the same text once (a copy again moves

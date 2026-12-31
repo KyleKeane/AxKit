@@ -19,6 +19,40 @@ Ctrl+R runs the workflow on a desktop of its own, so the run never takes the use
 "passed", "failed: <what happened>" or "skipped", and the report opens as a notice text. Ctrl+J opens the file in
 axJSON, as in axList.
 
+## In 7
+
+Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+
+- **Becomes**: itself, axWorkflow, and the one home of commands, scripts and axList's actions that run a program: such an
+  action names a workflow. axUtilities works something out, and axWorkflow does something. A workflow may call a
+  utility, and gains no power by it.
+- **Local or connected** (rules 1 and 2): local. From release 6 on, every command of a workflow runs in axTerminal,
+  through the one function that hands it over, where it is flagged, asked and stopped by the switches. With the network
+  switch off it is refused. Its update and report requests move to axNetwork (rule 1's table).
+- **Protected or ordinary** (rules 4 and 11): protected. Whoever starts it, a run stays inside the permissions of the
+  windows it acts in. The lock of a stored workflow saves only repeated questions about what they already allow.
+- **Keeps** (rule 7): the workflows, in one encrypted file whose seal is the signature. axKit's own workflows are
+  read-only, and a copy of one is the user's. A step that runs a script kept elsewhere asks at every run.
+- **Leaves it**: a command, to axTerminal; a step, to the window it acts in; to axHelp and through the MCP, what is
+  offered there (below). A workflow is shared as one file.
+- **The hold** (rule 6): the file is held by its window while it is open, and no program ever changes a workflow in it.
+
+**Its MCP.** One row a workflow: its name, what it does and what it takes (rule 9). A workflow is run by its name, one at
+a time. Its steps are never read or changed that way.
+
+**Its sections.** Sections and filters are the shared list's, as axList has them, so that the user groups and orders the
+workflows.
+
+**Its two switches**, both off at first. *Offered to axHelp*: axHelp runs the workflow by its name. *Offered to AI*: the
+workflow is a row of the MCP, which axAI can then give to an AI. Each workflow has both, and so has each section, for
+everything in it. A workflow's own value wins, and an inherited one says which section it is from. Putting a workflow
+into a section that offers says so. The user's own save is the consent to what they changed, so the switches stay as
+they are.
+
+**Drafts.** An AI never changes a workflow: it hands in a draft. A shared workflow arrives as a draft too. A draft waits in
+a section of its own, an AI's marked as an AI's, covered by no switch and run by nothing, until the user has read what
+differs and accepts it. Accepting counts as their own save.
+
 ## 2. Goals and non-goals
 
 - G1. A workflow is read and changed by ear: one row per step, a sentence each, the parts of a step as the item apps'
@@ -564,32 +598,30 @@ keys in place of its words on a line:
 - Changing steps (AU-4.3), with the blocks' editing (AU-D5).
 - Playing `otherwise` blocks and steps other than `expect said` that go on when they fail (AU-D7).
 
-**Decided and not built** (the maintainer, 2026-12-24 and 2026-12-25; bundle SPEC.md AX-11.25 and AX-11.27;
-`docs/axKit/trust.json`). Nothing above changes until it is built.
+**Decided and not built** (the maintainer, 2026-12-24 to 2026-12-31; bundle SPEC.md AX-11.25 and AX-11.27;
+`docs/axKit/trust.json`; the answers of 2026-12-31 are "In 7" above). Nothing above changes until it is built.
 
 1. axWorkflow becomes a protected app: its window answers no program. Until its workflows are sealed (point 2)
    its window's sentence says so (his yes of the night of 2026-12-25; `docs/axKit/plan.md`, "The designs owed
    before layer a", design 5): "axWorkflow is protected: closed to programs. Its workflows are not encrypted
    yet."
-2. His stored workflows rest in an encrypted database of axWorkflow's own, on the protected store of layer d.
+2. The stored workflows rest in one encrypted file of axWorkflow's own, on the protected store of layer d.
    The master password is asked only after his own key, typed in axWorkflow; after that one
    unlock the stored workflows run unasked for as long as the unlock's type says (his words of the night of
    2026-12-25: for this operation, for the session, or one of a few timed choices), and before it none runs. A
    locked workflow is one that rests there (his words: "treat these as workflows locked in protected private
-   workflow store") and whose trusted field his hands set (his answer of the same night, "Field, and ask after
-   a change"): any change to the workflow clears the field until he sets it again; everything a trusted
-   workflow runs or reads as instructions rests inside the database, and a step that points at a file outside
-   it asks him at each run; a trusted workflow that tries to use one that is not trusted asks him.
-   Nothing is signed: the signed lock and its public key, decided on 2026-12-24, are dropped. Only his hands
-   change a stored workflow, in this window.
+   workflow store"). The user's own save is the consent to what they changed (2026-12-31), so a change no longer
+   clears a trusted field, as the answer of the night of 2026-12-25 had it. Everything a stored workflow runs or reads
+   as instructions rests inside the file, and a step that points at a file outside it asks at each run. Only the
+   user's hands change a stored workflow, in this window.
 3. A plain JSON workflow file still runs as today: unlocked, acting only in the windows its own run started, so
    the window scripts of the repository keep running as they do.
-4. While another encrypted database is unlocked, axWorkflow may read it, after his password typed in axWorkflow,
-   for as long as the unlock's type says; it changes none. AU-6b.10 stands: no step reaches a protected app's window.
-   A question of the kind secret that a command raises may be answered beforehand by a stored workflow, from an
-   encrypted database it may read so (his answer of the night of 2026-12-25, against the recommendation that
-   nobody answer one beforehand; the same section of the plan, design 3). How the workflow names the value is a
-   point of layer d's design: the query language by which it would ask axPass moved out of 6.
-5. A workflow's run step is a kept command line (AX-11.21).
+4. No workflow reads another encrypted database, unlocked or not (the maintainer, 2026-12-31, "No, stop and ask me",
+   in place of the answer of 2026-12-25). A step that needs a secret value stops, and the user puts it in with axVault's
+   own key; no stored workflow answers a secret question beforehand. AU-6b.10 stands: no step reaches a protected app's
+   window. A workflow stays inside the permissions of the windows it acts in (rule 4), with one named exception: a stored
+   workflow of the user's own may end or restart the screen reader, or end one of axKit's own processes, a grave alert at
+   every run, the screen reader started again (`docs/axKit/trust.json`, RA-6). No program, AI or draft may.
+5. A workflow's run step is a kept command line (AX-11.21), and runs in axTerminal in place of `cmd.exe` (AU-6b.8).
 6. Moved out of 6 on 2026-12-25 (`docs/axKit/plan.md`): private workflows that run at sign-in, and the analysis
    of a workflow under each role beyond the mapping of every step kind to its permissions.

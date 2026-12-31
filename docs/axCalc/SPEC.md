@@ -14,6 +14,21 @@ read back and copy from. axCalc is one window with an expression field at the bo
 of the lines `1920*1080*4 = 8294400`, read as the conversation in axChatCloud and the terminal in axTerminal are
 (AC-2.1). Enter answers; the answer is spoken once; nothing else is.
 
+## In 7
+
+Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+
+- **Becomes**: no app of its own. axCalc is retired at layer e of phase 3, in release 6, once axUtilities has all its
+  functions. Each becomes a utility there: a value in and a value out, touching no file, window, program, network or
+  AI. A utility of the user's own is a recipe of building blocks that axKit provides, data and never code. A workflow
+  or an AI that calls a utility gains no power by it.
+- **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
+- **Protected or ordinary** (rule 11): ordinary.
+- **Keeps** (rule 7): the history and the variables, in the settings file, until it is retired (AC-9.1). Whether
+  axUtilities keeps a history is open.
+- **Leaves it**: an answer the user copies, to the clipboard.
+- **The hold** (rule 6): nothing to hold; it opens no file.
+
 ## 2. Goals and non-goals
 
 - **G1 Type, Enter, hear.** The expression field takes the usual notation (`+ - * / % ^`, parentheses, functions,
@@ -26,7 +41,7 @@ of the lines `1920*1080*4 = 8294400`, read as the conversation in axChatCloud an
 - **G4 Local and plain.** No network, no library: the evaluator is a small parser in `AxCalc.Core`, tested (B-10).
   The history and the variables are in the settings file, plain JSON (B-15).
 - **Non-goals.** Units, a programmer mode with fixed word sizes and bit operators, fractions, complex numbers,
-  matrices, plotting, a symbolic algebra system, and buttons. Each waits for the ask (AC-D3).
+  matrices, plotting, a symbolic algebra system, and buttons. Nothing more is planned here ("In 7").
 
 ## 3. Scenarios
 
@@ -221,9 +236,8 @@ fonts, the window's place, find and the update flow.
   removed alone, a typed character does not find an entry (Ctrl+F does), and the history's name does not count.
 - **AC-D2 The answer once, the history newest last.** Enter speaks the answer and nothing else; the history grows at
   the bottom, like a terminal's transcript, so that Up from the end reads the latest first.
-- **AC-D3 Small first.** Units, bit operators and a programmer mode are what a developer might ask for next; they are
-  left until asked, so that the first version is a parser of a few hundred lines that a smaller model can change
-  (B-10). Hexadecimal, binary and octal come in as literals and as a reading key, which covers most of the need.
+- **AC-D3 Small first.** Units, bit operators and a programmer mode were left out, so that the first version is a
+  parser of a few hundred lines that a smaller model can change (B-10). Hexadecimal, binary and octal come in as literals and as a reading key, which covers most of the need.
 - **AC-D4 One history in the settings file.** A calculator's history is small and personal; it lives in the settings
   file so that there is one file to read or delete, in the plain JSON every axKit file is (B-15). Two windows open at
   once each keep their own while they run, and the one that answered or cleared last wins.
@@ -233,9 +247,7 @@ fonts, the window's place, find and the update flow.
 
 ## 7. Open questions
 
-- Units and conversions (`1.5 GB in MB`, `90 min in h`), the next likely ask.
-- Bit operators (`&`, `|`, `xor`, shifts) and a word size for a programmer mode.
-- Whether the digits of a long answer should be grouped for reading ("8,294,400").
+None: axCalc is retired ("In 7"). Converters, number bases and simple math are axUtilities'.
 
 ## 8. Status
 
@@ -247,5 +259,4 @@ prints.
 Nothing above changes until it is built. In layer a the console window's places (Alt+1 to Alt+3) and its
 field's Send and guard move into the conversation window, so that axCalc gains the places (his answer of
 2026-12-24); and Actions, Insert template leaves this window's menu (his yes of 2026-12-25;
-`docs/axTemplate/SPEC.md`, section 9, point 3). Not decided, his thought of the night of 2026-12-25, an
-investigation after 6: the history as a list like the conversations of a chat window, and kinds of calculator.
+`docs/axTemplate/SPEC.md`, section 9, point 3).

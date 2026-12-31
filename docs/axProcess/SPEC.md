@@ -18,6 +18,18 @@ and in Startup removes a startup program after one, with rows selected all of th
 off and on again there as Task Manager does it (PR-5.4). Nothing refreshes by itself: F5 reads the computer again
 (PR-D2).
 
+## In 7
+
+Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+
+- **Becomes**: a part of axSettings, at layer e of phase 3, in release 6: the programs running, the services and the
+  programs that start at sign-in.
+- **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
+- **Protected or ordinary** (rule 11): ordinary until it joins; then protected, the programs running included.
+- **Keeps** (rule 7): no database; its settings alone.
+- **Leaves it**: what the user ends, starts, stops or turns off, to Windows.
+- **The hold** (rule 6): nothing to hold. It shows the list it read, until F5 (PR-D2).
+
 ## 2. Goals and non-goals
 
 - **G1 The questions Task Manager answers.** Which process uses the most memory or processor time, end one that

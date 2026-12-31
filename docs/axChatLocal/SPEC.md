@@ -19,6 +19,22 @@ Ollama, OpenRouter and Groq all speak; Anthropic's Messages API; Ollama's own ch
 and the user can name presets of their own. The window is the bundle's conversation window, the one axChatCloud and
 axCalc stand on, so what the user hears and presses is what they know.
 
+## In 7
+
+Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+
+- **Becomes**: a part of axAI, with axChatCloud and axMCP, at layer e of phase 3, in release 6 (section 8). The
+  model's download and the installing of llama.cpp move to axNetwork (rule 1's table).
+- **Local or connected** (rules 1 and 3): connected, always. axAI connects to any endpoint the user names, and promises
+  of no conversation that it stays on this computer, a local model's included. A chat says which AI gets the words.
+- **Protected or ordinary** (rule 11): protected, closed to every program for good. Only a request comes in, from axHelp
+  or by the user's own key, and nothing goes back.
+- **Keeps** (rule 7): the local conversations, in an encrypted database of one file and never as plain files, since the app
+  is protected.
+- **Leaves it**: the words of a conversation, to the endpoint the user chose; a tool's arguments, to the MCP server the
+  user gave that model.
+- **The hold** (rule 6): the database of conversations is held by its window while it is open.
+
 ## 2. Goals and non-goals
 
 Goals:
@@ -33,13 +49,14 @@ Goals:
 - G5 Everything an AI wrote says so (AX-11.12): the reply is labelled as the model's, and nothing a model writes is
   ever run (CH-6).
 - G6 The conversation and the key stay on the user's computer; the requests go to the address the user gave and
-  nowhere else (CH-7).
+  nowhere else (CH-7). This is the goal of axChatLocal as built; axAI makes no such promise ("In 7").
 
 Non-goals:
 
 - A general REST client for any API and any method (a tool of its own if ever wanted, "axREST"; CH-D1).
-- Messages between people (axMessage and axMail are other plans, docs/axKit/plan.md).
-- A model's tool use: a tool call the model asks for is shown and never carried out (CH-6.3, CH-D6).
+- Messages between people (axMail's, `docs/axKit/apps-of-7.md`).
+- A model's tool use: a tool call the model asks for is shown and never carried out (CH-6.3, CH-D6). In axAI a model
+  may be given tools (section 8).
 - Pictures, sound and files sent to the model, in the first version (section 7).
 - Any sync or account of axKit's own; any telemetry.
 
@@ -1065,8 +1082,8 @@ at the door. The notes are `src/AxChatLocal.Core/CLAUDE.md` and `src/AxChatLocal
   stream, the conversation the client keeps and resends, a reply's parts (thinking, tool calls, why it stopped,
   tokens) and the model list need a window that knows them; a client for any request would show JSON and wait for
   the whole answer. A general REST tool stays possible as an app of its own.
-- **CH-D2 The name axChatLocal** (the maintainer, 2026-11-25): it says what one does in it; a chat between people would be
-  axMessage.
+- **CH-D2 The name axChatLocal** (the maintainer, 2026-11-25): it says what one does in it. A chat between people is
+  another app's, axMail.
 - **CH-D3 Protocols in code, dialects as data.** A general mapping language from a schema to requests and events
   would be clever code a smaller model cannot change safely (B-10); the chat APIs are few and share most of their
   shape, so a protocol is a plain class tested from recordings, and everything that differs between servers of one
@@ -1085,13 +1102,10 @@ Questions 1 to 3 are decided (the maintainer's decisions of 2026-11-25); 4 to 6 
 
 1. The reply's label is `ai:`, the same for every model and server; Information says which model answered (CH-4.3).
 2. Conversations are kept only once turned on, the bundle's rule of private defaults (CH-5.3).
-3. AI help (Shift+F1, axHelp) may later use axChatLocal's connections as its service, beside Claude Code (the parked
-   idea "axHelp and AI help for another AI service", plan.md): a choice in AI help's settings once axChatLocal works,
-   Claude Code the default. Overtaken by the maintainer's decision of 2026-12-19, not built
-   (`docs/axKit/local-help.md` LH-1.6, LH-1.7, LH-2.6): axHelp becomes local with no model of its own, and past
-   what it can do it points the user to axChatLocal or axChatCloud, where a model lives; where this point and
-   that page differ, that page stands.
-4. Pictures and files sent to a model that takes them; a model's tools (CH-D6), each a design of its own.
+3. Withdrawn, 2026-12-31: AI help is retired, and axHelp becomes local with no model and sends a request one way to
+   axAI (rules 4 and 5 of `docs/axKit/apps-of-7.md`).
+4. Pictures and files sent to a model that takes them, a design of its own. (A model's tools are answered for axAI,
+   section 8.)
 5. Whether a reply is spoken a sentence at a time (proposed) or as each line ends, by ear.
 6. The sounds: a reply arriving and Done as axChatCloud's, or sounds of their own, by the maintainer's ear (rule 13).
 
@@ -1105,21 +1119,22 @@ The local system around it (model management, collections of records, the intake
 maintainer set it on 2026-11-30, is designed in `local-system.md`; the order of the work is `docs/axKit/road-to-6.1.md`.
 The priorities list's item "axChatLocal (name to settle)" holds the analysis this specification came from.
 
-**Decided and not built** (the maintainer, 2026-12-25; `docs/axKit/plan.md`, "The decisions of 2026-12-25"):
-axChatLocal and axChatCloud become **one axChat** (`docs/axKit/plan.md`, phase 3): Claude Code is one kind of
-connection beside a local server; a conversation never moves between a local and a cloud connection; the two
-backends stay two projects that never reference each other, and this app's backend alone holds an HTTP client
-(root rule 8 keeps its count and its terms); each layer of phase 3 writes its table once for axChat and the two
-windows merge at layer e, nothing by a patch before the framework. Neither kind of connection is trusted, and a
-connection to a local model least of all (his words: "it is running a model that cannot be trusted"): the model
-runs no tools (CH-6.3), and a server given to a model would be given by the user's own hands, with an agreement of
-its own. The server program of a connection is a kept command line (bundle SPEC.md AX-11.21). The kept local
-conversations may rest in an encrypted database (his answer of the evening of 2026-12-25; bundle SPEC.md
-AX-11.25; built in layer e), which makes this app no protected app (`docs/axKit/trust.json`): a kept
-conversation is saved into the encrypted database or as a plain file, by one setting and never by a state on a
-message. Programs have the full API on the plain conversations; the encrypted database is invisible to them,
-with no name and no count; and while it is unlocked and open in a window, that window is closed to programs
-whole. The password is asked only after the user's own key. Until the merge, this app, its folders and this document are as written above.
+**Decided and not built** (the maintainer, 2026-12-25 and 2026-12-31; `docs/axKit/apps-of-7.md`, axAI;
+`docs/axKit/plan.md`, phase 3): axChatLocal, axChatCloud and axMCP become **one axAI**, in one window.
+
+- Claude Code is one kind of connection beside a chat server. A conversation never moves from one connection to
+  another. The two backends stay two projects that never reference each other, and this app's backend alone holds an
+  HTTP client. Each layer of phase 3 writes its table once for axAI, and the windows merge at layer e, nothing by a
+  patch before the framework.
+- No connection is trusted, and one to a local model least of all (the maintainer's words: "it is running a model that
+  cannot be trusted"). A model gets tools only from the user's own hands: one form for each chat model gives it
+  Closed, Read or Read and control over every MCP server and over axKit's own tools. The server program of a
+  connection is a kept command line (bundle SPEC.md AX-11.21).
+- axAI is protected ("In 7"). This takes the place of the answers of 2026-12-24 and 2026-12-25 that this app is
+  ordinary and that programs reach its plain conversations. The password of the encrypted conversations is asked only
+  after the user's own key (bundle SPEC.md AX-11.25).
+
+Until the merge, this app, its folders and this document are as written above.
 
 **Decided and not built** (the maintainer's answers of 2026-12-31; `docs/axKit/plan.md`, phase 4): the one page that
 sets up a local connection.

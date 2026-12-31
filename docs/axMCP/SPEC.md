@@ -21,6 +21,24 @@ number, check, choice, a long text for anything structured); Enter changes a fie
 result opens as a notice text with the bundle's reading keys; Ctrl+J opens the raw JSON in axJSON. A resource is read
 with Enter; a prompt is filled and fetched like a tool.
 
+## In 7
+
+Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+
+- **Becomes**: two one-page forms of axAI, with axChatCloud and axChatLocal, at layer e of phase 3, in release 6. One form
+  installs the MCP servers, turns them on and off and removes them; one form for each AI, a named entry, gives it Closed,
+  Ask, Read or Read and control over axKit's own tools, and Closed, Ask or Allowed over each server made by others. A
+  question about a tool starts on No, then this once, this conversation, always. It is redesigned from the ground, with
+  no MCP editor and no form nested in a form.
+- **Local or connected** (rules 1 and 3): connected, as all of axAI is. A server is an outside program that acts on its
+  own terms.
+- **Protected or ordinary** (rule 11): protected, closed to every program for good.
+- **Keeps** (rules 7 and 9): the list of servers, inside axAI's own encrypted file, the shared list with axList's keys,
+  sections and filters. It is not a list of axList's, where a program the user allows may change an item: a server's
+  entry holds the command that starts it (the maintainer, 2026-12-31). Every MCP tool is one row of the same shape.
+- **Leaves it**: a tool's arguments, to the server the user or a model calls.
+- **The hold** (rule 6): the list of servers is held by axAI's window, and no program changes it.
+
 ## 2. Goals and non-goals
 
 - G1. Every server Claude Code knows on this computer, plus the user's own, in one list, by name, with where it came
@@ -341,15 +359,17 @@ the audit's list, the maintainer's to refuse). It stays a standard app in every 
 Built: MP-1 to MP-10. Its NVDA pass runs through `nvda-pass.ps1 axMCP`; what every NVDA pass found is
 `docs/axKit/nvda-test-record.md`, and what is owed a hearing is what `tools\owed.ps1` prints.
 
-**Decided and not built** (the maintainer, 2026-12-25; `docs/axKit/trust.json`, axMCP; `docs/axKit/plan.md`, the
-permissions' statement 48a and "The designs owed before layer a"). Nothing above changes until it is built.
+**Decided and not built** (the maintainer, 2026-12-25 and 2026-12-31; `docs/axKit/trust.json`, axMCP;
+`docs/axKit/plan.md`, the permissions' statement 48a and "The designs owed before layer a"). Nothing above changes
+until it is built.
 
-1. axMCP stays an ordinary app under the permissions of phase 3 (his answer on the analysis he asked for).
+1. axMCP is an ordinary app under the permissions of phase 3 (the answer of 2026-12-25) until it joins axAI at layer e,
+   which is protected ("In 7").
 2. A server's starting line is a kept command line: who may change it, the grave alert of a program's change,
-   the first start that is his hands' alone and the yes kept in axHome's encrypted database, which this window
-   asks, are bundle SPEC.md AX-11.21. axMCP's own part: a line that a program proposed says so in its row for good.
+   the first start that is his hands' alone and the yes, kept in axSettings' encrypted record of agreements, are
+   bundle SPEC.md AX-11.21. axMCP's own part: a line that a program proposed says so in its row for good.
 3. The question before a server's start (MP-2.1a) says where the server's definition came from, a folder's own
-   file among them; and an agreement to start a server counts for one client alone, so that a model given that
-   server asks again (his yes to both, the night of 2026-12-25).
+   file among them; and an agreement counts for one chat model alone, so that another model given that server asks
+   again (his yes to both, the night of 2026-12-25; for each chat model, 2026-12-31).
 4. Moved out of 6 on 2026-12-25: a secret named in a server's starting line and filled from the protected store.
    A token in an environment variable serves until then (MP-1.3).

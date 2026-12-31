@@ -23,6 +23,21 @@ kept in the window's history: the status bar shows the newest, Ctrl+Z takes them
 is one item away (Open with, Properties, the Windows menu). The window is reached from the other windows on the
 folder of the file or project in hand, and sends back. It works entirely offline (bundle G6).
 
+## In 7
+
+Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+
+- **Becomes**: itself, axFile, with axMedia's player at layer e of phase 3, in release 6. The folder list itself plays: a
+  play key on the file in focus, the folder plays on as its playlist, play keys only where none of axFile's are, and a
+  short status of what plays. In 7, zip and unzip (AF-4.12) move to axZip.
+- **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
+- **Protected or ordinary** (rule 11): ordinary.
+- **Keeps** (rule 7): no database; its bookmarks and its Open with programs are in its settings.
+- **Leaves it**: a file the user opens, handed to Windows or to another app; a page of the Help menu, to the browser. A
+  script of the user's own among the Open with programs (AF-4.11) becomes a workflow that takes the file, since axWorkflow
+  alone runs scripts.
+- **The hold** (rule 6): it opens no file to edit and holds none. A file that another window holds is that window's.
+
 ## 2. Goals and non-goals
 
 - **G1 One list, native.** A list box NVDA reads item by item, a status bar, the bundle's notices; no tree, no grid,
@@ -31,14 +46,15 @@ folder of the file or project in hand, and sends back. It works entirely offline
   program; the user learns one key, and the same key in both places.
 - **G3 One job.** Files and folders: listing, choosing, moving, naming, deleting, and undoing. Playing is axMedia's,
   reading is axRead's, editing is the editors'; axFile hands over and says nothing more than it has to (AF-D2).
+  Superseded for playing, 2026-12-31, not built: axFile plays the folder in its own list ("In 7").
 - **G4 Streamlined.** The plan's worry on record: a file tree's behaviour is endless. The operations are the ones
   named here and no more (AF-D5).
 - **G5 Nothing spoken unprompted** (AX-7.3), and nothing answered with silence: a command's result is one short
   announcement, a change of folder names the folder, a key that moves nothing says so (AF-3.1, AF-3.6); Recent
   operations is where the operations can be read again when wanted (AF-9.3).
 - **Non-goals.** A tree or a second pane of any kind (the address field and the folder list are the window, AF-2.1; the bookmarks are a notice on demand, AF-9.1); drag and drop; a properties dialog of our own; search across folders;
-  file type associations of our own (Windows' own, AF-D2); a player, a viewer or an editor inside the window (the
-  other apps'); a permanent delete (§7).
+  file type associations of our own (Windows' own, AF-D2); a player (until "In 7" is built), a viewer or an editor inside the
+  window (the other apps'); a permanent delete (§7).
 
 ## 3. Scenarios
 
@@ -962,6 +978,7 @@ and AxRead.Core; `MediaFiles` and `NaturalOrder` are shared in `AxKit.Core`.
   one player for the whole bundle, a viewer with the whole window and the editors' keys, a file manager with one job,
   and a list that mirrors what Explorer does. Shift+Enter is the viewer's own key, since it has no other meaning on a
   file in a list; the hand-overs are one window message (`AppMessage`, AM-D4), nothing on the network.
+  Superseded for playing, 2026-12-31, not built: the player joins this window ("In 7").
 - **AF-D3 The bookmarks and the history on demand, no pane.** The maintainer's decision of 2026-11-23 was two
   panes, the favorites and the current file tree, and no pane of operations; his word of 2026-12-20 (AF-D1, AF-D18)
   made the favorites the bookmarks, a notice on demand (Ctrl+B, AF-9.1), and left the address field and the list as
@@ -1139,8 +1156,9 @@ and b, and "The sittings before layer a, held 2026-12-25"). Nothing above change
    item list, filtered by kind; and in every Open and Save as. It takes the place of Windows' folder and file
    pickers in every window, at his word when it is built.
 3. A program added to Open with (AF-4.11) is a kept command line (bundle SPEC.md AX-11.21): changed only by his
-   own hands, its first start his hands' alone, the yes kept in an encrypted database of axHome, the main app.
+   own hands, its first start his hands' alone, the yes kept in axSettings' encrypted record of agreements.
 4. Moved out of 6 on 2026-12-25: every app's setting of where its window starts, with Start in (AF-2.1a) as the
    model. axFile keeps its own.
-5. The assistant's reading, not asked of him: in the list an encrypted database is one file, and Enter on it
-   opens axPass (`docs/axPass/SPEC.md`, section 10, point 6).
+5. In the list a database, plain or encrypted, is one file, and Enter on it opens the app its extension belongs to
+   (the maintainer, 2026-12-31; bundle SPEC.md AX-11.25).
+6. The player in the folder list, and zip and unzip moved to axZip, both of 2026-12-31, are "In 7" above.

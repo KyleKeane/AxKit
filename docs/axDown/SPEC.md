@@ -16,6 +16,23 @@ version one. Navigation by Markdown structure (headings and their levels, links,
 tables) is section 9, and everything else people expect of an editor (several files, colouring, a preview, spelling) is
 deliberately absent: those are other apps of the bundle or not wanted.
 
+## In 7
+
+Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+
+- **Becomes**: a part of axEdit, with axJSON, at layer e of phase 3, in release 6: one editor for Markdown, plain text
+  and JSON. The file decides: a key keeps one idea in every file, and the file's type says what the unit is.
+- **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
+- **Protected or ordinary** (rule 11): ordinary.
+- **Keeps** (rule 7): no database. A text file stays the file it is.
+- **Leaves it**: nothing but the file the user saves, and a page of the Help menu they open in the browser.
+- **The hold** (rule 6): the open file is held from opening to closing. Another program changes a passage only by the
+  window's own commands, each heard. AD-3.6, the question about a change from outside, goes with it.
+- **Its keys** (entry E): Ctrl+H the next heading, Ctrl+1 to Ctrl+6 the next at that depth, Ctrl+K a link and nothing
+  else, Ctrl+P a paragraph and nothing else, Ctrl+Enter another of what the caret is in. Alt+Shift+Right and Left move the
+  whole section the caret is in a level deeper or shallower; one heading line's own level is in the Format menu. A key
+  whose kind the file has none of says so in a few words, and the caret stays.
+
 ## 2. Goals and non-goals
 
 - **G1 A plain Windows edit field.** The editor is the native EDIT control, the control NVDA reads best: characters,
@@ -214,7 +231,7 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
   that another program has made since is a changed file too: reloaded on coming back with nothing unsaved, and
   asked about at the save, "<name> was made by another program since you opened it. …". No merging,
   which is git's work, and no deleted-file case (a file that is gone is simply not compared). The same in axJSON,
-  the same shell.
+  the same shell. This goes when the open file is held ("In 7"; decided 2026-12-31, not built).
 - AD-3.7 A file over 32 MB is refused with a notice, since the EDIT control stops being usable long before that, and
   so is a file that is not text: one whose decoded text holds a NUL character (a PNG, UTF-16 without a mark), since
   the EDIT control keeps only the text before the first NUL and a save would write that truncation back. A file that
@@ -790,4 +807,5 @@ the off-screen probe approach of axChatCloud checks layout and keys without dist
   through axTemplate's own launcher and its keys; whether this app's own templates of AD-13 (a link, a table, a
   code block) go with the menu item was not asked of him. In layer b the read-only Markdown element of every
   form, notice and alert takes its heading jumps from this window's, and the place picker of `AxKit.Forms`
-  takes the place of the Windows file picker in Open and Save as (AD-3), at his word when it is built.
+  takes the place of the Windows file picker in Open and Save as (AD-3), at his word when it is built. The join into
+  axEdit and the hold of the open file, both of 2026-12-31, are "In 7" above.

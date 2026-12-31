@@ -26,6 +26,19 @@ file's renderer know). What the content pane shows is chosen by the file's kind 
 (AP-7): a text file's text, an archive's listing, a document's text, and for any other file the readable text inside
 it, so that every file shows something and the details say what it is.
 
+## In 7
+
+Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+
+- **Becomes**: itself, axRead, with the text of a file taken out as Markdown, the first work of 7 (section 10).
+- **Local or connected** (rule 1): local. A picture's text is read by Windows' own reader, on this computer. Its update
+  and report requests move to axNetwork (rule 1's table).
+- **Protected or ordinary** (rule 11): ordinary.
+- **Keeps** (rule 7): no database; its settings alone.
+- **Leaves it**: the file, handed to axEdit at Ctrl+E.
+- **The hold** (rule 6): it holds nothing. It shows the copy it read and says that copy's time, and other programs may
+  change the file meanwhile. The reload by itself on coming back (AP-2.4) goes.
+
 ## 2. Goals and non-goals
 
 - **G1 One text, native.** A read-only EDIT control NVDA reads line by line, a status bar, the bundle's notices
@@ -123,7 +136,8 @@ it, so that every file shows something and the details say what it is.
   when axJSON's outline is shared (§9).
 - AP-2.4 **Reload** (Session → Reload, F5): the file read again, the caret on the same line and column, "Reloaded"; and
   on coming back to the window, when the file's write time moved, the same by itself, "Reloaded, <name> changed on
-  disk" (axDown AD-3.6, the branch with nothing unsaved, since nothing is ever unsaved here). Reload is act: for a
+  disk" (axDown AD-3.6, the branch with nothing unsaved, since nothing is ever unsaved here); the reload by itself goes
+  ("In 7"; decided 2026-12-31, not built). Reload is act: for a
   picture it starts Windows PowerShell to read its text (AP-7.2, item 4), a program, so an AI assistant's run of it
   through axKit Tools asks the user first (bundle `docs/axKit/mcp.md` MC-D7, 2026-12-16); the user's own F5 is as it
   was.
@@ -387,4 +401,5 @@ details' lines, AP-6), and the shell's read-only mode adds the Details list unde
   axRead becomes a tool that extracts a file's text into structured Markdown, a PDF's text included (the plan's
   "Not planned: a PDF reader" changed with it): the first work of 7 and no part of 6, built on layer e's
   Markdown view, its specification written during 6 (his later answer of the same day). The app took its name
-  axRead with the other names of 7 (`docs/axKit/apps-of-7.md`), the rename alone, changing no behaviour.
+  axRead with the other names of 7 (`docs/axKit/apps-of-7.md`), the rename alone, changing no behaviour. That it
+  holds nothing and says its copy's time, of 2026-12-31, is "In 7" above.

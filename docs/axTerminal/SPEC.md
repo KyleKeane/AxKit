@@ -23,7 +23,26 @@ command is done and with what exit code, which is spoken with the chimes the use
 
 It is not a terminal emulator with a screen: a program that takes the screen over (an editor, a pager, a monitor)
 gets its page shown in place of the transcript while it holds the screen, and nothing of it enters the transcript
-(AT-9); programs that print and ask are the transcript's. It works entirely offline (bundle G6).
+(AT-9); programs that print and ask are the transcript's. axTerminal's own code works entirely offline
+(bundle G6); the shell's commands reach what they reach.
+
+## In 7
+
+Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+
+- **Becomes**: itself, axTerminal, and the one place where a command runs, from release 6 on. Every command of a workflow
+  comes here through one function, where it is flagged, asked and stopped by the switches (`docs/axWorkflow/SPEC.md`,
+  "In 7").
+- **Local or connected** (rules 1, 2 and 8): connected, since the shell's commands reach what they reach, on their own
+  terms. With the network switch off, a command from a workflow is refused; a program the user runs here can still
+  reach the network, and axKit says so as the switch is turned off. Its update and report requests move to axNetwork
+  (rule 1's table).
+- **A key it keeps back**: F6 goes to a request that waits for an answer, in every window, and here over a full-screen
+  program too, which no longer gets it (the maintainer, 2026-12-31).
+- **Protected or ordinary** (rule 11): ordinary.
+- **Keeps** (rule 7): no database; its settings alone.
+- **Leaves it**: the command, to the shell; what the command sends is that program's own.
+- **The hold** (rule 6): nothing to hold; it opens no file.
 
 ## 2. Goals and non-goals
 
@@ -793,7 +812,7 @@ applies the mirror's edits and maps the caret; writes go through the paced queue
      analysis he asked for: what is dangerous in it is what runs).
   2. A shell's starting line, a shell of the user's own among them (AT-1.6a), is a kept command line: changed
      only by his own hands, a program's change of one raising, in 6, a grave alert that he answers on the spot;
-     its first start is his hands' alone, and the yes rests in an encrypted database of axHome, the main app,
+     its first start is his hands' alone, and the yes rests in axSettings' encrypted record of agreements,
      which this window asks.
   3. A text a program sends to the shell stays the alert of Run commands, and its standing answer, "Allow every
      text a program sends here until this session ends", becomes a grave answer, in layer b.
@@ -802,3 +821,4 @@ applies the mirror's edits and maps the caret; writes go through the paced queue
      its field's Send and guard move into the conversation window.
   5. The four choices he made on 2026-12-21 about an AI assistant's request held behind the screen view
      (AT-9.11) are built in layer b, on the alert that takes the request area's place.
+  6. axTerminal as a connected app, and the commands of workflows run in it, both of 2026-12-31, are "In 7" above.

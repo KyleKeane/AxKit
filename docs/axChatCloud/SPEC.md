@@ -14,6 +14,23 @@ The app is **not** a terminal emulator, and it shows none of Claude Code's own s
 
 Every copy, the Microsoft Store's included, and axHelp's conversation run Claude Code over its stream (SM-9.5, SM-9.6).
 
+## In 7
+
+Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+
+- **Becomes**: a part of axAI, with axChatLocal and axMCP, at layer e of phase 3, in release 6
+  (`docs/axChatLocal/SPEC.md`, section 8). Add axKit to Claude Code moves there from every window.
+- **Local or connected** (rules 1 and 3): connected, always. A chat says which AI gets the words. With the AI switch or
+  the network switch off, Claude Code does not start. Its update and report requests move to axNetwork (rule 1's table).
+- **Protected or ordinary** (rule 11): protected, closed to every program for good. Only a request comes in, from axHelp
+  or by the user's own key, and nothing goes back.
+- **Keeps** (rules 7 and 11): no conversation of its own. Claude Code keeps them in its own files, which axKit cannot
+  seal, and axAI says so.
+- **Leaves it**: the words of a conversation, to Claude Code and through it to Anthropic; a tool's arguments, to the MCP
+  server the user gave it.
+- **The hold** (rule 6): nothing to hold; it opens no file to edit. Claude Code changes a file that an axKit window holds
+  only through that window.
+
 ## 2. Goals and non-goals
 
 Goals:
@@ -634,7 +651,7 @@ Claude Code is on the owed page (`tools\owed.ps1`, from `docs/axKit/owed.json` a
 which are not shown over the stream, `stream-mode.md` section 6, among them).
 
 Decided and not built (the maintainer, 2026-12-25; `docs/axKit/plan.md`, "The decisions of 2026-12-25"):
-axChatCloud and axChatLocal become one axChat at layer e of phase 3, the merge written once in
+axChatCloud, axChatLocal and axMCP become one axAI at layer e of phase 3, the merge written once in
 `docs/axChatLocal/SPEC.md`, section 8's "Decided and not built" (the plan: `docs/axKit/plan.md`, phase 3), with
 Claude Code read through its adapter as today (root rules 12 and 13). A cloud conversation cannot rest in an
 encrypted database, as a local one may (his answer of the evening of 2026-12-25; bundle SPEC.md AX-11.25): Claude

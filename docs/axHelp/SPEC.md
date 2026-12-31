@@ -17,6 +17,20 @@ command `axHelp`; a background process from sign-in, as axOpen and axClipboard. 
 Code, Anthropic's program, does the work under the user's own account and Anthropic's terms, with axChatCloud's own
 agreement (AX-11.4) asked the first time.
 
+## In 7
+
+Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+
+- **Becomes**: itself, axHelp, rebuilt local in phase 4 with no AI in it (`docs/axKit/local-help.md`). Its Claude Code
+  part goes, and a conversation with Claude is axAI's.
+- **Local or connected** (rules 1 and 4): local. Its update and report requests move to axNetwork (rule 1's table).
+- **Protected or ordinary** (rules 4 and 11): protected. No axKit Tools, no MCP and no API ever reads or controls it. The
+  axHelp app alone holds more than a window's permissions; a window's own axHelp, a later design, never does.
+- **Keeps** (rule 7): nothing past its window; a log of questions is a switch, off at first.
+- **Leaves it**: a request the user sends to axAI, one way, with nothing back; the name of a workflow offered to it, to
+  axWorkflow, which runs it.
+- **The hold** (rule 6): nothing to hold; it opens no file to edit.
+
 ## 2. Goals and non-goals
 
 - G1. One key from anywhere, and the conversation is there, in the state the user left it.
@@ -24,7 +38,8 @@ agreement (AX-11.4) asked the first time.
 - G3. Fast by default: axHelp's own model, the fast one, whatever Claude Code's default is; a stronger model only for
   work that needs it, through a subagent (HE-2.4).
 - G4. Decoupled from the user's projects: its own folder, its own conversations, its own permissions.
-- Non-goal: a print-mode answer in a notice. That is Shift+F1 in every window (`docs/axKit/ai-help.md` AH-6).
+- Non-goal: a print-mode answer in a notice. That is Shift+F1 in every window today (`docs/axKit/ai-help.md`
+  AH-6), and AI help is retired (rule 5 of `docs/axKit/apps-of-7.md`; decided 2026-12-31, not built).
 
 ## 3. Scenarios
 
@@ -269,10 +284,10 @@ agreement (AX-11.4) asked the first time.
   the conversation take none either. In a test run alone, a second start's `--selection <words>` hands the words as
   the hotkey would (`tests/scripts/axHelp/04-the-selection-in-the-message.txt`); the switch is compiled into the
   Test build alone (`docs/axKit/test-build.json`), and Release has none of it.
-- HE-2.11 **The conversation follows AI help's off switch** (the maintainer's answer of 2026-12-31, "Yes, off means
-  off"; decided, not built): with AI help off, axHelp's Claude Code does not start either. An app's
-  own value for AI help wins over axKit's, and the switch that stops AI in all of axKit wins over both (bundle SPEC.md
-  AX-5.13).
+- HE-2.11 **The conversation follows the off switch of AI** (the maintainer's answer of 2026-12-31, "Yes, off means
+  off"; decided, not built): with AI help off, axHelp's Claude Code does not start either. Once AI help is retired, it
+  follows the one switch that stops AI in all of axKit (bundle SPEC.md AX-5.13). The local axHelp has no AI, and keeps
+  working with that switch off (rule 8 of `docs/axKit/apps-of-7.md`).
 
 ### HE-3 Screenshots and pictures
 
@@ -476,7 +491,7 @@ until it is built.
 
 1. axHelp becomes local and self-contained, in place of the conversation with Claude described above: the plan
    is `docs/axKit/local-help.md`, built in phase 4, its decisions D1 to D8 all answered. In 6 it is the stages 0 to 5 of that page and no more (his answer of the evening of
-   2026-12-25): its extras (the escalation to a network service by its name, the request templates filled in a
+   2026-12-25): its extras (the request templates filled in a
    discussion, a rule tree he edits, the recent activity of the apps as context) and the parsing of a plain
    question about a list moved out of 6, to 7.
 2. axHelp is a protected app (`docs/axKit/trust.json`): in code it joins the list before the gate of layer a of

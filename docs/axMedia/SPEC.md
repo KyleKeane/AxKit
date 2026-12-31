@@ -20,6 +20,18 @@ program), from the Start menu, the Window menu and the command line. A start wit
 open hands them to that window rather than opening another (AM-1.2). A video's picture is drawn in an area at the
 top of the window. It works entirely offline (bundle G6).
 
+## In 7
+
+Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+
+- **Becomes**: the player inside axFile, at layer e of phase 3, in release 6. The folder list plays, and the folder is the
+  playlist (`docs/axFile/SPEC.md`, "In 7"). axMedia's own list, its queue and its window go.
+- **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
+- **Protected or ordinary** (rule 11): ordinary.
+- **Keeps** (rule 7): nothing but settings.
+- **Leaves it**: nothing.
+- **The hold** (rule 6): it reads a file to play it and holds none.
+
 ## 2. Goals and non-goals
 
 - **G1 One list, native.** A list box NVDA reads item by item, a status bar, the bundle's notices (AX-7.1).
@@ -316,11 +328,9 @@ events are posted back to it (AX-7.5).
 
 ## 9. Open questions
 
-- Keeping the queue for the next start, with a resume position per file (an audiobook resumed where it stopped; per
-  file in the settings, with a cap).
-- A `.m3u` or `.pls` file as the queue, from axFile's Enter or axMedia's Add files.
-- Whether axFile should carry remote keys for the player (pause, what is playing) sent through the hand-over; decided
-  against so far, since an answer back would need a second message (AM-D4).
+- Closed, 2026-12-31: a queue kept for the next start, a playlist file as the queue, and remote keys in axFile. The queue
+  goes, and the player is axFile's ("In 7").
+- Whether an audiobook resumes where it stopped, a position for each file: axFile's to decide with the player.
 
 ## 10. Status
 
@@ -332,4 +342,4 @@ events are posted back to it (AX-7.5).
 - Decided and not built (the maintainer, the night of 2026-12-25; `docs/axKit/plan.md`, phase 3, layer b):
   the place picker of `AxKit.Forms`, made of axFile's address field and folder list, takes the place of the
   Windows file picker of Add files (AM-3.2), as of every Open in every window, at his word when it is built.
-  Nothing above changes until then.
+  Nothing above changes until then. The join into axFile, of 2026-12-31, is "In 7" above.

@@ -16,6 +16,19 @@ goes away. The programs are the ones the Start menu has: the desktop programs an
 alike. axOpen runs in the background from sign-in, with no window until the key is pressed and nothing in the
 taskbar. It works entirely offline (bundle G6).
 
+## In 7
+
+Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+
+- **Becomes**: itself, axOpen, with two more lists: the recent files and the recent folders, each its own list on its own
+  key, never one search filtered. A bare `AxKit.exe` opens axOpen (the assistant's recommendation, the maintainer's to
+  change).
+- **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
+- **Protected or ordinary** (rule 11): ordinary.
+- **Keeps** (rule 7): no database; its keys are in its settings.
+- **Leaves it**: the program, file or folder the user picks, handed to Windows to open.
+- **The hold** (rule 6): nothing to hold; it opens no file to edit.
+
 ## 2. Goals and non-goals
 
 - **G1 One key, one field.** From any program, the hotkey puts the focus in the search field with nothing typed, or
@@ -26,8 +39,10 @@ taskbar. It works entirely offline (bundle G6).
   the field keeps every editing key (AS-D2).
 - **G3 Fast.** The list is in memory when the key is pressed; a match is said before the next key is typed.
 - **G4 What the Start menu has, nothing more.** No web results, no files, no settings pages, no suggestions.
+  Superseded for files, 2026-12-31, not built: recent files and recent folders get lists of their own ("In 7"). The
+  search of programs stays as it is.
 - **G5 Nothing spoken unprompted** (AX-7.3) beyond the match after typing, which is the answer to the typing (AS-3.2).
-- **Non-goals.** Files and folders (axFile has them), web search, a calculator in the field, commands with arguments
+- **Non-goals.** Files and folders (axFile has them; the recent ones are "In 7"), web search, a calculator in the field, commands with arguments
   (axTerminal), pinning or groups, a tray icon (§9), a taskbar button while hidden.
 
 ## 3. Scenarios
@@ -378,7 +393,7 @@ axOpen before it changes anything, starts it hidden afterwards, and its removal 
   setting flips, plain .NET (`Microsoft.Win32.Registry`), in the place Task Manager's Startup apps lists; a shortcut
   would need the shell's link interfaces for the same effect.
 - **AS-D5 The name.** axOpen, chosen over AxLaunch and AxRun: a stand-in for the Start menu's search.
-- **AS-D7 A simple list of apps.** What was closed lately in an axKit window (AS-2.5, the user's ask of 2026-11-22) was taken out of the search on 2026-12-18 at the maintainer's word, "just a simple list of apps": the files and folders among the programs were confusing. A recent file is found in the app that opens it, through that app's recents, and the Window menu's Recently closed (AX-9.4) is as it was. A window of its own for recent files, axRecent, is in `docs/axKit/plan.md`. The number AS-2.5 is not used again.
+- **AS-D7 A simple list of apps.** What was closed lately in an axKit window (AS-2.5, the user's ask of 2026-11-22) was taken out of the search on 2026-12-18 at the maintainer's word, "just a simple list of apps": the files and folders among the programs were confusing. A recent file is found in the app that opens it, through that app's recents, and the Window menu's Recently closed (AX-9.4) is as it was. Recent files and recent folders become lists of their own in axOpen, each on its own key ("In 7"). The number AS-2.5 is not used again.
 - **AS-D8 The apps of axKit are in the list.** The maintainer's ask of 2026-12-18: some apps of axKit were not found by axOpen's search. The list was the shell's Applications folder alone, and the Store's package has a Start menu entry for eight apps (the `StoreEntry` marks of `Dispatch.Apps`), a copy that is not installed none. The apps now come from `Dispatch.Apps` at each read, one row for each, started by their verb (AS-2.3) and never as administrator; nothing is kept in a file and no setting is added.
 
 ## 8. Testing
@@ -417,6 +432,6 @@ apps and the shell's own ids), the wiring and the installer. What every NVDA pas
 **Decided and not built** (the maintainer, 2026-12-21 to 2026-12-25; `docs/axKit/plan.md`, phase 3, layer c).
 Nothing above changes until it is built. In layer c one small background process holds every key that works in
 any program and is the one Startup entry: axOpen's window comes up from it, as axClipboard's, axHelp's and
-axTemplate's launcher do, the launch sequence (AS-4.5) its contract, and one more global key, decided at that
-layer's sitting, opens axHome, the main app. Running an automation from any program (AS-4.4, Ctrl+Shift+Slash)
-stays not built and is no part of 6.
+axTemplate's launcher do, the launch sequence (AS-4.5) its contract. That process has no window (2026-12-31).
+Running an automation from any program (AS-4.4, Ctrl+Shift+Slash) stays not built and is no part of 6. The recent
+files and the recent folders, of 2026-12-31, are "In 7" above.

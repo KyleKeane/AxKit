@@ -3,8 +3,7 @@
 axList is an app of the axKit bundle (`docs/axKit/SPEC.md`): tasks and lists as a folder of small JSON files, for a
 blind developer who uses the NVDA screen reader. It is an item app: its window, keys, field types and file format are
 the shared ones of `docs/axKit/item-apps.md` (cited as IA-n.m and not repeated), and this document holds only what is
-axList's own. axList, for lists to remember and to arrange, is parked for later (`docs/axKit/plan.md`); what is to
-do belongs here.
+axList's own. axList is every list, from a plain one to full task management.
 Requirements are numbered `TK-n.m` and decisions `TK-Dn`. In axList's code and documents, "SPEC.md" means this file.
 
 ## 1. Summary
@@ -18,12 +17,27 @@ too, the bundle's keys, AX-8.2).
 Ctrl+Enter marks a task done; Space selects an item, and Ctrl+Enter, Delete and a list's actions then act on all the
 selected ones (TK-4.4, TK-4.7).
 
+## In 7
+
+Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`; the detail is at the end of section 8.
+
+- **Becomes**: itself, axList, with sections inside a list. Its actions that run a program or fill in a command move to
+  axWorkflow: an action names a workflow and holds no command of its own.
+- **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
+- **Protected or ordinary** (rule 11): ordinary. A window with an encrypted list unlocked is closed to programs whole.
+- **Keeps** (rule 7): each list in one file, a zip of its items, plain or encrypted, with an extension of axList's own.
+- **Leaves it**: the name of a workflow and the item's values, to axWorkflow; a link in an item, to the browser, at the
+  user's own key (the assistant's recommendation, theirs to change).
+- **The hold** (rule 6): the whole list is held from opening to closing. The item the user is on changes only by the
+  window's commands; any other at once, under the window's permission.
+
 ## 2. Goals and non-goals
 
 - **G1 Tasks with dates.** Start and due dates as dates, done as a check, notes, priority, links to other items.
 - **G2 One view of everything to do.** All tasks and the smart lists, read from the files every time.
 - **G3 The files are the truth.** Every item can be opened in axJSON (Ctrl+J), changed by a script or an AI system,
-  and synced by whatever syncs the user's files (bundle B-15).
+  and synced by whatever syncs the user's files (bundle B-15). This holds until a list is one file held by its window
+  ("In 7"); then a program changes an open list through the window.
 - **G4 As simple as axFile.** The shape of IA-2, nothing more in the first version.
 - **Non-goals for the first version.** Reminders that sound at a time, rules that act on their own (TK-6), recurring
   tasks, sharing. The format leaves room for them.
@@ -675,11 +689,12 @@ AF-13.3), and nothing of the window knows them: it shows and changes each by its
 
 ## 6. Later: rules (automation)
 
-Recorded so the format has room; not built. A rule is a file `<name>.rule.json` in the top
-folder: **when** (a date field reaches a day, an item is marked done, an item is added to a list), **if** (the same
+Recorded so the format has room; not built. A rule rests with axList's own data and is no loose file (rule 7 of
+`docs/axKit/apps-of-7.md`); whether in its list's file or in one of axList's waits for the build. It says
+**when** (a date field reaches a day, an item is marked done, an item is added to a list), **if** (the same
 conditions as a smart list), **then** (set a field, move the item to a list, make a new item from a template, sound a
-reminder through the bundle's notices). Rules run only while axList runs, or from axOpen's background process when
-reminders come; that choice waits for the build.
+reminder through the bundle's notices). Rules run only while axList runs, or from the one background process of
+layer c, which has no window, when reminders come; that choice waits for the build.
 
 ## 7. axList's own keys
 
@@ -1133,17 +1148,16 @@ now: "Build it now". Code: `src/AxList/TaskForm.QuickAdd.cs`, the pure half `AxL
   typed for a list without them, so the form stays one shape (TK-10.5); a title's date words are not read in this
   title, since the dates have their own boxes. The list remembered is a folder's name in axList's settings, the place
   `KeepRecent` writes the window's other remembered things.
-- **TK-D21 Ctrl+0 for a level above 1, if one ever comes** (the user, 2026-11-11): no heading above level 1 exists.
-  If a level above Your lists, Smart lists and the rest is ever added, Ctrl+0 at a top
-  level goes between those headings, as Ctrl+1 does between its own. All tasks is Alt+0 (bundle AX-8.18, a place of
-  the window on Alt and a digit).
+- **TK-D21** Withdrawn, 2026-12-31: it kept Ctrl+0 for a heading level above 1. Ctrl with a number is the action keys
+  alone, and sections have one level (point 5 below). All tasks is Alt+0 (bundle AX-8.18, a place of the window on
+  Alt and a digit).
 
-**Decided and not built** (the maintainer, 2026-12-25; bundle SPEC.md AX-11.24 and AX-11.25;
+**Decided and not built** (the maintainer, 2026-12-25 and 2026-12-31; bundle SPEC.md AX-11.24 and AX-11.25;
 `docs/axKit/trust.json`). Nothing above changes until it is built.
 
-1. axList is an ordinary app under the permissions of phase 3. A program's change of a list is to wait in the
-   standard inbox; that inbox moved out of 6, to 7, and until it is built a program's change is taken as section
-   7c says.
+1. axList is an ordinary app under the permissions of phase 3. A program's change of an item the user is not on goes in
+   at once when the window's permission allows it: said, logged and taken back by Ctrl+Z. No inbox holds such a change
+   (2026-12-31). Until it is built a program's change is taken as section 7c says.
 2. A list is one file, a zip of its items, and never a folder; an open list is held whole by its window (his yes of 2026-12-31; bundle AX-11.24 and
    AX-11.25). A list may be an encrypted database, a sealed list (his words of that day: "can we have a split of encrypted
    lists and decrypted lists ... the full api and just the data access is locked for encrypted lists"; his answer
@@ -1158,18 +1172,25 @@ now: "Build it now". Code: `src/AxList/TaskForm.QuickAdd.cs`, the pure half `AxL
    choices), picked before the password is typed; a window with an unlocked sealed list is said to be in use;
    and the database commands (New, Add from elsewhere, Remove from the list, Encrypt, Remove encryption, Lock,
    Export a copy) stand in Actions under the names every app uses.
-3. An action of a list is a kept command line: its yes, kept in axHome's encrypted database, which this window
-   asks, and the question while that database is locked are bundle SPEC.md AX-11.21.
-4. One editor at a time (his answers of the same night; the same section of the plan): a program's change of an
-   item he holds with unsaved edits is refused at once with the outcome "held by his edit" and logged, so that
-   the program may try again after his save; a list gone out of date stays still and says so with one short
-   sound, and F5 updates it and keeps his row; and of two axList windows on the same item the second is
-   read-only and offers to go to the first. The parts are the bundle's, built with layers a, b and e.
+3. An action that runs a program, or puts a command into axTerminal, names a workflow of axWorkflow in place of the
+   command (2026-12-31). Commands and scripts are axWorkflow's alone (`docs/axWorkflow/SPEC.md`, "In 7"). The actions
+   that set a field, move the item or open something stay in the list.
+4. The hold (2026-12-31; bundle SPEC.md AX-11.24): the whole list is held from opening to closing. The item the user is
+   on changes only by the window's own commands, each heard, and while it has unsaved edits a program's change of it is
+   refused with the outcome "held by his edit" and logged, so that the program may try again after the save. A list
+   gone out of date stays still and says so with one short sound, and F5 updates it and keeps the user's row. Of two
+   axList windows on the same list the second is read-only and offers to go to the first. The parts are the bundle's,
+   built with layers a, b and e.
+5. Sections inside a list, of one level (2026-12-31), the same in the list of lists. Typing jumps by name.
+   Ctrl+Shift+Up and Ctrl+Shift+Down go to the section before or after; Alt+Up and Alt+Down move the item within its
+   section; Alt+Shift+Up and Alt+Shift+Down move the whole section, as built; Ctrl+M moves an item to a section the
+   user chooses. The level jumps Ctrl+1 to Ctrl+3 and Ctrl+Shift+1 to Ctrl+Shift+3 leave the list of lists:
+   Ctrl with a number is the action keys alone.
 
 ## 9. Open questions
 
-- Reminders (TK-6) need a process that runs when the window is closed. axOpen's is the candidate, which would make
-  axList's rules a second use of the background process.
+- Reminders (TK-6) need a process that runs when the window is closed: the one background process of layer c, which has
+  no window.
 - How a link is set (IA-4.2's search over the titles) across lists, and whether All tasks shows the items that wait
   on others. A list for a project's work names what it waits on in its field Waits on (TK-5a.1), and its release in
   work order is a smart list (TK-5a.2).

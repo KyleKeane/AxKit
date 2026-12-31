@@ -18,6 +18,24 @@ input fields, one per value: a text field for a string or a number, a check box 
 group for an object, laid out from a template when the file is one the app knows and from the document's own keys
 otherwise. Native fields mean NVDA reads them by itself, and the caret cannot leave a value.
 
+## In 7
+
+Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+
+- **Becomes**: a part of axEdit, with axDown, at layer e of phase 3, in release 6: one editor for Markdown, plain text
+  and JSON. The file decides: a key keeps one idea in every file, and the file's type says what the unit is. Format and
+  its repairs go with it.
+- **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
+- **Protected or ordinary** (rule 11): ordinary.
+- **Keeps** (rule 7): no database. A JSON file stays the file it is.
+- **Leaves it**: nothing but the file the user saves, and a page of the Help menu they open in the browser.
+- **The hold** (rule 6): the open file is held from opening to closing. Another program changes a passage only by the
+  window's own commands, each heard.
+- **Its keys** (entry E): Ctrl+H the next key name and Ctrl+1 to Ctrl+6 the next at that depth, Ctrl+Enter another of what
+  the caret is in (the next value of an array, or a member chosen from those the object can have), and Ctrl+S alone
+  saves. Ctrl+D opens the values to choose from; the keys that stepped through them, and Ctrl+M, go. A key whose kind the
+  file has none of says so in a few words, and the caret stays.
+
 ## 2. Goals and non-goals
 
 - **G1 Two views, one document** (structured mode planned). Raw mode and structured mode edit the same text; switching
@@ -297,6 +315,8 @@ edit control holds it, every input is accepted without an exception, and the rep
   per type is small and is the seam that existed already: the outline that finds the elements, the key pairs
   (`TextJump`), the Navigation menu made from them, and the type's own commands. Tabs for several files in one window
   were considered and dropped (B-14): one file per window, and the axKit menu (AX-9) lists the open windows.
+  One app per file type is superseded, 2026-12-31, not built: axEdit is the one editor ("In 7"). One file per window
+  stands.
 - **AJ-D5 The letters.** A letter keeps its meaning where the concept exists in both editors: L is a list in axDown and
   an array here, I an item in both. A letter with no counterpart is the type's own: K is a key here (a link in axDown,
   NVDA's letter; JSON has no links), E the error. O is Open in every editor window, so an object is J, the letter of
@@ -324,5 +344,5 @@ is the maintainer's to settle. The test plan is `docs/axJSON/nvda-test-plan.md`.
 
 **Decided and not built** (the maintainer, 2026-12-25; `docs/axKit/plan.md`, phase 3, layers a and b): the same
 two changes as every editor's, Insert template leaving this window's menu and the place picker taking the Windows
-file picker's place in Open and Save as, written once in `docs/axDown/SPEC.md`, section 10. Nothing above changes until
-it is built.
+file picker's place in Open and Save as, written once in `docs/axDown/SPEC.md`, section 10. The join into axEdit and
+the hold of the open file, both of 2026-12-31, are "In 7" above. Nothing above changes until it is built.
