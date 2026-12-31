@@ -69,11 +69,14 @@ none if at all possible and i do like the routing through the single app for sma
   - Through axNetwork's door: axAI (a cloud agent's program, a chat server, the model's download), axBrowse (pages),
     axMail (mail and messaging services), axData (web requests alone; sheets and databases are local), axPlan (only
     if a service's calendar is ever synced; local first), GitHub's side of Git (push, pull, issues).
-  - Programs the user starts, reaching what they reach: axTerminal's shell, axWorkflow's run steps, axUtility's
+  - Programs the user starts, reaching what they reach: axTerminal's shell, axWorkflow's run steps, axUtilities'
     scripts; each start the user's act, shown in axNetwork as a program that may reach the network.
   - axKit's own, shared by all: the update check and download, the report sender.
 
 ## The apps
+
+From one app to another (2026-12-31): one key in every window opens a short list of the apps, and an app's letter
+below opens it; the Ctrl+F and Ctrl+Shift+F keys of today's Apps menu go.
 
 - **A, axAI**: every conversation with an AI, and every AI's permissions
   - Core features
@@ -81,6 +84,13 @@ none if at all possible and i do like the routing through the single app for sma
       connection and never moves between local and cloud.
     - The MCP servers' tools: see what a server offers, run a tool by hand, give a tool to an AI.
     - The one list of every AI's grants (above), and AI help's settings.
+    - One window (his answers of 2026-12-31): the MCP servers and the grants are two one-page forms over it, never a
+      window of their own: one form installs, turns on and off and removes the servers; one form for each chat model
+      gives it None, Read or Read and control over every server and over axKit's own tools. No MCP editor inside axAI
+      and no editor nested in a form: a server's file is made in axList from a template, or in axEdit. axMCP is
+      redesigned from the ground into these forms. Where every MCP tool is kept (one folder, some locked as axKit
+      Tools, some configurable as axUtilities') is an open design.
+    - A sensitive app as a whole: a joined app takes the strictest flag of its parts.
   - From the codebase
     - axChatCloud (`src/AxChatCloud`, the conversation window over Claude Code's stream) and axChatLocal
       (`src/AxChatLocal`, a local server, kept conversations, the model download), merged at layer e (item "axChat:
@@ -103,11 +113,16 @@ none if at all possible and i do like the routing through the single app for sma
 - **E, axEdit**: every text file
   - Core features: Markdown, plain text and JSON in one editor; navigation by heading, paragraph, list item and JSON
     structure; Ctrl+Enter adds a section or a list item; the line number on a key; JSON's Format and repair.
+  - The keys (2026-12-31): the file decides, dead simple. A key keeps one idea in every file ("the next unit of this
+    kind"), and the file's type says what the unit is; the keys every type shares are stated apart and unified as far
+    as they go.
   - From the codebase: axDown (`src/AxDown`) and axJSON (`src/AxJSON`), both on the text editor shell
     (`TextEditorForm`), joined at layer e.
 - **F, axFile**: files and folders, and playing them
   - Core features: one folder as a plain list; open, rename, delete, cut, copy, paste, new folder; play the folder in
-    view, audio and video, as an album or an audiobook.
+    view, audio and video, as an album or an audiobook. Played in the folder list itself (2026-12-31): a play key on
+    the file you are on, the folder plays on as its playlist, play keys only where none of axFile's are, a short status
+    of what plays; no list of the player's own.
   - From the codebase: axFile (`src/AxFile`); the player from axMedia (`src/AxMedia`), joining it (item "axFile plays
     a folder of audio and video").
 - **G, axGraph**: mind maps
@@ -162,12 +177,16 @@ none if at all possible and i do like the routing through the single app for sma
   - Core features: your shell's output as a transcript, your commands passed to it; a command an AI handed in says
     so first (rule 11).
   - From the codebase: axTerminal (`src/AxTerminal`), as it is.
-- **U, axUtility**: small tools and your own scripts
+- **U, axUtilities**: small tools and your own scripts
   - Core features: one list of small tools and scripts, each with a clear interface, run from the list or a key of
-    the user's.
+    the user's. A large collection of single-page utilities, each launched on its own: converters, number bases,
+    simple math (2026-12-31, his word: "axutilities should be plural ... the one place to try to gather extra little
+    bits of useful thngs"); each can have an MCP of its own, configurable.
   - From the codebase: New (the plan's custom keys to scripts).
 - **V, axVault**: passwords, secrets and templates
-  - Core features: passwords and secrets kept encrypted; templates put in where the caret is; encrypted folders.
+  - Core features: passwords and secrets kept encrypted; templates put in where the caret is; encrypted folders. One
+    meaning per key for every entry (2026-12-31): Enter opens it, Ctrl+Enter copies its main value, Ctrl+N makes one,
+    Delete archives it; a second value has its own key. Sensitive as a whole.
   - From the codebase: axPass (`src/AxPass`) and axTemplate (`src/AxTemplate`), joined (item "axPass: axTemplate
     folds into axPass"), renamed.
 - **W, axWorkflow**: workflows
@@ -184,7 +203,8 @@ none if at all possible and i do like the routing through the single app for sma
 
 ## Retired, and out of the list
 
-- axCalc (`src/AxCalc`) is retired at layer e: no calculator of axKit's own.
+- axCalc (`src/AxCalc`) is retired at layer e: no calculator app of axKit's own; its number bases and simple math
+  become utilities of axUtilities (2026-12-31).
 - axAudio, an audio workshop, was considered and left out.
 - Not apps, so no letter: the rewrite key (its program chosen in axAI), axKit's own file and folder picker (a piece
   every window uses), the axKit Tools broker. "axKit" stays the bundle's name and its command.

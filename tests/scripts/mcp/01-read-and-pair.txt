@@ -4,6 +4,9 @@
 # log, closed again. The runner is the MCP client (mcp start, mcp call, expect mcp); it never calls axkit_open on an app
 # it may open, which would start a window on the user's own desktop.
 file notes.md First line of the notes.\nSecond line, for axKit Tools.
+# The bundle's Keep recent files and folders on first, so that the recent list is among the commands read below: on a
+# fresh computer, as the run's own settings are, it is off and nothing is kept (docs/axKit/SPEC.md AX-5.12).
+file home\AxKit\bundle.json {"keepRecentLists": true}
 start down {temp}\notes.md
 
 # Check: Every window is closed to axKit Tools until the user opens its app

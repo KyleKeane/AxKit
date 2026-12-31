@@ -2150,7 +2150,7 @@ infrastructure, then the build.
   axJSON, decided), axFile (with the media player), axGraph (mind maps, things and their links), axHelp, axInbox
   (every notification), axJournal, axKeep, axList (today's axTask), axMail, axNetwork, axOpen (today's axStart, with
   the recent files), axPlan (the calendar), axQuiz (interval practice), axRead (axPreview, decided), axSettings
-  (axKit's and Windows', the programs running), axTerminal, axUtility (small tools and the user's own scripts),
+  (axKit's and Windows', the programs running), axTerminal, axUtilities (small tools and the user's own scripts),
   axVault (axPass and axTemplate), axWorkflow (today's axAutomate); X and Z with ideas (axXray, a look inside a window
   NVDA cannot read; axZip, archives), Y free; axCalc retired in the draft. The item "axKit: app names by the
   keyboard's ergonomics" holds the draft and the choices still his.
