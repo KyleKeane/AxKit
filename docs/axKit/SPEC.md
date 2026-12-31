@@ -742,6 +742,29 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   emptied lists never turn it off. The last folder or file a window starts on (axFile's last folder, axList's top
   folder and the list open last) is no recent list and is kept either way. The window scripts that use a recent list
   turn the switch on first.
+- AX-5.13 **Settings are inherited: the bundle, then the app** (the maintainer's answers of 2026-12-31; decided, not
+  built; `docs/axKit/plan.md`, phase 3, layer d). His words: "i am not sure anything that is not a core axkit wide app
+  should ever ve locked, so that there is consistency and only things that are about the entire bundle should be
+  separated. everything else should be able to be customized per app. we will figure out how to make it simple but since
+  this will be the case that we have them we should just embrace inheritence".
+  - Every setting has a value for all of axKit, and any app may replace it with its own. He named among these: keeping
+    recent lists, the event log and the detailed log, saying why something was refused, and AI help on or off.
+  - Only what is about the bundle itself stands apart, and no app replaces it: checking for updates, and the question
+    word.
+  - A setting that only one app has is set in that app and has no value for all of axKit.
+  - The permissions alone go down to the window (AX-11.18). "i do not think we should do window level settings except
+    permissions unless i am forgetting some other importat window only thing": any other found while this is built is
+    brought to him.
+  - The settings of AI and of the network inherit as every other does, the app's own value winning. Above them stand
+    two switches of all of axKit, one for AI and one for the network, that no app's value overrules: "we also should
+    have a kill switch for ai and network that is a global option that overrides those permissions and just shuts it
+    all down at a higher level". What exactly each one stops is open.
+  - An inherited value says so and from where, in the place of the value's own word, so that he can find where to
+    change it ("a simple insertion of the string on top of the default word"). The words are open.
+  - To confirm with him when it is built: what an app only remembers (recent folders, window places) is no setting and
+    is stored apart.
+
+  Until it is built, the settings are as the points above say.
 
 ### AX-6 Shared pieces
 
@@ -1068,12 +1091,18 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     (AX-3.1), and a form of a first start never starts on yes (`docs/axKit/plan.md`, phase 2, 11). Decided on
     2026-12-24 and not built: a program's alert starts on a deny and keeps the charged answer above. The alert of
     the most dangerous class of acts, the grave alert, is the one exception to where the answers start and to how
-    a list that arrived is answered: it starts on allow, and every answer in it, allow or deny, is given only by a
+    a list that arrived is answered: it starts on allow, and an allow is given only by a
     gesture of its own, Shift held and two Enters or four Enters; a plain Enter, Ctrl+Enter, one Shift+Enter and a
-    number answer nothing there. Of the leaving rule it keeps Shift+Escape, which closes it with nothing allowed;
-    whether Escape pressed twice closes it too, as above, is assumed and waits for the bench of layer b (AX-11.19,
-    AX-11.20). The hold and the charged answer above are the one thing between a doubled, held or typed-ahead
-    Enter and a yes the
+    number answer nothing there. The leaving rule holds there as a deny: Escape pressed twice denies, and
+    Shift+Escape is one deny (the maintainer's answers of 2026-12-31; AX-11.19, AX-11.20). Decided on 2026-12-31 and
+    not built: **a form or a notice that arrives while the user types in another field moves nothing**. His typing is
+    never interrupted and his caret stays; the arrival sound is heard and "<title>, form" is said, once; a key takes
+    him to it; and a notice he opened himself closes on one Enter. This is the default. His words: "we should try to
+    use the answer 1 that does not move focus as the defauly behaviour, but i suspect there will be subtle moments when
+    we need to figure out how to gracefully handle this". Those moments are found and handled one by one, each brought
+    to him. axChatCloud's own way with questions, where Enter sends or opens the next question, is that window's alone
+    and not the general rule ("only suitable for the specific chat interface").
+    The hold and the charged answer above are the one thing between a doubled, held or typed-ahead Enter and a yes the
     user never heard, so a change to them is a change to that protection, and a new way for a question to appear
     goes through the question area or a notice and nowhere else: a question built on them has rules 4 and 5
     without writing them. A notice the window opens for the user's own command, which is that command's first
@@ -1169,6 +1198,10 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   window's place, and `Change`, one change of the file, AX-5.7; the update check at start is the bundle's,
   `BundleSettings`, AX-3.1), which every app's settings class derives from while its file keeps its own shape. The base is one class
   in partial files, one per section (the hooks and the menus, the notices, find, the fonts, the updates, the palette).
+- AX-6.7 **The words of every window are in tables** (the maintainer's answer of 2026-12-31; decided, not built;
+  `docs/axKit/plan.md`, phase 3, layer e). Each app has one table of its words, a JSON file, and the bundle has one
+  shared table. Code names a sentence by its row. A test fails on words typed in a window's code that are not from its
+  table, as `HandKeyTests` does for keys. The words move into the tables app by app, in the refactor.
 
 ### AX-8 Keys
 
@@ -1458,6 +1491,14 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   over to the new one as it is read, by each app's own load before it registers a key (`HotkeySettings.RetiredDefaults`,
   `HelpSettings.RetiredScreenshotHotkeys` for the screenshot, `TemplateSettings.RetiredNewTemplateHotkey` for New
   template), so that no two background apps ask for one key after the update, whichever starts first (`KeyTests`).
+
+  **Decided and not built** (the maintainer's answers of 2026-12-31). One process with no window holds every key that
+  works from anywhere and opens the app's window; one app's key is silenced by a switch for each app in axSettings
+  (`docs/axKit/plan.md`, phase 3, layer c). And two pathways for help and AI (`docs/axKit/local-help.md`, D1): axHelp
+  keeps taking the current selection and a screenshot, handled on this computer; axAI, the app the two chat apps
+  become, has a key from anywhere that opens a list of its conversations, like axOpen's, where typing a chat's name
+  resumes it, and a different key that sends the selection or a screenshot to a chat of axAI. The keys of axAI are not
+  chosen.
 - AX-8.11a **A system-wide key starts its app with the selection** (the maintainer's words of 2026-12-21: "if a user
   wants to do something they can always type over the selection when an app opens with the selection of the
   prebious app placed. this could unify the launch code into some modular chunks like launch app by name grab
@@ -1918,6 +1959,12 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     step for Ctrl+Z, and sounds the edge (`OrderUnchanged`).
   - The keys are in every item window's table (`ItemKeys.Moves`, `ListMoveKeysTests`: no app leaves them out), taken
     from the bundle's paragraph keys on purpose for Ctrl+Page (`KeyTests`' overrides, as the section keys are).
+  - **Decided and not built** (the maintainer's answer of 2026-12-31): a row may be moved in every list whose order is
+    the user's (axList's items, bookmarks, a workflow's steps, a playlist); never in a list of fixed order (folders,
+    search results). The question he answered named Ctrl+Shift+Up and Ctrl+Shift+Down for it, and Ctrl+Shift+Home and
+    Ctrl+Shift+End; later the same day he kept Ctrl+Shift+Up and Ctrl+Shift+Down for the section before or after, in
+    a list as among the lists (axList is to have sections inside a list). So the moves stay on the Alt keys above,
+    the assistant's reading, to confirm with him.
 
 - AX-8.19 **The text field's units and their keys** (the maintainer's asks of 2026-11-30; one shared
   piece, `AxKit.Forms/EditKeys` in `AxKitTextBox`, AX-8.9, with the definitions in `AxKit.Core/TextUnits`):
@@ -2217,8 +2264,12 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   settings file by another program shows in a window when it is next shown, activated or called. A sensitive window says none until its door is opened in it, and none
   again once it closes or the window hides. A window whose title's path (for axList its top folders and project
   folders too) is in axKit's own folders as written says none whatever its app's switches say, and the switches again
-  once it leaves (mcp.md MC-7.0a). How the title says the seven permissions of AX-11.18 once they are built is open
-  (AX-11.29); until then these words stand. Changing the title says nothing. Every reader of a title
+  once it leaves (mcp.md MC-7.0a). Decided and not built (the maintainer's answer of 2026-12-31): the title says
+  "Permissions: <mode>", the mode by the exact name the schema has for it, where it fits ("i like permissions and you
+  should use the exact names we are using if they fir"). "Closed" takes the place of "none", in the title and in the
+  core schema ("i really like closed instead of none and that could change in our core schema"), so that today's none,
+  read, and read and control become closed, read, and the schema's own name for the third. It comes with the forms of
+  AX-11.18, in layer d; until then the words above stand. Changing the title says nothing. Every reader of a title
   sees the title the app gave: inside the process `AxKitForm.Title` (the answers of axKit Tools, the automation channel's
   `title`, a report's window line, AI help's context), outside it the words taken off once by
   `McpAccess.TitleWithoutDoor` (`BundleWindows`, for the Window menu, Close all windows and a second start's search,
@@ -2860,8 +2911,12 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   user signs out or switches user, when a remote session ends, and when a hotkey window is put away (the list of
   SR-4, for every window; a remote session's end is in the default at the maintainer's answer of 2026-12-24, its
   cost heard: for a user who works over a remote session, each disconnect ends what was given for the session);
-  what is stored for an app stays. Until the store exists the default holds everywhere, and
-  which other values the setting offers is open (AX-11.29). A minimized window keeps its session and answers nothing
+  what is stored for an app stays. The setting offers these values (his answer of 2026-12-31, decided and not built):
+  when the window closes, the default and the most secure; when the app's last window closes; when he signs out of
+  Windows; and also after 5, 15 or 60 minutes, whichever comes first. Until the store exists the default holds
+  everywhere. His answer does not name the other moments of the default's list above: whether each of them ends a
+  session under every value, and where what was given is held once it outlives its window, is open (AX-11.29).
+  A minimized window keeps its session and answers nothing
   while it is not shown (SR-110). A window opened from another inherits nothing of the first one's session.
 - AX-11.17 **The askers** (5 to 10a). There are two askers until the handshake below is built and tested: **the
   user's hands**, and **a program**. A program is every other asker: axHelp, and an outside program through axKit
@@ -2996,7 +3051,9 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   its reach: what stays inside the window and does not move the user (Ask, Read, Edit here), all three scopes; what
   moves him or leaves the window for another axKit window or a file (Move my focus, Send to my apps), and a change of
   settings, the session or one app, never as axKit's default; what reaches a program that is not axKit (Run
-  commands), the session alone, held in the window's memory and never stored. A program never asks for a permission:
+  commands), the session alone, held in the window's memory and never stored. Beside these scopes a permission may be
+  given for a limited time (his answer of 2026-12-31): 5, 15 or 60 minutes, as the vault's unlock times; it ends by
+  itself and says so. A program never asks for a permission:
   an alert gives only the one command it names, and a change of a permission is the user's hands' alone (AX-11.21).
   The table of capabilities gives every command, every tool of axKit Tools, every kind of step of a workflow and every
   setting the permission it needs; at run time a command, a tool, a kind of step or a setting with no row, or with a
@@ -3012,7 +3069,7 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     user answers it (the maintainer's answer of 2026-12-24: "a locked workflow and axhelp can both request access
     with verification of identity"; it takes the place of a locked workflow's turning Ask on by its second
     consent, which is struck). Ask allowed at such a request is turned on for that window's session, never for the app
-    or as axKit's default, until the maintainer says otherwise (AX-11.29). A locked workflow's request is listed
+    or as axKit's default (the maintainer's answer of 2026-12-31). A locked workflow's request is listed
     in its second consent (AX-11.27); neither request reaches a protected app (AX-11.25); how each asks is still
     to design, with AX-11.21's. The refused program is told only that the window takes no requests (so that axHelp
     can tell
@@ -3022,7 +3079,12 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     the alert. Where the user has set nothing, as on a fresh install, every window starts with Ask off, an ordinary
     window and a protected app alike; turning Ask on is what the user does, by the key or the form, and a form of the
     first start asks once whether Ask is on for all of axKit, never starting on yes (it joins AX-11.15's forms when
-    it is built; the maintainer's answer of 2026-12-24, "Off at first"). One bundle key, Alt+F1, the same in every
+    it is built; the maintainer's answer of 2026-12-24, "Off at first"). Its words, his yes of 2026-12-31: "Programs
+    may ask your axKit windows? AI assistants and your own workflows can ask a window to read or do things, and each
+    request is asked of you." Its answers: "No, programs may not ask", the first, and "Yes, programs may ask"; then
+    "You can change this later in Permissions." Nothing is carried over from today's switches, read and control, into
+    the seven permissions (his answer of 2026-12-31, "Everything starts closed", against the mapping recommended):
+    every window starts with all seven off, and he opens what he wants. One bundle key, Alt+F1, the same in every
     axKit window, turns Ask on and off in that window and says the new state, "Programs may ask this window: on" or
     "Programs may ask this window: off", so that a person who is stuck can be told one key, after which axHelp
     can help through the alerts; it joins the bundle's key table with the menus and keys of layer a; in a
@@ -3051,7 +3113,10 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     Unticked, each such Save, copy or cut asks every time. A paste by a program asks every time; no box covers it. A
     program's copy or cut is said as it happens, with its first words and that it took the place of what the
     clipboard held; a paste's alert shows the whole text that would go in (SR-8); a clip marked private (SR-83) is
-    never pasted by a program. In an item window of an ordinary app (axList first; axTemplate as well until it folds
+    never pasted by a program. A program or an AI that would put a text on the clipboard raises a plain question each
+    time, with the text to read and Deny first; it is no grave alert; and a workflow the user started copies without
+    asking (the maintainer's answer of 2026-12-31). How "each time" meets the box Copy without asking is open
+    (AX-11.29). In an item window of an ordinary app (axList first; axTemplate as well until it folds
     into axPass), a program's change goes to the standard inbox (AX-11.24), and the Save box is not offered there:
     the inbox is its save. Two item windows left that list on 2026-12-25: axWorkflow, a protected app, where what a
     program proposes is a secure request (AX-11.24), and axMCP's list of servers, whose rows are kept command lines
@@ -3114,17 +3179,18 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   2026-12-24 ("Never"): no program answers what the program under a window asks the user (AX-11.21; plan statement
   50).
 - AX-11.19 **The alert** (53 to 56; built with notices and forms, layer b). A program's request past what is on raises
-  an alert in its window, which can give only the one command it names. Every alert offers four answers: deny once,
-  deny for this session, allow once, allow for this session, as axChatCloud's permission questions have them; what is
-  asked is explained in its read-only Markdown element. Whatever the order of the four answers, the alert's list
-  starts on a deny: for what a program asks, No stays where the answers start (root
+  an alert in its window, which can give only the one command it names. Every alert offers four answers, in this order
+  (the maintainer's answer of 2026-12-31): deny once,
+  deny for this session, allow once, allow for this session; what is
+  asked is explained in its read-only Markdown element. The alert's list
+  starts on the first of them, a deny: for what a program asks, No stays where the answers start (root
   rule 11, SR-41; `docs/axKit/plan.md`, layer b). One class of alert is the exception, at the maintainer's word:
   the grave alert, and so each confirmation, starts on allow, and nothing but a gesture of its own answers it
   (AX-11.20). "Allow for this session" covers the one command named, in that
   window, until the window's session ends (AX-11.16), never a whole permission, and for a send what AX-11.18 says of
   Run commands; "Deny for this session" ends the asking for that command in that window; after a deny, the minute in
-  which the window asks nothing again stays (SR-13). An alert in a window that is not in front makes its sound once,
-  takes no focus and waits. An alert never takes the user's first key: no key is held back for a time; an alert lands
+  which the window asks nothing again stays (SR-13), but not after Shift+Escape in a grave alert (AX-11.20). An
+  alert in a window that is not in front makes its sound once, takes no focus and waits. An alert never takes the user's first key: no key is held back for a time; an alert lands
   on its list, and an answer is sent by Enter pressed twice, as the charged answer is built today (AX-6.4,
   `AxKit.Core/AnswerCharge`): both presses come after the alert was shown, the second a new press with the key let go
   between, a held or repeated Enter never counts, and another key, a selection changed without a key or the focus
@@ -3134,7 +3200,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   that the alert waits for the user: no alert takes
   the focus of the window in front within three seconds of his own input there (SR-12, MC-7.8), and behind a message
   or a command being typed it waits for his Enter (MC-7.3b); a notice or a form that arrives by itself lands on its
-  read-only Markdown element. Alerts of several windows queue. At most three wait in one window; a further request
+  read-only Markdown element, and one that arrives while he types in another field moves nothing until his key takes
+  him to it (AX-6.4; the maintainer's answer of 2026-12-31). Alerts of several windows queue. At most three wait in one window; a further request
   is refused and told so (SR-109, widened from axChatCloud). One command of the user's ends every answer he gave for
   a session at once. The alert keeps every guard of the question it takes the place of (MC-7.3): it shows exactly
   what would be sent or done, and nothing happens when that changed before the yes (SR-8, SR-9); what the allowed
@@ -3174,26 +3241,29 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   night of 2026-12-25, where it stood as proposed). The alert's classes are
   drawn as a table at layer b's sitting, so that a third, stronger class, which only a proposal names (the table
   of trust, PR-1), would be a row and no rewrite. Every other alert of a program is ordinary and keeps the charged answer of AX-11.19.
-  A confirmation offers the three answers above. A grave alert that is not a confirmation offers, until the
-  maintainer says otherwise, allow once and deny, never allow for this session (AX-11.29). A grave alert starts on
-  allow, the grave class alone: every other alert starts on a deny (AX-11.19). Every answer in it, allow or deny,
+  A confirmation offers the three answers above. A grave alert that is not a confirmation offers allow once, deny,
+  and allow for this session (the maintainer's answer of 2026-12-31, against the recommendation that it never offer the
+  last). Some acts of the class are asked each time by a rule of their own (AX-11.21, AX-11.27): how those rules and
+  this answer meet is open (AX-11.29). A grave alert starts on
+  allow, the grave class alone: every other alert starts on a deny (AX-11.19). An answer on its list, allow or deny,
   is given only by
   a gesture of its own (his words: "start on allow and make that the gesture to accept and arrow to deny still
   requires the same gesture ... we want to have the user get caught in the moment with unfamiliar special gesture
   to cause reflection"): with Shift held, a first Enter charges the answer the list is on, with a charging sound
   that belongs to the grave alert alone, and a second Enter, a new press with Shift still held, gives that answer;
   Shift let go between the two loses the charge (the kind `ChargeLost`). With one key: Enter four times, each a
-  new press. To deny, the user moves to a deny with the arrows and makes the same gesture there. Nothing else
+  new press. To deny, the user moves to a deny with the arrows and makes the same gesture there, or presses Escape
+  twice, or Shift+Escape (below). Nothing else
   answers there, neither to allow nor to deny: not a plain Enter short of the four, not Ctrl+Enter (his word:
   "ctrl+enter is a bit of the thing someone might do just to force their way through actions"), not one
   Shift+Enter, not an answer's number, not a held or repeated Enter. Every other key loses the charge, in either
   form of the gesture, as a selection changed without a key and the focus leaving the list do (AX-11.19), so the
-  arrows to another answer start the gesture afresh. Shift+Escape closes it: a leave, with nothing
-  allowed. The point is reflection through an unfamiliar gesture; it is the one exception to the start on a No
+  arrows to another answer start the gesture afresh. Escape pressed twice denies. Shift+Escape is one deny and
+  nothing more: no quiet minute follows it (SR-13's minute, AX-11.19). A plain Enter allows nothing and says to press
+  the allow key or Escape (the maintainer's answers of 2026-12-31).
+  The point is reflection through an unfamiliar gesture; it is the one exception to the start on a No
   that AX-11.19, AX-11.12 and root rule 11 keep for everything else a program asks, and AX-11.12 and rule 11 say
-  so since the maintainer's yes of 2026-12-25 to that change of the root notes. Open, for the bench of layer b: whether
-  Escape pressed twice closes it as well, as it leaves every other list that arrived (AX-6.4; assumed yes), and
-  what a plain Enter says there. The grave charge is a kind of event of its own (root
+  so since the maintainer's yes of 2026-12-25 to that change of the root notes. The grave charge is a kind of event of its own (root
   rule 13: `EventKind` and `docs/axKit/families.json` together, before the code that raises it), and its sound is
   chosen by the maintainer's ear. It is built with the alert, in layer b. A mark of the charge for the eye, for a
   sighted person and for one who cannot hear the sound, comes later, audio first (`docs/axKit/plan.md`, "Far
@@ -3638,7 +3708,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     screen reader, and an act whose target is known only at the run. Two more are asked as grave alerts at every
     run beside those three: each change of a permission the workflow requests of the user, lasting or not (the
     maintainer's decision of 2026-12-25: AX-11.21), the request that he turn Ask on among them
-    (AX-11.18); and ending one of axKit's own processes (AX-11.17). A workflow that ends the screen reader starts
+    (AX-11.18); and ending one of axKit's own processes (AX-11.17). Where he denies a grave alert that a locked
+    workflow's run raised, the run stops, and one line says where (his answer of 2026-12-31). A workflow that ends the screen reader starts
     it again before its next
     step and at its end, failed or stopped included. The signature of 2026-12-24 had taken back the "no signing,
     no stored hashes" of 2026-12-23; since the evening of 2026-12-25 nothing is signed again, and the seal stands
@@ -3738,8 +3809,10 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   start, as today. No build between two layers lets a program do what the build before it refused or asked, but
   where a decision of the maintainer's says so by name. Every rule of the record keeps its text and its tests until
   the layer that builds what replaces it, and the window scripts of `tests/scripts/mcp` pass unchanged at the close
-  of layer a. No build sets a permission the window's title cannot say: the title's answer is settled before layer
-  d's forms ship, and from layer a the Session menu shows Ask's state as a checked item, Programs may ask this
+  of layer a. When layer d's forms take the switches' place nothing is carried over, and every window starts with all
+  seven permissions off (AX-11.18; the maintainer's answer of 2026-12-31). No build sets a permission the window's
+  title cannot say: the title says "Permissions: <mode>" when layer
+  d's forms ship (AX-9.6), and from layer a the Session menu shows Ask's state as a checked item, Programs may ask this
   window, so that it is heard without being changed (AX-9.1; the axKit menu was planned for it until the
   maintainer's answer of the night of 2026-12-25: Session is the window and its access).
   Before the gate ships, each held by its tests: a check that no asker reads a protected app or a secret (AX-11.21,
@@ -3758,7 +3831,7 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   nothing a request carries; the rules of what no program does hold in every role; a secret is never read or
   written; no program composes in a field whose Enter sends; program state a call causes is not written; a protected
   app answers no program. With layer b: the alert as AX-11.19 says it; the grave alert's start on allow and its
-  gesture, and that nothing else answers in it, to allow or to deny; the confirmations ask in every role (one test
+  gesture, its two ways to deny by Escape, and that nothing else answers in it, to allow or to deny; the confirmations ask in every role (one test
   over the roles times the acts); "allow for this
   session" holds only for what the alert named, a send apart; the command that ends every answer. With layer d: the
   store refuses a scope the form does not offer and every stored value for a protected app; what AX-11.18 says of a
@@ -3771,19 +3844,15 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   not start. One test class a group: AskTests, AskerDoorTests,
   HandshakeTests, NeverTests, AlertTests, GraveAlertTests, ConfirmationTests, PermissionStoreTests,
   ProtectedAppTests, ExceptionsTests.
-  Open, for the maintainer (`docs/axKit/plan.md`, the list under "What waits", says what each waits for): the order
-  of an ordinary alert's four answers after the deny it starts on, and the key of the command that ends every
-  answer for a session (layer b); for the grave alert, which answers one that is not a confirmation offers and
-  which allow it starts on (written meanwhile: allow once and deny, never allow for this session), at what scope
-  Ask is turned on when he allows a request for it (written meanwhile: that window's session), whether Shift+Escape
-  there counts as a deny once with SR-13's minute, and whether a locked workflow's run stops where he denies or
-  leaves a grave alert it raised; the grave alert's charging sound, by his ear, and at the same bench whether
-  Escape pressed twice closes a grave alert and what a plain Enter says there (AX-11.20); how a window's title
-  says its permissions in
-  place of AX-9.6's "(axKit Tools: ...)"; which values, beside the most secure default, an app's setting for what
-  ends a session offers; whether a permission may also be given for a limited time, beside the three scopes; how
-  today's read and control are read into the permissions at layer d, with nothing given that control does not give
-  today; the words of the first start's form about Ask and of each box's implications; his review of the two
+  Open, for the maintainer (`docs/axKit/plan.md`, the list under "What waits", says what each waits for): the key
+  of the command that ends every
+  answer for a session (layer b); for the grave alert, which of its two allows it starts on, now that one that is
+  not a confirmation offers allow once and allow for this session, and what "for this session" means for an act that
+  another rule asks each time (AX-11.20, AX-11.21, AX-11.27); the grave alert's charging sound, by his ear
+  (AX-11.20); whether the box Copy without asking still ends the question for a program's text on the clipboard,
+  which his answer of 2026-12-31 has asked each time (AX-11.18, Edit here); which moments end a session under the
+  values that outlast the window, and where what was given is held then (AX-11.16); the words of each box's
+  implications; his review of the two
   designs still to write (the handshake's protocol is decided, AX-11.17: how a proved axHelp asks for a change of
   a permission and how a proved asker requests that Ask be turned
   on, and the protected store with its unlock; the signed lock and the consent between the protected apps are

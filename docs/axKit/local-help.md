@@ -4,7 +4,8 @@ The maintainer's decision of 2026-12-19: axHelp and every AI help of axKit leave
 second word the same day turned the plan further: axHelp may be a self-contained engine of rules and tables with no
 neural network at all, and a model only an optional addition through axChatLocal. This page is the plan of that work:
 what is decided, what is still being weighed, what exists to build on, the design, the stages, what is measured, and
-the decisions that are his. Nothing of it is built yet, and nothing is built before he has gone through it. The item
+his decisions, the last of them answered on 2026-12-31 (section 8). Nothing of it is built yet. In this page axAI is
+the one app that axChatLocal and axChatCloud become (`apps-of-7.md`). The item
 is "axHelp: a fully local assistant on llama.cpp with one fixed model, in place of Claude"; the specification of
 today's AI help is `ai-help.md` and of today's axHelp `docs/axHelp/SPEC.md`, which this work replaces when it is
 built.
@@ -102,7 +103,7 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   and the user can choose from that short list himself.
 - LH-2.6 **Where a neural network then lives.** In axChatLocal alone, which is the access layer over llama.cpp and
   stays optional and named as one (LH-1.10). axHelp offers one hand-over: a request it cannot answer goes, at the
-  user's word, to axChatLocal or axChatCloud as the first message of a conversation there, with the passages axHelp
+  user's word, to a chat of axAI, with the passages axHelp
   found (LH-7).
 - LH-2.7 **How this is checked and not believed.** The exam of LH-8. If, when the engine is built, the exam and his
   own use show a kind of request that rules cannot serve and that matters, a model's part is planned then, on
@@ -152,7 +153,7 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   sound") answers with a passage, or from the kinds of event and the window's recent actions; **here** ("where am I",
   "what can I do here") answers from the window's own state and commands; **do** ("add milk to my shopping list",
   "open the downloads folder", "turn word wrap off") runs a tool; **beyond** (anything that is not about axKit or a
-  thing axKit does) is answered with one sentence that says so and offers the hand-over of LH-7.
+  thing axKit does) is answered with one sentence that says so and offers the list of handlers of LH-7.1.
 - LH-4.2 The rules, in the order they run: the text is folded (`TextMatch.Fold`) and cut into words; each word that
   is no word of the vocabulary is mended against it (the vocabulary is closed, a few thousand words, so a slip of the
   keys such as "faborite" has one nearest word or none; what was mended is said, "favorite, for faborite"); the words
@@ -189,8 +190,9 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   commands; add an item to a list of axList; draft a report. They are today's axKit Tools seen from inside, with the
   two reference tools added.
 - LH-6.2 Every action goes through the same judging as a tool's call today (LH-3.4): the command's mark decides
-  whether it runs at once or asks, and what is never run for a tool is never run for axHelp either, unless decision D4
-  widens one of them on purpose. Ask off refuses axHelp as it refuses every program (bundle SPEC.md AX-11.18).
+  whether it runs at once or asks, and what is never run for a tool is never run for axHelp either, with one
+  exception (decision D4, 2026-12-31): axHelp may change a setting, each only after a question of its own.
+  Ask off refuses axHelp as it refuses every program (bundle SPEC.md AX-11.18).
   Decided on 2026-12-24 and not built: the local axHelp, once a window knows it by the handshake of LH-6.5, may
   request that the user turn Ask on in that window, and may ask him for a change of another permission there. It
   turns nothing on itself: each such request is a grave alert in that window, which names who asks, starts on allow
@@ -225,8 +227,9 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   about documents, keys and the window need none. axHelp reads no KeePass database until axKit handles that
   format itself, after 6. Decision D5.
   Decided on 2026-12-25 and not built (bundle SPEC.md AX-11.21, AX-11.24, AX-11.25; `plan.md`, statements 8, 48a
-  and 74a). What axHelp itself keeps, its conversation and a screenshot taken into it, rests in the protected
-  store of layer d when its own phase reaches it. What a program asks of a protected app reaches it only as a
+  and 74a). What axHelp itself keeps rests in the protected
+  store of layer d when its own phase reaches it; of a conversation it keeps nothing past the window, and a log of
+  questions only where the user turned it on (decision D7, 2026-12-31). What a program asks of a protected app reaches it only as a
   secure request, and a proved axHelp writes past none of them (the maintainer's answer of the evening of
   2026-12-25, which takes back that morning's: only the user's hands change a database, in its own app's window):
   axHelp, proved or not, changes no kept command line (a shell, a server of axMCP, an Open with program, an
@@ -251,12 +254,15 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   window scripts of the refusal, since no true axHelp exists before phase 4; until it is built and tested, and a
   row of exceptions is added at his word, axHelp is judged as every program and has no exception. Decision D6.
 
-### LH-7 The hand-over to a model, optional
+### LH-7 Another handler, and the hand-over to a model, optional
 
-- LH-7.1 On the kind "beyond", and on any answer at the user's own command ("Ask a model about this"), axHelp hands
-  the request to axChatLocal or axChatCloud, whichever the user has set up, as the first message of a conversation
-  there, with the passages it found. Both are access layers the user chose and agreed to; axHelp starts neither by
-  itself and depends on neither.
+- LH-7.1 axHelp tries all of its methods. When none fits, or when the one it chose was wrong, it says that the parse
+  did not work and offers a list of handlers to try again with (decision D3, 2026-12-31): a request it took for a new
+  calendar event and that meant opening a folder is tried again with the handler he names. One of the handlers is
+  "send to axAI". It opens the list of axAI's chats that the request can go to, with the passages axHelp found. One
+  chat may be made the default: it is a row at the list's end, taken by Enter on an empty field. There is no fuller
+  pinning for now. axAI is an access layer the user chose and agreed to; axHelp starts it only at his word and does
+  not depend on it.
 - LH-7.2 axChatLocal keeps its pinned model as the connection offered first (LH-1.7); nothing else of it changes.
 - LH-7.3 The network: axHelp makes no request at all, to this computer or any other. Rule 8's list of the places
   where axKit's own code makes network requests does not grow, and the place that was Claude's for AI help goes.
@@ -284,23 +290,28 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   it: nothing leaves the window's own process.
 - LH-9.3 axHelp becomes a window of its own in place of an axChatCloud window with another title. The hotkey stays.
 - LH-9.4 What stays Claude's: axChatCloud, and "Add axKit to Claude Code" for axKit Tools. They do not change.
-- LH-9.5 **What is lost unless decided otherwise** (decision D1): today's axHelp is also the key that opens a
-  conversation with Claude from anywhere, about anything, and the screenshot key that lets Claude describe the screen.
-  The engine does neither.
+- LH-9.5 **Two pathways, so that nothing is lost** (decision D1, 2026-12-31). Today's axHelp is also the key that
+  opens a conversation with Claude from anywhere, and the screenshot key that lets Claude describe the screen. axHelp
+  keeps taking the current selection and a screenshot, handled on this computer. axAI has a key from anywhere that
+  opens a list of its conversations, like axOpen's, where typing a chat's name resumes it; and a different key sends
+  the selection or a screenshot to a chat of axAI. The keys of axAI are not chosen, and what the engine does with a
+  screenshot is still to design.
+- LH-9.6 **The name of the Claude question service** is not changed now (his answer of 2026-12-31): it is named by
+  its program once axHelp is local.
 
 ## 6. The stages
 
 Each stage ends at a point the maintainer can use and hear. The measure and the data come first and the removal last,
 so that Shift+F1 never stands without an answer.
 
-- **Stage 0, the ground.** His decisions of section 8. The one list of goals with their steps, generated and checked
+- **Stage 0, the ground.** His decisions of section 8, all answered. The one list of goals with their steps, generated and checked
   (LH-3.3). The exam's first hundred requests.
 - **Stage 1, the reference.** The kinds, the tables, the mending of words, the index and the answers with their
   sources, pure code in `AxKit.Core` with the exam in the tests; Shift+F1 and axHelp's window on it.
 - **Stage 2, the actions.** The closed tools through the judging of today, the patterns of LH-4.3, the channel of
   LH-6.5, the protected apps as decided, the lists to choose from.
-- **Stage 3, the hand-over.** LH-7: the request and its passages given to axChatLocal or axChatCloud at the user's
-  word.
+- **Stage 3, the other handlers and the hand-over.** LH-7: the list of handlers to try again with, and the request
+  and its passages given to a chat of axAI at the user's word.
 - **Stage 4, the removal and the documents.** Section 5; `ai-help.md` and axHelp's specification rewritten as the
   specification of what was built, and this page deleted; rule 8, rule 11's list, the lists of standalone apps and
   access layers; privacy, security, the data map, the outside calls, the Store's texts.
@@ -324,20 +335,26 @@ as context, and parsing a plain question about a list.
 - The tables are English. They are tables, so the localization that follows the refactor translates them as it does
   every other table; a model would have brought other languages with it, and this is the one thing given up.
 
-## 8. His decisions, in the order they are needed
+## 8. His decisions
 
-Asked one at a time through the question form, the recommended answer first.
+All are answered; none is built.
 
-- **D1 Claude from anywhere, and the screen's picture.** Recommended: they stay, as axChatCloud's own, a hotkey that
-  opens a Claude conversation and the screenshot key that puts the picture into it; axHelp's key opens the local
-  help. Or: they go.
+- **D1 Claude from anywhere, and the screen's picture.** Decided, 2026-12-31, in place of the two options asked: two
+  pathways (LH-9.5). His words: "i flightly consused and think that these are still axhelp and we allow pathways for
+  screenshot handling and other things"; "axhelp should be able to take the current selection and a screenshot so we
+  can handle those locally. and then we will want a way to let a user use a different key to send to axchat"; and of
+  the key to a conversation: "that should just pop a list like axopen and the user can type the name of the chat to
+  resume it".
 - **D2 No neural network in axHelp.** Decided, 2026-12-19: yes ("the local axhelp that is self contained"). A model
-  is reached through axChatLocal or axChatCloud by the hand-over alone, and the question is opened again only on
+  is reached through axAI by the hand-over alone, and the question is opened again only on
   the exam's evidence.
-- **D3 The hand-over.** Recommended: offered on "beyond" and as a command on any answer, to the one of the two the
-  user has set up, axChatLocal first when both are.
-- **D4 What axHelp may do without asking.** Recommended: exactly what a tool may today (read and change run, open
-  and act ask, settings never). Or: settings too, each asked.
+- **D3 The hand-over.** Decided, 2026-12-31 (LH-7.1). His words: "axhelp should try all of its methods and then tell
+  the user the parse did not work and offer to let the user have a different handler try again"; "one of those should
+  be to sned it to axai and should pop the list of chats it can send it to"; "i do not know if we want to add a full
+  pinning mechanism, but at least a single default".
+- **D4 What axHelp may do without asking.** Decided, 2026-12-31: "Settings too, each asked", against the
+  recommendation that settings stay never. What a tool may do today (read and change run, open and act ask), and a
+  setting changed only after a question of its own each time (LH-6.2).
 - **D5 The protected apps.** Settled by his answers of 2026-12-24 and of the evening of 2026-12-25: a protected
   app's window answers no program, and the local axHelp reads an unlocked encrypted database only after his
   master password typed in axHelp itself, for as long as the unlock's type says (LH-6.4). The consent for each pair of apps, and the
@@ -346,8 +363,8 @@ Asked one at a time through the question form, the recommended answer first.
   LH-6.5. Its protocol decided, 2026-12-25, after his review: a fresh key for each connection, put into the process
   Windows names at the other end and proved by challenge and answer both ways, and from layer c the background
   process's run key as a second key.
-- **D7 What is kept of a conversation.** Recommended: nothing past the window. The log of questions asked for on
-  2026-11-17 would be a switch of its own, off at first; it is also what would feed the exam from other users.
+- **D7 What is kept of a conversation.** Decided, 2026-12-31: nothing past the window. The log of questions asked for
+  on 2026-11-17 is a switch of its own, off at first; it is also what would feed the exam from other users.
 - **D8 The release.** Decided, 2026-12-19: a release of its own in 6 ("i think the local axhelp that is self
   contained could be 6.3"). It is 6.4 since the same day, when he left the split of the releases to the assistant
   and the inventory and the menus got a release of their own before it (`plan.md`, "The releases of 6"): 6.2, the

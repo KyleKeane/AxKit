@@ -269,6 +269,10 @@ agreement (AX-11.4) asked the first time.
   the conversation take none either. In a test run alone, a second start's `--selection <words>` hands the words as
   the hotkey would (`tests/scripts/axHelp/04-the-selection-in-the-message.txt`); the switch is compiled into the
   Test build alone (`docs/axKit/test-build.json`), and Release has none of it.
+- HE-2.11 **The conversation follows AI help's off switch** (the maintainer's answer of 2026-12-31, "Yes, off means
+  off"; decided, not built): with AI help off, axHelp's Claude Code does not start either. An app's
+  own value for AI help wins over axKit's, and the switch that stops AI in all of axKit wins over both (bundle SPEC.md
+  AX-5.13).
 
 ### HE-3 Screenshots and pictures
 
@@ -466,13 +470,12 @@ field, coming back otherwise keeps the focus, Quit axHelp ends a hidden conversa
 a hidden hotkey window has no automation channel; the NVDA test plan `docs/axHelp/nvda-test-plan.md`, whose real conversation and screenshots are
 the user's by ear, with the test pictures of `tests/fixtures/pictures`.
 
-**Decided and not built** (the maintainer, 2026-12-19 to 2026-12-25; `docs/axKit/local-help.md`;
+**Decided and not built** (the maintainer, 2026-12-19 to 2026-12-31; `docs/axKit/local-help.md`;
 `docs/axKit/plan.md`, phase 4 and "The decisions of 2026-12-25"; `docs/axKit/trust.json`). Nothing above changes
 until it is built.
 
 1. axHelp becomes local and self-contained, in place of the conversation with Claude described above: the plan
-   is `docs/axKit/local-help.md`, built in phase 4, and nothing of it is built before his word on its decisions
-   D1 and D3 to D7. In 6 it is the stages 0 to 5 of that page and no more (his answer of the evening of
+   is `docs/axKit/local-help.md`, built in phase 4, its decisions D1 to D8 all answered. In 6 it is the stages 0 to 5 of that page and no more (his answer of the evening of
    2026-12-25): its extras (the escalation to a network service by its name, the request templates filled in a
    discussion, a rule tree he edits, the recent activity of the apps as context) and the parsing of a plain
    question about a list moved out of 6, to 7.
@@ -483,5 +486,10 @@ until it is built.
 4. An encrypted database that is unlocked may be read by axHelp, read-only, after his master password typed in
    axHelp, and a password field stays hidden from its text: written once in bundle SPEC.md AX-11.25 (his answers
    of the evening and the night of 2026-12-25).
-5. Its two global keys come from the one background process of layer c, as every key that works in any program
-   does.
+5. Its two global keys come from the one background process of layer c, which has no window, as every key that works
+   in any program does; a switch for each app in axSettings silences one app's key (his answer of 2026-12-31).
+6. His answers of 2026-12-31, in full in `docs/axKit/local-help.md` section 8: axHelp keeps taking the selection and a
+   screenshot, handled on this computer, and a different key sends them to a chat of axAI (D1); it tries all its
+   methods, and when none fits or the chosen one was wrong it says so and offers a list of handlers to try again with,
+   axAI among them (D3); it may change a setting, each asked (D4); it keeps nothing past the window, with a log of
+   questions as a switch, off at first (D7).

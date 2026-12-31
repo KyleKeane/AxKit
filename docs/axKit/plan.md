@@ -232,10 +232,12 @@ decisions of 2026-12-25" below say each in full.
 5. **Layer b**: notices and forms, after the event bus, its router and axKit's own handler behind it as the
    layer's first step, which changes nothing he hears;
    of its components the read-only Markdown element first. At its end he hears a form or a notice
-   that arrives by itself land on its read-only text, which he reads with the arrows; a program's request past a
+   that arrives by itself land on its read-only text, which he reads with the arrows, and one that arrives while he
+   types in another field move nothing until his key takes him to it; a program's request past a
    boundary raises an alert in its window, with four answers and its text in the same element, starting on a deny;
-   the most dangerous acts raise a grave alert, which starts on allow and is answered, allow or deny, only by a
-   gesture of its own, with a charging sound of its own;
+   the most dangerous acts raise a grave alert, which starts on allow and is allowed only by a
+   gesture of its own, with a charging sound of its own, and denied by that gesture, by Escape twice or by
+   Shift+Escape;
    and one command of his ends every answer he gave for a session at once. The gate's side of the inbox is built
    and tested here, with no window (decided 2026-12-25): the alert's record, and the inbox's role with what it may
    ask a gate.
@@ -432,10 +434,10 @@ redundant changes").
   boundary is built in this layer, after the element, and ships with the command of his that ends every answer
   given for a session (below, "The permissions, decided 2026-12-23 and reshaped 2026-12-24"); layer a closes with the gate and no alert.
   **The grave alert** is built with it (statement 56a there; his answers of 2026-12-24): the alert of the most
-  dangerous class of acts, a closed list. It starts on allow, where every other alert starts on a deny, and every
-  answer in it, allow or deny, is given only by a gesture of its own (Shift held and two Enters, or four Enters; a
-  plain Enter, Ctrl+Enter, one Shift+Enter and a number answer nothing there); Shift+Escape closes it with nothing
-  allowed. It has a charging sound of its own, a new kind of event whose sound is
+  dangerous class of acts, a closed list. It starts on allow, where every other alert starts on a deny, and an
+  answer on its list, allow or deny, is given only by a gesture of its own (Shift held and two Enters, or four Enters;
+  a plain Enter, Ctrl+Enter, one Shift+Enter and a number answer nothing there); Escape twice denies, and
+  Shift+Escape is one deny (his answers of 2026-12-31, below). It has a charging sound of its own, a new kind of event whose sound is
   chosen by his ear on the bench; the confirmations come with it, and until then each act they cover keeps
   today's rule. **The gate's side of the inbox** is built and tested in this layer, with the alert's contract and
   with no window (his answer of 2026-12-25 to the review of the architecture: "the window in layer c after the
@@ -447,9 +449,9 @@ redundant changes").
   design moved with them: the sitting in this layer was the assistant's plan, and no word of his keeps it here
   (below, "Moved out of 6 on 2026-12-25"). Neither is the inbox of alerts above, which stays in 6: its gate's
   side in this layer, its window in layer c. The assistant's plan for this layer's sitting,
-  from the review of the architecture, his to change: the read-only Markdown element is decided there as the
-  read-only state of layer e's Markdown view, under one contract, so that layer e adds the editing and builds no
-  second element; the record of a program's own question is a row of the alert's contract, filled by that
+  from the review of the architecture, his to change (its first point, that layer e adds the editing to the read-only
+  Markdown element, is overtaken by his answer of 2026-12-31: the read-only view of notices and forms stands beside
+  axEdit and never replaces the editor): the record of a program's own question is a row of the alert's contract, filled by that
   program's adapter (root rule 12), and an app without an adapter lists the question and offers only to go to its
   window; and the alert's classes are a table (the answer it starts on, its gesture, its kind of sound, where it
   may be answered), so that a class stronger than grave, which is only proposed (`trust.json`, PR-1), would be a
@@ -461,8 +463,19 @@ redundant changes").
   a thing with properties opens a form; and **the place picker**, one shared component of `AxKit.Forms` made of
   axFile's address field and folder list, stands in every New form and in every Open and Save as, in place of
   Windows' folder and file pickers.
-- **c. Starting and global keys.** One small background process holds every key that works in any program and is
-  the one Startup entry; axOpen, axClipboard, axHelp and axTemplate's launcher come up from it. With it comes the run
+  **Decided on 2026-12-31 for this layer, and not built**: an alert's four answers in the order deny once, deny for
+  this session, allow once, allow for this session (SPEC AX-11.19); the grave alert's answers, its leaving and its
+  words at a plain Enter (AX-11.20), Ask allowed for that window's session (AX-11.18), a locked workflow's run that
+  stops where he denies (AX-11.27), and the plain question before a program's text goes on the clipboard (AX-11.18,
+  Edit here); a form or a notice that arrives while he types in another field moves nothing, the default, each subtle
+  moment brought to him (AX-6.4); and in axChatCloud the notice that /clear gives while background work runs comes for
+  /compact and New session too, the same notice, with Cancel first.
+- **c. Starting and global keys.** One small background process, with no window, holds every key that works in any
+  program and opens the app's window (his answer of 2026-12-31), and is
+  the one Startup entry; axOpen, axClipboard, axHelp and axTemplate's launcher come up from it. One app's key is
+  silenced by a switch for each app in axSettings (the same answer). Two keys of axAI, the app the two chat apps
+  become, join it, neither chosen yet: one opens a list of its conversations, like axOpen's, and one sends the
+  selection or a screenshot to a chat (his answer of 2026-12-31; SPEC AX-8.11; `local-help.md`, D1). With it comes the run
   key of the handshake (the permissions, statement 10a; SPEC AX-11.17; `local-help.md` LH-6.5), which means that
   from this layer every start of axKit goes through the background process. The launch sequence of
   phase 2 is its contract and that sequence's scripts, unchanged, its proof. The time of every start is measured
@@ -487,11 +500,16 @@ redundant changes").
   what it writes rests there (his answer of 2026-12-25, below in this entry); the form of the first start that asks once whether
   Ask is on for all of axKit, never starting on yes; and each app's setting for what ends what he gave for a
   session, its default the most secure value (statements 25 and 4 there). A protected app has no form: it answers
-  no program (statement 76 there). A program's change of a setting comes no earlier than this store. **Placeholder for the sitting**
-  (his words of 2026-12-24: "a big high level structural decision that has interface implications"): every
-  setting sorted into three scopes, this session, this app and all of axKit, and one Settings page shaped like the
-  Permissions form, in the same three places, the bundle's value the default, the app's a tweak over it and the
-  session's for one window until it closes. The menus sitting of the same day put the settings of all of axKit
+  no program (statement 76 there). A program's change of a setting comes no earlier than this store. **The reach of a
+  setting, decided on 2026-12-31 and not built** (SPEC AX-5.13): every setting is inherited, a value for all of axKit
+  that any app may replace; only what is about the bundle itself stands apart (checking for updates, the question
+  word); and the permissions alone go down to the window. It takes the place of the three scopes that stood here for
+  the sitting. **The permissions, decided the same day and not built**: what ends a session is chosen among the window's closing, the
+  app's last window's closing, signing out of Windows, and 5, 15 or 60 minutes, whichever comes first (AX-11.16); a
+  permission may be given for 5, 15 or 60 minutes (AX-11.18); nothing is carried over from read and control, every
+  window starting with all seven off (AX-11.18, "Everything starts closed"); the words of the first start's question
+  are settled (AX-11.18, Ask); and the title says "Permissions: <mode>", closed in place of none (AX-9.6).
+  The menus sitting of 2026-12-24 put the settings of all of axKit
   into one submenu, "All of axKit", at the end of Options: the first step, which the page later takes over. His
   answer of the night of 2026-12-25 (decided, not built): once axHome has its settings forms, that submenu
   becomes one item that opens axHome on them; and axHome's forms (Settings, Permissions, Background apps, Data,
@@ -546,7 +564,8 @@ redundant changes").
   requirement by requirement in `events.md`.
 - **e. The windows themselves.** The code consolidation and audit first, then the rest of the component library:
   the list, the text to read, the Markdown view, the details pane; every app a composition; the steps of the
-  scripts typed and the workflows checked by composition; the words into tables; the tests pruned; a new
+  scripts typed and the workflows checked by composition; the words into tables, one for each app and one shared, app
+  by app (his answer of 2026-12-31; SPEC AX-6.7); the tests pruned; a new
   `adding-an-app.md`. It is the largest layer and it is last, because layers a to d first take out of the windows
   what would otherwise be moved with them and then moved again. Decided 2026-12-25, and built in this layer: the
   windows of axChatLocal and axChatCloud become one axChat, each earlier layer having written its table once for
@@ -577,8 +596,8 @@ longer layer.
 
 *What it is.* The one page that sets up a local connection of axChat, today's axChatLocal (llama.cpp installed
 from it, the models of one folder listed, Download a model and Import a model, then one button to start), and
-then axHelp local and self-contained (`local-help.md`; nothing of it is built before his word on its decisions D1
-and D3 to D7). In 6, axHelp is the stages 0 to 5 of `local-help.md` and no more (his answer of the evening of
+then axHelp local and self-contained (`local-help.md`; its decisions are all answered, the last of them, D1, D3, D4
+and D7, on 2026-12-31). The one page's answers of the same day are in `docs/axChatLocal/SPEC.md` section 8. In 6, axHelp is the stages 0 to 5 of `local-help.md` and no more (his answer of the evening of
 2026-12-25 on the scope of 6): what he asked for beyond them moved out of 6, below.
 
 *Why here.* Everything the local axHelp stands on is finished first: the list of goals (phase 2), commands run by
@@ -589,7 +608,7 @@ stood here as a use of phase 1's query: it moved out of 6, below.)
 *What may run beside phase 3.* The two design sittings, since they only decide: axChatLocal's page, and axHelp's
 engine, which is pure code without a window.
 
-*From him.* The decisions of `local-help.md`, the sitting on the page, and his ear on both.
+*From him.* His ear on both. The decisions of `local-help.md` and the questions on the page he answered on 2026-12-31.
 
 #### After phase 4: the fold. Moved out of 6 on 2026-12-25
 
@@ -699,9 +718,10 @@ rows can be moved and one view of Markdown are not components of their own yet.
 1. **A closed list of components**, in `components.json`, each decided with him. The candidates, from the
    paradigms he names and from what the windows hold: the list (selecting many, moving a row, sorting and
    filtering, marks seen on a row, levels: switches of one component, never kinds of list); the text to read; the
-   Markdown view (headings, lists, links and code read as what they are; one component, read-only in a help text
-   and a preview, editable in the editor); the field (one line, several, a path with its levels, a secret); the
-   choice in the field's place; the form (fixed steps, AX-7); the notice (with progress; a standard form whose
+   Markdown view (headings, lists, links and code read as what they are; one component, read-only, for notices and
+   forms, which stands beside axEdit and never replaces the editor, his answer of 2026-12-31); the field (one line, several, a path with its levels, a secret); the
+   choice in the field's place; the form (fixed steps, AX-7; nothing is hidden below a form, his answer of
+   2026-12-31: what more it holds is a last row that says its values and opens a second form); the notice (with progress; a standard form whose
    text is read with the arrows, his decision of 2026-12-21); the furniture (the menu bar, the Context menu, the palette, the status bar, the details pane, F1).
    What an app needs and no component gives is built into a component, never beside one.
 2. **A contract for each component, as data**: its states, the keys it takes in each (from the key tables), the
@@ -745,9 +765,11 @@ rows can be moved and one view of Markdown are not components of their own yet.
 and proved); a behaviour changed inside a move; a component with so many switches that every app differs again (a
 switch is plain, named in the file, and there is no threshold); a bench that grows into a product.
 
-*His decisions it will need, kept here so that none is lost:* which lists let a row be moved, and by which keys;
-whether the Markdown view takes the editor's place in axDown or stands beside it; whether the details pane and
-progress are components or parts of others; the name of each component as he wants to hear it.
+*Decided on 2026-12-31, and not built:* a row may be moved in every list whose order is the user's, by the keys of
+SPEC AX-8.18, and never in a list of fixed order; and the read-only Markdown view stands beside axEdit and never
+replaces the editor. The details pane and progress become components of layer a, and the six names of the furniture
+are kept. *His decision it will need, kept here so that it is not lost:* the name of each other component as he wants
+to hear it.
 
 ### The permissions, decided 2026-12-23 and reshaped 2026-12-24
 
@@ -1259,24 +1281,17 @@ of his statements and answers it rests on; a statement it does not carry in full
 
 Still open, and what each waits for from him:
 
-- His answer, at layer b's sitting: the order of an ordinary alert's four answers after the deny it starts on, and
-  the key of the command that ends every answer given for a session. For the grave alert, which starts on allow:
-  which answers a grave alert that is not a confirmation offers (written meanwhile: allow once and deny, never
-  allow for this session); which allow it starts on, should it ever offer two; at what scope Ask is turned on when
-  he allows a request for it (written meanwhile: that window's session); whether Shift+Escape there counts as a deny
-  once, with SR-13's minute in which the window asks nothing again; and whether a locked workflow's run stops
-  where he denies or leaves a grave alert it raised.
+- His answer, at layer b's sitting: the key of the command that ends every answer given for a session; and which
+  allow a grave alert starts on, now that one that is not a confirmation offers allow once and allow for this
+  session (his answer of 2026-12-31). The other points that stood here he answered that day (SPEC AX-11.18, AX-11.19,
+  AX-11.20, AX-11.27).
 - His ear, at layer b's bench: the charging sound of the grave alert, and whether its gesture (Shift held and two
-  Enters, or four Enters) is right in the hand. Two details of R2 wait for the same bench: whether Escape pressed
-  twice closes a grave alert as well as Shift+Escape (assumed yes, by SPEC AX-6.4's rule for leaving a list that
-  arrived), and what a plain Enter says there, where it answers nothing. The mark of the charge for the eye waits
-  for later.
-- His answer, before layer d's forms ship: how a window's title says its permissions, in place of today's "(axKit
-  Tools: none)", "(axKit Tools: read)" and "(axKit Tools: read and control)" (bundle SPEC.md AX-9.6).
-- His answer, at layer d's sitting: which values, beside the most secure default, an app's setting for what ends a
-  session offers (statement 4); whether a permission may also be given for a limited time, beside the three scopes
-  of statement 18; how today's read and control are read into the permissions, with nothing given that control
-  does not give today; and the words of the first start's form that asks about Ask (statement 25).
+  Enters, or four Enters) is right in the hand. The mark of the charge for the eye waits for later.
+- His answer, before layer d is built: what his answers of 2026-12-31 on a session's end, on the clipboard and on
+  "allow for this session" leave open, listed in SPEC AX-11.29; what exactly the
+  switch that stops all AI and the one that stops the network each stop; and, to confirm, that what an app only
+  remembers is no setting (SPEC AX-5.13). The title, the values that end a session, the limited time, the start with everything closed and
+  the words of the first start's question he answered that day (SPEC AX-9.6, AX-11.16, AX-11.18).
 - His ear, at layer d's bench: the words under each box that say its implications.
 - His review of two designs that are the assistant's to write first, none built before it (the handshake's
   protocol he reviewed and decided on 2026-12-25: statement 10a): how a proved axHelp asks for a change of a
@@ -1296,14 +1311,13 @@ Still open, and what each waits for from him:
   himself with it (statement 48a), so what is left to design is the secure request;
   and a window opened at a request is closed by the closing token its proved opener was given, no identity
   claimed for any other program (statement 67, D31).
-- His ear, with layer d's design of the store: the words of a database's row and of its password prompt, and
-  which timed choices an unlock offers (statement 76a). What ends an unlock's session and whether "allow once"
+- His ear, with layer d's design of the store: the words of a database's row and of its password prompt
+  (statement 76a). The timed choices an unlock offers he has answered: 5, 15 and 60 minutes. What ends an unlock's session and whether "allow once"
   stands beside "for the session" stood here: he answered both on the night of 2026-12-25, every unlock has a
   type, and at the store's sitting of that night he gave the word for a window with an unlocked database, in
   use, and the names of the database commands ("The sittings before layer a, held 2026-12-25").
 - His ear, when layer a's tables are written: the sound of a list gone out of date, a new kind of event (root
   rule 13).
-- His answer, at layer c's sitting: axHome's global key.
 - His word on each named exclusion of a box (statement 17), as the table of capabilities is sorted again and names
   them.
 - The route by which a program fills a secret field where nothing is lost, and any further row of exceptions for
@@ -2081,7 +2095,7 @@ title in the line. An idea comes back by a new item that points here.
   door (axKit Tools, the automation channel, the command inventory, templates, automations) holding the same list of
   what can be done; that part is in `local-help.md`'s item.
 - **Settings that cascade** (2026-12-19): one value for the whole bundle as the default, the font size first, and an
-  app's own value as a tweak over it. Item: "axKit: settings that cascade".
+  app's own value as a tweak over it. Decided on 2026-12-31 and in 6, phase 3, layer d (SPEC AX-5.13). Item: "axKit: settings that cascade".
 - **A star beside a favorite and a check box beside a selected row, seen in the list** (2026-12-19, a
   consideration). Item: "axKit: a star beside a favorite and a check box beside a selected row".
 - **The consent forms of a fresh install made fewer without weakening the consent** (2026-12-19, for the last

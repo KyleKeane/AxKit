@@ -1120,3 +1120,16 @@ conversation is saved into the encrypted database or as a plain file, by one set
 message. Programs have the full API on the plain conversations; the encrypted database is invisible to them,
 with no name and no count; and while it is unlocked and open in a window, that window is closed to programs
 whole. The password is asked only after the user's own key. Until the merge, this app, its folders and this document are as written above.
+
+**Decided and not built** (the maintainer's answers of 2026-12-31; `docs/axKit/plan.md`, phase 4): the one page that
+sets up a local connection.
+
+1. It looks for llama.cpp at the first start.
+2. A small model is offered as a second pin beside the one of CH-10.4a. Which model is not chosen.
+3. Import copies the model's file.
+4. Enter after a download starts the chat.
+5. **The connection form** lists the saved servers as rows, and Delete removes one. Its last row says the current
+   values, "Model settings: context 4096, system prompt none", so that they are always heard. Enter on that row opens
+   a second form of one page with those two fields alone.
+6. The principle: nothing is hidden below a form. His words: "we do not want screen reader users to have to discover
+   some higgen stuff below the form and we also do not want to force them through a bunch of confusing stuff".

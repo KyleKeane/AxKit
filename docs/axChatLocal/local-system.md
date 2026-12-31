@@ -116,7 +116,8 @@ which the file takes each row as it is built.
 - **Model files are the user's:** he fetches GGUF files once into his model folder, by hand or, for the one chat
   model axKit offers, with the page's Download the model (SPEC.md CH-10.4a): Ministral 3 3B, by Mistral AI, one file
   pinned by commit, length and SHA-256, from its maker's page on Hugging Face, kept only when it matches; axKit
-  downloads no other model and llama.cpp's server none. Planned and not built: axKit shows each file's size and
+  downloads no other model and llama.cpp's server none. Decided on 2026-12-31 and not built: a small model as a second
+  pin beside it, not chosen yet, and an Import that copies the file (SPEC.md section 8). Planned and not built: axKit shows each file's size and
   SHA-256 and checks it against a hash he pastes. Candidates:
   for this 7 GB computer nomic-embed-text-v1.5 Q8_0 (146 MB, Apache-2.0) or bge-small-en-v1.5 (37 MB, MIT); for
   records in several languages Qwen3-Embedding-0.6B (639 MB, Apache-2.0); a chat model by his choice.
