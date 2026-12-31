@@ -18,7 +18,8 @@ installed; axPass never decrypts the file itself.
 ## Unlocking and locking
 
 - axPass opens the database you had last, or Ctrl+O chooses one with the Windows file picker; Session, New database
-  makes one, asking its master password twice.
+  makes one, asking its master password twice. Made over an existing database, the old one is kept in its backups
+  folder.
 - The notice "Unlock mine" asks the master password. Its field hides what you type; NVDA calls it protected.
 - A wrong password says "The password does not open mine" and asks again.
 - Ctrl+L locks: axPass forgets the master password and everything it read, and asks again. It also locks after ten

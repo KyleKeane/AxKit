@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axPass: a new database made over an existing one no longer deletes the old one first: the old one goes into its backups folder once the new one is made, and stays as it was when the making fails.
 - axClipboard, axList, axOpen, axRead, axWorkflow: five apps take their new names, the first of the apps of release 7: axStart is now axOpen, axTask axList, axAutomate axWorkflow, axClip axClipboard and axPreview axRead. Their commands, Start menu entries, folders and settings files have the new names alone; the old names and commands start nothing.
 - axKit: Options has Keep recent files and folders, off at first on a new computer, and Clear recent files and folders, which asks first and empties every app's Open recent and the Window menu's Recently closed.
 - axKit: AI help reads only in Claude's working folder and the folders you allowed; a lasting yes once given in that folder's own Claude Code no longer widens it.

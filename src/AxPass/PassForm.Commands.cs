@@ -1007,15 +1007,9 @@ public sealed partial class PassForm
 
                         Do(async () =>
                         {
-                            ToolDoor.WriteFile(path);
-                            if (File.Exists(path))
-                            {
-                                File.Delete(path); // Data written, pass-database: a new database's file in place of the one there.
-                            }
-
                             // The database is made either way; it becomes the window's only while nothing else was
                             // asked for meanwhile (another database opened, a lock): Tool gives no answer then.
-                            if (await Tool(() => KeePassCli.Run(cli, KeePassCli.On(KeePassCliTexts.CreateDatabase, path, [KeePassCliTexts.PasswordPromptOption]), [first, first])) is not { } result)
+                            if (await Tool(() => NewDatabases.Make(path, DateTime.Now, made => KeePassCli.Run(cli, KeePassCli.On(KeePassCliTexts.CreateDatabase, made, [KeePassCliTexts.PasswordPromptOption]), [first, first]))) is not { } result)
                             {
                                 return;
                             }

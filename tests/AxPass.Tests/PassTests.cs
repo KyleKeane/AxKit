@@ -463,6 +463,45 @@ public class PassTests
     }
 
     [Fact]
+    public void A_new_database_takes_an_old_ones_place_only_once_it_is_made_and_the_old_one_is_kept()
+    {
+        using var temp = new TempFolder("axpass-new");
+        var db = Path.Combine(temp.Path, "mine.kdbx");
+        File.WriteAllBytes(db, [1, 2, 3]);
+        var now = new DateTime(2026, 12, 31, 9, 0, 0);
+
+        // The tool fails halfway, then does not start at all: the old database is as it was, and nothing half made stays.
+        var failed = NewDatabases.Make(db, now, made =>
+        {
+            Assert.Equal([1, 2, 3], File.ReadAllBytes(db));
+            File.WriteAllBytes(made, [9]);
+            return new CliResult(1, string.Empty, "no room");
+        });
+        Assert.False(failed.Succeeded);
+        Assert.Throws<IOException>(() => NewDatabases.Make(db, now, _ => throw new IOException("not started")));
+        Assert.Equal([1, 2, 3], File.ReadAllBytes(db));
+        Assert.Equal([db], Directory.GetFileSystemEntries(temp.Path));
+
+        // It succeeds: the new one is in place, the old one is the backup.
+        Assert.True(NewDatabases.Make(db, now, Create).Succeeded);
+        Assert.Equal([4, 5], File.ReadAllBytes(db));
+        Assert.Equal([1, 2, 3], File.ReadAllBytes(Assert.Single(Backups.List(db))));
+        Assert.Equal([db], Directory.GetFiles(temp.Path));
+
+        // A name nothing has: the file alone, no backups.
+        var fresh = Path.Combine(temp.Path, "fresh.kdbx");
+        Assert.True(NewDatabases.Make(fresh, now, Create).Succeeded);
+        Assert.Equal([4, 5], File.ReadAllBytes(fresh));
+        Assert.False(Directory.Exists(Backups.FolderFor(fresh)));
+
+        static CliResult Create(string made)
+        {
+            File.WriteAllBytes(made, [4, 5]);
+            return new CliResult(0, string.Empty, string.Empty);
+        }
+    }
+
+    [Fact]
     public void OnlyKeePassXCsPublisherIsTheTool()
     {
         // A valid signature is not enough, the signer must be KeePassXC's publisher.

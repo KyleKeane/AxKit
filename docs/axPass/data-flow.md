@@ -10,7 +10,7 @@ every place in full: `docs/axKit/data-map.md`; every call in full: `docs/axKit/o
 
 ### pass-database
 
-- What: The file the user names for a new KeePass database, deleted before KeePassXC's tool makes the database there.
+- What: The file the user names for a new KeePass database: made beside it under a name of its own by KeePassXC's tool, and put in its place once made, a database already there copied into its backups first.
 - Where: the file the user chooses in Windows' save dialog (PassForm.NewDatabase)
 - Kind: user-content, what the user wrote or chose: his documents, lists, files and the files axKit writes into a folder of his for him.
 - Personal: yes: an existing file the user chose to write over.

@@ -52,6 +52,10 @@ forgets the master password and shows only the notice that asks for it.
   the network is not opened, and the window says "<path> is on the network and was not opened at start; Open
   database opens it." A database of the command line that is not on this computer is taken as given; KeePassXC's
   tool says so when it is not there.
+- **PW-4.1a** A new database over an existing one never costs the old one: KeePassXC's tool makes the new file under
+  a name of its own beside the place chosen, and only once it is made is the old database copied into its backups
+  (PW-4.5) and the new file put in its place. When the tool fails, or the copy cannot be made, the old database is as
+  it was and nothing half made is left.
 - **PW-4.2** The master password is asked in a notice whose field hides what is typed (the shared `OverlayInput`
   gains a hidden form for it). A wrong password says "The password does not open mine" and asks again.
 - **PW-4.3** Lock (Ctrl+L, after ten minutes without a key, a setting, and at once when Windows locks, the user switches or disconnects, or the computer sleeps, security rules SR-89 and SR-90): the panes are cleared, the password

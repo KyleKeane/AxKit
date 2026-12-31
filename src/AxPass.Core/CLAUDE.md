@@ -62,6 +62,7 @@ section 8. The window is `src/AxPass`, with its own `CLAUDE.md`. The item format
   an empty value as not given, so the window refuses the change, and an undo that would need it, in its own words,
   PW-6.1); `IsStandard`, `ValueOf`.
 - `Backups` (PW-4.5): `FolderFor` ("mine backups" beside the database), `Make` (the file copied, named with the time, the newest `Keep` kept), `List` (newest first, by name), `Changes` (the tool's commands that change the database).
+- `NewDatabases` (PW-4.1a): `Make`, a new database made beside the place chosen and put there once made, the old one backed up first.
 - `PassSettings`: the database open last, the tool's path when set, the minutes before the lock.
 
 ## Gotchas

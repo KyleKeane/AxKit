@@ -266,7 +266,7 @@
     },
     {
       "id": "pass-database", "kind": "user-content", "class": "secret",
-      "what": "The file the user names for a new KeePass database, deleted before KeePassXC's tool makes the database there.",
+      "what": "The file the user names for a new KeePass database: made beside it under a name of its own by KeePassXC's tool, and put in its place once made, a database already there copied into its backups first.",
       "path": "the file the user chooses in Windows' save dialog (PassForm.NewDatabase)",
       "apps": ["axPass"],
       "personal": "yes: an existing file the user chose to write over",
