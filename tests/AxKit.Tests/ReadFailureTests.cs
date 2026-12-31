@@ -23,7 +23,7 @@ public sealed partial class ReadFailureTests
     /// <summary>The files that call such a reader and leave its failure to their caller, each with where it is caught.</summary>
     private static readonly Dictionary<string, string> CaughtElsewhere = new()
     {
-        ["src/AxPreview.Core/Renderers.cs"] = "a renderer of the viewer: caught where the window reads a document, TextEditorForm.ReadDocument",
+        ["src/AxRead.Core/Renderers.cs"] = "a renderer of the viewer: caught where the window reads a document, TextEditorForm.ReadDocument",
     };
 
     private static IEnumerable<(string Relative, string Text)> Sources()

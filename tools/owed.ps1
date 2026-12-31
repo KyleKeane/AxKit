@@ -160,7 +160,7 @@ function Sentence([string]$text) {
     return $trimmed + '.'
 }
 
-# "axFile, axPass and axTask", for the ear.
+# "axFile, axPass and axList", for the ear.
 function Join-Names($names) {
     $list = @($names)
     if ($list.Count -le 1) { return "$list" }

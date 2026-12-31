@@ -1,6 +1,6 @@
-# Item apps: one shape for axTask and axPass
+# Item apps: one shape for axList and axPass
 
-Written 2026-10-24 at the user's direction, before either app is built. axTask (tasks, `docs/axTask/SPEC.md`) and
+Written 2026-10-24 at the user's direction, before either app is built. axList (tasks, `docs/axList/SPEC.md`) and
 axPass (passwords, `docs/axPass/SPEC.md`, with the format in `docs/axPass/kdbx-notes.md`) are both an *item app*: lists of items, each
 item a set of typed fields. This document is the part they share, so that the two stay alike and the places they
 differ are written down in one table (section 6). Requirements are numbered `IA-n.m` and decisions `IA-Dn`; each app's
@@ -13,14 +13,14 @@ The window is axFile's, made smaller: a navigator on the left and a detail pane 
 and items, moved through as axFile moves through folders and files. The detail pane shows what the navigator's
 selection holds: an item's fields on an item, the list's own details on a list. Every field has a title, a type and a
 value ("Due, date, 30 October 2026"), and each type has its own simple way to set it. The same fields are a small JSON
-file that axJSON opens, so the app's editor is a convenience, never the only way in (axTask; axPass excepted, IA-6).
+file that axJSON opens, so the app's editor is a convenience, never the only way in (axList; axPass excepted, IA-6).
 
 ## 2. The window
 
 - **IA-2.1 Two panes.** The navigator and the detail pane, each the bundle's `AxKitList` (type-to-find, the edge
   earcon, AX-8.6), side by side; a status bar below. Nothing else takes the focus.
 - **IA-2.2 The navigator.** One level at a time, as axFile: the top level is the lists (and the app's own entries
-  above them, such as axTask's All tasks), a list's level is its sub-lists, then its items. A row reads its name and
+  above them, such as axList's All tasks), a list's level is its sub-lists, then its items. A row reads its name and
   kind: "Home, list, 4 items", "Fix the tap, due 30 October" (the app's summary, IA-6). The list box is named after the
   level ("Lists", "Home") with its count.
 - **IA-2.3 The detail pane.** Filled silently whenever the navigator's selection changes: on an item, its fields; on a
@@ -45,21 +45,21 @@ Window-specific keys, in one table per app (AX-8); the ones here are the same in
 | Key | In the navigator | In the detail pane |
 | --- | --- | --- |
 | Up, Down, Home, End | move; the edge earcon at an end | move through the fields |
-| Ctrl+Shift+Up, Ctrl+Shift+Down | the section before or after, on a level in sections (axTask's top level, TK-3a); the edge earcon past the ends | — |
+| Ctrl+Shift+Up, Ctrl+Shift+Down | the section before or after, on a level in sections (axList's top level, TK-3a); the edge earcon past the ends | — |
 | Right | on a list: open it. On an item: nothing, the edge earcon (axFile's Right on a file) | on a choice the next value, on a check checked (IA-5.6); the edge earcon on any other field |
 | Left | up a level | on a choice the previous value, on a check unchecked (IA-5.6); the edge earcon on any other field |
 | Backspace | up a level | nothing |
-| Enter | open: a list opens its items; an item moves to its fields, as Tab (IA-D2); in axTask an item opens its form (docs/axTask/SPEC.md TK-4.0a) | change the field (section 5); in axTask, on a field of an item, the item's form with the focus in that field |
+| Enter | open: a list opens its items; an item moves to its fields, as Tab (IA-D2); in axList an item opens its form (docs/axList/SPEC.md TK-4.0a) | change the field (section 5); in axList, on a field of an item, the item's form with the focus in that field |
 | Tab, Shift+Tab | to the detail pane | back to the navigator |
 | Ctrl+Tab, Ctrl+Shift+Tab, F6 | to the detail pane (the bundle's pane keys, AX-8.2, since 2026-11-09) | back to the navigator |
 | Escape | where the app has a selection: deselect all, while any is selected (bundle AX-8.16) | back to the navigator |
-| Space | the bundle's key that selects the row, where the app's navigator has a selection (AX-8.16, 2026-11-22: axTask, whose items it selects, docs/axTask/SPEC.md TK-4.7); on a row that cannot be selected, refused with the app's words for it (IA-2.3b), the item window's own "Nothing to select here" where it has none | on a check: checked or not (IA-5.2) |
+| Space | the bundle's key that selects the row, where the app's navigator has a selection (AX-8.16, 2026-11-22: axList, whose items it selects, docs/axList/SPEC.md TK-4.7); on a row that cannot be selected, refused with the app's words for it (IA-2.3b), the item window's own "Nothing to select here" where it has none | on a check: checked or not (IA-5.2) |
 | Shift+Space, Shift+Down, Shift+Up, Shift+Home, Shift+End, Ctrl+A, Ctrl+Shift+A | the rest of the bundle's selection keys, where the app has a selection (`ItemForm.HasSelection`); a Shift key that moves from a selection onto a row that cannot be selected says the app's words after the move, without interrupting, and one pressed on such a row whose range reaches no row that can is refused as Space is there, nothing moving (AX-8.16); the list's own keys elsewhere | — |
 | Ctrl+N | new item in this list | no command: the knock of a key without one (IA-5.3) |
 | Ctrl+Shift+N | new list here | — |
 | F2 | rename in place (the Title field; bundle AX-8.7) | no command: the knock (IA-5.3) |
 | Delete | delete the item or list (IA-D4) | no command: the knock (IA-5.3) |
-| Alt+Up, Alt+Down, Alt+Page Up, Alt+Page Down | move the item one place, or to the top or the bottom of its section, where the order is the user's own (axTask's lists, TK-4.9); elsewhere the key says why and nothing moves (bundle AX-8.18, "The moves of every list", K3, 2026-11-30) | the same words: the fields are in their list's order, changed in its configuration (the move of a field went on 2026-11-21) |
+| Alt+Up, Alt+Down, Alt+Page Up, Alt+Page Down | move the item one place, or to the top or the bottom of its section, where the order is the user's own (axList's lists, TK-4.9); elsewhere the key says why and nothing moves (bundle AX-8.18, "The moves of every list", K3, 2026-11-30) | the same words: the fields are in their list's order, changed in its configuration (the move of a field went on 2026-11-21) |
 | Alt+Shift+Up, Alt+Shift+Down, Alt+Shift+Page Up, Alt+Shift+Page Down | move the section, its heading with its rows, past the one before or after, or first or last; "This list has no sections" on a level without them | as above |
 | Ctrl+Page Up, Ctrl+Page Down | the first or the last item of the section (of the list without sections); the edge earcon there already | the first or the last field |
 | Ctrl+Z | undo the last change | the same |
@@ -80,9 +80,9 @@ Window-specific keys, in one table per app (AX-8); the ones here are the same in
 
 ## 4. The format
 
-The files are axTask's (the reports list of `reports.md` is one of its lists); axPass makes the same fields in
+The files are axList's (the reports list of `reports.md` is one of its lists); axPass makes the same fields in
 memory from a KeePass entry and has no file of this shape. Since 2026-11-21 the format is the one of
-`docs/axTask/forms-framework.md` sections 11 and 13 (AF-n.m), which this section sums up: an item holds values, and
+`docs/axList/forms-framework.md` sections 11 and 13 (AF-n.m), which this section sums up: an item holds values, and
 its list's configuration says once what the fields are. The shape before it (`axkit-item 1`, `axkit-list 1`: an item
 as a list of objects with a title, a type and a value each) is read by the converter alone
 (`AxKit.Core/Conversion`, AF-13.6), never beside this one.
@@ -149,9 +149,9 @@ A folder. Its configuration is `list.json` in it, never shown in the navigator:
 
 - **IA-4.3** `item fields` are the fields of the list's items, in the order they are shown after the Title, each
   with its `title`, its `type`, the `value` a new item starts with and a choice's `options`; `details` are the list's
-  own values by name; `actions` are its actions (axTask's action keys, its spec). The detail pane on a list shows
+  own values by name; `actions` are its actions (axList's action keys, its spec). The detail pane on a list shows
   the details as fields, then one line "Fields of its items: Done, Due, Priority", on which Enter says how they are
-  changed: in this file, opened in axJSON from the list (Ctrl+J in axTask). A change there holds for every item at
+  changed: in this file, opened in axJSON from the list (Ctrl+J in axList). A change there holds for every item at
   once and touches no item's file: a field added shows empty, a field taken out is hidden and its values kept, and
   it shows them again when it is named again (hide, keep, restore; AF-11.3). Anything else in the file is kept.
 - **IA-4.4** A folder without `list.json` shows its details as they would be written; the file is written the first
@@ -174,7 +174,7 @@ A folder. Its configuration is `list.json` in it, never shown in the navigator:
   `AxKit.Core/ItemFiles` (`FileStem`, `FreePath`) since the bundle's reports list used it too (2026-11-07,
   docs/axKit/reports.md RP-5.1).
 - **IA-4.6** A file that is not JSON, or not an item, is not shown; the status bar counts them ("2 files not shown").
-  In axTask a `.json` file that does not read as an item is a damaged item and is shown as a row (docs/axTask/SPEC.md
+  In axList a `.json` file that does not read as an item is a damaged item and is shown as a row (docs/axList/SPEC.md
   TK-4.6, 2026-11-16); only the other files are counted.
 
 ## 5. Changing a field
@@ -182,15 +182,15 @@ A folder. Its configuration is `list.json` in it, never shown in the navigator:
 - **IA-5.1** Enter on a field opens a notice in the window (bundle rule 2) titled with the field, its value in an edit
   field and selected (a date as 2026-10-30). Enter keeps it, Escape leaves it as it
   was. A value the type refuses ("30 Febuary") says why and the notice stays. A link has no notice of its own since
-  2026-12-23: in axTask it is changed in the item's form, by the other item's title (docs/axTask/SPEC.md, the form
+  2026-12-23: in axList it is changed in the item's form, by the other item's title (docs/axList/SPEC.md, the form
   of an item's fields).
 - **IA-5.2** A check changes with Space or Enter, at once: "Done: done".
 - **IA-5.3** Which fields an item has is not changed in the detail pane (since 2026-11-21): they are the list's
-  configuration's in axTask (IA-4.3), KeePass's in axPass, the server's schema in axMCP. Ctrl+N, F2 and Delete
+  configuration's in axList (IA-4.3), KeePass's in axPass, the server's schema in axMCP. Ctrl+N, F2 and Delete
   have no command in the fields since 2026-11-23 and play the knock of a key without one (the maintainer's
   decision, "Remove the keys there"; from 2026-11-21 until then each said where the fields are changed, in the
   app's own words). The commands New field, Rename the field and Remove the field are gone from the item window
-  with the code behind them; in axTask the way to the fields is Context, Edit the list's configuration, and Ctrl+J
+  with the code behind them; in axList the way to the fields is Context, Edit the list's configuration, and Ctrl+J
   on the list.
 - **IA-5.4** Every change is one announcement ("Due: 30 October 2026, Friday") and one step for Ctrl+Z. A step of
   several parts (a rename with the links that follow it, a new list's configuration with its first item, a
@@ -216,7 +216,7 @@ A folder. Its configuration is `list.json` in it, never shown in the navigator:
 
 ## 6. What differs between the apps
 
-| | axTask | axPass |
+| | axList | axPass |
 | --- | --- | --- |
 | Where the items are | a folder of JSON files; a list is a folder (IA-4) | one encrypted KeePass file (`.kdbx`), through KeePassXC's command-line tool; a list is a KeePass group |
 | The fields | read from the item's file through its list's configuration (IA-4) | made in memory from the entry; never written to disk |
@@ -250,9 +250,9 @@ both apps in the same commit.
 - **IA-D3 Links are paths** relative to the item's file, so that a folder moved or synced whole keeps them. The app
   changes them when it renames or moves an item; a link changed by another program to a file that is not there reads
   "Waits on, link, missing: Washer".
-- **IA-D4 Delete archives.** Delete moves an item or a list into the app's archive: for axTask the list `Archive` in
+- **IA-D4 Delete archives.** Delete moves an item or a list into the app's archive: for axList the list `Archive` in
   the top folder (made by the first Delete, shown last at the top, left out of All tasks and the smart lists), for
-  axPass KeePass's Recycle Bin group. In axTask a list goes there whole, and an item into its list's own folder there,
+  axPass KeePass's Recycle Bin group. In axList a list goes there whole, and an item into its list's own folder there,
   `Archive\Home`, named after the list's folder as `tools\item.ps1 archive` names it, with a copy of the list's
   `list.json` beside it, so that the item still reads as an item and a query over the list finds it
   (`docs/axKit/item-query.md` IQ-2; the maintainer's answer of 2026-12-22, "Archive, then the list's folder"). The
@@ -260,13 +260,13 @@ both apps in the same commit.
   for good. A task done stays where it is, marked done, until the user archives it (the user's thought of
   2026-10-24: "delete could just remove them and add them into an archive"). The Recycle Bin was the first draft;
   the archive is a list like the others, read by ear and by axFile, with no shell call behind it.
-- **IA-D5 Built once, shared on the second use** (bundle rule 4). axTask is built first with the window and the format
+- **IA-D5 Built once, shared on the second use** (bundle rule 4). axList is built first with the window and the format
   in its own projects. When axPass is built, the window, the field editors and the format move unchanged to
   `AxKit.Core` and `AxKit.Forms`, one piece per commit, and the two apps keep only what section 6 lists.
 
 ## 8. Open questions
 
-- A field in the detail pane that the app needs (axTask's Done and Due) may be removed by the user; the app then treats
+- A field in the detail pane that the app needs (axList's Done and Due) may be removed by the user; the app then treats
   the item as having none. Whether such fields should be protected is left until it is heard in use.
 - Whether a list's sub-lists come before or after its items in the navigator (axFile puts folders first; the
   first build does the same).

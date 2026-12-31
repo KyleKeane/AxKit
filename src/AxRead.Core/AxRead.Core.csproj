@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- axRead's pure code (docs/axRead/SPEC.md §6): whether a file reads as text; no window. The window is the
+       text editor shell in AxKit.Forms, read-only. -->
+  <PropertyGroup>
+    <TargetFramework>$(AxKitDotNet)</TargetFramework>
+    <RootNamespace>AxRead.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AxKit.Core\AxKit.Core.csproj" />
+  </ItemGroup>
+
+</Project>

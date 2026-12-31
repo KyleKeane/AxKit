@@ -72,8 +72,7 @@ public sealed class InventoryTests
 
     /// <summary>
     /// Section 3 of the bundle SPEC keeps no entry of an app that left the bundle: every entry is an app of
-    /// <see cref="Dispatch.Apps"/>, and every verb an entry starts (<c>AxKit.exe &lt;verb&gt;</c>) is an app's or a
-    /// former one's (<see cref="Dispatch.Former"/>, AX-1.1a). With <see cref="Every_app_has_its_places"/> the entries
+    /// <see cref="Dispatch.Apps"/>, and every verb an entry starts (<c>AxKit.exe &lt;verb&gt;</c>) is an app's. With <see cref="Every_app_has_its_places"/> the entries
     /// and the apps are held both ways. The SPEC's other places that listed every app (AX-1.1's verbs among them, which
     /// kept <c>git</c> after that app left, the audit of 2026-12-23) now point to docs/axKit/apps.md, and this does not
     /// read them.
@@ -85,9 +84,9 @@ public sealed class InventoryTests
         var names = Dispatch.Apps.Select(app => app.Name).ToHashSet(StringComparer.Ordinal);
         var strangers = SpecEntries(spec).Where(entry => !names.Contains(entry)).ToList();
         Assert.True(strangers.Count == 0, "docs/axKit/SPEC.md section 3 has an entry for an app Dispatch.Apps does not have: " + string.Join(", ", strangers));
-        var verbs = Dispatch.Apps.Select(app => app.Verb).Concat(Dispatch.Former.Select(former => former.Verb)).ToHashSet(StringComparer.Ordinal);
+        var verbs = Dispatch.Apps.Select(app => app.Verb).ToHashSet(StringComparer.Ordinal);
         var unknown = Regex.Matches(SpecAppsSection(spec), @"`AxKit\.exe ([a-z]+)").Select(match => match.Groups[1].Value).Where(verb => !verbs.Contains(verb)).ToList();
-        Assert.True(unknown.Count == 0, "docs/axKit/SPEC.md section 3 starts a verb neither Dispatch.Apps nor Dispatch.Former has: " + string.Join(", ", unknown));
+        Assert.True(unknown.Count == 0, "docs/axKit/SPEC.md section 3 starts a verb Dispatch.Apps does not have: " + string.Join(", ", unknown));
     }
 
     /// <summary>Section 3 of the bundle SPEC, "The apps", from its heading to the next section's.</summary>
@@ -104,8 +103,8 @@ public sealed class InventoryTests
         Regex.Matches(SpecAppsSection(spec), @"(?m)^- \*\*(ax\w+)").Select(match => match.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>
-    /// An app's Start menu entry has one name, <see cref="App.StartMenuName"/>, which axStart leaves out of its
-    /// list beside the app's own row (docs/axStart/SPEC.md AS-2.1). The installer and the Store's manifest write the
+    /// An app's Start menu entry has one name, <see cref="App.StartMenuName"/>, which axOpen leaves out of its
+    /// list beside the app's own row (docs/axOpen/SPEC.md AS-2.1). The installer and the Store's manifest write the
     /// words themselves, from the title: when either changes them, this fails, and the property changes with it.
     /// </summary>
     [Fact]

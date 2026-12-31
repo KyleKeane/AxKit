@@ -148,20 +148,20 @@ public class StartupOptionsTests
     }
 
     /// <summary>
-    /// Bundle AX-1.1a: the restart line names the present verb, chatcloud; a restart line an older window wrote,
-    /// <c>claude</c>, starts the same app with the same arguments, and the usage names both.
+    /// Bundle AX-1.1, AX-1.1a: the restart line names the verb, chatcloud, which starts the window with the same
+    /// arguments; the usage names the verb and the console command, and no name the app had before.
     /// </summary>
     [Fact]
-    public void A_restart_names_the_present_verb_and_the_verb_before_still_starts_the_window()
+    public void A_restart_names_the_verb_and_the_usage_no_name_before()
     {
         var plain = StartupOptions.Parse([Folder]);
         Assert.Equal("chatcloud", plain.RestartArguments(plain.Folder, messageSent: false)[0]);
-        var older = AxKit.Core.Dispatch.Decide(["claude", plain.Folder!, "--", "--continue"]);
-        var present = AxKit.Core.Dispatch.Decide([.. plain.RestartArguments(plain.Folder, messageSent: true)]);
-        Assert.Equal(present.App, older.App);
-        Assert.Equal(present.Arguments, older.Arguments);
+        var restart = AxKit.Core.Dispatch.Decide([.. plain.RestartArguments(plain.Folder, messageSent: true)]);
+        Assert.Equal(AxKit.Core.Dispatch.AxChatCloud, restart.App);
+        Assert.Equal([plain.Folder!, "--", "--continue"], restart.Arguments);
         Assert.Contains("Usage: axKit chatcloud [<folder>]", StartupOptions.Usage, StringComparison.Ordinal);
-        Assert.Contains("axKit claude ...  the same: the verb before, which still works", StartupOptions.Usage, StringComparison.Ordinal);
-        Assert.Contains("axChatCloud ...  the same, as the installed console command (axclaude, the command before, still works)", StartupOptions.Usage, StringComparison.Ordinal);
+        Assert.Contains("axChatCloud ...  the same, as the installed console command", StartupOptions.Usage, StringComparison.Ordinal);
+        Assert.DoesNotContain("axKit claude", StartupOptions.Usage, StringComparison.Ordinal);
+        Assert.DoesNotContain("axclaude", StartupOptions.Usage, StringComparison.OrdinalIgnoreCase);
     }
 }

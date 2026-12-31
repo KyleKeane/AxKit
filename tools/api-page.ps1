@@ -11,7 +11,7 @@ words, its mark, the doors it is reached through (the menu, a key, the command p
 and, for each door it is not, the reason from that door's closed list. docs\axKit\api.json holds the closed lists, the
 result each mark gives by default and the exceptions to it; everything else is the code's, through the inventory.
 
-The joining is C# (AxAutomate.Core's ApiContract), run by the command line of the automated checks, "AxAutomate --api"
+The joining is C# (ApiContract, tools\AxAutomate\ApiContract.cs), run by the command line of the automated checks, "AxAutomate --api"
 (tools\AxAutomate\ApiRun.cs), which plays nothing and needs no window. When the file and the inventory disagree (a
 field outside its closed list, a row withheld from a door with no reason of that door's, an exception that names no
 row or equals its default) every problem is named, one line each, the page is not written and the exit code is 1.

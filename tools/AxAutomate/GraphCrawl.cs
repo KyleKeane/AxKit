@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using AxKit.Core;
 
-namespace AxAutomate.Core;
+namespace AxWorkflow.Core;
 
 /// <summary>What a crawl of one app's window found: its nodes, the node it opened on, the controls of no place, and what it could not do.</summary>
 public sealed record CrawlResult(string App, string Start, IReadOnlyList<GraphNode> Nodes, IReadOnlyList<string> Unplaced, IReadOnlyList<string> Notes);
@@ -38,7 +38,7 @@ public static class GraphCrawl
 
     /// <summary>
     /// The keys of the Context menu (the bundle's Ctrl+Period, Windows' Shift+F10 and Applications key): it is Windows'
-    /// own popup menu, which holds the window's thread until it closes and never closes on the hidden desktop (axStart's
+    /// own popup menu, which holds the window's thread until it closes and never closes on the hidden desktop (axOpen's
     /// field did not answer for 30 s on 2026-11-26), as menu mode needs the foreground (docs/axKit/automation.md,
     /// "What stays manual"). Its edges come from the scripts' walks (WG-2.2, step 4 of the page).
     /// </summary>

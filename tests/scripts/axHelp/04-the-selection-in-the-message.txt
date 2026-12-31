@@ -15,7 +15,7 @@ run mkdir "home\Documents\axKit\Claude"
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*
 
 # The conversation, hidden, as axHelp starts it; brought up once to answer the folder's question, then hidden again.
-start claude "{temp}\home\Documents\axKit\Claude" --title axHelp --hide-on-close --hidden --claude {temp}\claude.cmd
+start chatcloud "{temp}\home\Documents\axKit\Claude" --title axHelp --hide-on-close --hidden --claude {temp}\claude.cmd
 expect state "visible":false
 wait 4000
 start help

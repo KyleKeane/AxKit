@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 
-namespace AxAutomate.Core;
+namespace AxWorkflow.Core;
 
 /// <summary>
 /// What Windows' voice says while an NVDA pass runs (docs/axKit/automation.md section 3, step 4; the user's ask of

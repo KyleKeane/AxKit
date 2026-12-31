@@ -4,14 +4,14 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>$(AxKitDotNet)</TargetFramework>
     <RootNamespace>AxAutomate</RootNamespace>
-    <!-- The project is AxAutomate.Runner beside the app axAutomate's src\AxAutomate; the program keeps its name. -->
+    <!-- The project is AxAutomate.Runner beside the app axWorkflow's src\AxAutomate; the program keeps its name. -->
     <AssemblyName>AxAutomate</AssemblyName>
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The engine (docs/axAutomate/SPEC.md AU-5.1): this program is the command line over it. -->
-    <ProjectReference Include="..\..\src\AxAutomate.Core\AxAutomate.Core.csproj" />
+    <!-- The engine (docs/axWorkflow/SPEC.md AU-5.1): this program is the command line over it. -->
+    <ProjectReference Include="..\..\src\AxWorkflow.Core\AxWorkflow.Core.csproj" />
     <!-- The stand-in of llama-server for axChatLocal's scripts (LlamaStandIn.cs): built beside the runner, which hands its
          path to the windows, and whose RouterState the chat stand-in plays as well. -->
     <ProjectReference Include="..\LlamaStandIn\LlamaStandIn.csproj" />

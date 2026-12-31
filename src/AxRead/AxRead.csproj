@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- axRead's app side, as a class library inside AxKit.exe (docs/axKit/SPEC.md AX-1.7): what axRead is, as
+       data for the text editor shell in AxKit.Forms (read-only), its key table and its texts; the pure code is
+       AxRead.Core. -->
+  <PropertyGroup>
+    <TargetFramework>$(AxKitDotNet)-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>axRead</RootNamespace>
+    <AssemblyName>axRead</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AxRead.Core\AxRead.Core.csproj" />
+    <ProjectReference Include="..\AxKit.Core\AxKit.Core.csproj" />
+    <ProjectReference Include="..\AxKit.Forms\AxKit.Forms.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Help, User guide shows this file. -->
+    <EmbeddedResource Include="..\..\docs\axRead\user-guide.md" LogicalName="UserGuide.md" />
+  </ItemGroup>
+
+</Project>

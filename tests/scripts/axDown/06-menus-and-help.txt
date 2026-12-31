@@ -86,7 +86,7 @@ expect focus a.md
 # written here failed); the whole sentence is BundleAbout's, tested there.
 menu Version
 expect state "notice":"axKit
-expect state Standalone apps, which need only Windows: axStart, axFile, axClip, axTemplate, axDown, axJSON, axPreview, axMedia, axTask, axCalc, axProcess, axAutomate.
+expect state Standalone apps, which need only Windows: axOpen, axFile, axClipboard, axTemplate, axDown, axJSON, axRead, axMedia, axList, axCalc, axProcess, axWorkflow.
 expect state axTerminal for your shell, axPass for KeePassXC, axChatCloud for Claude Code, axChatLocal for language model servers, axHelp for Claude Code, axMCP for MCP servers.
 expect state Settings: 
 expect state Logs: 

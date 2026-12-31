@@ -1,4 +1,4 @@
-namespace AxAutomate.Core;
+namespace AxWorkflow.Core;
 
 /// <summary>
 /// One expectation of speech that the reference reads as cut short (<see cref="Reference.IsWhole"/> false): its

@@ -651,7 +651,7 @@ public sealed class HeldEnterTests : IDisposable
     }
 
     /// <summary>
-    /// The fault as measured 2026-12-22 (axTask's script 35 with NVDA, and the maintainer's own finger): Enter held on an
+    /// The fault as measured 2026-12-22 (axList's script 35 with NVDA, and the maintainer's own finger): Enter held on an
     /// item opens its form, and NVDA sends each repeat on in the form's text as a press and a release; Escape pressed
     /// while Enter is held came 0.7 ms after such a key-up, when nothing says Enter is down. That key-up may be NVDA's,
     /// so the notice's hold until the keys are let go counts Enter as let go only once Windows' repeat delay and the
@@ -794,7 +794,7 @@ public sealed class HeldEnterTests : IDisposable
     }
 
     /// <summary>
-    /// axTask's script 35 with NVDA (2026-12-22) and its step <c>held resent</c> on the run's own desktop: Enter held on
+    /// axList's script 35 with NVDA (2026-12-22) and its step <c>held resent</c> on the run's own desktop: Enter held on
     /// an item opens its form, and a key-up comes after the list's key-down, where nothing says it may be NVDA's, so the
     /// hold until the keys are let go let Enter go there; the key-downs of Enter that kept coming in the form's text, each
     /// with NVDA's key-up, were then repeats of a key no longer waited for, and Escape pressed 0.7 ms after the last

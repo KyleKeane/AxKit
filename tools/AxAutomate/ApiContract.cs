@@ -3,7 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using AxKit.Core;
 
-namespace AxAutomate.Core;
+namespace AxWorkflow.Core;
 
 /// <summary>One entry of a closed list of <c>docs/axKit/api.json</c>: its id and its one sentence of meaning.</summary>
 public sealed record ApiKind(string Id, string Meaning);
@@ -55,7 +55,7 @@ public sealed record ContractLine(string App, string Label, string Menu, string 
 /// why it is withheld from axKit Tools, all through the inventory); the file adds only the closed lists, the default
 /// result of a mark and the exceptions to it. The lock is the window's under every door (AxKitForm.ClickFor,
 /// CommandGate.Decide), never this contract's: nothing here decides a run. <see cref="Problems"/> is what
-/// <c>tests/AxAutomate.Tests/ApiContractTests</c> fails on; <see cref="Page"/> is <c>docs/axKit/api.md</c>, which
+/// <c>tests/AxWorkflow.Tests/ApiContractTests</c> fails on; <see cref="Page"/> is <c>docs/axKit/api.md</c>, which
 /// <c>tools/api-page.ps1</c> writes.
 /// </summary>
 public static class ApiContract

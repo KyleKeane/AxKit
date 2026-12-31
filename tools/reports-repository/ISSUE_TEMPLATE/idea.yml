@@ -13,13 +13,13 @@ body:
         - axTerminal
         - axFile
         - axMedia
-        - axPreview
-        - axStart
+        - axRead
+        - axOpen
         - axProcess
-        - axTask
+        - axList
         - axPass
         - axCalc
-        - axClip
+        - axClipboard
         - The bundle, or a new app
     validations:
       required: true

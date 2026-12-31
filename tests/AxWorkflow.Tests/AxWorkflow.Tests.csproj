@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AxWorkflow.Core\AxWorkflow.Core.csproj" />
+    <!-- The runner: the files of the engine's namespace that AxKit.exe never runs live there (tools/AxAutomate/CLAUDE.md). -->
+    <ProjectReference Include="..\..\tools\AxAutomate\AxAutomate.Runner.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -124,8 +124,8 @@ public sealed class RefusingDefaultTests
     [Fact]
     public void A_list_actions_run_question_answers_cancel_to_Enter_and_Escape()
     {
-        var problems = DefaultProblems(AnswersOf(Member("src/AxTask/TaskForm.Actions.cs", "private void StartRun(")), "&Cancel");
-        Assert.True(problems.Count == 0, "Security rule SR-62: An action of an axTask list that runs a program is asked about with Cancel the default: " + string.Join("; ", problems));
+        var problems = DefaultProblems(AnswersOf(Member("src/AxList/TaskForm.Actions.cs", "private void StartRun(")), "&Cancel");
+        Assert.True(problems.Count == 0, "Security rule SR-62: An action of an axList list that runs a program is asked about with Cancel the default: " + string.Join("; ", problems));
     }
 
     /// <summary>

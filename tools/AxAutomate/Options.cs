@@ -35,7 +35,7 @@ internal sealed record RunOptions(string Target, string? Exe, bool Build, string
     public string? RecordFile { get; init; }
 
     /// <summary>
-    /// Whether <c>--no-replay</c> (<see cref="AxAutomate.Core.PlayedAgain.Option"/>) was given: a script that failed is
+    /// Whether <c>--no-replay</c> (<see cref="AxWorkflow.Core.PlayedAgain.Option"/>) was given: a script that failed is
     /// not played once more alone after the run's last script.
     /// </summary>
     public bool NoReplay { get; init; }
@@ -88,7 +88,7 @@ internal sealed record RunOptions(string Target, string? Exe, bool Build, string
                 case "--nvda": nvda = true; break;
                 case "--record": record = true; break;
                 case LiveOption: live = true; break;
-                case AxAutomate.Core.PlayedAgain.Option: noReplay = true; break;
+                case AxWorkflow.Core.PlayedAgain.Option: noReplay = true; break;
                 case "--repository": repository = args[++i]; break;
                 case "--record-file": recordFile = Path.GetFullPath(args[++i]); break;
                 case "--inventory":
@@ -311,7 +311,7 @@ internal sealed record RunOptions(string Target, string? Exe, bool Build, string
             : (repository, app, unreached, check, string.Empty);
     }
 
-    /// <summary>The first word of the lint's form: window scripts read for faults, nothing played (LintRun, AxAutomate.Core ScriptLint).</summary>
+    /// <summary>The first word of the lint's form: window scripts read for faults, nothing played (LintRun, AxWorkflow.Core ScriptLint).</summary>
     public const string LintOption = "--lint";
 
     /// <summary>

@@ -252,7 +252,7 @@ public sealed class ChildJobTests
     }
 
     /// <summary>
-    /// As <see cref="ProcessRun"/>'s started callback (axTask's actions, Claude Code's sign-in, llama-server's help): the
+    /// As <see cref="ProcessRun"/>'s started callback (axList's actions, Claude Code's sign-in, llama-server's help): the
     /// run throws the refusal, and the program it started is ended, not left running outside the job.
     /// </summary>
     [Fact]

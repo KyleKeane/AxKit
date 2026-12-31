@@ -9,9 +9,9 @@ public sealed record ConvertedFile(string Path, string? Before, string After);
 public sealed record ConvertedFolder(IReadOnlyList<ConvertedFile> Files, IReadOnlyList<string> Notes);
 
 /// <summary>
-/// The folder's side of the conversion (docs/axTask/forms-framework.md AF-13.6): whether a list on disk is of the
+/// The folder's side of the conversion (docs/axList/forms-framework.md AF-13.6): whether a list on disk is of the
 /// earlier shape, what converting it would write (<see cref="EarlierFormat.Convert"/> over the folder's files), the
-/// copy kept before anything is written, and the writing itself. A caller that keeps undo steps (axTask) takes the
+/// copy kept before anything is written, and the writing itself. A caller that keeps undo steps (axList) takes the
 /// plan and writes it its own way; one that does not (the report form's list) calls <see cref="Apply"/>.
 /// </summary>
 public static class ListConversion

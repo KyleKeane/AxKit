@@ -5,7 +5,7 @@ using AxKit.Forms;
 namespace AxChatCloud;
 
 /// <summary>
-/// axChatCloud's entry point inside axKit (docs/axKit/SPEC.md AX-1.7): <c>AxKit.exe chatcloud [arguments]</c> (or the verb before, <c>claude</c>, AX-1.1a) calls
+/// axChatCloud's entry point inside axKit (docs/axKit/SPEC.md AX-1.7): <c>AxKit.exe chatcloud [arguments]</c> calls
 /// <see cref="Run"/>, one call into the bundle's <see cref="AppHost"/> with axChatCloud's own command line
 /// (<see cref="StartupOptions"/>), the settings and <see cref="MainForm"/>.
 /// </summary>

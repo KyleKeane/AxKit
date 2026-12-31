@@ -1,7 +1,7 @@
 {
   "format": "axkit-taxonomy 1",
   "about": {
-    "file": "The tasks a person does at a computer as a hierarchy, in axKit's own words: activities, the domains of a working life at a computer; goals under each, an aim said as a person says it, a verb first and no key named (docs/axKit/user-workflows.md WF-3.4); tasks under a goal, one concrete thing done. Every goal of the window scripts of tests/scripts stands in it once. The ways to each goal and the lowest rung of help that reaches it are never written here: AxAutomate.Core's Taxonomy computes them from the goals' steps and the command inventory (docs/axKit/window-commands.json), and tools/taxonomy.ps1 writes the page docs/why/goals.md from them. TaxonomyTests holds the file.",
+    "file": "The tasks a person does at a computer as a hierarchy, in axKit's own words: activities, the domains of a working life at a computer; goals under each, an aim said as a person says it, a verb first and no key named (docs/axKit/user-workflows.md WF-3.4); tasks under a goal, one concrete thing done. Every goal of the window scripts of tests/scripts stands in it once. The ways to each goal and the lowest rung of help that reaches it are never written here: Taxonomy (tools/AxAutomate) computes them from the goals' steps and the command inventory (docs/axKit/window-commands.json), and tools/taxonomy.ps1 writes the page docs/why/goals.md from them. TaxonomyTests holds the file.",
     "ways": "The closed list of the ways a goal is reached today, in the order the page names them; the code computes each and the test holds this list to the code's. id, the way's name in data; name, in words; what, when a goal counts as reached that way.",
     "rungs": "The closed list of the rungs of help, from the lowest: what a person can press or choose when stuck; the first three (keys, menu, palette) need no AI and are the ones the code gives a goal, the last two are AI help, counted apart. id; name; label and menu, the row of the command inventory the rung is (an empty menu matches the label in any menu, the keys with no menu item among them; an empty label is no row, Windows' own menu bar); what, what the rung gives. The page reads each rung's key and the apps that have it from the inventory, never from this file. Where an app has no row of the label, the row that holds the same key stands in its place.",
     "moments": "The closed list of the moments a person asks the system for help, each with the rungs that answer it today, from the lowest, in the order of the rungs list (the code holds it). id; question, the moment in a person's words; rungs, ids of the rungs list.",
@@ -41,9 +41,9 @@
   ],
   "namedSteps": [
     { "app": "axDown", "step": "menu Check for updates (axKit", "why": "a label that holds axKit's version" },
-    { "app": "axTask", "step": "menu Find what I type", "why": "an action of the script's own list" },
-    { "app": "axTask", "step": "menu Look in the terminal", "why": "an action of the script's own list" },
-    { "app": "axTask", "step": "menu Wait", "why": "an action of the script's own list" },
+    { "app": "axList", "step": "menu Find what I type", "why": "an action of the script's own list" },
+    { "app": "axList", "step": "menu Look in the terminal", "why": "an action of the script's own list" },
+    { "app": "axList", "step": "menu Wait", "why": "an action of the script's own list" },
     { "app": "axTerminal", "step": "menu Command Prompt", "why": "a shell of the computer" },
     { "app": "axTerminal", "step": "menu Windows PowerShell", "why": "a shell of the computer" }
   ],
@@ -193,7 +193,7 @@
           { "id": "documents.write.copy", "title": "Select, copy and cut text, and hear what was taken", "reach": "reaches", "scripts": [
             { "workflow": "Hear what a copy or a cut took" },
             { "workflow": "Use axJSON's Context menu" },
-            { "workflow": "Use axPreview's Context menu" }] }
+            { "workflow": "Use axRead's Context menu" }] }
         ] },
         { "id": "documents.format", "title": "Give a document its structure and format", "tasks": [
           { "id": "documents.format.markdown", "title": "Make headings, bold and italic words, and lists", "reach": "reaches", "scripts": [
@@ -343,7 +343,7 @@
         { "id": "time.lists", "title": "Keep lists of what to do", "tasks": [
           { "id": "time.lists.move", "title": "Move through my lists and the fields of their items", "reach": "reaches", "scripts": [
             { "workflow": "Move through tasks and change an item's fields" },
-            { "workflow": "Close axTask and come back to the list you had" },
+            { "workflow": "Close axList and come back to the list you had" },
             { "workflow": "Open a folder of lists used lately" }] },
           { "id": "time.lists.organise", "title": "Make lists, group them and give them their fields", "reach": "reaches", "scripts": [
             { "workflow": "Make lists, link items and use smart lists" },
@@ -352,7 +352,7 @@
             { "workflow": "Give a list its configuration" },
             { "workflow": "Make a smart list of your own" },
             { "workflow": "Group smart lists and find items by tag" },
-            { "workflow": "Convert a list written in axTask's earlier format" },
+            { "workflow": "Convert a list written in axList's earlier format" },
             { "workflow": "Find and mend a task whose file is damaged" }] },
           { "id": "time.lists.items", "title": "Add items and change them", "reach": "reaches", "scripts": [
             { "workflow": "Set a date in words, and add an item with its list's fields" },
@@ -366,13 +366,13 @@
             { "workflow": "Select several items and act on all of them" },
             { "workflow": "Set or clear fields of several items at once" }] },
           { "id": "time.lists.find", "title": "Find, narrow and sort items", "reach": "reaches", "scripts": [
-            { "workflow": "Filter and sort a list of axTask" }] }
+            { "workflow": "Filter and sort a list of axList" }] }
         ] },
         { "id": "time.capture", "title": "Note a task the moment it comes up", "tasks": [
           { "id": "time.capture.anywhere", "title": "Add a task from any program", "reach": "reaches", "scripts": [
             { "workflow": "Add a task from anywhere" },
             { "workflow": "Add a task with the text selected in another program" },
-            { "workflow": "Press a key of axStart while it is still starting" }] }
+            { "workflow": "Press a key of axOpen while it is still starting" }] }
         ] },
         { "id": "time.review", "title": "See what is due and what is late", "tasks": [
           { "id": "time.review.due", "title": "Go through the items whose date has come", "reach": "reaches", "scripts": [
@@ -412,7 +412,7 @@
         ] },
         { "id": "numbers.query", "title": "Ask questions of a list of records", "tasks": [
           { "id": "numbers.query.list", "title": "Find the records of a list by their fields, and count them", "reach": "reaches", "scripts": [
-            { "workflow": "Query a list of axTask" }] }
+            { "workflow": "Query a list of axList" }] }
         ] },
         { "id": "numbers.sheets", "title": "Work in a spreadsheet", "tasks": [
           { "id": "numbers.sheets.patterns", "title": "See the patterns in a table of figures", "reach": "not yet" },
@@ -672,11 +672,11 @@
         { "id": "system.start", "title": "Start a program", "tasks": [
           { "id": "system.start.find", "title": "Find a program by a word of its name, and start it", "reach": "reaches", "scripts": [
             { "workflow": "Find and start a program" },
-            { "workflow": "Search programs as you type and change axStart's hotkey" },
+            { "workflow": "Search programs as you type and change axOpen's hotkey" },
             { "workflow": "Hear that nothing matches and turn the spoken match off" },
             { "workflow": "Find an app of axKit" },
-            { "workflow": "Bring up axStart after it started with Windows" },
-            { "workflow": "Hear what axStart's key of running an automation will soon do" },
+            { "workflow": "Bring up axOpen after it started with Windows" },
+            { "workflow": "Hear what axOpen's key of running an automation will soon do" },
             { "workflow": "The window that starts an app plays the mark at once" },
             { "workflow": "Search programs for the text selected in another program" }] }
         ] },
@@ -685,9 +685,9 @@
             { "workflow": "Calculate and reuse earlier answers", "goals": ["Open another app with its key"] }] },
           { "id": "system.windows.recent", "title": "Open a file or a window I had lately", "reach": "reaches", "scripts": [
             { "workflow": "Open a recent file or window from the command palette" },
-            { "workflow": "Open a recent file in axPreview from the command palette" }] },
+            { "workflow": "Open a recent file in axRead from the command palette" }] },
           { "id": "system.windows.close", "title": "Close a window", "reach": "reaches", "scripts": [
-            { "workflow": "Change axPreview's text size, read its guide and close it", "goals": ["Close the window"] }] }
+            { "workflow": "Change axRead's text size, read its guide and close it", "goals": ["Close the window"] }] }
         ] },
         { "id": "system.processes", "title": "See what runs, and end it", "tasks": [
           { "id": "system.processes.end", "title": "Find a process and end it", "reach": "reaches", "scripts": [
@@ -708,11 +708,11 @@
         { "id": "system.clipboard", "title": "Find and paste what I copied before", "tasks": [
           { "id": "system.clipboard.history", "title": "Go back through what I copied, and paste it", "reach": "reaches", "scripts": [
             { "workflow": "Find and paste something you copied earlier" },
-            { "workflow": "Copy again, read a long copy, and the history ends with axClip" },
+            { "workflow": "Copy again, read a long copy, and the history ends with axClipboard" },
             { "workflow": "Narrow the clipboard history with several words" },
-            { "workflow": "Bring up axClip after it started with Windows" },
+            { "workflow": "Bring up axClipboard after it started with Windows" },
             { "workflow": "Search the clipboard history for the text selected in another program" },
-            { "workflow": "Bring up axClip with nothing selected in the program in front" }] }
+            { "workflow": "Bring up axClipboard with nothing selected in the program in front" }] }
         ] },
         { "id": "system.updates", "title": "Keep my programs up to date", "tasks": [
           { "id": "system.updates.check", "title": "Check for updates, and hear which version I have", "reach": "reaches", "scripts": [
@@ -755,7 +755,7 @@
           { "id": "privacy.door.sensitive", "title": "Open a private window to an assistant only while I need it", "reach": "reaches", "scripts": [
             { "workflow": "Open a sensitive window to axKit Tools until it closes" },
             { "workflow": "A sensitive window that hides closes to axKit Tools" },
-            { "workflow": "Choose whether axClip's history stays when you open it to axKit Tools" },
+            { "workflow": "Choose whether axClipboard's history stays when you open it to axKit Tools" },
             { "workflow": "Keep an AI assistant from opening your password database" }] }
         ] },
         { "id": "privacy.sign", "title": "Approve with a secret only I know", "tasks": [
@@ -835,7 +835,7 @@
             { "workflow": "Browse a folder of workflows and read their steps" },
             { "workflow": "Read a workflow's marks and open its file as text" },
             { "workflow": "Sort the workflows of a folder" },
-            { "workflow": "Close axAutomate and come back to the folder you had" }] },
+            { "workflow": "Close axWorkflow and come back to the folder you had" }] },
           { "id": "automation.workflows.run", "title": "Run workflows, and hear how they went", "reach": "reaches", "scripts": [
             { "workflow": "Run a workflow and hear how it went" },
             { "workflow": "Stop the run of a folder and see which checks need NVDA" },
@@ -924,7 +924,7 @@
           { "id": "access.help.guide", "title": "Read the guide of an app", "reach": "reaches", "scripts": [
             { "workflow": "Find a command in the menus, the palette and the help", "goals": ["Read the user guide", "Read the licence, the attribution and the axKit guide", "Read the attribution", "Read the axKit guide"] },
             { "workflow": "Read axFile's notices, and open it on the last folder", "goals": ["Read the user guide"] },
-            { "workflow": "Change axPreview's text size, read its guide and close it", "goals": ["Read the user guide"] }] },
+            { "workflow": "Change axRead's text size, read its guide and close it", "goals": ["Read the user guide"] }] },
           { "id": "access.help.sounds", "title": "Learn what each sound means", "reach": "reaches", "scripts": [
             { "workflow": "Read axFile's notices, and open it on the last folder", "goals": ["Read what each sound means"] }] }
         ] },
@@ -958,7 +958,7 @@
         { "id": "access.look", "title": "Set how the text looks and sounds", "tasks": [
           { "id": "access.look.size", "title": "Change the size of the text, and its font", "reach": "reaches", "scripts": [
             { "workflow": "Change the text size and the font" },
-            { "workflow": "Change axPreview's text size, read its guide and close it", "goals": ["Change the text size"] }] },
+            { "workflow": "Change axRead's text size, read its guide and close it", "goals": ["Change the text size"] }] },
           { "id": "access.look.theme", "title": "Change the colours", "reach": "reaches", "scripts": [
             { "workflow": "Change the colours with the theme file" }] },
           { "id": "access.look.sounds", "title": "Turn the sounds of a text on and off", "reach": "reaches", "scripts": [

@@ -17,15 +17,15 @@ namespace AxKit.Forms;
 /// <param name="Resources">Its items: a label with a mnemonic and the page it opens in the browser.</param>
 /// <param name="Commands">The app's own commands on the whole text, at the end of the Edit menu: axJSON's Format.</param>
 /// <param name="Offers">The app's commands that offer a list at the caret, after the commands in the Edit menu: axJSON's values and members (AJ-5); null for none.</param>
-/// <param name="ReadOnly">A viewer (axPreview, docs/axPreview/SPEC.md AP-D4): the text is read-only, there is no Edit menu, no Save and no history; the File menu has Reload and Edit in the editor instead; the window keeps one instance and takes a file handed over by a start (<see cref="AppMessage"/>).</param>
+/// <param name="ReadOnly">A viewer (axRead, docs/axRead/SPEC.md AP-D4): the text is read-only, there is no Edit menu, no Save and no history; the File menu has Reload and Edit in the editor instead; the window keeps one instance and takes a file handed over by a start (<see cref="AppMessage"/>).</param>
 /// <param name="Refuse">For a viewer: the notice for a file that is not opened (a text too large), or null when it opens; the window then keeps what it had (AP-2.2).</param>
 /// <param name="Render">For a viewer: what a file shows, from the renderer that takes it (AP-7); null reads every file as text.</param>
 /// <param name="Details">For a viewer: the Details list's lines of a file, given its page's Contents lines (AP-6), run off the UI thread; null for a window without the list.</param>
 /// <param name="Format">The app's commands that change the format of the caret's line or of the selection, in a Format submenu of Actions: axDown's headings, bold, italic, code, list item and block quote (docs/axDown/SPEC.md AD-12); null for none.</param>
 /// <param name="Templates">The app's own templates, first in Actions, Insert template, before the files of the user's templates folder (docs/axDown/SPEC.md AD-13): axDown's link, table and code block; empty for an editor that has the user's alone (axJSON); null for no such menu (the viewer).</param>
 /// <param name="Moves">The app's commands that move what the caret is in, in a Move submenu of Actions after Format: axDown's line, heading section and list item moves (docs/axDown/SPEC.md AD-12.7); null for none.</param>
-/// <param name="Places">The places of the text's structure the app's keys go to, in the Navigate menu after Next and Previous: axDown's and axPreview's start and end of the heading section (AD-2.3b), axJSON's siblings of a value (docs/axJSON/SPEC.md AJ-6.2); null for none.</param>
-/// <param name="StructuredFile">Whether a file, by its name, is of the kind whose structure the places and a pair's second keys follow, in the place of the bundle's text keys (AX-8.19): axJSON's JSON files; null for Markdown files (axDown, axPreview). In a file of any other kind the places are unavailable and the keys the text's own.</param>
+/// <param name="Places">The places of the text's structure the app's keys go to, in the Navigate menu after Next and Previous: axDown's and axRead's start and end of the heading section (AD-2.3b), axJSON's siblings of a value (docs/axJSON/SPEC.md AJ-6.2); null for none.</param>
+/// <param name="StructuredFile">Whether a file, by its name, is of the kind whose structure the places and a pair's second keys follow, in the place of the bundle's text keys (AX-8.19): axJSON's JSON files; null for Markdown files (axDown, axRead). In a file of any other kind the places are unavailable and the keys the text's own.</param>
 /// <param name="MainAction">The app's own main action on Ctrl+Enter (<c>BundleKeys.MainAction</c>, AX-8.10 rule 3), first in Actions after Undo and Redo, at the caret: axDown's new section or list item (docs/axDown/SPEC.md AD-12.8); its key is the bundle's whatever the change names, and in no key table. Null: Ctrl+Enter saves, as Ctrl+S does (axJSON, the maintainer's word of 2026-11-26); the viewer has none.</param>
 public sealed record EditorApp(
     string Name,
@@ -61,7 +61,7 @@ public sealed record EditorPlace(string Label, Keys Key, Func<string, int, AxKit
 /// <summary>A template of an editor app's own (docs/axDown/SPEC.md AD-13): its menu label with a mnemonic, and its text with the marks of <c>AxKit.Core.TextTemplate</c>.</summary>
 public sealed record EditorTemplate(string Label, string Text);
 
-/// <summary>Where the viewer's Ctrl+E goes (docs/axPreview/SPEC.md AP-7.3): the file's editor, axMedia, or the program Windows has for it.</summary>
+/// <summary>Where the viewer's Ctrl+E goes (docs/axRead/SPEC.md AP-7.3): the file's editor, axMedia, or the program Windows has for it.</summary>
 public enum ViewerWayOut
 {
     Editor,

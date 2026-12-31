@@ -1,5 +1,5 @@
 # Workflow: Keep the conversation when the assistant asks to clear it, and clear it yourself
-# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axWorkflow's window does not); no Claude Code, no network and no model.
 # axChatCloud, SPEC.md FR-2.13: Clear the conversation run through axKit Tools is asked in the control area first
 # (docs/axKit/mcp.md MC-7.3). No there clears nothing; the tool reads it in what the window said, and the window asks no
 # more for a minute. Chosen by the user's own hands it asks nothing, as a typed /clear asks nothing, and is heard as a
@@ -9,7 +9,7 @@ file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir cl
 file clear.cmd @"%AXKIT_STANDIN%" standin --stream clear %*
-start claude {temp}\cl --claude {temp}\clear.cmd
+start chatcloud {temp}\cl --claude {temp}\clear.cmd
 expect said Start Claude Code in this folder?
 wait 1500
 keys tab
@@ -40,7 +40,7 @@ expect said Done. claude: before
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Clear the conversation"}
 expect mcp The window asks the user whether to run Clear the conversation
-expect focus Automation request: it acts outside this window. axAutomate asks to run this window's command Clear the conversation
+expect focus Automation request: it acts outside this window. axWorkflow asks to run this window's command Clear the conversation
 expect focus 1. Explain this command
 wait 1500
 # Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says what it does.
@@ -49,7 +49,7 @@ expect said Escape again leaves: answers No
 refuse said Clear the conversation not run
 keys escape
 expect said Clear the conversation not run
-refuse said axAutomate ran Clear the conversation
+refuse said axWorkflow ran Clear the conversation
 refuse said Conversation cleared
 expect focus Message to Claude
 do Conversation

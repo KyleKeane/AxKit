@@ -26,7 +26,7 @@ public sealed class CrashReportTests
     private static List<string> Statements(string text) =>
         Regex.Replace(text, @"//[^\n]*", string.Empty).Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0).ToList();
 
-    /// <summary>The name of the constant of <see cref="Dispatch"/> that holds a verb, "AxClip" for axClip's, or null for a verb no constant holds.</summary>
+    /// <summary>The name of the constant of <see cref="Dispatch"/> that holds a verb, "AxClipboard" for axClipboard's, or null for a verb no constant holds.</summary>
     private static string? VerbConstant(string verb) =>
         typeof(Dispatch).GetFields(BindingFlags.Public | BindingFlags.Static)
             .Where(field => field.IsLiteral && field.FieldType == typeof(string) && (string?)field.GetRawConstantValue() == verb)
@@ -71,17 +71,17 @@ public sealed class CrashReportTests
 
         // Planted: the call after the host, a statement before it, another app's file, the name written out, a verb
         // no constant holds, an expression body.
-        const string clip = nameof(Dispatch.AxClip);
-        Assert.Equal(clip, VerbConstant(Dispatch.AxClip));
+        const string clip = nameof(Dispatch.AxClipboard);
+        Assert.Equal(clip, VerbConstant(Dispatch.AxClipboard));
         Assert.Null(VerbConstant("no app's verb"));
-        const string entry = "public static class AxClipApp\n{\n    public static readonly string Name = Dispatch.Of(Dispatch.AxClip).Name;\n\n    public static void Run(string[] args)\n    {\n        // why\n        CrashReport.LeaveHeapOut();\n        AppHost.Run(Name, Name, Usage, args, arguments => null);\n    }\n}\n";
+        const string entry = "public static class AxClipboardApp\n{\n    public static readonly string Name = Dispatch.Of(Dispatch.AxClipboard).Name;\n\n    public static void Run(string[] args)\n    {\n        // why\n        CrashReport.LeaveHeapOut();\n        AppHost.Run(Name, Name, Usage, args, arguments => null);\n    }\n}\n";
         Assert.Empty(EntryProblems(entry, clip));
         Assert.Equal(["Run does not ask CrashReport.LeaveHeapOut() alone before AppHost"], EntryProblems(entry.Replace("        CrashReport.LeaveHeapOut();\n", "        Log.UseApp(\"x\");\n", StringComparison.Ordinal), clip));
         Assert.Equal(["Run does not ask CrashReport.LeaveHeapOut() alone before AppHost"], EntryProblems(entry.Replace("        // why\n", "        Log.UseApp(\"x\");\n", StringComparison.Ordinal), clip));
-        Assert.Equal(["the file's Name is not read from Dispatch.AxTask's row"], EntryProblems(entry, nameof(Dispatch.AxTask)));
-        Assert.Equal(["the file's Name is not read from Dispatch.AxClip's row"], EntryProblems(entry.Replace("public static readonly string Name = Dispatch.Of(Dispatch.AxClip).Name;", "public const string Name = \"axClip\";", StringComparison.Ordinal), clip));
+        Assert.Equal(["the file's Name is not read from Dispatch.AxList's row"], EntryProblems(entry, nameof(Dispatch.AxList)));
+        Assert.Equal(["the file's Name is not read from Dispatch.AxClipboard's row"], EntryProblems(entry.Replace("public static readonly string Name = Dispatch.Of(Dispatch.AxClipboard).Name;", "public const string Name = \"axClipboard\";", StringComparison.Ordinal), clip));
         Assert.Equal(["no constant of Dispatch holds the app's verb"], EntryProblems(entry, null));
-        Assert.Equal(["Run does not ask CrashReport.LeaveHeapOut() alone before AppHost"], EntryProblems("public static readonly string Name = Dispatch.Of(Dispatch.AxClip).Name;\npublic static void Run(string[] args) =>\n    AppHost.Run(Name, Name, Usage, args, arguments => null);\n", clip));
+        Assert.Equal(["Run does not ask CrashReport.LeaveHeapOut() alone before AppHost"], EntryProblems("public static readonly string Name = Dispatch.Of(Dispatch.AxClipboard).Name;\npublic static void Run(string[] args) =>\n    AppHost.Run(Name, Name, Usage, args, arguments => null);\n", clip));
     }
 
     [Fact]
@@ -100,7 +100,7 @@ public sealed class CrashReportTests
     [Fact]
     public void The_apps_that_ask_are_the_sensitive_ones_and_those_that_state_a_secret_in_memory()
     {
-        Assert.Equal(["axClip", "axTask", "axTerminal", "axPass", "axChatLocal", "axMCP"], Dispatch.Apps.Where(app => app.LeavesMemoryOutOfCrashReport).Select(app => app.Name));
+        Assert.Equal(["axClipboard", "axList", "axTerminal", "axPass", "axChatLocal", "axMCP"], Dispatch.Apps.Where(app => app.LeavesMemoryOutOfCrashReport).Select(app => app.Name));
         foreach (var app in Dispatch.Apps)
         {
             Assert.True(!app.Sensitive || app.LeavesMemoryOutOfCrashReport, $"{Rule}: {app.Name} is sensitive and does not ask.");

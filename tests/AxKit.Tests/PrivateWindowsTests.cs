@@ -25,9 +25,9 @@ public sealed class PrivateWindowsTests
     [Fact]
     public void The_password_database_the_clipboard_and_the_local_conversation_are_the_sensitive_apps()
     {
-        Assert.Equal([Dispatch.AxClip, Dispatch.AxPass, Dispatch.AxChatLocal], Dispatch.Apps.Where(app => app.Sensitive).Select(app => app.Verb));
-        Assert.Equal("axClip, axPass and axChatLocal", Dispatch.SensitiveNames("and"));
-        Assert.Equal("axClip, axPass or axChatLocal", Dispatch.SensitiveNames("or"));
+        Assert.Equal([Dispatch.AxClipboard, Dispatch.AxPass, Dispatch.AxChatLocal], Dispatch.Apps.Where(app => app.Sensitive).Select(app => app.Verb));
+        Assert.Equal("axClipboard, axPass and axChatLocal", Dispatch.SensitiveNames("and"));
+        Assert.Equal("axClipboard, axPass or axChatLocal", Dispatch.SensitiveNames("or"));
         Assert.Same(Dispatch.Of(Dispatch.AxChatLocal), Dispatch.OfVerb("CHATLOCAL"));
         Assert.Null(Dispatch.OfVerb("no such app"));
         Assert.Null(Dispatch.OfVerb(null));
@@ -45,9 +45,9 @@ public sealed class PrivateWindowsTests
     public void The_sensitive_apps_are_exactly_these_three_by_their_literal_names_verbs_and_folders()
     {
         var sensitive = Dispatch.Apps.Where(app => app.Sensitive).ToList();
-        Assert.Equal(["axClip", "axPass", "axChatLocal"], sensitive.Select(app => app.Name));
-        Assert.Equal(["clip", "pass", "chatlocal"], sensitive.Select(app => app.Verb));
-        Assert.Equal(["AxClip", "AxPass", "AxChatLocal"], sensitive.Select(app => app.Project));
+        Assert.Equal(["axClipboard", "axPass", "axChatLocal"], sensitive.Select(app => app.Name));
+        Assert.Equal(["clipboard", "pass", "chatlocal"], sensitive.Select(app => app.Verb));
+        Assert.Equal(["AxClipboard", "AxPass", "AxChatLocal"], sensitive.Select(app => app.Project));
         Assert.Equal(3, Dispatch.Apps.Count(app => app.Sensitive));
         Assert.Equal(Dispatch.Apps.Count - 3, Dispatch.Apps.Count(app => !app.Sensitive));
     }
@@ -77,9 +77,9 @@ public sealed class PrivateWindowsTests
 
         // The table as it stands, so that a class is changed on purpose and seen in a review.
         string[] Of(DataClass kind) => [.. Dispatch.Apps.Where(app => app.Data!.Class == kind).Select(app => app.Name)];
-        Assert.Equal(["axClip", "axPass", "axChatLocal"], Of(DataClass.Secret));
-        Assert.Equal(["axStart", "axFile", "axDown", "axJSON", "axPreview", "axMedia", "axTerminal", "axChatCloud", "axHelp", "axMCP"], Of(DataClass.Personal));
-        Assert.Equal(["axTemplate", "axTask", "axAutomate"], Of(DataClass.UserContent));
+        Assert.Equal(["axClipboard", "axPass", "axChatLocal"], Of(DataClass.Secret));
+        Assert.Equal(["axOpen", "axFile", "axDown", "axJSON", "axRead", "axMedia", "axTerminal", "axChatCloud", "axHelp", "axMCP"], Of(DataClass.Personal));
+        Assert.Equal(["axTemplate", "axList", "axWorkflow"], Of(DataClass.UserContent));
         Assert.Empty(Of(DataClass.Settings));
         Assert.Equal(["axCalc", "axProcess"], Of(DataClass.NothingPersonal));
     }
@@ -109,14 +109,14 @@ public sealed class PrivateWindowsTests
     {
         // MC-4.6: what each window holds, said in the notice that opens it to axKit Tools.
         Assert.Equal("This window holds passwords.", Dispatch.Of(Dispatch.AxPass).Holds);
-        Assert.Equal("This window holds the clipboard's history.", Dispatch.Of(Dispatch.AxClip).Holds);
+        Assert.Equal("This window holds the clipboard's history.", Dispatch.Of(Dispatch.AxClipboard).Holds);
         Assert.Equal("This window holds a private conversation with a language model on this computer or your local network.", Dispatch.Of(Dispatch.AxChatLocal).Holds);
         // MC-7.4: the refusal of a sensitive app names it.
         Assert.Equal("axKit Tools are closed for axPass, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools.", McpRun.Refusal(CommandRefusal.AppNeverRun, Dispatch.AxPass, null));
-        // AH-1.5: AI help is not offered in axChatLocal, with the reason; axPass and axClip keep it.
+        // AH-1.5: AI help is not offered in axChatLocal, with the reason; axPass and axClipboard keep it.
         Assert.Equal("AI help is not offered in axChatLocal: what this window holds stays on this computer", Dispatch.Of(Dispatch.AxChatLocal).NoAiHelp);
         Assert.Null(Dispatch.Of(Dispatch.AxPass).NoAiHelp);
-        Assert.Null(Dispatch.Of(Dispatch.AxClip).NoAiHelp);
+        Assert.Null(Dispatch.Of(Dispatch.AxClipboard).NoAiHelp);
         // RP-4.2: the report from axChatLocal says that it carries nothing of the conversation.
         Assert.Contains("Nothing of the conversation", Dispatch.Of(Dispatch.AxChatLocal).Report, StringComparison.Ordinal);
     }
@@ -124,17 +124,17 @@ public sealed class PrivateWindowsTests
     /// <summary>
     /// The windows Windows leaves out of every picture of the screen (docs/axKit/SPEC.md AX-11.14): the window base's
     /// <c>LeftOutOfScreenPictures</c> follows the app's sensitivity, and only axChatLocal's window says otherwise (the
-    /// maintainer's answer of 2026-12-14), so that axPass and axClip are left out, a third sensitive app is too unless
+    /// maintainer's answer of 2026-12-14), so that axPass and axClipboard are left out, a third sensitive app is too unless
     /// its window says otherwise here, and no standard app is; the call is the first step of the base's
     /// <c>OnHandleCreated</c>. It reads the sources alone, so it cannot catch: wrong constants or a wrong signature of
     /// the Windows call, an override of <c>OnHandleCreated</c> further down that does not call the base, another place
     /// that sets the affinity back to none, an override written in another spacing or over two lines, a sensitive app
     /// whose window is not an <c>AxKitForm</c>, or whether Windows honoured the call. What Windows says of a running
-    /// window is the automation channel's <c>state</c>, <c>leftOutOfPictures</c>, which a script of axPass, axClip,
+    /// window is the automation channel's <c>state</c>, <c>leftOutOfPictures</c>, which a script of axPass, axClipboard,
     /// axCalc and axChatLocal each expects.
     /// </summary>
     [Fact]
-    public void Only_the_windows_of_axPass_and_axClip_are_left_out_of_pictures_of_the_screen()
+    public void Only_the_windows_of_axPass_and_axClipboard_are_left_out_of_pictures_of_the_screen()
     {
         var root = SourceTexts.RepositoryRoot();
         Assert.Contains("protected virtual bool LeftOutOfScreenPictures => Sensitive;", File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.cs")), StringComparison.Ordinal);
@@ -151,7 +151,7 @@ public sealed class PrivateWindowsTests
             .ToList();
         Assert.Equal(["src/AxChatLocal/ChatForm.cs"], overrides);
         Assert.Contains("protected override bool LeftOutOfScreenPictures => false;", File.ReadAllText(Path.Combine(root, "src", "AxChatLocal", "ChatForm.cs")), StringComparison.Ordinal);
-        Assert.Equal(["axClip", "axPass"], Dispatch.Apps.Where(app => app.Sensitive && app.Verb != Dispatch.AxChatLocal).Select(app => app.Name));
+        Assert.Equal(["axClipboard", "axPass"], Dispatch.Apps.Where(app => app.Sensitive && app.Verb != Dispatch.AxChatLocal).Select(app => app.Name));
     }
 
     [Fact]

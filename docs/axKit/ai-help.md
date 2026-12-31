@@ -90,7 +90,7 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   `Dispatch.Apps` carries a refusal of AI help (`App.NoAiHelp`, beside `Holds`) refuses every ask in its windows
   with those words, before anything is asked or turned on: "AI help is not offered in axChatLocal: what this window holds
   stays on this computer" (`AiHelpFlow.Refused`). The item stays in the menu, as every AI item does (AH-1.3). axPass
-  and axClip keep AI help: what it gets of their windows is their commands and notices alone (RP-4.2), each notice by
+  and axClipboard keep AI help: what it gets of their windows is their commands and notices alone (RP-4.2), each notice by
   the fixed words the app gives it, never by its title, the window by the app's name alone, never by its title
   (`AxKitWindows.KeptTitle`; docs/axKit/mcp.md MC-4.6), and the focus by its kind and place.
 
@@ -212,7 +212,7 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   front, free in every window of the bundle, `KeyTests`; Ctrl+Slash too, `BundleKeys.AskClaudeAlso`, AX-8.15), and
   axKit menu → Claude → Ask about this window… Not Ctrl+H, which the user asked for on 2026-11-09 as the global hotkey and as the
   key in every axKit window: a global hotkey takes its key from every program on the computer, and Ctrl+H is
-  Replace in Word, Notepad and most editors, History in every browser, and axDown's and axPreview's own next heading, and inside an
+  Replace in Word, Notepad and most editors, History in every browser, and axDown's and axRead's own next heading, and inside an
   edit control it also arrives as Backspace (axDown AD-5.1). The key opens a notice with one field, "Your question
   about this window", whose text says what Claude gets; Enter asks, Escape asks nothing. Off, missing and consent as AH-1 (off:
   the reminder first, then the field, AH-1.3).
@@ -239,7 +239,7 @@ folder get it: Shift+F1 (AH-6) and axHelp's conversation
 - AH-7.1 **The folder.** `<working folder>\documentation` holds axKit's own guides as Markdown: `index.md` (one line
   per file saying what it is, and the version of axKit that wrote it), `axKit.md` (the bundle's guide,
   `docs/axKit/README.md`) and one file per app of `Dispatch.Apps` under the app's name as the user says it
-  (`axFile.md`, `axTask.md`: its `docs/ax<Name>/user-guide.md`); and, after the guides, the workflow pages
+  (`axFile.md`, `axList.md`: its `docs/ax<Name>/user-guide.md`); and, after the guides, the workflow pages
   (`docs/axKit/user-workflows.md` WF-8.1): `workflows.md` (`docs/axKit/workflows.md`, what a user can do in each
   app, as workflows and their goals), one `workflows-<page>.md` per group in the order of `Dispatch.Apps` and then
   `workflows-ai-tools.md` and `workflows-nvda-only.md` (`docs/axKit/workflows/<page>.md`, the steps of the group's
@@ -432,7 +432,7 @@ file of the working folder.
      axKit's tools are there, the answer is yes;
   2. **the language rules**: what the user is likely to say and what answers it. "What is on my screen", "what is
      open": `axkit_windows`, then `axkit_window_state`, then `axkit_window_text` or `axkit_window_list`. "What did
-     it just say": `axkit_window_said`. "Open ...": `axkit_apps`, `axkit_open`; axChatCloud, axTerminal, axChatLocal and axTask on a folder are asked of the user first (mcp.md MC-6.5a).
+     it just say": `axkit_window_said`. "Open ...": `axkit_apps`, `axkit_open`; axChatCloud, axTerminal, axChatLocal and axList on a folder are asked of the user first (mcp.md MC-6.5a).
      "Press, run, turn on, do X in that window": `axkit_window_commands` for the label, the command said first,
      then `axkit_window_run`, only while the user allows commands to run. "Add a task", "remind me":
      `axkit_task_lists`, `axkit_task_add`. "What are my tasks": `axkit_task_lists`, `axkit_task_items`. "How do
@@ -442,7 +442,7 @@ file of the working folder.
      three lines written by hand (`AxKitToolsRule.Tools`): when to use it, when not, what to say;
   4. retired (no tool offers the user a command, mcp.md section 10); the number is kept so that the items below keep
      theirs;
-  5. the limits: axClip, axPass and axChatLocal sensitive apps that no tool opens (`Dispatch.SensitiveNames`), read
+  5. the limits: axClipboard, axPass and axChatLocal sensitive apps that no tool opens (`Dispatch.SensitiveNames`), read
      only while the user has opened that window to axKit Tools, nothing answers a question a window asks
      the user, a command that acts outside its window asks first, a refused call is not retried another way, no
      keys and no typing;
@@ -474,7 +474,7 @@ file of the working folder.
   notice, its `ShowAnswer(answer, extraFolders, closed)` with the follow-up field (AH-3.1, AH-6.3), the folders notice
   (AH-2.3); `ConsentTarget.AiHelp` and `HasConsent`'s app name for the one agreement (AH-1.2); `Notice.FocusText` for an
   answer read before its field.
-- `AxKit.Forms/WindowOwner`: the program and the title of the window in front (axHelp's picture, axClip's paste),
+- `AxKit.Forms/WindowOwner`: the program and the title of the window in front (axHelp's picture, axClipboard's paste),
   and for axHelp's picture whether it is axKit's with its own and its owners' titles, its command line and its
   rectangle, and the same of axKit's windows over it, or of every one on view when the picture is the whole screen
   (`InPicture`, from `BundleWindows.InPicture`, one listing of the processes), which
@@ -528,15 +528,15 @@ file of the working folder.
 
 ## 7. axHelp, with axDescribe merged into it
 
-- **axHelp**, access layer for Claude Code (`docs/axHelp/SPEC.md`), a hidden process from sign-in as axStart: two
+- **axHelp**, access layer for Claude Code (`docs/axHelp/SPEC.md`), a hidden process from sign-in as axOpen: two
   hotkeys into one conversation, and the conversation is an axChatCloud window (HE-D1). Ctrl+Shift+Semicolon (bundle
   AX-8.11) brings it up on Claude's working folder (AH-2.1), titled "axHelp", ongoing until the user clears it;
   Ctrl+Shift+Apostrophe puts a picture of the window in front into its message field. What is judged first is the window
   in front and axKit's windows over it inside the picture: when one of them is a window of a sensitive app of axKit's
-  (axClip, axPass, axChatLocal) or an axKit window whose app cannot be told, no picture is taken and the refusal is
+  (axClipboard, axPass, axChatLocal) or an axKit window whose app cannot be told, no picture is taken and the refusal is
   said in words (axHelp HE-3.1a); another program's window is not judged, whatever it shows, and neither is a picture
   file the user gives nor what another program shows of a sensitive app. axDescribe is merged into axHelp
-  (5.7.0, at the user's word: "merge axDescribe into axHelp"); its verb still starts axHelp. axHelp has one of the
+  (5.7.0, at the user's word: "merge axDescribe into axHelp"). axHelp has one of the
   Store package's eight entries (bundle AX-13.2; the maintainer's choice of 2026-11-11).
 - axHelp is not a use of this service's print mode: the conversation is Claude Code in its interactive mode, with
   axChatCloud's agreement and its permission questions, not read-only. Shift+F1 in every window (AH-6) is this

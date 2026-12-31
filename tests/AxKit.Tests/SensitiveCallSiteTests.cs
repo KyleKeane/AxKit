@@ -52,7 +52,7 @@ public sealed class SensitiveCallSiteTests
     {
         var root = SourceTexts.RepositoryRoot();
         var folders = Dispatch.Apps.Where(app => app.Sensitive).Select(app => app.Project).ToList();
-        foreach (var typed in new[] { "AxPass", "AxClip", "AxChatLocal" })
+        foreach (var typed in new[] { "AxPass", "AxClipboard", "AxChatLocal" })
         {
             Assert.Contains(typed, folders);
         }

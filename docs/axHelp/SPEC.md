@@ -13,7 +13,7 @@ conversation that goes on until the user clears it, read with axChatCloud's keys
 them, and Claude Code in it may do work on the computer, asking before each change. A second hotkey (Ctrl+Shift+Apostrophe)
 takes a picture of the window in front and drops its path into that conversation's message field, so that a question
 about the screen is one key and a sentence. `AxKit.exe help [--hidden | <picture>]`, Start entry `axKit axHelp`,
-command `axHelp`; a background process from sign-in, as axStart and axClip. It is an access layer (AX-11.1): Claude
+command `axHelp`; a background process from sign-in, as axOpen and axClipboard. It is an access layer (AX-11.1): Claude
 Code, Anthropic's program, does the work under the user's own account and Anthropic's terms, with axChatCloud's own
 agreement (AX-11.4) asked the first time.
 
@@ -42,7 +42,7 @@ agreement (AX-11.4) asked the first time.
 ### HE-1 Launch, the background process, the hand-over
 
 - HE-1.1 `AxKit.exe help` shows axHelp's window and keeps running; `--hidden` runs it hidden until a hotkey, as at
-  sign-in (`HotkeyForm`, axStart AS-1.1, AS-1.3); `AxKit.exe help <picture>` puts the picture into the conversation
+  sign-in (`HotkeyForm`, axOpen AS-1.1, AS-1.3); `AxKit.exe help <picture>` puts the picture into the conversation
   (HE-3.3) without showing the window. Start with Windows (Options, General) writes the Run key. In the Store's copy
   axHelp has no startup task (bundle AX-13.2) and is started from any window's Window menu, Access layers, or by its key.
 - HE-1.2 One axHelp at a time (a named mutex, `AppPaths.OneAtATime`): a second start hands "show", or "open" with its
@@ -69,9 +69,7 @@ agreement (AX-11.4) asked the first time.
   exist yet has its process ended with axHelp (`Conversation.AtQuit`), so that none is left running unseen. Windows'
   own end closes both. The cost, said in the guide:
   Claude Code stays in memory while the conversation is hidden.
-- HE-1.4 `AxKit.exe describe`, axDescribe's former verb, starts axHelp with the same arguments (`Dispatch.
-  Former`, bundle AX-1.1a), so that an older sign-in start or script still works; axHelp removes axDescribe's Run value at its
-  start.
+- HE-1.4 (Withdrawn: axHelp answers to its verb `help` alone, bundle AX-1.1a.)
 
 ### HE-2 The conversation
 
@@ -205,7 +203,7 @@ agreement (AX-11.4) asked the first time.
     (`ai-help.md` AH-8, `AxKit.Core/Ai/AxKitToolsRule`), written and kept current with the guides (HE-2.6: the same
     marker, the same list of files, never a file of the user's). It says what the tools are for and that the user
     hears every action; the language rules, what the user is likely to say and which tool or guide answers it; each
-    tool with its own description from `McpTools`, when to use it, when not, and what to say before and after; the limits (axPass, axClip and axChatLocal never readable, no answer to
+    tool with its own description from `McpTools`, when to use it, when not, and what to say before and after; the limits (axPass, axClipboard and axChatLocal never readable, no answer to
     a window's question, a refused call never retried another way); and what to say when the tools are not there.
     It is written whether the tools are on or off, so that Claude can say where they are turned on. A new folder's
     CLAUDE.md points at the rules (`WorkingFolderFiles.Instructions`); an existing one is never edited.
@@ -280,7 +278,7 @@ agreement (AX-11.4) asked the first time.
   `<working folder>\screenshots\<yyyy-MM-dd HH.mm.ss>.png`, puts the path on the clipboard, and brings up the
   conversation with `Screenshot of "<title>": <path> ` in its message field, the caret at the end (axChatCloud's
   "message" hand-over or `--message`), for the user to type the question and press Enter. A title that names a
-  sensitive app of axKit's the way axKit's titles do (axPass, axClip, axChatLocal) is named there by that app's name
+  sensitive app of axKit's the way axKit's titles do (axPass, axClipboard, axChatLocal) is named there by that app's name
   alone, "axPass", never as it is; the title of any other window, another program's or a standard app's, is named as
   it is (`WindowOwner.DescribeForAi`, `AxKitWindows.KeptTitle`; the bundle's mcp.md MC-4.6); the picture itself shows what the window shows. A picture that could not be
   taken is said (HE-3.1b), and nothing else happens.
@@ -299,7 +297,7 @@ agreement (AX-11.4) asked the first time.
   front and the windows of axKit's that lie over it inside the picture. A window of axKit's is one whose process is
   named as this one (`BundleWindows.InPicture`: the name of the running program, AxKit unless the file was renamed;
   a renamed copy, or one run another way, is another program here). When the window in front is axKit's and its app
-  is sensitive (`App.Sensitive`: axClip, axPass, axChatLocal), no picture is taken, nothing is written, copied or put
+  is sensitive (`App.Sensitive`: axClipboard, axPass, axChatLocal), no picture is taken, nothing is written, copied or put
   into the conversation, and the refusal is said with its sound: "No screenshot: axPass is a sensitive app, and axHelp
   takes no picture of its windows" by axHelp's window when it is in front, and written to the log. Pressed in another
   program (HE-3.1b's way, bundle AX-7.3e) it is the refused sound, then a Windows notification from the hidden window
@@ -323,7 +321,7 @@ agreement (AX-11.4) asked the first time.
   off either. A window of axKit's whose app neither its titles nor its command line tell is refused: "No screenshot:
   axHelp cannot tell which app of axKit this window belongs to" (axHelp's own window and a dialog of a copy started
   without a verb can be refused so). The decision is `ScreenshotWindow.Refusal`, the facts from `WindowOwner.InPicture`
-  (one listing of the processes at each press). Not judged: another program's window, whatever it shows (a program that shows axClip's
+  (one listing of the processes at each press). Not judged: another program's window, whatever it shows (a program that shows axClipboard's
   list, a window of another program over part of axPass's), a picture file the user gives (HE-3.3), and what another
   program shows of a sensitive app; the package entry's own id, which would tell the app of a Store start with no
   verb, is not read.
@@ -333,7 +331,7 @@ agreement (AX-11.4) asked the first time.
   the kinds Claude Code reads, `PictureFile.Kinds`) or `AxKit.exe help <picture>` puts `Picture <name>: <path> ` into
   the conversation's field the same way. A file that is not a picture is refused with the kinds named, said in the
   window or shown before any window. Claude Code asks before it reads a file outside its folder.
-- HE-3.4 Ctrl+O opens the newest screenshot in axPreview, whose reader gives the text in it (AP-D11); "No screenshot yet"
+- HE-3.4 Ctrl+O opens the newest screenshot in axRead, whose reader gives the text in it (AP-D11); "No screenshot yet"
   when there is none.
 
 ### HE-4 The hotkeys
@@ -344,18 +342,18 @@ agreement (AX-11.4) asked the first time.
   Period before). The conversation's hotkey
   while axHelp's own window is in front hides it. A taken conversation hotkey shows the window with the notice (AS-4.3);
   a taken screenshot hotkey is said in the window's text. Both are registered before the window is made, and a press
-  while the window is made waits for it and is answered once, as axStart's (AS-1.1); the screenshot's then pictures the
+  while the window is made waits for it and is answered once, as axOpen's (AS-1.1); the screenshot's then pictures the
   window in front at that moment.
 - HE-4.2 A settings file that holds one of the former keys is taken over to the new key as it is read, each of the
   two on its own (`HelpSettings.Load` through `HotkeySettings.TakenOver`), before the start registers anything, and
   written with the next save; a key the user chose is kept. The conversation's former keys: Windows+Alt+H (HE-D5) and
-  Ctrl+Shift+Slash (until 2026-12-20, axStart's run an automation since, docs/axStart/SPEC.md AS-4.4); the
-  screenshot's: Windows+Alt+S, Ctrl+Shift+Comma and Ctrl+Shift+Period (until 2026-12-20, axStart's add a task since).
-  So axHelp never asks for axStart's two keys, and axTemplate, which takes Semicolon and Apostrophe over the same way
+  Ctrl+Shift+Slash (until 2026-12-20, axOpen's run an automation since, docs/axOpen/SPEC.md AS-4.4); the
+  screenshot's: Windows+Alt+S, Ctrl+Shift+Comma and Ctrl+Shift+Period (until 2026-12-20, axOpen's add a task since).
+  So axHelp never asks for axOpen's two keys, and axTemplate, which takes Semicolon and Apostrophe over the same way
   at its own load (docs/axTemplate/SPEC.md TP-1.3), never for axHelp's, whichever starts first (`HelpTests`;
   `KeyTests`, the files of before the keys of 2026-12-20). A user who had chosen a former key themselves cannot be told
   from one who never chose: they get the new key and choose again.
-- HE-4.3 Ctrl+Shift+Apostrophe is the screenshot's, and Ctrl+Shift+Comma axClip's (the maintainer's decisions of
+- HE-4.3 Ctrl+Shift+Apostrophe is the screenshot's, and Ctrl+Shift+Comma axClipboard's (the maintainer's decisions of
   2026-11-24 and 2026-12-20, AX-8.11); a file that holds a former key for the screenshot is taken over to it
   (`HelpSettings.RetiredScreenshotHotkeys`). Ctrl+Period without Shift cannot be a hotkey: it is the Context menu in
   every axKit window.
@@ -368,7 +366,7 @@ agreement (AX-11.4) asked the first time.
 ### HE-6 Menus and keys
 
 The bundle's eight menus (AX-9.1): Session (S): Hide (Escape), Quit axHelp. Actions (A): Open the
-conversation (Enter, and Ctrl+Enter, the bundle's main action, AX-8.10), Put a picture file into the conversation… (Ctrl+D), Open the last screenshot in axPreview
+conversation (Enter, and Ctrl+Enter, the bundle's main action, AX-8.10), Put a picture file into the conversation… (Ctrl+D), Open the last screenshot in axRead
 (Ctrl+O), Claude's working folder. Navigation and Context hold one item each that says they have nothing yet. Options:
 Hotkey…, Conversation model ▸, Keep the conversation ready in the background (HE-2.7), Text ▸, General ▸ (Start with Windows), Developer ▸. Then the bundle's Window, axKit and Help
 (AX-9.1). Bundle-wide keys (AX-8.2): F1 and Ctrl+Comma, the command palette with the keys, F4, Shift+F1, the text size keys, Alt and Alt+F4. The F1 text
@@ -395,15 +393,15 @@ names them all (`HelpText.Shortcuts`).
   cannot override, so the fast chat stays fast; the subagent carries the strong model only where it is needed.
 - **HE-D4 Ongoing, cleared by the user** (the user's decision, 2026-11-10), so
   that old answers stay reachable with the heading and reply keys.
-- **HE-D5 The hotkeys are on Ctrl+Shift** (the user's decision of 2026-11-14, with axStart's Ctrl+Shift+Space): at
+- **HE-D5 The hotkeys are on Ctrl+Shift** (the user's decision of 2026-11-14, with axOpen's Ctrl+Shift+Space): at
   first the question mark's key, saying "help", and the greater-than sign's key beside it for the screenshot (HE-4.3);
   since 2026-12-20 Semicolon and Apostrophe, under the right hand's resting fingers, the maintainer: "i am tempted to
   make ; axhelp and ' axhelp with screenshot. it is just easier erhonomics for the most frequently used operation. then
-  we can use , . / for other things" (Period and Slash are axStart's two keys of things to come). Windows+Alt+H and
+  we can use , . / for other things" (Period and Slash are axOpen's two keys of things to come). Windows+Alt+H and
   Windows+Alt+S are retired: the user expected other programs to take them or to act on them. Not Ctrl+Shift+H or
   Ctrl+Shift+I, which are keys of axKit's editors and of every browser; not Ctrl+Shift+Enter, Excel's and
   several chat programs'. No window of axKit uses Ctrl+Shift+Semicolon or Apostrophe (AX-8.11). The cost outside
-  axKit of Comma and Period, Word's and Outlook's smaller and larger font, is axClip's and axStart's now.
+  axKit of Comma and Period, Word's and Outlook's smaller and larger font, is axClipboard's and axOpen's now.
 - **HE-D6 The guides as files, told by a rule file** (`ai-help.md` AH-D7): the retrieval is Claude
   Code's own reading of a folder, and the instruction is a file of axKit's in `.claude\rules`, not a line in the
   user's CLAUDE.md (which is theirs and written once) and not a system prompt option on the command line (which

@@ -7,41 +7,6 @@ goals. The steps of every goal, with the keys as they are now, are in the app's 
 developer's computer (`tools/AxAutomate`, `nvda-pass.ps1`), never in CI (`docs/axKit/automation.md`,
 `docs/axKit/user-workflows.md`).
 
-## axAutomate
-
-Steps and keys: `docs/axKit/workflows/axAutomate.md` (in Claude's working folder: `workflows-axAutomate.md`).
-
-1. **Browse a folder of workflows and read their steps**
-    - Open a folder of workflows
-    - Open a workflow and read its steps
-    - Read a step's details
-2. **Run a workflow and hear how it went**
-    - Run every workflow of a folder
-    - Read how a workflow's last run went
-    - Read why a step of the run failed
-    - Read the report of a workflow's last run
-    - Run one workflow and stop it partway
-    - Run a workflow that runs commands
-3. **Close axAutomate and come back to the folder you had**
-    - Come back to the folder used last
-4. **Read a workflow's marks and open its file as text**
-    - Read what a workflow covers and whether it can run
-    - Read the marks after a step's sentence
-    - Read what a step does when it fails and what it reports
-    - Read the folder again after a workflow was added
-    - Read every key of the window
-    - Open a workflow file as text in axJSON
-    - Open a script as text in axDown
-5. **Stop the run of a folder and see which checks need NVDA**
-    - Stop the run of a folder partway
-    - Read on the rows how far a stopped run came
-    - Run only the workflows you selected
-6. **Sort the workflows of a folder**
-    - Put the workflows in the order of their names
-7. **Hear that a workflow cannot use a sensitive app**
-    - Hear why a workflow that opens a sensitive app cannot run
-    - Run a folder whose workflows open sensitive apps
-
 ## axCalc
 
 Steps and keys: `docs/axKit/workflows/axCalc.md` (in Claude's working folder: `workflows-axCalc.md`).
@@ -347,9 +312,9 @@ Steps and keys: `docs/axKit/workflows/axChatLocal.md` (in Claude's working folde
     - Show the waiting request with Enter, and send nothing
     - Send the message with your own Enter after the answer
 
-## axClip
+## axClipboard
 
-Steps and keys: `docs/axKit/workflows/axClip.md` (in Claude's working folder: `workflows-axClip.md`).
+Steps and keys: `docs/axKit/workflows/axClipboard.md` (in Claude's working folder: `workflows-axClipboard.md`).
 
 1. **Find and paste something you copied earlier**
     - Move through the copied items
@@ -360,17 +325,17 @@ Steps and keys: `docs/axKit/workflows/axClip.md` (in Claude's working folder: `w
     - Remove an item
     - Clear the clipboard history
     - Hide the window and show it again
-2. **Copy again, read a long copy, and the history ends with axClip**
+2. **Copy again, read a long copy, and the history ends with axClipboard**
     - Read a copy of several lines in full
 3. **Narrow the clipboard history with several words**
     - Type a second word to narrow the list
-4. **Bring up axClip after it started with Windows**
-    - Bring up axClip for the first time after it started with Windows
-    - Hide axClip and bring it up again
+4. **Bring up axClipboard after it started with Windows**
+    - Bring up axClipboard for the first time after it started with Windows
+    - Hide axClipboard and bring it up again
 5. **Search the clipboard history for the text selected in another program**
-    - Bring up axClip with the selected text
-6. **Bring up axClip with nothing selected in the program in front**
-    - Bring up axClip with nothing taken
+    - Bring up axClipboard with the selected text
+6. **Bring up axClipboard with nothing selected in the program in front**
+    - Bring up axClipboard with nothing taken
 
 ## axDown
 
@@ -561,8 +526,8 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
     - Undo a delete
     - Undo the delete of several entries
 4. **Play or read a file from axFile**
-    - Read a file in axPreview
-    - Read another file in the same axPreview window
+    - Read a file in axRead
+    - Read another file in the same axRead window
     - Open a folder in a new axFile window
 5. **Read axFile's notices, and open it on the last folder**
     - Read the user guide
@@ -693,6 +658,166 @@ Steps and keys: `docs/axKit/workflows/axJSON.md` (in Claude's working folder: `w
     - Hear the line number after each move
     - Turn the spoken line numbers off
 
+## axList
+
+Steps and keys: `docs/axKit/workflows/axList.md` (in Claude's working folder: `workflows-axList.md`).
+
+1. **Move through tasks and change an item's fields**
+    - Move among the lists by their headings
+    - Open a list
+    - Hear the status bar
+    - Open an item's fields
+    - Move between the list and the fields
+    - Mark a task done or not done
+    - Set a due date by typing a weekday
+    - Give a field its first value
+    - Change a choice to its previous or next value
+    - Set a check field on or off
+    - Rename an item
+    - Add an item
+    - Archive an item and undo it
+    - Hear every field of an item
+    - Show all tasks, the soonest due first
+2. **Make lists, link items and use smart lists**
+    - Read a list's details
+    - Write notes of several lines
+    - Link one item to another
+    - Make a checklist a plain list and back
+    - Make a plain list a checklist again
+    - Make a new list
+    - Hide and show done tasks
+3. **Group lists into sections**
+    - Move a list into a new section
+    - Move among the sections by their headings
+    - Make a new list in a section
+    - Put a list in a section from its details
+    - Move a list back to Your lists
+    - Archive a list and undo it
+4. **Act on items with action keys**
+    - Run an action key on an item
+    - Move an item to another list with an action key
+    - Give a list another action
+5. **Add project folders and search every list**
+    - Find the project folders by their headings
+    - Mark a project's task done from All tasks
+    - Open a project and mark a task done in it
+    - Add a project folder by its path
+    - Search every list
+    - Remove a project folder
+6. **Group smart lists and find items by tag**
+    - Move among the tags by their symbols
+    - Gather a tag's items from every list
+    - Find the smart lists that share a first word
+7. **Close axList and come back to the list you had**
+    - Come back to the list you had
+8. **Find out whether a key arrives and what it does, in an item window**
+    - Test what a key does
+    - End the key test
+9. **Find and mend a task whose file is damaged**
+    - Hear a damaged item in its list
+    - Open a damaged item's file in axJSON
+    - Hear how many items a gathering list could not read
+10. **Rename a list, and change the fields of its items**
+    - Rename a list
+    - Read which fields a list's items have
+    - Take a field out of a list and keep its values
+    - Put a field back and find its values again
+11. **Set a date in words, and add an item with its list's fields**
+    - Give a task a date and time in words
+    - Add an item with its list's fields
+12. **Make a smart list of your own**
+    - Make a smart list and see its file open in axJSON
+13. **Approve or decline a report from outside with the approval passphrase**
+    - A wrong passphrase approves nothing
+    - Approve an entry with the passphrase
+14. **Convert a list written in axList's earlier format**
+    - Convert a list of the earlier format
+    - Take a conversion back
+    - Convert every list of the earlier format at once
+15. **Give a list its configuration**
+    - Give a list its configuration
+    - Add an item to a list that has no configuration yet
+16. **Change an item in its form**
+    - Open an item's form and move through its fields
+    - Change several fields of an item and save them as one step
+    - Rename an item in its form
+    - Open the form on a field from the detail pane
+17. **Run the actions of a list**
+    - Set fields with an action's key
+    - Read what a program would do before its first run, and cancel it
+    - Run a program on an item, and hear how it ends
+    - Fill in an action's form
+    - Stop a running action
+    - Put a command into axTerminal's command field
+18. **Select several items and act on all of them**
+    - Select a range as you move, with Shift and an arrow
+    - Give the selection up with Escape, and select every item with Ctrl+A
+    - Mark several tasks done at once
+    - Set a field of every selected item with an action of the list
+    - Move every selected item to another list with an action of the list
+    - Archive several items at once
+    - Move the selected items to a list chosen in a form
+    - Move an item to a new list
+19. **Hear what kind of thing opened**
+    - Hear that a text to read opened
+    - Hear that a field to type in opened
+    - Hear that a form opened, and its explanation only on demand
+    - Turn the entry sounds off and on
+20. **Filter and sort a list of axList**
+    - Narrow the lists to those whose name contains a text
+    - Put a list's items in the order of their names
+    - Find an item by a text in its name
+21. **Hear the end of a list that holds one item or none**
+    - Hear that a list with no item has nowhere to go
+22. **Add an item to a list without going into it**
+    - Add an item to a list from the top level
+23. **Open a folder of lists used lately**
+    - Open a folder of lists used lately
+24. **Keep the day each item was made**
+    - Add an item, and its Created field holds the day
+    - Give a new item its due date and priority in its title
+25. **Put a list in your own order**
+    - Move an item down in its list
+    - Move an item to the bottom of its list
+    - Put new items at the top of a list
+26. **Set or clear fields of several items at once**
+    - Set fields of the selected items
+    - Clear fields of the selected items
+27. **Keep a history of a list's changes and read an item's**
+    - Turn on the history of a list
+    - Read what changed in an item
+28. **Review the items whose date has come**
+    - Hear how many items are due as a list opens
+    - Review the due items one at a time
+    - Put a list's items in the order of their dates
+29. **See what stands before a date on the timeline**
+    - Hear which items are late on the timeline as a list opens
+    - Hear where an item stands with F8
+    - Put a list's items in the order of work
+    - Review the due items and those late on the timeline
+    - Change the hours of work a day in the list's details
+    - Set the days worked in the list's details
+30. **Make a list of responsibilities with dates and see its timeline**
+    - Make a simple list
+    - Give the list a template in its details
+    - Set the hours of work a day in the list's details
+    - Add an item with a date to the list
+    - Give the item its estimate
+    - Hear the day an item is expected with F8
+    - Make a list of a kind that ships with axKit
+31. **Add a task from anywhere**
+    - Add a task with the key from any program
+    - Add a task and fill in its details
+32. **Add a task with the text selected in another program**
+    - Add the selected text as a task
+33. **Clear a list's history of changes**
+    - Clear the history of a list
+34. **Query a list of axList**
+    - Query this list is refused where no list is shown
+    - Query a list by a field's value
+    - Count the items a query finds
+    - Open an item a query found where it lives
+
 ## axMCP
 
 Steps and keys: `docs/axKit/workflows/axMCP.md` (in Claude's working folder: `workflows-axMCP.md`).
@@ -781,6 +906,40 @@ Steps and keys: `docs/axKit/workflows/axMedia.md` (in Claude's working folder: `
     - Put the queue in the order of the files' names
     - Move a file in the queue
 
+## axOpen
+
+Steps and keys: `docs/axKit/workflows/axOpen.md` (in Claude's working folder: `workflows-axOpen.md`).
+
+1. **Find and start a program**
+    - Refresh the list of programs
+    - Move through the matches
+    - Jump to the first or last match, or by a page
+    - Jump to the first match, then by a page
+    - Hear the selected match's kind and path
+    - Hide the window and show it again
+2. **Search programs as you type and change axOpen's hotkey**
+    - Hear the first match as you type
+    - Hear the new first match after deleting a letter
+    - Search by several words
+    - Change the hotkey
+3. **Hear that nothing matches and turn the spoken match off**
+    - Turn the spoken first match off and on
+4. **Find an app of axKit**
+    - Find an app of axKit by its name
+    - Hear that the match is an app of axKit
+5. **Bring up axOpen after it started with Windows**
+    - Bring up axOpen for the first time after it started with Windows
+    - Hide axOpen and bring it up again
+6. **Hear what axOpen's key of running an automation will soon do**
+    - Hear that the key of running an automation will soon run one
+7. **Press a key of axOpen while it is still starting**
+    - Add a task with its key pressed before axOpen's window was made
+8. **The window that starts an app plays the mark at once**
+    - Start an app from axOpen and hear the mark here and the figure in the app
+9. **Search programs for the text selected in another program**
+    - Bring up axOpen for the first time with the selected text
+    - Search programs for the selected text
+
 ## axPass
 
 Steps and keys: `docs/axKit/workflows/axPass.md` (in Claude's working folder: `workflows-axPass.md`).
@@ -826,47 +985,6 @@ Steps and keys: `docs/axKit/workflows/axPass.md` (in Claude's working folder: `w
     - Delete an entry and hear where it went
     - Bring a deleted entry back
 
-## axPreview
-
-Steps and keys: `docs/axKit/workflows/axPreview.md` (in Claude's working folder: `workflows-axPreview.md`).
-
-1. **Preview a text file**
-    - Open a text file in axPreview
-    - Read the text line by line
-    - Go to a line by its number
-    - Find a word in the text
-    - Turn word wrap off and on
-    - Reload the file after a change
-2. **Preview a file from another app**
-    - Show a file in the open window
-    - Open a second window
-3. **Change axPreview's text size, read its guide and close it**
-    - Change the text size
-    - Read the user guide
-    - Close the window
-4. **Read a file's details**
-    - Read a file's details
-    - Find a line of the details by typing its first letters
-    - Move between the text and the details
-    - Read a Word document
-    - Read the contents of a zip
-    - Read the text in a picture
-    - Read the text of a picture on the clipboard
-    - Preview a sound file
-    - Read the text inside any other file
-5. **Use axPreview's Context menu**
-    - Select all the text
-    - Select all the text from the command palette
-6. **Open a recent file in axPreview from the command palette**
-    - Open a recent file from the palette
-7. **Read a PowerPoint presentation and an OpenDocument text**
-    - Read a PowerPoint presentation slide by slide
-    - Read an OpenDocument text by its headings
-8. **Hear the line's number while reading**
-    - Hear the line number on a key
-    - Hear the line number after each move
-    - Turn the spoken line numbers off
-
 ## axProcess
 
 Steps and keys: `docs/axKit/workflows/axProcess.md` (in Claude's working folder: `workflows-axProcess.md`).
@@ -906,199 +1024,46 @@ Steps and keys: `docs/axKit/workflows/axProcess.md` (in Claude's working folder:
     - Turn a Store app's startup entry off
     - Turn a Store app's startup entry on again
 
-## axStart
+## axRead
 
-Steps and keys: `docs/axKit/workflows/axStart.md` (in Claude's working folder: `workflows-axStart.md`).
+Steps and keys: `docs/axKit/workflows/axRead.md` (in Claude's working folder: `workflows-axRead.md`).
 
-1. **Find and start a program**
-    - Refresh the list of programs
-    - Move through the matches
-    - Jump to the first or last match, or by a page
-    - Jump to the first match, then by a page
-    - Hear the selected match's kind and path
-    - Hide the window and show it again
-2. **Search programs as you type and change axStart's hotkey**
-    - Hear the first match as you type
-    - Hear the new first match after deleting a letter
-    - Search by several words
-    - Change the hotkey
-3. **Hear that nothing matches and turn the spoken match off**
-    - Turn the spoken first match off and on
-4. **Find an app of axKit**
-    - Find an app of axKit by its name
-    - Hear that the match is an app of axKit
-5. **Bring up axStart after it started with Windows**
-    - Bring up axStart for the first time after it started with Windows
-    - Hide axStart and bring it up again
-6. **Hear what axStart's key of running an automation will soon do**
-    - Hear that the key of running an automation will soon run one
-7. **Press a key of axStart while it is still starting**
-    - Add a task with its key pressed before axStart's window was made
-8. **The window that starts an app plays the mark at once**
-    - Start an app from axStart and hear the mark here and the figure in the app
-9. **Search programs for the text selected in another program**
-    - Bring up axStart for the first time with the selected text
-    - Search programs for the selected text
-
-## axTask
-
-Steps and keys: `docs/axKit/workflows/axTask.md` (in Claude's working folder: `workflows-axTask.md`).
-
-1. **Move through tasks and change an item's fields**
-    - Move among the lists by their headings
-    - Open a list
-    - Hear the status bar
-    - Open an item's fields
-    - Move between the list and the fields
-    - Mark a task done or not done
-    - Set a due date by typing a weekday
-    - Give a field its first value
-    - Change a choice to its previous or next value
-    - Set a check field on or off
-    - Rename an item
-    - Add an item
-    - Archive an item and undo it
-    - Hear every field of an item
-    - Show all tasks, the soonest due first
-2. **Make lists, link items and use smart lists**
-    - Read a list's details
-    - Write notes of several lines
-    - Link one item to another
-    - Make a checklist a plain list and back
-    - Make a plain list a checklist again
-    - Make a new list
-    - Hide and show done tasks
-3. **Group lists into sections**
-    - Move a list into a new section
-    - Move among the sections by their headings
-    - Make a new list in a section
-    - Put a list in a section from its details
-    - Move a list back to Your lists
-    - Archive a list and undo it
-4. **Act on items with action keys**
-    - Run an action key on an item
-    - Move an item to another list with an action key
-    - Give a list another action
-5. **Add project folders and search every list**
-    - Find the project folders by their headings
-    - Mark a project's task done from All tasks
-    - Open a project and mark a task done in it
-    - Add a project folder by its path
-    - Search every list
-    - Remove a project folder
-6. **Group smart lists and find items by tag**
-    - Move among the tags by their symbols
-    - Gather a tag's items from every list
-    - Find the smart lists that share a first word
-7. **Close axTask and come back to the list you had**
-    - Come back to the list you had
-8. **Find out whether a key arrives and what it does, in an item window**
-    - Test what a key does
-    - End the key test
-9. **Find and mend a task whose file is damaged**
-    - Hear a damaged item in its list
-    - Open a damaged item's file in axJSON
-    - Hear how many items a gathering list could not read
-10. **Rename a list, and change the fields of its items**
-    - Rename a list
-    - Read which fields a list's items have
-    - Take a field out of a list and keep its values
-    - Put a field back and find its values again
-11. **Set a date in words, and add an item with its list's fields**
-    - Give a task a date and time in words
-    - Add an item with its list's fields
-12. **Make a smart list of your own**
-    - Make a smart list and see its file open in axJSON
-13. **Approve or decline a report from outside with the approval passphrase**
-    - A wrong passphrase approves nothing
-    - Approve an entry with the passphrase
-14. **Convert a list written in axTask's earlier format**
-    - Convert a list of the earlier format
-    - Take a conversion back
-    - Convert every list of the earlier format at once
-15. **Give a list its configuration**
-    - Give a list its configuration
-    - Add an item to a list that has no configuration yet
-16. **Change an item in its form**
-    - Open an item's form and move through its fields
-    - Change several fields of an item and save them as one step
-    - Rename an item in its form
-    - Open the form on a field from the detail pane
-17. **Run the actions of a list**
-    - Set fields with an action's key
-    - Read what a program would do before its first run, and cancel it
-    - Run a program on an item, and hear how it ends
-    - Fill in an action's form
-    - Stop a running action
-    - Put a command into axTerminal's command field
-18. **Select several items and act on all of them**
-    - Select a range as you move, with Shift and an arrow
-    - Give the selection up with Escape, and select every item with Ctrl+A
-    - Mark several tasks done at once
-    - Set a field of every selected item with an action of the list
-    - Move every selected item to another list with an action of the list
-    - Archive several items at once
-    - Move the selected items to a list chosen in a form
-    - Move an item to a new list
-19. **Hear what kind of thing opened**
-    - Hear that a text to read opened
-    - Hear that a field to type in opened
-    - Hear that a form opened, and its explanation only on demand
-    - Turn the entry sounds off and on
-20. **Filter and sort a list of axTask**
-    - Narrow the lists to those whose name contains a text
-    - Put a list's items in the order of their names
-    - Find an item by a text in its name
-21. **Hear the end of a list that holds one item or none**
-    - Hear that a list with no item has nowhere to go
-22. **Add an item to a list without going into it**
-    - Add an item to a list from the top level
-23. **Open a folder of lists used lately**
-    - Open a folder of lists used lately
-24. **Keep the day each item was made**
-    - Add an item, and its Created field holds the day
-    - Give a new item its due date and priority in its title
-25. **Put a list in your own order**
-    - Move an item down in its list
-    - Move an item to the bottom of its list
-    - Put new items at the top of a list
-26. **Set or clear fields of several items at once**
-    - Set fields of the selected items
-    - Clear fields of the selected items
-27. **Keep a history of a list's changes and read an item's**
-    - Turn on the history of a list
-    - Read what changed in an item
-28. **Review the items whose date has come**
-    - Hear how many items are due as a list opens
-    - Review the due items one at a time
-    - Put a list's items in the order of their dates
-29. **See what stands before a date on the timeline**
-    - Hear which items are late on the timeline as a list opens
-    - Hear where an item stands with F8
-    - Put a list's items in the order of work
-    - Review the due items and those late on the timeline
-    - Change the hours of work a day in the list's details
-    - Set the days worked in the list's details
-30. **Make a list of responsibilities with dates and see its timeline**
-    - Make a simple list
-    - Give the list a template in its details
-    - Set the hours of work a day in the list's details
-    - Add an item with a date to the list
-    - Give the item its estimate
-    - Hear the day an item is expected with F8
-    - Make a list of a kind that ships with axKit
-31. **Add a task from anywhere**
-    - Add a task with the key from any program
-    - Add a task and fill in its details
-32. **Add a task with the text selected in another program**
-    - Add the selected text as a task
-33. **Clear a list's history of changes**
-    - Clear the history of a list
-34. **Query a list of axTask**
-    - Query this list is refused where no list is shown
-    - Query a list by a field's value
-    - Count the items a query finds
-    - Open an item a query found where it lives
+1. **Preview a text file**
+    - Open a text file in axRead
+    - Read the text line by line
+    - Go to a line by its number
+    - Find a word in the text
+    - Turn word wrap off and on
+    - Reload the file after a change
+2. **Preview a file from another app**
+    - Show a file in the open window
+    - Open a second window
+3. **Change axRead's text size, read its guide and close it**
+    - Change the text size
+    - Read the user guide
+    - Close the window
+4. **Read a file's details**
+    - Read a file's details
+    - Find a line of the details by typing its first letters
+    - Move between the text and the details
+    - Read a Word document
+    - Read the contents of a zip
+    - Read the text in a picture
+    - Read the text of a picture on the clipboard
+    - Preview a sound file
+    - Read the text inside any other file
+5. **Use axRead's Context menu**
+    - Select all the text
+    - Select all the text from the command palette
+6. **Open a recent file in axRead from the command palette**
+    - Open a recent file from the palette
+7. **Read a PowerPoint presentation and an OpenDocument text**
+    - Read a PowerPoint presentation slide by slide
+    - Read an OpenDocument text by its headings
+8. **Hear the line's number while reading**
+    - Hear the line number on a key
+    - Hear the line number after each move
+    - Turn the spoken line numbers off
 
 ## axTemplate
 
@@ -1208,6 +1173,41 @@ Steps and keys: `docs/axKit/workflows/axTerminal.md` (in Claude's working folder
     - Read the terminal while an AI assistant's request arrives, the focus staying there
     - Go to the request with Tab and answer it
 
+## axWorkflow
+
+Steps and keys: `docs/axKit/workflows/axWorkflow.md` (in Claude's working folder: `workflows-axWorkflow.md`).
+
+1. **Browse a folder of workflows and read their steps**
+    - Open a folder of workflows
+    - Open a workflow and read its steps
+    - Read a step's details
+2. **Run a workflow and hear how it went**
+    - Run every workflow of a folder
+    - Read how a workflow's last run went
+    - Read why a step of the run failed
+    - Read the report of a workflow's last run
+    - Run one workflow and stop it partway
+    - Run a workflow that runs commands
+3. **Close axWorkflow and come back to the folder you had**
+    - Come back to the folder used last
+4. **Read a workflow's marks and open its file as text**
+    - Read what a workflow covers and whether it can run
+    - Read the marks after a step's sentence
+    - Read what a step does when it fails and what it reports
+    - Read the folder again after a workflow was added
+    - Read every key of the window
+    - Open a workflow file as text in axJSON
+    - Open a script as text in axDown
+5. **Stop the run of a folder and see which checks need NVDA**
+    - Stop the run of a folder partway
+    - Read on the rows how far a stopped run came
+    - Run only the workflows you selected
+6. **Sort the workflows of a folder**
+    - Put the workflows in the order of their names
+7. **Hear that a workflow cannot use a sensitive app**
+    - Hear why a workflow that opens a sensitive app cannot run
+    - Run a folder whose workflows open sensitive apps
+
 ## axKit Tools
 
 Steps and keys: `docs/axKit/workflows/axkit-tools.md` (in Claude's working folder: `workflows-ai-tools.md`).
@@ -1230,7 +1230,7 @@ Steps and keys: `docs/axKit/workflows/axkit-tools.md` (in Claude's working folde
 4. **Let an AI assistant read and add tasks**
     - Let an AI assistant read the task lists
     - Let an AI assistant read a list's items
-    - Let axKit Tools control axTask, so that an AI assistant can add tasks
+    - Let axKit Tools control axList, so that an AI assistant can add tasks
     - Let an AI assistant add a task
     - Undo a task an AI assistant added
     - Let an AI assistant add a task to another list
@@ -1251,16 +1251,16 @@ Steps and keys: `docs/axKit/workflows/axkit-tools.md` (in Claude's working folde
     - Open this window to axKit Tools
     - Close this window to axKit Tools
 10. **A sensitive window that hides closes to axKit Tools**
-    - Open axClip's window to axKit Tools
+    - Open axClipboard's window to axKit Tools
 11. **Be asked before an AI assistant opens a file, starts a program or saves**
     - Allow an AI assistant to save the file
 12. **Keep your settings and your files from a run through axKit Tools unless you say yes**
     - Decline an AI assistant's request to save the file
 13. **Hear a command an AI assistant runs in a window behind the one you are in**
     - Hear a change an AI assistant runs in a window behind the one you are in
-14. **Choose whether axClip's history stays when you open it to axKit Tools**
-    - Keep the clipboard history when you open axClip to axKit Tools
-    - Clear the clipboard history as you open axClip to axKit Tools
+14. **Choose whether axClipboard's history stays when you open it to axKit Tools**
+    - Keep the clipboard history when you open axClipboard to axKit Tools
+    - Clear the clipboard history as you open axClipboard to axKit Tools
 15. **Be asked before an AI assistant takes away what Ctrl+Z cannot bring back**
     - Keep the transcript when an AI assistant asks to clear it
     - Hear which step an AI assistant's Undo would take back, and keep it
@@ -1292,9 +1292,9 @@ Steps and keys: `docs/axKit/workflows/nvda-only.md` (in Claude's working folder:
 12. **Hear a message queued while the model writes and taken, with NVDA listening**
 13. **Hear axChatLocal connect, a reply and Done, with NVDA listening**
 14. **Hear a reply stopped and a long reply's reading ended by a key, with NVDA listening**
-15. **Hear axClip come up with the selected text as its search, with NVDA**
-    - Hear axClip come up with the selected text in its field
-    - Quit axClip
+15. **Hear axClipboard come up with the selected text as its search, with NVDA**
+    - Hear axClipboard come up with the selected text in its field
+    - Quit axClipboard
 16. **Come back to the right place after a Windows dialog**
 17. **Hear axDown's notices and palette with NVDA**
 18. **Hear the path once at each arrival in the address field**
@@ -1313,20 +1313,20 @@ Steps and keys: `docs/axKit/workflows/nvda-only.md` (in Claude's working folder:
 24. **Hear that Claude's working folder could not be made, from another program, with NVDA**
     - Hear that the working folder could not be made, from the screenshot key
     - Hear that the working folder could not be made, from the conversation's key
-25. **Hear axStart come up after it started with Windows, with NVDA**
-    - Hear axStart come up the first time after it started with Windows
-    - Hide axStart and hear it come up again
-26. **Hear axStart come up with the selected text as its words searched, with NVDA**
-    - Hear axStart come up with the selected text in its field
-27. **Add a task from another program with axStart's key, with NVDA**
+25. **Add a task from another program with axOpen's key, with NVDA**
     - Add a task from another program and go back to it
     - Add a task, fill in its details, and leave them with Escape
-28. **Hear Add a task come up with the selected text as its title, with NVDA**
+26. **Hear Add a task come up with the selected text as its title, with NVDA**
     - Hear Add a task come up with the selected text as its title
-29. **Hear what another program changed in a list as you come back to axTask**
+27. **Hear what another program changed in a list as you come back to axList**
     - Hear the items another program added
-30. **Put a template into a field of a form**
+28. **Put a template into a field of a form**
     - Choose a template from a form field's menu
+29. **Hear axOpen come up after it started with Windows, with NVDA**
+    - Hear axOpen come up the first time after it started with Windows
+    - Hide axOpen and hear it come up again
+30. **Hear axOpen come up with the selected text as its words searched, with NVDA**
+    - Hear axOpen come up with the selected text in its field
 31. **Hear why Replace at once put nothing in, from another program, with NVDA**
     - Hear that no text was taken
     - Hear that no template matches the word

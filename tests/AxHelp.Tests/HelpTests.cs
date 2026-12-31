@@ -72,8 +72,8 @@ public sealed class HelpTests : IDisposable
 
     /// <summary>
     /// HE-4.2, HE-D5 (the maintainer's keys of 2026-12-20): a file that still holds the defaults until that day,
-    /// Ctrl+Shift+Slash and Ctrl+Shift+Period, now axStart's two keys, is taken over to Semicolon and Apostrophe, so that
-    /// axHelp never asks for axStart's keys whichever starts first; written so with the next change.
+    /// Ctrl+Shift+Slash and Ctrl+Shift+Period, now axOpen's two keys, is taken over to Semicolon and Apostrophe, so that
+    /// axHelp never asks for axOpen's keys whichever starts first; written so with the next change.
     /// </summary>
     [Fact]
     public void A_file_with_the_defaults_until_2026_12_20_is_taken_over_to_semicolon_and_apostrophe()

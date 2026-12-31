@@ -20,7 +20,7 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// Help → Your reports (RP-2.2, RP-6.7): the unsent reports sent first when there are any and the user has agreed,
-    /// then the Reports list in axTask, made when it does not exist yet.
+    /// then the Reports list in axList, made when it does not exist yet.
     /// </summary>
     private void OpenReports() => _reports.OpenReports();
 

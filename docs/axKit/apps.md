@@ -12,17 +12,17 @@ exactly when its class is secret (`PrivateWindowsTests`).
 
 ## Apps: getting around
 
-### axStart
+### axOpen
 
 - What: a program launcher behind a hotkey.
 - Data: personal: the apps, the user's own app keys and the windows closed lately, with the paths they held.
 - axKit Tools: a standard app, its two switches (read, control) in the axKit menu of its windows.
-- key Ctrl+F1 in every axKit window; command `axkit start`; opens nothing; runs in the background from sign-in; has a Start menu entry in the Store's copy.
-- Code: `src/AxStart` (the window), `src/AxStart.Core` (pure code); notes in each folder's `CLAUDE.md`.
-- Tests: `tests/AxStart.Tests`.
-- Documents: `docs/axStart/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axStart/`, 11 scripts (their workflows are in `docs/axKit/workflows/axStart.md`).
-- Run from the sources: `run.ps1 -App start`.
+- key Ctrl+F1 in every axKit window; command `axkit open`; opens nothing; runs in the background from sign-in; has a Start menu entry in the Store's copy.
+- Code: `src/AxOpen` (the window), `src/AxOpen.Core` (pure code); notes in each folder's `CLAUDE.md`.
+- Tests: `tests/AxOpen.Tests`.
+- Documents: `docs/axOpen/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Automated checks: `tests/scripts/axOpen/`, 11 scripts (their workflows are in `docs/axKit/workflows/axOpen.md`).
+- Run from the sources: `run.ps1 -App open`.
 
 ### axFile
 
@@ -36,17 +36,17 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Automated checks: `tests/scripts/axFile/`, 23 scripts (their workflows are in `docs/axKit/workflows/axFile.md`).
 - Run from the sources: `run.ps1 -App file`.
 
-### axClip
+### axClipboard
 
 - What: a clipboard history behind a hotkey.
 - Data: secret: the clipboard's history, which can hold a password, in memory alone.
 - Sensitive: This window holds the clipboard's history. Its door of axKit Tools is opened only in its window, by the user, with Session, Open this window to axKit Tools, until that window closes or hides; never by a file, by the actions for all apps or by a tool.
-- key Ctrl+F3 in every axKit window; command `axkit clip`; opens nothing; runs in the background from sign-in; has a Start menu entry in the Store's copy.
-- Code: `src/AxClip` (the window), `src/AxClip.Core` (pure code); notes in each folder's `CLAUDE.md`.
-- Tests: `tests/AxClip.Tests`.
-- Documents: `docs/axClip/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axClip/`, 8 scripts (their workflows are in `docs/axKit/workflows/axClip.md`).
-- Run from the sources: `run.ps1 -App clip`.
+- key Ctrl+F3 in every axKit window; command `axkit clipboard`; opens nothing; runs in the background from sign-in; has a Start menu entry in the Store's copy.
+- Code: `src/AxClipboard` (the window), `src/AxClipboard.Core` (pure code); notes in each folder's `CLAUDE.md`.
+- Tests: `tests/AxClipboard.Tests`.
+- Documents: `docs/axClipboard/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Automated checks: `tests/scripts/axClipboard/`, 8 scripts (their workflows are in `docs/axKit/workflows/axClipboard.md`).
+- Run from the sources: `run.ps1 -App clipboard`.
 
 ### axTemplate
 
@@ -86,17 +86,17 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Automated checks: `tests/scripts/axJSON/`, 9 scripts (their workflows are in `docs/axKit/workflows/axJSON.md`).
 - Run from the sources: `run.ps1 -App json`.
 
-### axPreview
+### axRead
 
 - What: a read-only viewer for text files.
 - Data: personal: a document the user opened in it.
 - axKit Tools: a standard app, its two switches (read, control) in the axKit menu of its windows.
-- key Ctrl+F7 in every axKit window; command `axkit preview`; opens a file.
-- Code: `src/AxPreview` (the window), `src/AxPreview.Core` (pure code); notes in each folder's `CLAUDE.md`.
-- Tests: `tests/AxPreview.Tests`.
-- Documents: `docs/axPreview/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axPreview/`, 10 scripts (their workflows are in `docs/axKit/workflows/axPreview.md`).
-- Run from the sources: `run.ps1 -App preview`.
+- key Ctrl+F7 in every axKit window; command `axkit read`; opens a file.
+- Code: `src/AxRead` (the window), `src/AxRead.Core` (pure code); notes in each folder's `CLAUDE.md`.
+- Tests: `tests/AxRead.Tests`.
+- Documents: `docs/axRead/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Automated checks: `tests/scripts/axRead/`, 10 scripts (their workflows are in `docs/axKit/workflows/axRead.md`).
+- Run from the sources: `run.ps1 -App read`.
 
 ### axMedia
 
@@ -112,17 +112,17 @@ exactly when its class is secret (`PrivateWindowsTests`).
 
 ## Apps: tools
 
-### axTask
+### axList
 
 - What: tasks and lists.
 - Data: user content: the user's task lists, which axKit Tools read and add to on purpose (MC-8); a passphrase field is secret by its control.
 - axKit Tools: a standard app, its two switches (read, control) in the axKit menu of its windows.
-- key Ctrl+F9 in every axKit window; command `axkit task`; opens a folder; has a Start menu entry in the Store's copy.
-- Code: `src/AxTask` (the window), `src/AxTask.Core` (pure code); notes in each folder's `CLAUDE.md`.
-- Tests: `tests/AxTask.Tests`.
-- Documents: `docs/axTask/` (`data-flow.md`, `forms-framework.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axTask/`, 42 scripts (their workflows are in `docs/axKit/workflows/axTask.md`).
-- Run from the sources: `run.ps1 -App task`.
+- key Ctrl+F9 in every axKit window; command `axkit list`; opens a folder; has a Start menu entry in the Store's copy.
+- Code: `src/AxList` (the window), `src/AxList.Core` (pure code); notes in each folder's `CLAUDE.md`.
+- Tests: `tests/AxList.Tests`.
+- Documents: `docs/axList/` (`data-flow.md`, `forms-framework.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Automated checks: `tests/scripts/axList/`, 42 scripts (their workflows are in `docs/axKit/workflows/axList.md`).
+- Run from the sources: `run.ps1 -App list`.
 
 ### axCalc
 
@@ -148,17 +148,17 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Automated checks: `tests/scripts/axProcess/`, 8 scripts (their workflows are in `docs/axKit/workflows/axProcess.md`).
 - Run from the sources: `run.ps1 -App process`.
 
-### axAutomate
+### axWorkflow
 
 - What: workflows that drive the windows of axKit.
 - Data: user content: the workflows and their runs.
 - axKit Tools: a standard app, its two switches (read, control) in the axKit menu of its windows.
-- key Ctrl+F12 in every axKit window; command `axkit automate`; opens a folder.
-- Code: `src/AxAutomate` (the window), `src/AxAutomate.Core` (pure code); notes in each folder's `CLAUDE.md`.
-- Tests: `tests/AxAutomate.Tests`.
-- Documents: `docs/axAutomate/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axAutomate/`, 8 scripts (their workflows are in `docs/axKit/workflows/axAutomate.md`).
-- Run from the sources: `run.ps1 -App automate`.
+- key Ctrl+F12 in every axKit window; command `axkit workflow`; opens a folder.
+- Code: `src/AxWorkflow` (the window), `src/AxWorkflow.Core` (pure code); notes in each folder's `CLAUDE.md`.
+- Tests: `tests/AxWorkflow.Tests`.
+- Documents: `docs/axWorkflow/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Automated checks: `tests/scripts/axWorkflow/`, 8 scripts (their workflows are in `docs/axKit/workflows/axWorkflow.md`).
+- Run from the sources: `run.ps1 -App workflow`.
 
 ## Access layers: programs
 

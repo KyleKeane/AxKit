@@ -1,18 +1,18 @@
 # Workflow: A sensitive window that hides closes to axKit Tools
-# docs/axKit/mcp.md MC-4.6, docs/axClip/SPEC.md (the second look at 15d63a62, M1): axClip's window hides rather than
+# docs/axKit/mcp.md MC-4.6, docs/axClipboard/SPEC.md (the second look at 15d63a62, M1): axClipboard's window hides rather than
 # closes, and a window that hides closes its door to axKit Tools at once and without a word, so that shown again it is
 # closed until the user opens it once more. While the door is open, another program coming to the front does not hide
 # it (the closing look at 54fc94be, M1): only the user's own hide closes it. The runner is the MCP client. Nothing of
 # the list or the field is read: the test desktop shares the clipboard with the user's session, and only the window's
 # place among the windows and its title are asked. The hotkey is one nobody uses, so that the run never takes the user's.
-file home\AxKit\axClip.json {"hotkey": "Ctrl+Alt+Shift+F10", "sayFirstMatch": false}
-start clip
+file home\AxKit\axClipboard.json {"hotkey": "Ctrl+Alt+Shift+F10", "sayFirstMatch": false}
+start clipboard
 expect focus Search the clipboard
 mcp start
 mcp call axkit_windows
-refuse mcp axClip
+refuse mcp axClipboard
 
-# Check: The question's details say how it ends, and Escape leaves axClip up and closed
+# Check: The question's details say how it ends, and Escape leaves axClipboard up and closed
 # MC-4.6: the question is a list over the window (the closing look at d24044ba); its details say how the door ends.
 # Escape on the list answers it, nothing opened, and the window stays up with the focus in its field (Escape reaches
 # the list, never the window's Hide).
@@ -25,7 +25,7 @@ expect focus "value":"Read the details"
 keys enter
 expect state "notice":"Open this window to axKit Tools?"
 expect state It lasts until this window closes, hides, or you choose Session, Close this window to axKit Tools.
-expect state axClip stays up while it is open to axKit Tools; hiding it closes it to them.
+expect state axClipboard stays up while it is open to axKit Tools; hiding it closes it to them.
 wait 1100
 keys escape
 expect focus "value":"Read the details"
@@ -34,36 +34,36 @@ wait 1100
 keys escape
 expect focus Search the clipboard
 mcp call axkit_windows
-refuse mcp axClip
+refuse mcp axClipboard
 
-# Goal: Open axClip's window to axKit Tools
+# Goal: Open axClipboard's window to axKit Tools
 # Opened as the user opens it, with the Session menu and the question's first answer.
 menu Open this window to axKit Tools
 expect focus "value":"Read"
 wait 1100
 keys enter
-expect said axClip, axKit Tools: read
+expect said axClipboard, axKit Tools: read
 mcp call axkit_windows
-expect mcp "app": "axClip"
+expect mcp "app": "axClipboard"
 
-# Check: Another program in front, axClip stays up and open to axKit Tools
-# The closing look at 54fc94be, M1: another app's window comes to the front, and axClip does not hide, so the tool
+# Check: Another program in front, axClipboard stays up and open to axKit Tools
+# The closing look at 54fc94be, M1: another app's window comes to the front, and axClipboard does not hide, so the tool
 # still reads it; Escape, the user's own hide, then closes it, and the next read is refused. On the hidden desktop the
-# start of another app does not take the activation from axClip (a build with the old automatic hide passed this
+# start of another app does not take the activation from axClipboard (a build with the old automatic hide passed this
 # check too): the hide's question to the door is held by SensitiveDoorTests, and heard with NVDA (nvda-test-record.md).
 start calc
 expect focus Expression
 mcp call axkit_window_state {"window":"{window}"}
-expect mcp "title": "axClip"
+expect mcp "title": "axClipboard"
 use 1
 expect focus Search the clipboard
 # Shown again by a second start while its door is open (the hand-over's ShowWindowInFront, as the hotkey's; kept up it
 # is no longer on top of every program, the closing look at 322f76d5, M1): the field has the focus and the door stays
 # open. Whether it comes in front of another program is heard (nvda-test-record.md), not seen on this desktop.
-launch clip
+launch clipboard
 expect focus Search the clipboard
 mcp call axkit_window_state {"window":"{window}"}
-expect mcp "title": "axClip"
+expect mcp "title": "axClipboard"
 keys escape
 mcp call axkit_window_state {"window":"{window}"}
 expect mcp error: No such window
@@ -71,12 +71,12 @@ expect mcp error: No such window
 # Check: Hidden and shown again, the window is closed to axKit Tools
 # Escape hid the window above; a second start shows it again, its door closed: its id answers nothing and it is listed
 # nowhere until the user opens it once more.
-launch clip
+launch clipboard
 expect focus "name":"Search the clipboard","role":"Text","value":""
 mcp call axkit_window_state {"window":"{window}"}
 expect mcp error: No such window
 mcp call axkit_windows
-refuse mcp axClip
+refuse mcp axClipboard
 
 # Check: A tool's run of Hide is answered as run, and the next read is refused
 # The closing look at 322f76d5, L1: Hide closes the door before the run's answer reads the window again. The answer
@@ -88,17 +88,17 @@ wait 1100
 keys down
 expect focus "value":"Read and control"
 keys enter
-expect said axClip, axKit Tools: read and control
+expect said axClipboard, axKit Tools: read and control
 mcp call axkit_windows
-expect mcp "app": "axClip"
+expect mcp "app": "axClipboard"
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Hide"}
-expect mcp "command": "Hide",   "ran": "Hide",   "closed": "axKit Tools are closed for axClip, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools."
+expect mcp "command": "Hide",   "ran": "Hide",   "closed": "axKit Tools are closed for axClipboard, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools."
 mcp call axkit_window_state {"window":"{window}"}
 expect mcp error: No such window
 run findstr /c:"done: ran Hide" home\AxKit\mcp-audit.log
-launch clip
+launch clipboard
 expect focus "name":"Search the clipboard","role":"Text","value":""
 
-menu Quit axClip
+menu Quit axClipboard
 expect closed

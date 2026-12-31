@@ -9,7 +9,7 @@ namespace AxKit.Forms;
 /// the top or the bottom of its section, Alt+Shift with them its section; Ctrl+Page Up and Ctrl+Page Down go to the
 /// first and the last item of the section. The keys are the window's in its navigator and its second pane, and one
 /// capability says where they move anything: an app whose order is the user's own says so (<see cref="OrderRefused"/>
-/// gives null) and writes the new order (<see cref="WriteOrder"/>: axTask's items, axMedia's queue); everywhere else
+/// gives null) and writes the new order (<see cref="WriteOrder"/>: axList's items, axMedia's queue); everywhere else
 /// the key says why, "This list is sorted by name; its order cannot be changed", and nothing moves. The rules are
 /// <see cref="ListMove"/>; the app gets the shown rows' new order and selects the moved row, says the words once, and
 /// keeps the step for Ctrl+Z where it has an undo.
@@ -29,7 +29,7 @@ public abstract partial class ItemForm
     /// The new order of <paramref name="list"/>'s rows written by the app, which fills the list again with the moved row
     /// selected and says <see cref="ListMoved.Said"/>: <see cref="ListMoved.Keys"/> are the keys of the rows shown (the
     /// navigator's rows' keys; in the second pane, each line's index as text), in their new order. A row the list
-    /// does not show (a filter, axTask's hidden done tasks) keeps its place among the others (<see cref="ListMove.Among"/>).
+    /// does not show (a filter, axList's hidden done tasks) keeps its place among the others (<see cref="ListMove.Among"/>).
     /// </summary>
     protected virtual void WriteOrder(AxKitList list, ListMoved moved) => Refuse(GivenOrder);
 
@@ -59,7 +59,7 @@ public abstract partial class ItemForm
     }
 
     /// <summary>
-    /// Whether a row of the navigator takes part in the moves; every row by default. A row that cannot (axTask's file
+    /// Whether a row of the navigator takes part in the moves; every row by default. A row that cannot (axList's file
     /// that does not read as an item, after the items in the list's own order) ends the rows that move: nothing moves
     /// past it or onto it; Ctrl+Page Up and Ctrl+Page Down stop at the first and the last row that can, in any order
     /// the list is shown in (<see cref="ListMove.SectionEdge"/>).

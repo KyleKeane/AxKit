@@ -260,7 +260,7 @@ public class ProcessRunTests
     private static readonly string[] MayTakeThePart =
     [
         // An action's output is kept for the user to read, said as what the program wrote until its limit.
-        Path.Combine("src", "AxTask", "TaskForm.Actions.cs"),
+        Path.Combine("src", "AxList", "TaskForm.Actions.cs"),
         Path.Combine("src", "AxKit.Core", "ProcessRun.cs"),
     ];
 

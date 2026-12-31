@@ -28,12 +28,12 @@
         does not verify (the approval key changed, OR-6.5). Refused while the approval verifies.
 
   An entry that is Approved, Declined or Done is refused every change but done and reopen: a change would void the signature
-  (OR-5.3). Approval, Approved on and the states Approved and Declined are written by axTask alone, with the
+  (OR-5.3). Approval, Approved on and the states Approved and Declined are written by axList alone, with the
   maintainer's passphrase. Exit code 0 when written, 1 when refused. The script stays ASCII.
 
 .EXAMPLE
-  .\tools\outside-report.ps1 new -Title 'axStart: says nothing at its first launch' -Report 'KyleKeane/AxKit-reports issue 15'
-  .\tools\outside-report.ps1 review -Name 'says nothing at its first' -Review 'Nothing found.' -Category 'New item' -Item 'axStart: ...' -Proposed '...' -Priority High
+  .\tools\outside-report.ps1 new -Title 'axOpen: says nothing at its first launch' -Report 'KyleKeane/AxKit-reports issue 15'
+  .\tools\outside-report.ps1 review -Name 'says nothing at its first' -Review 'Nothing found.' -Category 'New item' -Item 'axOpen: ...' -Proposed '...' -Priority High
   .\tools\outside-report.ps1 ready -Name 'says nothing at its first'
 
 .ROLE
@@ -92,7 +92,7 @@ function Get-ListTemplate {
         [pscustomobject]@{ title = 'Proposed priority'; type = 'choice'; value = ''; options = @('High', 'Normal', 'Low') },
         [pscustomobject]@{ title = 'Approval'; type = 'text'; value = '' },
         [pscustomobject]@{ title = 'Approved on'; type = 'date'; value = '' },
-        # For the list's action that answers the report (docs/axTask/forms-framework.md sections 3 and 7): the
+        # For the list's action that answers the report (docs/axList/forms-framework.md sections 3 and 7): the
         # number of the report's issue, the first when the entry names several, and the day it was answered.
         # Neither is a field an approval signs (OR-5.3).
         [pscustomobject]@{ title = 'Issue'; type = 'text'; value = '' },
@@ -102,7 +102,7 @@ function Get-ListTemplate {
 
 # The list's one action (the maintainer's yes of 2026-11-21): Answer the report on GitHub. Its form asks for the
 # answer, which goes to gh as its input; the only value of the entry among the arguments is the issue's number.
-# Nothing of a report's own words is an argument, and axTask asks before the first run with every argument shown.
+# Nothing of a report's own words is an argument, and axList asks before the first run with every argument shown.
 function Get-ListActions {
     return @(
         [ordered]@{
@@ -123,7 +123,7 @@ if (-not (Test-Path -LiteralPath $outside)) {
 }
 $listFile = Join-Path $outside 'list.json'
 if (-not (Test-Path -LiteralPath $listFile)) {
-    # The list's configuration (docs/axTask/forms-framework.md section 11): its details, the fields of its entries.
+    # The list's configuration (docs/axList/forms-framework.md section 11): its details, the fields of its entries.
     $list = [ordered]@{
         format = 'axkit-list 2'
         details = [ordered]@{
@@ -136,7 +136,7 @@ if (-not (Test-Path -LiteralPath $listFile)) {
     Save-ListItem $listFile ([pscustomobject]$list)
 }
 if (Test-EarlierList $outside) {
-    Refuse 'the outside reports list is written in axTask''s earlier format, which the scripts no longer read. Open the list in axTask and convert it (Enter on the list) first.'
+    Refuse 'the outside reports list is written in axList''s earlier format, which the scripts no longer read. Open the list in axList and convert it (Enter on the list) first.'
 }
 $listConfig = Get-ListConfig $outside
 if ($null -eq $listConfig) { Refuse 'the outside reports list has no configuration that reads (list.json, format axkit-list 2).' }
@@ -239,7 +239,7 @@ $itemTitle = Get-Field $entry.Document 'Item'
 $scope = Get-Field $entry.Document 'Proposed'
 $proposedPriority = Get-Field $entry.Document 'Proposed priority'
 if (-not $harm.Trim()) { Refuse 'the Harm review is empty; "Nothing found." is a finding and is written.' }
-# What he signs is what he hears (OR-5.6): axTask refuses to sign an entry with a character that is not spoken, so it
+# What he signs is what he hears (OR-5.6): axList refuses to sign an entry with a character that is not spoken, so it
 # is named here already.
 foreach ($signedField in @('Title', 'Report', 'Category', 'Item', 'Proposed priority', 'Proposed', 'Harm review')) {
     $unheard = Get-UnheardCharacter (Get-Field $entry.Document $signedField)

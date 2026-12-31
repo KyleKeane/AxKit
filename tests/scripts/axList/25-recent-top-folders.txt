@@ -1,0 +1,48 @@
+# Workflow: Open a folder of lists used lately
+# axList, SPEC.md TK-4.5a: Session, Recent top folders lists the top folders used before, "1. name (path)", the newest
+# first and without the one in use; choosing one opens it as Top folder does. The submenu needs menu mode, which only
+# the foreground window enters, so the entry is reached through the command palette, which reads every recent list
+# (docs/axKit/SPEC.md AX-10.2).
+file work\Plans\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
+file tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
+# The bundle's Keep recent files and folders on first: on a fresh computer, as the run's own settings are, it is off
+# and nothing is kept (docs/axKit/SPEC.md AX-5.12).
+file home\AxKit\bundle.json {"keepRecentLists": true}
+
+# A start on a folder makes it one used lately: first work, then tasks, the one in use, which the list leaves out.
+start list {temp}\work
+expect focus Your lists, heading level 1
+close
+start list {temp}\tasks
+expect focus Your lists, heading level 1
+expect commands "1. work (
+
+# Goal: Open a folder of lists used lately
+# The palette: part of the folder's name, the entry said with its menu; Enter opens it, its top level shown, and the
+# folder left is the newest of the recent ones now.
+do Command palette
+expect state "notice":"Command palette"
+type work
+expect said 1. work (
+expect said Session, Recent top folders
+keys enter
+expect said Folder work.
+expect state "notice":null
+expect focus Your lists, heading level 1
+keys down
+expect focus Plans, list
+expect commands "1. tasks (
+
+# Check: Clear recent files and folders empties Recent top folders, and the lists can be turned off
+# Options, Clear recent files and folders (bundle AX-5.12): the question, its answer after the notice's hold, the count
+# said; asked again, there is nothing to clear. Keep recent files and folders turned off, its new state said.
+do Clear recent files and folders
+expect state "notice":"Clear recent files and folders?"
+wait 1100
+keys enter
+expect said Cleared
+expect state "notice":null
+do Clear recent files and folders
+expect said No recent files or folders to clear
+do Keep recent files and folders
+expect said Keep recent files and folders, not checked

@@ -51,17 +51,17 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxMedia.Tests", "tests\AxMe
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxMedia", "src\AxMedia\AxMedia.csproj", "{C29E8DF7-9FB5-471D-8C63-B718B4F3EC2B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxPreview.Core", "src\AxPreview.Core\AxPreview.Core.csproj", "{9A8D7B27-2778-4CC2-95F6-875056B055B2}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxRead.Core", "src\AxRead.Core\AxRead.Core.csproj", "{9A8D7B27-2778-4CC2-95F6-875056B055B2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxPreview", "src\AxPreview\AxPreview.csproj", "{BFAAAB20-6EC6-4D96-9D15-8956A61A8D13}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxRead", "src\AxRead\AxRead.csproj", "{BFAAAB20-6EC6-4D96-9D15-8956A61A8D13}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxPreview.Tests", "tests\AxPreview.Tests\AxPreview.Tests.csproj", "{6CED3964-0A2B-4206-859C-28AB140B3D6F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxRead.Tests", "tests\AxRead.Tests\AxRead.Tests.csproj", "{6CED3964-0A2B-4206-859C-28AB140B3D6F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxStart.Core", "src\AxStart.Core\AxStart.Core.csproj", "{39274798-BDBD-4315-92BA-03C153C8DB9D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxOpen.Core", "src\AxOpen.Core\AxOpen.Core.csproj", "{39274798-BDBD-4315-92BA-03C153C8DB9D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxStart.Tests", "tests\AxStart.Tests\AxStart.Tests.csproj", "{E0030492-669C-4593-A1FD-A104D089876B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxOpen.Tests", "tests\AxOpen.Tests\AxOpen.Tests.csproj", "{E0030492-669C-4593-A1FD-A104D089876B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxStart", "src\AxStart\AxStart.csproj", "{DC0FB911-5FF5-4B35-95F8-35A5D8E2CAB9}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxOpen", "src\AxOpen\AxOpen.csproj", "{DC0FB911-5FF5-4B35-95F8-35A5D8E2CAB9}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxAutomate.Runner", "tools\AxAutomate\AxAutomate.Runner.csproj", "{7AFA008A-E7DA-4AC7-B7A4-E474AEADB790}"
 EndProject
@@ -71,11 +71,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxProcess", "src\AxProcess\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxProcess.Tests", "tests\AxProcess.Tests\AxProcess.Tests.csproj", "{2E53F571-CBB8-4B84-96E7-6E05327F89EA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxTask.Core", "src\AxTask.Core\AxTask.Core.csproj", "{6776DF6E-8531-444B-A60F-AF04C5AE9C9E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxList.Core", "src\AxList.Core\AxList.Core.csproj", "{6776DF6E-8531-444B-A60F-AF04C5AE9C9E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxTask", "src\AxTask\AxTask.csproj", "{ADE7F01D-118E-41DD-8883-83ED91AE4128}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxList", "src\AxList\AxList.csproj", "{ADE7F01D-118E-41DD-8883-83ED91AE4128}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxTask.Tests", "tests\AxTask.Tests\AxTask.Tests.csproj", "{7A48AEF8-C700-48A9-8C45-6D1764B47821}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxList.Tests", "tests\AxList.Tests\AxList.Tests.csproj", "{7A48AEF8-C700-48A9-8C45-6D1764B47821}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxPass.Core", "src\AxPass.Core\AxPass.Core.csproj", "{FAC7ECD7-78FE-45D2-BAC7-33B6F22F48C9}"
 EndProject
@@ -89,11 +89,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxCalc", "src\AxCalc\AxCalc
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxCalc.Tests", "tests\AxCalc.Tests\AxCalc.Tests.csproj", "{048197D1-F34C-449D-806F-AD9E146E2D81}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxClip.Core", "src\AxClip.Core\AxClip.Core.csproj", "{7A513E5A-58E3-4D5D-9459-E069A8176956}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxClipboard.Core", "src\AxClipboard.Core\AxClipboard.Core.csproj", "{7A513E5A-58E3-4D5D-9459-E069A8176956}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxClip", "src\AxClip\AxClip.csproj", "{4187141F-7F73-4815-94F7-3ECA05ECFC31}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxClipboard", "src\AxClipboard\AxClipboard.csproj", "{4187141F-7F73-4815-94F7-3ECA05ECFC31}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxClip.Tests", "tests\AxClip.Tests\AxClip.Tests.csproj", "{4BB53C71-A087-4A1F-8C0D-5745A943B02C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxClipboard.Tests", "tests\AxClipboard.Tests\AxClipboard.Tests.csproj", "{4BB53C71-A087-4A1F-8C0D-5745A943B02C}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxMCP.Core", "src\AxMCP.Core\AxMCP.Core.csproj", "{7AA7F5DC-092A-44C4-8A4A-C79AD6BC19E5}"
 EndProject
@@ -107,11 +107,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxHelp", "src\AxHelp\AxHelp
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxHelp.Tests", "tests\AxHelp.Tests\AxHelp.Tests.csproj", "{86B226ED-D9E4-481A-8845-B11C4BA80F4A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxAutomate.Core", "src\AxAutomate.Core\AxAutomate.Core.csproj", "{BE5713C7-73FA-4157-86FF-ADBD0F8B99E8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxWorkflow.Core", "src\AxWorkflow.Core\AxWorkflow.Core.csproj", "{BE5713C7-73FA-4157-86FF-ADBD0F8B99E8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxAutomate", "src\AxAutomate\AxAutomate.csproj", "{546CDA0A-47B7-4054-92DA-34F61D027194}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxWorkflow", "src\AxWorkflow\AxWorkflow.csproj", "{546CDA0A-47B7-4054-92DA-34F61D027194}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxAutomate.Tests", "tests\AxAutomate.Tests\AxAutomate.Tests.csproj", "{61F3E2C8-32B4-4478-B47F-E74B8D811DE3}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxWorkflow.Tests", "tests\AxWorkflow.Tests\AxWorkflow.Tests.csproj", "{61F3E2C8-32B4-4478-B47F-E74B8D811DE3}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ReportKey", "tools\ReportKey\ReportKey.csproj", "{A4E6EC3A-2D5B-44D1-B878-A833AFF2B7FC}"
 EndProject

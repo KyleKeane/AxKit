@@ -4,7 +4,7 @@ namespace AxTerminal.Core;
 
 /// <summary>
 /// A command another window hands to axTerminal for the user to read and send himself (SPEC.md AT-1.5a;
-/// docs/axTask/forms-framework.md AF-4.5, AF-7.4): <c>terminal [&lt;folder&gt;] --command &lt;program&gt;
+/// docs/axList/forms-framework.md AF-4.5, AF-7.4): <c>terminal [&lt;folder&gt;] --command &lt;program&gt;
 /// [&lt;argument&gt; ...]</c>. The parts come as the process's own arguments, one each, and never as a joined
 /// line: this window knows its shell, so the line is made here, each part quoted by that shell's rule
 /// (<see cref="ShellQuote"/>). The line is put into the command field and is never sent by axKit. Pure.

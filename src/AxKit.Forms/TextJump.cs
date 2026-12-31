@@ -14,7 +14,7 @@ public sealed record TextJump(Keys Next, Keys Previous, string Name, Func<string
 {
     /// <summary>
     /// A second key for the next one, in the editor alone (no notice, no navigation mode letter): axDown's and
-    /// axPreview's Ctrl+Shift+Down, the next heading, the heading being the parent of a Markdown text's lines
+    /// axRead's Ctrl+Shift+Down, the next heading, the heading being the parent of a Markdown text's lines
     /// (docs/axDown/SPEC.md AD-2.3b). <see cref="Keys.None"/> for none.
     /// </summary>
     public Keys NextAlso { get; init; }

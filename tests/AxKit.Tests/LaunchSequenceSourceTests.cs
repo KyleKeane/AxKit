@@ -26,14 +26,14 @@ public sealed class LaunchSequenceSourceTests
     /// </summary>
     private static readonly (string App, string Start, string[] Calls, string? Cleaning, string? CleaningCall)[] Apps =
     [
-        ("axStart", "src/AxStart/StartForm.cs", ["protected override bool OnHotkey() => ShowWithSelection(ProgramMatch.SearchFrom);"],
-            "src/AxStart.Core/ProgramMatch.cs", "public static string SearchFrom(string? selection) => LaunchText.From(selection);"),
-        ("axClip", "src/AxClip/ClipForm.cs", ["protected override bool OnHotkey() => ShowWithSelection(ClipHistory.SearchFrom);"],
-            "src/AxClip.Core/ClipHistory.cs", "public static string SearchFrom(string? selection) => LaunchText.From(selection);"),
+        ("axOpen", "src/AxOpen/StartForm.cs", ["protected override bool OnHotkey() => ShowWithSelection(ProgramMatch.SearchFrom);"],
+            "src/AxOpen.Core/ProgramMatch.cs", "public static string SearchFrom(string? selection) => LaunchText.From(selection);"),
+        ("axClipboard", "src/AxClipboard/ClipForm.cs", ["protected override bool OnHotkey() => ShowWithSelection(ClipHistory.SearchFrom);"],
+            "src/AxClipboard.Core/ClipHistory.cs", "public static string SearchFrom(string? selection) => LaunchText.From(selection);"),
         ("axHelp", "src/AxHelp/HelpForm.cs", ["TakeSelectionThen(selection => OpenConversation(selection.Length > 0 ? selection : null, selected: selection.Length > 0))"],
             null, null),
-        ("axTask", "src/AxTask/AxTaskApp.cs", ["LaunchSelection.FrontToTakeFrom(shown: false)", "LaunchSelection.Take(back)"],
-            "src/AxTask.Core/QuickTask.cs", "public static string TitleFrom(string? selection) => LaunchText.From(selection, ItemFiles.MaxStem);"),
+        ("axList", "src/AxList/AxListApp.cs", ["LaunchSelection.FrontToTakeFrom(shown: false)", "LaunchSelection.Take(back)"],
+            "src/AxList.Core/QuickTask.cs", "public static string TitleFrom(string? selection) => LaunchText.From(selection, ItemFiles.MaxStem);"),
         ("axTemplate", "src/AxTemplate/LauncherForm.cs", ["LaunchSelection.FrontToTakeFrom(shown: false)", "LaunchSelection.TakeInHandAsync(target, taking)"],
             null, null),
     ];
@@ -92,11 +92,11 @@ public sealed class LaunchSequenceSourceTests
             }
         }
 
-        // Each app's first field comes up with the line selected whole, so that typing replaces it. axTask: the form in
+        // Each app's first field comes up with the line selected whole, so that typing replaces it. axList: the form in
         // its Title, selected exactly when a title was taken (TK-10.2).
-        Assert.Contains("ItemDocument.TitleField, selectContents: quick.Title.Length > 0);", Read("src/AxTask/TaskForm.QuickAdd.cs"), StringComparison.Ordinal);
+        Assert.Contains("ItemDocument.TitleField, selectContents: quick.Title.Length > 0);", Read("src/AxList/TaskForm.QuickAdd.cs"), StringComparison.Ordinal);
 
-        // A hotkey window (axStart, axClip): the words marked to be selected before the window shows, and selected whole
+        // A hotkey window (axOpen, axClipboard): the words marked to be selected before the window shows, and selected whole
         // as it shows (after the app's PrepareShowing) or at once when it had the focus already.
         var taken = SourceTexts.Member(Hotkey, "protected void ShowTaken(string words)");
         var marked = taken.IndexOf("_selectTaken = true;", StringComparison.Ordinal);
@@ -167,7 +167,7 @@ public sealed class LaunchSequenceSourceTests
     [Fact]
     public void The_take_is_reached_by_a_hotkey_press_alone_never_by_a_start()
     {
-        foreach (var file in new[] { "src/AxStart/StartForm.cs", "src/AxClip/ClipForm.cs", "src/AxHelp/HelpForm.cs" })
+        foreach (var file in new[] { "src/AxOpen/StartForm.cs", "src/AxClipboard/ClipForm.cs", "src/AxHelp/HelpForm.cs" })
         {
             var code = Code(file);
             var calls = Regex.Matches(code, @"\b(ShowWithSelection|TakeSelectionThen)\(").ToList();
@@ -300,7 +300,7 @@ public sealed class LaunchSequenceSourceTests
         Assert.NotEmpty(calls);
         Assert.All(calls, call => Assert.Matches(@"^Log\.Info\(""[^""]*""( \+ ex\.GetType\(\)\.Name)?\);$", call));
 
-        foreach (var file in new[] { Hotkey, "src/AxStart/StartForm.cs", "src/AxClip/ClipForm.cs", "src/AxHelp/HelpForm.cs", "src/AxTemplate/LauncherForm.cs" })
+        foreach (var file in new[] { Hotkey, "src/AxOpen/StartForm.cs", "src/AxClipboard/ClipForm.cs", "src/AxHelp/HelpForm.cs", "src/AxTemplate/LauncherForm.cs" })
         {
             foreach (Match call in Regex.Matches(Read(file), @"\bLog\.\w+\([^;]*;"))
             {

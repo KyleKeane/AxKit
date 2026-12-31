@@ -1,5 +1,5 @@
 # Workflow: Read the conversation line by line while its oldest lines are let go, over Claude Code's stream
-# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axWorkflow's window does not); no Claude Code, no network and no model.
 # axChatCloud, SPEC.md FR-3.3, the fourth of four kinds of change under the reader (script 103 has the first and the
 # reason): the conversation keeps 1000 lines (maxTranscriptLines, its least), a first reply fills it, and every 600 ms
 # for 72 s six reply lines arrive, so that every ten seconds or so the oldest hundred lines are let go above the caret
@@ -11,7 +11,7 @@ file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code",
 mkdir st
 file walk.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"Write while I read"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Write while I read"}}}\n{"k":"repeat","times":480,"every":0,"lines":[{"type":"assistant","message":{"content":[{"type":"text","text":"Part {n} written before the reading"}]}},{"type":"assistant","message":{"content":[{"type":"text","text":"Part {n} goes on"}]}}]}\n{"k":"repeat","times":120,"every":600,"lines":[{"type":"assistant","message":{"content":[{"type":"text","text":"Beat {n}, row one"}]}},{"type":"assistant","message":{"content":[{"type":"text","text":"Beat {n}, row two"}]}},{"type":"assistant","message":{"content":[{"type":"text","text":"Beat {n}, row three"}]}},{"type":"assistant","message":{"content":[{"type":"text","text":"Beat {n}, row four"}]}},{"type":"assistant","message":{"content":[{"type":"text","text":"Beat {n}, row five"}]}},{"type":"assistant","message":{"content":[{"type":"text","text":"Beat {n}, row six"}]}}]}\n{"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1}}\n{"k":"in","what":"closed"}\n{"k":"exit","code":0}
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0walk.jsonl" %*
-start claude {temp}\st --claude {temp}\claude.cmd
+start chatcloud {temp}\st --claude {temp}\claude.cmd
 expect said Start Claude Code in this folder?
 wait 1500
 keys tab

@@ -1,7 +1,7 @@
 namespace AxKit.Core.Audio;
 
 /// <summary>
-/// The recorded voices axKit carries (docs/axStart/SPEC.md AS-4.4; the maintainer's ask of 2026-12-20, "can you just
+/// The recorded voices axKit carries (docs/axOpen/SPEC.md AS-4.4; the maintainer's ask of 2026-12-20, "can you just
 /// play a synthesized speech wav file on those keypresses? i just want something to help us remember what will be
 /// there and break my axhelp muscle memory"): Windows' own voice saying one short sentence, for a key whose work is
 /// not built yet, since NVDA does not speak a program that is not in front. Each is a WAV file made once by

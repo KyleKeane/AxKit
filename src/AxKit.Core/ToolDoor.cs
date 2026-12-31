@@ -38,7 +38,7 @@ public static class ToolDoor
     public static readonly IReadOnlyList<(string Member, string Why)> Exceptions =
     [
         // Security rule SR-16: No file is written in a run through axKit Tools the user was not asked about.
-        ("Changes", "an item's edit in an item window (axTask, axTemplate's browser), which Ctrl+Z undoes; axkit_task_add, which the user turns on with control; never at a place the tools never reach (ItemEdit)"),
+        ("Changes", "an item's edit in an item window (axList, axTemplate's browser), which Ctrl+Z undoes; axkit_task_add, which the user turns on with control; never at a place the tools never reach (ItemEdit)"),
         ("Log", "the log, where every refusal and every call of a tool is written"),
         ("EventLogger", "the log of events, times and kinds alone"),
         ("McpAudit", "the log of axKit Tools, a line for every call"),
@@ -62,7 +62,7 @@ public static class ToolDoor
 
     /// <summary>
     /// <see cref="Skips"/> for a file axKit writes for itself at a place it chose in its own local folder, with content
-    /// of its own (axPreview's reading script, the recordings' folder; <see cref="WriteOwnFile"/>): left out quietly in
+    /// of its own (axRead's reading script, the recordings' folder; <see cref="WriteOwnFile"/>): left out quietly in
     /// a run the user was not asked about, made in one he allowed. A path outside axKit's folders is any write's.
     /// </summary>
     public static bool SkipsOwnFile(string path) =>
@@ -252,7 +252,7 @@ public static class ToolDoor
 
     /// <summary>
     /// The door of a file handed to the program Windows has for it (axFile's Enter and Open with Windows default,
-    /// axPreview's Open with Windows default, a link that is a file): Windows may have axKit for it, and the app
+    /// axRead's Open with Windows default, a link that is a file): Windows may have axKit for it, and the app
     /// would then start on the file past <see cref="AppStart"/> and the menus. So in every run through axKit Tools,
     /// allowed or not, a file of a type a sensitive app opens (<see cref="App.Types"/>: a .kdbx is axPass's) is
     /// refused, whatever program Windows has for it; the user opens such a file himself. The refusal, logged and said

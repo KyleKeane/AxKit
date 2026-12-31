@@ -15,7 +15,7 @@ here that claims more than the code holds is a fault of the highest class (`docs
   Tools. Windows holds the rest: the account's boundary, the access list of a pipe, DPAPI, integrity levels,
   the firewall, BitLocker.
 - An AI running on the computer is a possibly dangerous actor. What axKit itself hands it (axKit Tools) is closed by
-  default for every app, and the sensitive apps (axClip, axPass, axChatLocal) open only by the user's own command in
+  default for every app, and the sensitive apps (axClipboard, axPass, axChatLocal) open only by the user's own command in
   their window, for that window, in memory. AI help gets nothing of what a sensitive app's window holds: its recent
   actions in fixed words alone, the app's name for its title, no line of its log; in axChatLocal AI help is refused.
   axHelp's screenshot key takes no picture while such a window is in front or over the window in front (another
@@ -76,7 +76,7 @@ here that claims more than the code holds is a fault of the highest class (`docs
 - Not defended: the clipboard in the 30 seconds; a system that records command lines; a clipboard manager that
   ignores the private marks; what a program read through an opened door.
 
-### axClip
+### axClipboard
 
 - Holds the text of up to 200 copies, which can be secrets, in memory alone, from sign-in to Quit; no file. A copy a
   program marked private (axPass's, a password manager's) is left out; an unmarked password is kept like any text.
@@ -86,11 +86,11 @@ here that claims more than the code holds is a fault of the highest class (`docs
   hide by itself when another program comes to the front, so it stays open until Hide, a paste, Quit, Windows'
   lock or the user's Close.
 - The log holds fixed words and the name of the program that came to the front, never a copied text; a report and
-  AI help hold nothing a window of axClip said or showed.
+  AI help hold nothing a window of axClipboard said or showed.
 - Not defended: any program of the account can listen to the clipboard itself, and one that runs as the user can
-  read the history out of axClip's memory. Encrypting the history there would not change that, since the key would
+  read the history out of axClipboard's memory. Encrypting the history there would not change that, since the key would
   lie in the same memory; only a secret the user types would, and that is a feature, not built: a vault opened by a typed secret
-  is planned for 7.0 (the maintainer's decision of 2026-12-03 for memory alone, `docs/axClip/SPEC.md` CP-D5, and his
+  is planned for 7.0 (the maintainer's decision of 2026-12-03 for memory alone, `docs/axClipboard/SPEC.md` CP-D5, and his
   answer of 2026-12-16 for the vault).
 
 ### axKit Tools
@@ -110,7 +110,7 @@ here that claims more than the code holds is a fault of the highest class (`docs
   app that runs none, without a path, whose read is on; nothing reaches the network or touches the clipboard. No
   setting is changed, asked or not, but a window's place; a question a window asks the user is never answered by a
   tool.
-- A window on a file or folder in axKit's own folders (the saved reports in axTask, a settings file in an editor)
+- A window on a file or folder in axKit's own folders (the saved reports in axList, a settings file in an editor)
   answers no request, whatever the switches say; where the path as written is there, its title says none and
   nothing it says is kept for a program; through a link the refusal alone holds. The question that lets an asked
   command act is answered by Enter on an answer alone: no typed character moves or answers.
@@ -213,7 +213,7 @@ here that claims more than the code holds is a fault of the highest class (`docs
   it would act on and send, compared again at the yes; a no closes the window to such requests for a minute. A
   command that writes a kept setting is withheld from a tool or refused by the settings' door; a window's place
   alone is written.
-- What Ctrl+Z undoes, it undoes while the step is among those the window keeps: in axTask every step until the window closes, an editor's four
+- What Ctrl+Z undoes, it undoes while the step is among those the window keeps: in axList every step until the window closes, an editor's four
   million characters of changes. A tool's unasked edit in an editor empties the redo side, as the user's own next
   key does.
 - Inside a run the user was not asked about, the doors refuse a file's write, a program's start, the network, the

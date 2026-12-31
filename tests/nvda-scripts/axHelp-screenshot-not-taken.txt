@@ -17,7 +17,7 @@ file notes.md A line.
 start down {temp}\notes.md
 expect spoken notes.md
 launch help --hidden
-# A hidden start: the wait lets it take its mutex and its hotkeys (as tests/nvda-scripts/axStart-first-showing.txt does).
+# A hidden start: the wait lets it take its mutex and its hotkeys (as tests/nvda-scripts/axOpen-first-showing.txt does).
 wait 3000
 use 1
 

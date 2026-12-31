@@ -7,7 +7,7 @@
 .DESCRIPTION
   The list is <parent>\axkit-management\priorities beside this repository, one JSON file per item. The forms:
 
-  A list for a project's work (docs/axTask/SPEC.md section 5a) has four fields more, plain fields of its list.json
+  A list for a project's work (docs/axList/SPEC.md section 5a) has four fields more, plain fields of its list.json
   that this script knows by their titles: Order (a number, the item's place inside its release, lower first), Next
   step (a choice: Build, Measure, Design together, Your decision, Your hearing, Your step, Waits), Waits on (a link
   to the item that comes first) and Outcome (a choice set at closing: Built, Dropped, Not a fault, Merged). A list
@@ -27,9 +27,9 @@
     new -Title <title> -App <app> -Priority <priority> -Where <where it is written> -Notes <notes>
         [-Release <release>] [-Component <name>] [-Order <number>] [-Stage <words>] [-Next <step>] [-WaitsOn <words of an item's title>]
         [-DoneWhen <when it is done>]
-        writes a new item as the list's items are (docs/axTask/forms-framework.md section 13): the link to the
+        writes a new item as the list's items are (docs/axList/forms-framework.md section 13): the link to the
         list's list.json, the Title, and each of the list's "item fields" with the value a new item starts with:
-        Done not checked, Started, Tags and Due empty. The file is named from the title as axTask
+        Done not checked, Started, Tags and Due empty. The file is named from the title as axList
         names it (AxKit.Core ItemFiles.FileStem: a character Windows forbids becomes a space, no full stop at the
         end, 120 characters at most). Refused when a file of that name exists, and when the priority is not one of
         the list's (High, Normal, Low). -Order, -Stage, -Next and -WaitsOn set those fields, checked as set checks
@@ -94,8 +94,8 @@
         refused while other asks of the item stay open, and where the list has no Next step.
 
     set -Name <words of the title> -Field <key> -Value <value>
-        sets one value of the item by its field's name, by the rules of axTask's one way of changing an item
-        (AxKit.Core ItemChange, docs/axTask/forms-framework.md AF-15), in this script's words: the field is found by
+        sets one value of the item by its field's name, by the rules of axList's one way of changing an item
+        (AxKit.Core ItemChange, docs/axList/forms-framework.md AF-15), in this script's words: the field is found by
         its title without regard to case; a level below a field is written after a full stop (Details.Link), and a
         full stop in a title is written twice. The value is checked against the field's type in list.json: a choice
         takes one of its options or empty, a date 2027-01-31 or empty, a date and time 2027-01-31T14:00 or empty, a
@@ -105,7 +105,7 @@
         (IA-D3), or empty; words that name no item or several are refused as -Name's are, and for Waits on so are the
         item itself and a circle ("Waits on: a circle: A would wait on B, which waits on A."). The line says the other
         item's title. A field the list's items do not have is refused, with the fields they have. The Title is changed
-        in axTask, which renames the item's file with it. Done set to true is refused while an ask is open for the
+        in axList, which renames the item's file with it. Done set to true is refused while an ask is open for the
         item, as done is, and where the list has Outcome and the item has none (done -Outcome closes it). Prints one
         line: "Priorities list, Priority High: <title>". -Field Outcome alone reaches a done item that archive moved
         into the Archive too (the sweep's "Done without an Outcome" is mended so; the line ends "(a done item, in the
@@ -116,7 +116,7 @@
     release -Name <words of the title> -Release <release>
         the short way of set -Field Release -Value <release>: the item's Release, one of the options of the list's
         own Release field in its list.json (the maintainer's decision of 2026-12-02: each item says which release it
-        belongs to, and axTask shows a smart list per release). `new` takes -Release too.
+        belongs to, and axList shows a smart list per release). `new` takes -Release too.
 
     plan -Release <release> [-Stage <words>] [-Unit <unit tag>]
     plan -Stage <words> [-Unit <unit tag>]
@@ -169,9 +169,9 @@
         then not ok, with what to decide: raise its priority, move its date, or cut what stands before it.
 
     timeline
-        the open items in the order of work (axTask's timeline, docs/axTask/SPEC.md TK-4.13; AxTask.Core Timeline, in
+        the open items in the order of work (axList's timeline, docs/axList/SPEC.md TK-4.13; AxList.Core Timeline, in
         this script's words, held to it by ItemScriptTests): by Priority, the list's first option first, those without one last, each
-        group in the list's own order (its configuration's "order" and "new items", the others by title as axTask
+        group in the list's own order (its configuration's "order" and "new items", the others by title as axList
         sorts them). They are laid end to end from today: each takes its Estimate in hours (an item without one takes
         none, and is counted), each day holds the list's "hours a day" when it is one of its "days worked", nothing
         otherwise (the list's details in list.json, written by a person: empty and every day at first). Each line: the
@@ -182,9 +182,9 @@
 
     archive
         moves every done item into the top folder's Archive, in a list of the same name (Archive\priorities, with a
-        copy of list.json), where axTask shows it among the archived and no list or smart list shows it; the sync of
+        copy of list.json), where axList shows it among the archived and no list or smart list shows it; the sync of
         every push (tools\sync-repos.ps1) runs it before the lists are committed (the maintainer's ask of 2026-11-23).
-        The links of the list's link fields follow the move, as axTask's archive keeps them (AxTask.Core
+        The links of the list's link fields follow the move, as axList's archive keeps them (AxList.Core
         Links.AfterMove): the links to a moved item, of the list and of the Archive, and the links a moved item holds.
 
     find -Words <words> [-Closed] [-App <app>] [-Tag <tag>] [-Only open|closed] [-Commits] [-Titles]
@@ -210,7 +210,7 @@
         runs a query over a list of items (docs/axKit/item-query.md; AxKit.Core ItemQuery, in this script's words,
         held to it by ItemScriptTests): one line of text, its parts between semicolons: the conditions, each a
         field's title, a comparison and a value, joined all by and or all by or ("Release is 6.1 and Next step is
-        Build"; before and after a date include the day itself, as axTask's smart lists do); open or closed; by and the fields to order by ("by Order, Priority descending"); count, for the count
+        Build"; before and after a date include the day itself, as axList's smart lists do); open or closed; by and the fields to order by ("by Order, Priority descending"); count, for the count
         alone. It reads the list (the priorities list, or the folder of item files -List names, with its list.json)
         and the list's own folder under Archive beside it, where the closed items are, with the items of the Archive
         itself whose "schema" names this list's list.json, each file once, and changes
@@ -277,7 +277,7 @@
   .\tools\item.ps1 set -Name 'history says its length' -Field Outcome -Value Built
   .\tools\item.ps1 find -Words 'window focus' -Titles
   .\tools\item.ps1 query -Query 'Release is 6.1 and Next step is Build; open; by Order'
-  .\tools\item.ps1 query -Query 'App is axTask and Notes has query; count'
+  .\tools\item.ps1 query -Query 'App is axList and Notes has query; count'
   .\tools\item.ps1 ask -Text 'Copy the proposed settings file over .claude\settings.json.' -Name 'history says its length' -Kind Other
   .\tools\item.ps1 answered -Ask 'proposed settings file' -How 'session-start says guard: installed: ok'
 
@@ -310,7 +310,7 @@ param(
     [string]$Command,
     [string]$Ask,
     [string]$How,
-    # A list for a project's work (docs/axTask/SPEC.md section 5a): how an item ended, its next step, its place in
+    # A list for a project's work (docs/axList/SPEC.md section 5a): how an item ended, its next step, its place in
     # its release, the words of the title of the item it waits on, the words of its Stage.
     [string]$Outcome,
     [string]$Next,
@@ -647,7 +647,7 @@ if ($Form -eq 'components') {
 }
 
 if (Test-EarlierList $Lists) {
-    Refuse 'the priorities list is written in axTask''s earlier format, which the scripts no longer read. Open the list in axTask and convert it (Enter on the list) first.'
+    Refuse 'the priorities list is written in axList''s earlier format, which the scripts no longer read. Open the list in axList and convert it (Enter on the list) first.'
 }
 
 # The list's configuration: the fields of its items, in their order (list.json, "item fields").
@@ -702,7 +702,7 @@ function Get-TypedValue($fieldOfList, [string]$given) {
     }
 }
 
-# ---- A list for a project's work (docs/axTask/SPEC.md section 5a; the maintainer's decision of 2026-12-20): four
+# ---- A list for a project's work (docs/axList/SPEC.md section 5a; the maintainer's decision of 2026-12-20): four
 # plain fields of list.json, known by their titles. A list without them is written exactly as before. ----
 $fieldOrder = 'Order'
 $fieldNext = 'Next step'
@@ -815,9 +815,9 @@ function Get-DaysLeft([int]$days) {
     return $words
 }
 
-# ---- The timeline (docs/axTask/SPEC.md TK-4.13; the maintainer, 2026-12-03: "start adding time estimates to the items
+# ---- The timeline (docs/axList/SPEC.md TK-4.13; the maintainer, 2026-12-03: "start adding time estimates to the items
 # in the queue so we can have a sense of when things might push any deadlines past due") ----
-# AxTask.Core Timeline, in this script's words: ItemScriptTests lays one list by both and holds them to one result.
+# AxList.Core Timeline, in this script's words: ItemScriptTests lays one list by both and holds them to one result.
 # Nothing is compared but the estimates, the two settings of the list and the dates: no margin, no weight, no threshold.
 
 $invariantCulture = [Globalization.CultureInfo]::InvariantCulture
@@ -903,7 +903,7 @@ function Get-SettingsText($settings) {
     return "hours a day: $hoursSaid; days worked: $daysSaid (list.json, ""details"")"
 }
 
-# The comparer of axTask's order of names (AxKit.Core NaturalOrder: Windows' own StrCmpLogicalW).
+# The comparer of axList's order of names (AxKit.Core NaturalOrder: Windows' own StrCmpLogicalW).
 function Get-NaturalComparer {
     if (-not ('AxKitItemScript.NaturalOrder' -as [type])) {
         Add-Type -TypeDefinition @'
@@ -924,8 +924,8 @@ namespace AxKitItemScript
     return New-Object AxKitItemScript.NaturalOrder
 }
 
-# The open items in the order of work: the list's own order (by name as axTask sorts names, then the configuration's
-# "order" and "new items", AxTask.Core ListOrder), then by Priority, the first option first, those without one last.
+# The open items in the order of work: the list's own order (by name as axList sorts names, then the configuration's
+# "order" and "new items", AxList.Core ListOrder), then by Priority, the first option first, those without one last.
 # The places are sorted, never the objects (an array of PowerShell's objects may reach .NET as a copy).
 function Get-OrderOfWork($open) {
     $items = [object[]]@($open)
@@ -1521,7 +1521,7 @@ function Invoke-ItemQuery([string]$line, [string]$folder) {
             $every.AddRange([object[]]$closedHalf.Items.ToArray())
             $notRead += $closedHalf.NotRead
         }
-        # The Archive itself, where axTask put an archived item before 2026-12-22: its items that name this list.
+        # The Archive itself, where axList put an archived item before 2026-12-22: its items that name this list.
         $topArchive = Join-Path $parent 'Archive'
         if (Test-Path -LiteralPath $topArchive -PathType Container) {
             $named = @(Read-QueryNaming $topArchive (Join-Path $full 'list.json'))
@@ -1829,7 +1829,7 @@ if ($Form -eq 'list') {
     exit 0
 }
 
-# ---- plan: a release in the order of work (docs/axTask/SPEC.md section 5a; the maintainer, 2026-12-20: "make these
+# ---- plan: a release in the order of work (docs/axList/SPEC.md section 5a; the maintainer, 2026-12-20: "make these
 # decisions into simple field assignments that will help enforce simple and clear next steps"; 2026-12-25: "a highly
 # computational self-enforcing execution plan ... with clear sequence and accountability"). It changes nothing. ----
 if ($Form -eq 'plan') {
@@ -1875,7 +1875,7 @@ if ($Form -eq 'plan') {
             (-not $spelledUnit -or (Test-ItemTag $_.Document $spelledUnit))
         })
 
-    # By name first, as axTask sorts names (the last key, the title), then by Stage, the field's first option first,
+    # By name first, as axList sorts names (the last key, the title), then by Stage, the field's first option first,
     # those without one after, then by Order, those without one after, then by Priority, the first option first, those
     # without one last: each key a number, so the order is one.
     $names = [string[]]@($inRelease | ForEach-Object { $_.Title })
@@ -2076,9 +2076,9 @@ if ($Form -eq 'find') {
 }
 
 if ($Form -eq 'archive') {
-    # The top folder's Archive (axTask's, docs/axKit/item-apps.md IA-D4), which axTask leaves out of every list and
+    # The top folder's Archive (axList's, docs/axKit/item-apps.md IA-D4), which axList leaves out of every list and
     # smart list, with a list of the same name as this one: the done items move there, with a copy of this list's
-    # list.json, so that they still read as items, in axTask's Archive and for tools\reports-check.ps1.
+    # list.json, so that they still read as items, in axList's Archive and for tools\reports-check.ps1.
     $archivePath = Join-Path (Join-Path (Split-Path $Lists -Parent) 'Archive') (Split-Path $Lists -Leaf)
     $finished = @(Get-ListItems $Lists | Where-Object { Get-ItemValue $_.Document 'Done' })
     if ($finished.Count -eq 0) {
@@ -2089,7 +2089,7 @@ if ($Form -eq 'archive') {
     New-Item -ItemType Directory -Force -Path $archivePath | Out-Null
     Copy-Item -LiteralPath (Join-Path $Lists 'list.json') -Destination (Join-Path $archivePath 'list.json') -Force
     # Where each done item goes: a name the Archive holds already, or one given to an item before it, gets " - 2", as
-    # axTask names a file (AxKit.Core ItemFiles.FreePath).
+    # axList names a file (AxKit.Core ItemFiles.FreePath).
     $movedTo = @{}
     $taken = @{}
     foreach ($one in $finished) {
@@ -2104,7 +2104,7 @@ if ($Form -eq 'archive') {
         $movedTo[$one.File.ToLowerInvariant()] = $to
     }
 
-    # The links follow the move (IA-D3, as axTask's archive keeps them, AxTask.Core Links.AfterMove): every link of a
+    # The links follow the move (IA-D3, as axList's archive keeps them, AxList.Core Links.AfterMove): every link of a
     # link field, in the list and in its Archive, that names a moved item, and every link a moved item holds, is
     # written again from where its item will be to where the other will be.
     $linkTitles = @(@($listConfig.'item fields') | Where-Object { $null -ne $_ -and "$($_.type)" -eq 'link' } | ForEach-Object { "$($_.title)" })
@@ -2319,7 +2319,7 @@ if ($Form -eq 'note') {
 function Set-ItemByKey($document, [string]$key, [string]$given) {
     $levels = Get-KeyLevels $key
     if ($null -eq $levels) { Refuse "${key}: A key is a field's title, with a full stop before each level below it; a full stop in a title is written twice." }
-    if ($levels[0] -ieq 'Title') { Refuse 'the Title is changed in axTask, which renames the item''s file with it.' }
+    if ($levels[0] -ieq 'Title') { Refuse 'the Title is changed in axList, which renames the item''s file with it.' }
     $fieldOfList = @($listConfig.'item fields') | Where-Object { $null -ne $_ -and "$($_.title)" -ieq $levels[0] } | Select-Object -First 1
     if ($null -eq $fieldOfList) {
         $known = @('Title') + @(Get-ItemFieldTitles $listConfig)

@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using AxAutomate.Core;
+using AxWorkflow.Core;
 using AxKit.Core;
 using AxKit.TestShared;
 

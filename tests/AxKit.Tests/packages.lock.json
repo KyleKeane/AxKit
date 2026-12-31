@@ -87,15 +87,15 @@
           "xunit.extensibility.core": "[2.9.3]"
         }
       },
-      "axautomate": {
+      "axworkflow": {
         "type": "Project",
         "dependencies": {
-          "AxAutomate.Core": "[1.0.0, )",
+          "AxWorkflow.Core": "[1.0.0, )",
           "AxKit.Core": "[1.0.0, )",
           "AxKit.Forms": "[1.0.0, )"
         }
       },
-      "axautomate.core": {
+      "axworkflow.core": {
         "type": "Project",
         "dependencies": {
           "AxKit.Core": "[1.0.0, )"
@@ -143,15 +143,15 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axclip": {
+      "axclipboard": {
         "type": "Project",
         "dependencies": {
-          "AxClip.Core": "[1.0.0, )",
+          "AxClipboard.Core": "[1.0.0, )",
           "AxKit.Core": "[1.0.0, )",
           "AxKit.Forms": "[1.0.0, )"
         }
       },
-      "axclip.core": {
+      "axclipboard.core": {
         "type": "Project",
         "dependencies": {
           "AxKit.Core": "[1.0.0, )"
@@ -257,15 +257,15 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axpreview": {
+      "axread": {
         "type": "Project",
         "dependencies": {
           "AxKit.Core": "[1.0.0, )",
           "AxKit.Forms": "[1.0.0, )",
-          "AxPreview.Core": "[1.0.0, )"
+          "AxRead.Core": "[1.0.0, )"
         }
       },
-      "axpreview.core": {
+      "axread.core": {
         "type": "Project",
         "dependencies": {
           "AxKit.Core": "[1.0.0, )"
@@ -285,29 +285,29 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axstart": {
+      "axopen": {
         "type": "Project",
         "dependencies": {
           "AxKit.Core": "[1.0.0, )",
           "AxKit.Forms": "[1.0.0, )",
-          "AxStart.Core": "[1.0.0, )"
+          "AxOpen.Core": "[1.0.0, )"
         }
       },
-      "axstart.core": {
+      "axopen.core": {
         "type": "Project",
         "dependencies": {
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axtask": {
+      "axlist": {
         "type": "Project",
         "dependencies": {
           "AxKit.Core": "[1.0.0, )",
           "AxKit.Forms": "[1.0.0, )",
-          "AxTask.Core": "[1.0.0, )"
+          "AxList.Core": "[1.0.0, )"
         }
       },
-      "axtask.core": {
+      "axlist.core": {
         "type": "Project",
         "dependencies": {
           "AxKit.Core": "[1.0.0, )"

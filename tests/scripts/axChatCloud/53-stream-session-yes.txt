@@ -1,5 +1,5 @@
 # Workflow: Allow a tool for the rest of the session, over Claude Code's stream
-# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axWorkflow's window does not); no Claude Code, no network and no model.
 # axChatCloud, docs/axChatCloud/SPEC.md FR-14.6, stream-mode.md SM-7.4 (the maintainer's decision, 2026-12-18): where
 # Claude Code offers no lasting yes of its own, the fourth answer is the window's yes for the session, and the question
 # says it is extra sensitive. Given, it is kept in the window's memory alone: the next question about the same tool is
@@ -11,7 +11,7 @@ file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code",
 mkdir st
 file session.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"go"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"go"}}}\n{"t":30,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call-1","name":"Write","input":{"file_path":"a.txt","content":"one"}}]}}}\n{"t":40,"k":"ask","tool":"Write","call":"call-1","input":{"file_path":"a.txt","content":"one"}}\n{"t":40,"k":"answer","behavior":"allow"}\n{"t":50,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call-2","name":"Write","input":{"file_path":"b.txt","content":"two"}}]}}}\n{"t":60,"k":"ask","tool":"Write","call":"call-2","input":{"file_path":"b.txt","content":"two"}}\n{"t":60,"k":"answer","behavior":"allow"}\n{"t":70,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call-3","name":"Edit","input":{"file_path":"c.txt"}}]}}}\n{"t":80,"k":"ask","tool":"Edit","call":"call-3","input":{"file_path":"c.txt"}}\n{"t":80,"k":"answer","behavior":"deny"}\n{"t":90,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"two of three"}]}}}\n{"t":100,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":3}}\n{"t":110,"k":"in","what":"closed"}\n{"t":110,"k":"exit","code":0}
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0session.jsonl" %*
-start claude {temp}\st --claude {temp}\claude.cmd
+start chatcloud {temp}\st --claude {temp}\claude.cmd
 
 # Check: Claude Code is started in the folder
 # The folder's question comes first (stream-mode.md SM-7.1): Enter is no, so the yes is its own button.

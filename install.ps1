@@ -10,11 +10,11 @@
     - a Start menu entry per app, "axKit axChatCloud", "axKit axDown" and so on (type axKit in the Start menu to list them),
     - one submenu in File Explorer's right-click menu, "Open with axKit", on folders (and on a folder's background) and
       on files, listing the apps that open what was right-clicked: axChatCloud, axTerminal and axFile on folders,
-      axDown, axFile and axPreview on every file, axJSON on .json files, axMedia on sound and video files; and axDown
+      axDown, axFile and axRead on every file, axJSON on .json files, axMedia on sound and video files; and axDown
       under Windows' own "Open with" for .md, .markdown and .txt, axJSON for .json, axMedia for the sound and video
-      kinds, axPreview for .txt, .md, .markdown, .log and .json, so that the user can make an app the default program
+      kinds, axRead for .txt, .md, .markdown, .log and .json, so that the user can make an app the default program
       for a kind in Settings, Default apps,
-    - axStart, the program launcher, axClip, the clipboard history, axHelp and the launcher of axTemplate, your
+    - axOpen, the program launcher, axClipboard, the clipboard history, axHelp and the launcher of axTemplate, your
       templates behind Ctrl+Shift+Right bracket, running in the background from sign-in (a value
       under the user's Run key that each writes itself): the copies that run from the installed folder are stopped
       before an install or a removal, and started again, hidden, after an install; a copy that runs from another
@@ -22,10 +22,7 @@
     - a console command for every app of that list, by the app's name (axChatCloud, axDown, axFile and so on; the list
       is the program's, never written here by hand), and axKit, each in the app's own case since 5.6.0, so that a
       screen reader says the name as it is (axKit alone takes a folder or a file and picks the app: a folder
-      opens axChatCloud, a file axDown, a .json file axJSON, a sound or video file axMedia), and one for each name an
-      app had before whose command the release before still installed (the list's formerCommands, Dispatch.Former,
-      AX-1.1a: axClaude's, axChatCloud's former name); the Start menu entry under every name an app had before is removed (the
-      list's formerNames, axDescribe's too): one-line shims in
+      opens axChatCloud, a file axDown, a .json file axJSON, a sound or video file axMedia): one-line shims in
       %USERPROFILE%\.local\bin, put on the user's PATH when it is not there yet (Claude Code's installer uses the same
       folder; a removal leaves the PATH, since the folder may hold other programs' commands).
   It also lists axKit in Settings, Apps (Add or remove programs), whose Uninstall runs install.cmd -Uninstall.
@@ -186,7 +183,7 @@ if (-not $Uninstall) {
     Say "Installing axKit $newVersion$(if ($InPlace) { ' in place, the app running' }) on Windows $([Environment]::OSVersion.Version), PowerShell $($PSVersionTable.PSVersion)"
     # What the installation changes and what axKit sends, said before anything is changed (the code signing service's
     # rule that system changes come with a warning and a privacy statement is shown at installation).
-    Say "It installs for your Windows account only, without administrator rights: the program in $target, Start menu entries, console commands in $bin (added to your PATH), File Explorer's Open with axKit and Open with entries, axStart and axClip at sign-in, and an entry in Settings, Apps that uninstalls all of it."
+    Say "It installs for your Windows account only, without administrator rights: the program in $target, Start menu entries, console commands in $bin (added to your PATH), File Explorer's Open with axKit and Open with entries, axOpen and axClipboard at sign-in, and an entry in Settings, Apps that uninstalls all of it."
     Say "Privacy: axKit collects nothing and has no telemetry. On its own it only asks GitHub for the latest release when a window starts; Options, General, Check for updates at start turns that off. PRIVACY.md beside the program says everything axKit contacts and when."
     Say "axKit is a set of personal tools, shared as they are under the GNU AGPL 3: not a product or a service, with no support and no warranty. Keep backups of what matters. NOTICE.md beside the program has the licence and the reminders."
 }
@@ -253,11 +250,6 @@ foreach ($entry in ($listingJson | ConvertFrom-Json)) {
         Icon = if (Test-Path -LiteralPath (Join-Path $source $iconFile)) { Join-Path $target $iconFile } else { $exe } }
     if (@($entry.types).Count -gt 0) { $app.Types = @($entry.types) }
     if (@($entry.openWith).Count -gt 0) { $app.OpenWith = @($entry.openWith); $app.TypeName = $entry.typeName }
-    # The names the app had before (Dispatch.Former, docs/axKit/SPEC.md AX-1.1a: axClaude, now axChatCloud; axDescribe,
-    # now axHelp), and of those the ones that keep a console command (axClaude alone); none in an apps.json an earlier
-    # version wrote.
-    $app.FormerNames = @($entry.formerNames | Where-Object { $_ })
-    $app.FormerCommands = @($entry.formerCommands | Where-Object { $_ })
     $apps += $app
 }
 # The places that follow from the name.
@@ -265,12 +257,6 @@ foreach ($app in $apps) {
     $app.Start = Join-Path $programs "axKit $($app.Title).lnk"
     # In the app's own case (axDown.cmd): what the user hears in a folder listing; Windows finds it typed any way.
     $app.Shim = Join-Path $bin ($app.Name + '.cmd')
-    # A former name whose row says so keeps its console command (axClaude.cmd), which starts the app by its present
-    # verb; every former name loses its Start menu entry, by the name alone or with the access layer's words as the
-    # title had them.
-    $app.FormerShims = @($app.FormerCommands | ForEach-Object { Join-Path $bin ($_ + '.cmd') })
-    $titleWords = $app.Title.Substring($app.Name.Length)
-    $app.FormerStarts = @($app.FormerNames | ForEach-Object { "axKit $_.lnk"; "axKit $_$titleWords.lnk" } | Select-Object -Unique | ForEach-Object { Join-Path $programs $_ })
     $app.ProgId = "AxKit.$($app.Name)"
     # Windows' Open with lists one program per program file, so an app with file types has a hard link of AxKit.exe
     # under its own name for its ProgID; started so, the program hands its arguments to AxKit.exe (src/AxKit/Program.cs).
@@ -331,7 +317,7 @@ function Remove-OpenWithValues([string]$progId, [string[]]$extensions) {
 }
 function Remove-OldOpenWith {
     foreach ($app in ($apps | Where-Object { $_.OpenWith })) {
-        $types = @($app.OpenWith) + $(if ($app.Name -eq 'axPreview') { $oldPreviewTypes } else { @() })
+        $types = @($app.OpenWith) + $(if ($app.Name -eq 'axRead') { $oldPreviewTypes } else { @() })
         Remove-OpenWithValues "Axit.$($app.Name)" $types
     }
 }
@@ -342,29 +328,26 @@ function Remove-OldOpenWith {
 $places = @($target, $appsKey) + @($menus | ForEach-Object { $_.Key }) +
     @($apps | Where-Object { $_.OpenWith } | ForEach-Object { "$classes\$($_.ProgId)" }) +
     @($apps | ForEach-Object { $_.Start }) + @(Join-Path $bin 'axKit.cmd') + @($apps | ForEach-Object { $_.Shim }) +
-    @($apps | ForEach-Object { $_.FormerShims }) + @($apps | ForEach-Object { $_.FormerStarts }) +
     @($earlier | ForEach-Object { $_.Target }) + $earlierPlaces
 
 function Get-Version([string]$path) {
     (Get-Item $path).VersionInfo.FileVersion -replace '^(\d+\.\d+\.\d+).*', '$1'
 }
 
-# axStart and axClip run in the background from sign-in (docs/axStart/SPEC.md AS-1.3, AS-1.5; docs/axClip/SPEC.md
+# axOpen and axClipboard run in the background from sign-in (docs/axOpen/SPEC.md AS-1.3, AS-1.5; docs/axClipboard/SPEC.md
 # CP-1.2): they are the apps that would always be running here, so they are stopped before anything is changed and
-# started again, hidden, afterwards. Their processes are told by their verbs; axStart holds nothing unsaved, and
-# axClip's history, in memory only, ends with it. One table, the verb, the name, the settings file and what is said.
+# started again, hidden, afterwards. Their processes are told by their verbs; axOpen holds nothing unsaved, and
+# axClipboard's history, in memory only, ends with it. One table, the verb, the name, the settings file and what is said.
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $background = @(
-    @{ Verb = 'start'; Name = 'axStart'; Settings = 'axStart.json'; What = 'the launcher'; Started = 'axStart, the launcher, runs in the background: Ctrl+Shift+Space, or the hotkey you chose, brings up its search field' },
-    @{ Verb = 'clip'; Name = 'axClip'; Settings = 'axClip.json'; What = 'the clipboard history'; Started = 'axClip, the clipboard history, runs in the background: Ctrl+Shift+Comma, or the hotkey you chose, brings it up' },
+    @{ Verb = 'open'; Name = 'axOpen'; Settings = 'axOpen.json'; What = 'the launcher'; Started = 'axOpen, the launcher, runs in the background: Ctrl+Shift+Space, or the hotkey you chose, brings up its search field' },
+    @{ Verb = 'clipboard'; Name = 'axClipboard'; Settings = 'axClipboard.json'; What = 'the clipboard history'; Started = 'axClipboard, the clipboard history, runs in the background: Ctrl+Shift+Comma, or the hotkey you chose, brings it up' },
     @{ Verb = 'help'; Name = 'axHelp'; Settings = 'axHelp.json'; What = 'the conversation with Claude'; Started = 'axHelp runs in the background: Ctrl+Shift+Semicolon brings up your conversation with Claude, Ctrl+Shift+Apostrophe (the quote key) puts a picture of the screen into it' },
     # axTemplate's launcher (docs/axTemplate/SPEC.md TP-1.2): the one of its two windows that runs in the background,
     # told by its arguments (Words), since the plain verb is its browser, a window like any other. It is started
     # after every installation and update as the others are (the maintainer's word of 2026-11-23: its hotkey is on
     # for everyone), unless its Start with Windows was turned off.
-    @{ Verb = 'template'; Words = 'template\s+--(hidden|launcher)'; Name = 'axTemplate'; Settings = 'axTemplate.json'; What = "the templates' launcher"; Started = "axTemplate's launcher runs in the background: Ctrl+Shift+Right bracket, or the hotkey you chose, brings up your templates" },
-    # axDescribe merged into axHelp in 5.7.0: an older one is stopped for the installation and not started again.
-    @{ Verb = 'describe'; Name = 'axDescribe'; Settings = 'axDescribe.json'; What = 'the former screen description'; Started = ''; Former = $true }
+    @{ Verb = 'template'; Words = 'template\s+--(hidden|launcher)'; Name = 'axTemplate'; Settings = 'axTemplate.json'; What = "the templates' launcher"; Started = "axTemplate's launcher runs in the background: Ctrl+Shift+Right bracket, or the hotkey you chose, brings up your templates" }
 )
 function Stop-Background {
     # Only the copies this installation replaces: the ones that run from the installed folder, or from an earlier
@@ -381,13 +364,12 @@ function Stop-Background {
             try { Stop-Process -Id $process.ProcessId -Force -ErrorAction Stop; Wait-Process -Id $process.ProcessId -Timeout 10 -ErrorAction SilentlyContinue } catch { }
         }
         if ($running) { Say "Stopped $($app.Name), $($app.What), for the installation" }
-        if ($found.Count -gt $running.Count -and -not $app.Former) { Say "A copy of $($app.Name) from another folder is running and was left alone: it keeps its hotkey until it is closed." }
+        if ($found.Count -gt $running.Count) { Say "A copy of $($app.Name) from another folder is running and was left alone: it keeps its hotkey until it is closed." }
     }
 }
 
 function Start-Background {
     foreach ($app in $background) {
-        if ($app.Former) { continue }
         # Not when the user turned Start with Windows off in the app's settings.
         $settingsFile = Join-Path $env:APPDATA "AxKit\$($app.Settings)"
         if (Test-Path -LiteralPath $settingsFile) {
@@ -654,9 +636,7 @@ try { Get-ChildItem $target -File | Unblock-File -ErrorAction Stop } catch { }
 New-Item -ItemType Directory -Force $bin | Out-Null
 Set-Content -Path (Join-Path $bin 'axKit.cmd') -Value @('@echo off', "`"$exe`" %*") -Encoding ascii
 foreach ($app in $apps) {
-    foreach ($shim in @($app.Shim) + $app.FormerShims) {
-        Set-Content -Path $shim -Value @('@echo off', "`"$exe`" $($app.Verb) %*") -Encoding ascii
-    }
+    Set-Content -Path $app.Shim -Value @('@echo off', "`"$exe`" $($app.Verb) %*") -Encoding ascii
 }
 
 # The commands work in a console only when their folder is on the PATH. Claude Code's installer puts it there; without
@@ -681,8 +661,6 @@ if ($onPath -notcontains $bin.TrimEnd('\')) {
 if (-not $NoStartMenu) {
     $shell = New-Object -ComObject WScript.Shell
     foreach ($app in $apps) {
-        # The entries of the names the app had before go (AX-1.1a): the Start menu lists the app once, by its present name.
-        foreach ($former in $app.FormerStarts) { Remove-Item -LiteralPath $former -ErrorAction SilentlyContinue }
         # Removed first: a file written over one of the same name keeps the old one's capitals, and the shortcut's
         # name is what the Start menu shows and NVDA reads ("axKit axChatCloud", once "axKit AxClaude").
         Remove-Item -LiteralPath $app.Start -ErrorAction SilentlyContinue

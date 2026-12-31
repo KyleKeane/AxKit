@@ -67,7 +67,7 @@ public static class McpRun
 
     /// <summary>
     /// What a program is told by a window that holds a file or folder in axKit's own folders (MC-7.0a: the saved
-    /// reports in axTask, a settings file in an editor), whatever its app's switches say: such a window answers no read,
+    /// reports in axList, a settings file in an editor), whatever its app's switches say: such a window answers no read,
     /// no run and no tool, and is left out of the list of windows. The place itself is not named: it is the user's.
     /// </summary>
     public static string OnAxKitPlace(string appVerb)
@@ -422,7 +422,7 @@ public static class McpRun
     /// <summary>What a send that takes nothing from an empty field says it sends (<see cref="SentOrNothing"/>).</summary>
     public const string NothingFromField = "nothing: the field holds no text";
 
-    /// <summary>What axClip's Paste says of an empty clip (<see cref="SentPaste"/>): no such clip is kept, and none would be pasted.</summary>
+    /// <summary>What axClipboard's Paste says of an empty clip (<see cref="SentPaste"/>): no such clip is kept, and none would be pasted.</summary>
     public const string NothingFromClip = "nothing: the clip is empty";
 
     /// <summary>
@@ -588,11 +588,11 @@ public static class McpRun
         new($"the {kind} {DisplayText.Visible(name)}, " + (arguments is "" or "{}" ? "with no arguments" : $"with the arguments {DisplayText.Visible(arguments)}"), $"{kind}\n{name}\n{arguments}");
 
     /// <summary>
-    /// axClip's Paste as the question says it: the window that takes the paste first,
+    /// axClipboard's Paste as the question says it: the window that takes the paste first,
     /// by its title and program (<paramref name="window"/>, <see cref="WindowNamed"/>), then the clip whole
     /// (<see cref="SentText"/>); the window's handle is in what the Yes compares, so that a paste into another window
     /// than the one named is never run. With no window to take it, or no clip selected, it says so; an empty clip,
-    /// which axClip never keeps, says <see cref="NothingFromClip"/>, never the empty line's words.
+    /// which axClipboard never keeps, says <see cref="NothingFromClip"/>, never the empty line's words.
     /// </summary>
     public static RunPayload SentPaste(string? clip, string window, long handle)
     {
@@ -684,7 +684,7 @@ public static class McpRun
     public const string NoButton = "No, do not run it";
 
     /// <summary>
-    /// The two buttons of the question <c>axkit_open</c> asks before it opens an app ("Open axTask?", MC-6.5a), No first
+    /// The two buttons of the question <c>axkit_open</c> asks before it opens an app ("Open axList?", MC-6.5a), No first
     /// and the default: no letter on either, for the reason <see cref="YesButton"/> has none.
     /// </summary>
     public const string OpenButton = "Open";
@@ -900,7 +900,7 @@ public static class McpRun
     /// said while the answer listened, the notice and its text, and a Windows dialog. <paramref name="closed"/> is a
     /// sensitive window's refusal when its door closed while the answer listened (MC-4.6): what came of the run is
     /// kept, since it is the tool's own and the log must say it ran (a tool's
-    /// run of axClip's Hide closes the door every time), and nothing of the window is given, neither what it said nor
+    /// run of axClipboard's Hide closes the door every time), and nothing of the window is given, neither what it said nor
     /// its notice nor a dialog; the refusal is the answer's <c>closed</c>, never an <c>error</c>, which would stand for
     /// the whole answer.
     /// </summary>

@@ -25,21 +25,21 @@ Besides, axFile writes what every app writes: app-settings, bundle-settings, rec
 
 - Kind: program.
 - What: Windows itself: the shell (File Explorer's parts) and Windows' own programs by their full paths.
-- How: ShellExecute with a file (the shell opens it with the program Windows has for it, or shows its Open with dialog), a web address (the default browser) or the verb `properties`; the shell's context menu interface IContextMenu for the Windows menu and the shell's own commands; the Open with dialog `SHOpenWithDialog`; `explorer.exe` for File Explorer; `ms-windows-store:` for axKit's page in the Microsoft Store app and `ms-settings:` for Windows' Startup apps page in the Settings app (the Store's copy, AX-13); `powershell.exe` for the installer's `install.ps1` and for axPreview's own script that asks Windows' text reader (`Windows.Media.Ocr`) for the text in a picture (docs/axPreview/SPEC.md AP-D11); the Service Control Manager to start a service.
+- How: ShellExecute with a file (the shell opens it with the program Windows has for it, or shows its Open with dialog), a web address (the default browser) or the verb `properties`; the shell's context menu interface IContextMenu for the Windows menu and the shell's own commands; the Open with dialog `SHOpenWithDialog`; `explorer.exe` for File Explorer; `ms-windows-store:` for axKit's page in the Microsoft Store app and `ms-settings:` for Windows' Startup apps page in the Settings app (the Store's copy, AX-13); `powershell.exe` for the installer's `install.ps1` and for axRead's own script that asks Windows' text reader (`Windows.Media.Ocr`) for the text in a picture (docs/axRead/SPEC.md AP-D11); the Service Control Manager to start a service.
 - What it reaches: nothing on the network by itself; the browser, the program Windows picks for a file, a shell extension or a service then act on their own.
-- When: at the user's command: a link opened in the browser, Show in File Explorer, Windows' Open with, the Store's page or Windows' Startup apps page in the Store's copy, the installer script of an update the user chose; in axFile, a file opened, Properties and the Windows menu; in axPreview, Open with Windows default and the text of a picture; in axProcess, a service the user starts.
+- When: at the user's command: a link opened in the browser, Show in File Explorer, Windows' Open with, the Store's page or Windows' Startup apps page in the Store's copy, the installer script of an update the user chose; in axFile, a file opened, Properties and the Windows menu; in axRead, Open with Windows default and the text of a picture; in axProcess, a service the user starts.
 - Guarded by: SR-5, SR-17, SR-23 and SR-71 (docs/axKit/security.md).
-- Also reached by: every app, axPreview and axProcess.
+- Also reached by: every app, axRead and axProcess.
 
 ### User programs
 
 - Kind: program.
-- What: programs the user chose: one added to axFile's Open with list, by the path the user gave (a script runs through Windows PowerShell); one picked in axStart, by its name in the shell's Applications folder or its target file.
-- How: started through the shell with the selected entries' paths as arguments (axFile), or as the Start menu starts it, as administrator when the user asks (axStart).
+- What: programs the user chose: one added to axFile's Open with list, by the path the user gave (a script runs through Windows PowerShell); one picked in axOpen, by its name in the shell's Applications folder or its target file.
+- How: started through the shell with the selected entries' paths as arguments (axFile), or as the Start menu starts it, as administrator when the user asks (axOpen).
 - What it reaches: whatever the program does, with the user's rights.
-- When: only the program the user picks: in axFile one the user added to Open with, on the selected entries; in axStart the one the user chooses to start.
+- When: only the program the user picks: in axFile one the user added to Open with, on the selected entries; in axOpen the one the user chooses to start.
 - Guarded by: SR-17, SR-45 and SR-47 (docs/axKit/security.md).
-- Also reached by: axStart.
+- Also reached by: axOpen.
 
 Besides, axFile reaches what every app reaches: GitHub (network), Claude Code (program), Installers (program), axKit (program), axKit Tools (pipe) and Test automation (pipe).
 

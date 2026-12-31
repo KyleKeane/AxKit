@@ -13,7 +13,7 @@ namespace AxKit.Core;
 /// another account can neither open this user's pipe nor stand in for it under its name; nor can a program of this
 /// account in an AppContainer or below Medium integrity. Any other program of this same account is not defended
 /// against (bundle AX-11.13).
-/// For the automation channel, whose runner (<c>AxAutomate.Core</c>) loads nothing of the windows and so finds it here,
+/// For the automation channel, whose runner (<c>AxWorkflow.Core</c>) loads nothing of the windows and so finds it here,
 /// in AxKit.Core, and the MCP pipes (docs/axKit/mcp.md MC-6.2, MC-6.3).
 /// </summary>
 public static class UserPipe

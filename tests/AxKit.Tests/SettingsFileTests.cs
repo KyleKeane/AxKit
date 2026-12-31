@@ -479,7 +479,7 @@ public sealed class SettingsFileTests
     [Fact]
     public void A_value_that_read_acts_whatever_else_did_not_read()
     {
-        const string At = @"C:\x\axStart.json";
+        const string At = @"C:\x\axOpen.json";
         Assert.True(SettingsFile.ValueRead(null, "startWithWindows"));
         Assert.False(SettingsFile.ValueRead($"{At}: held", "startWithWindows"));
         Assert.False(SettingsFile.ValueRead($"{At}: {SettingsFile.NotUnderstood}: startWithWindows.", "startWithWindows"));

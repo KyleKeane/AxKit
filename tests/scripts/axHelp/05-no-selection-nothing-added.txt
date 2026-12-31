@@ -12,7 +12,7 @@ file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code",
 run mkdir "home\Documents\axKit\Claude"
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*
 
-start claude "{temp}\home\Documents\axKit\Claude" --title axHelp --hide-on-close --hidden --claude {temp}\claude.cmd
+start chatcloud "{temp}\home\Documents\axKit\Claude" --title axHelp --hide-on-close --hidden --claude {temp}\claude.cmd
 expect state "visible":false
 wait 4000
 start help

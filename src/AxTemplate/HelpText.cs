@@ -33,7 +33,7 @@ public static class HelpText
           {{BundleKeys.Text(BundleKeys.Save)}} has nothing to save here: a template is kept as you change it.
         """ + BundleHelp.FilterAndSortSection() + BundleHelp.NoticesSection(AxTemplateApp.Name, "the panes");
 
-    /// <summary>The launcher's F1 text (SPEC.md TP-7.1), as axClip's: the bundle's section with what Alt+F4 does here, then what the launcher's keys do in context; its keys with their commands follow from its own list (AX-7.2a).</summary>
+    /// <summary>The launcher's F1 text (SPEC.md TP-7.1), as axClipboard's: the bundle's section with what Alt+F4 does here, then what the launcher's keys do in context; its keys with their commands follow from its own list (AX-7.2a).</summary>
     public static readonly string LauncherShortcuts = BundleHelp.Section(
         AxTemplateApp.Name,
         [],
@@ -47,7 +47,7 @@ public static class HelpText
           Open the browser shows the window where templates are made and changed.
 
         ## Two more keys, from any program
-          They act on the text in hand: what is selected in the program you are in, or with nothing selected the word the caret is in or just after, read in the same way. Nothing is taken from a terminal, a password field or a window of axClip, axPass or axChatLocal, by these keys or by the launcher's own.
+          They act on the text in hand: what is selected in the program you are in, or with nothing selected the word the caret is in or just after, read in the same way. Nothing is taken from a terminal, a password field or a window of axClipboard, axPass or axChatLocal, by these keys or by the launcher's own.
           {{TemplateSettings.DefaultReplaceHotkey}}, Replace at once, puts in the one template that text names, its name or the one name whose words start with its words, without showing the launcher. Otherwise nothing changes: you hear the sound of nothing found, then a Windows notification says why ("No text taken", "No matching template", "Several templates match", "The template makes no text", "Not put in: the place of the text changed"). It stays in Windows' notification centre until you clear it.
           Before a template goes in over the text, the launcher checks that the text is still where it was; if not, nothing is put in.
           {{TemplateSettings.DefaultNewTemplateHotkey}}, New template from the selected text or word, opens a new template's form with that text as its Text; Add and go back returns you to your program, Add and stay in Templates keeps the window.

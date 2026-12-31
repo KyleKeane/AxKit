@@ -49,7 +49,7 @@ public static class AppHost
         try
         {
             // A background app registers its keys in here, before it makes its window (HotkeyForm.RegisterAtStart,
-            // marked "key"; docs/axStart/SPEC.md AS-1.1).
+            // marked "key"; docs/axOpen/SPEC.md AS-1.1).
             if (window(args) is not { } form)
             {
                 return;
@@ -133,7 +133,7 @@ public static class AppHost
     private static Mutex? _one;
 
     /// <summary>
-    /// Whether this process is the one process of a background app (axStart, axClip, axHelp; from their three copies):
+    /// Whether this process is the one process of a background app (axOpen, axClipboard, axHelp; from their three copies):
     /// the app's mutex (<see cref="AppPaths.OneAtATime"/>, a test run's apart from the
     /// user's) taken and kept when free. False when another process holds it: the caller hands over to that one's
     /// window and ends.
@@ -151,7 +151,7 @@ public static class AppHost
     }
 
     /// <summary>
-    /// The start of a background app that runs one copy (axStart, axClip, axHelp; docs/axKit/SPEC.md AX-1.9).
+    /// The start of a background app that runs one copy (axOpen, axClipboard, axHelp; docs/axKit/SPEC.md AX-1.9).
     /// True when this process is that copy and goes on to make its window. Otherwise the first
     /// copy's window is looked for by <paramref name="title"/> (for three seconds, since a copy that is still
     /// starting has none yet) and <paramref name="handOver"/> gives it this start's wish and says whether it took

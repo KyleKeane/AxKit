@@ -21,7 +21,7 @@ The places, in the order printed:
                           worked and never closed: the release's sweep closes it or notes why it stays. The
                           item lines are read, and the items found, by tools\items.ps1, as the commit-msg hook
                           does; every such item is listed, no number is a limit. Then "The plan's fields" of
-                          that release (docs/axTask/SPEC.md section 5a), each where the list has the field: an
+                          that release (docs/axList/SPEC.md section 5a), each where the list has the field: an
                           open item without a Next step or without an Order; a Next step of the maintainer's
                           (Your decision, Your hearing, Your step) with no open ask of the item, and an open ask
                           whose item's Next step is none of those; an item waiting on an open item of a later
@@ -158,7 +158,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $management 'priorities'))) {
         if ($sweep.Count -eq 0) { $lines.Add('  - None.') }
         else { $lines.Add("  - $($sweep.Count) in all: the sweep closes each or notes why it stays (docs/axKit/working-process.md 9.5).") }
 
-        # The plan's fields (docs/axTask/SPEC.md section 5a), each where the list has it: an open item of the release
+        # The plan's fields (docs/axList/SPEC.md section 5a), each where the list has it: an open item of the release
         # without a Next step or an Order; a step of the maintainer's with no open ask behind it, and an open ask whose
         # item says another step; an item waiting on an open item of a later release; a done item without an Outcome.
         $config = Get-ListConfig (Join-Path $management 'priorities')
@@ -212,7 +212,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $management 'priorities'))) {
             $closed = @($closed | Where-Object { [bool](Get-ItemValue $_.Document 'Done') -and "$(Get-ItemValue $_.Document 'Release')" -eq $Release -and -not (Get-Held $_ 'Outcome') })
             foreach ($one in @(Sort-Ordinal $closed { $_.Title })) { $unset.Add("  - Done without an Outcome: $($one.Title)") }
         }
-        $lines.Add("- The plan's fields, for ${Release} (docs/axTask/SPEC.md section 5a):")
+        $lines.Add("- The plan's fields, for ${Release} (docs/axList/SPEC.md section 5a):")
         foreach ($line in $unset) { $lines.Add($line) }
         if ($unset.Count -eq 0) { $lines.Add('  - None missing.') }
         else { $lines.Add("  - $($unset.Count) in all: each is set with tools\item.ps1 (set, ask, answered, done -Outcome) before the release (docs/axKit/working-process.md section 6).") }

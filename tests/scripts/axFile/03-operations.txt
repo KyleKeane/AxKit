@@ -224,7 +224,7 @@ keys home
 expect focus "value":"bundle, folder"
 menu axDown, Context, Open with axKit apps
 expect said ! Not a file
-menu axPreview, Context, Open with axKit apps
+menu axRead, Context, Open with axKit apps
 expect said ! Not a file
 # Manual (3.9): D on a .txt file and T on a folder start axDown and axTerminal, windows outside this one.
 # Manual (3.10, 3.11, 3.12): Properties, Choose a program, the Windows menu and Open with's own programs are Windows'

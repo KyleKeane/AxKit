@@ -4,7 +4,7 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// The Markdown navigation keys of the text editor shell (docs/axDown/SPEC.md §9, AD-D7): NVDA's browse-mode letters
-/// with Ctrl for the next item, Ctrl+Shift for the previous. axDown and axPreview take the same table, so that a file
+/// with Ctrl for the next item, Ctrl+Shift for the previous. axDown and axRead take the same table, so that a file
 /// read in one and edited in the other is under the same keys (G2). A key is changed here and nowhere else.
 /// </summary>
 public static class MarkdownKeys
@@ -47,7 +47,7 @@ public static class MarkdownKeys
 
     /// <summary>
     /// The F1 texts' words of a Markdown text's line, heading and paragraph keys, from the tables, written once (axDown
-    /// and axPreview, in place of <see cref="EditKeys.KeysLine"/>, whose parent is the paragraph); <paramref name="editable"/>
+    /// and axRead, in place of <see cref="EditKeys.KeysLine"/>, whose parent is the paragraph); <paramref name="editable"/>
     /// adds the new line keys. The heading's meaning is a Markdown file's alone, and a new document's in axDown, which
     /// is a Markdown one.
     /// </summary>

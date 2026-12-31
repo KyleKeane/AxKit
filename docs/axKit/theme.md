@@ -12,7 +12,7 @@ whenever the file changes, and paints its controls from it. Without the file, or
 windows show Windows' colours, light or dark as Windows is, high contrast as Windows has it. The file is edited in
 axJSON (Options, Theme, Edit theme file in every window), so the user's own tools are the theme editor; there is no
 colour picker window. Nothing NVDA hears changes: a colour is drawing only. The same file holds the display settings every window shares (section TH-6): the editors' word wrap, one value for axDown,
-axJSON and axPreview, written by F11 in any of them.
+axJSON and axRead, written by F11 in any of them.
 
 Who it is for: the sighted helpers who read over a blind user's shoulder (the console field is tinted so that a
 helper does not take the white message field for more of the white conversation), and users with low vision who need their own
@@ -107,7 +107,7 @@ What each class paints, in every window, by the control's kind, so that a new ap
 | Class | Paints |
 | --- | --- |
 | `window` | the form and every panel behind the controls, and the labels on them (the band over a question's list, the control area's labels) |
-| `text` | every edit control the user reads or writes in: the editors (axDown, axJSON, axPreview), a notice's text, the fields inside notices, axCalc's field, axStart's and axClip's search field |
+| `text` | every edit control the user reads or writes in: the editors (axDown, axJSON, axRead), a notice's text, the fields inside notices, axCalc's field, axOpen's and axClipboard's search field |
 | `transcript` | the console views of axChatCloud and axTerminal (`TranscriptView`), apart from the editors so that a conversation and a document can differ |
 | `list` | every `AxKitList` and the lists in the control area (a question's answers), the item panes, axFile's folder list; the selected row stays Windows' highlight in this version (TH-D5), and its outline while the list has not the keyboard is this class's text colour (AX-7.7a) |
 | `field` | the console windows' message or command field, tinted (the tints are this class's defaults when the theme says `system`) |
@@ -168,7 +168,7 @@ The `display` object of the same file (the user's request of 2026-11-09: one JSO
 properties): what every window shares of how it shows its text, apart from colours. Read
 whatever `enabled` says and under high contrast too, since none of it is a colour.
 
-- TH-6.1 `display.wordWrap` (true by default): whether the editors, axDown, axJSON and axPreview, wrap long lines at
+- TH-6.1 `display.wordWrap` (true by default): whether the editors, axDown, axJSON and axRead, wrap long lines at
   the window's edge. Every other text of the bundle always wraps (a notice's text, a field, a transcript), since a line
   past the edge there would be unreachable; the editors alone have the long lines, a table or a line of code, that a
   user may want whole. One value for the three, never a key in each editor's own settings file, where a toggle left

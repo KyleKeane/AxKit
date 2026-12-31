@@ -4,7 +4,7 @@ using AxKit.Core;
 namespace AxJSON.Tests;
 
 /// <summary>
-/// What axJSON offers from an options table (docs/axJSON/SPEC.md AJ-5; docs/axTask/forms-framework.md section 12):
+/// What axJSON offers from an options table (docs/axJSON/SPEC.md AJ-5; docs/axList/forms-framework.md section 12):
 /// the values of a member that is one of a few, and the members an object can have and lacks; for a list's
 /// configuration by its format, for an item by its link to that configuration.
 /// </summary>

@@ -4,8 +4,8 @@ namespace AxKit.Core;
 /// The Store's copy and its background apps (docs/axKit/SPEC.md AX-13.4a to AX-13.4c). Two kinds of app run in the
 /// background there.
 ///
-/// The ones with a startup task of the package (axStart, axClip, axHelp: <see cref="App.AtSignIn"/>; the user's
-/// report of 2026-11-14 from a second computer: axStart's hotkey did nothing until Windows was restarted). Windows
+/// The ones with a startup task of the package (axOpen, axClipboard, axHelp: <see cref="App.AtSignIn"/>; the user's
+/// report of 2026-11-14 from a second computer: axOpen's hotkey did nothing until Windows was restarted). Windows
 /// runs a startup task at a sign-in and only after an app of the package was started once. So the first start of
 /// any app of the Store's copy starts them itself, hidden, once per install: a marker file says it was done, and
 /// since a packaged process's new files land in the package's private folder, the marker goes with an uninstall

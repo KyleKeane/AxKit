@@ -46,7 +46,7 @@ public sealed class AxKitToolsRuleTests
         Assert.Contains("\"What did it just say\", \"I missed that\": axkit_window_said.", text, StringComparison.Ordinal);
         Assert.Contains("the guides in the folder documentation, not a tool", text, StringComparison.Ordinal);
         Assert.Contains("axTerminal, axChatCloud, axHelp and axMCP, which start a program, and any app on a path,\n  are asked of the user first: say why you ask, then wait.", text, StringComparison.Ordinal);
-        Assert.Contains("axClip, axPass and axChatLocal are sensitive apps: no tool opens one", text, StringComparison.Ordinal);
+        Assert.Contains("axClipboard, axPass and axChatLocal are sensitive apps: no tool opens one", text, StringComparison.Ordinal);
         Assert.Contains("The user lets axKit Tools read each app, and separately control it, in that app's own window,\n  or every app but the sensitive ones at once (axKit menu, axKit Tools, Read on for all apps,\n  Control on for all apps, Off for all apps).", text, StringComparison.Ordinal);
         // A sensitive window's door is in its Session menu, and the palette and the bundle's menus are the user's.
         Assert.Contains("(Session, Open this window to axKit Tools), until it closes or hides. No report is drafted in one.", text, StringComparison.Ordinal);

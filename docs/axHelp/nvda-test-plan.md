@@ -27,7 +27,7 @@ need a real reply and a real screen and are the user's by ear.
 5. "Make a folder named Test on my desktop": Claude hands it to its agent or asks before creating it (real); answer.
 6. The guides (HE-2.6). Actions, Claude's working folder in axHelp's window: axFile on the folder, whose list holds
    `documentation` and `screenshots` beside CLAUDE.md; Right into `documentation`: index.md, axKit.md and one file
-   per app (axFile.md, axTask.md), and axkit-version.txt. In the conversation, "in axFile, how do I select several
+   per app (axFile.md, axList.md), and axkit-version.txt. In the conversation, "in axFile, how do I select several
    files?": Claude reads the guide (a tool line names documentation and axFile.md) and answers Space (real). "what is
    axKit's phone number?": Claude says the guides do not cover it (real). Add a file `mine.md` to `documentation`,
    change a word in `axFile.md`, delete `axkit-version.txt`, press Ctrl+Shift+Semicolon: `axFile.md` is as axKit wrote
@@ -40,7 +40,7 @@ need a real reply and a real screen and are the user's by ear.
    is in my axDown window?": Claude Code's permission question for the tool, read as a list in the message
    field's place, and no notice about Claude Code in any axKit window (no tool is paired since 2026-12-02: each
    app's switches are the permission); after it, Claude says what the file holds in a sentence or two (real). "What did axDown just say?"
-   and "remind me tomorrow to water the plants" (with axTask open and its axKit Tools can read this app and can control this app on: "Claude added
+   and "remind me tomorrow to water the plants" (with axList open and its axKit Tools can read this app and can control this app on: "Claude added
    ..." is heard). `/mcp`: one server named axkit, also when axKit was added to Claude Code before (owed: Claude
    Code's documentation does not say what it does with the same name twice). In axFile, the working folder's
    `.claude\rules` holds `axkit-tools.md` beside `axkit-documentation.md`.
@@ -55,8 +55,8 @@ need a real reply and a real screen and are the user's by ear.
    button is the default?", Enter (real: Yes).
 4. In a terminal, `axHelp <repository>\tests\fixtures\pictures\chart.png`: the conversation's field gets the chart's
    path. `axHelp <repository>\README.md`: a message box "README.md is not a picture axHelp can pass to Claude".
-5. axHelp's window, Ctrl+O: axPreview opens on the newest screenshot and reads its text; Alt+F4.
-6. `axDescribe` in a terminal: axHelp's window comes up (the former verb, HE-1.4).
+5. axHelp's window, Ctrl+O: axRead opens on the newest screenshot and reads its text; Alt+F4.
+6. `axKit describe` in a terminal: a message that there is no folder or file at describe; the verb axHelp had before starts nothing (bundle AX-1.1a).
 7. No picture of a sensitive app's window (HE-3.1a). With axPass open on a test database (never your own) and in
    front, Ctrl+Shift+Apostrophe: the refusal's sound and then a Windows notification NVDA reads, "No screenshot: a
    sensitive app's window is in the picture" (bundle AX-7.3e), which names no app; the focus stays in axPass, the
@@ -96,8 +96,8 @@ need a real reply and a real screen and are the user's by ear.
 2. Options, Hotkey, press Ctrl+Alt+J, Enter: "Hotkey Ctrl+Alt+J". Quit axHelp and start it again: Ctrl+Alt+J still
    brings the conversation up, and Ctrl+Shift+Semicolon does not. Set it back: Options, Hotkey, Ctrl+Shift+Semicolon, Enter.
 3. In an axKit window (axDown, axMedia) with axHelp running, Ctrl+Shift+Right bracket: nothing of axHelp's happens (the key is axTemplate's search, docs/axTemplate/SPEC.md TP-4.9; with axTemplate's launcher running, its launcher comes up instead).
-4. In Word with axHelp running: Ctrl+Shift+Apostrophe takes the screenshot; Ctrl+Shift+Period and Ctrl+Shift+Slash bring nothing of axHelp's up (with axStart running, each plays its voice of what it will soon do, docs/axStart/nvda-test-plan.md section 6).
-5. The keys of 2026-12-20 (HE-4.2): with axHelp ended, set `"hotkey": "Ctrl+Shift+Slash"` and `"screenshotHotkey": "Ctrl+Shift+Period"`, the defaults until then. Start axHelp: its text names Ctrl+Shift+Semicolon and Ctrl+Shift+Apostrophe, and both work; with axStart and axTemplate's launcher running too, after a restart of all three in any order, no notice of a key taken by another program.
+4. In Word with axHelp running: Ctrl+Shift+Apostrophe takes the screenshot; Ctrl+Shift+Period and Ctrl+Shift+Slash bring nothing of axHelp's up (with axOpen running, each plays its voice of what it will soon do, docs/axOpen/nvda-test-plan.md section 6).
+5. The keys of 2026-12-20 (HE-4.2): with axHelp ended, set `"hotkey": "Ctrl+Shift+Slash"` and `"screenshotHotkey": "Ctrl+Shift+Period"`, the defaults until then. Start axHelp: its text names Ctrl+Shift+Semicolon and Ctrl+Shift+Apostrophe, and both work; with axOpen and axTemplate's launcher running too, after a restart of all three in any order, no notice of a key taken by another program.
 
 ## 6. The conversation hides and comes back (HE-1.3, HE-2.1, HE-2.7, 2026-11-15)
 

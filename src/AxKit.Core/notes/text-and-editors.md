@@ -127,20 +127,20 @@
   deltas at most, the oldest dropped.
 - `ItemDocument`, `ItemField`, `FieldTypes` and `Parsed` (docs/axKit/item-apps.md IA-4): what the item window shows and changes, an item as a list of fields of a title, a type and a value,
   the types read out and typed (dates as tomorrow or +3). In memory only (`Of`, `NewItem`; no
-  file shape of its own): axPass makes it from an entry, axMCP from a tool's arguments, axTask from an item's
+  file shape of its own): axPass makes it from an entry, axMCP from a tool's arguments, axList from an item's
   values read through its list's configuration. `FieldTypes.OfKind` (a value's type by JSON's own kind), `Holds`
   (whether a type holds a value; one it does not is read "..., kept as text: the field is now a date", AF-11.6) and
   `PlainText`.
-- `ListOptions` with `OptionsTable`, `OptionKind` and `OptionMember` (docs/axTask/forms-framework.md section 12,
+- `ListOptions` with `OptionsTable`, `OptionKind` and `OptionMember` (docs/axList/forms-framework.md section 12,
   docs/axJSON/SPEC.md AJ-5): the options of a list's configuration as one table: every kind of object
   it holds, each member with what it is, its first value and, where the value is one of a few, its values
   (`Table`; `ActionKeys`, `ActionKinds`, `FormFieldTypes`); `ForItem` makes an item's table from its list's
   configuration; `KindAt` finds the kind of an object by the way to it; `ToJson` writes the file
   `docs/axKit/axkit-list 2.options.json`, which a test holds current (run it once with `AXKIT_UPDATE_OPTIONS=1`
-  after a change of the table). It is here, and not in axTask, because axJSON reads it and an
-  app never references another; axTask's `ListActionsTests` holds the actions' side to its reader. A new member of
+  after a change of the table). It is here, and not in axList, because axJSON reads it and an
+  app never references another; axList's `ListActionsTests` holds the actions' side to its reader. A new member of
   the configuration or of an action joins the table in the same commit. `ListOptionsTests`.
-- The lists' files (docs/axTask/forms-framework.md sections 11 and 13): `ListConfig`, a list's
+- The lists' files (docs/axList/forms-framework.md sections 11 and 13): `ListConfig`, a list's
   `list.json` as `axkit-list 2` (`details`, `item fields`, `actions`; `Parse` with an `InvalidDataException` that
   names the line, `Problems` for a member passed over, `FormatOf`, `New`, `WithDetail`, `WithItemFields`, which
   keeps the object of a field that stays and every entry of `item fields` passed over, as it was read, after the
@@ -150,9 +150,9 @@
   its link `"schema"` (`Parse`, `New`, `With`, placing a first value in the configuration's order, `Has`, `Text`);
   `ItemView` with `ShownItem` and `KeptValue`: an item read through a configuration (`Of`: hide, keep, restore, with
   `KeptLine`), as plain text when its configuration is not there (`Plain`), as the window's `Document`, and
-  `Changed`, the file after a change in the window, which writes only what changed. Used by axTask and by the
+  `Changed`, the file after a change in the window, which writes only what changed. Used by axList and by the
   reports list.
-- `ItemChange` with `ItemChanged` and `ValueChange` (docs/axTask/forms-framework.md section 15, axTask's TK-4.0b;
+- `ItemChange` with `ItemChanged` and `ValueChange` (docs/axList/forms-framework.md section 15, axList's TK-4.0b;
   the maintainer's ask of 2026-12-03): the one way a value of an item is changed by name. `Set` (one key, or a map as
   one change) checks each value against its field's type and returns the item with what changed, old and new per
   key, or the refusal's sentence; `mayAdd` lets a caller (a list's set action) add a field the item lacks. A key is
@@ -168,12 +168,12 @@
   dropped, what it has to say in `Notes`; a `list.json` of the shape now whose `item fields` is no list is refused
   with an `InvalidDataException` of `ListConfig.ItemFieldsNotAListWords`, since the fields the earlier items bring
   would be written over it), and `ListConversion`, the folder's side (`IsEarlier`, `Plan`, `KeepCopy`, `Apply`).
-  axTask asks before it converts, and refuses such a list in its own words first; the report form's own list is
+  axList asks before it converts, and refuses such a list in its own words first; the report form's own list is
   converted when it is met, and a refusal is logged.
 - `FieldStep` (AX-8.10 rule 4, IA-5.6): Right and Left on a field: a choice's next or previous value, a check
   checked or unchecked, null (the edge sound) otherwise, never a `Protected` type.
-- `Changes`, `Step`, `FileChange` and `StepHistory`, the stack Ctrl+Z takes from, with a cap or with `NoCap` (IA-5.4; used by axTask, which keeps every step until the window closes, and by axTemplate's browser, which keeps 50): a change on disk as parts, writes and moves, `Apply`, `CheckUndo` (every path as the step left it, so that an edit made since is never lost), `Undo` (last part first; a new list's folder goes with its `list.json`), `ReadOrNull`. `Apply` and `Undo` ask `ToolDoor.ItemEdit` first with every path of the step, so that a run through axKit Tools never writes, moves or undoes at a place the tools never reach (axKit's own folders among them, MC-7.0a). Tested in `tests/AxTask.Tests` (`FolderTests`, `LinksTests`).
-- `ItemFormRules` with `FormControl` and `FormValue` (docs/axTask/forms-framework.md AF-14.1, axTask's TK-4.0a; axTask's form and axTemplate's): an item's form, pure:
+- `Changes`, `Step`, `FileChange` and `StepHistory`, the stack Ctrl+Z takes from, with a cap or with `NoCap` (IA-5.4; used by axList, which keeps every step until the window closes, and by axTemplate's browser, which keeps 50): a change on disk as parts, writes and moves, `Apply`, `CheckUndo` (every path as the step left it, so that an edit made since is never lost), `Undo` (last part first; a new list's folder goes with its `list.json`), `ReadOrNull`. `Apply` and `Undo` ask `ToolDoor.ItemEdit` first with every path of the step, so that a run through axKit Tools never writes, moves or undoes at a place the tools never reach (axKit's own folders among them, MC-7.0a). Tested in `tests/AxList.Tests` (`FolderTests`, `LinksTests`).
+- `ItemFormRules` with `FormControl` and `FormValue` (docs/axList/forms-framework.md AF-14.1, axList's TK-4.0a; axList's form and axTemplate's): an item's form, pure:
   `Controls` (one control per field of the item's document: its kind, text, check, lines or list, its name as an
   instruction, what it starts with; a choice that holds none of its options starts on `NotChosen`; a value its type
   does not hold is a text box), `Apply` (what the controls' values make of the item: only a control that was changed
@@ -185,7 +185,7 @@
   the file name a Title gives, and `FreePath`, a free name beside the taken ones ("name - 2.json").
 - `Reports/` (docs/axKit/reports.md): `Report` with `ReportKind`, `ReportKinds` (the names, the GitHub
   labels, `Parse`) and `ReportStatus` (Draft, Not sent yet with its reason, Sent, `AwaitsSending`); `ReportFiles`, the
-  Reports list as an axTask folder in the lists' one shape (`ListConfiguration` and `ListText` with the fields of a
+  Reports list as an axList folder in the lists' one shape (`ListConfiguration` and `ListText` with the fields of a
   report and the three actions of its kinds, `ToItem`, `FromItem`, `Save`, `Write`, `WithStatus`, `WithSent`,
   `Unsent`; `EnsureList` converts a list an earlier version made, a copy kept beside it, so that a report waiting
   in it is still sent, and replaces the Notes of a list an earlier version made, each of `ListNotesBefore`, by
@@ -209,7 +209,7 @@
   `BlocklistUrl`, the one place that names its address: `blocklist.json` of the public repository
   `ReportSender.BlocklistRepository`, KyleKeane/AxKit-blocklist, which holds only the list, RP-D12;
   read without a token, 404 is an empty list; the listing of issues and every write
-  but the report went with axTask's GitHub lists, RP-7, and the browser's form with them, RP-6.5),
+  but the report went with axList's GitHub lists, RP-7, and the browser's form with them, RP-6.5),
   `ReasonOf` (an exception as a few words for the Status field); `GitHubException` with its `Reason`;
   `Blocklist` (`Parse`, `Blocks`, `BlocksReporter`, `BlocksVersion`, `ToJson`, the copy the sender keeps a day); `IssueCreated`. Tested in
   `GitHubIssuesTests` against canned answers. `ReportSender` (RP-6.3 to RP-6.7): `ReporterId` (made once, kept in
@@ -239,7 +239,7 @@
 - What waits in the reports folder is sent (reports.md RP-6.9, the maintainer's decision of 2026-12-02): `ReportFiles.Unsent` is what `ReportSender.SendUnsentAsync` sends, whoever wrote the file. The list of the files the report form wrote (a file of names and ids, an id in each report's file, a count and a sentence for the others) is gone; do not bring it back, since the folder is the user's own and a program of this account is not defended against (bundle AX-11.13). Tested in `ReportSenderTests`.
 
 - More on the pieces above (each tested where its piece is):
-  - `JsonText`: the one reader of JSON a person may have written by hand. `Parse(text, lenient)` refuses a name written twice in one object, anywhere in the text, as a `JsonException`; `Why` gives the words a list shows, "it names a member twice" (`Twice`) or "it is not JSON at line 12". .NET's `JsonNode.Parse` lets such a file through and the object throws an `ArgumentException` at the first member asked for, which no reader of a file catches. `FlatItem.Parse`, `ListConfig.Parse` and `FormatOf`, `EarlierFormat` and AxTask.Core's readers go through it; `JsonTextTests` holds every file of `src` to it or to its list of those not looked at yet.
+  - `JsonText`: the one reader of JSON a person may have written by hand. `Parse(text, lenient)` refuses a name written twice in one object, anywhere in the text, as a `JsonException`; `Why` gives the words a list shows, "it names a member twice" (`Twice`) or "it is not JSON at line 12". .NET's `JsonNode.Parse` lets such a file through and the object throws an `ArgumentException` at the first member asked for, which no reader of a file catches. `FlatItem.Parse`, `ListConfig.Parse` and `FormatOf`, `EarlierFormat` and AxList.Core's readers go through it; `JsonTextTests` holds every file of `src` to it or to its list of those not looked at yet.
   - `Changes.Apply` is whole or not at all: a part that fails takes the parts before it back and the failure is thrown on. `CheckUndo` knows a move that changed capitals only (one place under two spellings). A write into a file found in a Windows code page that cannot hold the new text is written as UTF-8.
   - `TextDocument.Holds`, `FirstNotHeld` and `AsUtf8` (AD-3.3a): whether the file's encoding can hold a text, the first character it cannot with its line, and the document as UTF-8 with its line ending kept; the editor asks before a save with them.
   - `ItemFiles.FileStem`: an underscore also before a full stop at the start (such a file is not shown) and before "list" (the configuration's name); never cut inside a character of two units (`MaxStem`).

@@ -61,7 +61,7 @@ default, and what it may use, one sentence each.
 The script writes a window on the navigator, `AxKit.Forms/ItemForm`: `AxThingApp` (with or without a path, by what
 the app opens), `ThingForm` with one level of lines that nothing changes yet, the menus of the bundle's frame and find
 in the list, an empty `AxThingKeys`, `HelpText`, the notes and the window's line in `docs/axKit/components.json`.
-axAutomate's `AutomateForm` is a window grown from it. An app of another type replaces it as this section says.
+axWorkflow's `AutomateForm` is a window grown from it. An app of another type replaces it as this section says.
 
 A text editor app, one more file type, has no window of its own: it is an `EditorApp` record (name, verb, settings
 file, file filter, F1 text, guide, the `TextJump` pairs of its outline, its resources pages, its commands on the text)
@@ -71,7 +71,7 @@ Its own code is the outline and the commands (pure, in its Core, tested), its ke
 `AxKit.Forms/ConsoleForm`, as axChatCloud and axTerminal do: its settings class from `AxKit.Core/ConsoleSettings`, its model
 from `AxKit.Core/Transcript/LineStore`, and the window fills in the console hooks (`Working`, `OnTranscriptChanged`,
 `UpdateStatus`, `OnProcessExited`, `ProcessConsoleKey`; for the field `SendField`, `SendFieldName`, `EscapeGuardText` and `WithLine`; for the session `ClosingQuestion`, `RestartQuestion`, `RestartNow`, `FolderPickerText`, `SetFolder` and `StartInFolder`) besides
-the base's. A hotkey app derives from `AxKit.Forms/HotkeyForm`, as axClip's `ClipForm` does, the smallest window of
+the base's. A hotkey app derives from `AxKit.Forms/HotkeyForm`, as axClipboard's `ClipForm` does, the smallest window of
 that type. The rest of this section is for the navigator the
 script writes, and what it says of the base holds for every type.
 
@@ -193,7 +193,7 @@ script writes, and what it says of the base holds for every type.
 - `tests/AxKit.Tests/InventoryTests` checks the places that stay text or code for every app of `Dispatch.Apps` (the
   folders, the three documents, the notes, the key table, the icon, the pages, the map, the spec,
   the program's line, the executable's description, the changelog) and fails until the new app has them all
-  (axStart was missing from nine of them on 2026-10-23).
+  (axOpen was missing from nine of them on 2026-10-23).
 - Build to a scratch folder, run every test project (`.\test.ps1`), run the `accessibility-review` skill on the window,
   play its window script on a desktop of its own (`docs/axKit/automation.md`), publish without installing and check the
   zip, then install and run the app's NVDA test plan before the release.

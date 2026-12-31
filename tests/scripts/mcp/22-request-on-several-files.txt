@@ -28,7 +28,7 @@ mcp call axkit_window_run {"window":"{window}","command":"Delete"}
 expect mcp The window asks the user whether to run Delete
 expect said Attention
 expect focus asks to run this window's command Delete (Context) on eighth-of-the-files-with-a-long-name-08.txt, fifth-of-the-files-with-a-long-name-05.txt,
-expect focus second-of-the-files-wi... and 4 more, 8 in all. Asked by axAutomate, an AI: read the explanation before you allow it
+expect focus second-of-the-files-wi... and 4 more, 8 in all. Asked by axWorkflow, an AI: read the explanation before you allow it
 expect focus "value":"1. Explain this command"
 
 # Check: The explanation lists every selected file on a line and names the folder

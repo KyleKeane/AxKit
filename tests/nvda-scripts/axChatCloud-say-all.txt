@@ -7,7 +7,7 @@
 file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir read
-start claude {temp}\read -- --model haiku --effort low
+start chatcloud {temp}\read -- --model haiku --effort low
 # The folder's question comes first (docs/axChatCloud/stream-mode.md SM-7.1): Enter is no, so the yes is its own button.
 expect said Start Claude Code in this folder?
 wait 1500

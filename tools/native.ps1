@@ -12,7 +12,7 @@
 
 .EXAMPLE
   .\tools\native.ps1 git push
-  .\tools\native.ps1 dotnet build src\AxTask.Core -c Release -o C:\scratch\task
+  .\tools\native.ps1 dotnet build src\AxList.Core -c Release -o C:\scratch\task
 
 .ROLE
   Group: helper

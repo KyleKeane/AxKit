@@ -12,7 +12,7 @@ public sealed class TakeInHandSourceTests
     private static string Source(string file) =>
         File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxTemplate", file)).ReplaceLineEndings("\n");
 
-    /// <summary>A source of the shared window project, where the launcher's take moved on its second use (axTask's Add a task, 2026-12-21).</summary>
+    /// <summary>A source of the shared window project, where the launcher's take moved on its second use (axList's Add a task, 2026-12-21).</summary>
     private static string FormsSource(string file) =>
         File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", file)).ReplaceLineEndings("\n");
 
@@ -39,7 +39,7 @@ public sealed class TakeInHandSourceTests
     }
 
     /// <summary>
-    /// SR-104 for every app of the launch sequence (axTask's Add a task, docs/axTask/SPEC.md TK-10.2, and the launcher's
+    /// SR-104 for every app of the launch sequence (axList's Add a task, docs/axList/SPEC.md TK-10.2, and the launcher's
     /// own three keys among them): the shared take refuses a console and a sensitive or untold window of axKit's before
     /// it reads anything, sends no key, writes no clipboard, and takes every failure of its read for no selection; the
     /// selection alone is its plain form.

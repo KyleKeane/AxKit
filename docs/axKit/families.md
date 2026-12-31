@@ -20,7 +20,7 @@ What you do yourself, in the window that has the focus or from anywhere in Windo
 - `typing`: Typing. Characters typed into a field. Typing is no command: NVDA echoes it and axKit says nothing, except in a text's navigation mode, where a letter is a command or is refused.
 - `menu`: A menu item. A command chosen from the menu bar or the Context menu.
 - `palette`: The command palette. F1 (or Ctrl+Comma), with nothing typed the keys and every command, words typed to find one, a line chosen with Enter. It runs what the menu item runs, and says a check item's new state since no menu shows it.
-- `hotkey`: A key from anywhere in Windows. Ctrl+Shift with Space or a punctuation key, in any program: it brings up axStart, axClip, axHelp or axTemplate's launcher, has axTemplate put a template in, or, on Period and Slash, says what it will soon do.
+- `hotkey`: A key from anywhere in Windows. Ctrl+Shift with Space or a punctuation key, in any program: it brings up axOpen, axClipboard, axHelp or axTemplate's launcher, has axTemplate put a template in, or, on Period and Slash, says what it will soon do.
 
 ### The program under an access layer
 
@@ -115,7 +115,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: sound `Heading`.
   - Said: The heading itself, read after the sound.
-  - In: Texts with Markdown headings (axDown, axPreview), the text of every notice, and the section rows of the item windows (axTask, axPass, axMCP, axAutomate).
+  - In: Texts with Markdown headings (axDown, axRead), the text of every notice, and the section rows of the item windows (axList, axPass, axMCP, axWorkflow).
   - Note: Not in the conversations of axChatCloud and axTerminal, and not in axJSON.
 - `landed-on-favorite`: The move landed on a row that is one of your bookmarks.
   - Started by: `key`, `typing`.
@@ -127,7 +127,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Started by: `key`, `typing`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: sound `OnSelected`.
   - Said: The row itself, read after the sound, with the word selected after its words: 'notes.txt, selected'.
-  - In: Every list where rows are selected: the item windows (axFile, axTask, axPass, axMCP, axAutomate, axMedia, axProcess, axTemplate's browser).
+  - In: Every list where rows are selected: the item windows (axFile, axList, axPass, axMCP, axWorkflow, axMedia, axProcess, axTemplate's browser).
   - Note: Only for a move onto another row: an arrow, a page key, Home, End, a typed name, a section jump; in axFile also a place chosen in the same folder that lands on a selected entry. Never for a list filled anew, never for Space on the row you are on, never for the move of a Shift key that selects as it moves, whose range has its one sound. On a bookmark that is selected too, this click and then the bookmark's bell. The sound chosen by the maintainer's ear on 2026-12-19; when it plays is a first draft for his ear.
 - `taken`: In a text's navigation mode, a letter was taken as a command that has somewhere to go.
   - Started by: `key`.
@@ -140,7 +140,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Heard: sound `Nothing` or `Edge`.
   - Said: Often the reason: 'No next heading', 'No commands match x', 'Nothing found for x', 'Not found'. Sometimes none.
   - In: Every window.
-  - Note: Not one sound today. Nothing (the low buzz) only for a letter in navigation mode. Edge for a typed name that no entry starts with, for the palette and the hotkey windows with no match, for a section or heading jump in the item windows, and for axTask's search of every list. No sound at all, only words, for a Ctrl jump in an editor, for Find ('Not found') and for axFile's filter.
+  - Note: Not one sound today. Nothing (the low buzz) only for a letter in navigation mode. Edge for a typed name that no entry starts with, for the palette and the hotkey windows with no match, for a section or heading jump in the item windows, and for axList's search of every list. No sound at all, only words, for a Ctrl jump in an editor, for Find ('Not found') and for axFile's filter.
 - `edge`: Nothing further that way: the first or last entry of a list, Up on the first row or Down on the last row of a text, the top level, a row that cannot be gone into, the end of the history, a key that selects as it moves at an end of the list.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: sound `Edge`.
@@ -199,13 +199,13 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: sound `Selected`.
   - Said: 'Selected', 'Selected, 3 selected', '5 selected', after the sound; none for a key that selects as it moves, where the row reached reads 'selected' by itself.
-  - In: Every list where rows are selected: the item windows (axFile, axTask, axPass, axMCP, axAutomate, axMedia, axProcess, axTemplate's browser).
+  - In: Every list where rows are selected: the item windows (axFile, axList, axPass, axMCP, axWorkflow, axMedia, axProcess, axTemplate's browser).
   - Note: Once for the whole act, never once a row: Space, Shift+Space, Ctrl+A and each Shift key that selects as it moves. A Shift key whose range crosses where it began, selecting and deselecting at once, is heard as selecting. None where no row's mark changed. The sound chosen by the maintainer's ear on 2026-12-19.
 - `row-deselected`: Your command deselected a row of a list, or several, and selected none.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: sound `Deselected`.
   - Said: 'Deselected', 'Deselected, 2 selected', 'None selected', after the sound; none for a key that shrinks a range as it moves.
-  - In: Every list where rows are selected: the item windows (axFile, axTask, axPass, axMCP, axAutomate, axMedia, axProcess, axTemplate's browser).
+  - In: Every list where rows are selected: the item windows (axFile, axList, axPass, axMCP, axWorkflow, axMedia, axProcess, axTemplate's browser).
   - Note: Once for the whole act, never once a row: Space on a selected row, Ctrl+Shift+A, Escape while rows are selected, and a Shift key that shrinks a range. None where no row's mark changed. The mirror of row-selected, chosen by the maintainer's ear on 2026-12-19.
 - `done`: The command did its work at once.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
@@ -269,8 +269,8 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
 - `form-entered`: The focus entered a form from outside it: several things asked for one action, Tab between them (SPEC AX-7.11). Once for the form; moving between its controls is silent.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: sound `FormOpen`.
-  - Said: After NVDA has read the first control: the title and the one word, 'Move 2 items, form'. The explanation is not said: F7 reads it. Two forms say their text after the word, since it is what will happen and not how a form is used: the report, and an action of an axTask list.
-  - In: Every window with a form: the report (F4), axTask's item form, Move to section, Move to a list and an action's form, axMCP's Add server, axTerminal's Add a shell, the item windows' New field, axChatCloud's New session.
+  - Said: After NVDA has read the first control: the title and the one word, 'Move 2 items, form'. The explanation is not said: F7 reads it. Two forms say their text after the word, since it is what will happen and not how a form is used: the report, and an action of an axList list.
+  - In: Every window with a form: the report (F4), axList's item form, Move to section, Move to a list and an action's form, axMCP's Add server, axTerminal's Add a shell, the item windows' New field, axChatCloud's New session.
 - `list-entered`: The focus entered a list from outside it: one opened, Tab or F6 came to it, a notice closed over it, the window started on it (SPEC AX-7.11). Moving inside it is silent.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: sound `ListOpen`.
@@ -291,14 +291,14 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Started by: `key`, `menu`, `palette`, `script`.
   - Heard: no sound.
   - Said: 'Unlocking x', 'Calling x', 'Searching every list', then after a second 'x, please wait'. Pressed again: 'Working'.
-  - In: axFile, axPass, axMCP, axTask, axAutomate, AI help, the updater.
+  - In: axFile, axPass, axMCP, axList, axWorkflow, AI help, the updater.
   - Note: No sound for a start or an end outside axChatCloud; the end is the event job-finished.
 - `failed`: The command could not do it.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: sound `Notice`.
   - Said: One line is spoken with no sound: 'Failed: the reason'. Several lines, or an error with a title, open a notice, and that notice plays the notice sound; your word, 'Attention', comes before its title only when the notice does not answer your own key.
   - In: Every window.
-  - Note: The error notice chimes even though your own command caused it, because every error notice is marked as coming by itself. A program that an action of an axTask list ran and that failed, or could not be started, plays the same sound with its one line, 'Miss failed, exit code 1', since it ends some time after the key; its output then opens as a plain notice. So does a reply of axChatLocal's that fails, 'Failed: the server's words', which ends some time after the message was sent.
+  - Note: The error notice chimes even though your own command caused it, because every error notice is marked as coming by itself. A program that an action of an axList list ran and that failed, or could not be started, plays the same sound with its one line, 'Miss failed, exit code 1', since it ends some time after the key; its output then opens as a plain notice. So does a reply of axChatLocal's that fails, 'Failed: the server's words', which ends some time after the message was sent.
 - `cancelled`: You said no, pressed Escape, or the thing was called off.
   - Started by: `key`, `menu`.
   - Heard: no sound.
@@ -308,7 +308,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Started by: `hotkey`.
   - Heard: sound `AutomationSoon`.
   - Said: None: the recorded voice is the whole of it, since NVDA does not speak a program that is not in front.
-  - In: axStart, which holds the key.
+  - In: axOpen, which holds the key.
   - Note: The sound is the recording the maintainer asked for on 2026-12-20, a voice of Windows saying 'This will soon run an automation'; nothing shows, nothing takes the focus, nothing starts. It goes when automations run from a key.
 
 ### Something arrived
@@ -347,23 +347,23 @@ Something came in that you did not ask for at that moment: a line from the progr
   - Said: None. F8 says the status when you ask.
   - In: Every window with a status bar.
   - Raised: not yet; no place of the code gives its moment this kind.
-- `clipboard-entry`: Something was copied in any program while axClip keeps the history.
+- `clipboard-entry`: Something was copied in any program while axClipboard keeps the history.
   - Started by: `system`.
   - Heard: no sound.
   - Said: None; the list is refilled with your place kept.
-  - In: axClip.
+  - In: axClipboard.
   - Raised: not yet; no place of the code gives its moment this kind.
 - `changed-on-disk`: Another program changed the file or the folder the window shows. axKit looks when the window comes to the front.
   - Started by: `system`.
   - Heard: no sound.
   - Said: 'Reloaded, notes.md changed on disk', or 'notes.md changed on disk; Save will ask'. axFile refills silently.
-  - In: axDown, axJSON, axPreview, axFile; the item windows find it at a save.
+  - In: axDown, axJSON, axRead, axFile; the item windows find it at a save.
   - Raised: not yet; no place of the code gives its moment this kind.
 - `handed-over`: Another axKit window handed something to this one: a file to open, files to play, text for the message.
   - Started by: `other-window`.
   - Heard: no sound.
   - Said: 'Playing song.mp3', 'Text added to your message from another window, not sent', or NVDA reads the file that opened.
-  - In: axPreview, axMedia, axChatCloud, the hotkey apps.
+  - In: axRead, axMedia, axChatCloud, the hotkey apps.
   - Raised: not yet; no place of the code gives its moment this kind.
 
 ### Where the program stands
@@ -393,11 +393,11 @@ The steps of a turn with the program underneath: it is ready, it began to answer
   - In: axChatCloud.
   - Note: Words only, by a switch of Claude Code, Announcements; the working music has started just before them.
   - Raised: not yet; no place of the code gives its moment this kind.
-- `turn-done`: The turn is over: Claude finished, a shell command finished, a program that an action of an axTask list ran ended without an error, the last file of axMedia's queue ended.
+- `turn-done`: The turn is over: Claude finished, a shell command finished, a program that an action of an axList list ran ended without an error, the last file of axMedia's queue ended.
   - Started by: `program`.
   - Heard: sound `Done`.
-  - Said: 'Done'; in axChatCloud 'Done with background work' at the end of a turn Claude Code began by itself; in axTerminal also 'Failed' or 'Failed, exit code 2'; in axMedia 'End of queue'; in axTask the action's name and 'done'.
-  - In: axChatCloud, axTerminal, axMedia, axTask.
+  - Said: 'Done'; in axChatCloud 'Done with background work' at the end of a turn Claude Code began by itself; in axTerminal also 'Failed' or 'Failed, exit code 2'; in axMedia 'End of queue'; in axList the action's name and 'done'.
+  - In: axChatCloud, axTerminal, axMedia, axList.
   - Note: A shell command that failed plays the same sound as one that worked. axMedia's sound has no switch. The call in MainForm.PutAway.cs, for a turn ending while axChatCloud is put away, is switched off in code.
 - `next-track`: The next file of the queue started playing.
   - Started by: `program`.
@@ -432,12 +432,12 @@ Something wants an answer or your attention, and you did not start it at that mo
   - Started by: `ai-tool`.
   - Heard: sound `Offer`.
   - Said: Your word, 'Attention', then the list 'Automation request: it acts outside this window. Claude asks to run this window's command Delete on a.txt', with the caution; it starts on Explain, and in a notice No is the default.
-  - In: Every window but axPass, axClip and axChatLocal.
+  - In: Every window but axPass, axClipboard and axChatLocal.
   - Note: Five falling swoops, the one class that glides.
 - `notice-by-itself`: A notice opened that no command of yours asked for: an update was found at start, the settings could not be read or saved, a hotkey is taken, a program is missing, the folder is gone, a repository wants to be trusted, the window met an unexpected error.
   - Started by: `job`, `timer`, `system`, `program`, `other-window`.
   - Heard: sound `Notice`.
-  - Said: Your word, 'Attention' (Options, Word said before a question), just before the focus reaches the notice, then the notice's title and its own text; the same before an AI assistant's request to open an app, 'Open axTask?'. Enter, Escape and the other keys that answer it are held for a second after it shows, and again for a second after you come back to it, so that a key already on its way answers nothing.
+  - Said: Your word, 'Attention' (Options, Word said before a question), just before the focus reaches the notice, then the notice's title and its own text; the same before an AI assistant's request to open an app, 'Open axList?'. Enter, Escape and the other keys that answer it are held for a second after it shows, and again for a second after you come back to it, so that a key already on its way answers nothing.
   - In: Every window.
   - Note: The sound can be switched off only in axChatCloud and axTerminal (with their chimes). In those two windows the settings notes are a line of the conversation and make no sound.
 - `late-notice`: A notice that comes some time after your command, when its work is finished: 'Claude says', 'x is installed', 'Result of x', 'Report not sent', the unlock question after axPass locked itself.
@@ -477,14 +477,14 @@ Work that runs while you do something else, and what is done on your behalf with
   - Started by: `job`, `program`.
   - Heard: no sound.
   - Said: The result: 'Pasted 3 items', 'Pushed', 'Git is installed', 'Sent, report 12', 'Text read: 40'. A failure is 'Failed: the reason' or an error notice.
-  - In: axFile, axPass, axMCP, axAutomate, axPreview, the updater, the report sender.
+  - In: axFile, axPass, axMCP, axWorkflow, axRead, the updater, the report sender.
   - Note: No sound for the end of any work outside axChatCloud.
   - Raised: not yet; no place of the code gives its moment this kind.
 - `ai-ran`: An AI assistant ran a command of this window or added a task.
   - Started by: `ai-tool`.
   - Heard: sound `Notice`.
   - Said: 'Claude ran Word wrap', joined to what the command itself says; 'Claude added Buy milk to Home'.
-  - In: Every window but axPass, axClip and axChatLocal.
+  - In: Every window but axPass, axClipboard and axChatLocal.
   - Note: The sound and a flash of the taskbar only when the window is not in front, once for a burst, since NVDA does not speak for a window behind. This is the one use of the notice sound that no switch turns off.
 - `locked-itself`: axPass locked the database: the idle minutes ran out, or Windows was locked.
   - Started by: `timer`, `system`.
@@ -547,7 +547,7 @@ Very short, right after your key and over before NVDA speaks. Each says how the 
   - Chosen: Asked 2026-10-22; made louder and given its upper note on 2026-10-23 after it was lost under speech. Not chosen from candidates.
   - Switch: None: it always plays.
   - The sound of: `nothing-found`, `edge`, `no-command`, `refused`.
-  - Played from 30 files: AxCalc/CalcForm.cs, AxChatLocal/ChatForm.Server.cs, AxFile/FileForm.Browse.cs, AxFile/FileForm.Completion.cs, AxHelp/HelpForm.cs, AxKit.Forms/AnswerKeys.cs, AxKit.Forms/AxKitForm.cs, AxKit.Forms/AxKitForm.Modes.cs, AxKit.Forms/AxKitForm.Notices.cs, AxKit.Forms/AxKitList.cs, AxKit.Forms/AxKitTextBox.cs, AxKit.Forms/EditKeys.cs, AxKit.Forms/FormControls.cs, AxKit.Forms/ItemForm.cs, AxKit.Forms/ItemForm.Fields.cs, AxKit.Forms/ItemForm.Order.cs, AxKit.Forms/ListEdge.cs, AxKit.Forms/ListSelection.cs, AxKit.Forms/OverlayPanel.cs, AxKit.Forms/TextEditorForm.cs, AxKit.Forms/TextEditorForm.Viewer.cs, AxKit.Forms/TranscriptView.cs, AxTask/TaskForm.Actions.cs, AxTask/TaskForm.Commands.cs, AxTask/TaskForm.cs, AxTask/TaskForm.Due.cs, AxTask/TaskForm.Projects.cs, AxTask/TaskForm.Query.cs, AxTemplate/LauncherForm.cs, AxTerminal/TerminalForm.Input.cs.
+  - Played from 30 files: AxCalc/CalcForm.cs, AxChatLocal/ChatForm.Server.cs, AxFile/FileForm.Browse.cs, AxFile/FileForm.Completion.cs, AxHelp/HelpForm.cs, AxKit.Forms/AnswerKeys.cs, AxKit.Forms/AxKitForm.cs, AxKit.Forms/AxKitForm.Modes.cs, AxKit.Forms/AxKitForm.Notices.cs, AxKit.Forms/AxKitList.cs, AxKit.Forms/AxKitTextBox.cs, AxKit.Forms/EditKeys.cs, AxKit.Forms/FormControls.cs, AxKit.Forms/ItemForm.cs, AxKit.Forms/ItemForm.Fields.cs, AxKit.Forms/ItemForm.Order.cs, AxKit.Forms/ListEdge.cs, AxKit.Forms/ListSelection.cs, AxKit.Forms/OverlayPanel.cs, AxKit.Forms/TextEditorForm.cs, AxKit.Forms/TextEditorForm.Viewer.cs, AxKit.Forms/TranscriptView.cs, AxList/TaskForm.Actions.cs, AxList/TaskForm.Commands.cs, AxList/TaskForm.cs, AxList/TaskForm.Due.cs, AxList/TaskForm.Projects.cs, AxList/TaskForm.Query.cs, AxTemplate/LauncherForm.cs, AxTerminal/TerminalForm.Input.cs.
 - `Heading`: G4 leaping an octave to G5, 85 ms.
   - Chosen: Asked 2026-11-11. Not chosen from candidates.
   - Switch: Options, Text, Sound on headings, in every window.
@@ -677,7 +677,7 @@ One to three smooth notes at an even pace. Rising opens, falling closes. Beside 
   - Chosen: From the first versions. Not chosen from candidates.
   - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in axMedia.
   - The sound of: `turn-done`.
-  - Played from 4 files: AxChatCloud/MainForm.PutAway.cs, AxKit.Forms/ConversationForm.Signals.cs, AxMedia/MediaForm.Player.cs, AxTask/TaskForm.Actions.cs.
+  - Played from 4 files: AxChatCloud/MainForm.PutAway.cs, AxKit.Forms/ConversationForm.Signals.cs, AxList/TaskForm.Actions.cs, AxMedia/MediaForm.Player.cs.
 - `Success`: A short swoop down from 1200 to 600 Hz in 80 ms, then a small high bell, G6, ringing out for 150 ms.
   - Chosen: By ear, 2026-12-21, from five candidates played with their names: 'swoop and bell'.
   - Switch: None: it always plays.
@@ -697,7 +697,7 @@ Short figures on one or two notes.
   - Chosen: Not chosen from candidates.
   - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in the other windows.
   - The sound of: `failed`, `program-asks`, `notice-by-itself`, `ai-ran`.
-  - Played from 9 files: AxChatLocal/ChatForm.cs, AxChatLocal/ChatForm.Kept.cs, AxChatLocal/ChatForm.Server.cs, AxHelp/HelpForm.cs, AxKit.Forms/AiHelpFlow.cs, AxKit.Forms/AxKitForm.Mcp.cs, AxKit.Forms/AxKitForm.Notices.cs, AxStart/StartForm.cs, AxTask/TaskForm.Actions.cs.
+  - Played from 9 files: AxChatLocal/ChatForm.cs, AxChatLocal/ChatForm.Kept.cs, AxChatLocal/ChatForm.Server.cs, AxHelp/HelpForm.cs, AxKit.Forms/AiHelpFlow.cs, AxKit.Forms/AxKitForm.Mcp.cs, AxKit.Forms/AxKitForm.Notices.cs, AxList/TaskForm.Actions.cs, AxOpen/StartForm.cs.
 
 ### Code: something asks to run or to act beyond the window
 
@@ -769,7 +769,7 @@ The same quick rising mark for every window, then, after a breath, the app's own
   - Chosen: By ear, 2026-12-20, from candidates played with their spoken names.
   - Switch: Options, Text, Sound on opening a window, in every window.
   - The sound of: `window-opened`.
-- `AppFigure`: After the mark and 40 ms of silence, the voice of the window's kind with the app's own notes, in place of the voice. Item window, three strikes of 50 ms: axFile A5 F5 D5; axTask D5 F5 A5; axPass A5 D5 A5; axMCP D5 A5 D5; axAutomate A5 A5 D5; axMedia D5 D5 A5; axProcess F5 F5 F5; axTemplate's browser A5 F5 A5. Text editor: axDown E5 held 140 ms; axJSON E5 then G5, 70 ms each; axPreview E5 then C5, 70 ms each. Conversation window, two pops 60 ms apart, high falling from 700 Hz and low from 520 Hz: axChatCloud high, low; axChatLocal low, high; axTerminal high, high; axCalc low, low. Hotkey window, knocks with nothing between, middle from 420 Hz, high from 560 Hz, low from 320 Hz: axStart middle, middle; axClip high, low; axHelp low, high; axTemplate's launcher middle, middle, middle.
+- `AppFigure`: After the mark and 40 ms of silence, the voice of the window's kind with the app's own notes, in place of the voice. Item window, three strikes of 50 ms: axFile A5 F5 D5; axList D5 F5 A5; axPass A5 D5 A5; axMCP D5 A5 D5; axWorkflow A5 A5 D5; axMedia D5 D5 A5; axProcess F5 F5 F5; axTemplate's browser A5 F5 A5. Text editor: axDown E5 held 140 ms; axJSON E5 then G5, 70 ms each; axRead E5 then C5, 70 ms each. Conversation window, two pops 60 ms apart, high falling from 700 Hz and low from 520 Hz: axChatCloud high, low; axChatLocal low, high; axTerminal high, high; axCalc low, low. Hotkey window, knocks with nothing between, middle from 420 Hz, high from 560 Hz, low from 320 Hz: axOpen middle, middle; axClipboard high, low; axHelp low, high; axTemplate's launcher middle, middle, middle.
   - Chosen: By ear, 2026-12-20, from candidates played with their spoken names.
   - Switch: Options, Text, Sound on opening a window, in every window.
   - The sound of: `window-opened`.
@@ -779,10 +779,10 @@ The same quick rising mark for every window, then, after a breath, the app's own
 A voice of Windows' own speech, recorded once into a small sound file that axKit carries, for a key whose work is not built yet: it says what the key will do, from any program, since NVDA does not speak a program that is not in front.
 
 - `AutomationSoon`: A voice of Windows saying 'This will soon run an automation', recorded by tools\spoken-sound.ps1.
-  - Chosen: Asked by the maintainer on 2026-12-20: 'can you just play a synthesized speech wav file on those keypresses? i just want something to help us remember what will be there and break my axhelp muscle memory'. Its pair, the voice of adding a task, went when that key started axTask's form Add a task.
+  - Chosen: Asked by the maintainer on 2026-12-20: 'can you just play a synthesized speech wav file on those keypresses? i just want something to help us remember what will be there and break my axhelp muscle memory'. Its pair, the voice of adding a task, went when that key started axList's form Add a task.
   - Switch: None: it always plays.
   - The sound of: `automation-soon`.
-  - Played from 1 file: AxStart/StartForm.cs.
+  - Played from 1 file: AxOpen/StartForm.cs.
 
 ## 5. The keys, and what you can hear after one
 
@@ -821,7 +821,7 @@ Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its key
   - `nothing-found`: sound `Nothing` or `Edge`.
   - `no-command`: sound `Unassigned` or `Edge`.
   - `refused`: sound `Edge`.
-  - Note: In axTask, Ctrl with a digit is also an action key of a list, which is where no-command and refused come from.
+  - Note: In axList, Ctrl with a digit is also an action key of a list, which is where no-command and refused come from.
 - `ctrl-shift-digit`, Ctrl+Shift+digit: go to the previous heading of that level.
   - `landed`: no sound.
   - `landed-on-heading`: sound `Heading`.
@@ -952,7 +952,7 @@ Every kind of event that has words or a change on the screen and no sound of its
   - `reply-spoken`: Lines of a reply or of a command's output became final and are spoken.
   - `program-said`: The program announced something of its own: Claude's bracketed rows such as accept edits on, its detailed view on or off, the conversation cleared; a full-screen program's selected entry or button in focus, when it moved.
   - `status-changed`: The status bar or the title followed the program: working, waiting for your answer, 2 messages waiting, the mode line, the shell's folder.
-  - `clipboard-entry`: Something was copied in any program while axClip keeps the history.
+  - `clipboard-entry`: Something was copied in any program while axClipboard keeps the history.
   - `changed-on-disk`: Another program changed the file or the folder the window shows. axKit looks when the window comes to the front.
   - `handed-over`: Another axKit window handed something to this one: a file to open, files to play, text for the message.
 

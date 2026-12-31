@@ -1,5 +1,5 @@
 # Workflow: Allow a call with the lasting yes Claude Code suggests, over Claude Code's stream
-# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axWorkflow's window does not); no Claude Code, no network and no model.
 # axChatCloud, docs/axChatCloud/stream-mode.md SM-7.4 (the maintainer's decision, 2026-12-16): the fourth answer is
 # Claude Code's own suggestion, given back unchanged, there exactly when Claude Code suggests something axKit can say
 # whole; its label says the reach first, then what it allows. The recording is written by hand, since no recorded
@@ -11,7 +11,7 @@ file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code",
 mkdir st
 file lasting.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"go"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"go"}}}\n{"t":30,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call-1","name":"Write","input":{"file_path":"a.txt","content":"hi"}}]}}}\n{"t":40,"k":"ask","tool":"Write","call":"call-1","input":{"file_path":"a.txt","content":"hi"},"suggestions":[{"type":"setMode","mode":"acceptEdits","destination":"session"}]}\n{"t":40,"k":"answer","behavior":"allow"}\n{"t":50,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"written"}]}}}\n{"t":60,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1}}\n{"t":70,"k":"in","what":"closed"}\n{"t":70,"k":"exit","code":0}
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0lasting.jsonl" %*
-start claude {temp}\st --claude {temp}\claude.cmd
+start chatcloud {temp}\st --claude {temp}\claude.cmd
 
 # Check: Claude Code is started in the folder
 # The folder's question comes first (stream-mode.md SM-7.1): Enter is no, so the yes is its own button. The start

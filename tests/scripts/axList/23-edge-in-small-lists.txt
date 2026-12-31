@@ -1,0 +1,32 @@
+# Workflow: Hear the end of a list that holds one item or none
+# axList (bundle SPEC AX-8.6; docs/axKit/framework.md FW-3.1): Up on the first row and Down on the last play the edge
+# sound in every list. A list of one item is at both ends at once, and a list with no item too: the maintainer's
+# report of 2026-11-22, where an empty list was silent on Up and Down.
+file tasks\One\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[],"actions":[]}
+file tasks\One\Milk.json {"schema":"list.json","Title":"Milk"}
+file tasks\None\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[],"actions":[]}
+
+start list {temp}\tasks
+expect focus Your lists, heading level 1, 2 lists
+# Into the list of one item, from which the empty list is reached. Its ends are those of every list, heard in the
+# list's host (axFile's 01-browse, The ends of the list play the edge sound).
+keys down down
+keys right
+
+# Goal: Hear that a list with no item has nowhere to go
+# Up, Down, Home and End in the empty list: the edge sound, never silence.
+keys left up
+expect focus None, list
+keys right
+said
+keys up
+expect said ♪ Edge
+said
+keys down
+expect said ♪ Edge
+said
+keys home
+expect said ♪ Edge
+said
+keys end
+expect said ♪ Edge

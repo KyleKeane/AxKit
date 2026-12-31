@@ -52,12 +52,12 @@ Hold Ctrl and Shift and press Space or a punctuation key, in any program: an axK
 
 The keys:
 
-- Ctrl+Shift+Space: axStart's search field.
-- Ctrl+Shift+Period: axStart's add a task, axTask's form Add a task.
-- Ctrl+Shift+Slash: axStart's run an automation, said as soon to come.
+- Ctrl+Shift+Space: axOpen's search field.
+- Ctrl+Shift+Period: axOpen's add a task, axList's form Add a task.
+- Ctrl+Shift+Slash: axOpen's run an automation, said as soon to come.
 - Ctrl+Shift+Semicolon: axHelp's conversation.
 - Ctrl+Shift+Apostrophe: axHelp's screenshot.
-- Ctrl+Shift+Comma: axClip's search field.
+- Ctrl+Shift+Comma: axClipboard's search field.
 - Ctrl+Shift+Right bracket: axTemplate's search field, with the selected text.
 - Ctrl+Shift+Left bracket: axTemplate's replace at once.
 - Ctrl+Shift+BACKSLASH: axTemplate's new template from the selected text or word.
@@ -68,22 +68,22 @@ These keys do the same kind of thing in every window of axKit, so they are learn
 
 ### Ctrl+punctuation: the in-window partner of the same key with Ctrl+Shift
 
-Ctrl and a punctuation key stays inside the window you are in, where the same key with Ctrl and Shift works from anywhere. Ctrl+Slash asks Claude about this window, as Shift+F1 does; with Shift added it brings up axHelp's conversation from any program. Ctrl+Period opens the Context menu, as Shift+F10 does; its partner with Shift is kept for later. Ctrl+Comma opens the command palette, as F1 does; with Shift added it brings up axClip's search from anywhere.
+Ctrl and a punctuation key stays inside the window you are in, where the same key with Ctrl and Shift works from anywhere. Ctrl+Slash asks Claude about this window, as Shift+F1 does; with Shift added it brings up axHelp's conversation from any program. Ctrl+Period opens the Context menu, as Shift+F10 does; its partner with Shift is kept for later. Ctrl+Comma opens the command palette, as F1 does; with Shift added it brings up axClipboard's search from anywhere.
 
 The keys:
 
-- Ctrl+Period, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: The Context menu.
-- Ctrl+Period, axAutomate, axMCP, axPass, axTask and axTemplate: The field's menu.
+- Ctrl+Period, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: The Context menu.
+- Ctrl+Period, axList, axMCP, axPass, axTemplate and axWorkflow: The field's menu.
 - Ctrl+Slash, every app: Ask about this window.
 
 ### Space and Ctrl+Space: select, or toggle
 
-Space selects the thing you are on in a list of things you can act on several of at once, and deselects it again (the maintainer's rule of 2026-11-22, SPEC AX-8.16: axFile, axTask and axMedia so far). On a check box it checks and unchecks. Selecting plays two clicks rising, deselecting two falling, and arriving on a selected row one click, the same in every such list. Ctrl+Space switches between navigating and editing in a text or a form; a list has no mode, so a window may give Ctrl+Space a toggle of the row's own beside Space's selection (SPEC AX-8.4a, the maintainer's word of 2026-12-19): in axFile's folder list it adds or removes a bookmark, and in its list of bookmarks it removes one.
+Space selects the thing you are on in a list of things you can act on several of at once, and deselects it again (the maintainer's rule of 2026-11-22, SPEC AX-8.16: axFile, axList and axMedia so far). On a check box it checks and unchecks. Selecting plays two clicks rising, deselecting two falling, and arriving on a selected row one click, the same in every such list. Ctrl+Space switches between navigating and editing in a text or a form; a list has no mode, so a window may give Ctrl+Space a toggle of the row's own beside Space's selection (SPEC AX-8.4a, the maintainer's word of 2026-12-19): in axFile's folder list it adds or removes a bookmark, and in its list of bookmarks it removes one.
 
 The keys:
 
-- Space, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Select or deselect.
-- Space, axAutomate, axMCP, axPass, axTask and axTemplate: Check the field.
+- Space, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Select or deselect.
+- Space, axList, axMCP, axPass, axTemplate and axWorkflow: Check the field.
 - Space, axFile: Select or deselect this entry.
 - Ctrl+Space, axFile: Add to or remove from Bookmarks.
 
@@ -93,18 +93,18 @@ Ctrl with a function key opens a standalone axKit app from any axKit window, in 
 
 The keys:
 
-- Ctrl+F1, every app: axStart.
+- Ctrl+F1, every app: axOpen.
 - Ctrl+F2, every app: axFile.
-- Ctrl+F3, every app: axClip.
+- Ctrl+F3, every app: axClipboard.
 - Ctrl+F4, every app: axTemplate.
 - Ctrl+F5, every app: axDown.
 - Ctrl+F6, every app: axJSON.
-- Ctrl+F7, every app: axPreview.
+- Ctrl+F7, every app: axRead.
 - Ctrl+F8, every app: axMedia.
-- Ctrl+F9, every app: axTask.
+- Ctrl+F9, every app: axList.
 - Ctrl+F10, every app: axCalc.
 - Ctrl+F11, every app: axProcess.
-- Ctrl+F12, every app: axAutomate.
+- Ctrl+F12, every app: axWorkflow.
 
 ### Ctrl+Shift+F-key: open an access layer
 
@@ -128,39 +128,39 @@ The keys:
 - F1, every app: Command palette.
 - F3, axChatLocal: Find next.
 - F6, axChatLocal: Switch between the view and the field.
-- F7, axAutomate, axClip, axMCP, axPass, axTask and axTemplate: Read in full.
+- F7, axClipboard, axList, axMCP, axPass, axTemplate and axWorkflow: Read in full.
 - F7, axChatCloud: Claude's question again.
 - F7, axChatLocal: Safety.
 - F7, axCalc: Say the last answer.
 - F7, axProcess: Summary.
 - F7, axMedia: What is playing.
 - F7, axTerminal: What is running.
-- F8, axFile, axMedia and axStart: Information.
+- F8, axFile, axMedia and axOpen: Information.
 - F8, axCalc: Answer in other bases.
-- F8, axTask: Read with details.
+- F8, axList: Read with details.
 - F8, axTerminal: Say current folder.
 - F8, axChatLocal: Say the details.
-- F8, axAutomate: The last run's report.
+- F8, axWorkflow: The last run's report.
 - F8, axChatCloud: What runs in the background.
 - F9, every app: Say the status.
-- F11, axDown, axJSON and axPreview: Word wrap.
-- F12, axDown, axJSON and axPreview: Go to line.
+- F11, axDown, axJSON and axRead: Word wrap.
+- F12, axDown, axJSON and axRead: Go to line.
 - F12, axFile: Go to folder.
 - F12, axMedia: Go to time.
 
 Exceptions today, which do another kind of thing:
 
-- F2, axAutomate, axFile, axMCP, axPass, axTask and axTemplate: Rename.
-- F3, axAutomate, axCalc, axChatCloud, axDown, axFile, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal: Find next.
+- F2, axFile, axList, axMCP, axPass, axTemplate and axWorkflow: Rename.
+- F3, axCalc, axChatCloud, axDown, axFile, axJSON, axList, axMCP, axMedia, axPass, axProcess, axRead, axTemplate, axTerminal and axWorkflow: Find next.
 - F4, every app: Send a report.
-- F5, axAutomate, axFile, axMCP, axPass, axProcess, axTask and axTemplate: Refresh.
-- F5, axStart: Refresh programs.
-- F5, axPreview: Reload.
-- F6, axAutomate, axMCP, axPass, axTask and axTemplate: Switch between the navigator and the detail pane.
+- F5, axFile, axList, axMCP, axPass, axProcess, axTemplate and axWorkflow: Refresh.
+- F5, axOpen: Refresh programs.
+- F5, axRead: Reload.
+- F6, axList, axMCP, axPass, axTemplate and axWorkflow: Switch between the navigator and the detail pane.
 - F6, axCalc, axChatCloud and axTerminal: Switch between the view and the field.
 - F6, axMedia and axProcess: Back to the list.
 - F6, axDown and axJSON: Between the text and the field under it.
-- F6, axPreview: Between the text and the details.
+- F6, axRead: Between the text and the details.
 - F6, axFile: Switch between the list and the address field.
 
 ### Shift+F-key, and the Applications key: the reverse or the other form of the same F-key
@@ -170,15 +170,15 @@ Shift with a function key is that key's other form: Shift+F3 finds the previous,
 The keys:
 
 - Shift+F1, every app: Ask about this window.
-- Shift+F3, axAutomate, axCalc, axChatCloud, axChatLocal, axDown, axFile, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal: Find previous.
-- Shift+F12, axDown, axJSON and axPreview: Say the line number.
+- Shift+F3, axCalc, axChatCloud, axChatLocal, axDown, axFile, axJSON, axList, axMCP, axMedia, axPass, axProcess, axRead, axTemplate, axTerminal and axWorkflow: Find previous.
+- Shift+F12, axDown, axJSON and axRead: Say the line number.
 
 Windows' own keys, as in every program:
 
-- Applications key, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: The Context menu.
-- Applications key, axAutomate, axMCP, axPass, axTask and axTemplate: The field's menu.
-- Shift+F10, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: The Context menu.
-- Shift+F10, axAutomate, axMCP, axPass, axTask and axTemplate: The field's menu.
+- Applications key, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: The Context menu.
+- Applications key, axList, axMCP, axPass, axTemplate and axWorkflow: The field's menu.
+- Shift+F10, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: The Context menu.
+- Shift+F10, axList, axMCP, axPass, axTemplate and axWorkflow: The field's menu.
 
 ### Enter: open or confirm
 
@@ -186,24 +186,24 @@ Enter opens what you are on or says yes to a question. In the list of a question
 
 The keys:
 
-- Enter, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Open.
-- Enter, axAutomate, axMCP, axPass, axTask and axTemplate: Change the field.
-- Enter, axTask and axTemplate: Open its form.
+- Enter, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Open.
+- Enter, axList, axMCP, axPass, axTemplate and axWorkflow: Change the field.
+- Enter, axList and axTemplate: Open its form.
 - Enter, axCalc: Answer.
-- Enter, axTask: Change.
+- Enter, axList: Change.
 - Enter, axProcess: Details.
 - Enter, axFile: Go to the folder typed.
-- Enter, axTask: Open it where it lives.
+- Enter, axList: Open it where it lives.
 - Enter, axPass: Open its fields.
 - Enter, axHelp: Open the conversation.
-- Enter, axPreview: Open the detail.
-- Enter, axTask: Open the file in axJSON.
-- Enter, axClip: Paste.
+- Enter, axRead: Open the detail.
+- Enter, axList: Open the file in axJSON.
+- Enter, axClipboard: Paste.
 - Enter, axMedia: Play.
 - Enter, axTemplate: Put in.
 - Enter, axMCP: Read the resource.
 - Enter, axChatLocal: Send: Enter in the message field.
-- Enter, axStart: Start.
+- Enter, axOpen: Start.
 - Enter, axMCP: Start, or open.
 - Enter, axPass: Unlock.
 
@@ -213,10 +213,10 @@ Escape only goes back one step or closes what is open; it never clears what you 
 
 The keys:
 
-- Escape, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Deselect all.
-- Escape, axAutomate, axMCP, axPass, axTask and axTemplate: To the navigator.
-- Escape, axClip, axHelp, axStart and axTemplate: Hide.
-- Escape, axTask: Back from the search.
+- Escape, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Deselect all.
+- Escape, axList, axMCP, axPass, axTemplate and axWorkflow: To the navigator.
+- Escape, axClipboard, axHelp, axOpen and axTemplate: Hide.
+- Escape, axList: Back from the search.
 - Escape, axCalc: Back: in the field, nothing to go back to.
 - Escape, axFile: Put the folder's path back.
 - Escape, axChatLocal: The guard: Escape sends nothing.
@@ -224,19 +224,19 @@ The keys:
 
 ### Delete, Ctrl+Delete and Ctrl+Shift+Delete: remove
 
-Delete removes what you are on, and what can be lost asks first or can be undone. Ctrl+Delete clears what you typed: a list's filter, axCalc's field. Ctrl+Shift+Delete clears a whole history, as in a web browser: axCalc's and axClip's history, axTerminal's transcript.
+Delete removes what you are on, and what can be lost asks first or can be undone. Ctrl+Delete clears what you typed: a list's filter, axCalc's field. Ctrl+Shift+Delete clears a whole history, as in a web browser: axCalc's and axClipboard's history, axTerminal's transcript.
 
 The keys:
 
-- Delete, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Delete.
-- Delete, axClip, axMCP and axMedia: Remove.
-- Delete, axTask and axTemplate: Archive.
+- Delete, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Delete.
+- Delete, axClipboard, axMCP and axMedia: Remove.
+- Delete, axList and axTemplate: Archive.
 - Delete, axProcess: End process.
 - Delete, axChatLocal: Remove the kept conversation: Delete in Open a conversation's list.
 - Delete, axPass: To the Recycle Bin.
-- Ctrl+Delete, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Clear the filter.
+- Ctrl+Delete, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Clear the filter.
 - Ctrl+Delete, axCalc: Clear the field.
-- Ctrl+Shift+Delete, axCalc and axClip: Clear history.
+- Ctrl+Shift+Delete, axCalc and axClipboard: Clear history.
 - Ctrl+Shift+Delete, axTerminal: Clear transcript.
 
 ### Ctrl+Tab and Ctrl+Shift+Tab: move between panes
@@ -245,17 +245,17 @@ Ctrl+Tab goes to the next part of the window and Ctrl+Shift+Tab to the one befor
 
 The keys:
 
-- Ctrl+Tab, axAutomate, axMCP, axPass, axTask and axTemplate: Switch between the navigator and the detail pane.
+- Ctrl+Tab, axList, axMCP, axPass, axTemplate and axWorkflow: Switch between the navigator and the detail pane.
 - Ctrl+Tab, axCalc, axChatCloud, axChatLocal and axTerminal: Switch between the view and the field.
 - Ctrl+Tab, axMedia and axProcess: Back to the list.
 - Ctrl+Tab, axDown and axJSON: Between the text and the field under it.
-- Ctrl+Tab, axPreview: Between the text and the details.
+- Ctrl+Tab, axRead: Between the text and the details.
 - Ctrl+Tab, axFile: Switch between the list and the address field.
-- Ctrl+Shift+Tab, axAutomate, axMCP, axPass, axTask and axTemplate: Switch between the navigator and the detail pane.
+- Ctrl+Shift+Tab, axList, axMCP, axPass, axTemplate and axWorkflow: Switch between the navigator and the detail pane.
 - Ctrl+Shift+Tab, axCalc, axChatCloud, axChatLocal and axTerminal: Switch between the view and the field.
 - Ctrl+Shift+Tab, axMedia and axProcess: Back to the list.
 - Ctrl+Shift+Tab, axDown and axJSON: Between the text and the field under it.
-- Ctrl+Shift+Tab, axPreview: Between the text and the details.
+- Ctrl+Shift+Tab, axRead: Between the text and the details.
 - Ctrl+Shift+Tab, axFile: Switch between the list and the address field.
 
 ### The arrows, Page Up, Page Down, Tab, Shift+Tab and Backspace: move through what you are on
@@ -264,25 +264,25 @@ The arrows and Page Up and Page Down move through a list or a text, as in every 
 
 Windows' own keys, as in every program:
 
-- Backspace, axAutomate, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Up a level.
+- Backspace, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Up a level.
 - Backspace, axFile: Up one level.
-- Down arrow, axClip, axStart and axTemplate: Next match.
-- Left arrow, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Up a level.
-- Left arrow, axAutomate, axMCP, axPass, axTask and axTemplate: The previous value of the field.
+- Down arrow, axClipboard, axOpen and axTemplate: Next match.
+- Left arrow, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Up a level.
+- Left arrow, axList, axMCP, axPass, axTemplate and axWorkflow: The previous value of the field.
 - Left arrow, axProcess: Up to This computer.
-- Page Down, axClip, axStart and axTemplate: Page down.
-- Page Up, axClip, axStart and axTemplate: Page up.
-- Right arrow, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Into the list.
-- Right arrow, axAutomate, axMCP, axPass, axTask and axTemplate: The next value of the field.
-- Right arrow, axTask: Open it where it lives.
-- Tab, axAutomate, axMCP, axPass, axTask and axTemplate: To the detail pane.
-- Tab, axAutomate, axMCP, axPass, axTask and axTemplate: To the navigator.
+- Page Down, axClipboard, axOpen and axTemplate: Page down.
+- Page Up, axClipboard, axOpen and axTemplate: Page up.
+- Right arrow, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Into the list.
+- Right arrow, axList, axMCP, axPass, axTemplate and axWorkflow: The next value of the field.
+- Right arrow, axList: Open it where it lives.
+- Tab, axList, axMCP, axPass, axTemplate and axWorkflow: To the detail pane.
+- Tab, axList, axMCP, axPass, axTemplate and axWorkflow: To the navigator.
 - Tab, axCalc, axChatCloud, axChatLocal and axTerminal: Switch between the view and the field.
 - Tab, axFile: To the address field.
 - Tab, axFile: To the list.
-- Up arrow, axClip, axStart and axTemplate: Previous match.
-- Shift+Tab, axAutomate, axMCP, axPass, axTask and axTemplate: To the detail pane.
-- Shift+Tab, axAutomate, axMCP, axPass, axTask and axTemplate: To the navigator.
+- Up arrow, axClipboard, axOpen and axTemplate: Previous match.
+- Shift+Tab, axList, axMCP, axPass, axTemplate and axWorkflow: To the detail pane.
+- Shift+Tab, axList, axMCP, axPass, axTemplate and axWorkflow: To the navigator.
 - Shift+Tab, axCalc, axChatCloud, axChatLocal and axTerminal: Switch between the view and the field.
 - Shift+Tab, axFile: To the address field.
 - Shift+Tab, axFile: To the list.
@@ -293,34 +293,34 @@ Shift with an arrow, Home or End selects as it moves, as in every Windows list a
 
 The keys:
 
-- Shift+Space, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Select to here.
+- Shift+Space, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Select to here.
 
 Windows' own keys, as in every program:
 
 - Shift+Down arrow, axFile and axPass: Select to the next entry.
-- Shift+Down arrow, axProcess and axTask: Select to the next item.
+- Shift+Down arrow, axList and axProcess: Select to the next item.
 - Shift+Down arrow, axMedia: Select to the next file.
 - Shift+Down arrow, axMCP: Select to the next server.
 - Shift+Down arrow, axTemplate: Select to the next template.
-- Shift+Down arrow, axAutomate: Select to the next workflow.
+- Shift+Down arrow, axWorkflow: Select to the next workflow.
 - Shift+End, axFile and axPass: Select to the last entry.
-- Shift+End, axProcess and axTask: Select to the last item.
+- Shift+End, axList and axProcess: Select to the last item.
 - Shift+End, axMedia: Select to the last file.
 - Shift+End, axMCP: Select to the last server.
 - Shift+End, axTemplate: Select to the last template.
-- Shift+End, axAutomate: Select to the last workflow.
+- Shift+End, axWorkflow: Select to the last workflow.
 - Shift+Home, axFile and axPass: Select to the first entry.
-- Shift+Home, axProcess and axTask: Select to the first item.
+- Shift+Home, axList and axProcess: Select to the first item.
 - Shift+Home, axMedia: Select to the first file.
 - Shift+Home, axMCP: Select to the first server.
 - Shift+Home, axTemplate: Select to the first template.
-- Shift+Home, axAutomate: Select to the first workflow.
+- Shift+Home, axWorkflow: Select to the first workflow.
 - Shift+Up arrow, axFile and axPass: Select to the previous entry.
-- Shift+Up arrow, axProcess and axTask: Select to the previous item.
+- Shift+Up arrow, axList and axProcess: Select to the previous item.
 - Shift+Up arrow, axMedia: Select to the previous file.
 - Shift+Up arrow, axMCP: Select to the previous server.
 - Shift+Up arrow, axTemplate: Select to the previous template.
-- Shift+Up arrow, axAutomate: Select to the previous workflow.
+- Shift+Up arrow, axWorkflow: Select to the previous workflow.
 
 ### Ctrl+Plus and Ctrl+Minus: make the text larger or smaller
 
@@ -345,7 +345,7 @@ These keys belong to the window you are in. The pattern says what kind of thing 
 
 ### Ctrl+letter: act on what is selected
 
-Ctrl and a letter does something to what you are on, and the letter is the first letter of the command where it can be: Ctrl+I interrupts, Ctrl+K bookmarks the line, Ctrl+R runs or fetches. The keys every Windows program has (copy, paste, save, find) are the same here, and Ctrl+N makes a new one of what the window holds: a document in the editors, a session in axChatCloud and axTerminal, a window in axFile, axMedia and axPreview. In a text, Ctrl with NVDA's browse-mode letter jumps while you type: Ctrl+H the next heading, Ctrl+K a link.
+Ctrl and a letter does something to what you are on, and the letter is the first letter of the command where it can be: Ctrl+I interrupts, Ctrl+K bookmarks the line, Ctrl+R runs or fetches. The keys every Windows program has (copy, paste, save, find) are the same here, and Ctrl+N makes a new one of what the window holds: a document in the editors, a session in axChatCloud and axTerminal, a window in axFile, axMedia and axRead. In a text, Ctrl with NVDA's browse-mode letter jumps while you type: Ctrl+H the next heading, Ctrl+K a link.
 
 The keys:
 
@@ -355,109 +355,109 @@ The keys:
 - Ctrl+B, axTemplate: Open the browser.
 - Ctrl+D, axJSON: Next value.
 - Ctrl+D, axHelp: Put a picture file into the conversation.
-- Ctrl+D, axTask: Review due items.
-- Ctrl+E, axPreview: Edit in axDown.
-- Ctrl+E, axTask: Show in axFile.
+- Ctrl+D, axList: Review due items.
+- Ctrl+E, axRead: Edit in axDown.
+- Ctrl+E, axList: Show in axFile.
 - Ctrl+E, axProcess: Show program in axFile.
-- Ctrl+H, axTask: Hide done tasks.
+- Ctrl+H, axList: Hide done tasks.
 - Ctrl+I, axChatCloud and axTerminal: Interrupt.
 - Ctrl+I, axChatLocal: Stop the reply.
-- Ctrl+J, axTask: Edit the list's configuration.
-- Ctrl+J, axTask: Open in axJSON.
+- Ctrl+J, axList: Edit the list's configuration.
+- Ctrl+J, axList: Open in axJSON.
 - Ctrl+J, axTemplate: Open its file in axJSON.
-- Ctrl+J, axAutomate: The workflow's file as text.
+- Ctrl+J, axWorkflow: The workflow's file as text.
 - Ctrl+K, axCalc, axChatCloud, axChatLocal and axTerminal: Bookmark this line.
 - Ctrl+L, axPass: Lock.
 - Ctrl+M, axChatLocal: Background music on or off.
 - Ctrl+M, axJSON: Add a member.
 - Ctrl+M, axPass: Move to a group.
-- Ctrl+M, axTask: Move to a list.
-- Ctrl+M, axTask: Move to section.
+- Ctrl+M, axList: Move to a list.
+- Ctrl+M, axList: Move to section.
 - Ctrl+P, axJSON: Choose a value.
 - Ctrl+P, axChatCloud: Next permission mode.
 - Ctrl+Q, axFile: Add to axMedia's queue.
 - Ctrl+Q, axChatCloud: Claude's question again.
 - Ctrl+R, axJSON: Format.
-- Ctrl+R, axAutomate: Run.
+- Ctrl+R, axWorkflow: Run.
 - Ctrl+T, axFile: New text file.
 - Ctrl+U, axMedia: Faster.
 - Ctrl+U, axPass: Open URL.
 
 Windows' own keys, as in every program:
 
-- Ctrl+A, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Select all.
+- Ctrl+A, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Select all.
 - Ctrl+A, axPass: Select all entries.
 - Ctrl+A, axMCP: Select all of your servers.
 - Ctrl+C, axFile: Copy.
 - Ctrl+C, axProcess: Copy line.
 - Ctrl+C, axPass: Copy password.
-- Ctrl+C, axPreview: Copy the detail's value.
-- Ctrl+F, axCalc, axChatCloud, axChatLocal, axDown, axFile, axJSON, axPreview and axTerminal: Find.
-- Ctrl+F, axAutomate, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Find in the list.
-- Ctrl+N, axAutomate, axMCP, axPass, axTask and axTemplate: New item.
-- Ctrl+N, axFile, axMedia and axPreview: New window.
+- Ctrl+C, axRead: Copy the detail's value.
+- Ctrl+F, axCalc, axChatCloud, axChatLocal, axDown, axFile, axJSON, axRead and axTerminal: Find.
+- Ctrl+F, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Find in the list.
+- Ctrl+N, axList, axMCP, axPass, axTemplate and axWorkflow: New item.
+- Ctrl+N, axFile, axMedia and axRead: New window.
 - Ctrl+N, axDown and axJSON: New.
 - Ctrl+N, axChatCloud and axTerminal: New session.
 - Ctrl+N, axMCP: Add server.
 - Ctrl+N, axChatLocal: New conversation.
 - Ctrl+N, axPass: New entry.
 - Ctrl+N, axTemplate: New template.
-- Ctrl+O, axDown, axJSON and axPreview: Open.
+- Ctrl+O, axDown, axJSON and axRead: Open.
 - Ctrl+O, axMedia: Add files.
-- Ctrl+O, axAutomate: Open a folder of workflows.
+- Ctrl+O, axWorkflow: Open a folder of workflows.
 - Ctrl+O, axPass: Open database.
-- Ctrl+O, axStart: Open file location.
+- Ctrl+O, axOpen: Open file location.
 - Ctrl+O, axFile: Open folder.
-- Ctrl+O, axHelp: Open the last screenshot in axPreview.
+- Ctrl+O, axHelp: Open the last screenshot in axRead.
 - Ctrl+S, axDown and axJSON: Save.
 - Ctrl+S, axChatLocal: Save conversation as text.
 - Ctrl+S, axCalc: Save history.
 - Ctrl+V, axFile: Paste.
 - Ctrl+X, axFile: Cut.
 - Ctrl+Y, axDown and axJSON: Redo.
-- Ctrl+Z, axAutomate, axDown, axFile, axJSON, axMCP, axPass, axTask and axTemplate: Undo.
+- Ctrl+Z, axDown, axFile, axJSON, axList, axMCP, axPass, axTemplate and axWorkflow: Undo.
 
 Exceptions today, which do another kind of thing:
 
 - Ctrl+E, axJSON: Error.
-- Ctrl+H, axDown and axPreview: Heading.
-- Ctrl+I, axDown and axPreview: List item.
+- Ctrl+H, axDown and axRead: Heading.
+- Ctrl+I, axDown and axRead: List item.
 - Ctrl+I, axJSON: Item.
 - Ctrl+J, axJSON: Object.
-- Ctrl+K, axDown and axPreview: Link.
+- Ctrl+K, axDown and axRead: Link.
 - Ctrl+K, axJSON: Key.
-- Ctrl+L, axDown and axPreview: List.
+- Ctrl+L, axDown and axRead: List.
 - Ctrl+L, axJSON: Array.
 - Ctrl+M, axChatCloud and axTerminal: Background music on or off.
-- Ctrl+P, axDown and axPreview: Paragraph.
-- Ctrl+P, axClip: Pause recording.
-- Ctrl+Q, axDown and axPreview: Block quote.
-- Ctrl+T, axDown and axPreview: Table.
+- Ctrl+P, axDown and axRead: Paragraph.
+- Ctrl+P, axClipboard: Pause recording.
+- Ctrl+Q, axDown and axRead: Block quote.
+- Ctrl+T, axDown and axRead: Table.
 
 ### Ctrl+digit: the window's own numbered action
 
-Ctrl and a number is the window's own numbered action (SPEC AX-8.18 rule 3). In a text or a list with headings, Ctrl and a number from 1 to 6 goes to the next heading of that level; in axTask, Ctrl and a number from 1 to 9 runs that action key of the list.
+Ctrl and a number is the window's own numbered action (SPEC AX-8.18 rule 3). In a text or a list with headings, Ctrl and a number from 1 to 6 goes to the next heading of that level; in axList, Ctrl and a number from 1 to 9 runs that action key of the list.
 
 The keys:
 
-- Ctrl+1, axDown and axPreview: Heading level 1.
-- Ctrl+1, axTask: Action key 1.
-- Ctrl+1, axTask: Next heading level 1.
-- Ctrl+2, axDown and axPreview: Heading level 2.
-- Ctrl+2, axTask: Action key 2.
-- Ctrl+2, axTask: Next heading level 2.
-- Ctrl+3, axDown and axPreview: Heading level 3.
-- Ctrl+3, axTask: Action key 3.
-- Ctrl+3, axTask: Next heading level 3.
-- Ctrl+4, axDown and axPreview: Heading level 4.
-- Ctrl+4, axTask: Action key 4.
-- Ctrl+5, axDown and axPreview: Heading level 5.
-- Ctrl+5, axTask: Action key 5.
-- Ctrl+6, axDown and axPreview: Heading level 6.
-- Ctrl+6, axTask: Action key 6.
-- Ctrl+7, axTask: Action key 7.
-- Ctrl+8, axTask: Action key 8.
-- Ctrl+9, axTask: Action key 9.
+- Ctrl+1, axDown and axRead: Heading level 1.
+- Ctrl+1, axList: Action key 1.
+- Ctrl+1, axList: Next heading level 1.
+- Ctrl+2, axDown and axRead: Heading level 2.
+- Ctrl+2, axList: Action key 2.
+- Ctrl+2, axList: Next heading level 2.
+- Ctrl+3, axDown and axRead: Heading level 3.
+- Ctrl+3, axList: Action key 3.
+- Ctrl+3, axList: Next heading level 3.
+- Ctrl+4, axDown and axRead: Heading level 4.
+- Ctrl+4, axList: Action key 4.
+- Ctrl+5, axDown and axRead: Heading level 5.
+- Ctrl+5, axList: Action key 5.
+- Ctrl+6, axDown and axRead: Heading level 6.
+- Ctrl+6, axList: Action key 6.
+- Ctrl+7, axList: Action key 7.
+- Ctrl+8, axList: Action key 8.
+- Ctrl+9, axList: Action key 9.
 
 ### Ctrl+Shift+digit: go to the previous heading of that level
 
@@ -465,32 +465,32 @@ Adding Shift to Ctrl and a number goes backwards: the previous heading of that l
 
 The keys:
 
-- Ctrl+Shift+1, axDown and axPreview: Heading level 1.
-- Ctrl+Shift+1, axTask: Action key Shift+1.
-- Ctrl+Shift+1, axTask: Previous heading level 1.
-- Ctrl+Shift+2, axDown and axPreview: Heading level 2.
-- Ctrl+Shift+2, axTask: Action key Shift+2.
-- Ctrl+Shift+2, axTask: Previous heading level 2.
-- Ctrl+Shift+3, axDown and axPreview: Heading level 3.
-- Ctrl+Shift+3, axTask: Action key Shift+3.
-- Ctrl+Shift+3, axTask: Previous heading level 3.
-- Ctrl+Shift+4, axDown and axPreview: Heading level 4.
-- Ctrl+Shift+4, axTask: Action key Shift+4.
-- Ctrl+Shift+5, axDown and axPreview: Heading level 5.
-- Ctrl+Shift+5, axTask: Action key Shift+5.
-- Ctrl+Shift+6, axDown and axPreview: Heading level 6.
-- Ctrl+Shift+6, axTask: Action key Shift+6.
-- Ctrl+Shift+7, axTask: Action key Shift+7.
-- Ctrl+Shift+8, axTask: Action key Shift+8.
-- Ctrl+Shift+9, axTask: Action key Shift+9.
+- Ctrl+Shift+1, axDown and axRead: Heading level 1.
+- Ctrl+Shift+1, axList: Action key Shift+1.
+- Ctrl+Shift+1, axList: Previous heading level 1.
+- Ctrl+Shift+2, axDown and axRead: Heading level 2.
+- Ctrl+Shift+2, axList: Action key Shift+2.
+- Ctrl+Shift+2, axList: Previous heading level 2.
+- Ctrl+Shift+3, axDown and axRead: Heading level 3.
+- Ctrl+Shift+3, axList: Action key Shift+3.
+- Ctrl+Shift+3, axList: Previous heading level 3.
+- Ctrl+Shift+4, axDown and axRead: Heading level 4.
+- Ctrl+Shift+4, axList: Action key Shift+4.
+- Ctrl+Shift+5, axDown and axRead: Heading level 5.
+- Ctrl+Shift+5, axList: Action key Shift+5.
+- Ctrl+Shift+6, axDown and axRead: Heading level 6.
+- Ctrl+Shift+6, axList: Action key Shift+6.
+- Ctrl+Shift+7, axList: Action key Shift+7.
+- Ctrl+Shift+8, axList: Action key Shift+8.
+- Ctrl+Shift+9, axList: Action key Shift+9.
 
 ### Alt+digit: go to a place or view of the window
 
-Alt and a number goes to one of the window's main places or views: the first, the second, the third, in axChatCloud, axTerminal and axProcess; Alt+0 is All tasks in axTask. A place is never on Ctrl and a number.
+Alt and a number goes to one of the window's main places or views: the first, the second, the third, in axChatCloud, axTerminal and axProcess; Alt+0 is All tasks in axList. A place is never on Ctrl and a number.
 
 The keys:
 
-- Alt+0, axTask: All tasks.
+- Alt+0, axList: All tasks.
 - Alt+1, axChatCloud and axChatLocal: Message field.
 - Alt+1, axTerminal: Command field.
 - Alt+1, axProcess: Processes.
@@ -507,32 +507,32 @@ Adding Shift to Ctrl and a letter gives the reverse or the bigger form of that c
 
 The keys:
 
-- Ctrl+Shift+A, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Deselect all.
+- Ctrl+Shift+A, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Deselect all.
 - Ctrl+Shift+C, axCalc: Copy answer.
 - Ctrl+Shift+C, axFile: Copy path.
 - Ctrl+Shift+C, axFile: Copy paths.
 - Ctrl+Shift+D, axJSON: Previous value.
 - Ctrl+Shift+E, axJSON: Error.
-- Ctrl+Shift+F, axTask: Find in every list.
-- Ctrl+Shift+H, axDown and axPreview: Heading.
-- Ctrl+Shift+I, axDown and axPreview: List item.
+- Ctrl+Shift+F, axList: Find in every list.
+- Ctrl+Shift+H, axDown and axRead: Heading.
+- Ctrl+Shift+I, axDown and axRead: List item.
 - Ctrl+Shift+I, axJSON: Item.
 - Ctrl+Shift+J, axJSON: Object.
-- Ctrl+Shift+K, axDown and axPreview: Link.
+- Ctrl+Shift+K, axDown and axRead: Link.
 - Ctrl+Shift+K, axJSON: Key.
-- Ctrl+Shift+L, axDown and axPreview: List.
+- Ctrl+Shift+L, axDown and axRead: List.
 - Ctrl+Shift+L, axJSON: Array.
-- Ctrl+Shift+N, axAutomate, axMCP, axPass and axTask: New list.
+- Ctrl+Shift+N, axList, axMCP, axPass and axWorkflow: New list.
 - Ctrl+Shift+N, axPass: New group.
 - Ctrl+Shift+O, axMedia: Add folder.
-- Ctrl+Shift+P, axDown and axPreview: Paragraph.
-- Ctrl+Shift+Q, axDown and axPreview: Block quote.
+- Ctrl+Shift+P, axDown and axRead: Paragraph.
+- Ctrl+Shift+Q, axDown and axRead: Block quote.
 - Ctrl+Shift+S, axDown and axJSON: Save as.
 - Ctrl+Shift+S, axMCP: Stop.
-- Ctrl+Shift+T, axDown and axPreview: Table.
-- Ctrl+Shift+T, axTask: New list from a template.
+- Ctrl+Shift+T, axDown and axRead: Table.
+- Ctrl+Shift+T, axList: New list from a template.
 - Ctrl+Shift+U, axMedia: Slower.
-- Ctrl+Shift+V, axPreview: Read the clipboard's picture.
+- Ctrl+Shift+V, axRead: Read the clipboard's picture.
 - Ctrl+Shift+Z, axDown and axJSON: Redo.
 
 Exceptions today, which do another kind of thing:
@@ -543,57 +543,57 @@ Exceptions today, which do another kind of thing:
 
 ### Enter with Ctrl, Shift or Alt: another form of open or confirm
 
-Enter with a modifier is another way of opening or saying yes. Ctrl+Enter does the most frequent action where you are: it sends the message or the command, commits, saves a form or a text, adds a new list item or section in axDown, marks a task done in axTask, pauses and resumes in axMedia, copies the password in axPass, ends a process in axProcess after its question, runs a workflow in axAutomate, opens the conversation in axHelp, or previews in axFile. Shift+Enter opens what you are on another way, such as a preview. In a text of several lines Alt+Enter adds a new line after the paragraph and puts the cursor on it, and Alt+Shift+Enter one at the end of the text (SPEC AX-8.19). In axFile's lists Alt+Enter shows the properties, and Ctrl+Shift+Enter starts a program as administrator, as everywhere in Windows; in axChatCloud it sends the queued messages now, another form of Ctrl+Enter.
+Enter with a modifier is another way of opening or saying yes. Ctrl+Enter does the most frequent action where you are: it sends the message or the command, commits, saves a form or a text, adds a new list item or section in axDown, marks a task done in axList, pauses and resumes in axMedia, copies the password in axPass, ends a process in axProcess after its question, runs a workflow in axWorkflow, opens the conversation in axHelp, or previews in axFile. Shift+Enter opens what you are on another way, such as a preview. In a text of several lines Alt+Enter adds a new line after the paragraph and puts the cursor on it, and Alt+Shift+Enter one at the end of the text (SPEC AX-8.19). In axFile's lists Alt+Enter shows the properties, and Ctrl+Shift+Enter starts a program as administrator, as everywhere in Windows; in axChatCloud it sends the queued messages now, another form of Ctrl+Enter.
 
 The keys:
 
 - Ctrl+Enter, axChatCloud and axChatLocal: Send the message.
 - Ctrl+Enter, axTemplate: Copy its text.
 - Ctrl+Enter, axPass: Copy password.
-- Ctrl+Enter, axTask: Done or not done.
+- Ctrl+Enter, axList: Done or not done.
 - Ctrl+Enter, axProcess: End process.
 - Ctrl+Enter, axDown: New section or list item.
 - Ctrl+Enter, axHelp: Open the conversation.
 - Ctrl+Enter, axMedia: Play, pause or resume.
 - Ctrl+Enter, axFile: Preview.
 - Ctrl+Enter, axTemplate: Put in, with that program's selection.
-- Ctrl+Enter, axAutomate: Run.
+- Ctrl+Enter, axWorkflow: Run.
 - Ctrl+Enter, axJSON: Save.
 - Ctrl+Enter, axTerminal: Send the command.
-- Shift+Enter, axClip: Copy without pasting.
+- Shift+Enter, axClipboard: Copy without pasting.
 - Shift+Enter, axTemplate: Copy without putting in.
 - Shift+Enter, axFile: Preview.
 
 Windows' own keys, as in every program:
 
-- Ctrl+Shift+Enter, axStart: Start as administrator.
+- Ctrl+Shift+Enter, axOpen: Start as administrator.
 - Alt+Enter, axFile: Properties.
 
 ### Ctrl or Ctrl+Shift with an arrow, Ctrl with Home, End, Page Up or Page Down: move by the unit, or with Shift by its parent; Page to the parent's edge
 
-Ctrl with an arrow moves by the unit of what you are in, and Ctrl and Shift with it by the unit's parent (the maintainer's rule of 2026-11-30, SPEC AX-8.18 and AX-8.19). In a text, Ctrl+Up and Ctrl+Down go by the whole line, however word wrap shows it, and Ctrl+Shift+Up and Ctrl+Shift+Down by paragraph; in a list of sections, Ctrl+Shift+Up and Ctrl+Shift+Down go to the previous and the next section; in a form, Ctrl+Up and Ctrl+Down go between the fields. In a Markdown file in axDown and axPreview, the parent is the heading: Ctrl+Shift+Up and Ctrl+Shift+Down go to the previous and the next heading, as Ctrl+Shift+H and Ctrl+H, and the paragraph has its letter, Ctrl+P. Ctrl with Page Up or Page Down goes to the start or the end of the parent, the paragraph in a text, the heading section in a Markdown file in axDown and axPreview, and in every list the first or the last item of the section. This is one of the two families of moving keys (the maintainer, 2026-11-30): the arrows move by the structure where the cursor is; the letters with Ctrl, NVDA's browse-mode letters, go to the next thing of a kind, and with Ctrl and Shift the previous. Ctrl+Left and Ctrl+Right go by word in a text and back and forward 15 seconds in a recording; Ctrl+Home and Ctrl+End go to the first and the last; Ctrl+Shift+Left and Ctrl+Shift+Right the previous or the next file in axMedia.
+Ctrl with an arrow moves by the unit of what you are in, and Ctrl and Shift with it by the unit's parent (the maintainer's rule of 2026-11-30, SPEC AX-8.18 and AX-8.19). In a text, Ctrl+Up and Ctrl+Down go by the whole line, however word wrap shows it, and Ctrl+Shift+Up and Ctrl+Shift+Down by paragraph; in a list of sections, Ctrl+Shift+Up and Ctrl+Shift+Down go to the previous and the next section; in a form, Ctrl+Up and Ctrl+Down go between the fields. In a Markdown file in axDown and axRead, the parent is the heading: Ctrl+Shift+Up and Ctrl+Shift+Down go to the previous and the next heading, as Ctrl+Shift+H and Ctrl+H, and the paragraph has its letter, Ctrl+P. Ctrl with Page Up or Page Down goes to the start or the end of the parent, the paragraph in a text, the heading section in a Markdown file in axDown and axRead, and in every list the first or the last item of the section. This is one of the two families of moving keys (the maintainer, 2026-11-30): the arrows move by the structure where the cursor is; the letters with Ctrl, NVDA's browse-mode letters, go to the next thing of a kind, and with Ctrl and Shift the previous. Ctrl+Left and Ctrl+Right go by word in a text and back and forward 15 seconds in a recording; Ctrl+Home and Ctrl+End go to the first and the last; Ctrl+Shift+Left and Ctrl+Shift+Right the previous or the next file in axMedia.
 
 The keys:
 
 - Ctrl+Down arrow, axJSON: Next sibling.
-- Ctrl+End, axClip, axStart and axTemplate: Last match.
-- Ctrl+Home, axClip, axStart and axTemplate: First match.
+- Ctrl+End, axClipboard, axOpen and axTemplate: Last match.
+- Ctrl+Home, axClipboard, axOpen and axTemplate: First match.
 - Ctrl+Left arrow, axMedia: Back 15 seconds.
-- Ctrl+Page Down, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Last item of the section.
-- Ctrl+Page Down, axDown and axPreview: End of the heading section.
+- Ctrl+Page Down, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Last item of the section.
+- Ctrl+Page Down, axDown and axRead: End of the heading section.
 - Ctrl+Page Down, axJSON: Last sibling.
-- Ctrl+Page Up, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: First item of the section.
-- Ctrl+Page Up, axDown and axPreview: Start of the heading section.
+- Ctrl+Page Up, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: First item of the section.
+- Ctrl+Page Up, axDown and axRead: Start of the heading section.
 - Ctrl+Page Up, axJSON: First sibling.
 - Ctrl+Right arrow, axMedia: Forward 15 seconds.
 - Ctrl+Up arrow, axJSON: Previous sibling.
-- Ctrl+Shift+Down arrow, axAutomate, axMCP, axMedia, axPass, axProcess and axTask: Next section.
-- Ctrl+Shift+Down arrow, axDown and axPreview: Heading.
+- Ctrl+Shift+Down arrow, axList, axMCP, axMedia, axPass, axProcess and axWorkflow: Next section.
+- Ctrl+Shift+Down arrow, axDown and axRead: Heading.
 - Ctrl+Shift+Down arrow, axJSON: Next sibling of the parent.
 - Ctrl+Shift+Left arrow, axMedia: Previous file.
 - Ctrl+Shift+Right arrow, axMedia: Next file.
-- Ctrl+Shift+Up arrow, axAutomate, axMCP, axMedia, axPass, axProcess and axTask: Previous section.
-- Ctrl+Shift+Up arrow, axDown and axPreview: Heading.
+- Ctrl+Shift+Up arrow, axList, axMCP, axMedia, axPass, axProcess and axWorkflow: Previous section.
+- Ctrl+Shift+Up arrow, axDown and axRead: Heading.
 - Ctrl+Shift+Up arrow, axJSON: Previous sibling of the parent.
 
 ### Alt or Alt+Shift with an arrow, Page Up or Page Down: act on what you are on: moving it, or its choices
@@ -602,13 +602,13 @@ Alt with an arrow acts on what you are on, and Alt and Shift with it on its pare
 
 The keys:
 
-- Alt+Down arrow, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item down.
+- Alt+Down arrow, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Move the item down.
 - Alt+Down arrow, axDown: Line down.
-- Alt+Down arrow, axTask: Move down in the list.
+- Alt+Down arrow, axList: Move down in the list.
 - Alt+Down arrow, axTerminal: Recent commands.
 - Alt+Down arrow, axFile: The next completion.
 - Alt+Down arrow, axJSON: Value down.
-- Shift+Alt+Down arrow, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section down.
+- Shift+Alt+Down arrow, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Move the section down.
 - Shift+Alt+Down arrow, axJSON: Parent down.
 - Shift+Alt+Down arrow, axDown: Section down.
 - Alt+Left arrow, axFile: Back a level.
@@ -616,18 +616,18 @@ The keys:
 - Alt+Left arrow, axJSON: Value out of its parent.
 - Shift+Alt+Left arrow, axDown: Heading shallower.
 - Shift+Alt+Left arrow, axJSON: Parent out of its own parent.
-- Alt+Page Down, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item to the bottom of its section.
+- Alt+Page Down, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Move the item to the bottom of its section.
 - Alt+Page Down, axDown: Line to the bottom of the section.
-- Alt+Page Down, axTask: Move to the bottom of the list.
+- Alt+Page Down, axList: Move to the bottom of the list.
 - Alt+Page Down, axJSON: Value last.
-- Shift+Alt+Page Down, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section last.
+- Shift+Alt+Page Down, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Move the section last.
 - Shift+Alt+Page Down, axJSON: Parent last.
 - Shift+Alt+Page Down, axDown: Section last among its level.
-- Alt+Page Up, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item to the top of its section.
+- Alt+Page Up, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Move the item to the top of its section.
 - Alt+Page Up, axDown: Line to the top of the section.
-- Alt+Page Up, axTask: Move to the top of the list.
+- Alt+Page Up, axList: Move to the top of the list.
 - Alt+Page Up, axJSON: Value first.
-- Shift+Alt+Page Up, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section first.
+- Shift+Alt+Page Up, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Move the section first.
 - Shift+Alt+Page Up, axJSON: Parent first.
 - Shift+Alt+Page Up, axDown: Section first among its level.
 - Alt+Right arrow, axFile: Into the completed folder.
@@ -635,12 +635,12 @@ The keys:
 - Alt+Right arrow, axJSON: Value into the one before.
 - Shift+Alt+Right arrow, axDown: Heading deeper.
 - Shift+Alt+Right arrow, axJSON: Parent into the one before.
-- Alt+Up arrow, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item up.
+- Alt+Up arrow, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Move the item up.
 - Alt+Up arrow, axDown: Line up.
-- Alt+Up arrow, axTask: Move up in the list.
+- Alt+Up arrow, axList: Move up in the list.
 - Alt+Up arrow, axFile: The previous completion.
 - Alt+Up arrow, axJSON: Value up.
-- Shift+Alt+Up arrow, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section up.
+- Shift+Alt+Up arrow, axFile, axList, axMCP, axMedia, axPass, axProcess, axTemplate and axWorkflow: Move the section up.
 - Shift+Alt+Up arrow, axJSON: Parent up.
 - Shift+Alt+Up arrow, axDown: Section up.
 
@@ -650,7 +650,7 @@ Where you read and do not type (a text in navigation mode, a preview), a letter 
 
 The keys:
 
-- L, axPreview: Say the line.
+- L, axRead: Say the line.
 
 ## Keys in no group yet
 

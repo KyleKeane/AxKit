@@ -1,5 +1,5 @@
 # Workflow: Hold a key down on a question's answers and have it answer nothing
-# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axWorkflow's window does not); no Claude Code, no network and no model.
 # axChatCloud, bundle docs/axKit/SPEC.md AX-6.4. A key held down sends one press and then its repeats: in the list of a
 # question's answers the press meets the list's hold as any press does, and the repeats answer nothing, held or not,
 # so that a key held a moment too long never chooses an answer by itself (AnswerKeys.IsRepeat; src/AxKit.Forms
@@ -11,7 +11,7 @@ file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream choices %*
-start claude {temp}\st --claude {temp}\claude.cmd
+start chatcloud {temp}\st --claude {temp}\claude.cmd
 expect said Start Claude Code in this folder?
 wait 1500
 keys tab

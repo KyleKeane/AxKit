@@ -12,7 +12,7 @@ The window is called "This computer, axProcess (axKit Tools: none)", the end in 
 
 ## The three lists
 
-The computer has three lists here: Processes, Services and Startup. The window starts inside Processes. Left, or Backspace, goes up to "This computer", where the three lists are three rows, each with its count; Right, or Enter, on one goes into it. Alt+1, Alt+2 and Alt+3 go straight into a list from anywhere. It works like the lists of axTask.
+The computer has three lists here: Processes, Services and Startup. The window starts inside Processes. Left, or Backspace, goes up to "This computer", where the three lists are three rows, each with its count; Right, or Enter, on one goes into it. Alt+1, Alt+2 and Alt+3 go straight into a list from anywhere. It works like the lists of axList.
 
 - **Processes** (Alt+1): every running program, "chrome, 350 MB, 3% CPU, process 9120": its name, the memory it uses, its share of the processor over the last second, and its process ID. The largest first; View, Sort processes by, changes the order to processor or name.
 - **Services** (Alt+2): every Windows service, "Windows Update (wuauserv), running, manual": its name, its short name, whether it runs, and how it starts.
@@ -42,7 +42,7 @@ After each of them the list stays where you were; after a removal you are on the
 
 Entries that read "computer's Run key" or "all users' Startup folder" are set for every user of the computer. Changing them needs administrator rights, which axProcess does not have and does not ask for; it says so and changes nothing. Turn those off in Windows' own places: Task Manager's Startup apps tab, or Settings, Apps, Startup.
 
-Apps from the Microsoft Store start at sign-in in their own way, and Startup lists them too, by the name Windows' Startup apps page gives them: "Contoso Notes, enabled, Store app". axKit's own axStart, axClip and axHelp are among them when axKit came from the Store. Turn off and Turn on work on them as on the others; Enter shows the app's package and its task. Such an entry cannot be removed, since it belongs to the app and goes when the app is uninstalled: Delete says so and changes nothing. An entry that reads "enabled by a policy" or "disabled by a policy" is held by a policy of this computer, and axProcess leaves it as it is.
+Apps from the Microsoft Store start at sign-in in their own way, and Startup lists them too, by the name Windows' Startup apps page gives them: "Contoso Notes, enabled, Store app". axKit's own axOpen, axClipboard and axHelp are among them when axKit came from the Store. Turn off and Turn on work on them as on the others; Enter shows the app's package and its task. Such an entry cannot be removed, since it belongs to the app and goes when the app is uninstalled: Delete says so and changes nothing. An entry that reads "enabled by a policy" or "disabled by a policy" is held by a policy of this computer, and axProcess leaves it as it is.
 
 Some programs write their entry again every time they run. If a removed program is back in the list later, use Turn off instead, which such programs leave alone.
 

@@ -7,7 +7,7 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// What a sensitive app's notices give the recent actions (docs/axKit/mcp.md MC-4.6; docs/axPass/SPEC.md PW-4.6): the
-/// recent actions go to AI help and the fuller report, so every notice of axClip, axPass and axChatLocal is recorded by
+/// recent actions go to AI help and the fuller report, so every notice of axClipboard, axPass and axChatLocal is recorded by
 /// fixed words of the code's own, never by a title that names an entry, a group, a database, a clipboard item or a
 /// connection. Read off the sources: every <c>Recorded =</c> and <c>recorded:</c> of the three apps' folders is a
 /// string literal without holes, a constant the same file declares (or the window base's <c>FailTitle</c>), a constant

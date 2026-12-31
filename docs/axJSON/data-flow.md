@@ -21,12 +21,12 @@ every place in full: `docs/axKit/data-map.md`; every call in full: `docs/axKit/o
 ### clipboard-picture
 
 - What: The picture on the clipboard, saved for the viewer to read at Read the clipboard's picture.
-- Where: %LOCALAPPDATA%\AxKit\axPreview\clipboard-<time>.png (TextEditorForm.ReadClipboardPicture)
+- Where: %LOCALAPPDATA%\AxKit\axRead\clipboard-<time>.png (TextEditorForm.ReadClipboardPicture)
 - Kind: temporary, a file axKit makes for a moment or for a program it starts, under the temporary folder or its own local folder.
 - Personal: yes: whatever the picture shows.
 - Protection: axKit's own file at a place it chose (ToolDoor.WriteOwnFile): refused in a run through axKit Tools the user was not asked about.
 - Kept: until the window that read it closes; what a window that ended badly left is deleted when a window next starts.
-- Also written by: axDown and axPreview.
+- Also written by: axDown and axRead.
 
 Besides, axJSON writes what every app writes: app-settings, bundle-settings, recently-closed, ai-help-settings, tools-settings, app-keys, theme, sounds-names, unreadable-settings-copy, consent, reports, reports-settings, log, event-log, tools-log, list-copies, ai-working-folder, claude-code-files, updates, old-program-files, store-first-start and earlier-folders.
 

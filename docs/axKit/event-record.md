@@ -36,7 +36,7 @@ started or stopped, or words handed to the screen reader. A sound and its words 
 | `v` | integer | yes | The format's number: 1. |
 | `seq` | integer | yes | A count that rises by one with each record of one window's process. A gap means records were lost. |
 | `time` | string | yes | When it happened: UTC, ISO 8601, with milliseconds. |
-| `app` | string | yes | The app's name, as its title shows it: `axFile`, `axTask`, `axChatCloud`. |
+| `app` | string | yes | The app's name, as its title shows it: `axFile`, `axList`, `axChatCloud`. |
 | `pid` | integer | yes | The process of the window. Two windows of one app differ by it. |
 | `turn` | integer | yes | A count of the window's own steps. A sound and the words that belong to it carry the same number. |
 | `kind` | string | yes | The kind of event, by its id: `edge`, `refused`, `line`, `program-asks`, `turn-done`. The 55 ids, each with what it means, are in `docs/axKit/families.md`. |
@@ -72,14 +72,14 @@ The classes are the ones of `docs/axKit/families.json`. The examples are made up
 Words alone: a command that says its result.
 
 ```json
-{"v":1,"seq":413,"time":"2026-12-18T14:40:03.020Z","app":"axTask","pid":9876,"turn":5101,"kind":"said","class":"result","source":"user","words":"3 of 12 done","interrupt":false}
+{"v":1,"seq":413,"time":"2026-12-18T14:40:03.020Z","app":"axList","pid":9876,"turn":5101,"kind":"said","class":"result","source":"user","words":"3 of 12 done","interrupt":false}
 ```
 
 Both, as two records of one turn: a command that is refused.
 
 ```json
-{"v":1,"seq":88,"time":"2026-12-18T14:41:10.004Z","app":"axTask","pid":9876,"turn":5520,"kind":"refused","class":"result","source":"user","sound":"Edge"}
-{"v":1,"seq":89,"time":"2026-12-18T14:41:10.006Z","app":"axTask","pid":9876,"turn":5520,"kind":"refused","class":"result","source":"user","words":"Select an item first","interrupt":true}
+{"v":1,"seq":88,"time":"2026-12-18T14:41:10.004Z","app":"axList","pid":9876,"turn":5520,"kind":"refused","class":"result","source":"user","sound":"Edge"}
+{"v":1,"seq":89,"time":"2026-12-18T14:41:10.006Z","app":"axList","pid":9876,"turn":5520,"kind":"refused","class":"result","source":"user","words":"Select an item first","interrupt":true}
 ```
 
 **`arrival`, something arrived.** A line of output from the program underneath, with its tick.
@@ -139,7 +139,7 @@ axKit's waves as files is question 3.
 
 ## 5. What is never sent
 
-- The words of the three apps that hold what is private: axPass (passwords), axClip (the clipboard's history)
+- The words of the three apps that hold what is private: axPass (passwords), axClipboard (the clipboard's history)
   and axChatLocal (a conversation with a model on the user's own computer). Their kinds and sounds are sent, with
   `withheld`.
 - The words of any window while it shows something axKit also keeps from AI assistants: a question that names a

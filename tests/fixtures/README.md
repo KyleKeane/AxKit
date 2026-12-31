@@ -30,4 +30,4 @@ Review every recording before committing it: folder paths include the user name,
 
 ## Other files
 
-- `picture-text.png` (2026-11-09): a picture drawn with two lines of text, "Hello from axKit" and "Second line 2026", for axPreview's picture renderer (`tests/AxPreview.Tests/PictureTextTests`): Windows' reader must find both lines when this Windows has a recognition language.
+- `picture-text.png` (2026-11-09): a picture drawn with two lines of text, "Hello from axKit" and "Second line 2026", for axRead's picture renderer (`tests/AxRead.Tests/PictureTextTests`): Windows' reader must find both lines when this Windows has a recognition language.

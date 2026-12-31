@@ -79,10 +79,10 @@ public sealed class BundleHelpTests
     {
         string[] texts =
         [
-            AxCalc.HelpText.Shortcuts, AxChatCloud.HelpText.Shortcuts, AxClip.HelpText.Shortcuts, AxDown.HelpText.Shortcuts,
+            AxCalc.HelpText.Shortcuts, AxChatCloud.HelpText.Shortcuts, AxClipboard.HelpText.Shortcuts, AxDown.HelpText.Shortcuts,
             AxFile.HelpText.Shortcuts, AxJSON.HelpText.Shortcuts, AxMedia.HelpText.Shortcuts,
-            AxPass.HelpText.Shortcuts, AxPreview.HelpText.Shortcuts, AxProcess.HelpText.Shortcuts, AxStart.HelpText.Shortcuts,
-            AxTask.HelpText.Shortcuts, AxTerminal.HelpText.Shortcuts,
+            AxPass.HelpText.Shortcuts, AxRead.HelpText.Shortcuts, AxProcess.HelpText.Shortcuts, AxOpen.HelpText.Shortcuts,
+            AxList.HelpText.Shortcuts, AxTerminal.HelpText.Shortcuts,
         ];
         foreach (var text in texts)
         {

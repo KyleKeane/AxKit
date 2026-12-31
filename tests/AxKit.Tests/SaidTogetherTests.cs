@@ -21,7 +21,7 @@ public class SaidTogetherTests
     {
         // mcp.md MC-7.5: a command's own words after the words that say who ran it, its full stop included.
         const string words = "Block quote, A block quote, line one.";
-        Assert.Equal(McpRun.Said("axAutomate", "Block quote") + ". " + words, SaidTogether.Sentence([McpRun.Said("axAutomate", "Block quote"), words]));
+        Assert.Equal(McpRun.Said("axWorkflow", "Block quote") + ". " + words, SaidTogether.Sentence([McpRun.Said("axWorkflow", "Block quote"), words]));
         Assert.Equal("Ready. Sent.", SaidTogether.Sentence(["Ready.", "Sent."]));
         Assert.Equal("Sent.", SaidTogether.Sentence(["Sent."]));
     }

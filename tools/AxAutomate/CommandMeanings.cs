@@ -1,7 +1,7 @@
 using System.Text.Json;
 using AxKit.Core;
 
-namespace AxAutomate.Core;
+namespace AxWorkflow.Core;
 
 /// <summary>
 /// A command name that several apps share and that does not mean one thing among them (docs/axKit/command-language.md
@@ -17,7 +17,7 @@ public sealed record CommandException(string Name, string Differs, string Reason
 /// One command name means one thing across apps (docs/axKit/command-language.md CL-7.3; the maintainer's decision of
 /// 2026-11-25): the commands of the inventory (<see cref="CommandInventory"/>) that several apps call by the same
 /// canonical name have one mark and, where they have a chord, one chord; or the name is a listed exception, with its
-/// reason. Pure; <c>tests/AxAutomate.Tests/CommandMeaningsTests</c> holds the inventory to the list. Which family a
+/// reason. Pure; <c>tests/AxWorkflow.Tests/CommandMeaningsTests</c> holds the inventory to the list. Which family a
 /// chord belongs to is not asked here: it waits on the families (CL-7.2).
 /// </summary>
 public static class CommandMeanings

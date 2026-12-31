@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace AxAutomate.Core;
+namespace AxWorkflow.Core;
 
 /// <summary>
 /// A node of the map from which a waypoint of its window takes more than two actions (WG-3.1): the app, the node, the

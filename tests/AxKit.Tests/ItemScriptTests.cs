@@ -70,7 +70,7 @@ public sealed class ItemScriptTests
         [.. Directory.GetFiles(lists, "*.json").Where(path => !Path.GetFileName(path).Equals(ListConfig.FileName, StringComparison.OrdinalIgnoreCase))];
 
     [Fact]
-    public void A_new_item_has_the_lists_fields_and_axTasks_file_name_and_a_second_of_that_name_is_refused()
+    public void A_new_item_has_the_lists_fields_and_axLists_file_name_and_a_second_of_that_name_is_refused()
     {
         using var temp = new TempFolder("axkit-item-script");
         // A note with what a writer of JSON must get right: a quote, a backslash, a line end, an apostrophe, a
@@ -80,14 +80,14 @@ public sealed class ItemScriptTests
         Assert.Equal(0, result.ExitCode);
         Assert.Contains("new item: " + Title, result.Output, StringComparison.Ordinal);
 
-        // The file is named as axTask names it: the colon a space, no full stop at the end.
+        // The file is named as axList names it: the colon a space, no full stop at the end.
         var file = Path.Combine(temp.Path, ItemFiles.FileStem(Title) + ".json");
         Assert.True(File.Exists(file), "the item's file is not named by ItemFiles.FileStem");
         var bytes = File.ReadAllBytes(file);
         Assert.NotEqual(0xEF, bytes[0]);
 
         // The lists' one shape: the link first, the Title, then the list's fields in the list's order; and the file
-        // to the letter as axTask writes it, so that it reads the same whoever wrote it last.
+        // to the letter as axList writes it, so that it reads the same whoever wrote it last.
         var text = File.ReadAllText(file);
         var item = FlatItem.Parse(text);
         Assert.Equal(ListConfig.FileName, item.Schema);
@@ -123,7 +123,7 @@ public sealed class ItemScriptTests
         Assert.Contains("no configuration that reads", none.Output, StringComparison.Ordinal);
         Assert.Empty(Directory.GetFiles(temp.Path));
 
-        // The earlier format: both scripts say that axTask converts it, and write nothing.
+        // The earlier format: both scripts say that axList converts it, and write nothing.
         File.WriteAllText(Path.Combine(temp.Path, "list.json"), """{ "format": "axkit-list 1", "fields": [], "new item": [] }""");
         var earlier = Script("item.ps1", temp.Path, "done", "-Name", "anything");
         Assert.Equal(1, earlier.ExitCode);
@@ -137,7 +137,7 @@ public sealed class ItemScriptTests
     public void A_value_the_file_does_not_hold_yet_is_written_where_the_list_has_its_field()
     {
         // An item shows a field of its list as empty until it is given a value (hide, keep, restore): the scripts
-        // write the first value where axTask would, and leave a value the list does not name where it is.
+        // write the first value where axList would, and leave a value the list does not name where it is.
         using var temp = new TempFolder("axkit-item-script");
         PrioritiesList(temp.Path);
         var file = Path.Combine(temp.Path, "Sparse.json");
@@ -213,7 +213,7 @@ public sealed class ItemScriptTests
         Assert.True(File.Exists(Path.Combine(archive, ListConfig.FileName)));
         Assert.True(Field(Items(archive)[0], "Done").GetBoolean());
 
-        // A second done item of the same name gets axTask's next free name.
+        // A second done item of the same name gets axList's next free name.
         Assert.Equal(0, NewItem(lists, Title).ExitCode);
         Assert.Equal(0, Script("item.ps1", lists, "done", "-Name", "says its length").ExitCode);
         Assert.Equal(0, Script("item.ps1", lists, "archive").ExitCode);
@@ -400,7 +400,7 @@ public sealed class ItemScriptTests
         Assert.Equal("2026-12-03T14:00", item.Text("Reviewed"));
         Assert.False(FieldTypes.IsTrue(item.Value("Done")));
         Assert.Equal("""{"Link":"Other item.json"}""", item.Value("Details")!.ToJsonString());
-        // Written to the letter as axTask writes it, a level below a field included.
+        // Written to the letter as axList writes it, a level below a field included.
         Assert.Equal(item.ToText(), File.ReadAllText(file));
 
         // Refused in ItemChange's own words, and nothing written.
@@ -428,7 +428,7 @@ public sealed class ItemScriptTests
             Assert.Equal(["Not written: " + words + "."], Lines(result));
         }
 
-        Assert.Equal(["Not written: the Title is changed in axTask, which renames the item's file with it."], Lines(Script("item.ps1", lists, "set", "-Name", "says its length", "-Field", "title", "-Value", "x")));
+        Assert.Equal(["Not written: the Title is changed in axList, which renames the item's file with it."], Lines(Script("item.ps1", lists, "set", "-Name", "says its length", "-Field", "title", "-Value", "x")));
         Assert.Equal(1, Script("item.ps1", lists, "set", "-Name", "says its length", "-Field", "Due").ExitCode);
         Assert.Equal(before, File.ReadAllBytes(file));
 
@@ -503,40 +503,40 @@ public sealed class ItemScriptTests
         Assert.Contains("'^target dates: '", session, StringComparison.Ordinal);
     }
 
-    // ---- The timeline: item.ps1 timeline (docs/axTask/SPEC.md TK-4.13; the maintainer, 2026-12-03) ----
+    // ---- The timeline: item.ps1 timeline (docs/axList/SPEC.md TK-4.13; the maintainer, 2026-12-03) ----
 
     /// <summary>
-    /// What item.ps1 timeline prints for a list, worked out by axTask's own rules (AxTask.Core Timeline, over the items
-    /// as axTask reads them): the script lays the list in its own words, and the two must give one result.
+    /// What item.ps1 timeline prints for a list, worked out by axList's own rules (AxList.Core Timeline, over the items
+    /// as axList reads them): the script lays the list in its own words, and the two must give one result.
     /// </summary>
-    private static string[] TimelineByAxTask(string lists, DateOnly today)
+    private static string[] TimelineByAxList(string lists, DateOnly today)
     {
-        var level = AxTask.Core.ItemFolder.Read(lists);
+        var level = AxList.Core.ItemFolder.Read(lists);
         var config = ListConfig.Parse(File.ReadAllText(Path.Combine(lists, ListConfig.FileName)));
-        var settings = AxTask.Core.Timeline.SettingsOf(config);
-        var entries = AxTask.Core.Timeline.Of([.. level.Items.Select(item => item.Document)], settings, today);
+        var settings = AxList.Core.Timeline.SettingsOf(config);
+        var entries = AxList.Core.Timeline.Of([.. level.Items.Select(item => item.Document)], settings, today);
         var lines = new List<string>();
         foreach (var (entry, at) in entries.Select((entry, at) => (entry, at)))
         {
             var document = level.Items[entry.Item].Document;
             var place = entry.Place;
             var priority = FieldTypes.TextOf(document.Fields[document.IndexOf("Priority")].Value);
-            var estimate = AxTask.Core.Timeline.EstimateOf(document);
+            var estimate = AxList.Core.Timeline.EstimateOf(document);
             var timing = place.Expected is not { } expected
-                ? place.Before == 0 ? "no work before it" : $"{AxTask.Core.Timeline.HoursSaid(place.Before)} of work before it"
-                : place.Due is { } due ? AxTask.Core.Timeline.DueSentence(due, expected, FieldTypes.DateText) : "expected " + FieldTypes.DateText(expected);
-            lines.Add($"{at + 1}. {document.Title}: {(priority.Length > 0 ? priority : "no priority")}, {(estimate is { } hours ? AxTask.Core.Timeline.HoursSaid(hours) : "no estimate")}, {timing}");
+                ? place.Before == 0 ? "no work before it" : $"{AxList.Core.Timeline.HoursSaid(place.Before)} of work before it"
+                : place.Due is { } due ? AxList.Core.Timeline.DueSentence(due, expected, FieldTypes.DateText) : "expected " + FieldTypes.DateText(expected);
+            lines.Add($"{at + 1}. {document.Title}: {(priority.Length > 0 ? priority : "no priority")}, {(estimate is { } hours ? AxList.Core.Timeline.HoursSaid(hours) : "no estimate")}, {timing}");
         }
 
-        var days = settings.DaysWorked.Count == 7 ? "every day" : AxTask.Core.Timeline.DaysText(settings.DaysWorked);
+        var days = settings.DaysWorked.Count == 7 ? "every day" : AxList.Core.Timeline.DaysText(settings.DaysWorked);
         var hoursADay = settings.HoursADay is { } set ? set.ToString(System.Globalization.CultureInfo.InvariantCulture) : "none set, so no day is expected";
         var sum = entries.Count > 0 ? entries[^1].Place.Through : 0;
-        lines.Add($"Priorities list, {entries.Count} open item(s) in the order of work, {AxTask.Core.Timeline.HoursSaid(sum)} of work, {entries.Count(entry => AxTask.Core.Timeline.EstimateOf(level.Items[entry.Item].Document) is null)} without an estimate, {entries.Count(entry => entry.Place.Late)} late on the timeline; hours a day: {hoursADay}; days worked: {days} (list.json, \"details\")");
+        lines.Add($"Priorities list, {entries.Count} open item(s) in the order of work, {AxList.Core.Timeline.HoursSaid(sum)} of work, {entries.Count(entry => AxList.Core.Timeline.EstimateOf(level.Items[entry.Item].Document) is null)} without an estimate, {entries.Count(entry => entry.Place.Late)} late on the timeline; hours a day: {hoursADay}; days worked: {days} (list.json, \"details\")");
         return [.. lines];
     }
 
     [Fact]
-    public void The_timeline_lays_the_open_items_in_the_order_of_work_as_axTask_does_and_the_session_line_names_one_late()
+    public void The_timeline_lays_the_open_items_in_the_order_of_work_as_axList_does_and_the_session_line_names_one_late()
     {
         using var temp = new TempFolder("axkit-item-script");
         var lists = Path.Combine(temp.Path, "priorities");
@@ -546,7 +546,7 @@ public sealed class ItemScriptTests
         void Write(string title, string priority, string estimate, string due, bool done = false) =>
             File.WriteAllText(Path.Combine(lists, title + ".json"), $$"""{"schema":"list.json","Title":"{{title}}","Done":{{(done ? "true" : "false")}},"Priority":"{{priority}}","Due":"{{due}}","Estimate":{{estimate}}}""");
 
-        // Names in axTask's order of names (Item 9 before Item 10), a priority of each kind and none, an estimate as a
+        // Names in axList's order of names (Item 9 before Item 10), a priority of each kind and none, an estimate as a
         // number, as a text, of a fraction and none, dates ahead, today and past, and a done item, which is not on it.
         Write("Item 10", "Normal", "8", Day(1));
         Write("Item 9", "Normal", "2.5", string.Empty);
@@ -556,7 +556,7 @@ public sealed class ItemScriptTests
         Write("Finished", "High", "3", string.Empty, done: true);
 
         // Without the hours a day: the sums, and nothing is late.
-        Assert.Equal(TimelineByAxTask(lists, today), Lines(Script("item.ps1", lists, "timeline")));
+        Assert.Equal(TimelineByAxList(lists, today), Lines(Script("item.ps1", lists, "timeline")));
 
         // The list's own order first among the items of one priority, and the hours of the weekdays alone.
         var file = Path.Combine(lists, ListConfig.FileName);
@@ -567,7 +567,7 @@ public sealed class ItemScriptTests
         File.WriteAllText(file, config.ToText());
         var laid = Script("item.ps1", lists, "timeline");
         Assert.Equal(0, laid.ExitCode);
-        var expected = TimelineByAxTask(lists, today);
+        var expected = TimelineByAxList(lists, today);
         Assert.Equal(expected, Lines(laid));
         Assert.StartsWith("1. Big work: High, 12 hours, due ", expected[0], StringComparison.Ordinal);
         Assert.StartsWith("2. Item 10: Normal, 8 hours", expected[1], StringComparison.Ordinal);
@@ -877,7 +877,7 @@ public sealed class ItemScriptTests
         Assert.Equal(["Not written: a new item needs -App, -Where, -Notes."], Lines(direct));
     }
 
-    // ---- A list for a project's work: Order, Next step, Waits on, Outcome (docs/axTask/SPEC.md section 5a; the maintainer's decision of 2026-12-20) ----
+    // ---- A list for a project's work: Order, Next step, Waits on, Outcome (docs/axList/SPEC.md section 5a; the maintainer's decision of 2026-12-20) ----
 
     private const string OutcomeOptions = "Built, Dropped, Not a fault, Merged";
 
@@ -963,7 +963,7 @@ public sealed class ItemScriptTests
     }
 
     [Fact]
-    public void Waits_on_takes_the_words_of_one_title_as_axTasks_link_and_refuses_the_item_itself_a_circle_and_unclear_words()
+    public void Waits_on_takes_the_words_of_one_title_as_axLists_link_and_refuses_the_item_itself_a_circle_and_unclear_words()
     {
         using var temp = new TempFolder("axkit-item-script");
         var lists = Path.Combine(temp.Path, "priorities");
@@ -977,9 +977,9 @@ public sealed class ItemScriptTests
         var beta = WorkFile(lists, "Beta work");
         var gamma = WorkFile(lists, "Gamma work");
 
-        // Written as axTask writes a link: the path from the item's own folder to the other item's file (IA-D3).
+        // Written as axList writes a link: the path from the item's own folder to the other item's file (IA-D3).
         Assert.Equal(["Priorities list, Waits on Beta work: Alpha work"], Lines(Script("item.ps1", lists, "set", "-Name", "Alpha", "-Field", "waits on", "-Value", "beta")));
-        Assert.Equal(AxTask.Core.ItemFolder.LinkTo(alpha, beta), FlatItem.Parse(File.ReadAllText(alpha)).Text("Waits on"));
+        Assert.Equal(AxList.Core.ItemFolder.LinkTo(alpha, beta), FlatItem.Parse(File.ReadAllText(alpha)).Text("Waits on"));
         Assert.Equal(0, Script("item.ps1", lists, "set", "-Name", "Beta", "-Field", "Waits on", "-Value", "Gamma work").ExitCode);
 
         // The item itself, a circle, words that name several items or none: refused, nothing written.
@@ -996,13 +996,13 @@ public sealed class ItemScriptTests
         Assert.Equal(0, Script("item.ps1", lists, "set", "-Name", "Beta", "-Field", "Waits on", "-Value", "Gamma").ExitCode);
 
         // Done names the open items that waited on it; the archive keeps every link pointing where it did, both the
-        // links to the moved item and the links it holds, as axTask's archive does.
+        // links to the moved item and the links it holds, as axList's archive does.
         Assert.Equal(["Done when: " + WorkDoneWhen, "Priorities list, marked done, Outcome Built: Beta work", "Waited on it, now free: Alpha work"], Lines(Script("item.ps1", lists, "done", "-Name", "Beta", "-Outcome", "built")));
         Assert.Equal(0, Script("item.ps1", lists, "archive").ExitCode);
         var archived = Path.Combine(temp.Path, "Archive", "priorities", "Beta work.json");
         Assert.True(File.Exists(archived));
-        Assert.Equal(archived, AxTask.Core.ItemFolder.Resolve(alpha, FlatItem.Parse(File.ReadAllText(alpha)).Text("Waits on")));
-        Assert.Equal(gamma, AxTask.Core.ItemFolder.Resolve(archived, FlatItem.Parse(File.ReadAllText(archived)).Text("Waits on")));
+        Assert.Equal(archived, AxList.Core.ItemFolder.Resolve(alpha, FlatItem.Parse(File.ReadAllText(alpha)).Text("Waits on")));
+        Assert.Equal(gamma, AxList.Core.ItemFolder.Resolve(archived, FlatItem.Parse(File.ReadAllText(archived)).Text("Waits on")));
         Assert.Equal(string.Empty, FlatItem.Parse(File.ReadAllText(gamma)).Text("Waits on"));
     }
 
@@ -1124,7 +1124,7 @@ public sealed class ItemScriptTests
         Assert.Equal(0, Script("item.ps1", lists, "new", "-Title", "Other release", "-App", "axCalc", "-Priority", "High", "-Where", "x", "-Notes", "y", "-Release", "6.2", "-Order", "1", "-Next", "Build", "-DoneWhen", WorkDoneWhen).ExitCode);
         Assert.Equal(0, NewWork(lists, "Finished one", "High", "-Order", "1", "-Next", "Build").ExitCode);
         Assert.Equal(0, Script("item.ps1", lists, "done", "-Name", "Finished", "-Outcome", "Built").ExitCode);
-        Assert.Equal(AxTask.Core.ItemFolder.LinkTo(WorkFile(lists, "Beta measure, waiting"), WorkFile(lists, "Gamma build")), FlatItem.Parse(File.ReadAllText(WorkFile(lists, "Beta measure, waiting"))).Text("Waits on"));
+        Assert.Equal(AxList.Core.ItemFolder.LinkTo(WorkFile(lists, "Beta measure, waiting"), WorkFile(lists, "Gamma build")), FlatItem.Parse(File.ReadAllText(WorkFile(lists, "Beta measure, waiting"))).Text("Waits on"));
 
         // new checks its three options as set does, and refuses them where the list has no such field.
         Assert.Equal(["Not written: Order: Not a number: three."], Lines(NewWork(lists, "Refused", "Low", "-Order", "three")));
@@ -1165,7 +1165,7 @@ public sealed class ItemScriptTests
         Assert.Equal(["1. High: Gamma", "2. Low: Beta", "Priorities list, release 6.1: 2 open item(s) in the order of work"], Lines(Script("item.ps1", plain, "plan", "-Release", "6.1")));
     }
 
-    // ---- Stage: the order of the work, and the checks that hold it (docs/axTask/SPEC.md TK-5a.4; the maintainer, 2026-12-25) ----
+    // ---- Stage: the order of the work, and the checks that hold it (docs/axList/SPEC.md TK-5a.4; the maintainer, 2026-12-25) ----
 
     private const string StageOptions = "1 burn-down; 2 locks; 3.a commands, menus and keys; 3.b notices and forms; 7 after 6";
 
@@ -1338,26 +1338,26 @@ public sealed class ItemScriptTests
             File.WriteAllText(Path.Combine(folder, ItemFiles.FileStem(title) + ".json"), $$"""{"schema":"list.json","Title":"{{title}}",{{members.Trim()[1..^1]}}}""");
         }
 
-        // Every type, a value of another kind than its field's, a level below a field, names in axTask's order of
+        // Every type, a value of another kind than its field's, a level below a field, names in axList's order of
         // names (Item 9 before Item 10), a done item in the list, closed items in its archive and a file that does not read.
-        Write(lists, "Item 10", $$"""{"Done":false,"Priority":"Low","Release":"6.1","App":"axTask","Due":"{{Day(3)}}","Estimate":8,"Reviewed":"{{Day(0)}}T09:30","Notes":"A query over the list.\nSecond line."}""");
+        Write(lists, "Item 10", $$"""{"Done":false,"Priority":"Low","Release":"6.1","App":"axList","Due":"{{Day(3)}}","Estimate":8,"Reviewed":"{{Day(0)}}T09:30","Notes":"A query over the list.\nSecond line."}""");
         Write(lists, "Item 9", $$"""{"Done":false,"Priority":"High","Release":"6.1","App":"axDown","Due":"{{Day(-2)}}","Estimate":"2.5","Notes":"A (6.1) [pattern] a.*b"}""");
         Write(lists, "No values", "{\"Done\":false}");
-        Write(lists, "Done here", """{"Done":true,"Priority":"Normal","Release":"6.0.0","App":"axTask","Estimate":"soon","Details":{"Link":"https://example.org/x","Kind":"Bug"}}""");
-        Write(archive, "Archived", $$"""{"Done":true,"Priority":"High","Release":"6.0.0","App":"axTask","Due":"{{Day(-30)}}","Estimate":1}""");
+        Write(lists, "Done here", """{"Done":true,"Priority":"Normal","Release":"6.0.0","App":"axList","Estimate":"soon","Details":{"Link":"https://example.org/x","Kind":"Bug"}}""");
+        Write(archive, "Archived", $$"""{"Done":true,"Priority":"High","Release":"6.0.0","App":"axList","Due":"{{Day(-30)}}","Estimate":1}""");
         File.Copy(Path.Combine(lists, ListConfig.FileName), Path.Combine(archive, ListConfig.FileName));
         File.WriteAllText(Path.Combine(lists, "broken.json"), "{ not json");
-        // IQ-2.1: the Archive's own items, as axTask archived before 2026-12-22: the one that names this list's list.json
+        // IQ-2.1: the Archive's own items, as axList archived before 2026-12-22: the one that names this list's list.json
         // is read, closed; one that names a list.json beside it, and a file that does not read, are not.
         var topArchive = Path.Combine(temp.Path, "Archive");
-        File.WriteAllText(Path.Combine(topArchive, "Named.json"), "{\"schema\":\"../priorities/list.json\",\"Title\":\"Named\",\"Done\":false,\"Priority\":\"Low\",\"Release\":\"6.1\",\"App\":\"axTask\"}");
-        File.WriteAllText(Path.Combine(topArchive, "Beside.json"), "{\"schema\":\"list.json\",\"Title\":\"Beside\",\"App\":\"axTask\"}");
+        File.WriteAllText(Path.Combine(topArchive, "Named.json"), "{\"schema\":\"../priorities/list.json\",\"Title\":\"Named\",\"Done\":false,\"Priority\":\"Low\",\"Release\":\"6.1\",\"App\":\"axList\"}");
+        File.WriteAllText(Path.Combine(topArchive, "Beside.json"), "{\"schema\":\"list.json\",\"Title\":\"Beside\",\"App\":\"axList\"}");
         File.WriteAllText(Path.Combine(topArchive, "broken.json"), "{ not json");
 
         var before = string.Join("\n", Directory.GetFiles(temp.Path, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal).Select(File.ReadAllText));
         string[] queries =
         [
-            "App is axTask",
+            "App is axList",
             "Release is 6.1 and Priority is not Low",
             "Release is 6.1 or App is axDown; by Priority descending, Title",
             "Notes has (6.1) [pattern]; open",
@@ -1379,7 +1379,7 @@ public sealed class ItemScriptTests
             "Due before tomorrow",
             "Done is not true",
             "Notes is query",
-            "Release is 6.1 and App is axTask or App is axDown",
+            "Release is 6.1 and App is axList or App is axDown",
             "Release 6.1",
             "open; closed",
             "by Urgency",
@@ -1394,9 +1394,9 @@ public sealed class ItemScriptTests
         }
 
         // -Only is open or closed written in the query; -List names another folder of items, read with its own archive.
-        Assert.Equal(QueryByCore(lists, "App is axTask; closed"), Lines(Script("item.ps1", lists, "query", "-Query", "App is axTask", "-Only", "closed")));
-        Assert.Equal(QueryByCore(lists, "App is axTask; open; open"), Lines(Script("item.ps1", lists, "query", "-Query", "App is axTask; open", "-Only", "open")));
-        Assert.Equal(QueryByCore(archive, "App is axTask"), Lines(Script("item.ps1", Path.Combine(temp.Path, "none"), "query", "-Query", "App is axTask", "-List", archive)));
+        Assert.Equal(QueryByCore(lists, "App is axList; closed"), Lines(Script("item.ps1", lists, "query", "-Query", "App is axList", "-Only", "closed")));
+        Assert.Equal(QueryByCore(lists, "App is axList; open; open"), Lines(Script("item.ps1", lists, "query", "-Query", "App is axList; open", "-Only", "open")));
+        Assert.Equal(QueryByCore(archive, "App is axList"), Lines(Script("item.ps1", Path.Combine(temp.Path, "none"), "query", "-Query", "App is axList", "-List", archive)));
         Assert.Equal(["Not run: The folder has no list.json, so the fields of its items are not known."], Lines(Script("item.ps1", lists, "query", "-Query", "open", "-List", temp.Path)));
 
         // A query writes nothing.
@@ -1470,7 +1470,7 @@ public sealed class ItemScriptTests
         Assert.Equal(untouched, AllText(temp.Path));
         Assert.Contains("2 to write, 0 already the same, 0 not in the data, 1 in the data but not found, 1 with another title, 1 with a name not on the list", dry.Output, StringComparison.Ordinal);
 
-        // -Write adds the field after App to both lists' configurations, as axTask writes them, and the one member to the items.
+        // -Write adds the field after App to both lists' configurations, as axList writes them, and the one member to the items.
         var alphaFile = Path.Combine(lists, "Alpha work.json");
         var alphaBefore = FlatItem.Parse(File.ReadAllText(alphaFile));
         var written = Script("item.ps1", lists, "components", "-From", data, "-Write");
@@ -1711,7 +1711,7 @@ public sealed class ItemScriptTests
             ["Stage"] = stage,
             ["Order"] = order,
             ["Next step"] = next,
-            ["Waits on"] = waitsOn.Length == 0 ? string.Empty : AxTask.Core.ItemFolder.LinkTo(file, WorkFile(lists, waitsOn)),
+            ["Waits on"] = waitsOn.Length == 0 ? string.Empty : AxList.Core.ItemFolder.LinkTo(file, WorkFile(lists, waitsOn)),
             ["Outcome"] = string.Empty,
             ["Tags"] = tags,
             ["Notes"] = "Small.\nDone when: " + WorkDoneWhen,

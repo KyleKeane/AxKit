@@ -201,7 +201,7 @@ public static class SettingsFile
     /// <summary>
     /// Every copy of an unreadable file kept beside it (<see cref="KeepBadCopy"/>): <c>.bad</c> and each second name
     /// <c>.bad-…</c>, each written as <paramref name="path"/> with its ending, in the order of their names. What makes
-    /// or removes such copies asks here, so that a second name is never overlooked (axClip deletes a copy that holds
+    /// or removes such copies asks here, so that a second name is never overlooked (axClipboard deletes a copy that holds
     /// what an earlier version kept). It throws what listing the folder throws.
     /// </summary>
     public static IReadOnlyList<string> BadCopies(string path)

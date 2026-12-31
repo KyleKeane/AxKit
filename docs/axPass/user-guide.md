@@ -43,7 +43,7 @@ The password is never spoken, never shown and never written anywhere by axPass.
 
 - Ctrl+B copies the user name.
 - Ctrl+C copies the password, and so does Ctrl+Enter on an entry. axPass marks the copy private, so Windows clipboard history (Windows+V), the cloud
-  clipboard and axClip keep no copy of it, and clears the clipboard after 30 seconds, when it locks and when it closes,
+  clipboard and axClipboard keep no copy of it, and clears the clipboard after 30 seconds, when it locks and when it closes,
   unless you copied something else meanwhile.
 - Ctrl+U opens the URL in your browser, when it is a web address; anything else (a file, a network folder) is not
   opened.

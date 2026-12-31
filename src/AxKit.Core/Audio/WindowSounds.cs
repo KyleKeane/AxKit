@@ -64,10 +64,10 @@ public static class WindowSounds
     [
         // The item window: three strikes, A5, F5 and D5 in the app's own order.
         new(Dispatch.Of(Dispatch.AxFile).Name, WindowType.Navigator, "axfile-opening", () => Strikes(880, 698.46, 587.33)),
-        new(Dispatch.Of(Dispatch.AxTask).Name, WindowType.Navigator, "axtask-opening", () => Strikes(587.33, 698.46, 880)),
+        new(Dispatch.Of(Dispatch.AxList).Name, WindowType.Navigator, "axlist-opening", () => Strikes(587.33, 698.46, 880)),
         new(Dispatch.Of(Dispatch.AxPass).Name, WindowType.Navigator, "axpass-opening", () => Strikes(880, 587.33, 880)),
         new(Dispatch.Of(Dispatch.AxMCP).Name, WindowType.Navigator, "axmcp-opening", () => Strikes(587.33, 880, 587.33)),
-        new(Dispatch.Of(Dispatch.AxAutomate).Name, WindowType.Navigator, "axautomate-opening", () => Strikes(880, 880, 587.33)),
+        new(Dispatch.Of(Dispatch.AxWorkflow).Name, WindowType.Navigator, "axworkflow-opening", () => Strikes(880, 880, 587.33)),
         new(Dispatch.Of(Dispatch.AxMedia).Name, WindowType.Navigator, "axmedia-opening", () => Strikes(587.33, 587.33, 880)),
         new(Dispatch.Of(Dispatch.AxProcess).Name, WindowType.Navigator, "axprocess-opening", () => Strikes(698.46, 698.46, 698.46)),
         new(Dispatch.Of(Dispatch.AxTemplate).Name, WindowType.Navigator, "axtemplate-opening", () => Strikes(880, 698.46, 880)),
@@ -75,7 +75,7 @@ public static class WindowSounds
         // The text editor: E5 held, or two short notes.
         new(Dispatch.Of(Dispatch.AxDown).Name, WindowType.Editor, "axdown-opening", () => WaveTone.Notes(0.5, (659.25, 140))),
         new(Dispatch.Of(Dispatch.AxJSON).Name, WindowType.Editor, "axjson-opening", () => WaveTone.Notes(0.5, (659.25, 70), (783.99, 70))),
-        new(Dispatch.Of(Dispatch.AxPreview).Name, WindowType.Editor, "axpreview-opening", () => WaveTone.Notes(0.5, (659.25, 70), (523.25, 70))),
+        new(Dispatch.Of(Dispatch.AxRead).Name, WindowType.Editor, "axread-opening", () => WaveTone.Notes(0.5, (659.25, 70), (523.25, 70))),
 
         // The conversation window: two pops, high and low in the app's own order.
         new(Dispatch.Of(Dispatch.AxChatCloud).Name, WindowType.Conversation, "axchatcloud-opening", () => Pops(HighPop, LowPop)),
@@ -84,8 +84,8 @@ public static class WindowSounds
         new(Dispatch.Of(Dispatch.AxCalc).Name, WindowType.Conversation, "axcalc-opening", () => Pops(LowPop, LowPop)),
 
         // The hotkey window: knocks, nothing between.
-        new(Dispatch.Of(Dispatch.AxStart).Name, WindowType.Hotkey, "axstart-opening", () => Knocks(MiddleKnock, MiddleKnock)),
-        new(Dispatch.Of(Dispatch.AxClip).Name, WindowType.Hotkey, "axclip-opening", () => Knocks(HighKnock, LowKnock)),
+        new(Dispatch.Of(Dispatch.AxOpen).Name, WindowType.Hotkey, "axopen-opening", () => Knocks(MiddleKnock, MiddleKnock)),
+        new(Dispatch.Of(Dispatch.AxClipboard).Name, WindowType.Hotkey, "axclipboard-opening", () => Knocks(HighKnock, LowKnock)),
         new(Dispatch.Of(Dispatch.AxHelp).Name, WindowType.Hotkey, "axhelp-opening", () => Knocks(LowKnock, HighKnock)),
         new(Dispatch.Of(Dispatch.AxTemplate).Name, WindowType.Hotkey, "axtemplate-launcher-opening", () => Knocks(MiddleKnock, MiddleKnock, MiddleKnock)),
     ];

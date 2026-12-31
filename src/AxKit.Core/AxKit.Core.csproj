@@ -27,7 +27,7 @@
     <!-- The reporter token for the reports (docs/axKit/reports.md RP-6.2): written by publish.ps1 from the
          release secret through tools/reporter-token.ps1, ignored by git, embedded only when it is there. -->
     <EmbeddedResource Include="Reports/reporter.token" LogicalName="AxKit.Core.ReporterToken" Condition="Exists('Reports/reporter.token')" />
-    <!-- The recorded voice of the key whose work is not built yet (docs/axStart/SPEC.md AS-4.4), made by
+    <!-- The recorded voice of the key whose work is not built yet (docs/axOpen/SPEC.md AS-4.4), made by
          tools/spoken-sound.ps1 and read by Audio/SpokenSounds. -->
     <EmbeddedResource Include="Audio/Spoken/automation-soon.wav" LogicalName="Spoken.automation-soon.wav" />
   </ItemGroup>
@@ -41,14 +41,14 @@
     <EmbeddedResource Include="../../docs/axFile/user-guide.md" LogicalName="Guide.axFile.md" />
     <EmbeddedResource Include="../../docs/axDown/user-guide.md" LogicalName="Guide.axDown.md" />
     <EmbeddedResource Include="../../docs/axJSON/user-guide.md" LogicalName="Guide.axJSON.md" />
-    <EmbeddedResource Include="../../docs/axPreview/user-guide.md" LogicalName="Guide.axPreview.md" />
+    <EmbeddedResource Include="../../docs/axRead/user-guide.md" LogicalName="Guide.axRead.md" />
     <EmbeddedResource Include="../../docs/axMedia/user-guide.md" LogicalName="Guide.axMedia.md" />
-    <EmbeddedResource Include="../../docs/axTask/user-guide.md" LogicalName="Guide.axTask.md" />
-    <EmbeddedResource Include="../../docs/axStart/user-guide.md" LogicalName="Guide.axStart.md" />
-    <EmbeddedResource Include="../../docs/axClip/user-guide.md" LogicalName="Guide.axClip.md" />
+    <EmbeddedResource Include="../../docs/axList/user-guide.md" LogicalName="Guide.axList.md" />
+    <EmbeddedResource Include="../../docs/axOpen/user-guide.md" LogicalName="Guide.axOpen.md" />
+    <EmbeddedResource Include="../../docs/axClipboard/user-guide.md" LogicalName="Guide.axClipboard.md" />
     <EmbeddedResource Include="../../docs/axCalc/user-guide.md" LogicalName="Guide.axCalc.md" />
     <EmbeddedResource Include="../../docs/axProcess/user-guide.md" LogicalName="Guide.axProcess.md" />
-    <EmbeddedResource Include="../../docs/axAutomate/user-guide.md" LogicalName="Guide.axAutomate.md" />
+    <EmbeddedResource Include="../../docs/axWorkflow/user-guide.md" LogicalName="Guide.axWorkflow.md" />
     <EmbeddedResource Include="../../docs/axTerminal/user-guide.md" LogicalName="Guide.axTerminal.md" />
     <EmbeddedResource Include="../../docs/axPass/user-guide.md" LogicalName="Guide.axPass.md" />
     <EmbeddedResource Include="../../docs/axChatCloud/user-guide.md" LogicalName="Guide.axChatCloud.md" />

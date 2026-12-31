@@ -4,13 +4,13 @@ using AxKit.TestShared;
 namespace AxKit.Tests;
 
 /// <summary>
-/// A background app's keys are registered before its window is made (docs/axStart/SPEC.md AS-1.1; the maintainer's
+/// A background app's keys are registered before its window is made (docs/axOpen/SPEC.md AS-1.1; the maintainer's
 /// report of 2026-12-20: after a restart Ctrl+Shift+Space did nothing, since the key was registered only once the window
 /// had its handle, about two seconds after the process started). Read in the sources: every window on the hotkey
 /// window is made by a start that has read its settings and registered its keys first
 /// (<c>HotkeyForm.RegisterAtStart</c>), and the window registers none as its handle is made, where it only takes them
 /// over. What a press that came early is answered with is <c>HotkeyWindowTests</c>; that it is answered at all, a window
-/// script's (tests/scripts/axStart/08-a-key-pressed-before-the-window.txt).
+/// script's (tests/scripts/axOpen/08-a-key-pressed-before-the-window.txt).
 /// </summary>
 [Trait("Holds", "keys")]
 public sealed partial class HotkeyRegisteredFirstTests

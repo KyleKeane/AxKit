@@ -14,9 +14,9 @@ records them and the steps to make them again, as the code signing record of 202
 | The keys repository `AxKit-keys` | https://github.com/KyleKeane/AxKit-keys, private, made 2026-11-15, cloned beside this repository as `..\axkit-keys` | The backups of the reports key and the release key, each beside its passphrase (section 5; `docs/axKit/development-environment.md` section 2). Only the maintainer opens it; the reporter token reaches `AxKit-reports` alone and cannot read it |
 | The secret `AXKIT_REPORTER_TOKEN` | A secret of the GitHub environment `release` of this repository (the one the Store's credentials are in) | Read by the package job of `release.yml` alone; `publish.ps1` writes it into the build through `tools/reporter-token.ps1` |
 
-axTask's GitHub lists were removed on 2026-11-14 (RP-7, RP-D10): axTask is local only, and the maintainer reads,
+axList's GitHub lists were removed on 2026-11-14 (RP-7, RP-D10): axList is local only, and the maintainer reads,
 relabels, closes, answers and blocks on GitHub itself, in the browser or with `gh`. A second token of the maintainer's, made
-for axTask's GitHub actions before that day (Issues and Contents on `AxKit-reports`), is no longer used by anything:
+for axList's GitHub actions before that day (Issues and Contents on `AxKit-reports`), is no longer used by anything:
 delete it on GitHub (Settings → Developer settings → Fine-grained tokens), and its protected copy on the computer,
 `%LOCALAPPDATA%\AxKit\github.token`.
 

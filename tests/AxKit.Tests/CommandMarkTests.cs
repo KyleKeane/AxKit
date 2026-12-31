@@ -26,8 +26,8 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxPass", "PassForm.cs"), "&Refresh", "runs KeePassXC's tool, a program, with the master password on its input"),
         (Path.Combine("src", "AxPass", "PassForm.cs"), "Unlock", "a key alone: its notice's master password goes to KeePassXC's tool, a program"),
         (Path.Combine("src", "AxKit.Forms", "TextEditorForm.Viewer.cs"), "Re&load", "for a picture starts Windows PowerShell to read its text"),
-        (Path.Combine("src", "AxStart", "StartForm.cs"), "&Start", "starts a program"),
-        (Path.Combine("src", "AxStart", "StartForm.cs"), "Start as &administrator", "starts a program"),
+        (Path.Combine("src", "AxOpen", "StartForm.cs"), "&Start", "starts a program"),
+        (Path.Combine("src", "AxOpen", "StartForm.cs"), "Start as &administrator", "starts a program"),
         (Path.Combine("src", "AxChatCloud", "MainForm.Ui.cs"), "&New session...", "starts Claude Code"),
         (Path.Combine("src", "AxChatCloud", "MainForm.Ui.cs"), "Force Claude to res&tart", "starts Claude Code"),
         (Path.Combine("src", "AxTerminal", "TerminalForm.Ui.cs"), "&New session...", "starts a shell"),
@@ -127,13 +127,13 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxKit.Forms", "AxKitForm.cs"), "(_, _) => Close()) { ShortcutKeyDisplayString = \"Alt+F4\" }, CommandMark.Act)", "ends the window and what it runs"),
         (Path.Combine("src", "AxKit.Forms", "AxKitForm.cs"), "CommandPalette.Marked(_checkItem, CommandMark.Act)", "reaches GitHub"),
         (Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs"), "_editor.Copy();\n            }\n        }) { ShortcutKeyDisplayString = \"Ctrl+C\" }, CommandMark.Act)", "writes the user's clipboard"),
-        (Path.Combine("src", "AxTask", "TaskForm.Actions.cs"), "(_, _) => RunActionNamed(named)), CommandMark.Act)", "an action of a list may open the browser, start an app or run a program"),
+        (Path.Combine("src", "AxList", "TaskForm.Actions.cs"), "(_, _) => RunActionNamed(named)), CommandMark.Act)", "an action of a list may open the browser, start an app or run a program"),
         // axChatLocal's server (docs/axChatLocal/SPEC.md CH-10): the user's llama-server started as a program.
         (Path.Combine("src", "AxChatLocal", "ChatForm.cs"), "(_, _) => StartTheServer()), CommandMark.Act)", "starts the user's llama-server, a program"),
         // Session, Saved connections (CH-2.1): an item starts the user's llama-server or reaches a server; a program's
         // word through axKit Tools to choose one asks the user first, which this mark alone gives.
         (Path.Combine("src", "AxChatLocal", "ChatForm.Connections.cs"), "\"&No saved connections\", CommandMark.Act, OpenSaved)", "a saved connection starts the user's llama-server or reaches a server"),
-        (Path.Combine("src", "AxTask", "TaskForm.Actions.cs"), "() => RunActionKey(k)) { When = NotRenaming, Mark = CommandMark.Act }", "an action key may open the browser, start an app or run a program"),
+        (Path.Combine("src", "AxList", "TaskForm.Actions.cs"), "() => RunActionKey(k)) { When = NotRenaming, Mark = CommandMark.Act }", "an action key may open the browser, start an app or run a program"),
         (Path.Combine("src", "AxFile", "FileForm.Programs.cs"), "(_, _) => RunProgram(program)), CommandMark.Act)", "starts a program"),
         (Path.Combine("src", "AxMCP", "MCPForm.cs"), "Item(\"&Start, or open\", OpenSelected, ItemKeys.Open, CommandMark.Act)", "starts a server's program"),
         (Path.Combine("src", "AxMCP", "MCPForm.cs"), "Item(\"&Add server...\", NewItem, ItemKeys.New, CommandMark.Act)", "its form adds a server kept in the settings, which no tool's Ctrl+Z takes back"),
@@ -148,7 +148,7 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxTerminal", "TerminalForm.Ui.cs"), "ExportTranscript()) { ShortcutKeyDisplayString = BundleKeys.Text(BundleKeys.Save) }, CommandMark.Act)", "writes a file"),
         // mcp.md MC-7: without a question a tool runs only what views the window and what Ctrl+Z undoes in it. An item
         // window has no redo, so its Undo takes a step away for good; axMedia has no undo at all.
-        (Path.Combine("src", "AxTask", "TaskForm.cs"), "CommandPalette.ActsOnNoSelection(Item(\"&Undo\", Undo, ItemKeys.Undo, CommandMark.Act))", "a step taken back is gone: no redo"),
+        (Path.Combine("src", "AxList", "TaskForm.cs"), "CommandPalette.ActsOnNoSelection(Item(\"&Undo\", Undo, ItemKeys.Undo, CommandMark.Act))", "a step taken back is gone: no redo"),
         (Path.Combine("src", "AxMedia", "MediaForm.cs"), "new ToolStripMenuItem(\"&Clear queue\", null, (_, _) => ClearQueue()), CommandMark.Act)", "stops playback and empties the queue, with no undo"),
         (Path.Combine("src", "AxCalc", "CalcForm.cs"), "new ToolStripMenuItem(\"Clear va&riables...\", null, (_, _) => ClearVariables()), CommandMark.Act)", "opens the question whose Clear takes the variables away for good"),
         // axMCP: an argument a tool sets is sent by the user's own Call, and no Ctrl+Z takes it back.

@@ -4,9 +4,9 @@ using AxKit.Forms;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The rule of a private copy (<c>AxKit.Forms/PrivateClipboard</c>; axPass PW-5.4, axTemplate TP-4.3, axClip CP-3.1):
+/// The rule of a private copy (<c>AxKit.Forms/PrivateClipboard</c>; axPass PW-5.4, axTemplate TP-4.3, axClipboard CP-3.1):
 /// the marks a password manager sets, by which axTemplate's launcher never puts such a text back as plain text and
-/// axClip keeps no copy of it. Only the rule is tested here: the clipboard is the user's while the tests run.
+/// axClipboard keeps no copy of it. Only the rule is tested here: the clipboard is the user's while the tests run.
 /// </summary>
 [Trait("Holds", "secrets")]
 public sealed class PrivateClipboardTests

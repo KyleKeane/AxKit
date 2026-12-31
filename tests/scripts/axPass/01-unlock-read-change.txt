@@ -75,7 +75,7 @@ keys escape
 expect focus Gmail, sam
 # Goal: Move between the entries and the fields
 # The bundle's pane keys from either pane (AX-8.2, item-apps.md, 2026-11-09): Ctrl+Tab to the fields, Ctrl+Shift+Tab
-# back. F6 is a third key of the same command, heard in axTask's 01-navigate-and-fields.
+# back. F6 is a third key of the same command, heard in axList's 01-navigate-and-fields.
 keys ctrl+tab
 expect focus "name":"Fields of Gmail"
 keys ctrl+shift+tab

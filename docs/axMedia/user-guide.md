@@ -32,7 +32,7 @@ The list is the one control, named with its count, "Queue, 12 items". Up, Down, 
 
 ## Selecting several files
 
-The keys are the same in every axKit window that has a selection, axFile and axTask among them.
+The keys are the same in every axKit window that has a selection, axFile and axList among them.
 
 - **Space** selects the file you are on, or deselects it again: "Selected", "Deselected", with the count when more
   than one is selected. A selected file's line ends in ", selected".

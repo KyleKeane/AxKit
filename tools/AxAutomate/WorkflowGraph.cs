@@ -3,7 +3,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using AxKit.Core;
 
-namespace AxAutomate.Core;
+namespace AxWorkflow.Core;
 
 /// <summary>
 /// One action from a node and where it lands (docs/axKit/workflow-graph.md WG-2.1): the chord pressed, the command's

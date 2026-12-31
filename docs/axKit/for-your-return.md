@@ -7,7 +7,7 @@ not change what he hears or presses, his privacy or his security is in its commi
 
 ## New to hear after the rebuild
 
-1. **The first press of a hotkey after a hidden start is spoken** (axStart, axClip, axHelp, axTemplate). The mend
+1. **The first press of a hotkey after a hidden start is spoken** (axOpen, axClipboard, axHelp, axTemplate). The mend
    of the morning was half of it: the pass with NVDA still heard nothing at the first press, as you had said. NVDA
    takes the focus of the search field only while its window is in front or on top of every program, and drops it
    for good when not. The window is now put on top and shown first, and made the one in front after: silent
@@ -18,7 +18,7 @@ not change what he hears or presses, his privacy or his security is in its commi
    words for a held-up key ended the run of keys too early, and a pause was counted while the window stood still.
    The script that failed twice passes five runs of five. For your ear: a long conversation, where it happened to
    you. If a wrong last word is still heard, say so: the next step is known.
-3. **Selecting is heard**, in the eight list apps (axFile, axTask, axPass, axMCP, axAutomate, axMedia, axProcess,
+3. **Selecting is heard**, in the eight list apps (axFile, axList, axPass, axMCP, axWorkflow, axMedia, axProcess,
    axTemplate), with the three sounds you chose by ear: two small clicks going up as a row is selected, the same
    two going down as it is deselected, one small click as you arrive on a row that is selected. The first build
    played the arriving click and the favorite's bell before Space's own two clicks; the pass with NVDA found it

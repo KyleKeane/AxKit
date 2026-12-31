@@ -18,7 +18,7 @@ public sealed record JsonEdit(int Start, int Length, string Text, int Caret, str
 public sealed record JsonOffer(string Name, IReadOnlyList<string> Lines, int Selected, Func<int, JsonEdit> Choose);
 
 /// <summary>
-/// What axJSON offers for a file it has an options table for (SPEC.md AJ-5; docs/axTask/forms-framework.md section
+/// What axJSON offers for a file it has an options table for (SPEC.md AJ-5; docs/axList/forms-framework.md section
 /// 12): at a value that is one of a few, the values; in an object, the members it can have and does not have yet.
 /// The table is the bundle's (<see cref="ListOptions"/>): a list's configuration by its <c>"format"</c>, an item of
 /// a list by its <c>"schema"</c> link to that configuration. Nothing here validates: a file is never refused, and a

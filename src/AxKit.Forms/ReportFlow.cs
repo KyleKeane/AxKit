@@ -104,7 +104,7 @@ internal sealed class ReportFlow
 
     /// <summary>
     /// Help → Your reports (RP-2.2, RP-6.7): the unsent reports sent first when there are any and the user has agreed,
-    /// then the Reports list in axTask, made when it does not exist yet.
+    /// then the Reports list in axList, made when it does not exist yet.
     /// </summary>
     public void OpenReports()
     {
@@ -129,12 +129,12 @@ internal sealed class ReportFlow
                     1 => "1 report sent",
                     _ => $"{outcome.Sent} reports sent",
                 }, false);
-                WindowMenu.Start(Dispatch.AxTask, AppPaths.ReportsFolder);
+                WindowMenu.Start(Dispatch.AxList, AppPaths.ReportsFolder);
             });
             return;
         }
 
-        WindowMenu.Start(Dispatch.AxTask, AppPaths.ReportsFolder);
+        WindowMenu.Start(Dispatch.AxList, AppPaths.ReportsFolder);
     }
 
     /// <summary>Send: the report written into the Reports list first (RP-3.2), then sent with every unsent one (RP-6).</summary>

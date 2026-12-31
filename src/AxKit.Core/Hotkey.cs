@@ -1,7 +1,7 @@
 namespace AxKit.Core;
 
 /// <summary>
-/// A system-wide key that brings a background app up (docs/axStart/SPEC.md AS-4): the modifiers as
+/// A system-wide key that brings a background app up (docs/axOpen/SPEC.md AS-4): the modifiers as
 /// <c>RegisterHotKey</c> takes them and a virtual key code, written in the settings and said as a menu writes keys,
 /// "Ctrl+Shift+Space". Only the keys of <see cref="Names"/> can be a hotkey's key.
 /// </summary>
@@ -12,7 +12,7 @@ public sealed record Hotkey(int Modifiers, int Key)
     public const int Shift = 0x4;
     public const int Windows = 0x8;
 
-    /// <summary>Ctrl+Shift+Space, axStart's (docs/axStart/SPEC.md AS-D4); another app names its own default.</summary>
+    /// <summary>Ctrl+Shift+Space, axOpen's (docs/axOpen/SPEC.md AS-D4); another app names its own default.</summary>
     public static readonly Hotkey Default = new(Control | Shift, 0x20);
 
     /// <summary>The keys a hotkey may end in, by virtual key code, with the names the text uses.</summary>
@@ -115,9 +115,9 @@ public sealed record Hotkey(int Modifiers, int Key)
             [0x28] = "Down",
             // The punctuation keys of the bundle's own system-wide keys (docs/axKit/SPEC.md AX-8.11), each with
             // Ctrl+Shift: axHelp's Semicolon and Apostrophe (the conversation and the screenshot, the maintainer's move
-            // of 2026-12-20 from Slash and Period); axClip's Comma; axTemplate's three, Left bracket, Right bracket and
+            // of 2026-12-20 from Slash and Period); axClipboard's Comma; axTemplate's three, Left bracket, Right bracket and
             // Backslash, right of Right bracket on a US keyboard (VK_OEM_5, Keys.OemPipe; docs/axTemplate/SPEC.md
-            // TP-D11); axStart's Period and Slash, the two keys that say what they will soon do (docs/axStart/SPEC.md
+            // TP-D11); axOpen's Period and Slash, the two keys that say what they will soon do (docs/axOpen/SPEC.md
             // AS-4.4).
             // The period never without Shift: Ctrl+Period is the Context menu in every axKit window (Refusal).
             [0xBF] = "Slash",

@@ -2,7 +2,7 @@
 # The lock-down of 2026-12-03 (docs/axKit/mcp.md MC-7.0): a program that comes through axKit Tools does without a
 # question only what views the window and what Ctrl+Z undoes inside it. The chains of the survey's shared pieces
 # (lockdown-a, C1 to C5), each now asked of the user or refused: a file a tool names (C1), a save (C2), the clipboard
-# in a template (C3), a program's app on a folder (C4), axTask on a folder (C5). The paths are the computer's own
+# in a template (C3), a program's app on a folder (C4), axList on a folder (C5). The paths are the computer's own
 # C:\Windows, which every Windows has: the question is answered No, so nothing is opened, and nothing is written there.
 file notes.md # Notes\nFirst line of the notes.
 file "home\Documents\axKit\Templates\Pasted note.json" {"schema": "list.json", "Title": "Pasted note", "Text": "[{clipboard}]", "axDown": true}
@@ -13,7 +13,7 @@ expect focus notes.md
 menu Read on for all apps
 expect state "notice":"Let axKit Tools read all apps?"
 keys enter
-expect said Every app but axClip, axPass and axChatLocal, axKit Tools: read
+expect said Every app but axClipboard, axPass and axChatLocal, axKit Tools: read
 try said Not in a test run
 menu axKit Tools can control this app
 expect said axDown, axKit Tools: read and control
@@ -39,7 +39,7 @@ expect text []
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Find first","text":"C:\\Windows\\win.ini"}
 expect mcp "ran": "Find first"
-expect said axAutomate ran Find first with the text C:\Windows\win.ini. Not found
+expect said axWorkflow ran Find first with the text C:\Windows\win.ini. Not found
 refuse state "notice":"Find first
 expect focus notes.md
 
@@ -55,7 +55,7 @@ keys down
 expect focus 2. Yes, run it
 wait 1100
 keys ctrl+enter
-expect said axAutomate ran Save
+expect said axWorkflow ran Save
 
 # Check: A file an AI assistant names is opened only after the user's yes, with its full path
 # Chain C1: axkit_open with a path asks in the window, the path and the app first, No the default; Escape is No.
@@ -67,7 +67,7 @@ expect state "notice":"Open axDown?"
 # too"): the notice sound, then the user's word alone just before the focus reads the notice's name.
 expect said ♪ Notice
 expect said Attention
-expect state axAutomate, an AI model, asks to open C:
+expect state axWorkflow, an AI model, asks to open C:
 expect state win.ini in axDown.
 # A notice that comes by itself holds Escape for its first second (bundle AX-6.4).
 wait 1500
@@ -111,7 +111,7 @@ wait 1500
 keys escape
 expect said axTerminal not opened
 
-# Check: axTask opened on a folder is asked first
+# Check: axList opened on a folder is asked first
 # Chain C5: a path is asked about every time, whichever app. In a new window, after the No above (MC-7.3).
 close
 expect closed
@@ -120,12 +120,12 @@ expect focus notes.md
 mcp call axkit_windows
 expect mcp "app": "axDown"
 wait 3500
-mcp call axkit_open {"app":"task","path":"C:\\Windows"}
-expect mcp The user is asked in this axDown window whether to open axTask
-expect state "notice":"Open axTask?"
+mcp call axkit_open {"app":"list","path":"C:\\Windows"}
+expect mcp The user is asked in this axDown window whether to open axList
+expect state "notice":"Open axList?"
 wait 1500
 keys escape
-expect said axTask not opened
+expect said axList not opened
 
 # Check: Another app opened from a menu is asked first
 # Point 7: Show current file in, axTerminal opens an app that runs a program (Dispatch.Apps, RunsAProgram), so the item is

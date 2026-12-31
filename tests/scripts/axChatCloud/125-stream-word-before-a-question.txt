@@ -1,5 +1,5 @@
 # Workflow: Change the word said before a question, and hear it at the next question, over Claude Code's stream
-# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axWorkflow's window does not); no Claude Code, no network and no model.
 # axChatCloud with the bundle's Options, Word said before a question (docs/axKit/SPEC.md AX-6.4, the maintainer's
 # wishes of 2026-12-15 and 2026-12-20; docs/axChatCloud/SPEC.md D33): a word saved there is said, alone, before the next
 # question in place of "Attention", and before the one after it; a word of more than 100 characters is saved cut and
@@ -11,7 +11,7 @@ file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code",
 mkdir st
 file twice.jsonl {"k":"meta","claudeCode":"2.1.327"}\n{"t":0,"k":"in","what":"message","text":"go"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"go"}}}\n{"t":30,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call-1","name":"Edit","input":{"file_path":"notes.txt"}},{"type":"tool_use","id":"call-2","name":"Edit","input":{"file_path":"notes.txt"}}]}}}\n{"t":40,"k":"ask","tool":"Edit","call":"call-1","input":{"file_path":"notes.txt"}}\n{"t":40,"k":"answer","behavior":"allow"}\n{"t":50,"k":"ask","tool":"Edit","call":"call-2","input":{"file_path":"notes.txt"}}\n{"t":50,"k":"answer","behavior":"deny"}\n{"t":60,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"one of two"}]}}}\n{"t":70,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":2}}\n{"t":80,"k":"in","what":"closed"}\n{"t":80,"k":"exit","code":0}
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0twice.jsonl" %*
-start claude {temp}\st --claude {temp}\claude.cmd
+start chatcloud {temp}\st --claude {temp}\claude.cmd
 # The folder's question comes first (stream-mode.md SM-7.1): Enter is no, so the yes is its own button.
 expect said Start Claude Code in this folder?
 wait 1500

@@ -14,15 +14,15 @@ public sealed class LogNamesTests
     [Fact]
     public void A_path_in_axKits_own_folders_keeps_its_name_since_the_names_are_axKits()
     {
-        Assert.Equal("axKit's settings folder, axTask.json", LogNames.File(Path.Combine(AppPaths.SettingsFolder, "axTask.json"), detailed: false));
-        Assert.Equal(@"axKit's local folder, logs\axTask.log", LogNames.File(Path.Combine(AppPaths.LogsFolder, "axTask.log"), detailed: false));
+        Assert.Equal("axKit's settings folder, axList.json", LogNames.File(Path.Combine(AppPaths.SettingsFolder, "axList.json"), detailed: false));
+        Assert.Equal(@"axKit's local folder, logs\axList.log", LogNames.File(Path.Combine(AppPaths.LogsFolder, "axList.log"), detailed: false));
         Assert.Equal("axKit's settings folder", LogNames.Folder(AppPaths.SettingsFolder + @"\", detailed: false));
         Assert.Equal("axKit's program folder, AxKit.exe", LogNames.File(AppPaths.InstalledExe, detailed: false));
         // A folder whose name only starts like one of them is no part of it.
         Assert.Equal("a .json file, its name 9 characters", LogNames.File(AppPaths.SettingsFolder + @"-old\plan.json", detailed: false));
         // In a line too, through the net.
-        Assert.Equal("Settings could not be saved: axKit's settings folder, axTask.json", LogNames.WithoutPaths("Settings could not be saved: " + Path.Combine(AppPaths.SettingsFolder, "axTask.json"), detailed: false));
-        Assert.Equal(Path.Combine(AppPaths.SettingsFolder, "axTask.json"), LogNames.File(Path.Combine(AppPaths.SettingsFolder, "axTask.json"), detailed: true));
+        Assert.Equal("Settings could not be saved: axKit's settings folder, axList.json", LogNames.WithoutPaths("Settings could not be saved: " + Path.Combine(AppPaths.SettingsFolder, "axList.json"), detailed: false));
+        Assert.Equal(Path.Combine(AppPaths.SettingsFolder, "axList.json"), LogNames.File(Path.Combine(AppPaths.SettingsFolder, "axList.json"), detailed: true));
     }
 
     /// <summary>
@@ -162,7 +162,7 @@ public sealed class LogNamesTests
             LogNames.WithoutPaths("Moved C:/old/one into D:\\new\\two", detailed: false));
         // An address and a line with no path are left alone.
         Assert.Equal("Update available: https://github.com/a/b/releases", LogNames.WithoutPaths("Update available: https://github.com/a/b/releases", detailed: false));
-        Assert.Equal("axTask.json: 2 keys skipped", LogNames.WithoutPaths("axTask.json: 2 keys skipped", detailed: false));
+        Assert.Equal("axList.json: 2 keys skipped", LogNames.WithoutPaths("axList.json: 2 keys skipped", detailed: false));
 
         Assert.Equal(@"Saved C:\work\notes.md, 3 lines", LogNames.WithoutPaths(@"Saved C:\work\notes.md, 3 lines", detailed: true));
     }

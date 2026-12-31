@@ -9,7 +9,7 @@ namespace AxTemplate;
 
 /// <summary>
 /// axTemplate's launcher (SPEC.md TP-1.2, TP-3, TP-4): the bundle's background window behind a hotkey
-/// (<see cref="HotkeyForm"/>), as axClip's: one field with the caret always in it, "Search templates", and under it
+/// (<see cref="HotkeyForm"/>), as axClipboard's: one field with the caret always in it, "Search templates", and under it
 /// the list of the templates that match, never focused. Enter puts the template into the program that was in
 /// front, by the clipboard and that program's own paste key (TP-D3); Ctrl+Enter takes that program's selection
 /// first; Shift+Enter only copies it; F7 reads it; Ctrl+B opens the browser. The launcher makes, changes and
@@ -17,7 +17,7 @@ namespace AxTemplate;
 /// </summary>
 public sealed class LauncherForm : HotkeyForm
 {
-    /// <summary>How long after the window hid a paste waits for the program to be in front again (TP-4.1, axClip's CP-4.1).</summary>
+    /// <summary>How long after the window hid a paste waits for the program to be in front again (TP-4.1, axClipboard's CP-4.1).</summary>
     private const int PasteDelayMs = 150;
 
     /// <summary>How long after the paste key the Left keys wait, so that the program has taken the paste before its caret is moved (TP-2.3); at 150 ms a slow program has not yet taken the paste.</summary>
@@ -75,7 +75,7 @@ public sealed class LauncherForm : HotkeyForm
 #endif
 
         // ---- menus and keys (TP-7.1): one command list (docs/axKit/app-kit.md AK-2), each key from the table; the
-        // match keys first, as in axClip ----
+        // match keys first, as in axClipboard ----
         AddMatchKeys(AxTemplateKeys.NextMatch, AxTemplateKeys.PreviousMatch, AxTemplateKeys.FirstMatch, AxTemplateKeys.LastMatch);
         var session = new ToolStripMenuItem();
         Add(session, new Command("Open the &browser", AxTemplateKeys.OpenBrowser, OpenBrowser) { Mark = CommandMark.Open });
@@ -1009,7 +1009,7 @@ public sealed class LauncherForm : HotkeyForm
             LeaveOnClipboard(made.Text, asPrivate: true);
             HideWindow();
         }
-        // No word of it (the maintainer's choice of 2026-11-23, with axClip's): NVDA speaks the window the hide gives the
+        // No word of it (the maintainer's choice of 2026-11-23, with axClipboard's): NVDA speaks the window the hide gives the
         // front back to, and never heard a "Copied" said as the window hid. Coming back is the sign.
         else if (CopyText(made.Text, null))
         {

@@ -1,6 +1,6 @@
 # axChatCloud — Specification
 
-Describes axChatCloud, one app of the axKit bundle (`docs/axKit/SPEC.md`), formerly axClaude (bundle AX-1.1a: the verb `claude` and the command `axClaude` start it too, its settings are taken over once, FR-12.1, and the agreement to start Claude Code is kept under the key "axClaude", AX-11.4). Every feature is built; this document is kept in step with the code (a behaviour change updates it in the same commit), and section 12 says where each release is described.
+Describes axChatCloud, one app of the axKit bundle (`docs/axKit/SPEC.md`), formerly axClaude (its settings are taken over once, FR-12.1, and the agreement to start Claude Code is kept under the key "axClaude", AX-11.4; the old verb and command start nothing, bundle AX-1.1a). Every feature is built; this document is kept in step with the code (a behaviour change updates it in the same commit), and section 12 says where each release is described.
 
 ---
 
@@ -224,13 +224,11 @@ AxKit.exe chatcloud [<folder>] [--project <folder>] [--claude <path>]
                    [--hide-on-close [--hidden]] [--ai-tools] [--] [claude arguments…]
 ```
 
-`AxKit.exe claude`, the verb of the former name (bundle AX-1.1a), starts the same window with the same arguments.
-
 `--ai-tools` is accepted and changes nothing, and the usage says so. The options of Claude Code's screen,
 `--source`, `--cols` and `--rows` with the word after each and `--no-ax`, are accepted and change nothing, whatever the
 word, and are not in the usage (`StartupOptions`). An older restart line or shortcut so still starts the window.
 
-axChatCloud is one app of the axKit bundle (`docs/axKit/SPEC.md` AX-1): `AxKit.exe` reads the verb `chatcloud` (or `claude`, the verb before), or a folder alone, or an option alone, and hands the arguments to `AxChatCloudApp.Run`; the installed console command `axChatCloud` stands for `AxKit chatcloud`, and so does `axClaude`, the command before. Everything below is what the app does with those arguments.
+axChatCloud is one app of the axKit bundle (`docs/axKit/SPEC.md` AX-1): `AxKit.exe` reads the verb `chatcloud`, or a folder alone, or an option alone, and hands the arguments to `AxChatCloudApp.Run`; the installed console command `axChatCloud` stands for `AxKit chatcloud`. Everything below is what the app does with those arguments.
 
 - FR-9.1: Everything after `--` goes to `claude` verbatim (`--resume <id>`, `--model opus`, `--permission-mode plan`). Without `--`, Claude gets `--continue`: the last conversation in the folder carries on, and a folder without one starts a new conversation with nothing said; the window names the session itself (stream-mode.md SM-8.1). New session's preset Continue the last conversation is this default. A bare `--` gives no arguments: a new conversation.
 - FR-9.2: `--record` writes Claude Code's stream to a file as Claude Code wrote it, one line a line (`.jsonl`), with an index of times (stream-mode.md SM-6.5); Options → Developer → Record raw stream… does the same at run time. `--claude` overrides the settings file. `--message <text>` puts the text into the message field as the window opens, with the caret at its end, unsent: axHelp's screenshot starts axChatCloud this way. For axHelp's conversation (docs/axHelp/SPEC.md HE-2): `--title <text>` titles the window with the text alone in place of the folder's name (the status bar keeps the folder); `--model <name>` adds `--model` to every start of Claude in the window, the default `--continue` and its retry as a new conversation included; and a start may hand an open window a "message" (`AppMessage.Message`, one line), which goes into the message field on a line of its own, not sent, the caret at its end and the window in front; the window says "Text added to your message from another window, not sent", since any program of the user's can send one and text that arrived without a word could be sent unread.

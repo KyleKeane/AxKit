@@ -14,7 +14,7 @@ public enum SecondStart
 }
 
 /// <summary>
-/// A background app that does not answer (docs/axKit/SPEC.md AX-1.9). axStart, axClip and axHelp
+/// A background app that does not answer (docs/axKit/SPEC.md AX-1.9). axOpen, axClipboard and axHelp
 /// run one copy each, hidden, held by a named mutex; a second start hands its wish to the first copy's window and
 /// ends. When the first copy hangs, its hotkey is dead and a second start would otherwise do nothing, without a
 /// word. Here are the decision, the question's words and the test of which processes are that copy; the window side is
@@ -84,7 +84,7 @@ public static class BackgroundStart
 
     /// <summary>
     /// Whether a process's command line is the app's: its first argument after the program is the app's verb
-    /// ("clip", "start", "help"), the case not minded. The caller has checked that the process runs this very
+    /// ("clipboard", "open", "help"), the case not minded. The caller has checked that the process runs this very
     /// program file; the name of a process alone is never enough, and every other app of the bundle runs the same
     /// file with another verb.
     /// </summary>

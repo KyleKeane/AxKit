@@ -54,7 +54,7 @@ public static class AxKitWindows
     /// part that is an app's name and stands before the path (the first part after the second that is a whole path,
     /// a mark of unsaved changes before it left out), or the last such part of all in a title without a path. So a
     /// name with a comma in it ("Smith, John.docx") still finds its app, and so does one that holds an app's name
-    /// as a part of its own (a folder "ideas, axTask" open in axFile). The second part when no part is an app's name.
+    /// as a part of its own (a folder "ideas, axList" open in axFile). The second part when no part is an app's name.
     /// </summary>
     public static string AppOf(string title)
     {
@@ -87,8 +87,7 @@ public static class AxKitWindows
 
     /// <summary>
     /// The app's windows, the current one included, most recently used first. The app is told by
-    /// <see cref="Dispatch.ByName"/>, so that a window of the version before a rename, still open during the update,
-    /// whose title says the name the app had (axClaude, AX-1.1a), is the app's window too.
+    /// <see cref="Dispatch.ByName"/>, its name in any case.
     /// </summary>
     public static IReadOnlyList<AxKitWindow> Of(IReadOnlyList<AxKitWindow> windows, App app) =>
         windows.Where(w => Dispatch.ByName(w.App) == app).ToList();

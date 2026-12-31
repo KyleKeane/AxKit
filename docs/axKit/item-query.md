@@ -3,9 +3,9 @@
 The maintainer, 2026-12-21: "a simple json in flat files query language since we are using simple structured data
 structures that should be easily grabbed and searched", and "hopefully the unified flat file json query system will
 work everywhere". His answer of the same day: "Write it and build the core". So: one query for every list of items of
-the bundle, written here first and built from this page: axTask's lists, the priorities list, a list's own folder
+the bundle, written here first and built from this page: axList's lists, the priorities list, a list's own folder
 under Archive (the closed items), any other folder of item files with a `list.json`. The items are the files as they
-are (docs/axTask/forms-framework.md section 13): no database, no index, no copy; a list stays a folder a person reads in
+are (docs/axList/forms-framework.md section 13): no database, no index, no copy; a list stays a folder a person reads in
 axFile and a text editor.
 
 The rules are IQ-n. Each has examples over the priorities list, whose fields are Done (a check), Started (a date),
@@ -16,8 +16,8 @@ Merged) and Notes (a long text). The field Component, when the list gets it, is 
 
 Built: the core, `AxKit.Core/ItemQuery` (tested in `ItemQueryTests`, one test or more for each rule), the form
 `tools\item.ps1 query`, which runs the same rules in the script's own words and is held to the core by
-`ItemScriptTests`, and axTask's window command Navigation, Query this list, over the list in view (the maintainer's
-answer of 2026-12-22, "The window command now"; `docs/axTask/SPEC.md` TK-4.14). Planned, not built, each waiting for
+`ItemScriptTests`, and axList's window command Navigation, Query this list, over the list in view (the maintainer's
+answer of 2026-12-22, "The window command now"; `docs/axList/SPEC.md` TK-4.14). Planned, not built, each waiting for
 its phase: the query as an argument of axKit Tools' `axkit_task_items` (the count alone, or the titles, in place of
 every item whole); a smart list that holds a query; axHelp turning a question into a query.
 
@@ -35,7 +35,7 @@ every item whole); a smart list that holds a query; axHelp turning a question in
   and no nesting beyond all of these and any of these (IQ-4).
 - Examples:
   - `Release is 6.1 and Next step is Build; open; by Order`
-  - `App is axTask and Notes has query; count`
+  - `App is axList and Notes has query; count`
   - `Outcome is Dropped; closed`
   - `Component is Item window; by Release` (once the list has the field)
 
@@ -43,11 +43,11 @@ every item whole); a smart list that holds a query; axHelp turning a question in
 
 - **IQ-2.1** A query runs over one list: a folder with its `list.json`, which gives the fields, and, where it is
   there, the list's own folder under Archive beside it, `<the folder above>\Archive\<the list's name>` (the name of
-  the list's folder), where axTask's Delete and `tools\item.ps1 archive` put the closed items. Beside them, the items
-  of `<the folder above>\Archive` itself, where axTask's Delete put an item before 2026-12-22 and where such items
+  the list's folder), where axList's Delete and `tools\item.ps1 archive` put the closed items. Beside them, the items
+  of `<the folder above>\Archive` itself, where axList's Delete put an item before 2026-12-22 and where such items
   stay (the maintainer's answer of that day), that say they are of this list: an item whose `"schema"`, a path from
   its own folder, names this list's `list.json` (`../priorities/list.json`). An item there that names `list.json`
-  beside it, as axTask left them, says nothing of its list and is not read by any list's query (axTask's Archived
+  beside it, as axList left them, says nothing of its list and is not read by any list's query (axList's Archived
   items row shows them); a file there that does not read, or names another list, is no item of this list and is not
   counted. Nothing else is read: no folder inside the list, no other list, no file but the `.json` files directly in
   those three folders.
@@ -102,7 +102,7 @@ every item whole); a smart list that holds a query; axHelp turning a question in
 - Examples:
   - `Release is 6.1 and Next step is Your decision`
   - `Release is 6.1 or Release is 6.2; open`
-  - `App is axTask or App is axDown; count`
+  - `App is axList or App is axDown; count`
 
 ## IQ-5 A condition: a field, a comparison, a value
 
@@ -124,7 +124,7 @@ every item whole); a smart list that holds a query; axHelp turning a question in
   key is a field's title, with a full stop before each level below it; a full stop in a title is written twice.").
 - Examples:
   - `next step is build` (the field Next step, the option Build)
-  - `Where it is written has docs/axTask`
+  - `Where it is written has docs/axList`
   - `Waits on is not empty; open`
   - `Urgency is High` is refused, with the fields of the list.
 
@@ -148,7 +148,7 @@ every item whole); a smart list that holds a query; axHelp turning a question in
 - **IQ-6.2** What each does: is, the whole value (IQ-8); is not, every item for which is does not hold, an empty
   value included; has, the text anywhere in the value; has no, every item for which has does not hold; before and
   after, a day or a moment before or after the one given, that day or moment itself included, so that the query and
-  axTask's smart lists agree (TK-5.2; the maintainer's answer of 2026-12-21); below and above, a number strictly
+  axList's smart lists agree (TK-5.2; the maintainer's answer of 2026-12-21); below and above, a number strictly
   below or above; is empty, no value, or a value of blanks alone; is not empty, the rest. A value that is not of the
   field's type (a number field that holds "soon", AF-11.6) is not empty, and no comparison of a number, a date or a
   date and time holds for it; a check is true only when it holds true itself; a choice is compared by its text, so a
@@ -171,7 +171,7 @@ every item whole); a smart list that holds a query; axHelp turning a question in
   Not a fault`). A number: written with a full stop for a fraction (2.5). A text, a long text, a link and a level: any
   text.
 - **IQ-7.2** A date: 2027-01-31, today, or +3 and -3 for days from today. A date and time: 2027-01-31T14:00, or a date.
-  No other form: not tomorrow, not a weekday, not 31 January (the words a person types in axTask's form are the
+  No other form: not tomorrow, not a weekday, not 31 January (the words a person types in axList's form are the
   form's, AF-15.3).
 - **IQ-7.3** A value not of the field's type is refused in the words of a change of the field (forms-framework.md
   AF-15.3), after the key: "Priority: Urgent is not one of its options: High, Normal, Low.", "Done: Not true or false:
@@ -200,7 +200,7 @@ every item whole); a smart list that holds a query; axHelp turning a question in
   value that holds a list or an object is matched as its JSON.
 - Examples:
   - `Title has query` (any title with the letters q u e r y in a row)
-  - `App is axtask` (finds axTask, not axTaskbar)
+  - `App is axlist` (finds axList, not axListbar)
   - `Notes has no regex; open`
   - `Tags has #ui`
 
@@ -235,7 +235,7 @@ every item whole); a smart list that holds a query; axHelp turning a question in
 - **IQ-11.1** One line for each item, in the order: open or closed, then each field the query names (its conditions,
   then its order, each once) with the item's value, "empty" for none, then a colon and the title (the file's name
   when the Title is empty). The Title and a long text are not repeated in the line. For example: "open, Release 6.1,
-  Next step Build, Order 15: axTask: a query over a list's items by a field's value, ...".
+  Next step Build, Order 15: axList: a query over a list's items by a field's value, ...".
 - **IQ-11.2** The last line is the count: "3 items match: 2 open and 1 closed.", "1 item matches: 1 open and 0
   closed.", or "No item matches." An empty result is said by that line alone; it is no refusal.
 - **IQ-11.3** Files passed over are said in the same line: "3 items match: 2 open and 1 closed; 1 file does not read
@@ -244,7 +244,7 @@ every item whole); a smart list that holds a query; axHelp turning a question in
 - Examples:
   - `Release is 6.1; open; count` gives one line, such as "24 items match: 24 open and 0 closed."
   - `Outcome is Dropped; closed` gives "closed, Outcome Dropped: ..." for each, then the count.
-  - `Release is 9.0` is refused: 9.0 is not one of Release's options. `Release is Later and App is axPreview` may give "No item matches."
+  - `Release is 9.0` is refused: 9.0 is not one of Release's options. `Release is Later and App is axRead` may give "No item matches."
 
 ## IQ-12 What is refused
 
@@ -256,7 +256,7 @@ every item whole); a smart list that holds a query; axHelp turning a question in
 - Examples:
   - `Priority is Urgent`: "Priority: Urgent is not one of its options: High, Normal, Low."
   - `Notes is regex`: "Notes is a long text: it takes has, has no, is empty and is not empty."
-  - `Release is 6.1 and App is axTask or App is axDown`: "A query joins its conditions all with and or all with or, never both."
+  - `Release is 6.1 and App is axList or App is axDown`: "A query joins its conditions all with and or all with or, never both."
 
 ## IQ-13 Where it is built
 
@@ -264,7 +264,7 @@ every item whole); a smart list that holds a query; axHelp turning a question in
   configuration, or the refusal), `ListOf` (that configuration, or IQ-2.6's sentence), `Answer` (the list and its
   archive read, `NamesConfiguration` for the Archive's own items, the query run), `Run`, `Lines` and `Parts` (an
   item's line before its title). `ItemQueryTests` holds the rules on lists a test writes in a temporary folder.
-- **IQ-13.3** axTask's Navigation, Query this list (`docs/axTask/SPEC.md` TK-4.14): the line typed in a notice's
+- **IQ-13.3** axList's Navigation, Query this list (`docs/axList/SPEC.md` TK-4.14): the line typed in a notice's
   field, refused there in the sentences above, run over the list shown with `Answer`, its items in the window's list,
   each its title and then its line's parts; with count, or with nothing found, the count's line alone.
 - **IQ-13.2** `tools\item.ps1 query -Query <the query> [-List <folder>] [-Only open|closed]`, over the priorities list

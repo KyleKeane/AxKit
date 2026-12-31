@@ -19,7 +19,7 @@ public abstract partial class AxKitForm
     /// <summary>Update and restart was chosen and the update is installed: the new version starts when the window closes.</summary>
     protected bool RestartPending => _updates.RestartPending;
 
-    /// <summary>The update is installed and the window is closing for it (AX-3.2): a window that otherwise hides on closing (axStart) closes.</summary>
+    /// <summary>The update is installed and the window is closing for it (AX-3.2): a window that otherwise hides on closing (axOpen) closes.</summary>
     protected bool ClosingForUpdate => _updates.ClosingForUpdate;
 
     /// <summary>

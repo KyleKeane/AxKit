@@ -1,4 +1,4 @@
-namespace AxAutomate.Core;
+namespace AxWorkflow.Core;
 
 /// <summary>
 /// A script that failed in a run of several, played once more alone after the run's last script, and what the run then
@@ -63,7 +63,7 @@ public static class PlayedAgain
         $"{Prefix}: {failedAgain} failed again, {passedAlone} passed alone.";
 
     /// <summary>
-    /// A script's file as a line names it: from the repository's top when it is under it ("tests\scripts\axTask\33-x.txt"),
+    /// A script's file as a line names it: from the repository's top when it is under it ("tests\scripts\axList\33-x.txt"),
     /// otherwise as given.
     /// </summary>
     public static string FileOf(string script, string? repository)

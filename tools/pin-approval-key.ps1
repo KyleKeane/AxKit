@@ -1,13 +1,13 @@
 <#
 .SYNOPSIS
   Pins the maintainer's approval key in this repository (docs/axKit/outside-reports.md OR-6.1, OR-6.3): the one
-  command after he has set or changed his approval passphrase in axTask.
+  command after he has set or changed his approval passphrase in axList.
 
 .DESCRIPTION
-  axTask writes the key beside the lists (..\axkit-management): approval-key.json, its public half approval-key.pub,
+  axList writes the key beside the lists (..\axkit-management): approval-key.json, its public half approval-key.pub,
   and, for a change, approval-key-change.txt with the line the old key signed. This script copies the public half to
   docs\axKit\approval-key.pub, commits it alone, with that line in the message when there is one (the commit-msg hook
-  refuses a change of the pinned key without it), and then deletes approval-key-change.txt, so that axTask allows
+  refuses a change of the pinned key without it), and then deletes approval-key-change.txt, so that axList allows
   the next change. It never reads the private half and never skips a hook.
 
   It refuses when other changes are staged (the pin is a commit of its own), when the key beside the lists is the
@@ -44,12 +44,12 @@ if (-not $Repository) { $Repository = Split-Path $PSScriptRoot -Parent }
 if (-not $Management) { . (Join-Path $PSScriptRoot 'siblings.ps1'); $Management = Get-BesideFolder 'axkit-management' }
 
 $beside = Get-ApprovalKeyBesideLists $Management
-if ($null -eq $beside) { Refuse 'no approval key is set up beside the lists (axTask: Options, Approval passphrase).' }
+if ($null -eq $beside) { Refuse 'no approval key is set up beside the lists (axList: Options, Approval passphrase).' }
 $publicFile = Join-Path $Management 'approval-key.pub'
 $publicText = if (Test-Path -LiteralPath $publicFile) { [IO.File]::ReadAllText($publicFile) } else { '' }
 $publicHalf = Read-PinnedApprovalKeyText $publicText
 if ($null -eq $publicHalf -or $publicHalf.Fingerprint -ne $beside.Fingerprint) {
-    Refuse 'approval-key.pub beside the lists is not the public half of approval-key.json: set the passphrase again in axTask.'
+    Refuse 'approval-key.pub beside the lists is not the public half of approval-key.json: set the passphrase again in axList.'
 }
 
 $pinned = Get-PinnedApprovalKey $Repository
@@ -67,7 +67,7 @@ if (Test-Path -LiteralPath $changeFile) {
     $changeLine = @(Get-Content -LiteralPath $changeFile | Where-Object { $_ -match '^\s*Approval key changed:\s*\S+\s*$' } | Select-Object -First 1) -join ''
 }
 if ($null -ne $pinned -and -not $changeLine) {
-    Refuse "a key is pinned ($(Get-SpokenFingerprint $pinned.Fingerprint)) and approval-key-change.txt holds no line the old key signed: the passphrase is changed in axTask (Options, Approval passphrase), which writes it."
+    Refuse "a key is pinned ($(Get-SpokenFingerprint $pinned.Fingerprint)) and approval-key-change.txt holds no line the old key signed: the passphrase is changed in axList (Options, Approval passphrase), which writes it."
 }
 
 $target = Join-Path $Repository 'docs\axKit\approval-key.pub'
@@ -83,7 +83,7 @@ $message = @(
     ''
 )
 if ($changeLine) { $message += $changeLine.Trim(); $message += '' }
-$message += 'Item: none, the pin of the approval key the maintainer set in axTask'
+$message += 'Item: none, the pin of the approval key the maintainer set in axList'
 if ($Trailer) { $message += ''; $message += $Trailer.Trim() }
 $messageFile = Join-Path ([IO.Path]::GetTempPath()) ("axkit-pin-" + [Guid]::NewGuid().ToString('N') + '.txt')
 [IO.File]::WriteAllLines($messageFile, $message)

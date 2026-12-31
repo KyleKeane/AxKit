@@ -69,7 +69,7 @@ public sealed partial class TextEditorForm : AxKitForm
     protected override AxKit.Core.Mcp.RunTarget McpTarget() => _path is { } path ? AxKit.Core.Mcp.RunTarget.Of(path) : base.McpTarget();
 
     /// <summary>
-    /// The bundle's text keys the app gives its structure's meaning in a document of its kind (axDown's and axPreview's
+    /// The bundle's text keys the app gives its structure's meaning in a document of its kind (axDown's and axRead's
     /// Ctrl+Shift+Up and Down and Ctrl+Page Up and Down by heading in a Markdown file, AD-2.3b; axJSON's Ctrl+Up and
     /// Down, Ctrl+Shift with them and Ctrl+Page by value in a JSON file, AJ-6.2), and the menu items of the places:
     /// given to the text and made available as each document is shown (<see cref="ShowKind"/>).
@@ -393,7 +393,7 @@ public sealed partial class TextEditorForm : AxKitForm
         // status bar names the mode.
         _editor.NavigationJumps = TextJump.Letters(_app.Jumps);
         _editor.ModeChanged += (_, _) => UpdateStatus();
-        // AX-7.9: an editor whose outline has Markdown headings (axDown, axPreview; not axJSON) sounds them as the caret
+        // AX-7.9: an editor whose outline has Markdown headings (axDown, axRead; not axJSON) sounds them as the caret
         // reaches one on the user's key.
         if (_app.Jumps.Any(jump => jump.Name == MarkdownOutline.Name(ElementKind.Heading)))
         {

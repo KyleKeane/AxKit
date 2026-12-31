@@ -2,13 +2,13 @@
 
 - `Dispatch` (AX-1): which app a command line starts; `Apps`, each app's name, verb, project, `AppGroup`, what it
   `Opens` and whether Show in offers it, in the order every list of apps shows (AX-9.2), the one source of the axKit
-  menu's Apps and Access layers, axFile's Open with axKit apps and access layers, the Show in submenus and the inventory test; `Holds` (docs/axKit/mcp.md MC-4.6: what a sensitive app's window holds, said in its notice; `Sensitive` is computed from it, and `NoAiHelp` and `Report` are a sensitive app's words beside it; axClip, axPass and axChatLocal, `PrivateWindowsTests`), `SensitiveNames` (their names for a sentence); `Data` (the table of each app's kind of data: what its window holds and its `DataClass`; shown in docs/axKit/apps.md; an app is sensitive exactly when its class is secret, `PrivateWindowsTests`); `Of` (an app by its verb), `OfVerb` (by a verb in any case, null for none), `ByName` (by a name in any case); `Former` (AX-1.1a), the one table of the verbs and names apps had before (`describe` and axDescribe are axHelp, `claude` and axClaude the window of Claude Code), which `OfVerb` and `ByName` read after the apps, so every finding of an app by a word takes them, `FormerNamesOf` gives the listing's `formerNames` (the Start entries the installer removes) and `FormerCommandsOf` its `formerCommands`, the rows marked `KeepsCommand` (axClaude's, not axDescribe's: the installer's commands and the package's aliases); `ConsentName` and `ConsentApp`, the key an app's agreements are kept under when it is not the name (axChatCloud's `Consent.ChatCloudApp`, "axClaude"); `PathFor` (the path an
+  menu's Apps and Access layers, axFile's Open with axKit apps and access layers, the Show in submenus and the inventory test; `Holds` (docs/axKit/mcp.md MC-4.6: what a sensitive app's window holds, said in its notice; `Sensitive` is computed from it, and `NoAiHelp` and `Report` are a sensitive app's words beside it; axClipboard, axPass and axChatLocal, `PrivateWindowsTests`), `SensitiveNames` (their names for a sentence); `Data` (the table of each app's kind of data: what its window holds and its `DataClass`; shown in docs/axKit/apps.md; an app is sensitive exactly when its class is secret, `PrivateWindowsTests`); `Of` (an app by its verb), `OfVerb` (by a verb in any case, null for none), `ByName` (by a name in any case), both reading the apps alone: a verb or a name an app had before starts nothing (AX-1.1a); `ConsentName` and `ConsentApp`, the key an app's agreements are kept under when it is not the name (axChatCloud's `Consent.ChatCloudApp`, "axClaude"); `PathFor` (the path an
   app is started on from a file or folder in hand), `EditorOf`; `Window`, the type of the app's window
   (`Events/WindowType`, held to docs/axKit/components.json by `ComponentsTests`; the navigator unless said, as
   tools/new-app.ps1 makes an app), which a start's sound of a window opening says before the window is made, and
-  `KeepsOneWindow` (axMedia, axPreview: a start with a path hands it to the open window); `AtSignIn` marks the apps that run from sign-in
-  (axStart, axClip) for the installer and the package; `TemplateCheck`, the apps of `TemplateStore.AppsWithField`; `WithApplicationVerb` (docs/axKit/store-distribution.md 3.2)
-  puts the verb of the package entry a process was started from first ("AxDown" is down, "AxStartSignIn"
+  `KeepsOneWindow` (axMedia, axRead: a start with a path hands it to the open window); `AtSignIn` marks the apps that run from sign-in
+  (axOpen, axClipboard) for the installer and the package; `TemplateCheck`, the apps of `TemplateStore.AppsWithField`; `WithApplicationVerb` (docs/axKit/store-distribution.md 3.2)
+  puts the verb of the package entry a process was started from first ("AxDown" is down, "AxOpenSignIn"
   is start --hidden; tools/make-manifest.ps1 names the entries) when the command line carries none;
   `CommandLineWords` splits a command line into its words, a quoted part kept whole, and `AppOfCommandLine` reads the app of another process's
   command line by the same reading (`WithApplicationVerb` on the program's name and the words after it: the verb after
@@ -29,7 +29,7 @@
 - `StoreListing` (AX-13): the Store ID and the addresses made from it (the Store page `ms-windows-store:`,
   the web page, the `winget install` line).
 - `BundleInfo`: the version, read from the executable.
-- `AppPaths` (AX-5.1): settings, logs, updates and the recently closed list under the `AxKit` folders; `ChatKeysFolder` (docs/axChatLocal/SPEC.md CH-7.3), axChatLocal's keys under the local folder, one DPAPI file a server address; `UserFolder` (AX-5.11), what the user writes, in Documents, with `TemplatesRoot`, `TasksFolder` and `ChatConversationsFolder` (axChatLocal's kept conversations, CH-5.3, encrypted files written only while their option is on) in it, and `TakeOverUserFolders`, the first start's move of the earlier folders into it (guarded by `IsTaskFolder` and `NamesFolder`); `ConsentFile`;
+- `AppPaths` (AX-5.1): settings, logs, updates and the recently closed list under the `AxKit` folders; `ChatKeysFolder` (docs/axChatLocal/SPEC.md CH-7.3), axChatLocal's keys under the local folder, one DPAPI file a server address; `UserFolder` (AX-5.11), what the user writes, in Documents, with `TemplatesRoot`, `ListsFolder` and `ChatConversationsFolder` (axChatLocal's kept conversations, CH-5.3, encrypted files written only while their option is on) in it, and `TakeOverUserFolders`, the first start's move of the earlier folders into it (guarded by `NamesFolder`); `ConsentFile`;
   `SettingsFolder`; `ClaudeCodeFilesFolder` (AX-5.1, AX-13.5), the one folder of the files Claude Code reads at its
   start (`McpClaudeConfigFile`, `ClaudeNoHooksFile`): `AxKit` in the temporary
   folder, a test run's home in a run, since a new folder the Store's package makes under AppData is private to it and
@@ -38,7 +38,7 @@
   through `TakeOverFolder` (the whole folder in one rename when the new one is not there, entry by
   entry only into a folder that exists, and nothing for a path that is not whole; `DocumentsFolderFor` gives
   `UserFolder` the profile's Documents when Windows names none), tested in `AppPathsTests`; `OneAtATime`, the name of the mutex that
-  keeps one process of a background app (axStart, axClip, axHelp, axTemplate's launcher), marked with the run's folder in a test
+  keeps one process of a background app (axOpen, axClipboard, axHelp, axTemplate's launcher), marked with the run's folder in a test
   run so that the run's app and the user's own never count as one.
 - `Ai` (docs/axKit/ai-help.md): `AiSettings` (AH-1.1: `ai-help.json`, the switch, the folders Claude
   may read, the model, `claudePath`, and `WorkingFolder` (plain data, bundle AX-5.6: what the file says is used) with `DefaultWorkingFolder`, `Documents\axKit\Claude` or the
@@ -66,7 +66,7 @@
   window keeps the agreement for its session; it answers whether it was written, false also when the save passed
   the file over), `Withdraw` (whether it was written), `Line` for About, Licence;
   every yes an app keeps is an agreement here (AX-11.5a, road-to-6.md section 4, decision 2), asked
-  of the file at the moment it decides: the folders Claude Code works in over its stream (`FolderTrust`, below), axTask's actions of a list (`ListActions.Accepted`, `Accept`) and the files of Claude's
+  of the file at the moment it decides: the folders Claude Code works in over its stream (`FolderTrust`, below), axList's actions of a list (`ListActions.Accepted`, `Accept`) and the files of Claude's
   working folder (`Ai/AiFolderCheck`, one agreement for the folder, `Mark` one hash over all its obeyed files). `ConsentRecord.Mark` is the one member the record gained for them: what exactly
   the yes was for where the target's words cannot hold it (the working folder's files, an action's hash), compared exactly by `Given`, never shown, not written when null; `Record` replaces an agreement of
   the same app and target whatever its mark. `MaxItems` (1000) bounds the agreements with a mark, the oldest with a
@@ -157,7 +157,7 @@
   members this version does not know (AX-5.8); the consent list and the recently closed list have the same.
   `ChangeIfRead` is `Change` unless the window's own load could not read the file (AX-5.3). `Retire` takes a member
   an earlier version of the app wrote out of those members, so that it is passed over and never written back: the
-  seal, and the yeses that are kept in the consent file (axChatCloud's `trustedFolders`, axTask's
+  seal, and the yeses that are kept in the consent file (axChatCloud's `trustedFolders`, axList's
   `acceptedActionKeys`).
 - `ConsoleSettings` (AX-6.5): on `SignalSettings`, the base of axChatCloud's and axTerminal's classes: the
   console size, the recent folders (`RememberRecentFolder`), the ticks, the transcript options, with
@@ -182,7 +182,7 @@
   arrived by itself (the maintainer, 2026-12-20, "Every arriving list"); before one the user opened or brought up
   with his own key the words are those of an empty word. `Arrived` is that fact for every attention request
   (docs/axKit/sounds.md): it came by itself (a list's `byItself`, a notice's `Unprompted`) and no key or command of
-  his put it before him. `EventOf` is the kind a request's words are raised as; `OpenAppName` names "Open axTask?".
+  his put it before him. `EventOf` is the kind a request's words are raised as; `OpenAppName` names "Open axList?".
   The window base raises them in one place (`RequestSound`, `RequestWord`). `Said(word, named, cuts, arrived)` says whether the words
   are said at all: at every list that arrived by itself and takes the focus (the maintainer by ear, 2026-12-15: "it
   did not say my word"), but where they would be the kind alone before a name that says it with nothing to cut
@@ -200,19 +200,19 @@
   Tested in `QuestionOpeningTests` and `BundleSettingsTests`.
 - `Transcript/ReplySpeechMode`: none, first lines, all, the Speak replies choices of axChatCloud and
   axChatLocal.
-- `HotkeySettings`: on `WindowSettings`, the base of the classes of axStart, axClip, axHelp and axTemplate: the hotkey as text
+- `HotkeySettings`: on `WindowSettings`, the base of the classes of axOpen, axClipboard, axHelp and axTemplate: the hotkey as text
   (`HotkeyText`, read as `Key`, the app's `DefaultHotkey` when the text is not a usable one), Start with Windows and
   Say the first match while typing, with `SanitizeHotkey`; the JSON names are the same in the four files.
   `RetiredDefaults` with `TakenOver` (AX-8.11): a file's retired default becomes the new one on loading, before the
   window registers anything, so that keys moved between apps (the maintainer's keys of 2026-12-20) never ask for one
-  key twice. `KeyOf` reads a further key's text (axTemplate's two, axStart's two): empty is off and stays off, a text
+  key twice. `KeyOf` reads a further key's text (axTemplate's two, axOpen's two): empty is off and stays off, a text
   that is no usable key is the default (moved here from axTemplate on its second use).
   `AxKit.Forms/HotkeyForm` reads it without knowing the app.
 - `Log`: one file per app (`Log.UseApp` first); `LogRoll` rolls it and two more logs.
 - `StartTimes` with `StartStage` (AX-1.7b): a stopwatch mark per stage of a start, kept in memory (`Mark`, the first
   time only), and the log's one line of them written at the first idle (`Line`, `Since`; `AxKit.Forms/AppHost`):
   the milliseconds after the process started at each stage, then the compiler's time and methods and the assemblies
-  loaded, numbers alone. `Key` is a background app's own (`AxKit.Forms/HotkeyForm.RegisterAtStart`, docs/axStart/SPEC.md
+  loaded, numbers alone. `Key` is a background app's own (`AxKit.Forms/HotkeyForm.RegisterAtStart`, docs/axOpen/SPEC.md
   AS-1.1): its system-wide key registered, after the opening and before the window is made; a dash elsewhere.
   `tools/start-time.ps1` reads it.
 - `Updates/UpdateCheck` (the latest GitHub release: JSON parsing, version comparison, `FetchWithRetryAsync` asking once more after a passing failure, a name not found or no connection, AX-3.1; the repository name lives here)

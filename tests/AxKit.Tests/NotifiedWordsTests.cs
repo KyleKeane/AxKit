@@ -21,7 +21,7 @@ public sealed class NotifiedWordsTests
     {
         ["src/AxHelp/HelpForm.cs"] = ["Conversation.NotStarted", "ScreenshotWindow.Notified(refused)", "ScreenshotWindow.NotTaken"],
         ["src/AxKit.Forms/AiHelpFlow.cs"] = ["AiSettings.WorkingFolderNotMade"],
-        ["src/AxStart/StartForm.cs"] = ["StartSettings.AddTaskNotStarted"],
+        ["src/AxOpen/StartForm.cs"] = ["StartSettings.AddTaskNotStarted"],
         // NothingReplaced's words: held below to its callers' constants.
         ["src/AxTemplate/LauncherForm.cs"] = ["words"],
     };

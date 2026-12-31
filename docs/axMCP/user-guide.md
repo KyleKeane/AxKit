@@ -16,7 +16,7 @@ axMCP is part of axKit. Installing axKit (see the axKit guide: Help, About, axKi
 
 - Start menu: `axKit axMCP`. Console: `axMCP`, or `axmcp C:\my\project` for the servers a project folder adds (its
   `.mcp.json` and Claude Code's entry for that folder).
-- The window is two panes, as axTask's: the navigator on the left, the detail pane on the right, and a status bar.
+- The window is two panes, as axList's: the navigator on the left, the detail pane on the right, and a status bar.
   The focus starts in the navigator, on the first server.
 
 ## The servers
@@ -44,7 +44,7 @@ environment variables (never their values) and its state.
 
 A tool's row reads its name and the first sentence of what it does. Tab moves to its arguments: the description first
 (Enter reads it whole), then one field per argument with its type, "(required)" after the ones the tool needs. Enter
-changes a field, as in axTask: a text, a number, a date, a check with Space, a choice from a list (Right and Left also step through a choice, and check or uncheck a check), or a long text
+changes a field, as in axList: a text, a number, a date, a check with Space, a choice from a list (Right and Left also step through a choice, and check or uncheck a check), or a long text
 holding JSON for anything structured. Ctrl+Enter calls the tool with what the fields hold: "Calling …", then the result
 opens as a text in the window's place, read with the arrows, h for the headings and Ctrl+F to find; Escape closes it
 and the focus is back where it was. Ctrl+J opens the whole answer as JSON in axJSON. The values you typed stay while

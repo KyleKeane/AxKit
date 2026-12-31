@@ -60,7 +60,7 @@ public sealed class DataMapTests
         ("src/AxKit.Forms/McpBroker.cs", "Run", "the standard output, no file"),
         ("src/AxKit.Forms/McpBroker.cs", "Exchange", "a pipe, no file"),
         ("src/AxKit.Forms/McpChannel.cs", "Answer", "a pipe, no file"),
-        ("src/AxAutomate.Core/Window.cs", "Window", "a pipe, no file"),
+        ("src/AxWorkflow.Core/Window.cs", "Window", "a pipe, no file"),
         ("src/AxChatCloud.Core/Streaming/StreamHost.cs", "WriteInput", "a program's standard input, no file"),
     ];
 

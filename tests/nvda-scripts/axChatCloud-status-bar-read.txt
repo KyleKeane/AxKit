@@ -36,7 +36,7 @@ file home\AxKit\axChatCloud.json {"window":{"x":40,"y":40,"width":900,"height":6
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream tool %*
-start claude {temp}\st --claude {temp}\claude.cmd
+start chatcloud {temp}\st --claude {temp}\claude.cmd
 expect said Start Claude Code in this folder?
 wait 1500
 keys tab
@@ -100,7 +100,7 @@ wait 2000
 file home\AxKit\axChatCloud.json {"window":{"x":40,"y":40,"width":900,"height":600,"maximized":true}}
 mkdir max
 file max.cmd @"%AXKIT_STANDIN%" standin --stream tool %*
-start claude {temp}\max --claude {temp}\max.cmd
+start chatcloud {temp}\max --claude {temp}\max.cmd
 expect said Start Claude Code in this folder?
 wait 1500
 keys tab

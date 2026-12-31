@@ -10,7 +10,7 @@ namespace AxFile;
 /// folder's entries under it, the window's two stops for Tab (the maintainer, 2026-12-20: "the address bar and the
 /// item list is the main stable parts of axfile so there are only two tabs always"), and a status bar with the newest
 /// operation and the folder's path. Enter is the verb (G2): a folder opens in the list, a file in the program Windows
-/// has for it; Shift+Enter reads a file in axPreview; in the address field, the folder typed. The folder reads and the
+/// has for it; Shift+Enter reads a file in axRead; in the address field, the folder typed. The folder reads and the
 /// operations run on background tasks. The window is a navigator, the bundle's item window (<see cref="ItemForm"/>;
 /// docs/axKit/framework.md FW-4.8): a folder is a level and its entries the rows, and the address field is the item
 /// window's field above its list (<see cref="AddressName"/>). The list, the field, the status bar, the selection's
@@ -357,7 +357,7 @@ public sealed partial class FileForm : ItemForm
     /// <summary>
     /// The entry's menu (AF-4.6, AF-6.1), filled for the menu bar and again for the list's context menu: one flat
     /// list in File Explorer's order and words, with two submenus for the ways to open (Open with: Windows and the
-    /// user's programs, AF-4.7, AF-4.11; Open with axKit apps and Open with axKit access layers, AF-4.9), and the hand-overs to axPreview
+    /// user's programs, AF-4.7, AF-4.11; Open with axKit apps and Open with axKit access layers, AF-4.9), and the hand-overs to axRead
     /// and axMedia (AF-3.2, AF-5). Filled once, so that each command is registered once; only Open with is refilled as it opens.
     /// </summary>
     private void FillItemMenu(ToolStripMenuItem menu)

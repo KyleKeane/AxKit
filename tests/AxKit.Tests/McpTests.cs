@@ -114,12 +114,13 @@ public sealed class McpTests
         Assert.Equal(["calc"], Arguments("calc", null));
         // A file given to an app that opens folders only: its folder (Dispatch.PathFor).
         Assert.Equal(["mcpclient", Path.GetDirectoryName(file)!], Arguments("mcpclient", file));
-        Assert.Equal(["task"], Arguments("task", null));
-        // MC-6.5a: axTask on a folder, axChatCloud and axTerminal are checked the same way, and asked of the user first.
-        Assert.Equal(["task", folder], Arguments("task", folder));
+        Assert.Equal(["list"], Arguments("list", null));
+        // MC-6.5a: axList on a folder, axChatCloud and axTerminal are checked the same way, and asked of the user first.
+        Assert.Equal(["list", folder], Arguments("list", folder));
         Assert.Equal([Dispatch.AxChatCloud, folder], Arguments(Dispatch.AxChatCloud, folder));
-        // AX-1.1a: the verb axChatCloud had before still opens it, under its present verb.
-        Assert.Equal([Dispatch.AxChatCloud, folder], Arguments("claude", folder));
+        // AX-1.1a: a verb an app had before opens nothing.
+        Assert.Empty(Arguments("claude", folder));
+        Assert.Empty(Arguments("task", folder));
         Assert.Equal(["terminal"], Arguments("terminal", null));
     }
 
@@ -134,8 +135,8 @@ public sealed class McpTests
         // Every access layer runs its program (Dispatch's RunsAProgram).
         Assert.True(McpTools.AsksFirst("git", null));
         Assert.True(McpTools.AsksFirst("mcp", null));
-        Assert.True(McpTools.AsksFirst("task", @"C:\work"));
-        Assert.False(McpTools.AsksFirst("task", null));
+        Assert.True(McpTools.AsksFirst("list", @"C:\work"));
+        Assert.False(McpTools.AsksFirst("list", null));
         Assert.False(McpTools.AsksFirst("down", null));
         // A path a tool gives is asked about every time.
         Assert.True(McpTools.AsksFirst("down", @"C:\work\notes.md"));
@@ -144,7 +145,7 @@ public sealed class McpTests
         Assert.True(McpTools.AsksFirst("media", @"C:\music\song.mp3"));
         Assert.True(McpTools.AsksFirst("media", @"C:\music"));
         Assert.Equal(Dispatch.Apps.Where(app => app.IsAccessLayer), Dispatch.Apps.Where(app => app.RunsAProgram));
-        Assert.StartsWith("makes it the folder axTask works in", McpTools.OpenMeans("task"), StringComparison.Ordinal);
+        Assert.StartsWith("makes it the folder axList works in", McpTools.OpenMeans("list"), StringComparison.Ordinal);
         Assert.Contains("can be wrong", AiCaution.OpenAsked("Claude"), StringComparison.Ordinal);
     }
 
@@ -224,7 +225,7 @@ public sealed class McpTests
     [InlineData("down", "FOLDER", "does not open a folder")]
     [InlineData("calc", "FOLDER", "does not open a folder")]
     [InlineData("down", @"C:\linked", "through a link")]
-    [InlineData("task", @"\\server\share\lists", "full path")]
+    [InlineData("list", @"\\server\share\lists", "full path")]
     public void Open_refuses_with_a_reason(string verb, string? path, string reason)
     {
         var folder = Path.GetTempPath();
@@ -342,7 +343,7 @@ public sealed class McpTests
         Assert.Equal(("Claude Code", McpTools.Run, "asked the user: Delete"), StandardRequest("run", """{"command":"Delete","client":"Claude Code"}""", """{"command":"Delete","asked":"The window asks"}"""));
         Assert.Equal(("Claude Code", McpTools.Field, "refused or failed: axKit Tools cannot control axCalc."), StandardRequest("field", """{"field":"1","client":"Claude Code"}""", """{"error":"axKit Tools cannot control axCalc."}"""));
         Assert.Equal(("Claude Code", McpTools.DraftReport, "done"), StandardRequest("report", """{"text":"x","client":"Claude Code"}""", """{"opened":"The report form is open"}"""));
-        Assert.Equal(("Claude Code", McpTools.Open, "asked the user"), StandardRequest("open", """{"arguments":["task","C:\\lists"],"client":"Claude Code"}""", """{"asked":"The user is asked"}"""));
+        Assert.Equal(("Claude Code", McpTools.Open, "asked the user"), StandardRequest("open", """{"arguments":["list","C:\\lists"],"client":"Claude Code"}""", """{"asked":"The user is asked"}"""));
         Assert.Equal(("Claude Code", McpTools.Open, "done"), StandardRequest("start", """{"arguments":["down"],"client":"Claude Code"}""", """{"opened":true}"""));
         Assert.Equal(("Claude Code", McpTools.Open, "not known"), StandardRequest("start", """{"arguments":["down"],"client":"Claude Code"}""", System.Text.Json.JsonSerializer.Serialize(new { error = McpTools.OpenNotKnown, notKnown = true })));
         Assert.Equal(("Claude Code", McpTools.TaskAdd, "done"), StandardRequest("app", """{"tool":"axkit_task_add","arguments":{},"client":"Claude Code"}""", """{"added":"x"}"""));
@@ -492,7 +493,7 @@ public sealed class McpTests
     public void The_log_says_of_an_open_what_became_of_it()
     {
         Assert.Equal("not known", StandardResult(McpTools.Open, failed: true, McpTools.OpenNotKnown));
-        Assert.Equal("asked the user", StandardResult(McpTools.Open, failed: false, "{\n  \"asked\": \"The user is asked in this axDown window whether to open axTask; it opens only if they choose Open.\"\n}"));
+        Assert.Equal("asked the user", StandardResult(McpTools.Open, failed: false, "{\n  \"asked\": \"The user is asked in this axDown window whether to open axList; it opens only if they choose Open.\"\n}"));
         Assert.True(McpTools.OpenWasAsked("{\"asked\":\"The user is asked\"}"));
         Assert.False(McpTools.OpenWasAsked("Opened down notes.md."));
         Assert.False(McpTools.OpenWasAsked("{\"opened\":true}"));
@@ -628,12 +629,12 @@ public sealed class McpTests
     [Fact]
     public void A_run_whose_door_closed_while_its_answer_listened_says_what_ran_and_nothing_of_the_window()
     {
-        // A tool's run of axClip's Hide closes the door before the answer's second half; were the answer the refusal
+        // A tool's run of axClipboard's Hide closes the door before the answer's second half; were the answer the refusal
         // alone, the log would write "refused or failed" though Hide ran.
-        var closed = McpRun.Closed(Dispatch.AxClip);
+        var closed = McpRun.Closed(Dispatch.AxClipboard);
         string[] said = ["Claude ran Hide", "what the window said"];
         var answer = McpRun.RunAnswer("Hide", asked: false, ran: true, notRun: null, textNote: null, said, notice: "Hotkey", noticeText: "the notice text", dialog: true, closed);
-        Assert.Equal("""{"command":"Hide","ran":"Hide","closed":"axKit Tools are closed for axClip, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools."}""", answer.ToJsonString());
+        Assert.Equal("""{"command":"Hide","ran":"Hide","closed":"axKit Tools are closed for axClipboard, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools."}""", answer.ToJsonString());
         Assert.False(answer.ContainsKey("error"));
         Assert.Equal("done: ran Hide", StandardRequest("run", """{"command":"Hide","client":"claude-code"}""", answer.ToJsonString()).Result);
         // The refusal alone is what the log takes for a refusal.
@@ -726,7 +727,7 @@ public sealed class McpTests
     [Fact]
     public void A_path_shown_for_the_users_yes_shows_its_hidden_characters()
     {
-        // The folder of "Open axTask on ..." shows its hidden characters, never only as given.
+        // The folder of "Open axList on ..." shows its hidden characters, never only as given.
         Assert.Equal(" on D:\\work\\lists‹U+200B›", McpTools.OpenWhere("D:\\work\\lists\u200B"));
         Assert.Equal(" on D:\\work\\lists", McpTools.OpenWhere(@"D:\work\lists"));
         Assert.Equal(string.Empty, McpTools.OpenWhere(null));
@@ -740,7 +741,7 @@ public sealed class McpTests
         // Read off the sources, as the window pieces are (no test makes a window).
         var root = SourceTexts.RepositoryRoot();
 
-        // MC-6.2: a hotkey window running in the background is no open window to axKit Tools, so "Open axTask?" and a
+        // MC-6.2: a hotkey window running in the background is no open window to axKit Tools, so "Open axList?" and a
         // drafted report never open where nobody sees them. The refusal comes before any request is carried out, the
         // broker's hello included.
         var channel = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "McpChannel.cs"));
@@ -853,7 +854,7 @@ public sealed class McpTests
         Assert.Equal("axKit Tools cannot control axCalc: axKit menu, axKit Tools, axKit Tools can control this app.", McpRun.ControlOff("CALC"));
         // A sensitive window's door is in its Session menu (the maintainer's decision of 2026-12-03).
         Assert.Equal("axKit Tools are closed for axPass, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools.", McpRun.Closed(Dispatch.AxPass));
-        Assert.Equal("axKit Tools cannot control axClip, a sensitive app: only the user opens it for control, in its window: Session, Close this window to axKit Tools, then Session, Open this window to axKit Tools, Read and control.", McpRun.ControlOff(Dispatch.AxClip));
+        Assert.Equal("axKit Tools cannot control axClipboard, a sensitive app: only the user opens it for control, in its window: Session, Close this window to axKit Tools, then Session, Open this window to axKit Tools, Read and control.", McpRun.ControlOff(Dispatch.AxClipboard));
         Assert.Throws<ArgumentException>(() => McpRun.Closed("no such app"));
     }
 
@@ -1093,11 +1094,11 @@ public sealed class McpTests
         Assert.Equal(ToolsAccess.Read, McpAccess.ReadTurned(ToolsAccess.None));
 
         // And as the file writes them: control never stands without read.
-        var settings = McpAccess.With(new McpSettings(), Dispatch.AxTask, ToolsAccess.ReadAndControl);
-        Assert.True(settings.Apps[Dispatch.AxTask]!.Read);
-        McpAccess.With(settings, Dispatch.AxTask, McpAccess.ReadTurned(ToolsAccess.ReadAndControl));
-        Assert.False(settings.Apps[Dispatch.AxTask]!.Read);
-        Assert.False(settings.Apps[Dispatch.AxTask]!.Control);
+        var settings = McpAccess.With(new McpSettings(), Dispatch.AxList, ToolsAccess.ReadAndControl);
+        Assert.True(settings.Apps[Dispatch.AxList]!.Read);
+        McpAccess.With(settings, Dispatch.AxList, McpAccess.ReadTurned(ToolsAccess.ReadAndControl));
+        Assert.False(settings.Apps[Dispatch.AxList]!.Read);
+        Assert.False(settings.Apps[Dispatch.AxList]!.Control);
     }
 
     [Fact]
@@ -1106,23 +1107,23 @@ public sealed class McpTests
         // "calc": true or a switch written as a word closes that entry alone, not every door, and the next change keeps
         // the rest rather than writing the file with one app.
         using var temp = new TempFolder("axkit-tests");
-        var file = temp.File("mcp.json", """{"apps": {"down": {"read": true, "control": true}, "calc": true, "file": {"read": "yes"}, "task": {"read": true}}}""");
+        var file = temp.File("mcp.json", """{"apps": {"down": {"read": true, "control": true}, "calc": true, "file": {"read": "yes"}, "list": {"read": true}}}""");
         var settings = SettingsFile.Load<McpSettings>(file, out var error);
         Assert.Null(error);
         Assert.Equal(ToolsAccess.ReadAndControl, McpAccess.AccessIn(settings, Dispatch.AxDown));
         Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(settings, Dispatch.AxCalc));
         Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(settings, Dispatch.AxFile));
-        Assert.Equal(ToolsAccess.Read, McpAccess.AccessIn(settings, Dispatch.AxTask));
+        Assert.Equal(ToolsAccess.Read, McpAccess.AccessIn(settings, Dispatch.AxList));
 
         McpAccess.Change(file, all => McpAccess.With(all, Dispatch.AxJSON, ToolsAccess.Read));
         var written = McpAccess.Load(file);
         Assert.Equal(ToolsAccess.ReadAndControl, McpAccess.AccessIn(written, Dispatch.AxDown));
-        Assert.Equal(ToolsAccess.Read, McpAccess.AccessIn(written, Dispatch.AxTask));
+        Assert.Equal(ToolsAccess.Read, McpAccess.AccessIn(written, Dispatch.AxList));
         Assert.Equal(ToolsAccess.Read, McpAccess.AccessIn(written, Dispatch.AxJSON));
         Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(written, Dispatch.AxCalc));
         // What did not read is left out of the file, closed as it was read.
         var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!["apps"]!.AsObject();
-        Assert.Equal(["down", "json", "task"], json.Select(member => member.Key).Order());
+        Assert.Equal(["down", "json", "list"], json.Select(member => member.Key).Order());
     }
 
     [Theory]
@@ -1188,7 +1189,7 @@ public sealed class McpTests
     }
 
     /// <summary>
-    /// The rename of axClaude to axChatCloud, on purpose: a door opened under the verb before, <c>claude</c>,
+    /// The rename of axClaude to axChatCloud, on purpose: a door opened under the old verb, <c>claude</c>,
     /// is not carried over. The app's door reads closed, by its present verb and by the old one alike, until the user
     /// opens it again; the old entry stays in the file until the next write or start, which drops it as any entry that
     /// is no standard app's present verb; and nothing in McpAccess names the old verb.
@@ -1208,7 +1209,7 @@ public sealed class McpTests
         Assert.Equal(["calc", "down"], McpAccess.Load(file).Apps.Keys.Order());
 
         // Opened again by the user, it is kept under the present verb alone.
-        McpAccess.Change(file, all => McpAccess.With(all, "claude", ToolsAccess.Read));
+        McpAccess.Change(file, all => McpAccess.With(all, Dispatch.AxChatCloud, ToolsAccess.Read));
         Assert.Equal(["calc", Dispatch.AxChatCloud, "down"], McpAccess.Load(file).Apps.Keys.Order());
         Assert.Equal(ToolsAccess.Read, McpAccess.AccessIn(McpAccess.Load(file), Dispatch.AxChatCloud));
 
@@ -1258,7 +1259,7 @@ public sealed class McpTests
         // No file opens a sensitive app's door: an entry for one is passed over on read, taken out at every write, and
         // "for all" never writes one.
         using var temp = new TempFolder("axkit-tests");
-        var file = temp.File("mcp.json", """{"apps": {"pass": {"read": true, "control": true}, "clip": {"read": true, "control": true}, "CHATLOCAL": {"read": true, "control": true}}}""");
+        var file = temp.File("mcp.json", """{"apps": {"pass": {"read": true, "control": true}, "clipboard": {"read": true, "control": true}, "CHATLOCAL": {"read": true, "control": true}}}""");
         var settings = McpAccess.Load(file);
         foreach (var app in Dispatch.Apps.Where(app => app.Sensitive))
         {
@@ -1288,7 +1289,7 @@ public sealed class McpTests
         Assert.Equal("axCalc, axKit Tools: none", McpAccess.Said("axCalc", ToolsAccess.None));
         Assert.Equal("axCalc, axKit Tools: read", McpAccess.Said("axCalc", ToolsAccess.Read));
         Assert.Equal("axCalc, axKit Tools: read and control", McpAccess.Said("axCalc", ToolsAccess.ReadAndControl));
-        Assert.Equal("Every app but axClip, axPass and axChatLocal, axKit Tools: read", McpAccess.SaidForAll(ToolsAccess.Read));
+        Assert.Equal("Every app but axClipboard, axPass and axChatLocal, axKit Tools: read", McpAccess.SaidForAll(ToolsAccess.Read));
         Assert.Equal("axKit Tools let programs running as you read or control this window through axKit; axKit cannot speak for other ways a program might watch your screen.", McpAccess.Explanation);
     }
 
@@ -1469,7 +1470,7 @@ public sealed class McpTests
     [Fact]
     public void Commands_no_name_tells_apart_are_refused_with_their_menus()
     {
-        // WF-1.5, the maintainer's decision of 2026-11-25: axTask's items "Not set" share their label and their menus, so
+        // WF-1.5, the maintainer's decision of 2026-11-25: axList's items "Not set" share their label and their menus, so
         // giving the menu would not help; the refusal names the menus and says so.
         McpCommandName[] notSet = [new("Not set", "Context, Action keys"), new("Not set", "Context, Action keys"), new("Rename", "Context")];
         const string Expected = "The window has several commands named Not set, all in the menu Context, Action keys: neither the name nor the menu tells them apart, and none was run.";
@@ -1486,7 +1487,7 @@ public sealed class McpTests
     [InlineData("claude-code", "Claude")]
     [InlineData("Claude Code", "Claude")]
     [InlineData("CLAUDE", "Claude")]
-    [InlineData("axAutomate", "axAutomate")]
+    [InlineData("axWorkflow", "axWorkflow")]
     [InlineData("Claudette", "Claudette")]
     [InlineData("claude-whatever", "claude-whatever")]
     [InlineData("", "An AI assistant that gave no name")]

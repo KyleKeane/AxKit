@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AxRead.Core\AxRead.Core.csproj" />
+  </ItemGroup>
+
+</Project>

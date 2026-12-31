@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using AxAutomate.Core;
+using AxWorkflow.Core;
 using AxKit.Core;
 using AxKit.Core.Mcp;
 
@@ -118,13 +118,13 @@ public sealed class CapabilitiesTests
     /// <summary>
     /// The protected apps of the bundle (SPEC AX-11.25, built or decided; docs/axKit/trust.json is the one list, which
     /// TrustTests holds this file's flags to) and the item windows of the ordinary apps, whose changes go to the
-    /// standard inbox (AX-11.24). By the maintainer's answers of 2026-12-25: axAutomate is protected and no item
+    /// standard inbox (AX-11.24). By the maintainer's answers of 2026-12-25: axWorkflow is protected and no item
     /// window; axTemplate is ordinary, and an item window, until it folds into axPass; axMCP left the item windows,
     /// since a server is a kept command line, whose change is a secure request.
     /// </summary>
-    private static readonly string[] Protected = ["axAutomate", "axClip", "axHelp", "axPass"];
+    private static readonly string[] Protected = ["axClipboard", "axHelp", "axPass", "axWorkflow"];
 
-    private static readonly string[] ItemWindows = ["axTask", "axTemplate"];
+    private static readonly string[] ItemWindows = ["axList", "axTemplate"];
 
     /// <summary>What the table may do with a rule of the security record: the meaning of each is this class's, not the file's.</summary>
     private static readonly string[] Statuses = ["kept", "replaced in part", "replaced", "dropped"];
@@ -1438,7 +1438,7 @@ public sealed class CapabilitiesTests
         var other = rows.First(row => row.Name == "Session, Refresh programs");
         found = Problems(file, [.. rows, other with { App = "axCalc" }]);
         Assert.Contains(found, problem => problem.StartsWith("CR-43 sorts axCalc, Session, Refresh programs, which its kept list does not hold", StringComparison.Ordinal));
-        var named = rows.First(row => row.App == "axTask" && row.Name == "Context, Move to section");
+        var named = rows.First(row => row.App == "axList" && row.Name == "Context, Move to section");
         found = Problems(file, [.. rows, named with { App = "axJSON" }]);
         Assert.Contains(found, problem => problem.StartsWith("CR-87 sorts axJSON, Context, Move to section, which its kept list does not hold", StringComparison.Ordinal));
         var widened = ReadFile();
@@ -1597,7 +1597,7 @@ public sealed class CapabilitiesTests
         file["exclusions"]!["entries"]!.AsArray().Add(JsonNode.Parse("""{ "id": "E-1", "box": "no-box", "what": "planted" }"""));
         file["askerExceptions"]!["rows"]!.AsArray().Add(JsonNode.Parse("""{ "id": "AE-9", "asker": "program", "covers": ["N-99"], "says": "", "from": ["D999"] }"""));
         var apps = file["apps"]!.AsArray();
-        apps.Single(app => Word(app, "app") == "axTask")!["protected"] = true;
+        apps.Single(app => Word(app, "app") == "axList")!["protected"] = true;
         apps.Single(app => Word(app, "app") == "axCalc")!.AsObject().Remove("sensitive");
         found = Problems(file, rows);
         Assert.Contains("Nothing meets the confirmation C-5.", found);
@@ -1608,7 +1608,7 @@ public sealed class CapabilitiesTests
         Assert.Contains("AE-9 covers N-99, which is no entry of never, no confirmation and not the inbox.", found);
         Assert.Contains("AE-9 does not say what it allows.", found);
         Assert.Contains("AE-9 follows D999, which is no decision of the file.", found);
-        Assert.Contains("axTask is protected and an item window: a protected app answers no program.", found);
+        Assert.Contains("axList is protected and an item window: a protected app answers no program.", found);
         Assert.Contains("axCalc does not say sensitive, true or false.", found);
 
         // The askers: a third proved one.

@@ -16,7 +16,7 @@ axJSON is part of axKit. Installing axKit (see the axKit guide: Help, About, axK
 
 The window is one text field named after the file, so NVDA reads it as any text: the arrow keys move, Ctrl+Home and Ctrl+End go to the ends, Page Up and Page Down move a screen, Alt+Enter adds a new line after the paragraph and Alt+Shift+Enter one at the end. Nothing is spoken that you did not ask for. Ctrl+C and Ctrl+X copy and cut the selected text and say how it begins, "Copied: The quick brown fox, and 40 more words.", the first four words and how many more there are.
 
-Long lines wrap at the window's edge, so Down Arrow reads one screen line at a time. Options, Text, Word wrap (F11) turns that off, and each line of the file is then one line in the window. The setting is one for every editor of axKit, kept in the theme file (`%APPDATA%\AxKit\theme.json`, `display.wordWrap`); axDown and axPreview follow it the next time their window is active.
+Long lines wrap at the window's edge, so Down Arrow reads one screen line at a time. Options, Text, Word wrap (F11) turns that off, and each line of the file is then one line in the window. The setting is one for every editor of axKit, kept in the theme file (`%APPDATA%\AxKit\theme.json`, `display.wordWrap`); axDown and axRead follow it the next time their window is active.
 
 ## Files
 
@@ -65,7 +65,7 @@ In a file that is not JSON (a `.txt` opened here) Ctrl+Up and Ctrl+Down go by li
 
 ## Choose instead of typing
 
-For two kinds of file axJSON knows what can be written, and lets you choose it: the configuration of an axTask list (`list.json`, which axTask opens here with Ctrl+J on a list) and an item of such a list. The keys are Ctrl with a letter: P to pick a value, D for the next value and Ctrl+Shift+D for the one before, M to add a member. (Until 6.0.0 they were Alt with an arrow, which moves things now, as in every list of axKit.)
+For two kinds of file axJSON knows what can be written, and lets you choose it: the configuration of an axList list (`list.json`, which axList opens here with Ctrl+J on a list) and an item of such a list. The keys are Ctrl with a letter: P to pick a value, D for the next value and Ctrl+Shift+D for the one before, M to add a member. (Until 6.0.0 they were Alt with an arrow, which moves things now, as in every list of axKit.)
 
 - **Ctrl+P, the list of values** (Actions, Choose a value). Put the caret on a member whose value is one of a few, such as `"type"` of a field or `"does"` of an action; the caret may be on the key, in the value or just after it. A list opens under the text, named with the member and what it is, "type: What the field holds", and starts on the value that stands there. Up and Down move through the values; Enter writes the one you are on in place of the old value and says it, "type: date"; Escape leaves and nothing changed.
 - **Ctrl+D and Ctrl+Shift+D, the next and the previous value** (Actions, Next value and Previous value). The value changes in line, without a list, and you hear it with its place: "type: date, 4 of 8". At the last or the first value nothing changes; you hear the edge sound and "type: link, the last of 8".

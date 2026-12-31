@@ -12,14 +12,14 @@ Git ignores everything the script makes, so a test pass never changes the reposi
 
 ## The app folders
 
-- `axFile`: navigation with levels, type-ahead, hidden entries, filter and sort, selection, file operations, undo, the Favorites list and Recent operations, the hand-overs to axMedia and axPreview.
+- `axFile`: navigation with levels, type-ahead, hidden entries, filter and sort, selection, file operations, undo, the Favorites list and Recent operations, the hand-overs to axMedia and axRead.
 - `axMedia`: a first queue, a replacement queue, two folders to add, one long file with the time spoken every 5 seconds, two short files for the end of the queue, a video, files that cannot play.
-- `axPreview`: a readme with headings, links, a list, a quote and a table; plain text; a log; JSON; a binary file; a file over 32 MB.
+- `axRead`: a readme with headings, links, a list, a quote and a table; plain text; a log; JSON; a binary file; a file over 32 MB.
 - `axDown`: the four encodings, a long Markdown file for every navigation key, a file to change on disk, a file that is not text.
 - `axJSON`: a valid file, a broken file, a one-line file to format, a formatted file.
 - `axTerminal`: a start folder with a subfolder and small scripts: a question, many lines, a long run, a failure.
 - `axChatCloud`: a folder Claude has never seen, an empty folder, a project folder.
-- `axTask`: a folder of lists, as `prepare.ps1 axtask` makes it again.
+- `axList`: a folder of lists, as `prepare.ps1 axlist` makes it again.
 - `axPass`: a KeePass database made with KeePassXC's own tool (KeePassXC must be installed).
 
 ## The sounds
@@ -28,4 +28,4 @@ The sound files are made with Windows' own speech voice. Each one says what it i
 
 ## Order
 
-The apps are independent. A full pass before a release: axFile, then axMedia and axPreview (axFile hands over to both), then axDown, axJSON, axTerminal, axChatCloud, axTask and axPass.
+The apps are independent. A full pass before a release: axFile, then axMedia and axRead (axFile hands over to both), then axDown, axJSON, axTerminal, axChatCloud, axList and axPass.

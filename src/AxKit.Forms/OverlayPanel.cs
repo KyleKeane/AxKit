@@ -341,7 +341,7 @@ public sealed class OverlayPanel : Panel
     /// <see cref="AnswerKeys.LetGoAfterMs"/> of it is the key still held, and is waited for again
     /// (<see cref="StillHeldAfterResentUp"/>): should a key-up come with NVDA after a key-down where nothing says it
     /// may be NVDA's (after the list's Enter that opened a form: an order not measured, which the window scripts'
-    /// <c>held resent</c> plays), the key-downs that keep coming after it are the key that was never let go (axTask's
+    /// <c>held resent</c> plays), the key-downs that keep coming after it are the key that was never let go (axList's
     /// script 35, 2026-12-22).
     /// </summary>
     private readonly Dictionary<Keys, long> _letGoAt = [];
@@ -624,7 +624,7 @@ public sealed class OverlayPanel : Panel
         _input.TextChanged += (_, _) => _inputSpec?.Changed?.Invoke();
 
         // The matches under the field (OverlayInput.ListName): for the eyes and NVDA's object navigation, never the
-        // focus, as axStart's list (AS-D2); the field's keys move the selection: the bundle's list in its mode
+        // focus, as axOpen's list (AS-D2); the field's keys move the selection: the bundle's list in its mode
         // under a field that keeps the caret (framework FW-4.12).
         _matches.Dock = DockStyle.Fill;
         _matches.Field = _input;

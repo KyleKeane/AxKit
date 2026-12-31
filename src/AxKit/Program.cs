@@ -1,21 +1,21 @@
 using System.Runtime.InteropServices;
 using AxCalc;
 using AxChatCloud;
-using AxClip;
+using AxClipboard;
 using AxDown;
 using AxFile;
 using AxJSON;
 using AxKit.Core;
 using AxMedia;
 using AxPass;
-using AxPreview;
+using AxRead;
 using AxProcess;
-using AxStart;
-using AxTask;
+using AxOpen;
+using AxList;
 using AxTerminal;
 using AxMCP;
 using AxHelp;
-using AxAutomate;
+using AxWorkflow;
 using AxTemplate;
 using AxChatLocal;
 
@@ -144,16 +144,16 @@ internal static class Program
         [Dispatch.AxTerminal] = arguments => AxTerminalApp.Run(arguments),
         [Dispatch.AxFile] = arguments => AxFileApp.Run(arguments),
         [Dispatch.AxMedia] = arguments => AxMediaApp.Run(arguments),
-        [Dispatch.AxPreview] = arguments => AxPreviewApp.Run(arguments),
-        [Dispatch.AxStart] = arguments => AxStartApp.Run(arguments),
+        [Dispatch.AxRead] = arguments => AxReadApp.Run(arguments),
+        [Dispatch.AxOpen] = arguments => AxOpenApp.Run(arguments),
         [Dispatch.AxProcess] = arguments => AxProcessApp.Run(arguments),
-        [Dispatch.AxTask] = arguments => AxTaskApp.Run(arguments),
+        [Dispatch.AxList] = arguments => AxListApp.Run(arguments),
         [Dispatch.AxPass] = arguments => AxPassApp.Run(arguments),
         [Dispatch.AxCalc] = arguments => AxCalcApp.Run(arguments),
-        [Dispatch.AxClip] = arguments => AxClipApp.Run(arguments),
+        [Dispatch.AxClipboard] = arguments => AxClipboardApp.Run(arguments),
         [Dispatch.AxMCP] = arguments => AxMCPApp.Run(arguments),
         [Dispatch.AxHelp] = arguments => AxHelpApp.Run(arguments),
-        [Dispatch.AxAutomate] = arguments => AxAutomateApp.Run(arguments),
+        [Dispatch.AxWorkflow] = arguments => AxWorkflowApp.Run(arguments),
         [Dispatch.AxTemplate] = arguments => AxTemplateApp.Run(arguments),
         [Dispatch.AxChatLocal] = arguments => AxChatLocalApp.Run(arguments),
     };
@@ -281,7 +281,7 @@ internal static class Program
                 var start = new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = false };
                 start.ArgumentList.Add(verb);
                 start.ArgumentList.Add("--hidden");
-                // Outside call, program, axKit: starts AxKit.exe itself as a background app (axStart, axClip, axHelp,
+                // Outside call, program, axKit: starts AxKit.exe itself as a background app (axOpen, axClipboard, axHelp,
                 // axTemplate's launcher), hidden, at the first start of the Store's copy after its install; at the first
                 // start after an update the launcher and each app whose startup task Windows holds as on; and the
                 // launcher with the sign-in's startup tasks (AX-13.4a, AX-13.4b, AX-13.4c).

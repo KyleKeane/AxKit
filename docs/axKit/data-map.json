@@ -106,10 +106,10 @@
     },
     {
       "id": "unreadable-settings-copy", "kind": "backup", "class": "personal",
-      "what": "A settings file that could not be read, copied or moved beside itself as .bad, for mending; axClip deletes such a copy when it holds the clipboard history an earlier version kept.",
+      "what": "A settings file that could not be read, copied or moved beside itself as .bad, for mending; axClipboard deletes such a copy when it holds the clipboard history an earlier version kept.",
       "path": "<settings file>.bad beside the file, made by SettingsFile.KeepBadCopy and AiFolderCheck.MovedAside",
       "apps": ["every app"],
-      "personal": "possible: whatever the settings file held; an earlier axClip's copy held clipboard text, which axClip deletes (ClipSettings.RemoveCopyBeside)",
+      "personal": "possible: whatever the settings file held; an earlier axClipboard's copy held clipboard text, which axClipboard deletes (ClipSettings.RemoveCopyBeside)",
       "protection": "none of the doors: it is made by a read of the settings, which changes nothing of them (judged in ToolDoorTests); axKit Tools never reach the settings folder (ToolPaths)",
       "kept": "until the user deletes it; a newer bad copy never writes over an older one: when .bad is there, the new copy is named .bad-yyyyMMddTHHmmssZ (UTC), with -2, -3 after it if that name is taken too"
     },
@@ -124,7 +124,7 @@
     },
     {
       "id": "reports", "kind": "report", "class": "personal",
-      "what": "The user's reports as a list axTask reads: one item per report, sent or not, and the list's configuration.",
+      "what": "The user's reports as a list axList reads: one item per report, sent or not, and the list's configuration.",
       "path": "%APPDATA%\\AxKit\\reports, AppPaths.ReportsFolder (ReportFiles)",
       "apps": ["every app"],
       "personal": "yes: the report's text as the user wrote it, and what he chose to add",
@@ -230,18 +230,18 @@
     },
     {
       "id": "item-lists", "kind": "user-content", "class": "user-content",
-      "what": "The item lists: axTask's items and lists with their configurations, axTemplate's templates with their configuration and their Archive.",
-      "path": "axTask's top folder (AppPaths.TasksFolder, Documents\\axKit\\Tasks, or the folder the user chose) and its project folders; axTemplate's folder (AppPaths.TemplatesRoot, Documents\\axKit\\Templates); written by Changes and TemplateStore",
-      "apps": ["axTask", "axTemplate"],
+      "what": "The item lists: axList's items and lists with their configurations, axTemplate's templates with their configuration and their Archive.",
+      "path": "axList's top folder (AppPaths.ListsFolder, Documents\\axKit\\Lists, or the folder the user chose) and its project folders; axTemplate's folder (AppPaths.TemplatesRoot, Documents\\axKit\\Templates); written by Changes and TemplateStore",
+      "apps": ["axList", "axTemplate"],
       "personal": "yes: the user's tasks, notes and templates",
       "protection": "Changes: a named exception of the file door, since Ctrl+Z takes an item's edit back; refused in axKit's own folders and in a .git or .claude part of a path in every run through axKit Tools; a file is compared with what was read before it is changed",
-      "kept": "the user's files; an archived item moves to the Archive, never deleted by axTask"
+      "kept": "the user's files; an archived item moves to the Archive, never deleted by axList"
     },
     {
       "id": "list-history", "kind": "user-content", "class": "user-content",
       "what": "A list's history of changes, one line for each change of an item, only while the list's Keep history is on (off at first, SPEC AX-5.12).",
       "path": "history.jsonl beside a list's list.json (ItemHistory.FileName)",
-      "apps": ["axTask"],
+      "apps": ["axList"],
       "personal": "yes: the values of the items as they changed",
       "protection": "a named exception of the file door, written with an item's edit (ToolDoor.Exceptions)",
       "kept": "until the user clears it (Options, Clear the history of changes in this list, after a question, one step Ctrl+Z takes back, ItemHistory.ClearStep; a file that could not be read removed with no undo, ItemHistory.RemoveUnread) or deletes it; it grows until then"
@@ -249,7 +249,7 @@
     {
       "id": "list-copies", "kind": "backup", "class": "user-content",
       "what": "The copy of a list kept before its conversion from the earlier format, and its removal when the conversion did not happen.",
-      "path": "\"<list>, before conversion\" in the Archive beside axTask's lists, or beside the reports folder (ListConversion.KeepCopy)",
+      "path": "\"<list>, before conversion\" in the Archive beside axList's lists, or beside the reports folder (ListConversion.KeepCopy)",
       "apps": ["every app"],
       "personal": "yes: the list's items as they were",
       "protection": "the file door (ToolDoor.WriteFile) with the folder the copy goes into",
@@ -259,7 +259,7 @@
       "id": "approval-key", "kind": "key", "class": "secret",
       "what": "The maintainer's approval key for outside reports, its public half and the line that records a change of it.",
       "path": "approval-key.json, approval-key.pub and approval-key-change.txt in the folder above the outside reports list (OutsideReports.KeyFileOf)",
-      "apps": ["axTask"],
+      "apps": ["axList"],
       "personal": "yes: a secret, the private half encrypted with the approval passphrase (AES-GCM, PBKDF2)",
       "protection": "the file door (ToolDoor.WriteFile) with every file it writes; written whole or not at all, the key last and by a move; the commands that write it are withheld from axKit Tools",
       "kept": "until the passphrase is changed again or the maintainer deletes it"
@@ -340,16 +340,16 @@
       "id": "workflow-runs", "kind": "temporary", "class": "user-content",
       "what": "A workflow run's own folder: the home of its windows and the files and folders its steps make.",
       "path": "a folder of its own under the temporary folder (Run.StepOf, Run.WriteSilence, AutomateForm.RunJobs)",
-      "apps": ["axAutomate"],
+      "apps": ["axWorkflow"],
       "personal": "possible: what a workflow's own steps write",
       "protection": "judged in ToolDoorTests: the run's own folder, started by an act command, which asks; a step's path outside the run's folder is refused before a run from the window (ScriptLines)",
       "kept": "deleted after the run, unless it was asked to be kept"
     },
     {
       "id": "failed-workflow-logs", "kind": "temporary", "class": "nothing-personal",
-      "what": "The logs of a window script that failed, kept although the run's folder is deleted, by the command line over axAutomate's engine (tools/AxAutomate).",
+      "what": "The logs of a window script that failed, kept although the run's folder is deleted, by the command line over axWorkflow's engine (tools/AxAutomate).",
       "path": "%TEMP%\\axkit-automate-failed\\<run>\\<script>, FailedLogs.Folder",
-      "apps": ["axAutomate"],
+      "apps": ["axWorkflow"],
       "personal": "no: the logs of a run's own windows, never the user's",
       "protection": "judged in ToolDoorTests: a run's own logs under the temporary folder",
       "kept": "the newest ten runs' folders alone (FailedLogs.RunsKept)"
@@ -357,8 +357,8 @@
     {
       "id": "clipboard-picture", "kind": "temporary", "class": "personal",
       "what": "The picture on the clipboard, saved for the viewer to read at Read the clipboard's picture.",
-      "path": "%LOCALAPPDATA%\\AxKit\\axPreview\\clipboard-<time>.png (TextEditorForm.ReadClipboardPicture)",
-      "apps": ["axDown", "axJSON", "axPreview"],
+      "path": "%LOCALAPPDATA%\\AxKit\\axRead\\clipboard-<time>.png (TextEditorForm.ReadClipboardPicture)",
+      "apps": ["axDown", "axJSON", "axRead"],
       "personal": "yes: whatever the picture shows",
       "protection": "axKit's own file at a place it chose (ToolDoor.WriteOwnFile): refused in a run through axKit Tools the user was not asked about",
       "kept": "until the window that read it closes; what a window that ended badly left is deleted when a window next starts"
@@ -374,9 +374,9 @@
     },
     {
       "id": "preview-script", "kind": "cache", "class": "nothing-personal",
-      "what": "axPreview's script that reads the text of a picture with Windows' own recognition.",
-      "path": "%LOCALAPPDATA%\\AxKit\\axPreview\\ocr.ps1, PictureText.ScriptPath",
-      "apps": ["axPreview"],
+      "what": "axRead's script that reads the text of a picture with Windows' own recognition.",
+      "path": "%LOCALAPPDATA%\\AxKit\\axRead\\ocr.ps1, PictureText.ScriptPath",
+      "apps": ["axRead"],
       "personal": "no",
       "protection": "axKit's own file at a place it chose (ToolDoor.SkipsOwnFile)",
       "kept": "written again when it is missing or holds another text"
@@ -410,10 +410,10 @@
     },
     {
       "id": "earlier-folders", "kind": "program", "class": "personal",
-      "what": "What an earlier version kept moved into today's folders at a start: the Axit folders into AxKit, Documents\\Tasks and Documents\\axKit Claude into Documents\\axKit; and an app's settings file kept under its earlier name copied to its new one.",
-      "path": "%APPDATA%\\Axit and %LOCALAPPDATA%\\Axit into the AxKit folders, Documents\\Tasks and Documents\\axKit Claude into AppPaths.UserFolder (AppPaths.TakeOverFolder); an earlier settings file into AppPaths.SettingsFile(app) (SettingsFile.TakeOver)",
+      "what": "What an earlier version kept moved into today's folders at a start: the Axit folders into AxKit, Documents\\axKit Claude into Documents\\axKit; and an app's settings file kept under its earlier name copied to its new one.",
+      "path": "%APPDATA%\\Axit and %LOCALAPPDATA%\\Axit into the AxKit folders, Documents\\axKit Claude into AppPaths.UserFolder (AppPaths.TakeOverFolder); an earlier settings file into AppPaths.SettingsFile(app) (SettingsFile.TakeOver)",
       "apps": ["every app"],
-      "personal": "yes: the user's settings, lists and Claude's folder, moved whole",
+      "personal": "yes: the user's settings and Claude's folder, moved whole",
       "protection": "judged in ToolDoorTests: the process's start, before any window; never in a test run; a settings file through the settings door and SafeFile, the old one kept",
       "kept": "once: the old folder goes when it is empty"
     },
@@ -421,16 +421,16 @@
       "id": "sign-in-start", "kind": "registry", "class": "nothing-personal",
       "what": "The Run value that starts a background app at sign-in, written and removed by its Start with Windows.",
       "path": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run, one value per app (SignInStart.Apply)",
-      "apps": ["axStart", "axClip", "axHelp", "axTemplate"],
+      "apps": ["axOpen", "axClipboard", "axHelp", "axTemplate"],
       "personal": "no: the program file's path",
       "protection": "the settings door (ToolDoor.SettingsCheck) before the key is opened; the Store's copy uses its startup task instead",
       "kept": "until the user turns Start with Windows off"
     },
     {
       "id": "run-registry-stand-in", "kind": "registry", "class": "nothing-personal",
-      "what": "The registry stand-in a window script's run seeds for a window to read in place of the computer's own (axProcess's Startup view), deleted by the command line over axAutomate's engine when the script's run ends.",
+      "what": "The registry stand-in a window script's run seeds for a window to read in place of the computer's own (axProcess's Startup view), deleted by the command line over axWorkflow's engine when the script's run ends.",
       "path": "HKEY_CURRENT_USER\\Software\\AxKit\\Runs\\<the run's mark> (RunRegistryKey.Delete)",
-      "apps": ["axAutomate"],
+      "apps": ["axWorkflow"],
       "personal": "no: a stand-in of the run's own",
       "protection": "judged in ToolDoorTests: only the key of the run's own mark is deleted, never the key above it",
       "kept": "deleted when the script's run ends"

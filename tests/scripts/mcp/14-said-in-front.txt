@@ -31,7 +31,7 @@ expect focus No templates yet: Ctrl+N makes one
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Bookmark this line"}
 expect mcp "ran": "Bookmark this line"
-expect said Bookmark this line, run by axAutomate
+expect said Bookmark this line, run by axWorkflow
 expect focus No templates yet: Ctrl+N makes one
 
 # Check: A read in the window behind is answered as before and said nowhere
@@ -39,7 +39,7 @@ mcp call axkit_window_text {"window":"{window}"}
 # The window's text by its name; the field that has the focus is named only on the runner's own desktop, where the
 # window behind keeps a focus: on the user's desktop, with NVDA listening, a window behind has none.
 expect mcp "name": "Terminal"
-refuse said run by axAutomate
+refuse said run by axWorkflow
 close
 expect closed
 use 1

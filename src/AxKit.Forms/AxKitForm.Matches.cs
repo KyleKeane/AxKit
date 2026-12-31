@@ -20,7 +20,7 @@ public abstract partial class AxKitForm
         Func<string> NoMatch,
         Func<Keys, bool>? OtherKeys = null);
 
-    /// <summary>The pause after typing before the first match is said (AX-10.4, axStart's 300 ms).</summary>
+    /// <summary>The pause after typing before the first match is said (AX-10.4, axOpen's 300 ms).</summary>
     private readonly System.Windows.Forms.Timer _matchesSpeak = new() { Interval = 300 };
 
     /// <summary>The list of the last field made by <see cref="MatchesInput"/>; whether its notice is the one showing is <see cref="MatchesShow"/>.</summary>

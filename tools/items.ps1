@@ -6,7 +6,7 @@
   reading, naming and writing an item, in one place.
 
 .DESCRIPTION
-  Dot-source it. The files are of the lists' one shape (docs/axTask/forms-framework.md section 13): an item is one
+  Dot-source it. The files are of the lists' one shape (docs/axList/forms-framework.md section 13): an item is one
   JSON object of names and values with "schema", the link to its list's list.json, which says which fields the
   list's items have, in which order and of which type ("item fields").
 
@@ -23,10 +23,10 @@
 
   Get-ItemValue <document> <name> gives a value by its name, without regard to case; $null when the item holds
   none. Set-ItemValue <document> <name> <value> [<config>] gives the document with the value set: a name the item
-  holds keeps its place; a new one is put where the list's configuration has its field, as axTask puts it, and
+  holds keeps its place; a new one is put where the list's configuration has its field, as axList puts it, and
   last when the configuration does not name it. Get-ListConfig <folder> gives the list's list.json, or $null.
   New-ListItem <title> <config> gives a new item: the link, the Title, then each field of the configuration with
-  the value a new item starts with. Save-ListItem <file> <document> writes a file as axTask writes it
+  the value a new item starts with. Save-ListItem <file> <document> writes a file as axList writes it
   (ConvertTo-ListJson: one member a line, two spaces, Windows line ends, UTF-8 without a byte order mark), so that
   a file reads the same whoever wrote it last.
 
@@ -37,11 +37,11 @@
   reads); Get-OpenStepsRefusal <priorities folder> <item title> the one refusal of an item's Done while an ask names
   it, or an empty text. tools\item.ps1 done and tools\item-of-commit.ps1's "Item done:" both refuse with it.
 
-  A list for a project's work (docs/axTask/SPEC.md section 5a) has the fields Order, Next step, Waits on and Outcome,
+  A list for a project's work (docs/axList/SPEC.md section 5a) has the fields Order, Next step, Waits on and Outcome,
   read by tools\item.ps1 and tools\open-work.ps1 alike: Get-AskStep <kind> is the Next step an ask of that kind puts on
   its item (Decision: Your decision; Hearing: Your hearing; Command and Other: Your step), Test-MaintainerStep <step>
   whether a Next step is one of those three, the maintainer's. A link between items is a path from the folder of the
-  item that holds it (docs/axKit/item-apps.md IA-D3; AxTask.Core ItemFolder.LinkTo and Resolve, in these words):
+  item that holds it (docs/axKit/item-apps.md IA-D3; AxList.Core ItemFolder.LinkTo and Resolve, in these words):
   Get-LinkPath <from item> <to item> writes one, Resolve-ItemLink <from item> <link> gives the full path it names, or
   $null for a link that is empty, not a text, or not relative (security rule SR-65).
 
@@ -234,8 +234,8 @@ function Get-ListConfig([string]$Lists) {
     return $config
 }
 
-# Whether the list is written in axTask's earlier format (its list.json says "axkit-list 1"), which these scripts do
-# not read: axTask converts it (docs/axTask/forms-framework.md AF-13.6), and a script says so instead of finding no item.
+# Whether the list is written in axList's earlier format (its list.json says "axkit-list 1"), which these scripts do
+# not read: axList converts it (docs/axList/forms-framework.md AF-13.6), and a script says so instead of finding no item.
 function Test-EarlierList([string]$Lists) {
     $file = Join-Path $Lists 'list.json'
     if (-not (Test-Path -LiteralPath $file)) { return $false }
@@ -296,7 +296,7 @@ function New-ListItem([string]$Title, $Config) {
     return [pscustomobject]$ordered
 }
 
-# JSON as axTask writes it (System.Text.Json, indented, the relaxed escaping): a text with only the quote, the
+# JSON as axList writes it (System.Text.Json, indented, the relaxed escaping): a text with only the quote, the
 # backslash and the control characters escaped, so that a file is read by a person as it is written.
 function ConvertTo-ListJsonText([string]$Text) {
     $builder = New-Object System.Text.StringBuilder
@@ -394,7 +394,7 @@ function Get-OpenStepsRefusal([string]$Lists, [string]$ItemTitle) {
     return "Not marked done: $($steps.Count) step(s) of the maintainer's are open for it: $sentences. When a step is done, write it with tools\item.ps1 answered -Ask ... -How ...; a step that is no longer needed is answered with -How 'not needed: <why>'."
 }
 
-# ---- A list for a project's work: Order, Next step, Waits on, Outcome (docs/axTask/SPEC.md section 5a) ----
+# ---- A list for a project's work: Order, Next step, Waits on, Outcome (docs/axList/SPEC.md section 5a) ----
 
 # The Next step an open ask of the maintainer's puts on its item, by the ask's Kind.
 function Get-AskStep([string]$Kind) {
@@ -431,7 +431,7 @@ function Resolve-ItemLink([string]$FromItem, $Link) {
     return [IO.Path]::GetFullPath((Join-Path (Split-Path $FromItem -Parent) $text.Replace('/', '\')))
 }
 
-# ---- The Stage of an item: the order of the work (docs/axTask/SPEC.md section 5a; the maintainer, 2026-12-25) ----
+# ---- The Stage of an item: the order of the work (docs/axList/SPEC.md section 5a; the maintainer, 2026-12-25) ----
 
 # The list's field Stage, a choice whose options, in their order, are the order of the work; $null where it has none.
 function Get-StageField($Config) {

@@ -21,7 +21,7 @@
   rewrite or off (check by default: with off, a run after a menu change would leave the command inventory
   unchecked; a check only reads it, names each row that changed, and says the command that writes them). -Full prints every line of the runs, not only the failures and the totals.
   A script that failed in a folder's run is played once more, alone, after the folder's last script (the runner's
-  loop, AxAutomate.Core PlayedAgain): one line more for each, "Again alone, failed again" (the step and line; a fault
+  loop, AxWorkflow.Core PlayedAgain): one line more for each, "Again alone, failed again" (the step and line; a fault
   of the script or the program, to find before the push) or "Again alone, passed" (the run or the computer's load:
   play it again by its file), and a last line with the two counts. The verdict stays the first playing's: the exit
   code, the inventory and the record do not change. Once, never more; -NoReplay turns it off. Each script or folder
@@ -54,7 +54,7 @@
   when every script passed and a file the run wrote was written beside the checkout's. The script stays ASCII.
 
 .EXAMPLE
-  .\tools\run-scripts.ps1 tests\scripts\axTask\26-the-day-an-item-was-made.txt tests\scripts\axMedia
+  .\tools\run-scripts.ps1 tests\scripts\axList\26-the-day-an-item-was-made.txt tests\scripts\axMedia
   .\tools\run-scripts.ps1 tests\scripts\axChatCloud\48-stream-live.txt -Live -Record
   .\tools\run-scripts.ps1 tests\scripts\axCalc\01-basics.txt -Record -RecordFile $env:TEMP\axkit-work\record-trial.json
 
@@ -183,7 +183,7 @@ if ($Record -or $Commit) {
 
     # The runner's own folder, named by the commit and by the newest change among its sources, so that a change made
     # since is built and an unchanged runner is not built twice.
-    $sources = @(Get-ChildItem (Join-Path $root 'tools\AxAutomate'), (Join-Path $root 'src\AxAutomate.Core'), (Join-Path $root 'src\AxKit.Core') -Recurse -File -Include *.cs, *.csproj | Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' })
+    $sources = @(Get-ChildItem (Join-Path $root 'tools\AxAutomate'), (Join-Path $root 'src\AxWorkflow.Core'), (Join-Path $root 'src\AxKit.Core') -Recurse -File -Include *.cs, *.csproj | Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' })
     $stamp = ($sources | Measure-Object -Property LastWriteTimeUtc -Maximum).Maximum.Ticks
     $head = "$(git -C $root rev-parse --short HEAD)".Trim()
     $runnerFolder = Join-Path $env:TEMP ("axkit-runner\" + $head + '-' + $stamp)

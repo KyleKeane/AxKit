@@ -16,7 +16,7 @@ public static class AxFileKeys
     /// <summary>In the folder list: Enter opens the entry (a folder in the list, a file in the program Windows has for it); in the address field: the folder typed.</summary>
     public const Keys Open = Keys.Return;
 
-    /// <summary>In the folder list: the file read in axPreview (AF-3.2); a folder in a new axFile window, File Explorer's Shift+Enter.</summary>
+    /// <summary>In the folder list: the file read in axRead (AF-3.2); a folder in a new axFile window, File Explorer's Shift+Enter.</summary>
     public const Keys Preview = Keys.Shift | Keys.Return;
 
     /// <summary>In the list: the parent folder, the folder just left selected.</summary>
@@ -143,7 +143,7 @@ public static class AxFileKeys
     public static readonly IReadOnlyList<(string Name, Keys Key)> All =
     [
         ("Open (in the folder list); go to the folder typed (in the address field)", Open),
-        ("Preview in axPreview, or a folder in a new window (in the folder list)", Preview),
+        ("Preview in axRead, or a folder in a new window (in the folder list)", Preview),
         ("Up one level (in the folder list)", Up),
         ("New window", NewWindow),
         ("Refresh", Refresh),

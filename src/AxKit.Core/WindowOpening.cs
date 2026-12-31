@@ -24,7 +24,7 @@ public static class WindowOpening
     /// </summary>
     public const string MarkPlayedVariable = "AXKIT_OPENING_MARK_PLAYED";
 
-    /// <summary>The argument of axMedia and axPreview for a window of its own while one is open (and of axTemplate's test-run door, TP-4.11).</summary>
+    /// <summary>The argument of axMedia and axRead for a window of its own while one is open (and of axTemplate's test-run door, TP-4.11).</summary>
     public const string New = "--new";
 
     /// <summary>
@@ -37,7 +37,7 @@ public static class WindowOpening
     /// <summary>
     /// Whether the start plays the sound before its window is made: not with <see cref="Hidden"/>, not when it hands
     /// over (<paramref name="handsOver"/>: <see cref="MayHandOver"/> and the app has an open window), and not for a
-    /// hotkey window, whose start plays it once it is the one copy (axStart, axClip, axHelp, and axTemplate's launcher:
+    /// hotkey window, whose start plays it once it is the one copy (axOpen, axClipboard, axHelp, and axTemplate's launcher:
     /// any start of axTemplate with arguments but its test-run <see cref="New"/>).
     /// </summary>
     public static bool AtStart(App app, IReadOnlyList<string> args, bool handsOver)

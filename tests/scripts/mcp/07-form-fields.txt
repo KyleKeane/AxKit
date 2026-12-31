@@ -35,7 +35,7 @@ expect mcp "kind": "text of several lines"
 wait 3500
 mcp call axkit_window_field {"window":"{window}","field":"Text"}
 expect mcp "focused": "Text"
-expect said axAutomate moved to Text
+expect said axWorkflow moved to Text
 expect focus Text
 # Check: A field is found by its number, its text selected when asked, and an unknown field is refused
 wait 3500

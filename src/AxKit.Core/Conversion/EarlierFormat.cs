@@ -12,7 +12,7 @@ public sealed record ConvertedItem(string FileName, string Text);
 public sealed record ConvertedList(string Config, IReadOnlyList<ConvertedItem> Items, IReadOnlyList<string> Notes);
 
 /// <summary>
-/// The conversion of a list from axTask's earlier shape to the one the app reads (docs/axTask/forms-framework.md
+/// The conversion of a list from axList's earlier shape to the one the app reads (docs/axList/forms-framework.md
 /// AF-13.6; the maintainer's decision of 2026-11-21: "we should just convert any items or configs that are not
 /// updated ... so that we do not try to maintain code to render both ... then all the converter code is modular and
 /// separated from the core code of the app").
@@ -27,7 +27,7 @@ public sealed record ConvertedList(string Config, IReadOnlyList<ConvertedItem> I
 /// it meets such a list (through <see cref="ListConversion"/>, the folder's side) and nowhere reads the earlier
 /// shape. Pure: texts in, texts out. Nothing is ever dropped: a value that has no place of its own is kept under a
 /// name the notes give. It sits beside the item format in <c>AxKit.Core</c> because two things meet earlier lists:
-/// axTask, and the report form's own list (<c>Reports/ReportFiles</c>), whose waiting reports must still be sent.
+/// axList, and the report form's own list (<c>Reports/ReportFiles</c>), whose waiting reports must still be sent.
 /// </summary>
 public static class EarlierFormat
 {

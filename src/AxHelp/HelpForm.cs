@@ -124,7 +124,7 @@ public sealed class HelpForm : HotkeyForm
         // 2026-11-26): it sends nothing until you type and press Enter there.
         AddKey(KeyKind.Acts, new Command("Open the conversation", BundleKeys.MainAction, () => OpenConversation(null)) { Mark = CommandMark.Act });
         Add(actions, new Command("Put a picture &file into the conversation...", AxHelpKeys.PictureFile, ChoosePicture) { Mark = CommandMark.Act });
-        Add(actions, new Command("Open the last &screenshot in axPreview", AxHelpKeys.OpenScreenshot, OpenLastScreenshot) { Mark = CommandMark.Open });
+        Add(actions, new Command("Open the last &screenshot in axRead", AxHelpKeys.OpenScreenshot, OpenLastScreenshot) { Mark = CommandMark.Open });
         actions.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Claude's &working folder", null, (_, _) => OpenAiWorkingFolder()), CommandMark.Open));
 
         var options = new ToolStripMenuItem();
@@ -214,11 +214,6 @@ public sealed class HelpForm : HotkeyForm
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        // A former name's sign-in start is removed; its verb still starts axHelp (Dispatch.Former).
-        foreach (var former in Dispatch.Former.Where(former => former.Now == Dispatch.AxHelp))
-        {
-            SignInStart.Apply(former.Name, former.Verb, false);
-        }
         if (_picture is not null)
         {
             BeginInvoke(() => PutPicture(_picture));
@@ -709,7 +704,7 @@ public sealed class HelpForm : HotkeyForm
         }
     }
 
-    /// <summary>Ctrl+O: the newest screenshot in axPreview, whose reader gives the text in it; the window hidden first.</summary>
+    /// <summary>Ctrl+O: the newest screenshot in axRead, whose reader gives the text in it; the window hidden first.</summary>
     private void OpenLastScreenshot()
     {
         var folder = Path.Combine(AiSettings.Load(AiSettings.DefaultPath, out _).ResolvedWorkingFolder(), "screenshots");
@@ -721,7 +716,7 @@ public sealed class HelpForm : HotkeyForm
         }
 
         HideWindow(giveBack: false);
-        WindowMenu.Start(Dispatch.AxPreview, last);
+        WindowMenu.Start(Dispatch.AxRead, last);
         Do(GiveForegroundBackLaterAsync);
     }
 }

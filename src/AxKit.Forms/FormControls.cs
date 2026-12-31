@@ -301,7 +301,7 @@ public sealed class FormControls : FlowLayoutPanel
 
     /// <summary>
     /// The control the form starts in, when it is not the first: a form opened on one of its fields (the item form
-    /// from a field of the detail pane, docs/axTask/forms-framework.md AF-14.2). A control that is not of this form
+    /// from a field of the detail pane, docs/axList/forms-framework.md AF-14.2). A control that is not of this form
     /// changes nothing.
     /// </summary>
     public void StartIn(Control control, bool selectContents = false)

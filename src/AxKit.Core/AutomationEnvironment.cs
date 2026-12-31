@@ -27,7 +27,7 @@ public static class AutomationEnvironment
 
     /// <summary>
     /// The sentences of every refusal under that variable, in one list that both sides read: a window says one and logs
-    /// it as an error, and the runner (AxAutomate.Core's <c>Run</c>) fails the step during which one came, which no
+    /// it as an error, and the runner (AxWorkflow.Core's <c>Run</c>) fails the step during which one came, which no
     /// <c>allow</c> line excuses. Claude Code's launcher, Install it now, the install of an update, the check for updates.
     /// </summary>
     public static readonly IReadOnlyList<string> GuardRefusals =
@@ -68,13 +68,13 @@ public static class AutomationEnvironment
     internal const bool AxKitTestBuildMarker = true;
 
     /// <summary>
-    /// Whether the window scripts' switches are taken (axStart's <c>--task-key</c>, <c>--automation-key</c> and
-    /// <c>--search-key</c>, axClip's <c>--search-key</c>, axHelp's <c>--selection</c>, axTask's <c>--quick-add
+    /// Whether the window scripts' switches are taken (axOpen's <c>--task-key</c>, <c>--automation-key</c> and
+    /// <c>--search-key</c>, axClipboard's <c>--search-key</c>, axHelp's <c>--selection</c>, axList's <c>--quick-add
     /// --selection</c>, axTemplate's <c>--search</c>, <c>--replace</c> and <c>--new</c>, each as an argument and as a
     /// second start's hand-over): in a test run. This member and every reading of a switch are compiled into the Test
     /// build alone (docs/axKit/test-build.json, the maintainer's decision of 2026-12-26): Release has none of them, and
-    /// refuses each switch, as an unknown argument in axStart, axClip, axHelp and axTemplate, and in axTask as a
-    /// command line of more than one path ("axTask opens one folder or item.").
+    /// refuses each switch, as an unknown argument in axOpen, axClipboard, axHelp and axTemplate, and in axList as a
+    /// command line of more than one path ("axList opens one folder or item.").
     /// </summary>
     public static bool TestSwitchesTaken => AxKitTestBuildMarker && Requested;
 #endif

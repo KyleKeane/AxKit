@@ -16,7 +16,7 @@ namespace AxKit.Forms;
 /// </summary>
 public static class CommandPalette
 {
-    /// <summary>The keys in the palette's field (AX-10.4), which act there only, as axStart's do in its field.</summary>
+    /// <summary>The keys in the palette's field (AX-10.4), which act there only, as axOpen's do in its field.</summary>
     public const Keys NextMatch = Keys.Down;
 
     public const Keys PreviousMatch = Keys.Up;

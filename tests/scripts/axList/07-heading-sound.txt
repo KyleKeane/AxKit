@@ -1,0 +1,24 @@
+# Workflow: Hear the heading sound in the item apps
+# The item apps' heading sound (docs/axKit/SPEC.md AX-7.9; asked 2026-11-11), heard in axList: the user's key that
+# takes the navigator's selection onto a heading row plays it before NVDA reads the row; a fill never does.
+file tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
+file "tasks\Home\Fix the tap.json" {"schema":"list.json","Title":"Fix the tap","Done":false}
+
+start list {temp}\tasks
+# Check: The window's own fill plays no heading sound
+# The level filled on its first row, a heading: no sound for the window's own fill.
+expect focus Your lists, heading level 1
+refuse said ♪ Heading
+# Check: A key that lands on a heading plays the heading sound
+# Down to a row that is no heading, then to the next heading.
+keys down
+refuse said ♪ Heading
+keys down
+expect said ♪ Heading
+# The section jumps (Ctrl+Shift+Up, Ctrl+Shift+Down) land on headings too.
+do Previous section
+expect said ♪ Heading
+keys end
+refuse said ♪ Heading
+keys home
+expect said ♪ Heading

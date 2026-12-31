@@ -415,13 +415,13 @@ Starts with: Open axFile with the folder ops.
 
 Starts with: Open axFile with the folder hand.
 
-### Read a file in axPreview
+### Read a file in axRead
 
 1. Press End.
 2. Press Shift+Enter.
 3. Go to the window that opened.
 
-### Read another file in the same axPreview window
+### Read another file in the same axRead window
 
 1. Go back to the first window.
 2. Press Up.

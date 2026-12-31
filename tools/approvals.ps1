@@ -5,10 +5,10 @@
   tools\outside-report.ps1; it defines functions and runs nothing.
 
 .DESCRIPTION
-  The same rules as AxTask.Core's Approvals, which signs in axTask: the approval text of an entry (OR-5.3) and the
+  The same rules as AxList.Core's Approvals, which signs in axList: the approval text of an entry (OR-5.3) and the
   check of its signature with the public key pinned in the code repository, docs\axKit\approval-key.pub (OR-6.2),
   never with a key beside the repository. RSA with PKCS#1 v1.5 padding over SHA-256, through .NET's RSACng, which
-  Windows PowerShell 5.1 and PowerShell 7 both have. A test of AxTask.Tests verifies, through this file, a signature
+  Windows PowerShell 5.1 and PowerShell 7 both have. A test of AxList.Tests verifies, through this file, a signature
   made by Approvals, so that the two make the same text.
 
   An entry is one item file of the outside reports list (..\axkit-management\outside-reports): the fields by their
@@ -167,7 +167,7 @@ function Get-ApprovalKeyHistory([string]$repositoryRoot) {
 
 # The first character of a text that a screen reader does not speak, as "U+200B, character 57", or $null: a control
 # character other than a line end or a tab, a zero-width or direction character, a separator, a character of private
-# use or one that is none. AxTask.Core's OutsideReports.Unheard refuses to sign such an entry (OR-5.6); the entry is
+# use or one that is none. AxList.Core's OutsideReports.Unheard refuses to sign such an entry (OR-5.6); the entry is
 # checked here already when it is made ready.
 function Get-UnheardCharacter([string]$text) {
     if ([string]::IsNullOrEmpty($text)) { return $null }
@@ -231,9 +231,9 @@ function Get-UnapprovedOutsideItems([string]$priorities, $entries) {
 }
 
 # The values of an item file by their names, each as text, or $null for a file that is no item (it names no "schema",
-# docs/axTask/forms-framework.md section 13). The file's own values, whatever the list's configuration names: what an
+# docs/axList/forms-framework.md section 13). The file's own values, whatever the list's configuration names: what an
 # approval signs must not depend on which fields are shown. A text is itself, a check True or False, anything else
-# empty, as AxTask.Core OutsideReports.Field reads it (FieldTypes.TextOf), so that the two never sign different texts.
+# empty, as AxList.Core OutsideReports.Field reads it (FieldTypes.TextOf), so that the two never sign different texts.
 function Read-ApprovalItemFields([string]$path) {
     try {
         $json = [IO.File]::ReadAllText($path) | ConvertFrom-Json

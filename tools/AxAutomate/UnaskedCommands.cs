@@ -1,7 +1,7 @@
 using System.Text.Json;
 using AxKit.Core;
 
-namespace AxAutomate.Core;
+namespace AxWorkflow.Core;
 
 /// <summary>A command a tool of axKit Tools runs without a question, as the inventory lists it: the app, the command's canonical name and its mark (read or change).</summary>
 public sealed record UnaskedRow(string App, string Name, string Mark);
@@ -17,7 +17,7 @@ public sealed record UnaskedCommand(string Name, string Mark, IReadOnlyList<stri
 /// 2026-12-03): every command of the inventory (<see cref="CommandInventory"/>) that axKit Tools may run and that is
 /// marked read or change runs without a question (<c>CommandGate.AsksTool</c>), so each one, app by app, is judged in
 /// the list with its kind and reason: it views the window, Ctrl+Z undoes it, or it is harmless (hides or locks the
-/// window). Pure; <c>tests/AxAutomate.Tests/UnaskedCommandsTests</c> holds the inventory to the list.
+/// window). Pure; <c>tests/AxWorkflow.Tests/UnaskedCommandsTests</c> holds the inventory to the list.
 /// </summary>
 public static class UnaskedCommands
 {

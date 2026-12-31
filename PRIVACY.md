@@ -39,7 +39,7 @@ when you send a report; axChatLocal's two last below:
   checks, which is the check that counts, and, when GitHub gives a SHA-256 digest of the file, only if the zip's
   matches it; and only for your Windows account, without administrator rights.
 - **A report you send** (F4 in any window, or Help, Send a report; `docs/axKit/reports.md`). Your report is
-  saved on your computer first, as you wrote it, as an item of the axTask list under Help, Your reports. Then it is
+  saved on your computer first, as you wrote it, as an item of the axList list under Help, Your reports. Then it is
   encrypted on your computer, with the public half of a key whose private half is on axKit's maintainer's computer,
   with a backup encrypted with a passphrase, beside that passphrase, in a private repository of his on GitHub that
   his GitHub sign-in protects (a fresh AES-256-GCM key for each report, wrapped with RSA 3072 OAEP-SHA256), and the encrypted text
@@ -68,7 +68,7 @@ when you send a report; axChatLocal's two last below:
   place (never its name, an item's name or its text), the log's errors of the last day with every path and every quoted text masked, and a title.
   None of this is meant to name your files, folders, lists or items, and paths and quoted texts are masked; what cannot be ruled out is a name that stands in an error's words without quotes and is no full path, which you can read in the notice before you send. Only if you check the box "Add detail that may name your files" does the report also
   carry the window's title, the focused control's and item's names, what the window announced and the notices it showed (never in axChatCloud,
-  axTerminal, axPass, axClip and axChatLocal, which record no announcements), and the log's last lines as they are;
+  axTerminal, axPass, axClipboard and axChatLocal, which record no announcements), and the log's last lines as they are;
   paths of your account read `<user>` before you see them. It is posted with the maintainer's reporter token, never with an account of yours, and
   carries a random id of this install (`%APPDATA%\AxKit\reports.json`; delete the file for a new one), which names
   the install and nothing else; it carries no name, e-mail address or account of yours unless you write one into the
@@ -173,14 +173,14 @@ when you send a report; axChatLocal's two last below:
   CH-10.6; every part and what it touches, `docs/axChatLocal/data-flow.md`). It and the processes it starts for its models end when the window closes, at Session,
   Stop the server, and when axKit ends.
 
-axTask is local only and makes no network request. A list can keep a history of its changes, off until you turn it
+axList is local only and makes no network request. A list can keep a history of its changes, off until you turn it
 on in Options for that list: a file beside the list, on your computer, that nothing sends anywhere. A list's own actions can start a program: an action written in
-the list's configuration file (`list.json`) may name a program on your computer, which axTask runs when you choose
-the action, with what the selected item holds as its arguments. axTask asks you before such an action's first run and
+the list's configuration file (`list.json`) may name a program on your computer, which axList runs when you choose
+the action, with what the selected item holds as its arguments. axList asks you before such an action's first run and
 after every change to it, shows the program and every argument, and does not know what the program does or reaches:
-a program that contacts a server does so by itself, as it would from a terminal (`docs/axTask/forms-framework.md`
+a program that contacts a server does so by itself, as it would from a terminal (`docs/axList/forms-framework.md`
 section 7). An action can also put a command into axTerminal's command field: axTerminal opens with it there and
-never sends it; you read it and press Enter yourself, and what the command then reaches is its own doing. Versions 5.1.0 to 5.8.0 had GitHub lists in axTask, which read a
+never sends it; you read it and press Enter yourself, and what the command then reaches is its own doing. Versions 5.1.0 to 5.8.0 had GitHub lists in axList, which read a
 repository's issues and could change one with a token of your own GitHub account; they were removed
 (`docs/axKit/reports.md` RP-7). A token such a version kept is no longer read or sent; its file,
 `%LOCALAPPDATA%\AxKit\github.token`, protected for your Windows account, is yours to delete, and so is the token
@@ -270,7 +270,7 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   screenshot key takes a picture of the window in front into that folder's `screenshots` folder (the twenty newest are
   kept) and puts its path on the clipboard and into the conversation's message field; Claude Code reads the picture
   only when you send the message. What it judges first is the window in front and axKit's own windows over it inside
-  the picture: it takes no picture when one of them is a window of axClip, axPass or axChatLocal, the sensitive apps,
+  the picture: it takes no picture when one of them is a window of axClipboard, axPass or axChatLocal, the sensitive apps,
   or an axKit window whose app it cannot tell, and says so; when the picture is the whole screen (the window in front
   gives no rectangle, or lies off its screen), every axKit window on view is judged. It does not judge the window of another program: a
   picture of one that happens to show a sensitive app's content (a password from axPass on view in a browser, another
@@ -294,7 +294,7 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   packages on this computer for it. Claude Code
   comes from Anthropic's own installer (`irm https://claude.ai/install.ps1 | iex`). Each program then has its maker's
   terms.
-- **Links you open**: a link in axTask's fields, in a Markdown file or in a notice opens in your browser when you press
+- **Links you open**: a link in axList's fields, in a Markdown file or in a notice opens in your browser when you press
   Enter on it.
 - **axFile** works on the folders you open, network shares among them when you open one, through Windows' file system
   as File Explorer does. Its Open with, Properties and Windows menu hand the file to Windows and to the programs you
@@ -306,7 +306,7 @@ Each app has two switches, in the axKit menu of its windows, axKit Tools: axKit 
 can control this app (Read on, Control on and Off for all apps set every app at once). While an app's read is on, any
 program that runs under your Windows account, an AI assistant such as Claude Code and any other program of yours, can read
 what that app's windows show and open the app (`docs/axKit/mcp.md`): the switch is the permission, and no tool is
-asked about one by one. axClip, axPass and axChatLocal are sensitive apps: no file and no action for all apps opens
+asked about one by one. axClipboard, axPass and axChatLocal are sensitive apps: no file and no action for all apps opens
 them; a window of theirs is read only after you open it to axKit Tools in that window (Session, Open this window to
 axKit Tools), until you close it there or the window closes or hides, no tool opens one, and no report is drafted
 in one through axKit Tools. This happens through named pipes
@@ -315,7 +315,7 @@ terms (Claude Code: Anthropic's). While any app's read is on, every axChatCloud 
 lets such a program run that app's windows' own menu commands by name through the same pipes (never the command
 palette, the axKit menu or the Window menu, which are yours alone);
 each is said in the window as it runs, one that acts outside the window asks you first, and none answers a question the
-window asks you; with an axTask window open, axTask's control lets the tool add an item to your axTask lists, said in the window, and the tool reads those lists through that window while axTask's read is on. It adds no network contact and no program of its own: a command does what it does when you run it. Since 2026-12-03 such a program does without asking you only what views the window, hides or locks it, and what Ctrl+Z undoes in it: a command that opens something, acts outside the window or in it takes away what Ctrl+Z cannot bring back or fills what you send next, and one given a path, asks you first; until you say yes, nothing it runs writes a file, starts a program, reaches the network, reads or changes your clipboard or sends text to a program; it never changes a setting, even after your yes; and it never reaches axKit's own settings, consent and logs, a `.claude` or `.git` folder, a `.mcp.json` file or a CLAUDE.md in any folder (`docs/axKit/mcp.md` MC-7.0); a window whose title names a file or folder in axKit's own folders (for axTask its top folder or a project folder there; for axTerminal the folder its prompt tells), your saved reports in axTask (Help, Your reports) or a settings file you opened, answers no such program, says "axKit Tools: none" in its title, and keeps nothing it says there for one (MC-7.0a; a place reached through a link into those folders is refused too, while its title and what it keeps go by the path as written until the next request is refused); a place you opened yourself through a share of this computer or under a second name of a file is judged by those rules, not as axKit's own folder. The question it asks you shows what the command would send (the text of the field, the key, every argument), and that question is yours alone: the program does not read it. A change it runs in a window behind is said in the axKit window in front of you, and is not done while no axKit window is in front. axClip's door asks whether to clear its history first, a sensitive window's door closes when Windows locks, and axPass's closes when its database locks, when another database is opened or made and at every unlock. Every call but the list of windows' own hello is written to `mcp-audit.log` on your
+window asks you; with an axList window open, axList's control lets the tool add an item to your axList lists, said in the window, and the tool reads those lists through that window while axList's read is on. It adds no network contact and no program of its own: a command does what it does when you run it. Since 2026-12-03 such a program does without asking you only what views the window, hides or locks it, and what Ctrl+Z undoes in it: a command that opens something, acts outside the window or in it takes away what Ctrl+Z cannot bring back or fills what you send next, and one given a path, asks you first; until you say yes, nothing it runs writes a file, starts a program, reaches the network, reads or changes your clipboard or sends text to a program; it never changes a setting, even after your yes; and it never reaches axKit's own settings, consent and logs, a `.claude` or `.git` folder, a `.mcp.json` file or a CLAUDE.md in any folder (`docs/axKit/mcp.md` MC-7.0); a window whose title names a file or folder in axKit's own folders (for axList its top folder or a project folder there; for axTerminal the folder its prompt tells), your saved reports in axList (Help, Your reports) or a settings file you opened, answers no such program, says "axKit Tools: none" in its title, and keeps nothing it says there for one (MC-7.0a; a place reached through a link into those folders is refused too, while its title and what it keeps go by the path as written until the next request is refused); a place you opened yourself through a share of this computer or under a second name of a file is judged by those rules, not as axKit's own folder. The question it asks you shows what the command would send (the text of the field, the key, every argument), and that question is yours alone: the program does not read it. A change it runs in a window behind is said in the axKit window in front of you, and is not done while no axKit window is in front. axClipboard's door asks whether to clear its history first, a sensitive window's door closes when Windows locks, and axPass's closes when its database locks, when another database is opened or made and at every unlock. Every call but the list of windows' own hello is written to `mcp-audit.log` on your
 computer by the window that answered it, before its answer goes out, with the program that asked and its arguments hashed; a refusal's reason is written too and can quote the request, except in a sensitive app's window, whose refusals are written by their kind alone, without their words.
 Turning an app's read off ends access to it at the next call and turns its control off too. Whatever you open, a
 sensitive app's window records nothing of its content for a report or AI help: its notices are kept in its recent actions by fixed words, never by their titles, an entry of a list of yours by its number, the place you are by its kind, and the window by the app's name alone; a report from it holds none of its content and no line of its log, nor does its Copy diagnostics; the Window menu's Recently closed keeps the app by its name alone, never the database or file it held, whatever an earlier version wrote into the list; its log's start line counts its arguments without writing them; AI help
@@ -335,7 +335,7 @@ as far as the entry itself says.
   the `.changed` copies of settings files those versions left beside the settings.
 - **Your yeses inside the apps**: `%APPDATA%\AxKit\consent.json`, beside your agreements to programs and updates: the
   folders you let axChatCloud start Claude Code in, the folders where you gave Claude Code full permission (the
-  folder's path), the actions of an axTask list you accepted (a hash alone, nothing of the list) and the files
+  folder's path), the actions of an axList list you accepted (a hash alone, nothing of the list) and the files
   you accepted in Claude's working folder (the folder's path and one hash over its files, never a file's text). Help,
   About, Licence lists them all. Earlier versions kept these in the apps' settings files; this version neither reads
   nor writes them there.
@@ -354,7 +354,7 @@ as far as the entry itself says.
   of its name ("a .md file, its name 9 characters"), and so is a folder, the program that took the front from a
   window, a process, service or startup entry axProcess acted on, and every full path in a line (an error's text),
   the installer's `update.log` included. A file axKit names itself, directly in its own settings, local or program
-  folder or in its logs folder, keeps its name ("axKit's settings folder, axTask.json"); a recording, a report or a
+  folder or in its logs folder, keeps its name ("axKit's settings folder, axList.json"); a recording, a report or a
   sound you named is written as its folder, kind and length ("axKit's local folder, recordings, a .vt file, its name
   12 characters"). A failure sentence a window showed you is written as shown, its full
   paths so treated, so a file's bare name in it stays. Options, Developer, Detailed log (off at first) writes the
@@ -371,12 +371,12 @@ as far as the entry itself says.
   on, and `%TEMP%\AxKit\claude-ask.json`, which axChatCloud wrote each time it started Claude Code, and which named this
   program as the one Claude Code asked its questions of. This version neither reads nor writes them; each holds
   nothing of yours but this program's path, and you can delete them.
-- **axClip** keeps its history in memory only and writes no clipboard text to disk: the history ends when axClip
-  ends. Keep history between runs, which up to 5.10.0 kept it in axClip's settings file encrypted for your Windows
-  account, is removed (2026-12-03); a kept history found in that file is deleted at axClip's first start, with the
-  copy of the file beside it, except in a file left from an earlier version that axClip cannot read: that file and
-  its copy (`axClip.json` and `axClip.json.bad` in `%APPDATA%\AxKit`) are left as they are until you delete them.
-  axClip says the removal the first time you bring it up; a start in the background that ends before that removes it
+- **axClipboard** keeps its history in memory only and writes no clipboard text to disk: the history ends when axClipboard
+  ends. Keep history between runs, which up to 5.10.0 kept it in axClipboard's settings file encrypted for your Windows
+  account, is removed (2026-12-03); a kept history found in that file is deleted at axClipboard's first start, with the
+  copy of the file beside it, except in a file left from an earlier version that axClipboard cannot read: that file and
+  its copy (`axClipboard.json` and `axClipboard.json.bad` in `%APPDATA%\AxKit`) are left as they are until you delete them.
+  axClipboard says the removal the first time you bring it up; a start in the background that ends before that removes it
   without a word.
 - **axPass** never stores your passwords: KeePassXC's own tool reads and writes your database, and the master password
   goes to it on a pipe. A copied password is marked private for Windows' clipboard history and cleared after 30
@@ -389,24 +389,24 @@ as far as the entry itself says.
 
 axKit starts only Windows' own programs by their full paths (PowerShell for the installer and for axChatLocal's
 firewall rule, File Explorer, cmd for batch files), the programs you installed and chose (Claude Code, your shells, KeePassXC's tool, llama.cpp's server, the MCP servers you start in
-axMCP, the programs of Open with and of axStart, the programs that the actions of your axTask lists name, each asked
+axMCP, the programs of Open with and of axOpen, the programs that the actions of your axList lists name, each asked
 about before its first run, and the installers of Install it now), and itself. It starts a program with administrator
 rights only at your own command, and Windows asks you first as its own settings have it (nothing where User Account
-Control is turned off or axKit already runs as administrator): axStart's Start as administrator, and
+Control is turned off or axKit already runs as administrator): axOpen's Start as administrator, and
 axChatLocal's Add the rule now, which runs Windows PowerShell for the one command of its firewall rule. An installer
 you choose in Install it now may ask Windows for them, and Windows asks you.
 
 Claude Code starts axKit in one case, at axChatCloud's request, only while an app's read of axKit Tools is on and you
 have not added axKit to Claude Code yourself: `AxKit.exe mcp`, the server of axKit Tools (above).
 
-Windows PowerShell also runs axPreview's own small script when a picture opens there, which asks Windows' text reader
+Windows PowerShell also runs axRead's own small script when a picture opens there, which asks Windows' text reader
 (`Windows.Media.Ocr`, part of Windows) for the text in the picture: the reading happens on this computer and nothing
 leaves it.
 
-When you run a workflow in axAutomate (F5), axKit starts its own windows for the run on a desktop of the run's own,
+When you run a workflow in axWorkflow (F5), axKit starts its own windows for the run on a desktop of the run's own,
 with settings and logs in a folder of the run's under your temporary folder, and runs the command lines of the
 workflow's `run` steps through Windows' cmd, by its full path, in that folder. Those commands act on your own desktop
-and files as any command you type would, so before a run with one, axAutomate names them and runs them only if you
+and files as any command you type would, so before a run with one, axWorkflow names them and runs them only if you
 choose Run. A workflow also drives axKit's own windows, which reach your files as they do when you use them (axDown
 saving a file, axFile's operations, axTerminal's commands), without a question: run only workflows you wrote or
 trust. Nothing of the run reaches the network unless such a command does.

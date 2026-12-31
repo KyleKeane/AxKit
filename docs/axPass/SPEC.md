@@ -3,7 +3,7 @@
 axPass is an app of the axKit bundle (`docs/axKit/SPEC.md`): a KeePass password database (`.kdbx`) read and changed in
 a window NVDA reads well, for a blind developer who uses the NVDA screen reader. It is an item app: its window, keys
 and field types are the shared ones of `docs/axKit/item-apps.md` (cited as IA-n.m and not repeated), and section 6
-there is the one table of where axPass and axTask differ. This document holds only what is axPass's own. Asked by
+there is the one table of where axPass and axList differ. This document holds only what is axPass's own. Asked by
 the user on 2026-10-24 ("start building both apps"); the format and the tool are in `docs/axPass/kdbx-notes.md`.
 Requirements are numbered `PW-n.m` and decisions `PW-Dn`. In
 axPass's code and documents, "SPEC.md" means this file.
@@ -12,7 +12,7 @@ axPass's code and documents, "SPEC.md" means this file.
 
 An **access layer** for KeePassXC (bundle AX-11): titled "axPass, access layer for KeePassXC"; before the first unlock and before Session, New database, the consent notice (AX-11.4); Not now says "Not connected to KeePassXC. Enter unlocks".
 
-One database per window. The navigator is its groups and entries, moved through as axTask moves through lists and
+One database per window. The navigator is its groups and entries, moved through as axList moves through lists and
 items: Right into a group, Left back up, Enter or Tab to an entry's fields (Ctrl+Tab, Ctrl+Shift+Tab and F6 switch the
 panes too, the bundle's keys, AX-8.2). An entry's fields are KeePass's own: Title,
 UserName, Password, URL and Notes, read "UserName, user name, sam" and "Password, password, hidden". Ctrl+B copies
@@ -156,7 +156,7 @@ forgets the master password and shows only the notice that asks for it.
 - **PW-5.3** Every command runs off the UI thread (bundle rule 3); the panes say "Reading mine…" while the list is read.
 - **PW-5.4** A copy of the password (Ctrl+C) reads that one password from the tool at the moment of the key
   (`show -s -a Password <entry>`) and puts it on the clipboard marked private (`AxKit.Forms/PrivateClipboard`: the
-  formats password managers set, so that Windows clipboard history, the cloud clipboard and axClip keep no copy), then
+  formats password managers set, so that Windows clipboard history, the cloud clipboard and axClipboard keep no copy), then
   clears it after 30 seconds, when the window locks and when it closes, unless something else was copied meanwhile
   (the clipboard's sequence number, never a second read of the password). The user name (Ctrl+B) goes the same way,
   without the clearing. The tool's own `clip` is not used: on Windows it sets none of those marks (security
@@ -414,7 +414,7 @@ each is built; each is designed first, for his review.
    trust, axPass): Replace at once never pastes a field of the type password; a password goes in only by a key
    of its own, and only into a field that says it is a password field; and each database has two opt-ins, one
    for the search key and one for Replace at once, both off at first.
-7. Moved out of 6 on 2026-12-25, proposed and never decided: the query language by which axTemplate, axAutomate
+7. Moved out of 6 on 2026-12-25, proposed and never decided: the query language by which axTemplate, axWorkflow
    and axHelp would ask axPass for a password's value (the table of trust, PR-1).
 8. This takes back the rule of 2026-12-02 that axKit does not encrypt its own data (`docs/axKit/road-to-6.md`,
    section 4, decision 8).

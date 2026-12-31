@@ -211,8 +211,8 @@ public abstract partial class ItemForm
 
     /// <summary>
     /// Read in full (<see cref="ItemKeys.ReadAll"/>): in the navigator, the row and everything the detail pane shows of it, one after another: every field
-    /// of an item, or, for a row whose details are lines and no fields (axAutomate's workflows and steps, a list in
-    /// axTask), every line, as axAutomate's guide and F1 text say. In the detail pane, the whole value of the field or
+    /// of an item, or, for a row whose details are lines and no fields (axWorkflow's workflows and steps, a list in
+    /// axList), every line, as axWorkflow's guide and F1 text say. In the detail pane, the whole value of the field or
     /// the line you are on.
     /// </summary>
     protected void ReadAll()

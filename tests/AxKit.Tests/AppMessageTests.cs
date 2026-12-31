@@ -100,15 +100,15 @@ public sealed class AppMessageTests
     {
         // A name that is no app of the bundle: the windows are not even listed.
         Assert.Equal((nint)0, AppMessage.NewestWindow("AxNothing", () => throw new InvalidOperationException("listed")));
-        Assert.Equal((nint)0, AppMessage.NewestWindow("axPreview", () => []));
-        Assert.Equal((nint)0, AppMessage.NewestWindow("axPreview", () => [new AxKitWindow(7, @"notes.md, axDown, C:\work\notes.md")]));
+        Assert.Equal((nint)0, AppMessage.NewestWindow("axRead", () => []));
+        Assert.Equal((nint)0, AppMessage.NewestWindow("axRead", () => [new AxKitWindow(7, @"notes.md, axDown, C:\work\notes.md")]));
         // The app's newest window, the first in Z order, whatever lies above it.
         IReadOnlyList<AxKitWindow> open =
         [
             new AxKitWindow(7, @"notes.md, axDown, C:\work\notes.md"),
-            new AxKitWindow(8, @"a.png, axPreview, C:\work\a.png"),
-            new AxKitWindow(9, @"b.png, axPreview, C:\work\b.png"),
+            new AxKitWindow(8, @"a.png, axRead, C:\work\a.png"),
+            new AxKitWindow(9, @"b.png, axRead, C:\work\b.png"),
         ];
-        Assert.Equal((nint)8, AppMessage.NewestWindow("axPreview", () => open));
+        Assert.Equal((nint)8, AppMessage.NewestWindow("axRead", () => open));
     }
 }

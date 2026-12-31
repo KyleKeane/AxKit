@@ -81,18 +81,18 @@ public sealed class TemplateStoreTests : IDisposable
     }
 
     /// <summary>
-    /// Bundle AX-1.1a: a template checked for a name the app had before shows in the app, since the folder's
-    /// configuration keeps the old check beside the new one; it shows in no other app.
+    /// Bundle AX-1.1a: a template checked for a name an app had before shows in no app (the fresh start of the names of
+    /// 7); one checked for the app's name shows in it.
     /// </summary>
     [Fact]
-    public void A_template_checked_for_a_name_the_app_had_before_shows_in_the_app()
+    public void A_template_checked_for_a_name_the_app_had_before_shows_in_no_app()
     {
-        Assert.True(T("x", "", "axDescribe").ShowsInApp("axHelp"));
-        Assert.False(T("x", "", "axDescribe").ShowsInApp("axDown"));
-        Assert.True(T("x", "", "axClaude").ShowsInApp(Dispatch.Of(Dispatch.AxChatCloud).Name));
-        Assert.False(T("x", "", "axClaude").ShowsInApp("axTerminal"));
+        Assert.False(T("x", "", "axDescribe").ShowsInApp("axHelp"));
+        Assert.False(T("x", "", "axClaude").ShowsInApp(Dispatch.Of(Dispatch.AxChatCloud).Name));
+        Assert.False(T("x", "", "axTask").ShowsInApp(Dispatch.Of(Dispatch.AxList).Name));
         Assert.False(T("x", "", "axDown").ShowsInApp(Dispatch.Of(Dispatch.AxChatCloud).Name));
         Assert.True(T("x", "", "axChatCloud").ShowsInApp("axChatCloud"));
+        Assert.True(T("x", "", "axList").ShowsInApp("axList"));
     }
 
     /// <summary>
@@ -151,7 +151,7 @@ public sealed class TemplateStoreTests : IDisposable
     [Fact]
     public void The_apps_with_a_check_are_these_eight_in_this_order()
     {
-        Assert.Equal(["axDown", "axJSON", "axTask", "axCalc", "axTerminal", "axPass", "axChatCloud", "axMCP"], TemplateStore.AppsWithField);
+        Assert.Equal(["axDown", "axJSON", "axList", "axCalc", "axTerminal", "axPass", "axChatCloud", "axMCP"], TemplateStore.AppsWithField);
         Assert.Equal(TemplateStore.AppsWithField, Dispatch.Apps.Where(app => app.TemplateCheck).Select(app => app.Name));
     }
 

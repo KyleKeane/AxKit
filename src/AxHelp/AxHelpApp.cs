@@ -6,9 +6,8 @@ namespace AxHelp;
 
 /// <summary>
 /// axHelp's entry point inside axKit (docs/axKit/SPEC.md AX-1.7; SPEC.md HE-1): <c>AxKit.exe help [--hidden |
-/// &lt;picture&gt;]</c> calls <see cref="Run"/>, one call into the bundle's <see cref="AppHost"/>; <c>AxKit.exe describe</c>,
-/// a former name's verb (<c>Dispatch.Former</c>, AX-1.1a), comes here too. One axHelp runs at a time, held by a
-/// named mutex, as axStart: a start while it runs hands "show", or "open" with the picture file, to its hidden
+/// &lt;picture&gt;]</c> calls <see cref="Run"/>, one call into the bundle's <see cref="AppHost"/>. One axHelp runs at a time, held by a
+/// named mutex, as axOpen: a start while it runs hands "show", or "open" with the picture file, to its hidden
 /// window (<see cref="AppMessage"/>) and ends, or with --hidden just ends; otherwise <see cref="HelpForm"/> runs.
 /// </summary>
 public static class AxHelpApp
@@ -33,7 +32,7 @@ public static class AxHelpApp
 
 #if AXKIT_TEST_BUILD
     /// <summary>
-    /// The window scripts' door to the conversation's hotkey with a selection taken (HE-2.10), as axStart's (AS-4.5):
+    /// The window scripts' door to the conversation's hotkey with a selection taken (HE-2.10), as axOpen's (AS-4.5):
     /// followed by words, a second start hands them to the running axHelp, which brings up its conversation with them in
     /// its message field, selected whole, not sent. The door reads nothing from any program (a system-wide key
     /// cannot be pressed on the hidden desktop, and in a test run the hotkey takes only from a window of the run's own program). Taken only in a test run
@@ -42,7 +41,7 @@ public static class AxHelpApp
     /// </summary>
     public const string SelectionRequest = "--selection";
 
-    /// <summary>Whether <see cref="SelectionRequest"/> is taken: in a test run (<see cref="AutomationEnvironment.TestSwitchesTaken"/>), as axStart's doors are.</summary>
+    /// <summary>Whether <see cref="SelectionRequest"/> is taken: in a test run (<see cref="AutomationEnvironment.TestSwitchesTaken"/>), as axOpen's doors are.</summary>
     public static bool Requests => AutomationEnvironment.TestSwitchesTaken;
 #endif
 
@@ -109,7 +108,7 @@ public static class AxHelpApp
             }
 
             var settings = HelpSettings.Load(HelpSettings.DefaultPath, out var settingsError);
-            // As axStart's (docs/axStart/SPEC.md AS-1.1): both keys registered before the window is made, the
+            // As axOpen's (docs/axOpen/SPEC.md AS-1.1): both keys registered before the window is made, the
             // screenshot's as HelpForm.ExtraHotkeys has it, so that a press waits for the window.
             HotkeyForm.RegisterAtStart(settings, [settings.ScreenshotKey]);
             return new HelpForm(hidden, settings, settingsError, picture);

@@ -1,5 +1,5 @@
 # Workflow: Refuse what Claude asks to do and tell Claude why, over Claude Code's stream
-# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axWorkflow's window does not); no Claude Code, no network and no model.
 # axChatCloud, docs/axChatCloud/stream-mode.md SM-7.4 (2026-11-26): the second answer of a tool call's question, "No, and
 # tell Claude why", asks for the user's own words in the control area's field, as Other does on Claude's own question;
 # Escape there goes back to the list. The words go back with the refusal on the stream (the probe's case
@@ -10,7 +10,7 @@ file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream denied %*
-start claude {temp}\st --claude {temp}\claude.cmd
+start chatcloud {temp}\st --claude {temp}\claude.cmd
 expect said Start Claude Code in this folder?
 wait 1500
 keys tab

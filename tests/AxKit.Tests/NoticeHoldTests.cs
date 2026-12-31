@@ -10,7 +10,7 @@ namespace AxKit.Tests;
 /// Every notice holds its answering keys unless the user's own command opened it (docs/axKit/SPEC.md AX-6.4), as the
 /// question area's <c>hold:</c> does (<see cref="ControlAreaHoldTests"/>). Were a notice to hold only when its maker
 /// remembered <see cref="Notice.ByItself"/>, a doubled Enter would confirm unheard each one whose maker forgot it: the
-/// confirmation a command run through axKit Tools opens (axCalc's Clear history, axClip's clear, axProcess's End process,
+/// confirmation a command run through axKit Tools opens (axCalc's Clear history, axClipboard's clear, axProcess's End process,
 /// axMCP's Remove, Restart now), the report an AI assistant drafted, a job's notices. Here, on the panel with the key
 /// messages Windows sends, and on the sources: the table of every caller of <see cref="Notice.ByUser"/>.
 /// </summary>
@@ -406,7 +406,7 @@ public sealed partial class NoticeHoldTests : IDisposable
     public async Task A_notice_by_itself_over_a_request_through_axKit_Tools_ends_its_wait_at_once()
     {
         var answer = new TaskCompletionSource<bool>();
-        var request = new Notice("axAutomate asks to run Next permission mode", "x",
+        var request = new Notice("axWorkflow asks to run Next permission mode", "x",
         [
             new OverlayChoice(AxKit.Core.Mcp.McpRun.YesButton, () => answer.TrySetResult(true), StaysOpen: true),
             new OverlayChoice(AxKit.Core.Mcp.McpRun.NoButton, () => answer.TrySetResult(false), IsDefault: true, IsCancel: true),
@@ -416,7 +416,7 @@ public sealed partial class NoticeHoldTests : IDisposable
         var shown = Notice.InPlaceOf(request, failure, byItself: true);
         Assert.True(answer.Task.IsCompletedSuccessfully);
         Assert.False(await answer.Task);
-        Assert.StartsWith("Replaces: axAutomate asks to run Next permission mode.", shown.Text, StringComparison.Ordinal);
+        Assert.StartsWith("Replaces: axWorkflow asks to run Next permission mode.", shown.Text, StringComparison.Ordinal);
 
         // Not a notice with one choice, not one the user's key replaces, and nothing is run then.
         var close = Notice.Plain("Keyboard shortcuts", "F1.");
@@ -550,25 +550,25 @@ public sealed partial class NoticeHoldTests : IDisposable
         [Path.Combine("src", "AxChatCloud", "MainForm.Ui.cs")] = (1, "Options, Words that keep a reply line silent: its field"),
         [Path.Combine("src", "AxChatCloud", "MainForm.NewSession.cs")] = (1, "Session, New session (held)"),
         [Path.Combine("src", "AxChatLocal", "ChatForm.cs")] = (1, "New conversation, Start a new conversation? (held)"),
-        [Path.Combine("src", "AxAutomate", "AutomateForm.Run.cs")] = (1, "the report of the last run (its command)"),
+        [Path.Combine("src", "AxWorkflow", "AutomateForm.Run.cs")] = (1, "the report of the last run (its command)"),
         [Path.Combine("src", "AxChatLocal", "ChatForm.Kept.cs")] = (2, "Remove this kept conversation? (Delete in Open a conversation's list), Keep it the default; Open it in place of this conversation? (held)"),
         [Path.Combine("src", "AxChatLocal", "ChatForm.Server.cs")] = (1, "Session, Block the server's traffic: the firewall rule's text, Add the rule now first (held: it starts Windows PowerShell with administrator rights), Copy the command"),
         [Path.Combine("src", "AxCalc", "CalcForm.cs")] = (3, "Variables as text; Clear the history? and Clear the variables? (held)"),
-        [Path.Combine("src", "AxClip", "ClipForm.cs")] = (2, "Read in full; Clear the clipboard history? (held)"),
+        [Path.Combine("src", "AxClipboard", "ClipForm.cs")] = (2, "Read in full; Clear the clipboard history? (held)"),
         [Path.Combine("src", "AxFile", "FileForm.Bookmarks.cs")] = (1, "Ctrl+B, the bookmarks: its field, typed into at once, as the command palette's"),
         [Path.Combine("src", "AxFile", "FileForm.Operations.cs")] = (3, "New folder's field, Move to folder's field; Undo's question before what the operation made is deleted (Cancel the default where it goes to the Recycle Bin, held where Delete is)"),
         [Path.Combine("src", "AxMCP", "MCPForm.cs")] = (4, "Add server's form, a resource template's address; Remove one server? and Remove several servers? (held)"),
         [Path.Combine("src", "AxPass", "PassForm.Commands.cs")] = (6, "Delete's four questions (Cancel the default), New entry's and New group's fields"),
         [Path.Combine("src", "AxProcess", "ProcessForm.cs")] = (6, "a service's and a startup program's details (Close the default), Remove's two questions of the startup programs (Cancel the default); a process's details are read first, and hold; End process? and End several processes? (held)"),
-        [Path.Combine("src", "AxTask", "TaskForm.cs")] = (2, "the kept fields and the fields of a list's items, read from a line of the detail pane"),
-        [Path.Combine("src", "AxTask", "TaskForm.Actions.cs")] = (2, "Run it? and Put it into axTerminal? (Cancel the default); an action's form holds: its button goes on to the action, which may run, open, move or write at once"),
-        [Path.Combine("src", "AxTask", "TaskForm.Commands.cs")] = (5, "New item, New list, New smart list: their fields; Move a list and Move items: their forms"),
-        [Path.Combine("src", "AxTask", "TaskForm.Conversion.cs")] = (1, "Enter on a list of the earlier format: Convert it?"),
-        [Path.Combine("src", "AxTask", "TaskForm.Approvals.cs")] = (3, "Approve or Decline this report and Options, Approval passphrase: their passphrase fields (the passphrase typed again follows a button, and holds)"),
-        [Path.Combine("src", "AxTask", "TaskForm.ManyFields.cs")] = (2, "Set fields and Clear fields: their forms"),
-        [Path.Combine("src", "AxTask", "TaskForm.History.cs")] = (1, "Options, Clear the history of changes in this list: Clear the history of changes of Home? (Cancel the default)"),
-        [Path.Combine("src", "AxTask", "TaskForm.Projects.cs")] = (2, "Add a project folder and Find in every list: their fields"),
-        [Path.Combine("src", "AxTask", "TaskForm.Query.cs")] = (1, "Query this list: its field"),
+        [Path.Combine("src", "AxList", "TaskForm.cs")] = (2, "the kept fields and the fields of a list's items, read from a line of the detail pane"),
+        [Path.Combine("src", "AxList", "TaskForm.Actions.cs")] = (2, "Run it? and Put it into axTerminal? (Cancel the default); an action's form holds: its button goes on to the action, which may run, open, move or write at once"),
+        [Path.Combine("src", "AxList", "TaskForm.Commands.cs")] = (5, "New item, New list, New smart list: their fields; Move a list and Move items: their forms"),
+        [Path.Combine("src", "AxList", "TaskForm.Conversion.cs")] = (1, "Enter on a list of the earlier format: Convert it?"),
+        [Path.Combine("src", "AxList", "TaskForm.Approvals.cs")] = (3, "Approve or Decline this report and Options, Approval passphrase: their passphrase fields (the passphrase typed again follows a button, and holds)"),
+        [Path.Combine("src", "AxList", "TaskForm.ManyFields.cs")] = (2, "Set fields and Clear fields: their forms"),
+        [Path.Combine("src", "AxList", "TaskForm.History.cs")] = (1, "Options, Clear the history of changes in this list: Clear the history of changes of Home? (Cancel the default)"),
+        [Path.Combine("src", "AxList", "TaskForm.Projects.cs")] = (2, "Add a project folder and Find in every list: their fields"),
+        [Path.Combine("src", "AxList", "TaskForm.Query.cs")] = (1, "Query this list: its field"),
         [Path.Combine("src", "AxTemplate", "BrowserForm.cs")] = (1, "Delete: Archive it?, its command's own question; nothing is lost: the Archive folder keeps the file, and Ctrl+Z brings it back"),
         [Path.Combine("src", "AxTemplate", "LauncherForm.cs")] = (1, "Read in full"),
         [Path.Combine("src", "AxTerminal", "TerminalForm.NewShell.cs")] = (3, "Add a shell's form; Session, New session and Remove the shell in use? (held)"),
@@ -695,7 +695,7 @@ public sealed partial class NoticeHoldTests : IDisposable
             [Path.Combine("src", "AxKit.Forms", "AxKitToolsSetup.cs")] = (1, "Let axKit Tools read?: its default, Turn on or Turn on only, sets only the switch the user's own menu item named, which turns it off the same way, and runs no program"),
             [Path.Combine("src", "AxKit.Forms", "ItemForm.Fields.cs")] = (2, "the list of a choice and a long text's box: Choose and Save set a field, and Undo takes it back"),
             [Path.Combine("src", "AxKit.Forms", "TextEditorForm.Files.cs")] = (2, "Save as UTF-8? and Save changes?: their default keeps the work"),
-            [Path.Combine("src", "AxTask", "TaskForm.Conversion.cs")] = (1, "Convert it?: a copy is kept, and Undo takes it back"),
+            [Path.Combine("src", "AxList", "TaskForm.Conversion.cs")] = (1, "Convert it?: a copy is kept, and Undo takes it back"),
             [Path.Combine("src", "AxTemplate", "BrowserForm.cs")] = (1, "Archive it?: the Archive folder keeps the file, and Undo brings it back"),
         };
         var root = SourceTexts.RepositoryRoot();

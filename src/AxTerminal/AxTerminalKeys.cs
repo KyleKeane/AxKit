@@ -30,7 +30,7 @@ public static class AxTerminalKeys
     public const Keys NewSession = Keys.Control | Keys.N;
     public const Keys RestartShell = Keys.Control | Keys.Shift | Keys.R;
 
-    /// <summary>Clear transcript: Ctrl+Shift+Delete clears a history in every window (as axCalc's and axClip's).</summary>
+    /// <summary>Clear transcript: Ctrl+Shift+Delete clears a history in every window (as axCalc's and axClipboard's).</summary>
     public const Keys ClearTranscript = Keys.Control | Keys.Shift | Keys.Delete;
     /// <summary>The recent commands in the field's place (AT-3.9): the command field's choices, Alt+Down (AX-8.18 rule 4).</summary>
     public const Keys RecentCommands = Keys.Alt | Keys.Down;
@@ -87,7 +87,7 @@ public static class AxTerminalKeys
         ("Bookmark this line", BookmarkLine),
         ("New session", NewSession),
         ("Restart shell", RestartShell),
-        // The same name as axCalc's and axClip's (Ctrl+Shift+Delete clears a history in every window).
+        // The same name as axCalc's and axClipboard's (Ctrl+Shift+Delete clears a history in every window).
         ("Clear the history", ClearTranscript),
         ("Recent commands", RecentCommands),
         ("Say current folder", SayFolder),

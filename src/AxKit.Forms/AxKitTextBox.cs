@@ -101,7 +101,7 @@ public class AxKitTextBox : TextBox
 
     /// <summary>
     /// The bundle's text keys (AX-8.19) the window gives another meaning in this text, which the text leaves to the
-    /// window's commands, in navigation mode too: axDown's and axPreview's Ctrl+Shift+Up and Down by heading and
+    /// window's commands, in navigation mode too: axDown's and axRead's Ctrl+Shift+Up and Down by heading and
     /// Ctrl+Page Up and Down by heading section, the parent of a Markdown text's lines. Empty elsewhere.
     /// </summary>
     [System.ComponentModel.Browsable(false)]

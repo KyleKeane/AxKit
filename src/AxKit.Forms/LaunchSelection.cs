@@ -5,16 +5,16 @@ namespace AxKit.Forms;
 /// <summary>
 /// The launch sequence's taking of the selection (docs/axKit/framework.md FW-6.5; the maintainer's words of
 /// 2026-12-21, "launch app by name grab selection if it exists, when app is launched put content in field and select
-/// it, then play noise for app and event"), the same for every app that starts with it: axStart's search field's key
-/// (docs/axStart/SPEC.md AS-4.5), axClip's hotkey (docs/axClip/SPEC.md CP-2.6), axHelp's conversation's hotkey
-/// (docs/axHelp/SPEC.md HE-2.10), axTask's Add a task (docs/axTask/SPEC.md TK-10.2) and axTemplate's three keys
+/// it, then play noise for app and event"), the same for every app that starts with it: axOpen's search field's key
+/// (docs/axOpen/SPEC.md AS-4.5), axClipboard's hotkey (docs/axClipboard/SPEC.md CP-2.6), axHelp's conversation's hotkey
+/// (docs/axHelp/SPEC.md HE-2.10), axList's Add a task (docs/axList/SPEC.md TK-10.2) and axTemplate's three keys
 /// (docs/axTemplate/SPEC.md TP-4.9): the window that had the front noted before anything of axKit takes it
 /// (<see cref="FrontToTakeFrom"/>), its selection read through the one take (<see cref="SelectionInFront"/>, SR-104) off
 /// the window's thread, any failure no selection, and made the one line every app starts with
 /// (<see cref="LaunchText.From"/>; axTemplate alone keeps the text whole with its place, <see cref="TakeInHandAsync"/>).
 /// What follows is the window type's: a hotkey window's one call, <see cref="HotkeyForm.ShowWithSelection"/>, shows the
 /// window with the line in its field selected whole after its opening; axHelp hands it to its conversation's field.
-/// Moved from axStart's window on its second use. The text is never logged.
+/// Moved from axOpen's window on its second use. The text is never logged.
 /// </summary>
 public static class LaunchSelection
 {
@@ -121,7 +121,7 @@ public static class LaunchSelection
     }
 
     /// <summary>
-    /// The same for a start whose window is not made yet (axTask's Add a task, in a process of its own): the read waits
+    /// The same for a start whose window is not made yet (axList's Add a task, in a process of its own): the read waits
     /// here, on the start's thread, before any window exists, at most <see cref="SelectionInFront.ReadMs"/>.
     /// </summary>
     public static string Take(nint front)

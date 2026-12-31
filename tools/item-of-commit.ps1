@@ -123,7 +123,7 @@ if ($named.Count -eq 0) {
 
 # The items, and how words name one: tools\items.ps1 (dot-sourced above), which tools\item.ps1 reads the same way.
 if (Test-EarlierList $Lists) {
-    Refuse 'the priorities list is written in axTask''s earlier format, which the scripts no longer read. Open the list in axTask and convert it (Enter on the list), then commit again.'
+    Refuse 'the priorities list is written in axList''s earlier format, which the scripts no longer read. Open the list in axList and convert it (Enter on the list), then commit again.'
 }
 # The lists' one lock, taken before the items are read so that nothing is written between the reading and the
 # writing; the end of this process frees it in any case (a lock whose writer ended is taken as free).
@@ -179,7 +179,7 @@ if ($keyStaged) {
         $ok = $null -ne $newKey -and $signed.Count -eq 1 -and (Test-ApprovalSignature (Get-ApprovalChangeText $newKey.Fingerprint) $signed[0] $oldKey)
         if (-not $ok) {
             Write-Host ''
-            Write-Host "Commit refused: it changes or removes the pinned approval key ($pinnedPath), and its message has no line 'Approval key changed: <signature>' that the old key signed (axTask, Change the approval passphrase). docs/axKit/outside-reports.md OR-6.3."
+            Write-Host "Commit refused: it changes or removes the pinned approval key ($pinnedPath), and its message has no line 'Approval key changed: <signature>' that the old key signed (axList, Change the approval passphrase). docs/axKit/outside-reports.md OR-6.3."
             exit 1
         }
     }
@@ -317,7 +317,7 @@ foreach ($one in $named) {
         }
     }
 
-    # The item is its values (docs/axTask/forms-framework.md section 13): Started is written where the list's
+    # The item is its values (docs/axList/forms-framework.md section 13): Started is written where the list's
     # configuration has the field, when the file does not hold it yet; Done is checked for an item that holds it or
     # whose list names it (an item shows a field of its list as not done until it is given a value).
     $document = $item.Document
@@ -329,7 +329,7 @@ foreach ($one in $named) {
     $hasDone = (Test-ItemValue $document 'Done') -or (@(Get-ItemFieldTitles $listConfig) -contains 'Done')
     if ($one.Done -and $hasDone -and -not (Get-ItemValue $document 'Done')) {
         $document = Set-ItemValue $document 'Done' $true $listConfig
-        # A list for a project's work (docs/axTask/SPEC.md section 5a) closes an item with how it ended: an item a
+        # A list for a project's work (docs/axList/SPEC.md section 5a) closes an item with how it ended: an item a
         # commit finishes was built, so the hook writes that where the list has the field and the item has none.
         $outcomeField = @($listConfig.'item fields') | Where-Object { $null -ne $_ -and "$($_.title)" -ieq 'Outcome' } | Select-Object -First 1
         if ($null -ne $outcomeField -and @($outcomeField.options) -contains 'Built' -and -not "$(Get-ItemValue $document 'Outcome')".Trim()) {

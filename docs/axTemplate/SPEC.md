@@ -1,11 +1,11 @@
 # axTemplate — Specification
 
 axTemplate is an app of the axKit bundle (`docs/axKit/SPEC.md`): the user's templates, put in wherever the caret
-is, in any program. It has two windows: a launcher behind a system-wide hotkey, as axClip is one, and a browser
-where the templates are made and changed, as axTask is one. Asked by the maintainer on 2026-11-23, with his answers
+is, in any program. It has two windows: a launcher behind a system-wide hotkey, as axClipboard is one, and a browser
+where the templates are made and changed, as axList is one. Asked by the maintainer on 2026-11-23, with his answers
 to its questions quoted where they decide a rule; section 9 says what is built. Requirements are numbered `TP-n.m`
 and decisions `TP-Dn`; the bundle's rules are cited
-by number and not repeated; axClip's specification (`docs/axClip/SPEC.md`, CP-n.m) and the item apps' page
+by number and not repeated; axClipboard's specification (`docs/axClipboard/SPEC.md`, CP-n.m) and the item apps' page
 (`docs/axKit/item-apps.md`, IA-n) are cited for what axTemplate shares with them. In axTemplate's code and
 documents, "SPEC.md" means this file.
 
@@ -13,7 +13,7 @@ documents, "SPEC.md" means this file.
 
 A template is a small item the user wrote once: a name, a text, and where it shows. The hotkey brings up one search
 field over all of them. Typing narrows the list by the words of a template's name or of its text; Down and Up move
-through it with the caret kept in the field, as in axStart and axClip; Enter puts the template into the program
+through it with the caret kept in the field, as in axOpen and axClipboard; Enter puts the template into the program
 that was in front, at its caret. That is the launcher. The browser is the app's other window: the templates as a
 list, the fields of the one you are on beside it, and the commands that make, rename, change and delete them. The
 same templates show in the command palette of the axKit apps the user checks for them. Nothing is spoken but the
@@ -24,12 +24,12 @@ answer to a key.
 - **G1 Any program.** A template reaches every program that takes a paste: a browser's form, a mail, a terminal, an
   axKit window.
 - **G2 The bundle's two shapes, nothing of its own.** The launcher is the hotkey window (`HotkeyForm`), with the
-  field and the keys of axStart and axClip. The browser is the item window (`ItemForm`), with the list, the fields
-  and the keys of axTask and axPass.
+  field and the keys of axOpen and axClipboard. The browser is the item window (`ItemForm`), with the list, the fields
+  and the keys of axList and axPass.
 - **G3 The item format, reused.** A template is a JSON item of the bundle's one item format (IA-4,
-  `docs/axTask/forms-framework.md` sections 11 and 13): a file of names and values, read through its folder's
+  `docs/axList/forms-framework.md` sections 11 and 13): a file of names and values, read through its folder's
   `list.json`. The browser changes it in the item window's own ways; axJSON opens it for whoever wants the file;
-  axTask could open the folder as a list.
+  axList could open the folder as a list.
 - **G4 One store for the bundle.** The editors' templates of `docs/axDown/SPEC.md` AD-13 are these items.
 - **Non-goals, for now** (the maintainer paused them on 2026-11-23): placeholders to fill and a key that finds the
   next one; a form behind a template; a text expander that watches what is typed (turned down for good on 2026-12-19,
@@ -57,7 +57,7 @@ answer to a key.
 - TP-1.1 **A plain start** (`axKit template`, axKit, Apps, axTemplate, or its key) shows the browser (TP-8), and
   starts the launcher in the background when it does not run yet, so that the hotkey works from then on (his
   answer: "The browser").
-- TP-1.2 **The launcher** is as axClip (CP-1): a background process with one hidden window, one copy at a time,
+- TP-1.2 **The launcher** is as axClipboard (CP-1): a background process with one hidden window, one copy at a time,
   brought up by its hotkey, hidden by Escape, Alt+F4 and the focus going to another program; only Quit ends it.
   `axKit template --launcher` shows its field (a second start hands "show" to the running one);
   `axKit template --hidden` runs it hidden, which is what a sign-in start and the browser's start of it are.
@@ -85,8 +85,8 @@ answer to a key.
     beside the left Shift (VK_OEM_102, 0xE2, `Keys.OemBackslash`), which has no name in `AxKit.Core/Hotkey`.
   Right bracket opens the search; Left bracket works without it and never shows it; Backslash opens the browser's
   form of a new template. Each is registered with `RegisterHotKey`, as the first one is: no keyboard hook; all three
-  before the window is made, and a press while the window is made waits for it and is answered once, as axStart's
-  (docs/axStart/SPEC.md AS-1.1). A key
+  before the window is made, and a press while the window is made waits for it and is answered once, as axOpen's
+  (docs/axOpen/SPEC.md AS-1.1). A key
   Windows refuses (another program holds it) is said as the first one's is, by its own name: "The hotkey
   Ctrl+Shift+Left bracket of Replace at once is taken by another program. Options, Hotkeys, to choose another." In a
   test run a key of the bundle's own system-wide keys (`BundleKeys.SystemWide`) is not registered at all
@@ -106,12 +106,12 @@ answer to a key.
   update"), with nothing for the user to start first: they are the launcher's, which runs as this point says.
   Options, General, Start with Windows, in the launcher's window, is the one switch that says no; it is on at first.
   - The copy from GitHub: the installer starts the launcher, hidden, after every installation and update, as it
-    starts axStart, axClip and axHelp; the launcher's first run writes its value under the Run key, so Windows
+    starts axOpen, axClipboard and axHelp; the launcher's first run writes its value under the Run key, so Windows
     starts it at every sign-in from then on.
   - The Store's copy: axTemplate has no entry of its own (his answer: "No entry of its own": the package's eight
     are taken, bundle AX-13.2), and so no startup task. axKit starts the launcher itself there (bundle AX-13.4b):
     with the first start of any app after the installation, with the first start of any app after an update, and
-    at every sign-in, when the startup task of axStart, axClip or axHelp starts its app.
+    at every sign-in, when the startup task of axOpen, axClipboard or axHelp starts its app.
   - Quit ends the launcher until the next of those starts, or until axTemplate is started (TP-1.1).
 
 ### TP-2 The templates
@@ -129,7 +129,7 @@ answer to a key.
   then one check for each place it also shows inside axKit (TP-5), one for each app
   whose window has a field or a text that Insert template puts a template into (TP-5.2), by the app's name (his
   answers: "A check per app", "Every app with a field"), and one for each app whose forms are where text is written
-  (TP-5.5): axDown, axJSON, axTask, axCalc, axTerminal, axPass, axChatCloud and axMCP, in the bundle's order
+  (TP-5.5): axDown, axJSON, axList, axCalc, axTerminal, axPass, axChatCloud and axMCP, in the bundle's order
   (`TemplateStore.AppsWithField`). The launcher lists every template whatever its checks. A value in a template's
   file that no field names is kept as it is, and the pane says so in a line after the fields.
   The check for every axKit app is retired (the maintainer: "every axkit app should be a button that checks all
@@ -171,14 +171,14 @@ answer to a key.
   command palette orders (AX-10.3): the names that start with the first word, then those with a word that starts
   with it, then the rest, each in the order of the names; then those that hold a word only in their text. An empty field lists every template, the ones used last first.
 - TP-3.3 A line of the list is the template's name. What is said when the selection reaches it is the name and its
-  place, "Introduction, 1 of 12". After a pause in the typing the first match is said, as in axStart and axClip
+  place, "Introduction, 1 of 12". After a pause in the typing the first match is said, as in axOpen and axClipboard
   (the setting Say the first match while typing).
 - TP-3.4 Down, Up, Page Down, Page Up, Ctrl+Home and Ctrl+End move through the list from the field, with the edge
   sound at an end and the sound of nothing found when nothing matches (the shared list's).
 
 ### TP-4 Using a template from the launcher
 
-- TP-4.1 **Enter puts it in**, axClip's way (CP-4.1, CP-D3): the marks are filled, the text is put on the
+- TP-4.1 **Enter puts it in**, axClipboard's way (CP-4.1, CP-D3): the marks are filled, the text is put on the
   clipboard, the window hides and gives the front back, and when the program that was in front is in front again
   the paste key, Ctrl+V, is sent to it; then the Left keys of TP-2.3. The foreground is checked once more just before
   the paste key, against the window the paste is meant for; when it still holds and Windows took every key
@@ -192,7 +192,7 @@ answer to a key.
   the template's `{selection}`, and then the template is put in as with Enter, in the selection's place. Not for
   a terminal, where Ctrl+C ends the running command: the choice is the user's, each time (TP-D4).
 - TP-4.3 **The clipboard afterwards.** The template's text is put on the clipboard marked as not for a clipboard
-  history, the mark password managers use, so that axClip and Windows' own history do not keep it. When the
+  history, the mark password managers use, so that axClipboard and Windows' own history do not keep it. When the
   clipboard held plain text before, that text is put back once the paste is done (TP-D6). A text that was copied
   as private is not put back: when the launcher comes up it notes whether the clipboard carries the
   marks of a private copy (`PrivateClipboard.HoldsPrivateCopy`: `ExcludeClipboardContentFromMonitorProcessing`,
@@ -200,7 +200,7 @@ answer to a key.
   clipboard that cannot be read for them counts as private), and such a text, a password copied in axPass or
   another password manager, stays what `{clipboard}` stands for and is never written to the clipboard again
   (`PasteTarget.GivesBack`); the template's text stays there, marked as it was put. Put back as plain text, it
-  would go into Windows' clipboard history, the cloud clipboard and axClip, where axPass's clearing after 30
+  would go into Windows' clipboard history, the cloud clipboard and axClipboard, where axPass's clearing after 30
   seconds (PW-5.4) would not find it. The user copies it again where it came from. The same holds for the filled
   text where it is left on the clipboard for the user's own paste (Shift+Enter, TP-4.4, and the text that waits
   there when another window came in front, TP-4.1): a template that took a private copy in with `{clipboard}`
@@ -211,7 +211,7 @@ answer to a key.
   maintainer's answer of 2026-11-24, "a setting for it"); a choice is said, "The clipboard comes back 2 seconds
   after a template is put in".
 - TP-4.4 Shift+Enter puts the filled text on the clipboard without pasting, and the window hides; nothing is
-  said, as in axClip (CP-4.2, the maintainer's choice of 2026-11-23: a word said as the window hides is never
+  said, as in axClipboard (CP-4.2, the maintainer's choice of 2026-11-23: a word said as the window hides is never
   heard, and coming back is the sign). For a
   program whose paste is another key.
 - TP-4.5 F7, the bundle's read in full, shows the template's own text, marks and all, in a notice titled with its name and its lines, read
@@ -263,7 +263,7 @@ answer to a key.
     plays its sound of nothing found and gives "No text taken" by a Windows notification, TP-4.10, New template opens its form with an empty Text, TP-4.11), where the
     field gives no text to UI Automation;
     where it says it is a password (UI Automation's IsPassword, asked before any text is read); from a window of a
-    sensitive app of axKit's (axClip, axPass, axChatLocal) or of one of axKit's whose app cannot be told, by the same
+    sensitive app of axKit's (axClipboard, axPass, axChatLocal) or of one of axKit's whose app cannot be told, by the same
     judgement axHelp's screenshot makes (`AxKit.Core/SensitiveWindow`, HE-3.1a); from a console (TP-D4); and when
     the key is pressed in a window of axTemplate's own. The log says that nothing was taken, never where or why.
   - No copy key is ever sent in place of UI Automation (the second look's finding of 2026-12-19, TP-D11): on a row of
@@ -371,7 +371,7 @@ answer to a key.
   into now" (`AxKitForm.Templates.cs`, `TemplateField`).
 - TP-5.2 **Which apps** (his answer: "Every app with a field"): the editors, axDown and axJSON, in their text;
   axChatCloud in its message field and axTerminal in its command field; axCalc in its expression field (the
-  conversation windows' field at the bottom); and the forms of axTask, axPass and axMCP, where text is written
+  conversation windows' field at the bottom); and the forms of axList, axPass and axMCP, where text is written
   (TP-5.5). Each has its check in a template's form (`TemplateStore.AppsWithField`). The fields of other notices
   are reached by the launcher, Ctrl+Shift+Right bracket, which puts a template into whatever field had the focus,
   axKit's own too.
@@ -379,11 +379,11 @@ answer to a key.
   AX-10.1, AX-8.12), so the templates are on the field itself: in a form of an app of TP-5.2, Shift+F10, the
   Applications key or a right click in a text field opens a menu of the templates checked for that app, numbered
   as Insert template numbers them, and the one chosen is put in at the caret, the selection and the clipboard
-  filled as TP-5.1 fills them, "Thanks inserted" said. With none, the one line "No templates of your own for axTask
+  filled as TP-5.1 fills them, "Thanks inserted" said. With none, the one line "No templates of your own for axList
   yet: axTemplate makes them". This menu stands in the place of Windows' edit menu of the field, whose commands are
   all keys; a field only read, or one that holds a password, keeps Windows' menu and gets no templates. The folder
   is read again off the UI thread as the form opens (`AxKitForm.OfferTemplatesInForm`). Checked in the NVDA pass,
-  `tests/nvda-scripts/axTask-template-in-a-form.txt`, since a context menu opens only in the window in front.
+  `tests/nvda-scripts/axList-template-in-a-form.txt`, since a context menu opens only in the window in front.
   The templates are shown as Windows' own native menu (`AxKit.Forms/NativeMenu`, the first item selected, as
   axFile's shell menu does), since NVDA reads Windows' own menu in that field ("Context menu"). A menu NVDA does
   not read in place of Windows' edit menu is worse than none: `FormTemplatesOn` switches the menu off, and the
@@ -396,13 +396,13 @@ answer to a key.
   clipboard, so a template's place for the clipboard stays empty, and the question says so. In the editors an
   inserted template is an edit Ctrl+Z undoes, and a run of it asks nothing.
 
-### TP-6 axAutomate
+### TP-6 axWorkflow
 
 - TP-6.1 A step of a workflow, `template <name> [| <selection> [| <clipboard>]]`: the template's name, and
   optionally the text for `{selection}` and for `{clipboard}`. The step fills the marks and types the text into the
   window the workflow drives, where its focus is, as `type` steps do with a text of their own, its lines with Enter
   between them, then the Left keys that put the caret at `{caret}`. So a workflow can put a template in and fill
-  what it carries (`AxAutomate.Core/TemplateStep`, docs/axKit/automation.md). The templates are those of the run's
+  what it carries (`AxWorkflow.Core/TemplateStep`, docs/axKit/automation.md). The templates are those of the run's
   home, `home\Documents\axKit\Templates`, which a script's `file` steps write, as every file a run uses is its own.
 - TP-6.2 A template named in a workflow and not found fails the step with its name ("No template is called
   Thanks"), as a missing file does, and nothing is typed.
@@ -419,7 +419,7 @@ answer to a key.
   the browser's window place. A change writes only what it set (`SettingsFile.Change`).
 - TP-7.3 The log holds that a template was put in, never its name or its text, nor the text in hand of TP-4.9 or a
   word of it (bundle rule 6). axTemplate makes
-  no network request (rule 8). What it does outside its windows is what axClip does: the clipboard, and keys sent
+  no network request (rule 8). What it does outside its windows is what axClipboard does: the clipboard, and keys sent
   to the program in front (the paste key, the Left keys, and with Ctrl+Enter alone the copy key; the keys of TP-4.9
   send none while they take), through the one place that sends keys (`AxKit.Forms/KeySender`); and through UI
   Automation, the focused field's text read, and the text in hand selected in its place right before a paste over it
@@ -440,7 +440,7 @@ answer to a key.
   field (TP-8.3a); a check also changes with Space, Right and Left in place.
 - TP-8.3a **The template's form** (the maintainer, 2026-11-23: "axtemplate should work like axtask"): Enter on a
   template opens one form with every field, the item window's form, the same as
-  axTask's (bundle AX-8.10 rule 17): the name, the Text in a box of several lines, a check box for each place.
+  axList's (bundle AX-8.10 rule 17): the name, the Text in a box of several lines, a check box for each place.
   Ctrl+Enter or Save writes every change as one step, which Ctrl+Z takes back; a new name renames the file, and a
   name another template has is refused in the form, the focus in the name. Escape leaves, nothing changed.
 - TP-8.4 **On a template**: Enter opens its form (TP-8.3a). Ctrl+N opens the same form, empty (the maintainer, 2026-11-23), not a smaller naming question: Add makes the template with everything typed in it and selects it; a
@@ -467,20 +467,20 @@ answer to a key.
   the fields of TP-2.2, a template read from and written to its item through `AxKit.Core`'s `ListConfig`,
   `FlatItem` and `ItemView`), the finding (`TemplateMatch`: words against name and text, the order), the count of
   Left keys after a paste, and the settings; all pure and unit tested. The marks stay `AxKit.Core/TextTemplate`.
-- `src/AxTemplate`: two windows, each on a window type of the bundle. The launcher on `HotkeyForm`, as axClip's:
+- `src/AxTemplate`: two windows, each on a window type of the bundle. The launcher on `HotkeyForm`, as axClipboard's:
   the field, the list, Enter and the paste (`ForegroundBefore`, keys through `SendInput`), the notices. The browser
   on `ItemForm`, as the item apps': `ReadLevel` gives the templates, `DetailOf` an item's document, `SaveFields`
   writes it.
 - The window base holds the templates of TP-5.1 (`AxKitForm.Templates.cs`, shared on their second use, rule 4): a
   window names its field (`TemplateField`), the editor shell puts a template into its text.
-- axAutomate's step is one more line of its step table.
+- axWorkflow's step is one more line of its step table.
 
 ## 6. Design decisions
 
 - **TP-D1 Ctrl+Shift+Right bracket** (the maintainer's keys of 2026-12-20; before them Ctrl+Shift+Semicolon, his
   choice and swap of 2026-11-23: "i think templates should be ctrl+shift+; since it will be used more"). Every
   system-wide key of axKit is on Ctrl+Shift with a punctuation key or Space (bundle AX-8.11): Space, Period and Slash
-  are axStart's, Semicolon and Apostrophe axHelp's, Comma axClip's, and the two brackets and Backslash axTemplate's
+  are axOpen's, Semicolon and Apostrophe axHelp's, Comma axClipboard's, and the two brackets and Backslash axTemplate's
   (TP-D11). Apostrophe was axTemplate's first default and Semicolon its second; a settings file whose `hotkey` holds
   either is taken over to Right bracket as it is read (`TemplateSettings.RetiredDefaults`, TP-1.3).
 - **TP-D11 Keys the user presses, not an expander that watches the typing** (the maintainer's decision of
@@ -527,13 +527,13 @@ answer to a key.
   whole, or as it always was with no selection; Search with the selected text or word, its key, its setting, its
   menu item and its words are gone, and so are the words "No text taken: select it first" everywhere; New template
   moved to Backslash, right of Right bracket, so that the three sit side by side; and Semicolon and Apostrophe went to
-  axHelp, whose Slash and Period went to axStart's two keys of things to come (docs/axStart/SPEC.md AS-4.4).
+  axHelp, whose Slash and Period went to axOpen's two keys of things to come (docs/axOpen/SPEC.md AS-4.4).
 - **TP-D2 A template is an item; where it shows is its checks.** Not plain files, with the folder a file lies in
-  saying where it shows: the maintainer wanted JSON, as axTask, and the most reuse. An item brings
+  saying where it shows: the maintainer wanted JSON, as axList, and the most reuse. An item brings
   the browser's fields, forms, undo and file handling with it, and a check per app says where it shows, in the
   file itself, with nothing to go stale. The price: a template's text is a JSON string, with its line endings
   written as `\n`, for whoever opens the file in an editor; the browser's Text field hides that.
-- **TP-D3 Paste, not typed keys.** As axClip (CP-D3): pasting is the program's own command and takes the whole text
+- **TP-D3 Paste, not typed keys.** As axClipboard (CP-D3): pasting is the program's own command and takes the whole text
   at once, whatever its length and its characters. Typing key by key is slow, breaks on a keyboard layout, and in a
   terminal runs every line as it is typed.
 - **TP-D4 The copy key only on Ctrl+Enter.** Reading another program's selection means sending it Ctrl+C. In a
@@ -549,7 +549,7 @@ answer to a key.
   makes every Left a Ctrl+Left, a word, and a program that pastes slowly takes the Left keys before the paste. A
   program's own Find cannot be driven
   reliably, each has its own; UI Automation's text of the focused field can be searched in every program that
-  gives it, which is the one NVDA reads, so the mark is found there (`AxKit.Forms/FocusedText`, shared with axTask since 2026-12-21, the client's
+  gives it, which is the one NVDA reads, so the mark is found there (`AxKit.Forms/FocusedText`, shared with axList since 2026-12-21, the client's
   interfaces declared in code, no package). The mark's arrival also tells that the paste is in, so the clipboard
   goes back then. `{clipboard}` and `{selection}` are filled before the paste; a mark in the text
   after the caret (from the clipboard) sends the Left keys instead, and a mark not found within three seconds stays
@@ -581,7 +581,7 @@ answer to a key.
   sense of bundle AX-7.2, which rules out dialogs of an app's own: each is a whole window of a bundle type, as
   axHelp's small window and its conversation are.
 - **TP-D9 Delete archives, and Ctrl+Z brings back** (the maintainer's answer of 2026-11-24: "make an archive
-  directory just like we do with axtask so old items can be recovered"). The file is moved into `Archive` beside
+  directory just like we do with axlist so old items can be recovered"). The file is moved into `Archive` beside
   the templates, one move of `AxKit.Core/Changes`, so that the same Ctrl+Z takes it
   back with the check that nothing changed on disk since, and after the window closed the file is still there to
   move back in axFile. The undo of a move out of the folder reads the folder again (`TemplateStore.MovesAcrossFolders`).
@@ -600,11 +600,11 @@ copied since (`PasteTarget.GivesBack`); the keys go through `AxKit.Forms/KeySend
 (axDown, axJSON; docs/axDown/SPEC.md AD-13.4) lists the templates checked for the app or for every axKit app, and
 their Options, General, Templates in axTemplate opens the browser. The conversation windows (axChatCloud,
 axTerminal, axCalc) have Actions, Insert template for their field, from the window base (`AxKitForm.Templates.cs`).
-axAutomate's step `template <name> [| <selection> [| <clipboard>]]` is `AxAutomate.Core/TemplateStep`. The marks
+axWorkflow's step `template <name> [| <selection> [| <clipboard>]]` is `AxWorkflow.Core/TemplateStep`. The marks
 and their code are `AxKit.Core/TextTemplate`, shared with the editors.
 
 The window checks are `tests/scripts/axTemplate`, and axCalc's script `05-templates.txt` checks Insert template and
-axAutomate's step; what only a real front window shows (the paste, the caret, the clipboard, the selection) is
+axWorkflow's step; what only a real front window shows (the paste, the caret, the clipboard, the selection) is
 `tests/nvda-scripts/axTemplate-put-in.txt`. What every NVDA pass found is `docs/axKit/nvda-test-record.md`; what is
 owed a hearing is what `tools\owed.ps1` prints. The keys of TP-4.9 to TP-4.11 are checked on the hidden desktop
 through the start's door of TP-1.2 (`03-launcher.txt`: the field filled, Replace at once's sound of nothing found
@@ -627,7 +627,7 @@ decisions of 2026-12-25"; `docs/axKit/trust.json`). Nothing above changes until 
    `Dispatch.Apps` go into axPass's in one change, the three keys kept as they are.
 2. Until that fold axTemplate is an ordinary app, and its templates stay plain files in `Documents\axKit\Templates`
    (TP-2.1): his answer "Ordinary until the merge", given twice against the recommendation, which takes back until
-   the fold his answer of the same morning that axTemplate be a protected app like axClip. Under the permissions
+   the fold his answer of the same morning that axTemplate be a protected app like axClipboard. Under the permissions
    of phase 3 a program's change of a template is Edit here and Run commands and waits in the standard inbox
    (`docs/axKit/capabilities.json` D20, D30). That inbox moved out of 6, to 7, on the evening of 2026-12-25
    (`docs/axKit/plan.md`, "Moved out of 6 on 2026-12-25", point 7): until it is built a program's change of a

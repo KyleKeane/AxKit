@@ -124,7 +124,7 @@ internal sealed partial class MainForm
     {
         if (m.Msg == WM_ACTIVATE && (m.WParam & 0xFFFF) != 0 && _putAway && IsHandleCreated && !IsWindowVisible(Handle))
         {
-            // The hidden window must never hold the keyboard (docs/axStart/SPEC.md AS-3.4): Windows activates a hidden
+            // The hidden window must never hold the keyboard (docs/axOpen/SPEC.md AS-3.4): Windows activates a hidden
             // window of a process that hid one or started hidden.
             Log.Info("Activated while put away; the front given back");
             BeginInvoke(() => _front.GiveBack(Handle));

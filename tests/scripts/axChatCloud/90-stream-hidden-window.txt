@@ -1,5 +1,5 @@
 # Workflow: A conversation window that starts hidden and hides on closing, over Claude Code's stream
-# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axWorkflow's window does not); no Claude Code, no network and no model.
 # axChatCloud, docs/axChatCloud/nvda-test-plan.md section 20 (SPEC.md FR-9.6): --hide-on-close with --hidden, as axHelp
 # starts its conversation ahead (docs/axHelp/SPEC.md HE-2.7). The window starts hidden, says and plays nothing while
 # hidden, keeps the folder's question unspoken until it is shown; Alt+F4 hides it again; what happens while it is
@@ -19,7 +19,7 @@ file failure.cmd @"%AXKIT_STANDIN%" standin --stream failure %*
 # Check: A hidden start shows no window and says nothing
 # The hidden start: no window on view, and the folder's question waits unspoken: no announcement, no sound, no move
 # of the focus.
-start claude "{temp}\home\Documents\axKit\Claude" --title axHelp --hide-on-close --hidden --claude {temp}\claude.cmd
+start chatcloud "{temp}\home\Documents\axKit\Claude" --title axHelp --hide-on-close --hidden --claude {temp}\claude.cmd
 expect state "visible":false
 wait 4000
 refuse said Start Claude Code in this folder?
@@ -98,7 +98,7 @@ expect closed
 # Check: Claude stopping while hidden is said when the window comes up
 # A second hidden start, over the recording of a failure: brought up and past the first seconds, a message ends
 # Claude Code (code 1) while the window is hidden; said when it is brought up.
-start claude "{temp}\home\Documents\axKit\Claude" --title axHelp --hide-on-close --hidden --claude {temp}\failure.cmd
+start chatcloud "{temp}\home\Documents\axKit\Claude" --title axHelp --hide-on-close --hidden --claude {temp}\failure.cmd
 expect state "visible":false
 use 2
 menu Open the conversation
@@ -128,7 +128,7 @@ expect closed
 # Check: A hidden window never brought up ends at once and keeps its saved place
 # A hidden start that is never brought up: axHelp's Quit asks it to end, and with nothing to lose it ends at once,
 # unseen. It was never where the user put a window, so the saved place stays as it was: still maximized.
-start claude "{temp}\home\Documents\axKit\Claude" --title axHelp --hide-on-close --hidden --claude {temp}\claude.cmd
+start chatcloud "{temp}\home\Documents\axKit\Claude" --title axHelp --hide-on-close --hidden --claude {temp}\claude.cmd
 expect state "visible":false
 wait 3000
 use 2

@@ -2,7 +2,7 @@ using AxKit.Core;
 
 namespace AxKit.Tests;
 
-/// <summary>The hotkey as text both ways and the keys refused (docs/axStart/SPEC.md AS-4.2).</summary>
+/// <summary>The hotkey as text both ways and the keys refused (docs/axOpen/SPEC.md AS-4.2).</summary>
 public sealed class HotkeyTests
 {
     [Fact]
@@ -61,7 +61,7 @@ public sealed class HotkeyTests
         Assert.Null(Hotkey.Parse(odd.ToString()));
     }
 
-    /// <summary>AX-8.11: Slash, Comma, Semicolon and Period are hotkey keys (axStart's add a task is on Ctrl+Shift+Period), Period only with Shift: Ctrl+Period is the Context menu in every axKit window.</summary>
+    /// <summary>AX-8.11: Slash, Comma, Semicolon and Period are hotkey keys (axOpen's add a task is on Ctrl+Shift+Period), Period only with Shift: Ctrl+Period is the Context menu in every axKit window.</summary>
     [Fact]
     public void Slash_comma_semicolon_and_period_with_shift_are_hotkey_keys()
     {

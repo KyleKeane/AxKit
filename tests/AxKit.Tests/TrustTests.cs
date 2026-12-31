@@ -98,9 +98,9 @@ public sealed class TrustTests
         Assert.Contains("axCalc is a protected app of the table, and plan statement 75 does not name it.", DocumentProblems(added, Spec, Plan, Capabilities));
         Assert.Contains("axCalc: protected is False in docs/axKit/capabilities.json, and the table has it as a protected app.", DocumentProblems(added, Spec, Plan, Capabilities));
 
-        var gone = Changed(table => ProtectedApps(table).RemoveAt(IndexOf(ProtectedApps(table), "axClip")));
-        Assert.Contains("SPEC AX-11.25 names axClip as built, and the table does not.", DocumentProblems(gone, Spec, Plan, Capabilities));
-        Assert.Contains("axClip: protected is True in docs/axKit/capabilities.json, and the table does not have it as a protected app.", DocumentProblems(gone, Spec, Plan, Capabilities));
+        var gone = Changed(table => ProtectedApps(table).RemoveAt(IndexOf(ProtectedApps(table), "axClipboard")));
+        Assert.Contains("SPEC AX-11.25 names axClipboard as built, and the table does not.", DocumentProblems(gone, Spec, Plan, Capabilities));
+        Assert.Contains("axClipboard: protected is True in docs/axKit/capabilities.json, and the table does not have it as a protected app.", DocumentProblems(gone, Spec, Plan, Capabilities));
 
         // A decided app said to be built: the specification's two lists both differ.
         var promoted = Changed(table => ProtectedApp(table, "axHelp")["state"] = Built);
@@ -115,8 +115,8 @@ public sealed class TrustTests
         Assert.Contains("axCalc is pending or not protected in the table, and plan statement 75 does not name it.", found);
 
         // An item window the table does not have as an app with an inbox, and an inbox app that is no item window.
-        var closed = Changed(table => table["proposals"]!["inboxApps"]!.AsArray().RemoveAt(IndexOf(table["proposals"]!["inboxApps"]!.AsArray(), "axTask")));
-        Assert.Contains("axTask is an item window in docs/axKit/capabilities.json, and the table has it neither as an ordinary app with an inbox nor as pending.", DocumentProblems(closed, Spec, Plan, Capabilities));
+        var closed = Changed(table => table["proposals"]!["inboxApps"]!.AsArray().RemoveAt(IndexOf(table["proposals"]!["inboxApps"]!.AsArray(), "axList")));
+        Assert.Contains("axList is an item window in docs/axKit/capabilities.json, and the table has it neither as an ordinary app with an inbox nor as pending.", DocumentProblems(closed, Spec, Plan, Capabilities));
 
         var inbox = Changed(table => table["proposals"]!["inboxApps"]!.AsArray().Add(JsonNode.Parse("""{ "app": "axCalc", "state": "decided, not built", "says": "Sums.", "decided": [ { "in": "plan", "at": "74" } ] }""")));
         Assert.Contains("axCalc is an ordinary app with an inbox in the table, and no item window in docs/axKit/capabilities.json.", DocumentProblems(inbox, Spec, Plan, Capabilities));
@@ -143,8 +143,8 @@ public sealed class TrustTests
         Assert.Contains("The proposal 'PR-1' does not name where it was said.", ProposedProblems(unsaid));
 
         // An entry of the decided lists given the state of a proposal: a protected app, an asker, the channel.
-        var app = Changed(table => ProtectedApp(table, "axAutomate")["state"] = Proposed);
-        Assert.Contains("axAutomate has the state 'proposed, under analysis': what is only proposed stands in the list of what is proposed, never among what is decided.", ProposedProblems(app));
+        var app = Changed(table => ProtectedApp(table, "axWorkflow")["state"] = Proposed);
+        Assert.Contains("axWorkflow has the state 'proposed, under analysis': what is only proposed stands in the list of what is proposed, never among what is decided.", ProposedProblems(app));
 
         var asker = Changed(table => Asker(table, "inbox")["state"] = Proposed);
         Assert.Contains("The asker 'inbox' has the state 'proposed, under analysis': what is only proposed stands in the list of what is proposed, never among what is decided.", ProposedProblems(asker));
@@ -176,8 +176,8 @@ public sealed class TrustTests
         var left = Changed(table => NotProtected(table, "axChatLocal")["stillSensitiveInCode"] = false);
         Assert.Contains("axChatLocal is a sensitive app in code (Dispatch.App.Sensitive), and the table neither marks it built nor says that it left the list and is still sensitive in code.", CodeProblems(left, apps));
 
-        var still = Changed(table => NotProtected(table, "axTask")["stillSensitiveInCode"] = true);
-        Assert.Contains("axTask is said to be still sensitive in code, and the code does not treat it as a sensitive app (Dispatch.App.Sensitive).", CodeProblems(still, apps));
+        var still = Changed(table => NotProtected(table, "axList")["stillSensitiveInCode"] = true);
+        Assert.Contains("axList is said to be still sensitive in code, and the code does not treat it as a sensitive app (Dispatch.App.Sensitive).", CodeProblems(still, apps));
 
         // The code changed and the table did not: an app the table says is not built, sensitive in code.
         var built = apps.Select(app => app.Name == "axHelp" ? app with { Sensitive = true } : app).ToList();
@@ -187,8 +187,8 @@ public sealed class TrustTests
         var early = Changed(table => ProtectedApp(table, "axHome")["inBundle"] = true);
         Assert.Contains("axHome is said to be an app of the bundle, and Dispatch.Apps does not have it.", CodeProblems(early, apps));
 
-        var late = Changed(table => ProtectedApp(table, "axAutomate")["inBundle"] = false);
-        Assert.Contains("axAutomate is said not to be an app of the bundle, and Dispatch.Apps has it.", CodeProblems(late, apps));
+        var late = Changed(table => ProtectedApp(table, "axWorkflow")["inBundle"] = false);
+        Assert.Contains("axWorkflow is said not to be an app of the bundle, and Dispatch.Apps has it.", CodeProblems(late, apps));
     }
 
     [Fact]

@@ -119,7 +119,7 @@ public static class McpBroker
         {
             // MC-9.11: the newest axKit window that is not a sensitive app's opens its report form with the draft, and
             // refuses one that is empty or too long (McpReport.Refusal, the window's); nothing is sent by the tool. A
-            // sensitive window refuses every draft (McpReport.SensitiveRefusal), so it is passed over here: an open axClip
+            // sensitive window refuses every draft (McpReport.SensitiveRefusal), so it is passed over here: an open axClipboard
             // in front would otherwise take every draft and refuse it. A draft fills the window's form, which needs
             // control, so the window is the newest whose app's control is on; the window asks it again itself.
             if (Windows().FirstOrDefault(window => Dispatch.ByName(window.App) is { Sensitive: false } app && McpAccess.Of(app.Verb) == ToolsAccess.ReadAndControl) is not { } newest)
@@ -189,8 +189,7 @@ public static class McpBroker
         }
 
         var app = Dispatch.Of(verb);
-        // By ByName, not the name's letters: a window of the version before the rename to axChatCloud, still open
-        // during the update, says the name it had (AX-1.1a).
+        // By ByName, the name in any case.
         if (Windows().FirstOrDefault(window => Dispatch.ByName(window.App) == app) is not { } target)
         {
             return new McpResult($"No {app.Name} window is open, and the tool works through one: axkit_open with the app {app.Verb} opens it on the user's own lists; then call {tool} again.", true);
@@ -346,7 +345,7 @@ public static class McpBroker
 
     /// <summary>
     /// MC-6.5: an app on a path or none, as its own process; the arguments as a list, never through a shell. An app that
-    /// starts a program, and axTask on a folder, are asked of the user first (MC-6.5a): in the window that started
+    /// starts a program, and axList on a folder, are asked of the user first (MC-6.5a): in the window that started
     /// this session's Claude Code (axChatCloud, axHelp), or the newest axKit window; that window opens the app on a yes.
     /// Every other app is started by that same window too, where one is open: the broker is a child of the AI assistant,
     /// and what it starts belongs to that assistant's processes. Over axChatCloud's stream Claude Code and everything under

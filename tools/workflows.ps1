@@ -8,9 +8,9 @@ The pages for people (docs/axKit/user-workflows.md WF-7): docs\axKit\workflows.m
 label and under it its goals; docs\axKit\workflows\<app>.md, one page per group, each goal's steps with their keys
 and what is heard; docs\axKit\window-commands.md, every command of every window. They come from two inputs and
 nothing else: the scripts of tests\scripts and tests\nvda-scripts, and the command inventory
-docs\axKit\window-commands.json. The generator is C# (AxAutomate.Core's Reference), run by the command line of the
+docs\axKit\window-commands.json. The generator is C# (AxWorkflow.Core's Reference), run by the command line of the
 automated checks, "AxAutomate --reference" (tools\AxAutomate\ReferenceRun.cs), which plays nothing and needs no
-window. Every script starts with its label, "# Workflow: <a task in the user's words>" (docs/axAutomate/SPEC.md
+window. Every script starts with its label, "# Workflow: <a task in the user's words>" (docs/axWorkflow/SPEC.md
 AU-5.2a): the generator refuses a script without one and names it.
 
 -Check writes nothing and exits with 1 when a page on disk is not what the inputs give (line ends aside), or is

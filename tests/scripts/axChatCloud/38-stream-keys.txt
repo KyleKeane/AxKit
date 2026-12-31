@@ -1,5 +1,5 @@
 # Workflow: Change Claude Code's mode and use the window's commands over the stream
-# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axWorkflow's window does not); no Claude Code, no network and no model.
 # axChatCloud, docs/axChatCloud/stream-mode.md SM-5 (2026-11-17): what the window sends over Claude Code's stream. The
 # stand-in plays the recording of a mode change and a turn in the new mode (tests/fixtures/streams/mode.jsonl): the
 # window's mode key writes the request for the next mode, Claude Code answers with it, and the window says the mode in
@@ -10,7 +10,7 @@ file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream mode %*
-start claude {temp}\st --claude {temp}\claude.cmd
+start chatcloud {temp}\st --claude {temp}\claude.cmd
 # The folder's question comes first (stream-mode.md SM-7.1): Enter is no, so the yes is its own button.
 expect said Start Claude Code in this folder?
 wait 1500
@@ -93,7 +93,7 @@ expect focus "name":"Message to Claude"
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Next permission mode"}
 expect mcp The window asks the user whether to run Next permission mode
-expect focus Automation request: it acts outside this window. axAutomate asks to run this window's command Next permission mode
+expect focus Automation request: it acts outside this window. axWorkflow asks to run this window's command Next permission mode
 expect focus 1. Explain this command
 # Escape is No: nothing runs. Shift+Escape is the double Escape in one press (bundle AX-6.4, 2026-12-24).
 wait 1500

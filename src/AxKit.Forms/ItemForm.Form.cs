@@ -3,7 +3,7 @@ using AxKit.Core;
 namespace AxKit.Forms;
 
 /// <summary>
-/// What a row's form is made of (docs/axTask/forms-framework.md AF-14.1, AF-14.2): the item's name, its document,
+/// What a row's form is made of (docs/axList/forms-framework.md AF-14.1, AF-14.2): the item's name, its document,
 /// the same one the detail pane shows, so that a field of the pane is the form's field of the same place, and what
 /// a save does with the changed document and the words to say. A link's field needs <see cref="LinkTitle"/> and
 /// <see cref="Link"/>; <see cref="Refuse"/> refuses a document before it is saved (a name taken), with the field
@@ -35,12 +35,12 @@ public sealed record ItemFormSource(string Name, ItemDocument Document, Action<I
     /// </summary>
     public (string Button, Action<ItemDocument, string> Save)? Also { get; init; }
 
-    /// <summary>The form's explanation in place of "The fields of ... saves them all as one step", for a form that makes something rather than changing it (axTask's New list from a template); the line about a box of several lines and the <see cref="Note"/> still follow it.</summary>
+    /// <summary>The form's explanation in place of "The fields of ... saves them all as one step", for a form that makes something rather than changing it (axList's New list from a template); the line about a box of several lines and the <see cref="Note"/> still follow it.</summary>
     public string? Text { get; init; }
 
     /// <summary>
     /// Whether the form saves its document when nothing in it was changed: a form that makes a new item with its fields
-    /// started filled (axTask's Add a task with the title taken from the selection, docs/axTask/SPEC.md TK-10.2), where
+    /// started filled (axList's Add a task with the title taken from the selection, docs/axList/SPEC.md TK-10.2), where
     /// Enter at once adds it as it stands; false, the default, for a form over an item there is, where nothing changed
     /// saves nothing and says so.
     /// </summary>
@@ -48,7 +48,7 @@ public sealed record ItemFormSource(string Name, ItemDocument Document, Action<I
 }
 
 /// <summary>
-/// The item form, one for every app of the item window (the maintainer, 2026-11-23: "this two windows axtask and
+/// The item form, one for every app of the item window (the maintainer, 2026-11-23: "this two windows axlist and
 /// axtemplate and anything like them should be held in lock step using the same window template so that the
 /// interactions are the same. a form is a form and a detail pane list is a detail pane list and the item list is an
 /// item list"). An app gives a row's form with <see cref="FormOf"/>; then Enter on that row opens one form with a

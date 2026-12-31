@@ -4,7 +4,7 @@ using AxKit.Core.Conversion;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The conversion of a list from the earlier shape (docs/axTask/forms-framework.md AF-13.6): nothing is lost, nothing
+/// The conversion of a list from the earlier shape (docs/axList/forms-framework.md AF-13.6): nothing is lost, nothing
 /// an item shows is hidden by it, and what could not be converted is said and left as it was.
 /// </summary>
 public sealed class EarlierFormatTests

@@ -263,7 +263,7 @@ public sealed partial class FileForm
             Announce(FolderAnnouncement(), true);
         }
 
-        // After the folder is said, as axCalc and axClip write after their words: a file held a moment never holds
+        // After the folder is said, as axCalc and axClipboard write after their words: a file held a moment never holds
         // back what the user hears; the start's folder of a window a run through axKit Tools started is not (namedForTool).
         if (FolderListing.IsThisPC(folder))
         {
@@ -532,7 +532,7 @@ public sealed partial class FileForm
         }
     }
 
-    /// <summary>Shift+Enter in the list, Item → Preview (AF-3.2): a file read in axPreview, which hands it to its open window itself; a folder in a new axFile window, File Explorer's Shift+Enter.</summary>
+    /// <summary>Shift+Enter in the list, Item → Preview (AF-3.2): a file read in axRead, which hands it to its open window itself; a folder in a new axFile window, File Explorer's Shift+Enter.</summary>
     private void OpenInPreview()
     {
         if (!TryEntry(out var entry))
@@ -540,7 +540,7 @@ public sealed partial class FileForm
             return;
         }
 
-        WindowMenu.Start(entry.IsFolder ? Dispatch.AxFile : Dispatch.AxPreview, entry.Path);
+        WindowMenu.Start(entry.IsFolder ? Dispatch.AxFile : Dispatch.AxRead, entry.Path);
     }
 
     /// <summary>Backspace, Alt+Up, Folder → Up one level: the parent with the folder just left selected; This PC with the drive selected from a drive's root (AF-3.10); "Top" at This PC.</summary>

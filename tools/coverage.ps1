@@ -15,7 +15,7 @@ text, a press with Ctrl, Alt or a function key by the row that holds it, among t
 step reaches. A chord two rows hold counts both, and the page says how many rows were reached only so. Typed text, a
 plain key, closing a window and a call of axKit Tools reach no row here (docs/axKit/local-help.md LH-3.3).
 
-The counting is C# (AxAutomate.Core's Coverage), run by the command line of the automated checks, "AxAutomate
+The counting is C# (AxWorkflow.Core's Coverage), run by the command line of the automated checks, "AxAutomate
 --coverage" (tools\AxAutomate\CoverageRun.cs), which plays nothing, needs no window and writes nothing: the page is
 printed and kept nowhere. -App <app> prints that app's part alone (its name or its verb, axCalc or calc), and
 -Unreached lists each command not reached, one a line as the commands page writes it, under its first menu.

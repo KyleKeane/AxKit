@@ -6,8 +6,8 @@ namespace AxKit.Tests;
 public sealed class AxKitWindowsTests
 {
     /// <summary>
-    /// In Z order, the most recently used first; handle 3 is the bundle's own message box, no app's window. Handle 4 is a
-    /// window of the version before the rename to axChatCloud, still open during the update: its title says axClaude.
+    /// In Z order, the most recently used first; handle 3 is the bundle's own message box, no app's window. Handle 4's
+    /// title says axClaude, a name an app had before, which is no app's (AX-1.1a).
     /// </summary>
     private static readonly IReadOnlyList<AxKitWindow> Windows =
     [
@@ -24,17 +24,17 @@ public sealed class AxKitWindowsTests
     [InlineData("music, axFile, C:\\work\\music", "axFile")]
     [InlineData("axChatCloud", "axChatCloud")]
     [InlineData("myproject, axChatCloud, C:\\src\\myproject", "axChatCloud")]
-    // An older window's title names the app by the name it had (AX-1.1a): still found as an app's.
+    // A title whose second part is no app's name (here a name an app had before, AX-1.1a): that part as it stands.
     [InlineData("myproject, axClaude, C:\\src\\myproject", "axClaude")]
     [InlineData("Smith, John.docx, axDown, C:\\letters\\Smith, John.docx", "axDown")]
     [InlineData("axDown, axFile, C:\\src\\axDown", "axFile")]
     [InlineData("work, axTerminal, C:\\work, PowerShell", "axTerminal")]
     [InlineData("This PC, axFile", "axFile")]
     // What is open holds an app's name as a part of its own: the app is the last one named before the path.
-    [InlineData("ideas, axTask, axFile, C:\\stuff\\ideas, axTask", "axFile")]
-    [InlineData("ideas, axTask.md, axDown, *C:\\stuff\\ideas, axTask.md", "axDown")]
-    [InlineData("for axDown, axTask, axDown, \\\\server\\share\\for axDown, axTask", "axDown")]
-    [InlineData("ideas, axTask, axDown", "axDown")]
+    [InlineData("ideas, axList, axFile, C:\\stuff\\ideas, axList", "axFile")]
+    [InlineData("ideas, axList.md, axDown, *C:\\stuff\\ideas, axList.md", "axDown")]
+    [InlineData("for axDown, axList, axDown, \\\\server\\share\\for axDown, axList", "axDown")]
+    [InlineData("ideas, axList, axDown", "axDown")]
     [InlineData("C:\\, axFile", "axFile")]
     public void The_app_is_the_part_after_what_is_open(string title, string app) => Assert.Equal(app, AxKitWindows.AppOf(title));
 
@@ -50,7 +50,7 @@ public sealed class AxKitWindowsTests
     [Theory]
     // MC-4.6: a sensitive app's window is kept by its app's name alone; another app's by its title.
     [InlineData("Bank, axPass, C:\\vault\\Bank.kdbx", "axPass")]
-    [InlineData("axClip", "axClip")]
+    [InlineData("axClipboard", "axClipboard")]
     [InlineData("Work server, axChatLocal", "axChatLocal")]
     [InlineData("notes.md, axDown, *C:\\work\\notes.md", "notes.md, axDown, *C:\\work\\notes.md")]
     [InlineData("music, axFile, C:\\work\\music", "music, axFile, C:\\work\\music")]
@@ -76,19 +76,19 @@ public sealed class AxKitWindowsTests
     [Fact]
     public void Open_windows_is_every_other_app_window_in_the_order_given()
     {
-        Assert.Equal([2, 4, 5], AxKitWindows.Others(Windows, 1).Select(w => (int)w.Handle));
-        Assert.Equal([1, 2, 4, 5], AxKitWindows.Others(Windows, 0).Select(w => (int)w.Handle));
+        Assert.Equal([2, 5], AxKitWindows.Others(Windows, 1).Select(w => (int)w.Handle));
+        Assert.Equal([1, 2, 5], AxKitWindows.Others(Windows, 0).Select(w => (int)w.Handle));
     }
 
     /// <summary>
-    /// The app's windows include one of the version before its rename, whose title says the name it had (handle 4,
-    /// axClaude): the app is told by Dispatch.ByName, never by the letters of the name.
+    /// The app's windows are told by Dispatch.ByName, the name in any case: a title of a name the app had before
+    /// (handle 4, axClaude) is none of them.
     /// </summary>
     [Fact]
     public void An_apps_list_keeps_the_current_window()
     {
         Assert.Equal("axChatCloud", Dispatch.Of(Dispatch.AxChatCloud).Name);
-        Assert.Equal([2, 4], AxKitWindows.Of(Windows, Dispatch.Of(Dispatch.AxChatCloud)).Select(w => (int)w.Handle));
+        Assert.Equal([2], AxKitWindows.Of(Windows, Dispatch.Of(Dispatch.AxChatCloud)).Select(w => (int)w.Handle));
         Assert.Equal([1, 5], AxKitWindows.Of(Windows, Dispatch.Of(Dispatch.AxDown)).Select(w => (int)w.Handle));
     }
 

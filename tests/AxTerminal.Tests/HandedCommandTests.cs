@@ -3,7 +3,7 @@ using AxTerminal.Core;
 namespace AxTerminal.Tests;
 
 /// <summary>
-/// A command handed to axTerminal (SPEC.md AT-1.5a; docs/axTask/forms-framework.md AF-4.5, AF-7.4): its parts as
+/// A command handed to axTerminal (SPEC.md AT-1.5a; docs/axList/forms-framework.md AF-4.5, AF-7.4): its parts as
 /// the process's arguments, made into one line for the window's shell, each part still one part.
 /// </summary>
 public sealed class HandedCommandTests

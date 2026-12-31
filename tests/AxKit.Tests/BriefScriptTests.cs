@@ -114,12 +114,12 @@ public sealed class BriefScriptTests
     {
         using var repository = Repository();
         using var briefs = new TempFolder("brief-folder");
-        briefs.File("brief-windows.md", "# Brief: windows\n\n" + Required + "Model: Opus.\n\nRun tests/scripts/axCalc/01-basics.txt and tests\\scripts\\axTask\\26-the-day.txt beside yours. Keep the log under 99 words.\n\n## The report\n\nUnder 300 words, as usual.\n\n## After\n\nUnder 7 words.\n");
+        briefs.File("brief-windows.md", "# Brief: windows\n\n" + Required + "Model: Opus.\n\nRun tests/scripts/axCalc/01-basics.txt and tests\\scripts\\axList\\26-the-day.txt beside yours. Keep the log under 99 words.\n\n## The report\n\nUnder 300 words, as usual.\n\n## After\n\nUnder 7 words.\n");
 
         var result = Run(repository, briefs, "windows");
 
         Assert.Equal(0, result.ExitCode);
-        Assert.Contains("and the ones your brief names (tests\\scripts\\axCalc\\01-basics.txt, tests\\scripts\\axTask\\26-the-day.txt), each once, by its file", result.Printed, StringComparison.Ordinal);
+        Assert.Contains("and the ones your brief names (tests\\scripts\\axCalc\\01-basics.txt, tests\\scripts\\axList\\26-the-day.txt), each once, by its file", result.Printed, StringComparison.Ordinal);
         // The length is the one of the section "The report" alone: not the 99 before it, not the 7 after it.
         Assert.Contains("Your one report, as your last message, under 300 words, in the form of the brief's section \"The report\"", result.Printed, StringComparison.Ordinal);
         Assert.DoesNotContain("under 99 words", result.Printed, StringComparison.Ordinal);

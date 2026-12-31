@@ -3,8 +3,8 @@ using System.Text.Json.Serialization;
 namespace AxKit.Core;
 
 /// <summary>
-/// What the two background apps, axStart and axClip, remember beyond <see cref="WindowSettings"/>
-/// (docs/axStart/SPEC.md AS-5.1, docs/axClip/SPEC.md CP-6.1): the hotkey as text, Start with Windows and Say the first
+/// What the two background apps, axOpen and axClipboard, remember beyond <see cref="WindowSettings"/>
+/// (docs/axOpen/SPEC.md AS-5.1, docs/axClipboard/SPEC.md CP-6.1): the hotkey as text, Start with Windows and Say the first
 /// match while typing. Their shared window (<c>AxKit.Forms/HotkeyForm</c>) reads these without knowing the app; each
 /// app's settings class derives from it, names its default hotkey and adds its own, every property keeping the JSON
 /// name it had (the two files were written with the same names before the class existed).
@@ -34,7 +34,7 @@ public abstract class HotkeySettings : WindowSettings
     protected abstract Hotkey DefaultHotkey { get; }
 
     /// <summary>
-    /// The defaults of earlier versions that no longer are (axHelp's Windows+Alt+H, bundle AX-8.11; axClip's
+    /// The defaults of earlier versions that no longer are (axHelp's Windows+Alt+H, bundle AX-8.11; axClipboard's
     /// Ctrl+Shift+Semicolon and axTemplate's Ctrl+Shift+Apostrophe, swapped; axHelp's Ctrl+Shift+Slash and axTemplate's
     /// Ctrl+Shift+Semicolon, moved on 2026-12-20), none by default: a file that still
     /// holds one is taken over to <see cref="DefaultHotkey"/> on loading. So a retired default is never a key of the
@@ -51,10 +51,10 @@ public abstract class HotkeySettings : WindowSettings
         retired is not null && Hotkey.Parse(text) == retired ? now.ToString() : text;
 
     /// <summary>
-    /// A key beside the app's own as its text reads (axTemplate's two, docs/axTemplate/SPEC.md TP-7.2; axStart's two,
-    /// docs/axStart/SPEC.md AS-5.1): none for an empty text, a key the user gave to nothing, which stays so; the key the
+    /// A key beside the app's own as its text reads (axTemplate's two, docs/axTemplate/SPEC.md TP-7.2; axOpen's two,
+    /// docs/axOpen/SPEC.md AS-5.1): none for an empty text, a key the user gave to nothing, which stays so; the key the
     /// text names when it can be a hotkey; otherwise <paramref name="fallback"/>, its default, as the app's own hotkey
-    /// falls back to its own. Moved here from axTemplate's settings on its second use, axStart's.
+    /// falls back to its own. Moved here from axTemplate's settings on its second use, axOpen's.
     /// </summary>
     public static Hotkey? KeyOf(string? text, Hotkey fallback) =>
         string.IsNullOrWhiteSpace(text) ? null

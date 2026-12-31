@@ -268,8 +268,8 @@ internal sealed class AutomationChannel : IMessageFilter
             return;
         }
 
-        // With the window's app, which a run in axAutomate's window holds to its rule of the sensitive apps
-        // before any step reaches the window (docs/axAutomate/SPEC.md AU-6b.10).
+        // With the window's app, which a run in axWorkflow's window holds to its rule of the sensitive apps
+        // before any step reaches the window (docs/axWorkflow/SPEC.md AU-6b.10).
         try
         {
             writer.WriteLine(JsonSerializer.Serialize(new { ok = true, app = _form.AppName }, Plain));
@@ -841,7 +841,7 @@ internal sealed class AutomationChannel : IMessageFilter
     /// toggle kept, and Caps Lock off: a letter a script presses is the letter it names whatever the computer's Caps Lock
     /// is (with it on, <c>keys n</c> arrived as a capital, which the edit program's dialog does not take: axTerminal's
     /// script 14 failed so on 2026-12-16). Every other key up, since the thread's state can hold keys the run never
-    /// pressed (axTask's script 35 on 2026-12-21: a notice opened by a held Enter waited for three keys, and an Escape
+    /// pressed (axList's script 35 on 2026-12-21: a notice opened by a held Enter waited for three keys, and an Escape
     /// after Enter's release was taken as held). Only this thread's own copy of the state is written, in a test run's
     /// window; the keyboard itself is not touched.
     /// </summary>

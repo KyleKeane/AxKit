@@ -5,7 +5,7 @@ using static AxKit.Forms.User32;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The window of a background app that a global hotkey brings up (docs/axStart/SPEC.md AS-1, AS-3.4, AS-4): the
+/// The window of a background app that a global hotkey brings up (docs/axOpen/SPEC.md AS-1, AS-3.4, AS-4): the
 /// process runs with the window hidden, the hotkey, registered by the start before the window is made
 /// (<see cref="RegisterAtStart"/>), shows it in front, and the window hides again on Escape, Alt+F4 and the focus going
 /// to another program. Only Quit ends the process. What is here: the keys registered at the start and the presses that
@@ -94,7 +94,7 @@ public abstract class HotkeyForm : AxKitForm
 
     /// <summary>
     /// Options, Hotkeys, for an app with more than one system-wide key of the user's (axTemplate's three,
-    /// docs/axTemplate/SPEC.md TP-1.3; axStart's three, docs/axStart/SPEC.md AS-4.4): a submenu with the app's own hotkey under <paramref name="mainName"/> and
+    /// docs/axTemplate/SPEC.md TP-1.3; axOpen's three, docs/axOpen/SPEC.md AS-4.4): a submenu with the app's own hotkey under <paramref name="mainName"/> and
     /// every named key of <see cref="ExtraHotkeys"/> under its name, each opening the Hotkey notice for that key.
     /// Called in the app's constructor, once its settings are kept.
     /// </summary>
@@ -198,7 +198,7 @@ public abstract class HotkeyForm : AxKitForm
     /// <summary>Whether the hotkey is registered now, for the diagnostics.</summary>
     protected bool HotkeyRegistered => _registered is not null;
 
-    /// <summary>The window of the program that was in front when this one last showed, or that last came in front of it while it stayed up: where a paste goes (axClip).</summary>
+    /// <summary>The window of the program that was in front when this one last showed, or that last came in front of it while it stayed up: where a paste goes (axClipboard).</summary>
     protected nint ForegroundBefore => _front.Window;
 
     /// <summary>How many matches the list shows now (none: the list holds one line that says so).</summary>
@@ -375,7 +375,7 @@ public abstract class HotkeyForm : AxKitForm
             }
         }
 
-        // The app's other keys (axHelp's screenshot, docs/axHelp/SPEC.md HE-4; axTemplate's two, TP-1.3; axStart's two,
+        // The app's other keys (axHelp's screenshot, docs/axHelp/SPEC.md HE-4; axTemplate's two, TP-1.3; axOpen's two,
         // AS-4.4), each the start's under its place in ExtraHotkeys: a named one that is taken is said with the app's own,
         // by its name, and one without a name the app says itself.
         _extras = ExtraHotkeys;
@@ -496,7 +496,7 @@ public abstract class HotkeyForm : AxKitForm
     private KeyWindow? _keys;
 
     /// <summary>
-    /// The keys of a hotkey window registered as early as the process can (docs/axStart/SPEC.md AS-1.1): called by the
+    /// The keys of a hotkey window registered as early as the process can (docs/axOpen/SPEC.md AS-1.1): called by the
     /// app's start right after it has read the settings that name them, before it makes its window, so that a key pressed
     /// while the window is still being made waits for it and is not lost (registered only once the window had its handle,
     /// a key came about two seconds after a hidden start: the maintainer's report of 2026-12-20). The app's own key is
@@ -658,7 +658,7 @@ public abstract class HotkeyForm : AxKitForm
 
     /// <summary>
     /// A system-wide key of the app beside its own (axHelp's screenshot, docs/axHelp/SPEC.md HE-4.1; axTemplate's
-    /// two, docs/axTemplate/SPEC.md TP-1.3; axStart's two, docs/axStart/SPEC.md AS-4.4): its name with its mnemonic, which Options, Hotkeys and the notice of a
+    /// two, docs/axTemplate/SPEC.md TP-1.3; axOpen's two, docs/axOpen/SPEC.md AS-4.4): its name with its mnemonic, which Options, Hotkeys and the notice of a
     /// key that is taken use (null for one the app says itself and keeps out of Options, axHelp's screenshot); what a
     /// press does, from any program; and how a new key is kept in the app's settings, as its text, the empty text for no
     /// key. The key itself is the start's (<see cref="RegisterAtStart"/>, at the same place in its list).
@@ -686,7 +686,7 @@ public abstract class HotkeyForm : AxKitForm
 
     /// <summary>
     /// The hotkey pressed while the window is not in front: true when the app did the hotkey's work itself and the
-    /// window stays as it is (axHelp brings its conversation up instead, HE-2.1; axTemplate's launcher and axStart read
+    /// window stays as it is (axHelp brings its conversation up instead, HE-2.1; axTemplate's launcher and axOpen read
     /// the selection of the program in front first, TP-4.9, AS-4.5); false, the default, shows the window.
     /// </summary>
     protected virtual bool OnHotkey() => false;
@@ -701,7 +701,7 @@ public abstract class HotkeyForm : AxKitForm
 
     /// <summary>
     /// The launch sequence of a hotkey window with a search field, the one call of the app's <see cref="OnHotkey"/>
-    /// (axStart's search, AS-4.5; axClip's, docs/axClip/SPEC.md CP-2.6): the selection of the program in front taken
+    /// (axOpen's search, AS-4.5; axClipboard's, docs/axClipboard/SPEC.md CP-2.6): the selection of the program in front taken
     /// before the window takes the front (<see cref="TakeSelectionThen"/>), then the window shown with it in its field,
     /// selected whole, after its opening (<see cref="ShowTaken"/>), made the app's own line by <paramref name="line"/>
     /// when given. False, the base's own showing, with nothing to take from; a read that ends after a showing or a close
@@ -910,7 +910,7 @@ public abstract class HotkeyForm : AxKitForm
         // window in front and whether it has the focus there, drops the event when not, and nothing fires again. The
         // first showing after a hidden start makes the controls and takes a tenth of a second, and that one showing
         // was activated, focused and never spoken; in this order it was spoken eight times of eight (the passes with
-        // NVDA of 2026-12-19, tests/nvda-scripts/axStart-first-showing.txt).
+        // NVDA of 2026-12-19, tests/nvda-scripts/axOpen-first-showing.txt).
         Show();
         WindowMenu.Activate(Handle);
         if (_activations == activations)
@@ -1038,7 +1038,7 @@ public abstract class HotkeyForm : AxKitForm
     protected void HideWindow(bool giveBack = true)
     {
         // MC-4.6: a sensitive window's door closes as the window hides, as it does as the window closes: its notice
-        // says it lasts until then, and a hidden axClip runs from sign-in to sign-out.
+        // says it lasts until then, and a hidden axClipboard runs from sign-in to sign-out.
         // Nothing more is said: every hide is the user's own while the door is open (the automatic hide when another
         // program comes to the front waits for it to close, HideIfAnotherProgramIsInFront), and the notice said so.
         // Security rule SR-4: A sensitive window's open door closes when Windows locks.

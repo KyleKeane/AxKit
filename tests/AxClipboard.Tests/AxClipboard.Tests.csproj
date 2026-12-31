@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AxClipboard.Core\AxClipboard.Core.csproj" />
+  </ItemGroup>
+
+</Project>

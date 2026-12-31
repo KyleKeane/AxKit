@@ -4,7 +4,7 @@ Reads window scripts for faults and plays none: one line a fault, with its file 
 checkout changed; or the scripts and folders named; or every script (-All).
 
 .DESCRIPTION
-The lint is C# (AxAutomate.Core's ScriptLint), run by the command line of the automated checks, "AxAutomate --lint"
+The lint is C# (AxWorkflow.Core's ScriptLint), run by the command line of the automated checks, "AxAutomate --lint"
 (tools\AxAutomate\LintRun.cs), which plays nothing, needs no window, takes no lock and writes nothing. Each rule is one
 the tests or the runner already hold, called there and never written twice:
   step              a step the runner does not know, or would refuse before a run (an iffound with no try said

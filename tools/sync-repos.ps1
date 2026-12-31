@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
   Syncs the two repositories that sit beside this one on the maintainer's computer: axkit-reports, the clone of the
-  reports repository (private; the issue forms, the workflow, the blocklist), and axkit-management, the private axTask
+  reports repository (private; the issue forms, the workflow, the blocklist), and axkit-management, the private axList
   lists (the maintainer's priorities and the lists beside them). Each is fetched, pulled fast-forward and
-  pushed; the management lists are committed first, as one dated commit, since axTask writes them, and the copy of
+  pushed; the management lists are committed first, as one dated commit, since axList writes them, and the copy of
   the assistant's memory in that repository's folder .memory is brought up to date before that. git runs this on
   every push of the code repository through the pre-push hook (tools/hooks/pre-push, installed once per clone with
   "git config core.hooksPath tools/hooks"), so that a push of the code never leaves the lists or the reports clone
@@ -14,7 +14,7 @@
   The folders are found by name beside this repository, <parent>\axkit-reports and <parent>\axkit-management
   (docs/axKit/development-environment.md section 4). For each one that exists:
     1. git fetch origin;
-    2. axkit-management only: every change is committed as "Lists as of <date> <time>". axTask's files change on
+    2. axkit-management only: every change is committed as "Lists as of <date> <time>". axList's files change on
        every edit of a list, and that churn is a backup's job. axkit-reports is never committed here: a change to
        its forms, workflow or blocklist gets a message of its own by hand, and uncommitted changes are only named;
     3. git pull --ff-only; a history that has diverged, or local changes in the way, are named and left for a hand

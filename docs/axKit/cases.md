@@ -234,11 +234,11 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Proved by: `AxKit.Tests/ReportSenderTests.What_waits_in_the_folder_is_sent_whoever_wrote_it_and_whatever_its_file_is_named`.
 - From: RP-6.9.
 
-**C-32, axTask.**
+**C-32, axList.**
 
 - Does: The acceptances of a list's actions are agreements with their marks in the consent file, plain data: a mark the file holds is an acceptance, and an action whose mark is not there says what it does or asks before it acts. A mark an older settings file kept no longer counts and is never written again, so each such action asks once more.
 - Says: <how> in this list now <what it does>. Press it again to do it. (a move or an open); Run <name>? (a program)
-- Proved by: `AxTask.Tests/ActionKeysTests.An_action_is_accepted_whole_for_one_list_and_any_change_to_it_is_not`.
+- Proved by: `AxList.Tests/ActionKeysTests.An_action_is_accepted_whole_for_one_list_and_any_change_to_it_is_not`.
 - From: AX-5.6.
 
 **C-64, axHelp.**
@@ -284,26 +284,26 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 ### A settings file: from an earlier version
 
-**C-46, axClip.**
+**C-46, axClipboard.**
 
 - Does: A settings file in which a version up to 5.10.0 kept the clipboard history between runs loses it at the first start: its members are removed in one change, a copy beside the file, with .bad at the end of its name, is deleted when it names them, and the window says it once, at its first showing, when no history is left in either. A file that held no history loses the members without a word; one that could not be read is left as it is, with its copy; a removal or a delete that failed comes again at the next start.
-- Says: The kept clipboard history was removed: axClip now keeps its history only while it runs.
+- Says: The kept clipboard history was removed: axClipboard now keeps its history only while it runs.
 - The words in the code: `ClipSettings.KeptHistoryRemovedText`.
-- Proved by: `AxClip.Tests/ClipHistoryTests.A_file_with_a_kept_history_loses_it_and_says_so_once`.
+- Proved by: `AxClipboard.Tests/ClipHistoryTests.A_file_with_a_kept_history_loses_it_and_says_so_once`.
 - From: CP-3.4.
 
 ## A key
 
 ### A key: held by another program
 
-**C-34, axStart, axClip and axHelp.**
+**C-34, axOpen, axClipboard and axHelp.**
 
 - Does: A hotkey that cannot be registered at a start shows the window once with a notice, so that the app can still be reached and another key chosen.
 - Says: The hotkey <key> is taken by another program. Options, Hotkey, to choose another.
 - Not proved yet. Owed: a window script in which another process holds the hotkey before the app starts; no script registers a key of its own yet.
 - From: AS-4.3.
 
-**C-35, axStart, axClip and axHelp.**
+**C-35, axOpen, axClipboard and axHelp.**
 
 - Does: A new hotkey chosen in the Hotkey notice that another program holds is not taken, and the old key stays registered.
 - Says: <key> is taken by another program
@@ -314,7 +314,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 ### A remembered path: on the network and away
 
-**C-36, axFile, axTerminal, axChatCloud, axPass, axTask and axAutomate.**
+**C-36, axFile, axTerminal, axChatCloud, axPass, axList and axWorkflow.**
 
 - Does: A remembered path that is not on a drive of this computer is not looked at during a start: the window opens on its fallback and says the path was not opened.
 - Says: <path> is on the network and was not opened at start; Open recent opens it.
@@ -332,18 +332,18 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 ### A data folder or file: a value does not read
 
-**C-42, axTask.**
+**C-42, axList.**
 
 - Does: An item file that does not read as an item is a row of its list, named by its file, which Enter opens in axJSON; Rename and Delete leave it alone.
 - Says: <file name>, not readable as an item, Enter opens it in axJSON
-- Proved by: `tests/scripts/axTask/10-damaged-item.txt: Hear a damaged item in its list`.
+- Proved by: `tests/scripts/axList/10-damaged-item.txt: Hear a damaged item in its list`.
 - From: TK-4.6.
 
-**C-43, axTask.**
+**C-43, axList.**
 
 - Does: A list that gathers items (All tasks, a date list, a tag, a filter) says how many item files it could not read and in which lists.
 - Says: 2 items not readable, in Home, Work
-- Proved by: `AxTask.Tests/FolderTests.A_damaged_item_is_named_in_its_list_and_counted_with_its_lists_by_what_gathers_items`.
+- Proved by: `AxList.Tests/FolderTests.A_damaged_item_is_named_in_its_list_and_counted_with_its_lists_by_what_gathers_items`.
 - From: TK-4.6.
 
 ### A data folder or file: changed outside axKit
@@ -355,30 +355,30 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Proved by: `tests/scripts/axDown/03-files.txt: Saving a file that another program changed asks first`.
 - From: AD-3.6.
 
-**C-39, axDown, axJSON and axPreview.**
+**C-39, axDown, axJSON and axRead.**
 
 - Does: On coming back to the window, a file changed on disk is read again with the caret kept on its line when nothing is unsaved; with unsaved changes it is said once and Save will ask.
 - Says: Reloaded, <name> changed on disk; or, with unsaved changes: <name> changed on disk; Save will ask
 - Not proved yet. Owed: a window script that activates the window after the change (a test window is never activated), or the step by ear of docs/axDown/nvda-test-plan.md.
 - From: AD-3.6.
 
-**C-44, axTask.**
+**C-44, axList.**
 
 - Does: An item whose file changed on disk since it was read is read again before a change is written, never written over.
 - Says: The item changed on disk; it has been read again
-- Proved by: `tests/scripts/axTask/02-lists-links-smart.txt: An item changed on disk is read again, not written over`.
-- From: none found in docs/axTask/SPEC.md.
+- Proved by: `tests/scripts/axList/02-lists-links-smart.txt: An item changed on disk is read again, not written over`.
+- From: none found in docs/axList/SPEC.md.
 
-**C-45, axTask.**
+**C-45, axList.**
 
 - Does: An action key of a list that moves or opens, and that the user has not accepted, says what it now does at the first press and acts at the second; a key that sets fields acts at once.
 - Says: Ctrl+<digit> in this list now <what it does>. Press it again to do it.
-- Proved by: `AxTask.Tests/ListActionsTests.An_action_that_moves_or_opens_asks_first_and_one_that_sets_fields_does_not`.
+- Proved by: `AxList.Tests/ListActionsTests.An_action_that_moves_or_opens_asks_first_and_one_that_sets_fields_does_not`.
 - From: TK-7a.3.
 
 ### A data folder or file: gone while the window is open
 
-**C-40, axDown, axJSON and axPreview.**
+**C-40, axDown, axJSON and axRead.**
 
 - Does: A file deleted from outside while it is open changes nothing in the window: the text stays, nothing is reloaded, and Save writes the file again without a question.
 - Says: nothing: the text in the window is whole
@@ -512,14 +512,14 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 ### A background app: does not answer
 
-**C-59, axStart, axClip and axHelp.**
+**C-59, axOpen, axClipboard and axHelp.**
 
 - Does: A second start that finds the first copy not answering asks, in a message box of Windows since no window exists yet, whether to end it and start again; No is the default, and only this program's own process of that app is ended. A start at sign-in and a start in a test run never ask.
 - Says: <app> is running but does not answer. End it and start again?
 - Proved by: `AxKit.Tests/BackgroundStartTests.A_copy_that_answered_ends_the_second_start_and_one_that_did_not_is_asked_about`.
 - From: AX-1.9.
 
-**C-60, axStart, axClip and axHelp.**
+**C-60, axOpen, axClipboard and axHelp.**
 
 - Does: When Yes finds nothing it may end, or the copy would not go, nothing is started and the user is told what to do.
 - Says: <app> could not be ended, so it was not started again. Sign out of Windows and in again, or end its AxKit.exe in Task Manager, then start <app>.

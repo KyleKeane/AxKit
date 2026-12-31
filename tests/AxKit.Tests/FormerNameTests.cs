@@ -1,22 +1,30 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using AxKit.Core;
 
 namespace AxKit.Tests;
 
 /// <summary>
-/// A name an app had before (<see cref="Dispatch.Former"/>, docs/axKit/SPEC.md AX-1.1a) stands only where it is still
-/// meant: a record of what happened, a lasting name that the users' files and habits hold, a quotation, or the
-/// rename's own notes. Every text file git tracks is read (<see cref="StackTests.TrackedFiles"/>), and a line that holds
-/// a former name in any case fails unless its file or folder is in <c>tests/AxKit.Tests/former-name-allowed.json</c>
-/// with its reason. An entry with a number holds exactly that many such lines, so that drift in an allowed place shows
-/// too; a record has no number; an entry with no such line left is taken out. The most specific entry holds a file.
-/// The names are read from the table, so that the next rename is held by this same test.
+/// A name an app had before (docs/axKit/SPEC.md AX-1.1a: the program answers to an app's present name alone) stands
+/// only where it is still meant: a record of what happened, a lasting name that the users' files hold, a quotation, or
+/// the rename's own notes. The names are the list's in <c>tests/AxKit.Tests/former-name-allowed.json</c> (the program
+/// keeps no table of them: a fresh start, the maintainer's word of 2026-12-30), each with the app it now is, which must
+/// be an app of <see cref="Dispatch.Apps"/>, and each matched as a whole word (axClip is no part of axClipboard), in
+/// any case unless its entry says <c>matchCase</c> (axAutomate, whose capitalised spelling AxAutomate is the
+/// window-check runner's own name, tools/AxAutomate). Every text file git tracks is read
+/// (<see cref="StackTests.TrackedFiles"/>), and a line that holds such a name fails unless its file or folder is in
+/// the list's places with its reason. An entry with a number holds exactly that many such lines, so that drift in an
+/// allowed place shows too; a record has no number; an entry with no such line left is taken out. The most specific
+/// entry holds a file. The next rename adds its old name to the list and is held by this same test.
 /// </summary>
 [Trait("Holds", "documents")]
 public sealed class FormerNameTests
 {
     /// <summary>An allowed place: a file or a folder (forward slashes, from the repository's root), why, and how many lines, when it says.</summary>
     private sealed record AllowedPlace(string Path, string Reason, int? Lines);
+
+    /// <summary>A name an app had before, the app's name now, and the whole-word pattern it is found by.</summary>
+    private sealed record FormerName(string Name, string Now, Regex Pattern);
 
     /// <summary>The allowed list is read by people: past this many entries the remaining mentions are not done.</summary>
     private const int MostPlaces = 40;
@@ -32,10 +40,35 @@ public sealed class FormerNameTests
             place.TryGetProperty("lines", out var lines) ? lines.GetInt32() : null))];
     }
 
+    private static List<FormerName> Names()
+    {
+        using var document = JsonDocument.Parse(File.ReadAllText(ListFile));
+        return [.. document.RootElement.GetProperty("names").EnumerateArray().Select(entry =>
+        {
+            var name = entry.GetProperty("name").GetString()!;
+            var matchCase = entry.TryGetProperty("matchCase", out var exact) && exact.GetBoolean();
+            var options = matchCase ? RegexOptions.None : RegexOptions.IgnoreCase;
+            return new FormerName(name, entry.GetProperty("now").GetString()!, new Regex($@"(?<![A-Za-z0-9]){Regex.Escape(name)}(?![A-Za-z0-9])", options));
+        })];
+    }
+
+    [Fact]
+    public void Every_former_name_is_no_apps_name_and_names_the_app_it_now_is()
+    {
+        var names = Names();
+        Assert.NotEmpty(names);
+        Assert.All(names, former =>
+        {
+            Assert.Null(Dispatch.ByName(former.Name));
+            Assert.NotNull(Dispatch.ByName(former.Now));
+        });
+    }
+
     [Fact]
     public void A_former_name_of_an_app_stands_only_in_a_place_the_list_allows()
     {
         var root = SourceTexts.RepositoryRoot();
+        var names = Names();
         var places = Places();
         var counts = places.ToDictionary(place => place.Path, _ => 0, StringComparer.Ordinal);
         var problems = new List<string>();
@@ -51,7 +84,7 @@ public sealed class FormerNameTests
             var lines = File.ReadAllLines(path);
             for (var i = 0; i < lines.Length; i++)
             {
-                var former = Dispatch.Former.FirstOrDefault(name => lines[i].Contains(name.Name, StringComparison.OrdinalIgnoreCase));
+                var former = names.FirstOrDefault(name => name.Pattern.IsMatch(lines[i]));
                 if (former is null)
                 {
                     continue;
@@ -59,7 +92,7 @@ public sealed class FormerNameTests
 
                 if (place is null)
                 {
-                    problems.Add($"{file}:{i + 1} names {former.Name}: say {Dispatch.Of(former.Now).Name}, or add the place to former-name-allowed.json with its reason");
+                    problems.Add($"{file}:{i + 1} names {former.Name}: say {former.Now}, or add the place to former-name-allowed.json with its reason");
                 }
                 else
                 {
@@ -90,7 +123,7 @@ public sealed class FormerNameTests
             problems.Add($"former-name-allowed.json has {places.Count} entries, more than {MostPlaces}: the remaining mentions are not done");
         }
 
-        Assert.True(problems.Count == 0, "A name an app had before (Dispatch.Former, AX-1.1a):\n" + string.Join("\n", problems));
+        Assert.True(problems.Count == 0, "A name an app had before (AX-1.1a):\n" + string.Join("\n", problems));
     }
 
     [Fact]

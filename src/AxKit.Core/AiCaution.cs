@@ -114,7 +114,7 @@ public static class AiCaution
 
     /// <summary>
     /// In the name of the question about an action of a list that runs a program or hands a command to a shell's
-    /// window (axTask, docs/axTask/forms-framework.md AF-7.2), heard every time the question is read. Who wrote the
+    /// window (axList, docs/axList/forms-framework.md AF-7.2), heard every time the question is read. Who wrote the
     /// action is not known: the user, another program or an AI.
     /// </summary>
     public const string ActionShort = "An AI may have written it: read the explanation before you run it";
@@ -146,7 +146,7 @@ public static class AiCaution
 
     /// <summary>
     /// The first words of the question an AI assistant's <c>axkit_open</c> asks before an app that starts a program, or
-    /// axTask on a folder, opens (docs/axKit/mcp.md MC-6.5a): who asks, that it can be wrong, and that opening is the
+    /// axList on a folder, opens (docs/axKit/mcp.md MC-6.5a): who asks, that it can be wrong, and that opening is the
     /// user's own choice (<see cref="OpenCaution"/>).
     /// </summary>
     public static string OpenAsked(string who) => $"{Subject(who)} asks for this. {OpenCaution}";

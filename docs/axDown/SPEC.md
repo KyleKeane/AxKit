@@ -66,7 +66,7 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
 
 - AD-2.1 The bundle's edit control (`AxKitTextBox`, AX-8.9): Multiline, AcceptsTab, AcceptsReturn, WordWrap as the
   theme file's display setting says (on by default; `docs/axKit/theme.md` TH-6, one value for axDown, axJSON and
-  axPreview), ScrollBars Vertical (Both while word wrap is off), HideSelection false, MaxLength 0. Its `AccessibleName` is the
+  axRead), ScrollBars Vertical (Both while word wrap is off), HideSelection false, MaxLength 0. Its `AccessibleName` is the
   file's name (`notes.md`), or Untitled, so that NVDA says the name when the focus arrives (AX-7.1).
 - AD-2.2 The text is the file's, with line endings normalised to `\r\n` for the control; the original line ending
   is remembered and written back (AD-3.4).
@@ -84,7 +84,7 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
   there (AD-2.3b), and the paragraph has its letter, Ctrl+P.
 - AD-2.3b **The heading as the parent** (the maintainer's rules of 2026-11-30: "Ctrl+arrow moves by the
   unit, Ctrl+Shift by the parent; Page goes to the edge; letters with Ctrl jump to the next thing of a kind, Ctrl+Shift
-  to the previous"; the same in axPreview). In a Markdown document alone, a file of a Markdown kind (`.md`,
+  to the previous"; the same in axRead). In a Markdown document alone, a file of a Markdown kind (`.md`,
   `.markdown`; `MarkdownOutline.Extensions`) or a new document of axDown's, decided as each document is shown: in any
   other file (a `.txt`, a log, JSON, code) Ctrl+Shift+Up and Down and Ctrl+Page Up and Down keep the bundle's meaning,
   by paragraph (AX-8.19), and the menu items of the section's edges are unavailable. A heading's section is the
@@ -150,13 +150,13 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
   "new line" through the window's one announcement, after NVDA's own echo of the word typed; the editor itself does
   nothing for it, since the bundle's edit control (`AxKitTextBox`, AD-2.1) says it in every window. Options, Text, Say
   new line turns it off and on for every window of axKit ("Say new line, not checked", "Say new line, checked"), kept in the theme
-  file beside word wrap (theme.md TH-6.5). axPreview's read-only text says nothing on Enter.
+  file beside word wrap (theme.md TH-6.5). axRead's read-only text says nothing on Enter.
 - AD-2.9 **Line numbers** (the maintainer's ask of 2026-12-30: "a setting that turns line-number announcements on and
   off", and "an on-demand key that always announces the current line number, whether or not the setting is on").
   Navigate, Say the line number (**Shift+F12**, Go to line's other form, bundle AX-8.18 rule 5: F12 shows the field
   that names the line, Shift+F12 says it with no field) says "Line 12 of 40" whatever the setting, the file's lines
-  counted as the status bar counts them (`Position`), never the wrapped rows; the same in axJSON and axPreview (the
-  shell's, `EditorKeys.SayLine`), where axPreview's l says it too (AP-2.3). Options, Text, Say line numbers, off at
+  counted as the status bar counts them (`Position`), never the wrapped rows; the same in axJSON and axRead (the
+  shell's, `EditorKeys.SayLine`), where axRead's l says it too (AP-2.3). Options, Text, Say line numbers, off at
   first, kept in the editor's settings file (`sayLineNumbers`, AD-8): while on, a key of the user's that takes the
   caret to another line of the file (the arrows, Page Up and Page Down, Ctrl+Home and Ctrl+End, the line, paragraph
   and heading keys, the jumps and places, Find next and Find, from a key, the menu or the palette) is followed by
@@ -188,7 +188,7 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
   the encoding, the first character that does not fit and its line, and what would happen; **Save as UTF-8**
   (Enter) writes the file as UTF-8 without a mark, its line ending kept, and the status bar says "UTF-8" from then
   on; **Cancel** (Escape) writes nothing. Asked once per save; after Save as UTF-8 the document is UTF-8. The item
-  apps' files (axTask, axTemplate, the reports list) are written by axKit, not typed into: a file of theirs found
+  apps' files (axList, axTemplate, the reports list) are written by axKit, not typed into: a file of theirs found
   in a code page that cannot hold the new text is written as UTF-8 without a question (`Changes`, tested).
 - AD-3.4 Line endings: the file's first line ending (`\r\n`, `\n` or `\r`) is remembered and used for every line on
   save; a file with none keeps `\r\n`. The status bar shows it ("CRLF", "LF"). A lone LF or CR in the text (pasted
@@ -233,7 +233,7 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
   makes a new one of what the window holds, bundle AX-8.18), Open… (Ctrl+O), Open recent file ▸ (the last ten
   files opened or saved under a name, newest first, those that still exist, kept in the settings, each as its number, a
   full stop, the file's name and its full path, "1. notes.md (C:\notes\notes.md)", the Window menu's shape, AX-9.5; never the
-  start's file of a window a run through axKit Tools started, nor a file such a start handed over to an open axPreview
+  start's file of a window a run through axKit Tools started, nor a file such a start handed over to an open axRead
   window, since the user's own hands did not name it, and Recently closed names neither when the window leaves it or
   closes, bundle docs/axKit/mcp.md MC-7.0; choosing one opens it
   in this window after the unsaved-changes question; "No recent files", an item that does nothing, when there are
@@ -317,7 +317,7 @@ Ctrl+Backspace, Tab (types a tab), Enter (a new line).
   AX-8.13, the same when axKit Tools run one). The status bar's left part ends in
   ", navigation mode" (AD-9). Ctrl+Space again says "Edit mode". The mode is not remembered: every window starts in
   edit mode, and New and Open keep the mode the window is in. axJSON is the same shell (its letters k, j, l, i, e);
-  axPreview's text is read only, and Ctrl+Space there says "Read only: there is no edit mode here".
+  axRead's text is read only, and Ctrl+Space there says "Read only: there is no edit mode here".
 
 ### AD-6 Notices and questions
 

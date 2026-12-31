@@ -256,7 +256,7 @@ public sealed partial class FileForm
     /// <summary>
     /// The next or the previous completion in the field, "Documents, folder, 2 of 5"; the folder the text names is read
     /// on a task when the text is new; past either end the edge earcon and then the completion again, as the palette
-    /// and axStart do at an end (AX-10.4); the earcon alone when no name starts with the text. A read that comes back
+    /// and axOpen do at an end (AX-10.4); the earcon alone when no name starts with the text. A read that comes back
     /// after a newer read began (the newer one answers), or after the focus left the field, is dropped. A read that
     /// comes back after the text changed (a letter typed before the key and handled after it, measured 2026-12-21) is
     /// made again on the text as it is now, until the text read is the field's: the key completes what the field holds,

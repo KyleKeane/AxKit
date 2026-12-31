@@ -153,7 +153,7 @@ public sealed class QuestionOpeningTests
     [Fact]
     public void The_request_to_open_an_app_is_named_from_the_one_table_and_takes_the_word_alone()
     {
-        Assert.Equal("Open axTask?", QuestionOpening.OpenAppName("axTask"));
+        Assert.Equal("Open axList?", QuestionOpening.OpenAppName("axList"));
         Assert.True(QuestionOpening.Said(QuestionOpening.DefaultWord, named: true, cuts: false, arrived: true));
         Assert.Equal(QuestionOpening.DefaultWord, QuestionOpening.Words(AskType.Question, background: false, QuestionOpening.DefaultWord, named: true, arrived: true));
     }

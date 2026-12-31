@@ -26,7 +26,7 @@ the maintainer's word alone.
 - **For 7.0 or later, as three bundles he named**: the app for axKit's own settings with the unified settings of
   every event (its earcon and its spoken string), and with them the events file and the events sent as JSON; the
   window and component framework unified and every existing app refactored onto it, before any new app; the key
-  curriculum with a prune of the workflows in the tests and axAutomate's workflow work. axKit speaking for itself,
+  curriculum with a prune of the workflows in the tests and axWorkflow's workflow work. axKit speaking for itself,
   without NVDA, is not a major priority and comes last of the work on events.
 - **axHelp becomes a local assistant in a release of its own, 6.4** (his decisions of 2026-12-19; he said 6.3,
   and the split of the same day put two releases before it): on this computer alone, in
@@ -144,7 +144,7 @@ No window changes in this stage, so no window checks are owed for it.
    the outside calls with its apps and when), `tools/data-flows.ps1` with the bundle's page `data-flows.md` and a
    `data-flow.md` for each app, and `DataFlowsTests`, which holds every write and outside call in an app's own folders
    to a place or a target that lists the app, and every app listed to a write or a call in its folders or the shared ones.
-4. **axClip's history.** Memory only is built and was his own decision of 2026-12-03 (`docs/axClip/SPEC.md` CP-D5).
+4. **axClipboard's history.** Memory only is built and was his own decision of 2026-12-03 (`docs/axClipboard/SPEC.md` CP-D5).
    Encrypting it in memory would not keep it from a program running as him; only a secret he types would, and that
    is a new feature. The work for 6.1: one honest sentence in the threat model.
 5. **Recordings of the stream.** One sentence in three documents, and the item closes.
@@ -156,7 +156,7 @@ No window changes in this stage, so no window checks are owed for it.
    entry: the list is stale because the entry was renamed or deleted in KeePassXC's own window, and a group holds an
    entry of the same title. Nothing is lost silently. The work: top-level entries named with a leading slash, and a
    row that stands for two entries says so and refuses copy, edit and delete. One or two rounds.
-2. **Writes and a read that block the window** (axChatCloud's yes to a folder, axTask, Compare): moved off the
+2. **Writes and a read that block the window** (axChatCloud's yes to a folder, axList, Compare): moved off the
    window's thread, root rule 3. A few hours, with a second reader since it is settings.
 3. **Keys that do nothing and say nothing.** The workflow graph shows 42 (read): a key pressed, the place the same,
    no words and no sound. A check over the graph fails on such a key unless it is listed with its reason; each other
@@ -185,15 +185,15 @@ No window changes in this stage, so no window checks are owed for it.
    refuses stays refused, since a refusal is no question, and a release stays at the maintainer's word. It changes
    the decision of 2026-12-16 "ask each time" and the record's SR-42. Trust: the full chain, a second reader, a
    pass with NVDA, his ear on the words.
-8. **axStart is a simple list of apps** (added 2026-12-18, his decision, which turns back his ask of 2026-11-22:
+8. **axOpen is a simple list of apps** (added 2026-12-18, his decision, which turns back his ask of 2026-11-22:
    "i want the axstart to just be a simple list of apps"). The recently closed files leave its search
-   (`docs/axStart/SPEC.md` AS-2.5, now its decision AS-D7): a deletion, so it went first of the three points added
+   (`docs/axOpen/SPEC.md` AS-2.5, now its decision AS-D7): a deletion, so it went first of the three points added
    that day, and it is built (2026-12-18; the field's new name is owed his ear). A recent file
    is found in the app that opens it; axRecent, a window of its own for them, is a new app and for 7.0
    (`plan.md`, "Still to come").
-9. **Every app of axKit is in axStart's search** (added 2026-12-18, his ask). On an install from the Store only the
-   eight apps with a Start menu entry are found, by Windows' search and by axStart alike: the Store allows eight
-   entries in one package (`tools/make-manifest.ps1`), and axStart's list is the shell's. axStart adds the bundle's
+9. **Every app of axKit is in axOpen's search** (added 2026-12-18, his ask). On an install from the Store only the
+   eight apps with a Start menu entry are found, by Windows' search and by axOpen alike: the Store allows eight
+   entries in one package (`tools/make-manifest.ps1`), and axOpen's list is the shell's. axOpen adds the bundle's
    own apps from `Dispatch.Apps` whatever the shell lists. With it, to find out and no code: whether the Store's
    limit still stands and whether the eight are the right eight.
 10. **axFile: a favorite is the entry in focus, and is heard as one** (added 2026-12-18, his two asks). Ctrl+D
@@ -227,9 +227,9 @@ Each is asked once, through the question form, when its stage begins. The assist
 3. Answered, 2026-12-21: yes. For what an AI asks to run (a permission request, a plan, an AI assistant's
    request), No stays where the answers start, as root rule 11 says. The rest of the question fell away with stage
    4, which he dropped the same day: no notice is made a list of answers.
-4. Answered, 2026-12-16: no cap within a session. axTask kept twenty steps of undo, so twenty-one changes by a tool
+4. Answered, 2026-12-16: no cap within a session. axList kept twenty steps of undo, so twenty-one changes by a tool
    pushed out his older steps.
-5. Answered, 2026-12-16: yes. axClip's history stays in memory only, and a vault opened by a typed secret is a line
+5. Answered, 2026-12-16: yes. axClipboard's history stays in memory only, and a vault opened by a typed secret is a line
    of the plan for 7.0 (section 4).
 6. Answered, 2026-12-16: the security record covers the rules built today, and the flows of every app, as diagrams
    and as checks, are made in 6.1 from the data map (stage 2, point 3a), not a release later.
@@ -244,7 +244,7 @@ Each is asked once, through the question form, when its stage begins. The assist
   refactor onto one framework; localization; the learning and automation bundle; the queue of waiting questions; a refused step
   offered to the user; the stream's missing operations; the second interrupt with the list of messages; AI help
   offline; axSettings; Agreements; background apps on demand; permissions given ahead; the summary line of a turn;
-  a vault for axClip's history, opened by a secret he types (his answer of 2026-12-16).
+  a vault for axClipboard's history, opened by a secret he types (his answer of 2026-12-16).
 - **Dropped**: every question a list of answers (stage 4, his word of 2026-12-21).
 - **For the stability release**: axFile's rare roads of Delete; a question that Claude Code ended; the release
   review's low findings; the workflow graph's old places; a real held key in the runner; the automation channel's
@@ -342,33 +342,33 @@ Each is asked once, through the question form, when its stage begins. The assist
 - 2026-12-16, later: stage 2 begun with its two points of words. Point 5: `reports.md` RP-4.2, `PRIVACY.md` and
   axChatCloud's guide say that no report holds a recording and that none sent to the maintainer is read; the item is
   closed, and the option's name, which still says "for a bug report", is an item of 6.2 (a window word). Point 4: the
-  threat model says that a program running as him can read axClip's history out of memory and that encrypting it
+  threat model says that a program running as him can read axClipboard's history out of memory and that encrypting it
   there would not change that; decision 5 of section 3 is answered the same day: the vault is planned for 7.0.
 - 2026-12-16, later: his two reports from the Store's copy are repaired on `main`. Every menu bar wraps onto more
-  rows in a narrow window (axStart had lost Options, Window, axKit and Help), and the first start after a Store
+  rows in a narrow window (axOpen had lost Options, Window, axKit and Help), and the first start after a Store
   update starts the hotkey apps that Windows holds as on. Owed: his ear on the bar in two rows, the window checks of
   every app (the bar is shared), and the proof of the restart at the update after the next submission.
 - 2026-12-16, later: the window checks of all nineteen apps ran on the wrapped bar and passed, but for one script
   of axTerminal, which failed because Caps Lock was on at the computer; the checks' channel no longer depends on it.
 - 2026-12-16, later: stage 2 point 1 is built: `docs/axKit/unasked-commands.json`, 155 judged entries for the 397
   commands a tool runs unasked, with `UnaskedCommandsTests`. Six commands were found that are none of the three
-  kinds (axGIT's Refresh, Repository hooks and Show diff, axPass's Refresh, axPreview's Reload, axMCP's Add
+  kinds (axGIT's Refresh, Repository hooks and Show diff, axPass's Refresh, axRead's Reload, axMCP's Add
   server); each is to be marked act, which the lock-down's rule implies, with the window checks of those apps.
-  Decision 4 is answered: axTask keeps every step of a session.
+  Decision 4 is answered: axList keeps every step of a session.
 - 2026-12-16, later: the six are act, the list holds every command with none waiting, and a source test
   (`CommandMarkTests.An_apps_own_marks_are_the_inventorys`, 230 pairs) holds the marks of each app's own folder to
   the inventory at the push; a mark in the shared windows is still seen only by a window run. Found on the way and
   corrected in the documents: nothing had refused axMCP's Add server in a tool's run. Point 1 is done but for a
   look at axMCP's Context, Rename (an item).
-- 2026-12-16, later: three reports from the Store's copy (16, 17, 18), reviewed, approved by him in axTask and in
-  6.1 by his word: Copy and Cut say what they did (his words first), axClip after a Store update (covered by the
+- 2026-12-16, later: three reports from the Store's copy (16, 17, 18), reviewed, approved by him in axList and in
+  6.1 by his word: Copy and Cut say what they did (his words first), axClipboard after a Store update (covered by the
   repair), and the row said again at a list's edge (his answer: in every list). And a fault he named in the
   session, High: in a question's list quick arrows outrun what NVDA reads. Nothing has ever checked NVDA's own
   speech after quick keys; a check that does is built first, then the fix is chosen from what it measures.
 - 2026-12-18: what the two days since built, each on `main` with GitHub's build passing, each owed his ear where it
   changes what he hears (`tools\owed.ps1`). The quick arrows: a list says its resting row itself after a quick run,
   measured first by a check that reads NVDA's own log. The edge of a list says its row again. Copy and Cut say what
-  they took. axTask looks at its level again as its window comes to the front and says what another program
+  they took. axList looks at its level again as its window comes to the front and says what another program
   changed. axGIT is out of the bundle until the core is stable (his word). Stage 3 point 7, the window's own yes:
   a yes for the session behind the extra sensitive words, and full permission in a folder; read by a second reader
   and mended the same night (a call that names a place in axKit's own folders is always asked; the agreement is
@@ -382,7 +382,7 @@ Each is asked once, through the question form, when its stage begins. The assist
   him, each one step: the guard's rows for the tooling, the two issue forms, and 6.1 sorted with him.
 - 2026-12-18, afternoon: points 1 to 4 and 7 of stage 3 are built and on GitHub, and every app was heard with NVDA
   that morning. The edits that waited for him are made at his yes (the guard's rows, the issue forms, the commit
-  script). He added three points to stage 3 that day (8 to 10: axStart a simple list of apps, every app of axKit in
+  script). He added three points to stage 3 that day (8 to 10: axOpen a simple list of apps, every app of axKit in
   its search, axFile's favorites) and one app to the plan for 7.0 (axRecent). Left of stage 3: the consent file
   still read on a window's thread in the shared window base (axHelp, the report form, the updater's question,
   About), two groups of one name in axPass, the fault after `/clear` in a long conversation, and points 8 to 10.
@@ -393,7 +393,7 @@ Each is asked once, through the question form, when its stage begins. The assist
   menus of every app are put in order soon; axHelp becomes self-contained and local in 6.3 (`local-help.md`). At
   his ask the open items of 6.1 were sorted into six bundles, each one sprint with one set of window checks and
   one hearing, written on the item "6.1 sorted with the maintainer": axChatCloud's questions; the hotkey windows
-  (axTemplate's keys, then axStart's two faults and every app in its search); the menus, with the axKit menu and
+  (axTemplate's keys, then axOpen's two faults and every app in its search); the menus, with the axKit menu and
   Help in every app and the list windows' small differences; trust without a window (the closed list of what a
   tool runs unasked, a sensitive app started through a file, the rules as data); axPass's doubles; and what he
   heard that is not yet explained. The menus and the closed list come before 6.3, which is built on both.
@@ -404,8 +404,8 @@ Each is asked once, through the question form, when its stage begins. The assist
   and the forms of a first start pulled into phase 2, and, by the assistant's judgement, the planted fault for
   every check pulled there too. His hearings of the day closed two items (the word Attention gone before a form a
   global key opened; a charged question cancelled by Enter on a menu item) and approved the sound of success for a
-  template put in. On GitHub: the settings Lows and axHelp's screenshot said by a notification. In hand: axStart
-  taking the selection, axFile's round, axProcess's Store entries, axTask's query, four failures said by a
+  template put in. On GitHub: the settings Lows and axHelp's screenshot said by a notification. In hand: axOpen
+  taking the selection, axFile's round, axProcess's Store entries, axList's query, four failures said by a
   notification, the name of Record raw stream and the settings' copy kept for mending. Asked what fits in sixty
   hours, the assistant's estimate: phase 1 apart from what waits on him; the locks of phase 2 apart from the
   inventory, which waits for his IT report; the launch sequence in every app and the count and proposal of the

@@ -172,7 +172,7 @@ public sealed class TextBoxTests
     /// AX-8.10 rule 2 (the maintainer's choice of 2026-12-04, "Select it every time"): Tab or Shift+Tab into a form's
     /// field of one line that holds a value selects all of it, a hidden one included; never a field of several lines,
     /// whose text one key would replace, and an empty field has nothing to select. That the move was a Tab is the
-    /// window's to know (<c>AxKitForm.MovingByTab</c>), held by axTask's script 18.
+    /// window's to know (<c>AxKitForm.MovingByTab</c>), held by axList's script 18.
     /// </summary>
     [Fact]
     public void A_forms_field_of_one_line_with_a_value_is_selected_on_Tab()

@@ -306,7 +306,7 @@ the audit's list, the maintainer's to refuse). It stays a standard app in every 
 ## 6. Design decisions
 
 - **MP-D1 The item apps' window.** Servers, capabilities and tools are lists of typed things, and a tool's arguments are
-  fields: exactly item-apps.md's shape, with its keys the user knows from axTask and axPass. A transcript window (the
+  fields: exactly item-apps.md's shape, with its keys the user knows from axList and axPass. A transcript window (the
   console shape) was the alternative; a result is one text, not a stream.
 - **MP-D2 stdio alone in version one.** An HTTP server is a network connection axKit's own code would make, which the
   bundle states exhaustively (B-17, `PRIVACY.md`) and which brings OAuth sign-in with it; the first version is useful

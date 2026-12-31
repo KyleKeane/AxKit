@@ -115,7 +115,7 @@ public class FieldTypesTests
     [Fact]
     public void AValueOfTheTypeAFieldHadIsReadAsTextWithWhatTheFieldIsNow()
     {
-        // docs/axTask/forms-framework.md AF-11.6: the field's type changed in its list's configuration.
+        // docs/axList/forms-framework.md AF-11.6: the field's type changed in its list's configuration.
         Assert.Equal("next week, kept as text: the field is now a date", FieldTypes.Spoken(new ItemField("Due", FieldTypes.Date, JsonValue.Create("next week"), [])));
         Assert.Equal("yes, kept as text: the field is now a check", FieldTypes.Spoken(new ItemField("Done", FieldTypes.Check, JsonValue.Create("yes"), [])));
         Assert.Equal("true, kept as text: the field is now a text", FieldTypes.Spoken(new ItemField("Kind", FieldTypes.Text, JsonValue.Create(true), [])));

@@ -1,5 +1,5 @@
 # Workflow: Clear a conversation taken up from before and go on
-# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axWorkflow's window does not); no Claude Code, no network and no model.
 # axChatCloud, docs/axChatCloud/stream-mode.md SM-5 and SM-8. The maintainer by ear, 2026-12-16, in a window that showed
 # an earlier conversation from its session file: at /clear the whole conversation was read to him, the clear was
 # confirmed late, and "Conversation cleared" was heard again and again as the conversation went on. This check stays
@@ -12,7 +12,7 @@ file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code",
 mkdir st
 file older.cmd @set "CLAUDE_CONFIG_DIR=%~dp0home\.claude"& "%AXKIT_STANDIN%" standin --stream turn --session stream-session %*
 file clear.cmd @set "CLAUDE_CONFIG_DIR=%~dp0home\.claude"& "%AXKIT_STANDIN%" standin --stream clear %*
-start claude {temp}\st --claude {temp}\older.cmd
+start chatcloud {temp}\st --claude {temp}\older.cmd
 expect said Start Claude Code in this folder?
 wait 1500
 keys tab
@@ -24,7 +24,7 @@ close
 wait 2000
 
 # Check: The second window takes the earlier conversation up, and a turn goes on it
-start claude {temp}\st --claude {temp}\clear.cmd
+start chatcloud {temp}\st --claude {temp}\clear.cmd
 refuse said Start Claude Code in this folder?
 expect said Ready
 do Conversation

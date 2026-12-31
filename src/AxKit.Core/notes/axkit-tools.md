@@ -122,7 +122,7 @@
   Also MC-6.9's file for one start (`ConfigText`, `WriteConfig`, `SessionArguments`: while the tools are on and the user's own
   entry is not there), and whether that entry is there: `UserFile` (Claude Code's `.claude.json`, in the
   home or `CLAUDE_CONFIG_DIR`) and `NamesServer` (the top-level `mcpServers` holds `axkit`; pure, never logs the text).
-- `Mcp/McpTools`: the tools, `AppTools` (MC-8: the typed data tools of one app by its verb, and whether each changes something; axTask's three; never a sensitive app's), `AsksFirst` and `OpenMeans` (MC-6.5a: an app that runs a program, `Dispatch`'s `RunsAProgram`, every access layer, and, under the lock-down (MC-7.0), any app on a path, open only after the user's yes, asked by a window, `AxKitForm.McpAskToOpen`; a sensitive app is never opened by a tool: `OpenArguments` refuses it with `McpRun.Closed`),
+- `Mcp/McpTools`: the tools, `AppTools` (MC-8: the typed data tools of one app by its verb, and whether each changes something; axList's three; never a sensitive app's), `AsksFirst` and `OpenMeans` (MC-6.5a: an app that runs a program, `Dispatch`'s `RunsAProgram`, every access layer, and, under the lock-down (MC-7.0), any app on a path, open only after the user's yes, asked by a window, `AxKitForm.McpAskToOpen`; a sensitive app is never opened by a tool: `OpenArguments` refuses it with `McpRun.Closed`),
   and `OpenArguments`, the check of `axkit_open`'s app and path (the path through `Path.GetFullPath` first,
   and `PassesLink` split at both separators: split at one, with forward slashes the link check would see one part and pass
   it; `OpenWhere` shows the path with its hidden characters visible), `StartRefusal` with `StartWaitsForUser` (MC-6.5:
@@ -212,8 +212,8 @@
   window's template, the field as it would be; `NoFieldForTemplate`, `TemplateClipboardLeftEmpty`, said before the
   field's text, and after `EmptyLine` where the field stays empty, so that the name's cut at 200 characters leaves
   the empty line's words whole; the field's text with the template in the place of its selection is `TextTemplate.Into`), `TakesBack`
-  (an item window's Undo: the newest step's own words, `NothingToTakeBack` without one), `SentPaste` with `WindowNamed` (axClip's
-  Paste: the window first, then the clip; the window's handle in the raw; `NothingFromClip` for an empty clip, which axClip never keeps), with `PayloadChanged` and
+  (an item window's Undo: the newest step's own words, `NothingToTakeBack` without one), `SentPaste` with `WindowNamed` (axClipboard's
+  Paste: the window first, then the clip; the window's handle in the raw; `NothingFromClip` for an empty clip, which axClipboard never keeps), with `PayloadChanged` and
   `PayloadRefusal` for a payload that changed before the yes; `QuestionRecorded`, what the recent actions keep of a
   question, without its payload in every window; `ProgramAsks` (the program's own question counts as the window
   asking); `HeardInFront` ("axTerminal, work: Bookmark this line, run by Claude"; a sensitive window by its app's
@@ -230,5 +230,5 @@
   `McpAccess.HeldAtDoor`, `McpAccess.DoorAnswers` (rows of a list, no letters), `McpAccess.DoorTitle`,
   `McpAccess.DoorDetails`, `McpAccess.DoorCancel`, `McpAccess.DoorName` and `McpAccess.HeldChanged` (with the count
   as it was, too) are the words of a door's question, for a window that holds what a program could read (MC-4.6,
-  axClip's history). All tested in `CommandPayloadTests`.
+  axClipboard's history). All tested in `CommandPayloadTests`.
 - `ClaudeCodeProgram`, the options of a run that obeys nothing of its folder (ai-help.md AH-2.6): `StrictMcpConfigOption`, `SettingsOption`, `NoHooksSettings` (`{"disableAllHooks":true}`) and `WriteNoHooksSettings`, which writes the file when it holds anything else (through `SafeFile`, as `McpClaudeCode.WriteConfig` does: whole or not at all). Always a file, never the JSON on the command line: `claude.cmd` is refused an argument with a double quote. A new option of Claude Code's that AxKit.Core passes goes here.

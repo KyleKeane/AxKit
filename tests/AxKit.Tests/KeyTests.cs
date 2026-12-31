@@ -24,16 +24,16 @@ public sealed class KeyTests
             ["axTerminal"] = AxTerminal.AxTerminalKeys.All,
             ["axFile"] = AxFile.AxFileKeys.All,
             ["axMedia"] = AxMedia.AxMediaKeys.All,
-            ["axPreview"] = AxPreview.AxPreviewKeys.All,
-            ["axStart"] = AxStart.AxStartKeys.All,
+            ["axRead"] = AxRead.AxReadKeys.All,
+            ["axOpen"] = AxOpen.AxOpenKeys.All,
             ["axProcess"] = AxProcess.AxProcessKeys.All,
-            ["axTask"] = AxTask.AxTaskKeys.All,
+            ["axList"] = AxList.AxListKeys.All,
             ["axPass"] = AxPass.AxPassKeys.All,
             ["axCalc"] = AxCalc.AxCalcKeys.All,
-            ["axClip"] = AxClip.AxClipKeys.All,
+            ["axClipboard"] = AxClipboard.AxClipboardKeys.All,
             ["axMCP"] = AxMCP.AxMCPKeys.All,
             ["axHelp"] = AxHelp.AxHelpKeys.All,
-            ["axAutomate"] = AxAutomate.AxAutomateKeys.All,
+            ["axWorkflow"] = AxWorkflow.AxWorkflowKeys.All,
             ["axTemplate"] = AxTemplate.AxTemplateKeys.All,
             ["axChatLocal"] = AxChatLocal.AxChatLocalKeys.All,
             // axTemplate's second window, the launcher behind the hotkey (docs/axTemplate/SPEC.md TP-D8): a table of its own.
@@ -53,32 +53,32 @@ public sealed class KeyTests
     [
         ("axTerminal", Keys.Control | Keys.Up),
         ("axTerminal", Keys.Control | Keys.Down),
-        ("axTask", Keys.Control | Keys.Shift | Keys.Up),
-        ("axTask", Keys.Control | Keys.Shift | Keys.Down),
+        ("axList", Keys.Control | Keys.Shift | Keys.Up),
+        ("axList", Keys.Control | Keys.Shift | Keys.Down),
         ("axPass", Keys.Control | Keys.Shift | Keys.Up),
         ("axPass", Keys.Control | Keys.Shift | Keys.Down),
         ("axMCP", Keys.Control | Keys.Shift | Keys.Up),
         ("axMCP", Keys.Control | Keys.Shift | Keys.Down),
-        ("axAutomate", Keys.Control | Keys.Shift | Keys.Up),
-        ("axAutomate", Keys.Control | Keys.Shift | Keys.Down),
+        ("axWorkflow", Keys.Control | Keys.Shift | Keys.Up),
+        ("axWorkflow", Keys.Control | Keys.Shift | Keys.Down),
         // axMedia: the sections, as in the other item windows (AM-D8); a list, no text.
         ("axMedia", Keys.Control | Keys.Shift | Keys.Up),
         ("axMedia", Keys.Control | Keys.Shift | Keys.Down),
         ("axFile", Keys.Alt | Keys.Return),
-        // axDown and axPreview: a Markdown text's parent is the heading section (docs/axDown/SPEC.md AD-2.3b, the
+        // axDown and axRead: a Markdown text's parent is the heading section (docs/axDown/SPEC.md AD-2.3b, the
         // maintainer's rule of 2026-11-30): Ctrl+Shift+Up and Down by heading, Ctrl+Page Up and Down to the section's
         // first and last line, where every other text goes by paragraph.
         ("axDown", Keys.Control | Keys.Shift | Keys.Up),
         ("axDown", Keys.Control | Keys.Shift | Keys.Down),
         ("axDown", Keys.Control | Keys.PageUp),
         ("axDown", Keys.Control | Keys.PageDown),
-        ("axPreview", Keys.Control | Keys.Shift | Keys.Up),
-        ("axPreview", Keys.Control | Keys.Shift | Keys.Down),
-        ("axPreview", Keys.Control | Keys.PageUp),
-        ("axPreview", Keys.Control | Keys.PageDown),
+        ("axRead", Keys.Control | Keys.Shift | Keys.Up),
+        ("axRead", Keys.Control | Keys.Shift | Keys.Down),
+        ("axRead", Keys.Control | Keys.PageUp),
+        ("axRead", Keys.Control | Keys.PageDown),
         // Every list of the item window (AX-8.18): Ctrl+Page Up and Ctrl+Page Down go to the first and the last item of
         // the section, the parent's edges as the paragraph's in a text; a list has no paragraphs.
-        .. new[] { "axTask", "axPass", "axMCP", "axAutomate", "axMedia", "axProcess", "axFile", "axTemplate" }
+        .. new[] { "axList", "axPass", "axMCP", "axWorkflow", "axMedia", "axProcess", "axFile", "axTemplate" }
             .SelectMany(window => new[] { (window, Keys.Control | Keys.PageUp), (window, Keys.Control | Keys.PageDown) }),
         // axJSON (docs/axJSON/SPEC.md AJ-6.2, the maintainer's rules of 2026-11-30): in a JSON file the unit is the
         // value and its parent the object or array around it, so Ctrl+Up and Down go to the previous and the next
@@ -267,7 +267,7 @@ public sealed class KeyTests
         foreach (var (window, keys) in Windows)
         {
             var named = keys.Where(key => key.Key == EditorKeys.SayLine).Select(key => key.Name).ToList();
-            if (window is "axDown" or "axJSON" or "axPreview")
+            if (window is "axDown" or "axJSON" or "axRead")
             {
                 Assert.Equal(["Say the line number"], named);
             }
@@ -304,19 +304,19 @@ public sealed class KeyTests
 
     /// <summary>
     /// AX-8.11: the list the test above reads holds the hotkeys the background apps really start with (a default
-    /// changed in its settings class must change here): axStart's search and its two keys that say what they will soon
+    /// changed in its settings class must change here): axOpen's search and its two keys that say what they will soon
     /// do, Period and Slash (axHelp's until the maintainer's keys of 2026-12-20); axHelp's Semicolon and Apostrophe;
-    /// axClip's Comma; axTemplate's search on Right bracket, Replace at once on Left bracket and New template on
-    /// Backslash; and no Windows+Alt key of axHelp's or axClip's.
+    /// axClipboard's Comma; axTemplate's search on Right bracket, Replace at once on Left bracket and New template on
+    /// Backslash; and no Windows+Alt key of axHelp's or axClipboard's.
     /// </summary>
     [Fact]
     public void The_system_wide_keys_are_the_background_apps_defaults()
     {
         // New settings, as an app has them without a file.
-        var starts = new AxStart.Core.StartSettings();
+        var starts = new AxOpen.Core.StartSettings();
         var start = starts.Key;
         var help = new AxHelp.Core.HelpSettings();
-        var clip = new AxClip.Core.ClipSettings().Key;
+        var clip = new AxClipboard.Core.ClipSettings().Key;
         var templates = new AxTemplate.Core.TemplateSettings();
         var template = templates.Key;
         AxKit.Core.Hotkey[] defaults = [start, starts.AddTaskKey!, starts.AutomationKey!, help.Key, help.ScreenshotKey, clip, template, templates.ReplaceKey!, templates.NewTemplateKey!];
@@ -342,7 +342,7 @@ public sealed class KeyTests
     /// then, read at the first start of the new version as the keys of now, each app's by its own load before it
     /// registers anything; so no two background apps ask for one key, whichever of them starts first. axTemplate's
     /// launcher leaves Semicolon for Right bracket and its New template Right bracket for Backslash, its Search with the
-    /// text is dropped, axHelp leaves Slash and Period for Semicolon and Apostrophe, and axStart's file, without its two
+    /// text is dropped, axHelp leaves Slash and Period for Semicolon and Apostrophe, and axOpen's file, without its two
     /// new keys, gets Period and Slash.
     /// </summary>
     [Fact]
@@ -356,15 +356,15 @@ public sealed class KeyTests
             File.WriteAllText(templatePath, """{ "hotkey": "Ctrl+Shift+Semicolon", "searchWithTextHotkey": "Ctrl+Shift+Apostrophe", "replaceAtOnceHotkey": "Ctrl+Shift+Left bracket", "newTemplateHotkey": "Ctrl+Shift+Right bracket" }""");
             var helpPath = Path.Combine(folder, "axHelp.json");
             File.WriteAllText(helpPath, """{ "hotkey": "Ctrl+Shift+Slash", "screenshotHotkey": "Ctrl+Shift+Period" }""");
-            var startPath = Path.Combine(folder, "axStart.json");
+            var startPath = Path.Combine(folder, "axOpen.json");
             File.WriteAllText(startPath, """{ "hotkey": "Ctrl+Shift+Space" }""");
-            var clipPath = Path.Combine(folder, "axClip.json");
+            var clipPath = Path.Combine(folder, "axClipboard.json");
             File.WriteAllText(clipPath, """{ "hotkey": "Ctrl+Shift+Comma" }""");
 
             var templates = AxTemplate.Core.TemplateSettings.Load(templatePath, out _);
             var help = AxHelp.Core.HelpSettings.Load(helpPath, out _);
-            var starts = AxStart.Core.StartSettings.Load(startPath, out _);
-            var clip = AxClip.Core.ClipSettings.Load(clipPath, out _);
+            var starts = AxOpen.Core.StartSettings.Load(startPath, out _);
+            var clip = AxClipboard.Core.ClipSettings.Load(clipPath, out _);
             string[] keys =
             [
                 starts.Key.ToString(), starts.AddTaskKey!.ToString(), starts.AutomationKey!.ToString(),
@@ -388,16 +388,16 @@ public sealed class KeyTests
         ["axTerminal"] = AxTerminal.HelpText.Shortcuts,
         ["axFile"] = AxFile.HelpText.Shortcuts,
         ["axMedia"] = AxMedia.HelpText.Shortcuts,
-        ["axPreview"] = AxPreview.HelpText.Shortcuts,
-        ["axStart"] = AxStart.HelpText.Shortcuts,
+        ["axRead"] = AxRead.HelpText.Shortcuts,
+        ["axOpen"] = AxOpen.HelpText.Shortcuts,
         ["axProcess"] = AxProcess.HelpText.Shortcuts,
-        ["axTask"] = AxTask.HelpText.Shortcuts,
+        ["axList"] = AxList.HelpText.Shortcuts,
         ["axPass"] = AxPass.HelpText.Shortcuts,
         ["axCalc"] = AxCalc.HelpText.Shortcuts,
-        ["axClip"] = AxClip.HelpText.Shortcuts,
+        ["axClipboard"] = AxClipboard.HelpText.Shortcuts,
         ["axMCP"] = AxMCP.HelpText.Shortcuts,
         ["axHelp"] = AxHelp.HelpText.Shortcuts,
-        ["axAutomate"] = AxAutomate.HelpText.Shortcuts,
+        ["axWorkflow"] = AxWorkflow.HelpText.Shortcuts,
         ["axTemplate"] = AxTemplate.HelpText.Shortcuts,
         ["axChatLocal"] = AxChatLocal.HelpText.Shortcuts,
         [TemplateLauncher] = AxTemplate.HelpText.LauncherShortcuts,
@@ -453,7 +453,7 @@ public sealed class KeyTests
             // queue.
             "Alt+1", "Alt+2", "Alt+3", "Alt+Down", "Alt+Up", "Ctrl+Delete", "Ctrl+Shift+Down", "Ctrl+H", "F8", "F12", "Ctrl+J", "Ctrl+M", "Ctrl+Shift+N", "Ctrl+Shift+Up", "F2", "Left", "Right",
             "Apps", "Backspace", "Ctrl+1", "Ctrl+B", "Ctrl+2", "Ctrl+3", "Ctrl+4", "Ctrl+5", "Ctrl+6", "Ctrl+C", "Ctrl+D", "Ctrl+E", "Ctrl+I", "Ctrl+K", "Ctrl+L",
-            // Ctrl+Shift+1 to 6: the previous heading of a level in the editors, an action of the list in axTask (forms-framework.md AF-6.1).
+            // Ctrl+Shift+1 to 6: the previous heading of a level in the editors, an action of the list in axList (forms-framework.md AF-6.1).
             "Ctrl+Shift+1", "Ctrl+Shift+2", "Ctrl+Shift+3", "Ctrl+Shift+4", "Ctrl+Shift+5", "Ctrl+Shift+6",
             "Ctrl+N", "Ctrl+O", "Ctrl+P", "Ctrl+Q", "Ctrl+R", "Ctrl+Shift+C", "Ctrl+Shift+I",
             "Ctrl+Shift+K", "Ctrl+Shift+L", "Ctrl+Shift+R", "Ctrl+Shift+S", "Ctrl+T",
@@ -467,7 +467,7 @@ public sealed class KeyTests
             "Alt+Page Up", "Alt+Page Down",
             // Alt+Shift with Up, Down, Page Up and Page Down move a section, of a text in axDown and of a list in the
             // item windows; Ctrl+Page Up and Down go to the section's edges, its first and last line in axDown and
-            // axPreview, its first and last item in a list. axMedia's speed is on Ctrl+U and Ctrl+Shift+U; Ctrl+U is
+            // axRead, its first and last item in a list. axMedia's speed is on Ctrl+U and Ctrl+Shift+U; Ctrl+U is
             // axPass's Open URL.
             "Shift+Alt+Up", "Shift+Alt+Down", "Shift+Alt+Page Up", "Shift+Alt+Page Down", "Ctrl+Page Up", "Ctrl+Page Down", "Ctrl+U",
             // axJSON's value goes into the value before it and out of its parent on Alt+Right and Left, its parent on
@@ -475,8 +475,8 @@ public sealed class KeyTests
             // Ctrl+Up and Down go to a value's siblings in a JSON file, where axTerminal's command field goes through
             // its history.
             "Alt+Right", "Alt+Left", "Shift+Alt+Right", "Shift+Alt+Left", "Ctrl+Up", "Ctrl+Down",
-            // TK-4.1b: axTask's New list from a template, T for template, the wider form of Ctrl+T, which stays free
-            // there for a new item from a template (AX-8.18 rule 2); axDown's and axPreview's Previous table.
+            // TK-4.1b: axList's New list from a template, T for template, the wider form of Ctrl+T, which stays free
+            // there for a new item from a template (AX-8.18 rule 2); axDown's and axRead's Previous table.
             "Ctrl+Shift+T",
         ];
         var differing = Windows.SelectMany(w => w.Value.Select(k => (Window: w.Key, k.Name, k.Key)))

@@ -563,7 +563,7 @@ Non-goals:
   a reply, an address's path or query, or a key.
 - CH-7.5 **Nothing of the conversation leaves the window by axKit's own means** (`local-system.md` D1, D2; so that
   its replies never reach the recent actions, and through them a report's fuller form or AI help's context):
-  axChatLocal is a sensitive app, as axPass and axClip are (`Holds` in `Dispatch.Apps`,
+  axChatLocal is a sensitive app, as axPass and axClipboard are (`Holds` in `Dispatch.Apps`,
   docs/axKit/mcp.md MC-4.6). Its window records no
   announcement in its recent actions, only its commands (a saved connection by its number, "Session, Saved
   connections, entry 1") and the fixed names of its notices, never a title that names a connection (RP-4.2); its
@@ -979,7 +979,7 @@ Non-goals:
     rules unreadable, a second Add can add a second rule of the same name, which blocks the same. Nothing is said once
     the window has closed. The log gets fixed words alone, never the program's path (CH-7.4). The start is an
     `Outside call, program, Windows Firewall` (`outside-calls.md`, `data-flow.json`). axKit starts a program with
-    administrator rights at the user's key in one other place, axStart's Start as administrator (docs/axStart/SPEC.md).
+    administrator rights at the user's key in one other place, axOpen's Start as administrator (docs/axOpen/SPEC.md).
     The rule's stored form was measured on 2026-12-15 on the rule the offered command made, and `Blocks` finds it
     (`tests/fixtures/chat/windows-firewall`).
   - *After Install llama.cpp now* (CH-10.1a; the maintainer's word of 2026-12-15): when the install ran and ended well

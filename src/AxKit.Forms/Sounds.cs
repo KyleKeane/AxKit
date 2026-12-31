@@ -369,7 +369,7 @@ internal static class Sounds
     private static readonly Sound BackgroundStartTone = new(Own("background-start", AmbientSounds.BackgroundStart()));
     private static readonly Sound BackgroundFinishTone = new(Own("background-finish", AmbientSounds.BackgroundFinish()));
 
-    // The recorded voice of the key whose work is not built yet (axStart AS-4.4), asked for by the maintainer on
+    // The recorded voice of the key whose work is not built yet (axOpen AS-4.4), asked for by the maintainer on
     // 2026-12-20 ("can you just play a synthesized speech wav file on those keypresses?"): Windows' own voice saying
     // "This will soon run an automation", made once by tools\spoken-sound.ps1 and carried in the program (AxKit.Core's
     // Audio/SpokenSounds); a user's own file of the name replaces it, as any.
@@ -678,7 +678,7 @@ internal static class Sounds
     /// <summary>The same three notes down: work in the background ended.</summary>
     public static void BackgroundFinish() => Play("BackgroundFinish", () => Chimes.Play(BackgroundFinishTone, replace: false));
 
-    /// <summary>A voice saying "This will soon run an automation": Ctrl+Shift+Slash, whose work is not built yet (axStart AS-4.4).</summary>
+    /// <summary>A voice saying "This will soon run an automation": Ctrl+Shift+Slash, whose work is not built yet (axOpen AS-4.4).</summary>
     public static void AutomationSoon() => Play("AutomationSoon", () => Chimes.Play(AutomationSoonVoice, replace: true));
 
     /// <summary>

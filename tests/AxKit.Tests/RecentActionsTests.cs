@@ -56,7 +56,7 @@ public sealed class RecentActionsTests
     {
         // RP-4.2a: a recent file's or a window's name may name the user's file; the report holds where it was chosen.
         Assert.Equal("Session, Open recent file, entry 2", RecentActions.CommandText(AxKitWindows.Label(1, @"notes.md (C:\notes\notes.md)"), ["&Session", "Open &recent file"], null));
-        Assert.Equal("Window, entry b", RecentActions.CommandText(AxKitWindows.Label(10, "Tasks - axTask"), ["&Window"], null));
+        Assert.Equal("Window, entry b", RecentActions.CommandText(AxKitWindows.Label(10, "Tasks - axList"), ["&Window"], null));
         Assert.Equal("Session, Remove project folder, entry 12", RecentActions.CommandText("12. Tasks (C:\\Tasks)", ["&Session", "Remove project folder"], null));
         // A menu above that is such an entry is not named either; a command of a fixed name is written by its name alone.
         Assert.Equal("Open with, entry 2, entry 1", RecentActions.CommandText("&1. notes.md", ["Open &with", "&2. axDown (C:\\axDown.exe)"], null));

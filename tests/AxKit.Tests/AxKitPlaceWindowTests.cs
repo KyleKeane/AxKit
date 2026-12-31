@@ -4,10 +4,10 @@ using AxKit.Core.Mcp;
 namespace AxKit.Tests;
 
 /// <summary>
-/// docs/axKit/mcp.md MC-7.0a: a window that holds a file or folder in axKit's own folders (Help, Your reports, an axTask
+/// docs/axKit/mcp.md MC-7.0a: a window that holds a file or folder in axKit's own folders (Help, Your reports, an axList
 /// window on the saved reports; a settings file the user opened in an editor) serves no tool, whatever its app's
 /// switches say: the pipe judges the places on its own thread and refuses every verb, the broker's hello too, with one
-/// sentence; the title says "axKit Tools: none"; and the typed tools over axTask's lists never find a list there. The
+/// sentence; the title says "axKit Tools: none"; and the typed tools over axList's lists never find a list there. The
 /// words, the place a title holds and the decision are pure; the window's side is read off the sources where no
 /// behaviour test reaches it (the window script tests/scripts/mcp/17-axkit-place.txt holds it in a running window).
 /// </summary>
@@ -21,11 +21,11 @@ public sealed class AxKitPlaceWindowTests
     public void The_refusal_names_the_app_and_the_rule_never_the_place()
     {
         Assert.Equal(
-            "axKit Tools never reach this axTask window: it holds a file or folder in axKit's own folders, where its settings, its consent and its logs are.",
-            McpRun.OnAxKitPlace(Dispatch.AxTask));
+            "axKit Tools never reach this axList window: it holds a file or folder in axKit's own folders, where its settings, its consent and its logs are.",
+            McpRun.OnAxKitPlace(Dispatch.AxList));
         Assert.Equal("axKit Tools never reach this axJSON window: it holds a file or folder in axKit's own folders, where its settings, its consent and its logs are.", McpRun.OnAxKitPlace(Dispatch.AxJSON));
         // The log of axKit Tools writes it by the gate's kind, as a closed door.
-        Assert.Equal(nameof(CommandRefusal.AppNeverRun), McpRun.RefusalKind(McpRun.OnAxKitPlace(Dispatch.AxTask)));
+        Assert.Equal(nameof(CommandRefusal.AppNeverRun), McpRun.RefusalKind(McpRun.OnAxKitPlace(Dispatch.AxList)));
     }
 
     [Fact]
@@ -51,11 +51,11 @@ public sealed class AxKitPlaceWindowTests
     {
         var reports = Path.Combine(ToolPaths.Folders.SettingsFolder, "reports");
         var own = Path.Combine(Path.GetTempPath(), "axkit-place-test", "Personal");
-        Assert.Null(McpRun.PlaceRefusal(Dispatch.AxTask, [], ToolDoor.IsAxKitPlace));
-        Assert.Null(McpRun.PlaceRefusal(Dispatch.AxTask, [own], ToolDoor.IsAxKitPlace));
-        Assert.Equal(McpRun.OnAxKitPlace(Dispatch.AxTask), McpRun.PlaceRefusal(Dispatch.AxTask, [reports], ToolDoor.IsAxKitPlace));
-        // One place of axKit's among the user's own is enough: axTask's top folder on the reports, its own lists beside.
-        Assert.Equal(McpRun.OnAxKitPlace(Dispatch.AxTask), McpRun.PlaceRefusal(Dispatch.AxTask, [own, reports], ToolDoor.IsAxKitPlaceAsWritten));
+        Assert.Null(McpRun.PlaceRefusal(Dispatch.AxList, [], ToolDoor.IsAxKitPlace));
+        Assert.Null(McpRun.PlaceRefusal(Dispatch.AxList, [own], ToolDoor.IsAxKitPlace));
+        Assert.Equal(McpRun.OnAxKitPlace(Dispatch.AxList), McpRun.PlaceRefusal(Dispatch.AxList, [reports], ToolDoor.IsAxKitPlace));
+        // One place of axKit's among the user's own is enough: axList's top folder on the reports, its own lists beside.
+        Assert.Equal(McpRun.OnAxKitPlace(Dispatch.AxList), McpRun.PlaceRefusal(Dispatch.AxList, [own, reports], ToolDoor.IsAxKitPlaceAsWritten));
         Assert.Equal(McpRun.OnAxKitPlace(Dispatch.AxDown), McpRun.PlaceRefusal(Dispatch.AxDown, [Path.Combine(ToolPaths.Folders.SettingsFolder, "axDown.json")], ToolDoor.IsAxKitPlace));
     }
 
@@ -94,17 +94,17 @@ public sealed class AxKitPlaceWindowTests
         refusal = refusal[..refusal.IndexOf("\n    }\n", StringComparison.Ordinal)];
         Assert.DoesNotContain("ToolDoor.IsAxKitPlace)", refusal, StringComparison.Ordinal);
         Assert.Contains("ToolDoor.IsAxKitPlaceAsWritten", refusal, StringComparison.Ordinal);
-        // The title's none by the path as written, and an editor's and axTask's places, are held by the window scripts
-        // (tests/scripts/mcp/17-axkit-place.txt, tests/scripts/axTask/08-reopen.txt); axTerminal's and axChatCloud's
+        // The title's none by the path as written, and an editor's and axList's places, are held by the window scripts
+        // (tests/scripts/mcp/17-axkit-place.txt, tests/scripts/axList/08-reopen.txt); axTerminal's and axChatCloud's
         // fixed title, which no script reaches, by their calls.
         Assert.Contains("SetTitle(Opened.At(CurrentDirectory), ShellName);", Source("src", "AxTerminal", "TerminalForm.Ui.cs"), StringComparison.Ordinal);
         Assert.Contains("SetFixedTitle(title, holding);", Source("src", "AxChatCloud", "MainForm.Model.cs"), StringComparison.Ordinal);
     }
 
     [Fact]
-    public void An_axTask_window_holds_its_folders_and_its_typed_tools_find_no_list_in_axKits_folders()
+    public void An_axList_window_holds_its_folders_and_its_typed_tools_find_no_list_in_axKits_folders()
     {
-        var task = Source("src", "AxTask", "TaskForm.Mcp.cs");
+        var task = Source("src", "AxList", "TaskForm.Mcp.cs");
         // The top folder shown, the user's own, the top a search was started from and every project folder found.
         var held = task[task.IndexOf("protected override IEnumerable<string> PlacesHeld =>", StringComparison.Ordinal)..];
         held = held[..held.IndexOf(";\n", StringComparison.Ordinal)];
@@ -117,10 +117,10 @@ public sealed class AxKitPlaceWindowTests
         Assert.Equal(reaches, System.Text.RegularExpressions.Regex.Matches(task, @"OutsideAxKit\(TaskTools\.Lists\(").Count);
         Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(task, @"Task\.Run\(object \(\) =>\s*\{\s*var [^;]*OutsideAxKit\(TaskTools\.Lists\((top|projects|, )+\), ToolDoor\.IsAxKitPlace\)").Count);
         // The projects change the places the window holds where they are found.
-        var projects = Source("src", "AxTask", "TaskForm.Projects.cs");
+        var projects = Source("src", "AxList", "TaskForm.Projects.cs");
         Assert.True(System.Text.RegularExpressions.Regex.Matches(projects, @"PlacesChanged\(\);").Count >= 3, "Every change of the projects reads the places again");
-        // Help, Your reports opens an ordinary axTask window on that folder: the one the refusal is for.
-        Assert.Contains("WindowMenu.Start(Dispatch.AxTask, AppPaths.ReportsFolder);", Source("src", "AxKit.Forms", "ReportFlow.cs"), StringComparison.Ordinal);
+        // Help, Your reports opens an ordinary axList window on that folder: the one the refusal is for.
+        Assert.Contains("WindowMenu.Start(Dispatch.AxList, AppPaths.ReportsFolder);", Source("src", "AxKit.Forms", "ReportFlow.cs"), StringComparison.Ordinal);
     }
 
     [Fact]

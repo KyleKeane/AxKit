@@ -4,9 +4,9 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The options of a list's configuration (docs/axTask/forms-framework.md section 12): one table, held to what the
+/// The options of a list's configuration (docs/axList/forms-framework.md section 12): one table, held to what the
 /// configuration's reader takes and to the file written from it for other programs. The actions' side of the table
-/// is held to axTask's reader in <c>AxTask.Tests/ListActionsTests</c>.
+/// is held to axList's reader in <c>AxList.Tests/ListActionsTests</c>.
 /// </summary>
 [Trait("Holds", "documents")]
 public sealed class ListOptionsTests

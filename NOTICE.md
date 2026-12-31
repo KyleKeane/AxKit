@@ -82,8 +82,8 @@ the author.
 ### e. No rights to the names and icons
 
 This licence grants no right under trademark law, or any other right, to use the name "axKit", the names of its apps
-(axChatCloud, axDown, axJSON, axGIT, axTerminal, axFile, axMedia, axPreview, axStart, axProcess, axTask, axPass, axCalc,
-axClip and the names of any later app), their icons, or any name or icon confusingly similar to them, other than to
+(axChatCloud, axDown, axJSON, axGIT, axTerminal, axFile, axMedia, axRead, axOpen, axProcess, axList, axPass, axCalc,
+axClipboard and the names of any later app), their icons, or any name or icon confusingly similar to them, other than to
 say truthfully where a modified version comes from. A modified version that is distributed, or offered to users over
 a network, must use a different name and different icons.
 
@@ -118,7 +118,7 @@ access layers, which work through another program or service.
 ## What is AI here, and what is not
 
 - axKit's own code holds no neural network and runs no AI model.
-- One standalone tool asks a part of Windows: axPreview's text in a picture is Windows' own text recognition, which
+- One standalone tool asks a part of Windows: axRead's text in a picture is Windows' own text recognition, which
   runs on the computer and which Microsoft makes.
 - AI reaches axKit only through optional access layers, each over a program you install and run yourself: axChatCloud,
   axHelp and AI help through Claude Code, Anthropic's program, under your own Anthropic account; axChatLocal through a
@@ -132,7 +132,7 @@ access layers, which work through another program or service.
 These apps use only Windows' own parts. Nothing they do leaves your computer, except a link you choose to open in your
 browser, or a file you choose to hand to another program.
 
-- **axDown, axJSON and axPreview** open, show and (axDown and axJSON) save text files. Saving replaces the file on
+- **axDown, axJSON and axRead** open, show and (axDown and axJSON) save text files. Saving replaces the file on
   disk; undo works only while the window is open. Reminder: keep copies of files you cannot lose.
 - **axFile** deletes, moves, renames, copies, compresses and extracts files and folders, network shares among them
   when you open one. Deleting sends to the Recycle Bin, but Windows may delete for good what its Recycle Bin cannot
@@ -140,18 +140,18 @@ browser, or a file you choose to hand to another program.
   Properties and the Windows menu hand a file to Windows and to the program you choose, which then acts on its own.
   Reminder: check what is selected before a change, and keep backups.
 - **axMedia** plays sound and video files through Windows' own media player parts. It changes no file.
-- **axStart** starts the programs of your Start menu that you choose. The programs it starts act on their own.
+- **axOpen** starts the programs of your Start menu that you choose. The programs it starts act on their own.
 - **axProcess** ends processes, and stops, starts and changes services and startup programs, with your rights.
   Ending a process can lose its unsaved work; stopping a service or a startup program can make Windows or a program
   stop working. Reminder: know what a process or service is before you end or change it.
-- **axTask** keeps tasks and lists as files in a folder you choose. Reminder: keep backups of that folder.
+- **axList** keeps tasks and lists as files in a folder you choose. Reminder: keep backups of that folder.
 - **axCalc** calculates the expressions you type. Its results come with no warranty: check any result that matters
   before relying on it.
-- **axClip** keeps a history of the text you copy, which can include passwords and other private text that a program
-  did not mark to be kept out of clipboard histories. It keeps the history in memory only, never on disk, until axClip
+- **axClipboard** keeps a history of the text you copy, which can include passwords and other private text that a program
+  did not mark to be kept out of clipboard histories. It keeps the history in memory only, never on disk, until axClipboard
   ends. Reminder: pause recording (Options) before copying something
   private, and clear the history when you need to.
-- **axStart** and **axClip** start with Windows and wait for their hotkeys until you turn them off or uninstall axKit.
+- **axOpen** and **axClipboard** start with Windows and wait for their hotkeys until you turn them off or uninstall axKit.
 
 ## Access layers: through another program or service
 
@@ -192,7 +192,7 @@ include it.
   installer, are under the maker's terms.
 - **axKit Tools** (axKit menu, axKit Tools) are closed for every app until you open one. While an app is open to them, any
   program that runs under your Windows account, an AI assistant such as Claude Code among them, can read what that app's
-  windows show and open the app; a window of axPass, axClip or axChatLocal is read only after you open that window to
+  windows show and open the app; a window of axPass, axClipboard or axChatLocal is read only after you open that window to
   axKit Tools in it. What the assistant then does with what it read is under its maker's terms.
 - **Links** in help menus, notices and files open in your browser only when you choose them.
 

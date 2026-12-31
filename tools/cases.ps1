@@ -58,7 +58,7 @@ if ($problems.Count -gt 0) {
     exit 1
 }
 
-# "axFile, axPass and axTask", for the ear.
+# "axFile, axPass and axList", for the ear.
 function Join-Names($names) {
     $list = @($names)
     if ($list.Count -le 1) { return "$list" }

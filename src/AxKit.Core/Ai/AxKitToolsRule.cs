@@ -56,7 +56,7 @@ public static class AxKitToolsRule
             "for the content of a text or a list: axkit_window_text and axkit_window_list read those.",
             "what the window shows and where the focus is, shortly. A notice it shows is the user's to answer."),
         [McpTools.List] = new(
-            "for the items of a list: files in axFile, tasks in axTask, processes in axProcess.",
+            "for the items of a list: files in axFile, tasks in axList, processes in axProcess.",
             "for a text or a transcript: axkit_window_text.",
             "how many items and the ones that matter; read a long list out only when asked."),
         [McpTools.Text] = new(
@@ -80,14 +80,14 @@ public static class AxKitToolsRule
         [McpTools.Field] = new(
             "when the user asks to go to a field of the form a window shows (\"take me to the due date\"), after axkit_window_state listed the fields under form.",
             "to fill the field, check a box or send the form: it only moves the focus, and the user types and sends.",
-            "before: \"I will move to Due in the axTask form.\" After: that the focus is there and the user can type."),
+            "before: \"I will move to Due in the axList form.\" After: that the focus is there and the user can type."),
         [McpTools.DraftReport] = new(
             "when the user asks you to report a bug, an idea or feedback about axKit to its maintainer.",
             "to send anything: you cannot. Not for something the user did not ask to report, and never with their files' names or paths unless they asked.",
             "before: what you will put in the report. After: that the form waits in the axKit window for them to read and send."),
         [McpTools.TaskLists] = new(
             "before the other two task tools, for the lists' names; and for \"what lists do I have\".",
-            "when no axTask window is open: open one with axkit_open, app task, no path, then call it again.",
+            "when no axList window is open: open one with axkit_open, app task, no path, then call it again.",
             "the lists with their open tasks, in a sentence."),
         [McpTools.TaskItems] = new(
             "for \"what are my tasks\", \"what is due\", \"is X on my list\".",
@@ -96,7 +96,7 @@ public static class AxKitToolsRule
         [McpTools.TaskAdd] = new(
             "for \"add a task\", \"remind me\", \"put it on my list\", into the list the user named.",
             "to guess the list when several fit: ask which. It cannot change, complete or delete an item.",
-            "after: the title, the list and the due date as added, and that Ctrl+Z in axTask takes it back."),
+            "after: the title, the list and the due date as added, and that Ctrl+Z in axList takes it back."),
         [McpTools.Open] = new(
             "for \"open ...\", \"show me that folder\", \"open it in axDown\", with the full path.",
             "for a path on a share, or for a sensitive app, which only the user opens. An access layer, and any app on a path, are asked of the user first, in an axKit window, with the full path.",

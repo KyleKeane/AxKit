@@ -95,7 +95,7 @@ prints them as one page.
 
 - FW-4.3 One pane, the text, with the choice in place under it for Go to line and for the options of a place; a
   read-only variant with a list of details under it.
-- Apps: axDown, axJSON, axPreview. They share the whole shell; each gives its jumps, its commands, and its offers.
+- Apps: axDown, axJSON, axRead. They share the whole shell; each gives its jumps, its commands, and its offers.
 - FW-4.4 **The options of a place** (`EditorOffer`, each with the key its app gives it in its own table; axJSON's
   AJ-5, Ctrl+P the list of them, Ctrl+D and Ctrl+Shift+D the next and the previous, Ctrl+M add a
   member) are the type's, open to every editor. axDown has none yet; what
@@ -109,14 +109,14 @@ prints them as one page.
   opens the row (goes in, or does the row's own opening), Space selects, Ctrl+Enter is the app's main action,
   Delete removes, F2 renames where rows have names, Escape gives up a selection, then goes back
   from the second pane, and Ctrl+Delete clears a filter. Every pane key switches panes.
-- Apps: axTask, axPass, axMCP, axAutomate, axMedia, axProcess, axFile.
+- Apps: axList, axPass, axMCP, axWorkflow, axMedia, axProcess, axFile.
 - FW-4.6 **No views.** A list has no second way of changing what it shows, and no keys for one.
   axProcess's three contents are three rows of the top level that one goes into with Right: Processes, Services and
   Startup. The count of each is in its row, as a list's count is
-  in axTask. Each level keeps the row one was on, as levels do.
+  in axList. Each level keeps the row one was on, as levels do.
   axProcess: `ProcessForm` derives from `ItemForm`. The window starts inside Processes, so that the common use costs
   no key; Left goes up to "This computer, 3 lists". Tab does not go round the three. Alt+1, 2 and 3 are jumps
-  straight into a list from anywhere, like axTask's keys to a list (the assistant's reading of decision 1, for the
+  straight into a list from anywhere, like axList's keys to a list (the assistant's reading of decision 1, for the
   maintainer's word and the key map's audit: what goes is the second way of changing what the list shows, and a
   jump to a level is not one). Reading off the UI thread: the app turns the type's own way into a list down with an
   empty reason (`EntryRefused`), reads, and only then sets the level and fills. Space selects processes and startup
@@ -127,7 +127,7 @@ prints them as one page.
      (no app uses it since 6.1). A third kind, a log of lines, held axFile's Favorites list on the left of its
      folder list until 2026-12-20, and went with it (point 8).
   3. Filter and sort (axFile, axProcess).
-  4. The selection always available, rows saying whether they can be selected (built for axTask and axFile).
+  4. The selection always available, rows saying whether they can be selected (built for axList and axFile).
   5. The line of an empty level and the line that says what is not shown (axFile).
   6. The rows offered in the command palette (axFile).
   7. An area of the app's own beside the panes (axMedia's video), and the status bar's first part free for what
@@ -152,7 +152,7 @@ prints them as one page.
   (`KeyTakenWhere`), which is what lets a window move onto the type with its own commands first and give them up
   one by one. Not to be built: point 6, the rows in the command palette, in any navigator (the maintainer,
   asked on 2026-11-23 whether every navigator should offer them: "Remove it from axFile too"). The palette holds commands only (bundle AX-10.5).
-- FW-4.8 axTask and axFile are the same window: one shows folders of items with a pane of fields, the
+- FW-4.8 axList and axFile are the same window: one shows folders of items with a pane of fields, the
   other folders of files with the address field above the list and no second pane (FW-4.7 point 8;
   docs/axFile/SPEC.md AF-2.1, AF-D1; until 2026-12-20 the Favorites list was its second pane, of the log kind). Its
   bookmarks are a notice on demand, Ctrl+B, whose field and list of matches are the command palette's own
@@ -188,7 +188,7 @@ prints them as one page.
   - that a row's place in the list is never taken for its place in the app's own data: the row carries what the
     app needs in its `Tag` (axMedia's place in the queue, axFile's entry).
   For the maintainer's word, as built: the filter looks at a row's name, not at everything its line says;
-  headings keep their own counts under a filter (axTask's "Your lists, heading level 1, 3 lists" while one of
+  headings keep their own counts under a filter (axList's "Your lists, heading level 1, 3 lists" while one of
   the three is shown); axProcess's three orders are of its processes, and its services and startup programs
   stay by name whatever is chosen; a thing made while a filter hides it is made and said, and not shown.
 - FW-4.10b **The moves are the navigator's, in every list on it** (the maintainer, 2026-11-30: "Alt+Up and Down
@@ -198,14 +198,14 @@ prints them as one page.
   navigator and in a second pane that is a list (`ItemForm.Order.cs`, the rules in `AxKit.Core/ListMove`). What it
   asks of an app is one capability: `OrderRefused`, null where the order is the user's own, and `WriteOrder`, which
   writes the shown rows' new order into the app's data, selects the moved row and says the type's sentence; by
-  default nothing moves and the key says the order the list is in. axTask's items and axMedia's queue are its
+  default nothing moves and the key says the order the list is in. axList's items and axMedia's queue are its
   instances (axFile's Favorites were one until 2026-12-20; its bookmarks are by name); no app may leave the keys out (`ListMoveKeysTests`).
 
 ### 4.4 The hotkey window (`HotkeyForm`)
 
 - FW-4.11 A window that a key brings up from anywhere: a field that always holds the caret, and under it a list
   the arrow keys move through from the field. Enter does the app's thing with the row; Escape hides.
-- Apps: axStart, axClip, axTemplate's launcher (the app's second window, beside its browser on the
+- Apps: axOpen, axClipboard, axTemplate's launcher (the app's second window, beside its browser on the
   navigator), and axHelp, whose own window is one text to read and no list: its conversation
   is an axChatCloud window titled "axHelp", which the hotkey brings up (docs/axHelp/SPEC.md HE-2).
 - FW-4.12 Its list never takes the focus, and is the canonical list in this one mode (`AxKitList.Field`): no tab
@@ -264,21 +264,21 @@ apps" (`.\tools\components.ps1`). No list of the apps is kept here.
   elsewhere (axHelp). The take is a hotkey's press alone: never a second start's hand-over, a menu command or a start
   by axKit Tools, so that no program that starts an app gets another program's selection by it. The apps (the
   maintainer's word of 2026-12-22, "all apps in and out of axkit should just act on the selection, people need to be
-  aware of their actions", every decision made as if axHelp were already local and secure): axStart's search field
-  (docs/axStart/SPEC.md AS-4.5), axClip's search over its history (docs/axClip/SPEC.md CP-2.6), axHelp's
+  aware of their actions", every decision made as if axHelp were already local and secure): axOpen's search field
+  (docs/axOpen/SPEC.md AS-4.5), axClipboard's search over its history (docs/axClipboard/SPEC.md CP-2.6), axHelp's
   conversation's message field (docs/axHelp/SPEC.md HE-2.10: the line goes to axChatCloud's window by the hand-over
   that already carries text between the two processes, a "selection" of `AxKit.Forms/AppMessage`, never a command
   line, which every program of the account can read; selected whole there, said as any text handed over is, "Text
-  added to your message from another window, not sent", and sent only by the user's own Enter), axTask's Add a task
-  (docs/axTask/SPEC.md TK-10.2) and axTemplate's launcher (docs/axTemplate/SPEC.md TP-4.9: its three keys take
+  added to your message from another window, not sent", and sent only by the user's own Enter), axList's Add a task
+  (docs/axList/SPEC.md TK-10.2) and axTemplate's launcher (docs/axTemplate/SPEC.md TP-4.9: its three keys take
   through the same take and refusals, and keep the text whole with its place, so that Put in and Replace at once
   replace it there as before). The other apps have no key of the bundle that starts them over another program, and
   join when one is made.
 - FW-6.5a **The contract of phase 3, layer c** (docs/axKit/plan.md, phase 3, "Starting and global keys"): the one
   background process that is to hold every key that works in any program starts each app by this sequence, unchanged:
   its steps above, its refusals (SR-104), the take at a key's press alone, and the scripts of each app started with a
-  selection and with none (the test run's door hands words in place of a take: axStart's and axClip's
-  `--search-key`, axHelp's `--selection`, axTask's `--quick-add --selection`, axTemplate's `--search`), passing
+  selection and with none (the test run's door hands words in place of a take: axOpen's and axClipboard's
+  `--search-key`, axHelp's `--selection`, axList's `--quick-add --selection`, axTemplate's `--search`), passing
   unchanged, are its proof.
 
 ## 7. Held by tests
@@ -340,7 +340,7 @@ Each removed something an app had.
    (FW-3.2).
 9. **The second pane of the navigator** in three kinds (fields, text, log), no more. (Superseded: the log kind
    went with axFile's Favorites list on 2026-12-20, so two kinds stand, FW-4.7 point 2.)
-10. **Enter on a row** keeps the app's own opening (a form in axTask, the file in axFile, the text in axGIT, the
+10. **Enter on a row** keeps the app's own opening (a form in axList, the file in axFile, the text in axGIT, the
     details in axProcess, play in axMedia): the one key in which apps of the type differ.
 
 No point is open.

@@ -48,7 +48,7 @@ public abstract partial class AxKitForm
     /// </summary>
     internal void OpenSensitiveDoor(ToolsAccess access)
     {
-        // Security rule SR-3: A sensitive app (axPass, axClip, axChatLocal) is opened to axKit Tools only by the user's answer in its own window.
+        // Security rule SR-3: A sensitive app (axPass, axClipboard, axChatLocal) is opened to axKit Tools only by the user's answer in its own window.
         if (!Sensitive || access == ToolsAccess.None)
         {
             throw new InvalidOperationException("Only a sensitive window's door is opened here, to read or to read and control.");
@@ -171,7 +171,7 @@ public abstract partial class AxKitForm
     /// <summary>
     /// The refusal of a window that serves no tool now, or null: a sensitive window whose door is closed, asked again
     /// where a request is answered in case one came as the door closed; and any window that holds a file or folder in
-    /// axKit's own folders (<see cref="PlacesHeld"/>, MC-7.0a: the saved reports in axTask, a settings file in an
+    /// axKit's own folders (<see cref="PlacesHeld"/>, MC-7.0a: the saved reports in axList, a settings file in an
     /// editor), whatever its app's switches say, by the pipe's judgement handed in (<see cref="PlaceRefusal"/>), so that
     /// nothing is judged here. On the window's thread, by every verb of the pipe; the pipe refuses such a window first on
     /// its own thread, the broker's hello too, so that it is left out of the list of windows and nothing of it is read or run.
@@ -603,7 +603,7 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// The user's No to a question a program raised through axKit Tools: to a command's run (MC-7.3), to
-    /// <c>axkit_open</c>'s "Open axTask?" (MC-6.5a), or the Cancel of the report form with an AI assistant's draft
+    /// <c>axkit_open</c>'s "Open axList?" (MC-6.5a), or the Cancel of the report form with an AI assistant's draft
     /// (MC-9.11, <see cref="ReportFlow"/>). From now the window raises no such question for a minute, whichever client
     /// asks; the one place that starts the minute.
     /// </summary>
@@ -861,7 +861,7 @@ public abstract partial class AxKitForm
     /// MC-7.3: what a command of this window would act on now, for the question an act command asks and the check at the
     /// user's Run: the window's selection in a few words ("report.pdf in files"), empty when there is none. By default
     /// the focused control's name and, for a list, its selected item as NVDA reads it; the windows whose commands act on
-    /// a selection say it themselves (axFile's selected entries, axStart's program, axProcess's process or service,
+    /// a selection say it themselves (axFile's selected entries, axOpen's program, axProcess's process or service,
     /// the item apps' row), with an identity of their own where the few words could name two things
     /// (axFile's full paths, the item apps' list and item file), which is what the user's Run compares.
     /// </summary>
@@ -1360,7 +1360,7 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// <c>axkit_open</c> of an app asked first (docs/axKit/mcp.md MC-6.5a), on the window's thread: the arguments checked
-    /// again here, then the question "Open axTask?" with the AI caution, what opening does and where, No first and the
+    /// again here, then the question "Open axList?" with the AI caution, what opening does and where, No first and the
     /// default, the user's word before it as before every attention request; Open starts the app as the Window menu does. Refused as a drafted report is (MC-7.8: a notice or a
     /// Windows dialog open, the key test, the user's hands, the minute after the user's No, which this question's No
     /// starts too); not held to the run switch, since nothing happens before
@@ -1600,7 +1600,7 @@ public abstract partial class AxKitForm
     /// A sensitive window's door in its Session menu (MC-4.6; the maintainer's decision of 2026-12-03: "the session menu
     /// clearly states the scope of actions in it"): Open this window to axKit Tools while it is closed, Close this window
     /// to axKit Tools while it is open, after the window's own items and before its last group (Exit, or Hide and Quit),
-    /// or first where Session has no group of its own (axClip). Marked act and withheld from the tools; the one place
+    /// or first where Session has no group of its own (axClipboard). Marked act and withheld from the tools; the one place
     /// that makes them, from <see cref="PlaceMenuBar"/>. Their letter is T, or W where an item of that Session already
     /// has T (axChatLocal's Start the server).
     /// </summary>

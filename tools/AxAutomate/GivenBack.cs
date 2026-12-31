@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace AxAutomate.Core;
+namespace AxWorkflow.Core;
 
 /// <summary>
 /// What a window gave back to the stand-in of Claude Code's stream with its answer to a question of a tool call

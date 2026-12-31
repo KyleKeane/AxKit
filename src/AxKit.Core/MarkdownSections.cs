@@ -145,7 +145,7 @@ public static class MarkdownSections
     }
 
     /// <summary>
-    /// Ctrl+Page Up in axDown and axPreview: the start of the first line of the heading section the caret is in, its
+    /// Ctrl+Page Up in axDown and axRead: the start of the first line of the heading section the caret is in, its
     /// heading; before the first heading, the text's start. Null when the caret is there already (the edge sound).
     /// </summary>
     public static Element? SectionStart(string text, int caret)

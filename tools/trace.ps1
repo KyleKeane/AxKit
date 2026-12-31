@@ -86,7 +86,7 @@ if (-not (Test-Path -LiteralPath $listFolder -PathType Container)) {
 }
 $config = Get-ListConfig $listFolder
 if ($null -eq $config) {
-    if (Test-EarlierList $listFolder) { Write-Output 'trace: the priorities list is in axTask''s earlier format; open it in axTask once to convert it.' }
+    if (Test-EarlierList $listFolder) { Write-Output 'trace: the priorities list is in axList''s earlier format; open it in axList once to convert it.' }
     else { Write-Output 'trace: the priorities list''s list.json does not read as an axkit-list 2.' }
     exit 1
 }

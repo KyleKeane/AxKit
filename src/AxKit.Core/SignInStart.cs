@@ -4,8 +4,8 @@ using Microsoft.Win32;
 namespace AxKit.Core;
 
 /// <summary>
-/// Start with Windows for a background app (docs/axStart/SPEC.md AS-1.3; axStart and axClip): a value under the
-/// user's Run key, "AxKit axStart" with <c>"…\AxKit.exe" start --hidden</c>, made or removed when the app's setting
+/// Start with Windows for a background app (docs/axOpen/SPEC.md AS-1.3; axOpen and axClipboard): a value under the
+/// user's Run key, "AxKit axOpen" with <c>"…\AxKit.exe" open --hidden</c>, made or removed when the app's setting
 /// flips and checked at each start. Only the installed program writes it, naming
 /// itself: a development build never puts itself, or an older installed copy, into the sign-in. The Store's copy
 /// writes nothing (docs/axKit/SPEC.md AX-13.4): its package declares a startup task per app, which Windows lists under
@@ -15,13 +15,13 @@ public static class SignInStart
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
-    /// <summary>The value's name for an app: "AxKit axStart".</summary>
+    /// <summary>The value's name for an app: "AxKit axOpen".</summary>
     private static string ValueName(string appName) => "AxKit " + appName;
 
     /// <summary>
     /// Whether this process touches the Run key at all: never the Store's copy, whose package starts it, and never a
     /// window of a test run, whose settings are its own while the Run key is the user's (a run's window with the
-    /// setting off would otherwise take the user's own "AxKit axStart" value away).
+    /// setting off would otherwise take the user's own "AxKit axOpen" value away).
     /// </summary>
     public static bool Applies(bool packaged, bool testRun) => !packaged && !testRun;
 

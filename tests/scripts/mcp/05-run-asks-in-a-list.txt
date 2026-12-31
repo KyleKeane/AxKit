@@ -25,8 +25,8 @@ wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Copy diagnostics"}
 expect mcp The window asks the user whether to run Copy diagnostics
 expect said ♪ Offer
-expect focus Automation request: it acts outside this window. axAutomate asks to run this window's command Copy diagnostics (Help, Diagnostics)
-expect focus Asked by axAutomate, an AI: read the explanation before you allow it
+expect focus Automation request: it acts outside this window. axWorkflow asks to run this window's command Copy diagnostics (Help, Diagnostics)
+expect focus Asked by axWorkflow, an AI: read the explanation before you allow it
 expect focus 1. Explain this command
 expect state "notice":null
 
@@ -36,7 +36,7 @@ expect state "notice":null
 wait 1500
 keys ctrl+enter
 expect state "notice":"Automation request: about this window command"
-expect state "noticeText":"# Read this first\n\naxAutomate, an AI model, asks to run a command of this window
+expect state "noticeText":"# Read this first\n\naxWorkflow, an AI model, asks to run a command of this window
 expect state The request comes from an AI assistant. It can be wrong, and axKit has checked none of it.
 expect state That can be because its own permission or safety checks refused it, so allow it with care
 wait 1100
@@ -52,7 +52,7 @@ keys escape
 expect said Escape again leaves: answers No
 keys escape
 expect said Copy diagnostics not run
-refuse said axAutomate ran Copy diagnostics
+refuse said axWorkflow ran Copy diagnostics
 expect focus notes.md
 
 # Check: After a No in the list under the text the window asks no more for a minute

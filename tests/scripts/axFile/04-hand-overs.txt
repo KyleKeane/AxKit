@@ -1,11 +1,11 @@
 # Workflow: Play or read a file from axFile
 # axFile, test plan section 4: sound, video and reading, the hand-overs (docs/axFile/nvda-test-plan.md 4.1 to 4.5; AF-5).
 # 4.1 is driven at the end: the window axFile starts is taken over by the runner (adopt), and a second Shift+Enter is
-# handed to the axPreview window already open (AP-1.2).
+# handed to the axRead window already open (AP-1.2).
 # Manual (4.2): Context, Play folder in axMedia in a folder of chapters starts axMedia.
 # Manual (4.3): Ctrl+Q on two folders with media and Shift+F10, Q on a chapter start axMedia (behind this window).
-# Manual (4.4): Shift+F10, A, M on a chapter or a folder and A, P on README.md start axMedia or axPreview.
-# Manual (4.5): Enter with axMedia or axPreview made the default program needs Windows' Default apps.
+# Manual (4.4): Shift+F10, A, M on a chapter or a folder and A, P on README.md start axMedia or axRead.
+# Manual (4.5): Enter with axMedia or axRead made the default program needs Windows' Default apps.
 file hand\README.md # Read me\nA text to read.
 file hand\plain.txt A plain text.
 file hand\no-media-here\only-text.txt Play folder in axMedia here says No sound or video files here.
@@ -36,36 +36,36 @@ expect said ! No sound or video files to add
 menu Add to axMedia's queue, Context
 expect said ! No sound or video files to add
 
-# Check: A folder is not a file for axPreview
-# 4.4 Open with axKit apps, axPreview on a folder: "Not a file".
+# Check: A folder is not a file for axRead
+# 4.4 Open with axKit apps, axRead on a folder: "Not a file".
 keys home
 expect focus "value":"a-folder-for-not-a-file, folder"
-menu axPreview, Context, Open with axKit apps
+menu axRead, Context, Open with axKit apps
 expect said ! Not a file
 
-# Goal: Read a file in axPreview
-# 4.1 Shift+Enter on README.md: an axPreview window on it, in front.
+# Goal: Read a file in axRead
+# 4.1 Shift+Enter on README.md: an axRead window on it, in front.
 keys end
 expect focus "value":"README.md"
 keys shift+enter
 adopt
-expect state , axPreview, 
+expect state , axRead, 
 expect state \README.md","notice"
 expect focus README.md
-# Goal: Read another file in the same axPreview window
-# Ctrl+Enter, the main action and Preview's second key (AF-5.3, 2026-11-26), on plain.txt in axFile: the open axPreview
-# window takes it; no second axPreview.
+# Goal: Read another file in the same axRead window
+# Ctrl+Enter, the main action and Preview's second key (AF-5.3, 2026-11-26), on plain.txt in axFile: the open axRead
+# window takes it; no second axRead.
 use 1
 keys up
 expect focus "value":"plain.txt"
 wait 500
 keys ctrl+enter
 use 2
-expect state , axPreview, 
+expect state , axRead, 
 expect state \plain.txt","notice"
 expect focus plain.txt
 # Goal: Open a folder in a new axFile window
-# Shift+Enter on a folder: a new axFile window on that folder, not axPreview.
+# Shift+Enter on a folder: a new axFile window on that folder, not axRead.
 use 1
 keys home
 expect focus "value":"a-folder-for-not-a-file, folder"

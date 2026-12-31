@@ -72,7 +72,7 @@ public static class ProcessRun
     /// <summary>
     /// <paramref name="started"/> is handed the process right after it started, before anything is written to it:
     /// for a caller that puts it into a job of its own (<see cref="ChildJob"/>), so that it ends with the caller
-    /// however the caller ends (axTask's actions). The program is started on the calling thread before the task is
+    /// however the caller ends (axList's actions). The program is started on the calling thread before the task is
     /// handed back (nothing is awaited before the start), so that a caller may change a state of the whole process
     /// around the call for the start alone (axChatLocal's error mode for llama-server's help). <paramref name="most"/>
     /// is the most characters kept of each output, null for all: past it the rest is read and dropped, so that the

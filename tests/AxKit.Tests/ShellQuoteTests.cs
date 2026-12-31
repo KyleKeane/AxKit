@@ -3,7 +3,7 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>
-/// A command line for a shell made of elements that each stay one element (docs/axTask/forms-framework.md AF-4.5):
+/// A command line for a shell made of elements that each stay one element (docs/axList/forms-framework.md AF-4.5):
 /// the rule of each shell, and no line at all where its rule cannot hold an element (a shell without a rule is
 /// axTerminal's HandedCommand's to say).
 /// </summary>

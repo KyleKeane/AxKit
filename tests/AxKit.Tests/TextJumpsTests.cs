@@ -77,8 +77,8 @@ public sealed class TextJumpsTests
     [InlineData("axTerminal")]
     [InlineData("axFile")]
     [InlineData("axMedia")]
-    [InlineData("axPreview")]
-    [InlineData("axStart")]
+    [InlineData("axRead")]
+    [InlineData("axOpen")]
     public void Every_F1_text_has_headings_for_the_letters_to_walk(string app)
     {
         var text = app switch
@@ -89,8 +89,8 @@ public sealed class TextJumpsTests
             "axTerminal" => AxTerminal.HelpText.Shortcuts,
             "axFile" => AxFile.HelpText.Shortcuts,
             "axMedia" => AxMedia.HelpText.Shortcuts,
-            "axPreview" => AxPreview.HelpText.Shortcuts,
-            _ => AxStart.HelpText.Shortcuts,
+            "axRead" => AxRead.HelpText.Shortcuts,
+            _ => AxOpen.HelpText.Shortcuts,
         };
         var headings = MarkdownOutline.Headings(text);
         Assert.True(headings.Count >= 3, $"{app}: {headings.Count} headings");

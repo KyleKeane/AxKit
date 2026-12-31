@@ -110,7 +110,7 @@ public sealed class OpenWorkScriptTests
             Assert.DoesNotContain("Epsilon closed", part, StringComparison.Ordinal);
 
             // A list without the fields of a project's work has nothing of them missing.
-            Assert.Contains("- The plan's fields, for 6.1.0 (docs/axTask/SPEC.md section 5a):\n  - None missing.\n", text, StringComparison.Ordinal);
+            Assert.Contains("- The plan's fields, for 6.1.0 (docs/axList/SPEC.md section 5a):\n  - None missing.\n", text, StringComparison.Ordinal);
         }
     }
 
@@ -153,7 +153,7 @@ public sealed class OpenWorkScriptTests
             part = part[..part.IndexOf("\n## ", StringComparison.Ordinal)].TrimEnd();
             Assert.Equal(
                 """
-                - The plan's fields, for 6.1.0 (docs/axTask/SPEC.md section 5a):
+                - The plan's fields, for 6.1.0 (docs/axList/SPEC.md section 5a):
                   - No Next step: Gamma untouched
                   - No Order: Gamma untouched
                   - Next step Your decision, and no ask of it is open: Alpha work
@@ -221,7 +221,7 @@ public sealed class OpenWorkScriptTests
             part = part[..part.IndexOf("\n## ", StringComparison.Ordinal)].TrimEnd();
             Assert.Equal(
                 """
-                - The plan's fields, for 6.1.0 (docs/axTask/SPEC.md section 5a):
+                - The plan's fields, for 6.1.0 (docs/axList/SPEC.md section 5a):
                   - No Next step: Gamma untouched
                   - No Order: Gamma untouched
                   - No Stage, and release 6.1.0 has stages: Gamma untouched

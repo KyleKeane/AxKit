@@ -153,7 +153,7 @@ public sealed class ToolDoorTests
         ("src/AxKit.Core/SignInStart.cs", "OpenWindowsStartupSettings", "Windows' own settings page"),
         ("src/AxKit.Forms/McpBroker.cs", "Open", "axKit itself, by its own program file"),
         ("src/AxKit.Forms/UpdateFlow.cs", "OpenStorePage", "the Store's page of axKit"),
-        ("src/AxStart/AppsFolder.cs", "Start", "an entry of Windows' Start menu the user chose in axStart, whose window no tool runs a start in unasked"),
+        ("src/AxOpen/AppsFolder.cs", "Start", "an entry of Windows' Start menu the user chose in axOpen, whose window no tool runs a start in unasked"),
     ];
 
     [Fact]
@@ -483,7 +483,7 @@ public sealed class ToolDoorTests
     /// The members that call the door of a file axKit writes for itself (<see cref="ToolDoor.WriteOwnFile"/>,
     /// <see cref="SafeFile.WriteOwnText"/>, <see cref="ToolDoor.SkipsOwnFile"/>), each at a place axKit chose, never a
     /// tool's path, with axKit's own content: the viewer's picture of the clipboard, axChatLocal's models' preset,
-    /// axMCP's last result, axPreview's reading script (written as a picture is read), the recordings' folder, and the
+    /// axMCP's last result, axRead's reading script (written as a picture is read), the recordings' folder, and the
     /// pruning of axHelp's screenshots kept by the time (taken at the user's own hotkey alone), the older ones deleted,
     /// and the clipboard's pictures (after the viewer's act command Read the clipboard's picture): deleted as the window
     /// that read them closes, and a window's start deleting what no living window holds.
@@ -497,7 +497,7 @@ public sealed class ToolDoorTests
         ("src/AxKit.Forms/TextEditorForm.Viewer.cs", "ReadClipboardPicture"),
         ("src/AxChatLocal/ChatForm.Server.cs", "Launch"),
         ("src/AxMCP/MCPForm.cs", "OpenLastResult"),
-        ("src/AxPreview.Core/PictureText.cs", "EnsureScript"),
+        ("src/AxRead.Core/PictureText.cs", "EnsureScript"),
         ("src/AxKit.Forms/ConsoleForm.Files.cs", "RecordingsFolder"),
     ];
 
@@ -754,7 +754,7 @@ public sealed class ToolDoorTests
         ("src/AxKit.Core/Changes.cs", "MovePath", "named exception: an item's edit, which Ctrl+Z undoes"),
         ("src/AxKit.Core/Log.cs", "Write", "named exception: the log"),
         ("src/AxKit.Core/Events/EventLogger.cs", "Write", "named exception: the log of events"),
-        ("src/AxTask/TaskForm.History.cs", "RecordHistory", "named exception: a list's history of changes, written with an item's edit, which Ctrl+Z undoes"),
+        ("src/AxList/TaskForm.History.cs", "RecordHistory", "named exception: a list's history of changes, written with an item's edit, which Ctrl+Z undoes"),
         ("src/AxKit.Core/Mcp/McpAudit.cs", "Append", "named exception: the log of axKit Tools"),
         ("src/AxKit.Core/LogRoll.cs", "IfFull", "named exception: the roll-over of the logs (the app's, the events', axKit Tools')"),
         ("src/AxKit.Core/SafeFile.cs", "Write", "the door's own piece: the door is asked in WriteAllBytes, and WritePastDoor is for the named exceptions"),
@@ -764,7 +764,7 @@ public sealed class ToolDoorTests
         ("src/AxKit.Core/SettingsFile.cs", "Change", "the settings door, asked in the member, and the window's place past it"),
         ("src/AxKit.Core/SettingsFile.cs", "KeepBadCopy", "the copy of an unreadable settings file beside it, made by any read of it; nothing of the settings changes"),
         ("src/AxKit.Core/FileCase.cs", "Match", "a settings file's name given the case its path has, on a read; nothing in it changes"),
-        ("src/AxClip.Core/ClipSettings.cs", "RemoveCopyBeside", "an earlier version's kept history removed from beside the settings file as they are read (CP-D5)"),
+        ("src/AxClipboard.Core/ClipSettings.cs", "RemoveCopyBeside", "an earlier version's kept history removed from beside the settings file as they are read (CP-D5)"),
         ("src/AxKit/Program.cs", "Start", "the process's start, before any window or tool"),
         ("src/AxKit/Program.cs", "DeleteOldProgramFiles", "the process's start, before any window or tool: the program files an update left behind"),
         ("src/AxKit.Core/AppPaths.cs", "TakeOverFolder", "the process's start: an earlier version's folder moved, before any window"),
@@ -774,13 +774,13 @@ public sealed class ToolDoorTests
         ("src/AxKit.Forms/McpBroker.cs", "Exchange", "a pipe, not a file"),
         ("src/AxKit.Forms/McpChannel.cs", "Answer", "a pipe, not a file"),
         ("src/AxChatCloud.Core/Streaming/StreamHost.cs", "WriteInput", "a program's standard input, not a file; the send door is in StreamHost.Write"),
-        ("src/AxAutomate.Core/Window.cs", "Window", "a pipe, not a file"),
-        ("src/AxAutomate/AutomateForm.Run.cs", "RunJobs", "a workflow run's own folder under the temporary path; the run is started by an act command, which asks"),
-        ("src/AxAutomate.Core/FailedLogs.cs", "Keep", "a workflow run's own logs under the temporary path"),
-        ("src/AxAutomate.Core/FailedLogs.cs", "Prune", "a workflow run's own logs under the temporary path"),
-        ("src/AxAutomate.Core/RunRegistryKey.cs", "Delete", "the registry stand-in of a window script's own run, deleted by the command line over axAutomate's engine; not a file"),
-        ("src/AxAutomate.Core/Run.cs", "StepOf","a workflow run's own folder under the temporary path"),
-        ("src/AxAutomate.Core/Run.cs", "WriteSilence", "a workflow run's own folder under the temporary path"),
+        ("src/AxWorkflow.Core/Window.cs", "Window", "a pipe, not a file"),
+        ("src/AxWorkflow/AutomateForm.Run.cs", "RunJobs", "a workflow run's own folder under the temporary path; the run is started by an act command, which asks"),
+        ("src/AxWorkflow.Core/FailedLogs.cs", "Keep", "a workflow run's own logs under the temporary path"),
+        ("src/AxWorkflow.Core/FailedLogs.cs", "Prune", "a workflow run's own logs under the temporary path"),
+        ("src/AxWorkflow.Core/RunRegistryKey.cs", "Delete", "the registry stand-in of a window script's own run, deleted by the command line over axWorkflow's engine; not a file"),
+        ("src/AxWorkflow.Core/Run.cs", "StepOf","a workflow run's own folder under the temporary path"),
+        ("src/AxWorkflow.Core/Run.cs", "WriteSilence", "a workflow run's own folder under the temporary path"),
         ("src/AxKit.Core/ClaudeCodeProgram.cs", "WriteNoHooksSettings", "a configuration in axKit's local folder written right before Claude Code starts, which the program door holds (ProcessRun, PtyHost)"),
         ("src/AxKit.Core/Mcp/McpClaudeCode.cs", "WriteConfig", "a configuration in axKit's local folder written right before Claude Code starts, which the program door holds"),
         ("src/AxChatCloud.Core/Privacy/GitExclude.cs", "Update", "axChatCloud's own patterns in the project's .git/info/exclude, written as a session starts, which the program door holds"),
@@ -904,8 +904,8 @@ public sealed class ToolDoorTests
     /// </summary>
     private static readonly (string File, string Member, string Why)[] StartsNoToolPath =
     [
-        ("src/AxAutomate.Core/Broker.cs", "Start", "AxKit.exe mcp for a workflow run, with the run's own folder"),
-        ("src/AxAutomate.Core/Run.cs", "RunCommand", "a workflow's own command line, in the run's own folder, after the act command Run"),
+        ("src/AxWorkflow.Core/Broker.cs", "Start", "AxKit.exe mcp for a workflow run, with the run's own folder"),
+        ("src/AxWorkflow.Core/Run.cs", "RunCommand", "a workflow's own command line, in the run's own folder, after the act command Run"),
         ("src/AxChatLocal.Core/ServerProcess.cs", "Start", "the server program the user chose in his own picker, with axKit's own options"),
         ("src/AxChatLocal.Core/FirewallRule.cs", "Add", "Windows PowerShell by its full path under the system folder, with the firewall rule's command for the server program's path (typed, picked or from the settings file, refused unless it is llama-server.exe there on a drive), at the user's Add the rule now, a notice's answer no tool gives"),
         ("src/AxChatCloud.Core/Streaming/StreamHost.cs", "Start", "Claude Code, the user's program, in the window's project folder"),
@@ -919,7 +919,7 @@ public sealed class ToolDoorTests
         ("src/AxKit.Forms/UpdateFlow.cs", "OpenStorePage", "the Store's page by its ms-windows-store: address, no path"),
         ("src/AxKit/Program.cs", "StartedAsOpenWithLink", "the process's start, before any window or tool"),
         ("src/AxKit/Program.cs", "StartHidden", "the process's start, before any window or tool"),
-        ("src/AxStart/AppsFolder.cs", "Start", "a program of the Start menu's own list, by its id in the shell's Applications folder, never a tool's text"),
+        ("src/AxOpen/AppsFolder.cs", "Start", "a program of the Start menu's own list, by its id in the shell's Applications folder, never a tool's text"),
     ];
 
     /// <summary>The calls that judge a path where it opens: the door of a path, an app's start (which judges its paths), and the judgement itself.</summary>
@@ -1048,18 +1048,18 @@ public sealed class ToolDoorTests
     [Fact]
     public void An_app_started_on_a_place_no_tool_reaches_is_refused_in_every_run_through_the_tools()
     {
-        // axPreview on a settings file, axFile on a .git folder, in a run the user allowed too; the paths before the
+        // axRead on a settings file, axFile on a .git folder, in a run the user allowed too; the paths before the
         // first option alone, and outside a run nothing is asked.
         var settings = Path.Combine(ToolPaths.Folders.SettingsFolder, "consent.json");
         foreach (var state in new[] { ToolRunState.Allowed, ToolRunState.Unasked })
         {
-            Assert.Equal(ToolPaths.Words(settings, 0), InRun(state, () => ToolDoor.AppStart(Dispatch.AxPreview, [settings])));
+            Assert.Equal(ToolPaths.Words(settings, 0), InRun(state, () => ToolDoor.AppStart(Dispatch.AxRead, [settings])));
             Assert.Equal(ToolPaths.Words(@"C:\work\.git", 2), InRun(state, () => ToolDoor.AppStart(Dispatch.AxFile, [@"C:\work\.git"])));
             Assert.Equal(ToolPaths.Words(@"\\server\share", 10), InRun(state, () => ToolDoor.AppStart(Dispatch.AxFile, [@"\\server\share"])));
         }
 
         Assert.Null(InRun(ToolRunState.Allowed, () => ToolDoor.AppStart(Dispatch.AxTerminal, [@"C:\work", "--command", @"C:\work\.git\config"])));
-        Assert.Null(ToolDoor.AppStart(Dispatch.AxPreview, [settings]));
+        Assert.Null(ToolDoor.AppStart(Dispatch.AxRead, [settings]));
     }
 
     [Fact]
@@ -1125,8 +1125,8 @@ public sealed class ToolDoorTests
         string Code(string file, string declaration) => CodeOfMember(Text(file), declaration);
         string WholeCode(string file) => string.Join("\n", Text(file).Split('\n').Select(WriteSites.CodeOf));
 
-        // axAutomate: its start's folder, through KeepRecent and never past it.
-        var automate = Code("src/AxAutomate/AutomateForm.cs", "public AutomateForm(");
+        // axWorkflow: its start's folder, through KeepRecent and never past it.
+        var automate = Code("src/AxWorkflow/AutomateForm.cs", "public AutomateForm(");
         Assert.Contains("KeepRecent<AutomateSettings>(settings => settings.Folder = started, namedForTool: ToolDoor.StartedForTool);", automate, StringComparison.Ordinal);
         Assert.DoesNotContain("ChangeSettings<", automate, StringComparison.Ordinal);
 
@@ -1188,7 +1188,7 @@ public sealed class ToolDoorTests
         Assert.Contains("protected override bool PathInHandNotNamedByUser => FileInHand is { } file && _notNamedByUser.Contains(file);", WholeCode("src/AxMedia/MediaForm.cs"), StringComparison.Ordinal);
         Assert.Equal(2, Regex.Matches(apply, @"MarkQueued\(\w+, message\.ForTool \|\| ToolDoor\.SettingsClosed\);").Count);
         Assert.Contains("_folderNotNamedByUser = path is not null && ToolDoor.StartedForTool;", automate, StringComparison.Ordinal);
-        Assert.Contains("protected override bool PathInHandNotNamedByUser => _folderNotNamedByUser;", WholeCode("src/AxAutomate/AutomateForm.cs"), StringComparison.Ordinal);
+        Assert.Contains("protected override bool PathInHandNotNamedByUser => _folderNotNamedByUser;", WholeCode("src/AxWorkflow/AutomateForm.cs"), StringComparison.Ordinal);
         Assert.Contains("protected override bool PathInHandNotNamedByUser => _folder is not null && ToolDoor.StartedForTool;", WholeCode("src/AxMCP/MCPForm.cs"), StringComparison.Ordinal);
     }
 
@@ -1202,14 +1202,14 @@ public sealed class ToolDoorTests
         {
             [("src/AxKit.Forms/AxKitForm.cs", "KeepRecent(change, namedForTool: false)")] = "the helper without a mark, for the places below",
             [("src/AxKit.Forms/AxKitForm.cs", "RecentlyClosed.Remember(AppName, path)")] = "inside KeepClosed, the one way to Recently closed, under its rule",
-            [("src/AxAutomate/AutomateForm.cs", "KeepRecent<AutomateSettings>(settings => settings.Folder = folder)")] = "Ctrl+O: the folder the user chose in Windows' folder picker",
+            [("src/AxWorkflow/AutomateForm.cs", "KeepRecent<AutomateSettings>(settings => settings.Folder = folder)")] = "Ctrl+O: the folder the user chose in Windows' folder picker",
             [("src/AxChatLocal/ChatForm.Connections.cs", "KeepRecent<ChatSettings>(settings => Connections.UsedIn(settings, connection.Saved, connection.Model))")] = "a connection and a model used, no place a start names: axChatLocal opens no path",
             [("src/AxKit.Forms/TextEditorForm.Files.cs", "KeepRecent<EditorSettings>(settings => settings.RememberFile(path))")] = "Save as: the name the user gave in Windows' save dialog",
             [("src/AxMedia/MediaForm.cs", "KeepRecent<MediaSettings>(settings => { foreach (var path in paths) { settings.Remember(path); } })")] = "Add files, Add folder, a recent item: the user's own picker or recent list",
             [("src/AxPass/PassForm.cs", "KeepRecent<PassSettings>(settings => settings.LastDatabase = database)")] = "the database the user unlocked: a sensitive app, which axKit Tools never starts",
-            [("src/AxTask/TaskForm.QuickAdd.cs", "KeepRecent<TaskSettings>(settings => settings.QuickAddList = name)")] = "the list chosen in the user's own form, a name and no path",
-            [("src/AxTask/TaskForm.cs", "KeepRecent<TaskSettings>(settings => settings.LastList = last)")] = "the list the user went into, a name under the top folder",
-            [("src/AxTask/TaskForm.cs", "KeepRecent<TaskSettings>(settings => settings.RememberRow(left, item))")] = "the row the user left a list on",
+            [("src/AxList/TaskForm.QuickAdd.cs", "KeepRecent<TaskSettings>(settings => settings.QuickAddList = name)")] = "the list chosen in the user's own form, a name and no path",
+            [("src/AxList/TaskForm.cs", "KeepRecent<TaskSettings>(settings => settings.LastList = last)")] = "the list the user went into, a name under the top folder",
+            [("src/AxList/TaskForm.cs", "KeepRecent<TaskSettings>(settings => settings.RememberRow(left, item))")] = "the row the user left a list on",
             [("src/AxTemplate/LauncherForm.cs", "KeepRecent<TemplateSettings>(settings => settings.RecentTemplates = [.. recent])")] = "the templates the user used: axTemplate opens no path",
         };
         var call = new Regex(@"\b(KeepRecent(<\w+>)?|KeepClosed|RecentlyClosed\.Remember)\(", RegexOptions.CultureInvariant);
@@ -1315,13 +1315,13 @@ public sealed class ToolDoorTests
     /// </summary>
     private static readonly (string File, string Member, string Why)[] SendsJudged =
     [
-        ("src/AxAutomate.Core/Broker.cs", "Send", "a workflow run's own MCP client: AxKit.exe mcp, started by the run with its secret, takes the workflow's calls, which axKit Tools judges as any client's"),
-        ("src/AxAutomate.Core/Broker.cs", "Dispose", "the same broker's input closed: nothing is sent"),
-        ("src/AxAutomate.Core/Native.cs", "Tap", "the NVDA tier of a workflow run, keys into the run's own windows; only the command line asks for it (axAutomate's window prepares every run with nvda: false)"),
-        ("src/AxAutomate.Core/Native.cs", "Send", "the NVDA tier of a workflow run, as Tap"),
-        ("src/AxAutomate.Core/Native.cs", "Type", "the NVDA tier of a workflow run, as Tap"),
-        ("src/AxAutomate.Core/Native.cs", "KeyDown", "the NVDA tier of a workflow run, as Tap: the real key-down of the step held, sent only while a window of the run is in front"),
-        ("src/AxAutomate.Core/Native.cs", "KeyUp", "the NVDA tier of a workflow run, as Tap: the release of the key the step held pressed, on every path out of the step and of the runner"),
+        ("src/AxWorkflow.Core/Broker.cs", "Send", "a workflow run's own MCP client: AxKit.exe mcp, started by the run with its secret, takes the workflow's calls, which axKit Tools judges as any client's"),
+        ("src/AxWorkflow.Core/Broker.cs", "Dispose", "the same broker's input closed: nothing is sent"),
+        ("src/AxWorkflow.Core/Native.cs", "Tap", "the NVDA tier of a workflow run, keys into the run's own windows; only the command line asks for it (axWorkflow's window prepares every run with nvda: false)"),
+        ("src/AxWorkflow.Core/Native.cs", "Send", "the NVDA tier of a workflow run, as Tap"),
+        ("src/AxWorkflow.Core/Native.cs", "Type", "the NVDA tier of a workflow run, as Tap"),
+        ("src/AxWorkflow.Core/Native.cs", "KeyDown", "the NVDA tier of a workflow run, as Tap: the real key-down of the step held, sent only while a window of the run is in front"),
+        ("src/AxWorkflow.Core/Native.cs", "KeyUp", "the NVDA tier of a workflow run, as Tap: the release of the key the step held pressed, on every path out of the step and of the runner"),
         ("src/AxChatCloud.Core/Streaming/StreamHost.cs", "WriteInput", "writes what the queue holds, which StreamHost.Write fills after the send door and CloseInput ends with nothing to send"),
         ("src/AxKit.Core/ProcessRun.cs", "RunAsync", "the input a caller gives the program this starts: ToolDoor.StartProgram at the member's top refuses the start, and so the input, in a run the user was not asked about"),
         ("src/AxMCP.Core/StdioServer.cs", "Start", "the server's input handed to McpClient, whose RequestAsync asks the send door before every request"),

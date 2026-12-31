@@ -134,9 +134,9 @@ public static class BundleWindows
     /// The top-level window, hidden or not, whose title is exactly this one once the door's words are taken off
     /// (<see cref="TitleOf"/>), in another process of this very program file (<see cref="ThisProgram.Runs"/>), and in a
     /// test run of the run's own; 0 when none. Every top-level window is walked and compared, never searched by
-    /// Windows for a whole title, since the title ends in the door's state, which changes (axClip's while its door is
+    /// Windows for a whole title, since the title ends in the door's state, which changes (axClipboard's while its door is
     /// open). The program file says which window is this copy of axKit's, since a window of any program can carry the
-    /// title (a folder named axStart in Explorer); it is no proof and guards nothing.
+    /// title (a folder named axOpen in Explorer); it is no proof and guards nothing.
     /// </summary>
     public static nint Titled(string title)
     {

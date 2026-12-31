@@ -255,7 +255,7 @@ public static class ItemQuery
     public const string NoConfiguration = "The list's list.json does not read as a list's configuration (format axkit-list 2), so the fields of its items are not known.";
 
     /// <summary>
-    /// The Archive itself beside a list (IQ-2.1), <c>..\Archive</c>, where axTask put an archived item before
+    /// The Archive itself beside a list (IQ-2.1), <c>..\Archive</c>, where axList put an archived item before
     /// 2026-12-22 and where such items stay: its items that name the list's <c>list.json</c> are the list's. Null for a
     /// folder that is an archive or has no parent.
     /// </summary>
@@ -397,7 +397,7 @@ public static class ItemQuery
 
     /// <summary>
     /// What an item's line says before its title (IQ-11.1): "open", then each field the query names with the item's
-    /// value, "Release 6.1"; axTask's window says them after the title in the query's rows.
+    /// value, "Release 6.1"; axList's window says them after the title in the query's rows.
     /// </summary>
     public static IReadOnlyList<string> Parts(Query query, QueryItem item)
     {

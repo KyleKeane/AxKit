@@ -37,15 +37,15 @@ expect said axKit Tools: read and control
 # Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Select all"}
-expect mcp axAutomate ran Select all
-expect said axAutomate ran Select all
+expect mcp axWorkflow ran Select all
+expect said axWorkflow ran Select all
 # Check: A command's name is found without regard to case
 # The label as the palette and axkit_window_commands both give it, without care for case.
 # Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"select ALL"}
 expect mcp "ran": "Select all"
-expect said axAutomate ran Select all
+expect said axWorkflow ran Select all
 
 # Check: Two commands of one name need the menu, and an unknown name is refused
 # MC-7.1: two commands of one name (Heading under Next and under Previous) need the menu.
@@ -57,7 +57,7 @@ expect mcp error: The window has several commands named Heading: give the menu t
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Heading","menu":"Navigation, Next"}
 expect mcp "ran": "Heading"
-expect said axAutomate ran Heading
+expect said axWorkflow ran Heading
 # Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"No such command"}
@@ -92,7 +92,7 @@ expect focus notes.md
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Find first","text":"second"}
 expect mcp "ran": "Find first
-expect said axAutomate ran Find first with the text second
+expect said axWorkflow ran Find first with the text second
 expect focus notes.md
 # Check: A field under the editor takes the text too, and a command with no field says the text was not used
 # MC-7.9: Go to line asks in the field under the editor; Select all asks for nothing and the answer says so.

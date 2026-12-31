@@ -5,10 +5,10 @@ using AxKit.Core.Conversion;
 namespace AxKit.Core.Reports;
 
 /// <summary>
-/// The user's reports as an axTask list (docs/axKit/reports.md RP-5): the folder, its <c>list.json</c> with the
+/// The user's reports as an axList list (docs/axKit/reports.md RP-5): the folder, its <c>list.json</c> with the
 /// fields of a report and the actions for its kinds, and each report as one item file, written before anything is
 /// sent and read again for the unsent ones. The files are of the lists' one shape (<see cref="ListConfig"/>,
-/// <see cref="FlatItem"/>; docs/axTask/forms-framework.md section 13); a list an earlier version of axKit made is
+/// <see cref="FlatItem"/>; docs/axList/forms-framework.md section 13); a list an earlier version of axKit made is
 /// converted when it is met (<see cref="EnsureList"/>), so that a report that waits in it is still sent.
 /// </summary>
 public static class ReportFiles
@@ -116,7 +116,7 @@ public static class ReportFiles
     }
 
     /// <summary>
-    /// The folder and its <c>list.json</c>, made when missing (RP-5.1): before a report is written, and before axTask
+    /// The folder and its <c>list.json</c>, made when missing (RP-5.1): before a report is written, and before axList
     /// opens the list. A list an earlier version made keeps everything the user set in it: one of the earlier shape
     /// is converted first, a copy of it kept beside the folder (AF-13.6), so that the reports that wait in it are
     /// read and sent; and its Notes, when they are still the words of an earlier version

@@ -47,7 +47,7 @@ public static class EditorKeys
         ("Word wrap", WordWrap),
     ];
 
-    // The viewer's keys (a read-only editor app, axPreview, docs/axPreview/SPEC.md AP-3.2): the shell handles them in
+    // The viewer's keys (a read-only editor app, axRead, docs/axRead/SPEC.md AP-3.2): the shell handles them in
     // read-only mode only, and the viewer's table includes Viewer instead of All.
 
     /// <summary>File → Reload: the file read again, the caret kept (AP-2.4).</summary>

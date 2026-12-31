@@ -46,7 +46,7 @@ public static class RecentPaths
 
     /// <summary>
     /// The names the recent lists have in the apps' own files (AX-5.12): an editor's recent files (axDown, axJSON,
-    /// axPreview), the recent folders (axFile, axTerminal, axChatCloud, and axTask's recent top folders) and axMedia's
+    /// axRead), the recent folders (axFile, axTerminal, axChatCloud, and axList's recent top folders) and axMedia's
     /// recent files and folders. Each settings class's property is held to this table by its tests; a new recent list
     /// joins here in the same change, so that the clear empties it and an install that keeps one is told.
     /// </summary>
@@ -112,7 +112,7 @@ public static class RecentPaths
 
     /// <summary>
     /// Options, Clear recent files and folders (AX-5.12): every app's recent lists emptied, in the files
-    /// <paramref name="appFiles"/> names (each app's own and the files of the names it had before), and Recently closed's
+    /// <paramref name="appFiles"/> names (each app's own), and Recently closed's
     /// <paramref name="closedFile"/>; the switch is left as it is. The number of entries taken out, and whether every file
     /// that held one was written.
     /// </summary>

@@ -6,10 +6,10 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// Root rule 3 for the consent file in the two windows that write it most (road-to-6.1.md Stage 3, point 2): in
-/// axChatCloud and axTask every write of an agreement (the folder's yes and its forgetting, full permission on and off,
+/// axChatCloud and axList every write of an agreement (the folder's yes and its forgetting, full permission on and off,
 /// an action of a list accepted) and every read of one that was moved off the window's thread stands inside a body that
 /// runs on the pool: the work of axChatCloud's <c>OnConsentChain</c>, one chain whose own body is a <c>ContinueWith</c>
-/// (in axChatCloud, the only place allowed), or in axTask a <c>Task.Run</c>, a <c>ContinueWith</c> or the work of the
+/// (in axChatCloud, the only place allowed), or in axList a <c>Task.Run</c>, a <c>ContinueWith</c> or the work of the
 /// item window's <c>RunWork</c>. A locked or slow consent file then freezes neither the window nor NVDA with it. The
 /// places left on the window's thread are named below, each with why. The check reads the code of a line without its
 /// comment and its strings (<see cref="WriteSites.CodeOf"/>), from the member's declaration to the call, and asks which
@@ -41,11 +41,11 @@ public sealed partial class ConsentOffThreadTests
     /// </summary>
     private static readonly (string File, string Member, string Call, int Count, string Why)[] LeftOnTheThread =
     [
-        ("src/AxTask/TaskForm.Actions.cs", "StartRun", "ListActions.Accepted", 1,
+        ("src/AxList/TaskForm.Actions.cs", "StartRun", "ListActions.Accepted", 1,
             "the question \"Run <name>?\" is the first result of the user's key; shown after an await it would come by itself, with the chime and its keys held by time (AX-6.4), a change of what the user hears and of how the keys answer"),
-        ("src/AxTask/TaskForm.Actions.cs", "StartTerminal", "ListActions.Accepted", 1,
+        ("src/AxList/TaskForm.Actions.cs", "StartTerminal", "ListActions.Accepted", 1,
             "the question \"Put <name> into axTerminal?\", for the same reason as StartRun's"),
-        ("src/AxTask/TaskForm.Actions.cs", "WhenAccepted", "ListActions.Accepted", 1,
+        ("src/AxList/TaskForm.Actions.cs", "WhenAccepted", "ListActions.Accepted", 1,
             "a run through axKit Tools: what it does belongs to the run's click, whose doors judge it and say their refusal at once; the user's own press reads in RunWork"),
     ];
 
@@ -170,13 +170,13 @@ public sealed partial class ConsentOffThreadTests
     }
 
     [Fact]
-    public void The_consent_file_is_written_off_the_windows_thread_in_axChatCloud_and_axTask()
+    public void The_consent_file_is_written_off_the_windows_thread_in_axChatCloud_and_axList()
     {
         var root = SourceTexts.RepositoryRoot();
         var seen = new List<(string File, string Member, string Call)>();
         var unheld = new List<string>();
         var offTheChain = new List<string>();
-        foreach (var folder in new[] { "src/AxChatCloud", "src/AxTask" })
+        foreach (var folder in new[] { "src/AxChatCloud", "src/AxList" })
         {
             foreach (var (file, lines) in WriteSites.Sources(root, folder))
             {
@@ -201,7 +201,7 @@ public sealed partial class ConsentOffThreadTests
             }
         }
 
-        Assert.True(unheld.Count == 0, "Root rule 3: the consent file is read or written on the window's thread here. Run it in axChatCloud's OnConsentChain, or in axTask in a Task.Run, a ContinueWith or the item window's RunWork, or, for a read that cannot wait, name it in LeftOnTheThread with why:\n" + string.Join("\n", unheld));
+        Assert.True(unheld.Count == 0, "Root rule 3: the consent file is read or written on the window's thread here. Run it in axChatCloud's OnConsentChain, or in axList in a Task.Run, a ContinueWith or the item window's RunWork, or, for a read that cannot wait, name it in LeftOnTheThread with why:\n" + string.Join("\n", unheld));
         Assert.True(offTheChain.Count == 0, "axChatCloud reads and writes the consent file as links of OnConsentChain alone, in the order the window asked for them:\n" + string.Join("\n", offTheChain));
 
         // The places this check was written for are still where it looks, so that a rename cannot make it pass empty.
@@ -212,13 +212,13 @@ public sealed partial class ConsentOffThreadTests
         Assert.Contains(("src/AxChatCloud/MainForm.Stream.cs", "ForgetFolderTrust", "FolderTrust.Forget"), seen);
         Assert.Contains(("src/AxChatCloud/MainForm.Stream.cs", "GiveFullPermission", "FullPermission.Give"), seen);
         Assert.Contains(("src/AxChatCloud/MainForm.Stream.cs", "ToggleFullPermission", "FullPermission.Withdraw"), seen);
-        Assert.Contains(("src/AxTask/TaskForm.Actions.cs", "AcceptAction", "ListActions.Accept"), seen);
+        Assert.Contains(("src/AxList/TaskForm.Actions.cs", "AcceptAction", "ListActions.Accept"), seen);
         Assert.Empty(LeftOnTheThread.Where(entry => !seen.Contains((entry.File, entry.Member, entry.Call))).Select(entry => $"{entry.File} {entry.Member} {entry.Call} (listed, no such call there now)"));
 
         // WhenAccepted keeps two reads: the user's press in RunWork, and the one left on the thread, which is the run
         // through axKit Tools alone. One read for both would pass the count above with the user's press on the thread.
-        Assert.Equal(2, seen.Count(place => place == ("src/AxTask/TaskForm.Actions.cs", "WhenAccepted", "ListActions.Accepted")));
-        var actions = File.ReadAllText(Path.Combine(root, "src", "AxTask", "TaskForm.Actions.cs")).ReplaceLineEndings("\n");
+        Assert.Equal(2, seen.Count(place => place == ("src/AxList/TaskForm.Actions.cs", "WhenAccepted", "ListActions.Accepted")));
+        var actions = File.ReadAllText(Path.Combine(root, "src", "AxList", "TaskForm.Actions.cs")).ReplaceLineEndings("\n");
         Assert.Contains("if (forToolCaller)\n        {\n            AcceptedOrAsked(action, mark, how, pressed, forToolCaller, ListActions.Accepted(AppPaths.ConsentFile, mark), act);\n            return;\n        }",
             SourceTexts.MemberOfText(actions, "private void WhenAccepted(ConfiguredAction action, string folder, string how, bool pressed, bool forToolCaller, Action act)"), StringComparison.Ordinal);
 
@@ -287,7 +287,7 @@ public sealed partial class ConsentOffThreadTests
         Assert.Contains(("src/AxKit.Forms/UpdateFlow.cs", "InstallUpdate", "Consent.Record"), seen);
         Assert.Contains(("src/AxHelp/HelpForm.cs", "AskAboutFiles", "AiFolderCheck.Accept"), seen);
         Assert.Contains(("src/AxChatCloud/MainForm.Stream.cs", "AskStreamTrust", "FolderTrust.Trust"), seen);
-        Assert.Contains(("src/AxTask/TaskForm.Actions.cs", "AcceptAction", "ListActions.Accept"), seen);
+        Assert.Contains(("src/AxList/TaskForm.Actions.cs", "AcceptAction", "ListActions.Accept"), seen);
 
         // What comes after each write, in its order. The reminder: the agreement counts for the window first, the
         // write is handed to the pool, and the caller goes on in the user's own moment, never after an await.
@@ -398,9 +398,9 @@ public sealed partial class ConsentOffThreadTests
         Assert.Contains("}, (Given: false, Full: false), read =>", SourceTexts.MemberOfText(stream, "private void StartStream(string claude)"), StringComparison.Ordinal);
         Assert.Contains("}, (Trusted: true, Forgotten: false, Full: hadFull, FullKept: hadFull), done =>", forget, StringComparison.Ordinal);
 
-        // axTask: the acceptance written for good compares the list and the items shown again when the write comes
+        // axList: the acceptance written for good compares the list and the items shown again when the write comes
         // back, as WhenAccepted does after its read; both buttons and the second press go through it.
-        var actions = File.ReadAllText(Path.Combine(root, "src", "AxTask", "TaskForm.Actions.cs")).ReplaceLineEndings("\n");
+        var actions = File.ReadAllText(Path.Combine(root, "src", "AxList", "TaskForm.Actions.cs")).ReplaceLineEndings("\n");
         var accept = Declared(actions, "private void AcceptAction(string mark, string name, Action then) => Do(async () =>");
         Assert.Contains("var list = _folder;\n        var shown = McpTarget().Identity;\n        var (ran, kept) = await RunWork(", accept, StringComparison.Ordinal);
         // Shown no longer (an add through axKit Tools that selected its new item, a key of the user's): nothing is done,

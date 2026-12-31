@@ -59,7 +59,7 @@ Press Ctrl+Shift+Apostrophe, the quote key right of the semicolon, in any progra
 "Screenshot of" and the picture's path in its message field, and the path is on the clipboard too. Type your question
 after it ("which button is the default?") and press Enter; with no question, Claude says what the window shows.
 
-No picture is taken of a window of axClip, axPass or axChatLocal, the sensitive apps: with one in front, or one lying
+No picture is taken of a window of axClipboard, axPass or axChatLocal, the sensitive apps: with one in front, or one lying
 over the window in front inside the picture, you hear the sound of a refusal and then a Windows notification, "No
 screenshot: a sensitive app's window is in the picture"; nothing is saved or sent. The notification names no app,
 since Windows keeps it with its time in the notification centre; axHelp's log names the app. What is looked at is the window in front and axKit's windows
@@ -70,7 +70,7 @@ A picture of your own goes the same way: in axHelp's window, Ctrl+D chooses it i
 terminal, `axHelp C:\Pictures\garden.jpg`. Three test pictures come with axKit's source, in `tests\fixtures\pictures`.
 
 The screenshots are kept in axHelp's folder, the twenty newest; Ctrl+O in axHelp's window opens the newest in
-axPreview, which reads the text in it without Claude.
+axRead, which reads the text in it without Claude.
 
 ## axHelp's folder and model
 
@@ -115,14 +115,14 @@ by itself at its next start, and you can say "what is in my axDown window", "wha
 Downloads folder in axFile" or "remind me on Friday to call the dentist". While every app is closed to them, nothing
 changes: Claude has none of them, and tells you where to open an app if you ask for something that needs one.
 Running a window's commands and adding tasks need that app's second switch too, axKit Tools can control this app.
-axClip, axPass and axChatLocal are sensitive apps: no tool opens one, and Claude reads one only while you have opened
+axClipboard, axPass and axChatLocal are sensitive apps: no tool opens one, and Claude reads one only while you have opened
 its window to axKit Tools from that window (Session, Open this window to axKit Tools), until the window closes or
 hides. Claude never runs the command palette, the Options menu, the axKit menu or the Window menu: those are yours,
 and it never changes a setting. Without asking you, it does only what views a window, hides or locks it, and what
 Ctrl+Z undoes in it:
 saving, exporting, the clipboard, starting a program and opening an app on a file or folder are asked of you first,
 with the full path, or not done, in words that start "Not done:"; so is what no Ctrl+Z brings back, such as clearing
-axTerminal's transcript, an Undo (in axTask, axPass and axFile the question says which step it takes back) or stopping axChatLocal's reply, and a
+axTerminal's transcript, an Undo (in axList, axPass and axFile the question says which step it takes back) or stopping axChatLocal's reply, and a
 command that opens a question of its own about dropping your work, such as an editor's New. A command that sends
 something on (a message, a key, a line or a template into a field, an expression in axCalc) is asked with what it
 sends, "It sends: ..." in the question, and that question is yours
@@ -162,7 +162,7 @@ Each menu with its commands and their keys, as the window lists them:
 
 <!-- menus: written by tools/guide-menus.ps1 from docs/axKit/window-commands.json; never edit by hand -->
 - **Session**: Hide (Escape); Quit axHelp.
-- **Actions**: Claude's working folder; Open the conversation (Enter); Open the last screenshot in axPreview (Ctrl+O); Put a picture file into the conversation (Ctrl+D).
+- **Actions**: Claude's working folder; Open the conversation (Enter); Open the last screenshot in axRead (Ctrl+O); Put a picture file into the conversation (Ctrl+D).
 - **Navigation**: Nothing to move to here yet.
 - **Context**: Nothing for the focus here yet.
 - **Options**: Check for updates at start; Clear recent files and folders; Edit app keys file; Hotkey; Keep a log of events; Keep recent files and folders; Keep the conversation ready in the background; Open the sounds folder; Say why a command is refused; Word said before a question; Conversation model (Balanced (Sonnet), Fast (Haiku), Strongest (Opus)); Developer (Detailed log, Open settings file); General (Start with Windows); Text (Entry sounds, Font, Larger text (Ctrl+Plus), Say new line, Smaller text (Ctrl+Minus), Sound on headings, Sound on opening a window, Windows text size); Theme (Edit theme file, Reload theme, Theme on).

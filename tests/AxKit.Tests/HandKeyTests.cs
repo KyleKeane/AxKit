@@ -17,7 +17,7 @@ public sealed partial class HandKeyTests
     /// <summary>The files that still type key names, with how many; empty when every text is made from the tables.</summary>
     private static readonly Dictionary<string, int> StillByHand = new()
     {
-        ["src/AxAutomate/HelpText.cs"] = 1,
+        ["src/AxWorkflow/HelpText.cs"] = 1,
         ["src/AxCalc/HelpText.cs"] = 3,
         ["src/AxChatCloud.Core/StartupOptions.cs"] = 1,
         ["src/AxChatCloud/HelpText.cs"] = 23,
@@ -25,7 +25,7 @@ public sealed partial class HandKeyTests
         ["src/AxChatCloud/MainForm.PutAway.cs"] = 1,
         // One of axKit's: Alt+F4.
         ["src/AxChatCloud/MainForm.Ui.cs"] = 1,
-        ["src/AxClip/HelpText.cs"] = 1,
+        ["src/AxClipboard/HelpText.cs"] = 1,
         ["src/AxDown/HelpText.cs"] = 5,
         // NVDA's own key for the status bar in its laptop layout, NVDA+Shift+End: NVDA's, in no table of axKit's.
         ["src/AxFile/HelpText.cs"] = 1,
@@ -39,7 +39,7 @@ public sealed partial class HandKeyTests
         // The rule's line for a text names Alt+Enter and Alt+Shift+Enter (AX-8.19).
         ["src/AxKit.Core/BundleHelp.cs"] = 32,
         ["src/AxKit.Core/ListOptions.cs"] = 2,
-        // axClip's Paste question names the key that goes to the window in front,
+        // axClipboard's Paste question names the key that goes to the window in front,
         // Ctrl+V, that program's paste key and not one of axKit's tables (MC-7.3a).
         ["src/AxKit.Core/Mcp/McpRun.cs"] = 1,
         ["src/AxKit.Core/Mcp/McpTools.cs"] = 1,
@@ -50,15 +50,15 @@ public sealed partial class HandKeyTests
         ["src/AxKit.Forms/TextEditorForm.Viewer.cs"] = 1,
         ["src/AxKit.Forms/TextEditorForm.cs"] = 4,
         ["src/AxPass/HelpText.cs"] = 1,
-        ["src/AxPreview.Core/PictureText.cs"] = 1,
-        ["src/AxPreview.Core/Renderers.cs"] = 1,
-        ["src/AxPreview/HelpText.cs"] = 5,
+        ["src/AxRead.Core/PictureText.cs"] = 1,
+        ["src/AxRead.Core/Renderers.cs"] = 1,
+        ["src/AxRead/HelpText.cs"] = 5,
         ["src/AxProcess/HelpText.cs"] = 3,
         ["src/AxProcess.Core/ProcessEnd.cs"] = 2,
-        ["src/AxStart/HelpText.cs"] = 1,
-        ["src/AxTask.Core/ListActions.cs"] = 5,
-        ["src/AxTask/HelpText.cs"] = 2,
-        ["src/AxTask/TaskForm.Commands.cs"] = 1,
+        ["src/AxOpen/HelpText.cs"] = 1,
+        ["src/AxList.Core/ListActions.cs"] = 5,
+        ["src/AxList/HelpText.cs"] = 2,
+        ["src/AxList/TaskForm.Commands.cs"] = 1,
         ["src/AxTemplate.Core/TemplateMatch.cs"] = 1,
         ["src/AxTemplate/HelpText.cs"] = 3,
         ["src/AxTerminal/HelpText.cs"] = 15,

@@ -11,7 +11,7 @@ namespace AxKit.Core;
 /// </summary>
 public enum WithheldReason
 {
-    /// <summary>A setting kept for the user, which only the user changes (mcp.md MC-7.0, settings are the user's): the Options menu whole, every toggle, a hotkey, Start with Windows, and a command outside Options that only changes a kept setting (axFile's bookmarks, axMedia's speed, axMCP's Undo of Your servers, axTerminal's shells, axTask's top folder, axChatCloud's trust of a folder and its settings of Claude Code).</summary>
+    /// <summary>A setting kept for the user, which only the user changes (mcp.md MC-7.0, settings are the user's): the Options menu whole, every toggle, a hotkey, Start with Windows, and a command outside Options that only changes a kept setting (axFile's bookmarks, axMedia's speed, axMCP's Undo of Your servers, axTerminal's shells, axList's top folder, axChatCloud's trust of a folder and its settings of Claude Code).</summary>
     Setting,
 
     /// <summary>The bundle's Window and axKit menus whole: what they hold reaches past the window (another app started, every window closed, another window brought to the front); a tool's ways across the apps are axkit_windows and axkit_open, which ask each app's door.</summary>
@@ -44,22 +44,22 @@ public enum WithheldReason
     /// <summary>Makes, renames, changes, archives or copies a template, or undoes such a change: a template is the user's own text (axTemplate TP-D7).</summary>
     Template,
 
-    /// <summary>Hands on a protected value: axPass's copy of a password or a user name, which puts it where any program reads it (mcp.md MC-4.1), or an axTask action that has a hidden field.</summary>
+    /// <summary>Hands on a protected value: axPass's copy of a password or a user name, which puts it where any program reads it (mcp.md MC-4.1), or an axList action that has a hidden field.</summary>
     Secret,
 
     /// <summary>What axChatCloud answers yes by itself to Claude Code's permission questions, never set or answered through axKit Tools (axChatCloud FR-14.6, FR-14.7).</summary>
     Permission,
 
-    /// <summary>The signed approval of an outside report and its passphrase (axTask OR-5.4).</summary>
+    /// <summary>The signed approval of an outside report and its passphrase (axList OR-5.4).</summary>
     Approval,
 
-    /// <summary>A question whose every answer is the user's own decision about his priorities, which a run's default button would answer (axTask's Review due items, TK-4.12).</summary>
+    /// <summary>A question whose every answer is the user's own decision about his priorities, which a run's default button would answer (axList's Review due items, TK-4.12).</summary>
     UsersDecision,
 
-    /// <summary>What it does cannot be shown whole in the question: axAutomate's Run plays every step of a workflow, a command line among them; axPass's Open URL sends an address the question does not name.</summary>
+    /// <summary>What it does cannot be shown whole in the question: axWorkflow's Run plays every step of a workflow, a command line among them; axPass's Open URL sends an address the question does not name.</summary>
     NotShownWhole,
 
-    /// <summary>In a sensitive app, whatever its door: takes away for good, with no undo, what the user keeps (axClip's Clear history and Remove, axChatLocal's Forget the kept key).</summary>
+    /// <summary>In a sensitive app, whatever its door: takes away for good, with no undo, what the user keeps (axClipboard's Clear history and Remove, axChatLocal's Forget the kept key).</summary>
     GoneForGood,
 
     /// <summary>Ends a program and every process it started (axChatLocal's Stop the server), whatever the door.</summary>

@@ -172,7 +172,7 @@ public static partial class LogNames
     /// <summary>
     /// A path inside axKit's own folders (<see cref="AppPaths.SettingsFolder"/>, <see cref="AppPaths.LocalFolder"/>, the
     /// program's folder): the folder by its name, then what axKit names itself as it is, a file or folder directly in
-    /// one of them or a file directly in <c>logs</c> ("axKit's settings folder, axTask.json"); deeper, where a name can be
+    /// one of them or a file directly in <c>logs</c> ("axKit's settings folder, axList.json"); deeper, where a name can be
     /// the user's (a recording saved under a name typed, a report named after its title, a sound put in
     /// <c>sounds</c>), the first folder and then the last part's kind and length ("axKit's local folder, recordings, a
     /// .vt file, its name 12 characters"). Null for any other path. Read at each call, so that nothing here runs before

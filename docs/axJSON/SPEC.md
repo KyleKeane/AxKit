@@ -132,7 +132,7 @@ otherwise. Native fields mean NVDA reads them by itself, and the caret cannot le
 ### AJ-5 Options: choosing in place of typing
 
 For a file axJSON has an options table for, a value that is one of a few is chosen from a list, and an object's
-missing members are added from a list that says what each is (docs/axTask/forms-framework.md section 12, the
+missing members are added from a list that says what each is (docs/axList/forms-framework.md section 12, the
 maintainer's wish of 2026-11-21: "a linked json that has allowed options", "a very simple options schema"). A table is
 names and choices and nothing that validates: no file is refused, nothing is marked wrong, and a place the table does
 not know has nothing to offer. JSON Schema stays a non-goal (G3).
@@ -144,7 +144,7 @@ not know has nothing to offer. JSON Schema stays a non-goal (G3).
   `key`, `required` and `hidden`). axJSON has the table for a document whose root's `"format"` is `axkit-list 2`.
   The table is written out as `docs/axKit/axkit-list 2.options.json` (the format `axkit-options 1`) for a program
   that is not axKit; a test holds the file to the table, and tests hold the table to what the readers take
-  (`ListOptionsTests`, axTask's `ListActionsTests`).
+  (`ListOptionsTests`, axList's `ListActionsTests`).
 - AJ-5.1b **The keys are Ctrl with a letter** (the maintainer's decision of 2026-11-30 that Alt+Up and Alt+Down
   move in every list and text, so that axJSON's own moves, AJ-6, have the four Alt arrows; the free keys chosen
   from the key map, bundle AX-8.18 rule 2, Ctrl with a letter acts on what you are on, Ctrl and Shift with it its
@@ -182,7 +182,7 @@ not know has nothing to offer. JSON Schema stays a non-goal (G3).
 - AJ-5.4 **An item's options come through its link.** A document whose root has `"schema"` with a plain file name
   (an item of a list, `"schema": "list.json"`) gets its table from the file of that name beside it, when that is a
   list's configuration: the Title, and each field the list names with its type said; a choice offers the list's
-  options, a check true and false. It is the link axTask reads the item through (AF-12.4). The link is followed
+  options, a check true and false. It is the link axList reads the item through (AF-12.4). The link is followed
   only as a file name in the document's own folder, only on a drive of this computer (the window never waits on a
   network), only for a file of at most 1 MB, and only to read it; a name with a path in it is not followed. A value
   the list does not name (kept, AF-11.3) has no options.
@@ -315,7 +315,7 @@ edit control holds it, every input is accepted without an exception, and the rep
 ## 8. Status
 
 Built: raw mode (AJ-1, AJ-2.1 to AJ-2.3, AJ-2.5, AJ-4) on the shared editor shell; the options (AJ-5), for a list's
-configuration of axTask and for an item of a list, from the bundle's table `AxKit.Core/ListOptions`, with the window
+configuration of axList and for an item of a list, from the bundle's table `AxKit.Core/ListOptions`, with the window
 script `07-options.txt`; the moves and jumps by value (AJ-6), with the window script `08-moves-and-jumps.txt` and
 `JsonMovePropertyTests`, which holds every move against a model. Add a member's mnemonic is A (M is the Move
 submenu's). Not built: structured mode (AJ-3, AJ-3.5 with it) and the caret's path (AJ-2.4); what AJ-5.6 leaves open

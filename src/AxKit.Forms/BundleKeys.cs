@@ -190,12 +190,12 @@ public static class BundleKeys
     /// </summary>
     public static readonly IReadOnlyList<(string Name, Keys Key)> SystemWide =
     [
-        ("axStart's search field", Keys.Control | Keys.Shift | Keys.Space),
-        ("axStart's add a task, axTask's form Add a task", Keys.Control | Keys.Shift | Keys.OemPeriod),
-        ("axStart's run an automation, said as soon to come", Keys.Control | Keys.Shift | Keys.OemQuestion),
+        ("axOpen's search field", Keys.Control | Keys.Shift | Keys.Space),
+        ("axOpen's add a task, axList's form Add a task", Keys.Control | Keys.Shift | Keys.OemPeriod),
+        ("axOpen's run an automation, said as soon to come", Keys.Control | Keys.Shift | Keys.OemQuestion),
         ("axHelp's conversation", Keys.Control | Keys.Shift | Keys.OemSemicolon),
         ("axHelp's screenshot", Keys.Control | Keys.Shift | Keys.OemQuotes),
-        ("axClip's search field", Keys.Control | Keys.Shift | Keys.Oemcomma),
+        ("axClipboard's search field", Keys.Control | Keys.Shift | Keys.Oemcomma),
         ("axTemplate's search field, with the selected text", Keys.Control | Keys.Shift | Keys.OemCloseBrackets),
         ("axTemplate's replace at once", Keys.Control | Keys.Shift | Keys.OemOpenBrackets),
         ("axTemplate's new template from the selected text or word", Keys.Control | Keys.Shift | Keys.OemPipe),
@@ -242,7 +242,7 @@ public static class BundleKeys
             Keys.OemPipe => "Backslash",
             Keys.Back => "Backspace",
             // The enumeration gives Page Down its other name, Next, and Page Up as one word (in the command inventory,
-            // axStart's and axClip's Page down would otherwise read "Next").
+            // axOpen's and axClipboard's Page down would otherwise read "Next").
             Keys.PageDown => "Page Down",
             Keys.PageUp => "Page Up",
             >= Keys.D0 and <= Keys.D9 => ((char)('0' + (code - Keys.D0))).ToString(),

@@ -21,7 +21,7 @@ public static class CommandLineText
             }
             else if (args[i] is "--selection" or "--search-key" && i + 1 < args.Count)
             {
-                // The launch sequence's test-run doors (axHelp's, axClip's) carry words in place of a selection;
+                // The launch sequence's test-run doors (axHelp's, axClipboard's) carry words in place of a selection;
                 // refused outside a test run, a start typed by hand still reaches the start line.
                 parts.Add($"<words, {args[++i].Length} characters>");
             }
@@ -54,7 +54,7 @@ public static class CommandLineText
     /// <summary>
     /// What the log keeps of the message about a command line an app cannot start on (AppHost.BadCommandLine): the
     /// message for a standard app; for a sensitive one fixed words, since the message can repeat the arguments
-    /// (axChatLocal's connection title, axClip's unknown argument). The message itself is shown either way.
+    /// (axChatLocal's connection title, axClipboard's unknown argument). The message itself is shown either way.
     /// </summary>
     public static string ForBadLine(bool sensitive, string message) =>
         sensitive ? "the message is shown and not written" : message;

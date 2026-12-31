@@ -147,7 +147,7 @@ public sealed class MarksTests
     [Fact]
     public void A_Shift_key_whose_range_reaches_no_row_that_can_be_marked_is_known_before_anything_changes()
     {
-        // Two lists, an item, two lists: as in axTask's top level beside a list's items.
+        // Two lists, an item, two lists: as in axList's top level beside a list's items.
         IReadOnlyList<MarkRow> rows = [new("l1", "L1", CanMark: false), new("l2", "L2", CanMark: false), new("i", "I"), new("l3", "L3", CanMark: false), new("l4", "L4", CanMark: false)];
         var marks = new Marks();
 

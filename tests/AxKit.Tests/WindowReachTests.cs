@@ -21,8 +21,8 @@ public sealed class WindowReachTests
         [Path.Combine("src", "AxKit.Forms", "BundleWindows.cs")] = "the one place, filtered by RunMembership",
         // The runner, not a window: Adopt joins a process only through its pipe with the run's secret, which no window
         // outside the run accepts; the windows of one process it started itself (ShownWindow); the run's own desktop.
-        [Path.Combine("src", "AxAutomate.Core", "Run.cs")] = "the runner: the run's secret decides",
-        [Path.Combine("src", "AxAutomate.Core", "Native.cs")] = "the runner: a process it started, or its own desktop",
+        [Path.Combine("src", "AxWorkflow.Core", "Run.cs")] = "the runner: the run's secret decides",
+        [Path.Combine("src", "AxWorkflow.Core", "Native.cs")] = "the runner: a process it started, or its own desktop",
         // Whether NVDA runs, for a report's lines: read, never messaged.
         [Path.Combine("src", "AxKit.Forms", "ReportFlow.cs")] = "reads whether NVDA runs",
         // axProcess is the list of every process on the computer; what it ends is the entry the user chose.

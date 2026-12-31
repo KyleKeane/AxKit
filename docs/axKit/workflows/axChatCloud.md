@@ -143,7 +143,7 @@ Starts with: Open axChatCloud with the folder st.
     You hear: Attention.
 6. Press Down.
 7. Press Ctrl+Enter (Send the message).
-    You hear: axAutomate ran Clear the conversation. The conversation is cleared when Claude is done.
+    You hear: axWorkflow ran Clear the conversation. The conversation is cleared when Claude is done.
 
 ## Keep the conversation when the assistant asks to clear it, and clear it yourself
 
@@ -179,7 +179,7 @@ Starts with: Open axChatCloud with the folder cl.
     You hear: Attention.
 2. Press Down.
 3. Press Ctrl+Enter (Send the message).
-    You hear: axAutomate ran Clear the conversation.
+    You hear: axWorkflow ran Clear the conversation.
     You hear: Conversation cleared.
 
 ### Finish typing a message while an AI assistant's request waits

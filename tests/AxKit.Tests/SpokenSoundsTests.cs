@@ -3,7 +3,7 @@ using AxKit.Core.Audio;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The recorded voices axKit carries (docs/axStart/SPEC.md AS-4.4, <see cref="SpokenSounds"/>): each recording is in the
+/// The recorded voices axKit carries (docs/axOpen/SPEC.md AS-4.4, <see cref="SpokenSounds"/>): each recording is in the
 /// program, reads, and comes out in the one shape the sound devices play, with a length a short sentence has; a user's
 /// file of the same name replaces it, so each name is one of the custom sounds' names (AX-7.12).
 /// </summary>
@@ -39,7 +39,7 @@ public sealed class SpokenSoundsTests
         Assert.Throws<InvalidOperationException>(() => SpokenSounds.Read("no-such-recording"));
     }
 
-    /// <summary>The voice of adding a task went when Ctrl+Shift+Period got its work (axTask's SPEC TK-10): neither the recording nor its custom sound's name is left.</summary>
+    /// <summary>The voice of adding a task went when Ctrl+Shift+Period got its work (axList's SPEC TK-10): neither the recording nor its custom sound's name is left.</summary>
     [Fact]
     public void The_voice_of_adding_a_task_is_gone()
     {

@@ -14,8 +14,8 @@ public sealed class FilteredListsTests
     private static readonly string[] Ranked =
     [
         Path.Combine("src", "AxKit.Core", "Palette.cs"),
-        Path.Combine("src", "AxStart.Core", "ProgramMatch.cs"),
-        Path.Combine("src", "AxClip.Core", "ClipHistory.cs"),
+        Path.Combine("src", "AxOpen.Core", "ProgramMatch.cs"),
+        Path.Combine("src", "AxClipboard.Core", "ClipHistory.cs"),
         Path.Combine("src", "AxFile.Core", "FileSettings.cs"),
         Path.Combine("src", "AxTemplate.Core", "TemplateMatch.cs"),
     ];
@@ -24,7 +24,7 @@ public sealed class FilteredListsTests
     private static readonly IReadOnlyDictionary<string, string> Exceptions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
         [Path.Combine("src", "AxKit.Core", "ListArrange.cs")] = "the item window's Filter shows what passes in the list's own sort order; an item list never filters by typing (2026-12-20)",
-        [Path.Combine("src", "AxTask.Core", "Projects.cs")] = "axTask's search across projects is asked for, not filtered as typed; its hits stay by place, list and title",
+        [Path.Combine("src", "AxList.Core", "Projects.cs")] = "axList's search across projects is asked for, not filtered as typed; its hits stay by place, list and title",
     };
 
     [Fact]

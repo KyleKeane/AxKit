@@ -12,19 +12,19 @@
   .\run.ps1 -App json C:\x\settings.json     # axJSON on that file
   .\run.ps1 -App terminal C:\src\myproject   # axTerminal with a shell in that folder
   .\run.ps1 -App media C:\Music\Dune         # axMedia on the folder's sound and video files
-  .\run.ps1 -App preview C:\notes\README.md  # axPreview on the file, read-only
-  .\run.ps1 -App start                       # axStart, the launcher: its field shown; it keeps running
+  .\run.ps1 -App read C:\notes\README.md     # axRead on the file, read-only
+  .\run.ps1 -App open                        # axOpen, the launcher: its field shown; it keeps running
   .\run.ps1 -App process                     # axProcess
-  .\run.ps1 -App task C:\my\tasks            # axTask on a folder of lists
+  .\run.ps1 -App list C:\my\tasks            # axList on a folder of lists
   .\run.ps1 -App pass C:\Vault\mine.kdbx     # axPass on a KeePass database
   .\run.ps1 -App calc                        # axCalc, the calculator
-  .\run.ps1 -App clip                        # axClip, the clipboard history
+  .\run.ps1 -App clipboard                   # axClipboard, the clipboard history
   .\run.ps1 -NoBuild                         # skip the build, just start
   .\run.ps1 -Test                            # run the unit tests instead (test.ps1: every test project, in Release, without the slow set)
 
   If PowerShell refuses to run scripts: powershell -ExecutionPolicy Bypass -File .\run.ps1
   Close a running axKit window first: the build writes into the folder it holds open. What runs in the background from
-  the same folder is ended before the build: axStart, axClip, axHelp with its hidden conversation, axTemplate's
+  the same folder is ended before the build: axOpen, axClipboard, axHelp with its hidden conversation, axTemplate's
   launcher, and a broker of axKit Tools whose Claude Code has ended; the background apps and the launcher are started
   hidden after it, whether they ran before or not.
 
@@ -43,8 +43,8 @@ param(
     # axChatCloud's project folder (default: the current folder), axDown's file (default: docs\axDown\tutorial.md),
     # axJSON's file (default: an empty document),
     # axTerminal's folder, axFile's folder
-    # or file (default: the last folder opened), axMedia's file or folder (default: an empty queue), or axPreview's
-    # file (default: an empty window), axTask's folder or axPass's database (default: the last one). axStart, axProcess, axCalc and axClip take none.
+    # or file (default: the last folder opened), axMedia's file or folder (default: an empty queue), or axRead's
+    # file (default: an empty window), axList's folder or axPass's database (default: the last one). axOpen, axProcess, axCalc and axClipboard take none.
     [Parameter(Position = 0)]
     [Alias('Project')]
     [string]$Path,
@@ -82,14 +82,14 @@ $dotnet = ([xml](Get-Content (Join-Path $root 'Directory.Build.props') -Raw)).Pr
 $exe = Join-Path $root "src\AxKit\bin\Debug\$dotnet-windows\AxKit.exe"
 
 if (-not $NoBuild) {
-    # The background apps started from this build, axStart, axClip and axHelp (and axDescribe before 5.7.0), keep running after every
+    # The background apps started from this build, axOpen, axClipboard and axHelp, keep running after every
     # window has closed, and hold the folder the build writes into: each is ended before the build and started again,
-    # hidden, from the new one after, so that the hotkey runs the new code (asked 2026-10-23). axStart keeps no unsaved
-    # state; axClip's history is in memory unless it is kept, and starts empty again; axHelp keeps
+    # hidden, from the new one after, so that the hotkey runs the new code (asked 2026-10-23). axOpen keeps no unsaved
+    # state; axClipboard's history is in memory unless it is kept, and starts empty again; axHelp keeps
     # its settings in its file.
     $background = @(Get-CimInstance Win32_Process -Filter "Name = 'AxKit.exe'" |
-        Where-Object { $_.ExecutablePath -eq $exe -and $_.CommandLine -match '\s(start|clip|help|describe)(\s|$)' } |
-        ForEach-Object { [pscustomobject]@{ Id = $_.ProcessId; Verb = [regex]::Match($_.CommandLine, '\s(start|clip|help|describe)(\s|$)').Groups[1].Value } })
+        Where-Object { $_.ExecutablePath -eq $exe -and $_.CommandLine -match '\s(open|clipboard|help)(\s|$)' } |
+        ForEach-Object { [pscustomobject]@{ Id = $_.ProcessId; Verb = [regex]::Match($_.CommandLine, '\s(open|clipboard|help)(\s|$)').Groups[1].Value } })
     foreach ($process in $background) {
         Write-Host "Ending axKit $($process.Verb) (process $($process.Id)), which holds the build folder; the background apps start again after the build."
         Stop-Process -Id $process.Id -Force
@@ -150,7 +150,7 @@ if (-not $NoBuild) {
         }
         Write-Host "Or start what is already built, without building: .\run.ps1 -NoBuild"
         # The background apps ended above run again, from the build that is there: the hotkeys never stay dead.
-        foreach ($verb in @($background | ForEach-Object Verb | Where-Object { $_ -ne 'describe' } | Sort-Object -Unique)) {
+        foreach ($verb in @($background | ForEach-Object Verb | Sort-Object -Unique)) {
             Start-Process -FilePath $exe -ArgumentList $verb, '--hidden' -WindowStyle Hidden
         }
         if ($templateLauncher.Count -gt 0) {
@@ -171,14 +171,14 @@ if (-not (Test-Path $exe)) {
     exit 1
 }
 
-# The background apps, axStart, axClip and axHelp, run after every start from here, whether they ran before or not
+# The background apps, axOpen, axClipboard and axHelp, run after every start from here, whether they ran before or not
 # (asked 2026-11-15): each that is not running from this build is started hidden, so that its hotkey works and runs
 # the code just built; after a failed build too, from the build that is there. The app being started itself is left
 # to the lines below.
 $runningVerbs = @(Get-CimInstance Win32_Process -Filter "Name = 'AxKit.exe'" |
     Where-Object { $_.ExecutablePath -eq $exe } |
-    ForEach-Object { [regex]::Match($_.CommandLine, '\s(start|clip|help)(\s|$)').Groups[1].Value })
-foreach ($verb in 'start', 'clip', 'help') {
+    ForEach-Object { [regex]::Match($_.CommandLine, '\s(open|clipboard|help)(\s|$)').Groups[1].Value })
+foreach ($verb in 'open', 'clipboard', 'help') {
     if ($verb -ne $App -and $runningVerbs -notcontains $verb) {
         Write-Host "Starting axKit $verb in the background, hidden."
         Start-Process -FilePath $exe -ArgumentList $verb, '--hidden' -WindowStyle Hidden

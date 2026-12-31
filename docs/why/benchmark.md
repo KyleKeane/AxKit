@@ -881,7 +881,7 @@ Not reached yet, level 0: 3 tasks.
 ### teaching.slides.make: Make a presentation every student can follow
 
 - Level: 1, A part.
-- Path, for the part: Read a PowerPoint presentation slide by slide (axPreview). The part: Checking what each slide of a presentation says.
+- Path, for the part: Read a PowerPoint presentation slide by slide (axRead). The part: Checking what each slide of a presentation says.
 - Keys pressed: 3.
 - Heard: 1 announcement, 5 words at the least.
 - Estimated time: about 3 seconds.
@@ -1102,22 +1102,22 @@ Not reached yet, level 0: 5 tasks.
 
 For each app, how many of its workflows have no goal on any task's path.
 
-- axAutomate: 7 of 7 workflows.
 - axCalc: 5 of 5 workflows.
 - axChatCloud: 55 of 55 workflows.
 - axChatLocal: 17 of 17 workflows.
-- axClip: 6 of 6 workflows.
+- axClipboard: 6 of 6 workflows.
 - axDown: 25 of 28 workflows.
 - axFile: 17 of 19 workflows.
 - axHelp: 4 of 4 workflows.
 - axJSON: 7 of 7 workflows.
 - axKit Tools: 16 of 16 workflows.
+- axList: 34 of 34 workflows.
 - axMCP: 4 of 4 workflows.
 - axMedia: 7 of 9 workflows.
+- axOpen: 9 of 9 workflows.
 - axPass: 6 of 6 workflows.
-- axPreview: 7 of 8 workflows.
 - axProcess: 7 of 7 workflows.
-- axStart: 9 of 9 workflows.
-- axTask: 34 of 34 workflows.
+- axRead: 7 of 8 workflows.
 - axTemplate: 7 of 7 workflows.
 - axTerminal: 15 of 16 workflows.
+- axWorkflow: 7 of 7 workflows.

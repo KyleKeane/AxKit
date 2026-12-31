@@ -148,7 +148,7 @@ public static class AiDocumentation
     /// <summary>An app's user guide as AxKit.Core.csproj embeds it (<c>Guide.axFile.md</c>); null for an app whose guide is not embedded, which <c>AiDocumentationTests</c> fails on.</summary>
     public static string? Guide(App app) => Embedded("Guide." + app.Name + ".md");
 
-    /// <summary>The page of axKit Tools' goals (<c>docs/axKit/workflows/axkit-tools.md</c>), AxAutomate.Core's <c>Reference.PageName</c> of its group.</summary>
+    /// <summary>The page of axKit Tools' goals (<c>docs/axKit/workflows/axkit-tools.md</c>), AxWorkflow.Core's <c>Reference.PageName</c> of its group.</summary>
     public const string ToolsPage = "axkit-tools";
 
     /// <summary>
@@ -161,7 +161,7 @@ public static class AiDocumentation
     /// <summary>
     /// The workflow pages of the groups as AxKit.Core.csproj embeds them (<c>Workflows.axFile.md</c>), in the order
     /// of <see cref="Dispatch.Apps"/> and then the page of axKit Tools and the NVDA-only page (the page names of
-    /// AxAutomate.Core's <c>Reference.PageName</c>): each page's name, the words the index names its goals by, and its
+    /// AxWorkflow.Core's <c>Reference.PageName</c>): each page's name, the words the index names its goals by, and its
     /// text. Found by trying each name, never by listing the resources; a group without a page is left out.
     /// </summary>
     public static IReadOnlyList<(string Page, string Goals, string Text)> WorkflowPages()

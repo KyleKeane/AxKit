@@ -34,7 +34,7 @@ every place in full: `docs/axKit/data-map.md`; every call in full: `docs/axKit/o
 - Personal: no: the program file's path.
 - Protection: the settings door (ToolDoor.SettingsCheck) before the key is opened; the Store's copy uses its startup task instead.
 - Kept: until the user turns Start with Windows off.
-- Also written by: axStart, axClip and axTemplate.
+- Also written by: axOpen, axClipboard and axTemplate.
 
 Besides, axHelp writes what every app writes: app-settings, bundle-settings, recently-closed, ai-help-settings, tools-settings, app-keys, theme, sounds-names, unreadable-settings-copy, consent, reports, reports-settings, log, event-log, tools-log, list-copies, ai-working-folder, claude-code-files, updates, old-program-files, store-first-start and earlier-folders.
 

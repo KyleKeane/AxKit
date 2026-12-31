@@ -4,7 +4,7 @@
 # a notice, a password typed twice, which Ctrl+Z does not bring back, Session, Back up now and Show backups in axFile,
 # a new group, a group renamed in KeePassXC's own window, a group moved to the Recycle Bin, an entry deleted for good
 # there), "The window" (Enter opens a group, Backspace goes back up; Right and Left in the fields are the navigator's,
-# heard in axTask's 01-navigate-and-fields) and
+# heard in axList's 01-navigate-and-fields) and
 # "Using a password" (Ctrl+U on a URL that is no web address opens nothing); SPEC PW-4.5, PW-6, PW-7. The database is made
 # here by KeePassXC's own tool, the master password and every value a test value. The copies (Ctrl+B, Ctrl+C) stay
 # with the NVDA pass, since they would change the clipboard of whoever runs this, and Ctrl+U on a web address is not

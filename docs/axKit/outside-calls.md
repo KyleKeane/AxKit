@@ -197,10 +197,10 @@ Calls (1):
 #### Windows
 
 - **What**: Windows itself: the shell (File Explorer's parts) and Windows' own programs by their full paths.
-- **How**: ShellExecute with a file (the shell opens it with the program Windows has for it, or shows its Open with dialog), a web address (the default browser) or the verb `properties`; the shell's context menu interface IContextMenu for the Windows menu and the shell's own commands; the Open with dialog `SHOpenWithDialog`; `explorer.exe` for File Explorer; `ms-windows-store:` for axKit's page in the Microsoft Store app and `ms-settings:` for Windows' Startup apps page in the Settings app (the Store's copy, AX-13); `powershell.exe` for the installer's `install.ps1` and for axPreview's own script that asks Windows' text reader (`Windows.Media.Ocr`) for the text in a picture (docs/axPreview/SPEC.md AP-D11); the Service Control Manager to start a service.
+- **How**: ShellExecute with a file (the shell opens it with the program Windows has for it, or shows its Open with dialog), a web address (the default browser) or the verb `properties`; the shell's context menu interface IContextMenu for the Windows menu and the shell's own commands; the Open with dialog `SHOpenWithDialog`; `explorer.exe` for File Explorer; `ms-windows-store:` for axKit's page in the Microsoft Store app and `ms-settings:` for Windows' Startup apps page in the Settings app (the Store's copy, AX-13); `powershell.exe` for the installer's `install.ps1` and for axRead's own script that asks Windows' text reader (`Windows.Media.Ocr`) for the text in a picture (docs/axRead/SPEC.md AP-D11); the Service Control Manager to start a service.
 - **What it reaches**: nothing on the network by itself; the browser, the program Windows picks for a file, a shell extension or a service then act on their own.
 - **Documentation**: https://learn.microsoft.com/windows/win32/shell/launch; https://learn.microsoft.com/windows/win32/api/shobjidl_core/nn-shobjidl_core-icontextmenu; https://learn.microsoft.com/windows/win32/services/starting-a-service.
-- **Apps**: every window (links, Show in File Explorer, updates); axFile; axPreview; axProcess.
+- **Apps**: every window (links, Show in File Explorer, updates); axFile; axRead; axProcess.
 
 Calls (15):
 
@@ -224,50 +224,50 @@ Calls (15):
   Code: `Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });`
 - **shared by every app**, `src/AxKit.Forms/AxKitForm.cs`, in `AxKitForm.OpenInExplorer`, by `Process.Start`: opens File Explorer on a folder, or with a file selected, for Show in File Explorer; Windows' own program by its full path.
   Code: `Process.Start(new ProcessStartInfo(SystemPrograms.Explorer, arguments) { UseShellExecute = false })?.Dispose();`
-- **shared by every app**, `src/AxKit.Forms/TextEditorForm.Viewer.cs`, in `TextEditorForm.OpenInWindowsProgram`, by `Process.Start`: opens the viewed file with the program Windows has for it (axPreview's Open with Windows default, AP-7.3), through the Windows shell; never a file that would run (security rule SR-71).
+- **shared by every app**, `src/AxKit.Forms/TextEditorForm.Viewer.cs`, in `TextEditorForm.OpenInWindowsProgram`, by `Process.Start`: opens the viewed file with the program Windows has for it (axRead's Open with Windows default, AP-7.3), through the Windows shell; never a file that would run (security rule SR-71).
   Code: `Process.Start(new ProcessStartInfo(path) { UseShellExecute = true })?.Dispose();`
 - **shared by every app**, `src/AxKit.Forms/UpdateFlow.cs`, in `UpdateFlow.OpenStorePage`, by `Process.Start`: opens axKit's page in the Microsoft Store app through the Windows shell (the ms-windows-store: address), from the Store's copy's Check for updates (AX-13.3); axKit downloads nothing.
   Code: `System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(StoreListing.PageUri) { UseShellExecute = true });`
-- **shared by every app**, `src/AxKit.Forms/WindowsOpenWith.cs`, in `WindowsOpenWith.Show`, by `SHOpenWithDialog (Windows)`: shows Windows' own Open with dialog for a file, and Windows runs the program the user picks in it (axFile's and axPreview's Open with, Choose another program).
+- **shared by every app**, `src/AxKit.Forms/WindowsOpenWith.cs`, in `WindowsOpenWith.Show`, by `SHOpenWithDialog (Windows)`: shows Windows' own Open with dialog for a file, and Windows runs the program the user picks in it (axFile's and axRead's Open with, Choose another program).
   Code: `var hr = SHOpenWithDialog(owner, in info);`
-- **axPreview**, `src/AxPreview.Core/PictureText.cs`, in `PictureText.RecognizeAsync`, by `ProcessRun.RunAsync`: Windows PowerShell by its full path, running axPreview's own script beside its logs, which asks Windows' text reader (Windows.Media.Ocr) for the text in one picture; on this computer, no network.
-  Code: `return Read(await ProcessRun.RunAsync(Start(script, picturePath), [], Timeout, cancellation).ConfigureAwait(false));`
 - **axProcess**, `src/AxProcess.Core/ServiceManager.cs`, in `ServiceManager.Start`, by `StartService (Windows)`: starts a Windows service the user chose in axProcess (Services view, Start), through the Service Control Manager; Windows runs the service's own program.
   Code: `StartService(service, 0, null) ? 0 : Marshal.GetLastWin32Error(), ErrorAlreadyRunning);`
+- **axRead**, `src/AxRead.Core/PictureText.cs`, in `PictureText.RecognizeAsync`, by `ProcessRun.RunAsync`: Windows PowerShell by its full path, running axRead's own script beside its logs, which asks Windows' text reader (Windows.Media.Ocr) for the text in one picture; on this computer, no network.
+  Code: `return Read(await ProcessRun.RunAsync(Start(script, picturePath), [], Timeout, cancellation).ConfigureAwait(false));`
 
 #### User programs
 
-- **What**: programs the user chose: one added to axFile's Open with list, by the path the user gave (a script runs through Windows PowerShell); one picked in axStart, by its name in the shell's Applications folder or its target file.
-- **How**: started through the shell with the selected entries' paths as arguments (axFile), or as the Start menu starts it, as administrator when the user asks (axStart).
+- **What**: programs the user chose: one added to axFile's Open with list, by the path the user gave (a script runs through Windows PowerShell); one picked in axOpen, by its name in the shell's Applications folder or its target file.
+- **How**: started through the shell with the selected entries' paths as arguments (axFile), or as the Start menu starts it, as administrator when the user asks (axOpen).
 - **What it reaches**: whatever the program does, with the user's rights.
-- **Documentation**: docs/axFile/SPEC.md (Open with); docs/axStart/SPEC.md.
-- **Apps**: axFile; axStart.
+- **Documentation**: docs/axFile/SPEC.md (Open with); docs/axOpen/SPEC.md.
+- **Apps**: axFile; axOpen.
 
 Calls (2):
 
 - **axFile**, `src/AxFile/FileForm.Programs.cs`, in `FileForm.RunProgram`, by `Process.Start`: starts a program the user added to Open with on the selected entries; the user's own program, by the path they gave, a script through Windows PowerShell.
   Code: `Process.Start(UserPrograms.StartInfo(program, paths))?.Dispose();`
-- **axStart**, `src/AxStart/AppsFolder.cs`, in `AppsFolder.Start`, by `Process.Start`: starts the program the user picked in axStart, by its name in the shell's Applications folder as the Start menu does, or its target file as administrator when asked.
+- **axOpen**, `src/AxOpen/AppsFolder.cs`, in `AppsFolder.Start`, by `Process.Start`: starts the program the user picked in axOpen, by its name in the shell's Applications folder as the Start menu does, or its target file as administrator when asked.
   Code: `Process.Start(info)?.Dispose();`
 
 #### List actions
 
-- **What**: a program that an action of an axTask list names: the action is written in the list's configuration, `list.json`, by the user, by another program or by an AI, and axKit checks nothing of it.
-- **How**: without a window, run to its end under a time limit, in a job that ends with the axTask window. The program is fixed in the file and found on the search path or by its full path, never in the list's own folder and never off this computer; what the selected item holds reaches it only as single arguments or as its input, never as a command line. Asked about before its first run on this computer and after every change of the action, with the program and every argument written out; Cancel is the default answer.
-- **What it reaches**: whatever the program does, with the user's rights; axKit does not know it, and the question says so. axTask's own code makes no network request.
-- **Documentation**: docs/axTask/forms-framework.md sections 3, 4 and 7; docs/axTask/SPEC.md TK-7a.
-- **Apps**: axTask.
+- **What**: a program that an action of an axList list names: the action is written in the list's configuration, `list.json`, by the user, by another program or by an AI, and axKit checks nothing of it.
+- **How**: without a window, run to its end under a time limit, in a job that ends with the axList window. The program is fixed in the file and found on the search path or by its full path, never in the list's own folder and never off this computer; what the selected item holds reaches it only as single arguments or as its input, never as a command line. Asked about before its first run on this computer and after every change of the action, with the program and every argument written out; Cancel is the default answer.
+- **What it reaches**: whatever the program does, with the user's rights; axKit does not know it, and the question says so. axList's own code makes no network request.
+- **Documentation**: docs/axList/forms-framework.md sections 3, 4 and 7; docs/axList/SPEC.md TK-7a.
+- **Apps**: axList.
 
 Calls (2):
 
 - **shared by every app**, `src/AxKit.Core/ProcessRun.cs`, in `ProcessRun.RunAsync`, by `new Process`: the one place a program is started without a window and run to its end with both outputs read; which program and why is said at each call of Run and RunAsync, in its own comment.
   Code: `using var process = new Process { StartInfo = start };`
-- **axTask**, `src/AxTask/TaskForm.Actions.cs`, in `TaskForm.RunNow`, by `ProcessRun.RunAsync`: the program an action of the list's configuration names, found on the search path or by its full path and never in the list's folder, with its arguments as a list; asked about before its first run and after every change of the action (forms-framework.md AF-7.2).
+- **axList**, `src/AxList/TaskForm.Actions.cs`, in `TaskForm.RunNow`, by `ProcessRun.RunAsync`: the program an action of the list's configuration names, found on the search path or by its full path and never in the list's folder, with its arguments as a list; asked about before its first run and after every change of the action (forms-framework.md AF-7.2).
   Code: `result = await Task.Run(() => ProcessRun.RunAsync(start, input, TimeSpan.FromSeconds(run.Seconds), stop.Token, process => job?.AddOrEnd(process)));`
 
 #### axKit
 
-- **What**: axKit itself, this very program file: a new window of an app, the restart under its own name when started through an Open with hard link, the restart after an update, a window an AI assistant asked for through axKit Tools, the windows and the server of axKit Tools of a workflow's run (axAutomate, on the run's own desktop).
+- **What**: axKit itself, this very program file: a new window of an app, the restart under its own name when started through an Open with hard link, the restart after an update, a window an AI assistant asked for through axKit Tools, the windows and the server of axKit Tools of a workflow's run (axWorkflow, on the run's own desktop).
 - **How**: a new process of this program file (or the installed `AxKit.exe` after an update) with the app's verb and path; a test run's variables go only to a window of the run (security rule SR-35).
 - **What it reaches**: nothing new: the same program.
 - **Documentation**: docs/axKit/SPEC.md AX-1, AX-2.3, AX-3, AX-9.
@@ -275,10 +275,6 @@ Calls (2):
 
 Calls (7):
 
-- **axAutomate**, `src/AxAutomate.Core/Broker.cs`, in `Broker.Start`, by `Process.Start`: AxKit.exe mcp, the server of axKit Tools, as the run's MCP client starts it, with the run's secret and folder.
-  Code: `var broker = new Broker(Process.Start(start)!);`
-- **axAutomate**, `src/AxAutomate.Core/Window.cs`, in `Window.Create`, by `CreateProcess (Windows)`: a window of a workflow's run (axAutomate's window or tools/AxAutomate), on the run's own desktop with the run's secret and folder, so that it never takes the user's keyboard or settings. 0x400 is CREATE_UNICODE_ENVIRONMENT.
-  Code: `if (!Native.CreateProcessW(null, commandLine, 0, 0, false, 0x400, environment, null, ref startup, out var info))`
 - **shared by every app**, `src/AxKit.Core/Updates/Updater.cs`, in `Updater.StartInstalled`, by `Process.Start`: starts the installed AxKit.exe again after an update, with the window's own arguments, so that the user comes back to the same app (Update and restart).
   Code: `Process.Start(start)?.Dispose();`
 - **shared by every app**, `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Open`, by `Process.Start`: starts an axKit app for the tool axkit_open of axKit Tools, this very program file with a checked verb and path, through the shell so that the new window inherits none of the broker's pipes (docs/axKit/mcp.md MC-6).
@@ -287,20 +283,24 @@ Calls (7):
   Code: `return Process.Start(info);`
 - **shared by every app**, `src/AxKit/Program.cs`, in `Program.StartedAsOpenWithLink`, by `Process.Start`: starts AxKit.exe itself with the same arguments when this process was started under an app's hard-linked name from Windows' Open with (axDown.exe), so that every window runs as AxKit.exe (AX-2.3).
   Code: `using var started = System.Diagnostics.Process.Start(start);`
-- **shared by every app**, `src/AxKit/Program.cs`, in `Program.StartHidden`, by `Process.Start`: starts AxKit.exe itself as a background app (axStart, axClip, axHelp, axTemplate's launcher), hidden, at the first start of the Store's copy after its install; at the first start after an update the launcher and each app whose startup task Windows holds as on; and the launcher with the sign-in's startup tasks (AX-13.4a, AX-13.4b, AX-13.4c).
+- **shared by every app**, `src/AxKit/Program.cs`, in `Program.StartHidden`, by `Process.Start`: starts AxKit.exe itself as a background app (axOpen, axClipboard, axHelp, axTemplate's launcher), hidden, at the first start of the Store's copy after its install; at the first start after an update the launcher and each app whose startup task Windows holds as on; and the launcher with the sign-in's startup tasks (AX-13.4a, AX-13.4b, AX-13.4c).
   Code: `using var started = System.Diagnostics.Process.Start(start);`
+- **axWorkflow**, `src/AxWorkflow.Core/Broker.cs`, in `Broker.Start`, by `Process.Start`: AxKit.exe mcp, the server of axKit Tools, as the run's MCP client starts it, with the run's secret and folder.
+  Code: `var broker = new Broker(Process.Start(start)!);`
+- **axWorkflow**, `src/AxWorkflow.Core/Window.cs`, in `Window.Create`, by `CreateProcess (Windows)`: a window of a workflow's run (axWorkflow's window or tools/AxAutomate), on the run's own desktop with the run's secret and folder, so that it never takes the user's keyboard or settings. 0x400 is CREATE_UNICODE_ENVIRONMENT.
+  Code: `if (!Native.CreateProcessW(null, commandLine, 0, 0, false, 0x400, environment, null, ref startup, out var info))`
 
 #### Workflow commands
 
-- **What**: the command line of a workflow's `run` step (a test's `git init`, `findstr`, `copy`), through Windows' own `cmd.exe`, when a workflow runs: in axAutomate's window (F5) or with tools/AxAutomate.
+- **What**: the command line of a workflow's `run` step (a test's `git init`, `findstr`, `copy`), through Windows' own `cmd.exe`, when a workflow runs: in axWorkflow's window (F5) or with tools/AxAutomate.
 - **How**: `cmd.exe /d /s /c "<command line>"` without a window, in the run's own folder, both outputs read, waited for up to 60 seconds and ended with its process tree after that.
 - **What it reaches**: whatever the command reaches, with the user's rights; the workflows of `tests/scripts` make and read files in the run's folder.
-- **Documentation**: docs/axAutomate/SPEC.md AU-3.3, AU-4.4; docs/axKit/automation.md.
-- **Apps**: axAutomate; tools/AxAutomate.
+- **Documentation**: docs/axWorkflow/SPEC.md AU-3.3, AU-4.4; docs/axKit/automation.md.
+- **Apps**: axWorkflow; tools/AxAutomate.
 
 Calls (1):
 
-- **axAutomate**, `src/AxAutomate.Core/Run.cs`, in `Run.RunCommand`, by `Process.Start`: a workflow's run step, the command line it holds, through cmd.exe in the run's own folder, waited for up to 60 s.
+- **axWorkflow**, `src/AxWorkflow.Core/Run.cs`, in `Run.RunCommand`, by `Process.Start`: a workflow's run step, the command line it holds, through cmd.exe in the run's own folder, waited for up to 60 s.
   Code: `using var process = Process.Start(start)!;`
 
 ### Pipes
@@ -309,7 +309,7 @@ Calls (1):
 
 - **What**: an AI assistant, Claude Code as an MCP client, which starts `AxKit.exe mcp` as its server; it is answered once the user has opened axKit Tools to an app (axKit menu, axKit Tools), as any program of this Windows account then is.
 - **How**: MCP's JSON-RPC, one line per message, on the server process's standard input and output; the server asks the open windows over their named pipes (`AxKit-mcp-<user>-<random>`, this Windows account only, one request and one answer a connection); every call is written to `mcp-audit.log` with its arguments hashed.
-- **What it reaches**: nothing on the network: pipes on this computer. What the AI assistant does with what it read is under its own terms. A window of axPass, axClip or axChatLocal is read only after the user opened that window to axKit Tools in it, and no tool opens one of these apps; an app that runs a program (every access layer) is started only after the user said yes in a window (MC-6.5a).
+- **What it reaches**: nothing on the network: pipes on this computer. What the AI assistant does with what it read is under its own terms. A window of axPass, axClipboard or axChatLocal is read only after the user opened that window to axKit Tools in it, and no tool opens one of these apps; an app that runs a program (every access layer) is started only after the user said yes in a window (MC-6.5a).
 - **Documentation**: https://modelcontextprotocol.io/specification; docs/axKit/mcp.md.
 - **Apps**: every window.
 
@@ -326,7 +326,7 @@ Calls (4):
 
 #### Test automation
 
-- **What**: the automation channel of a window of a workflow's run, in a run only: axAutomate's window (F5) or tools/AxAutomate, the bundle's own test driver, starts the run's windows on a desktop of the run's own with the run's secret (`AXKIT_AUTOMATION`), and each opens the pipe `axkit-auto-<process id>` for it. Never in normal use; the user's own windows never open it.
+- **What**: the automation channel of a window of a workflow's run, in a run only: axWorkflow's window (F5) or tools/AxAutomate, the bundle's own test driver, starts the run's windows on a desktop of the run's own with the run's secret (`AXKIT_AUTOMATION`), and each opens the pipe `axkit-auto-<process id>` for it. Never in normal use; the user's own windows never open it.
 - **How**: a named pipe this Windows account alone may open; the run's secret and folder are handed to the run's windows alone in their own environment, and go from it to the window's memory at its start (security rule SR-35).
 - **What it reaches**: nothing on the network.
 - **Documentation**: docs/axKit/automation.md.
@@ -334,12 +334,12 @@ Calls (4):
 
 Calls (3):
 
-- **axAutomate**, `src/AxAutomate.Core/Window.cs`, in `Window.Window`, by `UserPipe.Connect`: the automation channel of a window of the run, opened with the run's secret.
-  Code: `_pipe = AxKit.Core.UserPipe.Connect($"axkit-auto-{process.Id}", PipeDirection.InOut, connectMs)`
 - **shared by every app**, `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, by `new NamedPipeClientStream`: the one place a pipe of axKit's own is connected to, on this computer and never over the network; which pipe and why is said at each call of Connect, in its own comment. Identification: the server may learn who connected, and may not act as them.
   Code: `var pipe = new NamedPipeClientStream(".", name, direction, PipeOptions.None, TokenImpersonationLevel.Identification);`
 - **shared by every app**, `src/AxKit.Forms/AutomationChannel.cs`, in `AutomationChannel.Serve`, by `NamedPipeServerStreamAcl.Create`: the window's pipe of an automated test run only (AXKIT_AUTOMATION, set by tools/AxAutomate), which only this account may open, so that the test tool can drive the window; never opened in normal use (docs/axKit/automation.md).
   Code: `pipe ??= NamedPipeServerStreamAcl.Create($"axkit-auto-{Environment.ProcessId}", PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.None, 0, 0, UserPipe.Security());`
+- **axWorkflow**, `src/AxWorkflow.Core/Window.cs`, in `Window.Window`, by `UserPipe.Connect`: the automation channel of a window of the run, opened with the run's secret.
+  Code: `_pipe = AxKit.Core.UserPipe.Connect($"axkit-auto-{process.Id}", PipeDirection.InOut, connectMs)`
 
 ## The functions that make these calls
 
@@ -406,8 +406,6 @@ Defined in .NET, System.Diagnostics: starts a program, through the Windows shell
 
 Used in 22 places:
 
-- `src/AxAutomate.Core/Broker.cs`, in `Broker.Start`, for axKit.
-- `src/AxAutomate.Core/Run.cs`, in `Run.RunCommand`, for Workflow commands.
 - `src/AxChatCloud.Core/Streaming/StreamHost.cs`, in `StreamHost.Start`, for Claude Code.
 - `src/AxChatLocal.Core/FirewallRule.cs`, in `FirewallRule.Add`, for Windows Firewall.
 - `src/AxChatLocal.Core/ServerProcess.cs`, in `ServerProcess.Start`, for llama-server.
@@ -427,7 +425,9 @@ Used in 22 places:
 - `src/AxKit.Forms/WindowMenu.cs`, in `WindowMenu.StartKept`, for axKit.
 - `src/AxKit/Program.cs`, in `Program.StartedAsOpenWithLink`, for axKit.
 - `src/AxKit/Program.cs`, in `Program.StartHidden`, for axKit.
-- `src/AxStart/AppsFolder.cs`, in `AppsFolder.Start`, for User programs.
+- `src/AxOpen/AppsFolder.cs`, in `AppsFolder.Start`, for User programs.
+- `src/AxWorkflow.Core/Broker.cs`, in `Broker.Start`, for axKit.
+- `src/AxWorkflow.Core/Run.cs`, in `Run.RunCommand`, for Workflow commands.
 
 ### new Process, program
 
@@ -455,8 +455,8 @@ Used in 5 places:
 - `src/AxChatCloud.Core/Pty/ClaudeLauncher.cs`, in `ClaudeLauncher.AuthAsync`, for Claude Code.
 - `src/AxChatLocal.Core/ServerProcess.cs`, in `ServerProcess.HelpAsync`, for llama-server.
 - `src/AxKit.Core/Ai/AiRequest.cs`, in `AiRequest.AskAsync`, for Claude Code.
-- `src/AxPreview.Core/PictureText.cs`, in `PictureText.RecognizeAsync`, for Windows.
-- `src/AxTask/TaskForm.Actions.cs`, in `TaskForm.RunNow`, for List actions.
+- `src/AxList/TaskForm.Actions.cs`, in `TaskForm.RunNow`, for List actions.
+- `src/AxRead.Core/PictureText.cs`, in `PictureText.RecognizeAsync`, for Windows.
 
 ### PtyHost.Start, program
 
@@ -468,12 +468,12 @@ Used in 1 place:
 
 ### CreateProcess (Windows), program
 
-Defined in Windows' `kernel32.dll`, declared for axKit in `src/AxAutomate.Core/Native.cs` (`public static extern bool CreateProcessW(string? application, StringBuilder commandLine, nint processAttributes, nint threadAttributes,`).
+Defined in Windows' `kernel32.dll`, declared for axKit in `src/AxKit.Core/Pty/PtyHost.cs` (`public static extern bool CreateProcess(string? lpApplicationName, string lpCommandLine, IntPtr lpProcessAttributes, IntPtr lpThreadAttributes,`).
 
 Used in 2 places:
 
-- `src/AxAutomate.Core/Window.cs`, in `Window.Create`, for axKit.
 - `src/AxKit.Core/Pty/PtyHost.cs`, in `PtyHost.Start`, for Shells.
+- `src/AxWorkflow.Core/Window.cs`, in `Window.Create`, for axKit.
 
 ### ShellExecuteEx (Windows), program
 
@@ -522,8 +522,8 @@ Defined in this repository, `src/AxKit.Core/UserPipe.cs` (`public static NamedPi
 
 Used in 2 places:
 
-- `src/AxAutomate.Core/Window.cs`, in `Window.Window`, for Test automation.
 - `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Exchange`, for axKit Tools.
+- `src/AxWorkflow.Core/Window.cs`, in `Window.Window`, for Test automation.
 
 ### NamedPipeServerStreamAcl.Create, pipe
 

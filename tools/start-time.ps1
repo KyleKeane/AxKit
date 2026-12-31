@@ -28,7 +28,7 @@
   program's own code ran). -Stages adds every start's own times per stage, then the just-in-time compiler's ms and
   methods and the assemblies loaded (from the line), and how many files of the program's folder the process had
   mapped (the assemblies of axKit's own it loaded). -Hidden starts each app with --hidden, as Windows starts the
-  background apps (axStart, axClip, axHelp); their line has a dash for loaded and shown. The processors' load is printed before and
+  background apps (axOpen, axClipboard, axHelp); their line has a dash for loaded and shown. The processors' load is printed before and
   after, since a build beside the run spoils its numbers. -Json leaves the table and the stages out and ends the output
   with one line of JSON (times, fresh, hidden, the load before and after, and for each app the first start, the median,
   the stage the first lost most at and by how many ms; null where there is none), which tools\measure.ps1 reads.

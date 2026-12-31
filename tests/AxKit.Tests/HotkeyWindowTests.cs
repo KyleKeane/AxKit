@@ -3,7 +3,7 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The hotkey window's decisions (docs/axStart/SPEC.md AS-1.1, AS-3.5, docs/axKit/mcp.md MC-4.6), by table: what it
+/// The hotkey window's decisions (docs/axOpen/SPEC.md AS-1.1, AS-3.5, docs/axKit/mcp.md MC-4.6), by table: what it
 /// does as another program comes to the front, whether it lies on top of every program, and which presses that waited
 /// for the window it answers. HotkeyForm calls them
 /// (SensitiveDoorTests reads that in the source).

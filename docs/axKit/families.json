@@ -13,7 +13,7 @@
         { "id": "typing", "title": "Typing", "what": "Characters typed into a field. Typing is no command: NVDA echoes it and axKit says nothing, except in a text's navigation mode, where a letter is a command or is refused." },
         { "id": "menu", "title": "A menu item", "what": "A command chosen from the menu bar or the Context menu." },
         { "id": "palette", "title": "The command palette", "what": "F1 (or Ctrl+Comma), with nothing typed the keys and every command, words typed to find one, a line chosen with Enter. It runs what the menu item runs, and says a check item's new state since no menu shows it." },
-        { "id": "hotkey", "title": "A key from anywhere in Windows", "what": "Ctrl+Shift with Space or a punctuation key, in any program: it brings up axStart, axClip, axHelp or axTemplate's launcher, has axTemplate put a template in, or, on Period and Slash, says what it will soon do." }
+        { "id": "hotkey", "title": "A key from anywhere in Windows", "what": "Ctrl+Shift with Space or a punctuation key, in any program: it brings up axOpen, axClipboard, axHelp or axTemplate's launcher, has axTemplate put a template in, or, on Period and Slash, says what it will soon do." }
       ]
     },
     {
@@ -127,7 +127,7 @@
           "starts": ["key", "menu", "palette", "ai-tool", "script"],
           "sounds": ["Heading"],
           "words": "The heading itself, read after the sound.",
-          "apps": "Texts with Markdown headings (axDown, axPreview), the text of every notice, and the section rows of the item windows (axTask, axPass, axMCP, axAutomate).",
+          "apps": "Texts with Markdown headings (axDown, axRead), the text of every notice, and the section rows of the item windows (axList, axPass, axMCP, axWorkflow).",
           "note": "Not in the conversations of axChatCloud and axTerminal, and not in axJSON."
         },
         {
@@ -145,7 +145,7 @@
           "starts": ["key", "typing", "menu", "palette", "ai-tool", "script"],
           "sounds": ["OnSelected"],
           "words": "The row itself, read after the sound, with the word selected after its words: 'notes.txt, selected'.",
-          "apps": "Every list where rows are selected: the item windows (axFile, axTask, axPass, axMCP, axAutomate, axMedia, axProcess, axTemplate's browser).",
+          "apps": "Every list where rows are selected: the item windows (axFile, axList, axPass, axMCP, axWorkflow, axMedia, axProcess, axTemplate's browser).",
           "note": "Only for a move onto another row: an arrow, a page key, Home, End, a typed name, a section jump; in axFile also a place chosen in the same folder that lands on a selected entry. Never for a list filled anew, never for Space on the row you are on, never for the move of a Shift key that selects as it moves, whose range has its one sound. On a bookmark that is selected too, this click and then the bookmark's bell. The sound chosen by the maintainer's ear on 2026-12-19; when it plays is a first draft for his ear."
         },
         {
@@ -164,10 +164,10 @@
           "sounds": ["Nothing", "Edge"],
           "words": "Often the reason: 'No next heading', 'No commands match x', 'Nothing found for x', 'Not found'. Sometimes none.",
           "apps": "Every window.",
-          "note": "Not one sound today. Nothing (the low buzz) only for a letter in navigation mode. Edge for a typed name that no entry starts with, for the palette and the hotkey windows with no match, for a section or heading jump in the item windows, and for axTask's search of every list. No sound at all, only words, for a Ctrl jump in an editor, for Find ('Not found') and for axFile's filter.",
+          "note": "Not one sound today. Nothing (the low buzz) only for a letter in navigation mode. Edge for a typed name that no entry starts with, for the palette and the hotkey windows with no match, for a section or heading jump in the item windows, and for axList's search of every list. No sound at all, only words, for a Ctrl jump in an editor, for Find ('Not found') and for axFile's filter.",
           "heardWhen": {
             "Nothing": "This sound follows a letter in a text's navigation mode.",
-            "Edge": "This sound follows a typed name that no entry starts with, a search of the command palette or a hotkey window with no match, a section or heading jump in an item window, and axTask's search of every list."
+            "Edge": "This sound follows a typed name that no entry starts with, a search of the command palette or a hotkey window with no match, a section or heading jump in an item window, and axList's search of every list."
           },
           "keptByEar": { "Nothing": "2026-12-21: 'All stay as they are'" }
         },
@@ -265,7 +265,7 @@
           "starts": ["key", "menu", "palette", "ai-tool", "script"],
           "sounds": ["Selected"],
           "words": "'Selected', 'Selected, 3 selected', '5 selected', after the sound; none for a key that selects as it moves, where the row reached reads 'selected' by itself.",
-          "apps": "Every list where rows are selected: the item windows (axFile, axTask, axPass, axMCP, axAutomate, axMedia, axProcess, axTemplate's browser).",
+          "apps": "Every list where rows are selected: the item windows (axFile, axList, axPass, axMCP, axWorkflow, axMedia, axProcess, axTemplate's browser).",
           "note": "Once for the whole act, never once a row: Space, Shift+Space, Ctrl+A and each Shift key that selects as it moves. A Shift key whose range crosses where it began, selecting and deselecting at once, is heard as selecting. None where no row's mark changed. The sound chosen by the maintainer's ear on 2026-12-19."
         },
         {
@@ -274,7 +274,7 @@
           "starts": ["key", "menu", "palette", "ai-tool", "script"],
           "sounds": ["Deselected"],
           "words": "'Deselected', 'Deselected, 2 selected', 'None selected', after the sound; none for a key that shrinks a range as it moves.",
-          "apps": "Every list where rows are selected: the item windows (axFile, axTask, axPass, axMCP, axAutomate, axMedia, axProcess, axTemplate's browser).",
+          "apps": "Every list where rows are selected: the item windows (axFile, axList, axPass, axMCP, axWorkflow, axMedia, axProcess, axTemplate's browser).",
           "note": "Once for the whole act, never once a row: Space on a selected row, Ctrl+Shift+A, Escape while rows are selected, and a Shift key that shrinks a range. None where no row's mark changed. The mirror of row-selected, chosen by the maintainer's ear on 2026-12-19."
         },
         {
@@ -371,8 +371,8 @@
           "when": "The focus entered a form from outside it: several things asked for one action, Tab between them (SPEC AX-7.11). Once for the form; moving between its controls is silent.",
           "starts": ["key", "menu", "palette", "ai-tool", "script"],
           "sounds": ["FormOpen"],
-          "words": "After NVDA has read the first control: the title and the one word, 'Move 2 items, form'. The explanation is not said: F7 reads it. Two forms say their text after the word, since it is what will happen and not how a form is used: the report, and an action of an axTask list.",
-          "apps": "Every window with a form: the report (F4), axTask's item form, Move to section, Move to a list and an action's form, axMCP's Add server, axTerminal's Add a shell, the item windows' New field, axChatCloud's New session."
+          "words": "After NVDA has read the first control: the title and the one word, 'Move 2 items, form'. The explanation is not said: F7 reads it. Two forms say their text after the word, since it is what will happen and not how a form is used: the report, and an action of an axList list.",
+          "apps": "Every window with a form: the report (F4), axList's item form, Move to section, Move to a list and an action's form, axMCP's Add server, axTerminal's Add a shell, the item windows' New field, axChatCloud's New session."
         },
         {
           "id": "list-entered",
@@ -405,7 +405,7 @@
           "starts": ["key", "menu", "palette", "script"],
           "sounds": [],
           "words": "'Unlocking x', 'Calling x', 'Searching every list', then after a second 'x, please wait'. Pressed again: 'Working'.",
-          "apps": "axFile, axPass, axMCP, axTask, axAutomate, AI help, the updater.",
+          "apps": "axFile, axPass, axMCP, axList, axWorkflow, AI help, the updater.",
           "note": "No sound for a start or an end outside axChatCloud; the end is the event job-finished."
         },
         {
@@ -415,9 +415,9 @@
           "sounds": ["Notice"],
           "words": "One line is spoken with no sound: 'Failed: the reason'. Several lines, or an error with a title, open a notice, and that notice plays the notice sound; your word, 'Attention', comes before its title only when the notice does not answer your own key.",
           "apps": "Every window.",
-          "note": "The error notice chimes even though your own command caused it, because every error notice is marked as coming by itself. A program that an action of an axTask list ran and that failed, or could not be started, plays the same sound with its one line, 'Miss failed, exit code 1', since it ends some time after the key; its output then opens as a plain notice. So does a reply of axChatLocal's that fails, 'Failed: the server's words', which ends some time after the message was sent.",
+          "note": "The error notice chimes even though your own command caused it, because every error notice is marked as coming by itself. A program that an action of an axList list ran and that failed, or could not be started, plays the same sound with its one line, 'Miss failed, exit code 1', since it ends some time after the key; its output then opens as a plain notice. So does a reply of axChatLocal's that fails, 'Failed: the server's words', which ends some time after the message was sent.",
           "heardWhen": {
-            "Notice": "This sound plays when the failure opens a notice, when a program that an action of an axTask list ran fails, and when a reply in axChatLocal fails. Elsewhere a failure told in one line has no sound."
+            "Notice": "This sound plays when the failure opens a notice, when a program that an action of an axList list ran fails, and when a reply in axChatLocal fails. Elsewhere a failure told in one line has no sound."
           },
           "keptByEar": { "Notice": "2026-12-21: 'All stay as they are'" }
         },
@@ -435,7 +435,7 @@
           "starts": ["hotkey"],
           "sounds": ["AutomationSoon"],
           "words": "None: the recorded voice is the whole of it, since NVDA does not speak a program that is not in front.",
-          "apps": "axStart, which holds the key.",
+          "apps": "axOpen, which holds the key.",
           "note": "The sound is the recording the maintainer asked for on 2026-12-20, a voice of Windows saying 'This will soon run an automation'; nothing shows, nothing takes the focus, nothing starts. It goes when automations run from a key."
         }
       ]
@@ -507,11 +507,11 @@
         },
         {
           "id": "clipboard-entry",
-          "when": "Something was copied in any program while axClip keeps the history.",
+          "when": "Something was copied in any program while axClipboard keeps the history.",
           "starts": ["system"],
           "sounds": [],
           "words": "None; the list is refilled with your place kept.",
-          "apps": "axClip.",
+          "apps": "axClipboard.",
           "raised": "not-yet"
         },
         {
@@ -520,7 +520,7 @@
           "starts": ["system"],
           "sounds": [],
           "words": "'Reloaded, notes.md changed on disk', or 'notes.md changed on disk; Save will ask'. axFile refills silently.",
-          "apps": "axDown, axJSON, axPreview, axFile; the item windows find it at a save.",
+          "apps": "axDown, axJSON, axRead, axFile; the item windows find it at a save.",
           "raised": "not-yet"
         },
         {
@@ -529,7 +529,7 @@
           "starts": ["other-window"],
           "sounds": [],
           "words": "'Playing song.mp3', 'Text added to your message from another window, not sent', or NVDA reads the file that opened.",
-          "apps": "axPreview, axMedia, axChatCloud, the hotkey apps.",
+          "apps": "axRead, axMedia, axChatCloud, the hotkey apps.",
           "raised": "not-yet"
         }
       ]
@@ -591,11 +591,11 @@
         },
         {
           "id": "turn-done",
-          "when": "The turn is over: Claude finished, a shell command finished, a program that an action of an axTask list ran ended without an error, the last file of axMedia's queue ended.",
+          "when": "The turn is over: Claude finished, a shell command finished, a program that an action of an axList list ran ended without an error, the last file of axMedia's queue ended.",
           "starts": ["program"],
           "sounds": ["Done"],
-          "words": "'Done'; in axChatCloud 'Done with background work' at the end of a turn Claude Code began by itself; in axTerminal also 'Failed' or 'Failed, exit code 2'; in axMedia 'End of queue'; in axTask the action's name and 'done'.",
-          "apps": "axChatCloud, axTerminal, axMedia, axTask.",
+          "words": "'Done'; in axChatCloud 'Done with background work' at the end of a turn Claude Code began by itself; in axTerminal also 'Failed' or 'Failed, exit code 2'; in axMedia 'End of queue'; in axList the action's name and 'done'.",
+          "apps": "axChatCloud, axTerminal, axMedia, axList.",
           "note": "A shell command that failed plays the same sound as one that worked. axMedia's sound has no switch. The call in MainForm.PutAway.cs, for a turn ending while axChatCloud is put away, is switched off in code."
         },
         {
@@ -648,7 +648,7 @@
             { "name": "Automation request", "what": "An AI assistant asks to run a command of this window that acts outside it.", "kind": "ai-asks-to-run", "built": true, "attention": "always",
               "today": "An alarm of its own, five falling swoops, and your word before the request's name, in every window, also where it is asked in a notice." },
             { "name": "Request to open an app", "what": "The notice that asks whether to open an app: Open, the app's name, and a question mark.", "kind": "notice-by-itself", "built": true, "attention": "always",
-              "today": "The notice trill, as a notice that arrived by itself, then your word, then the notice's name, Open axTask?. Its kind at the door is that of a notice that arrived by itself; a kind of its own waits for the maintainer." },
+              "today": "The notice trill, as a notice that arrived by itself, then your word, then the notice's name, Open axList?. Its kind at the door is that of a notice that arrived by itself; a kind of its own waits for the maintainer." },
             { "name": "Notice that arrived by itself", "what": "An update found at start, settings that do not read, a hotkey taken, a program missing, an unexpected error.", "kind": "notice-by-itself", "built": true, "attention": "always",
               "today": "The notice trill, then your word, then the notice's title and its own text." },
             { "name": "Late notice", "what": "A notice that comes some time after your command, when its work is finished.", "kind": "late-notice", "built": true, "attention": "never",
@@ -691,7 +691,7 @@
           "starts": ["ai-tool"],
           "sounds": ["Offer"],
           "words": "Your word, 'Attention', then the list 'Automation request: it acts outside this window. Claude asks to run this window's command Delete on a.txt', with the caution; it starts on Explain, and in a notice No is the default.",
-          "apps": "Every window but axPass, axClip and axChatLocal.",
+          "apps": "Every window but axPass, axClipboard and axChatLocal.",
           "note": "Five falling swoops, the one class that glides.",
           "keptByEar": { "Offer": "2026-12-21: 'All stay as they are'" }
         },
@@ -700,7 +700,7 @@
           "when": "A notice opened that no command of yours asked for: an update was found at start, the settings could not be read or saved, a hotkey is taken, a program is missing, the folder is gone, a repository wants to be trusted, the window met an unexpected error.",
           "starts": ["job", "timer", "system", "program", "other-window"],
           "sounds": ["Notice"],
-          "words": "Your word, 'Attention' (Options, Word said before a question), just before the focus reaches the notice, then the notice's title and its own text; the same before an AI assistant's request to open an app, 'Open axTask?'. Enter, Escape and the other keys that answer it are held for a second after it shows, and again for a second after you come back to it, so that a key already on its way answers nothing.",
+          "words": "Your word, 'Attention' (Options, Word said before a question), just before the focus reaches the notice, then the notice's title and its own text; the same before an AI assistant's request to open an app, 'Open axList?'. Enter, Escape and the other keys that answer it are held for a second after it shows, and again for a second after you come back to it, so that a key already on its way answers nothing.",
           "apps": "Every window.",
           "note": "The sound can be switched off only in axChatCloud and axTerminal (with their chimes). In those two windows the settings notes are a line of the conversation and make no sound."
         },
@@ -775,7 +775,7 @@
           "starts": ["job", "program"],
           "sounds": [],
           "words": "The result: 'Pasted 3 items', 'Pushed', 'Git is installed', 'Sent, report 12', 'Text read: 40'. A failure is 'Failed: the reason' or an error notice.",
-          "apps": "axFile, axPass, axMCP, axAutomate, axPreview, the updater, the report sender.",
+          "apps": "axFile, axPass, axMCP, axWorkflow, axRead, the updater, the report sender.",
           "note": "No sound for the end of any work outside axChatCloud.",
           "raised": "not-yet"
         },
@@ -785,7 +785,7 @@
           "starts": ["ai-tool"],
           "sounds": ["Notice"],
           "words": "'Claude ran Word wrap', joined to what the command itself says; 'Claude added Buy milk to Home'.",
-          "apps": "Every window but axPass, axClip and axChatLocal.",
+          "apps": "Every window but axPass, axClipboard and axChatLocal.",
           "note": "The sound and a flash of the taskbar only when the window is not in front, once for a burst, since NVDA does not speak for a window behind. This is the one use of the notice sound that no switch turns off.",
           "heardWhen": {
             "Notice": "This sound plays only while the window is not in front, once for a burst of commands."
@@ -1080,7 +1080,7 @@
             { "apps": ["axTerminal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, done, question" },
             { "apps": ["axChatLocal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, replying, done" }
           ],
-          "elsewhere": "In axMedia and axTask it has no switch." },
+          "elsewhere": "In axMedia and axList it has no switch." },
         { "id": "Success", "heard": "A short swoop down from 1200 to 600 Hz in 80 ms, then a small high bell, G6, ringing out for 150 ms.", "chosen": "By ear, 2026-12-21, from five candidates played with their names: 'swoop and bell'.", "switch": "None: it always plays.",
           "plain": "A quick swoop down, then a small bell.",
           "shape": { "voice": "swoop and bell", "direction": "rises", "ms": 230, "register": "high" },
@@ -1206,12 +1206,12 @@
             { "menu": "Options, Text", "item": "Sound on opening a window" }
           ] },
         { "id": "HotkeyVoice", "methods": [], "heard": "Two wooden knocks, each 70 ms falling from 420 towards 260 Hz, nothing between, after the mark.", "chosen": "By ear, 2026-12-20, from candidates played with their spoken names.", "switch": "Options, Text, Sound on opening a window, in every window.",
-          "plain": "After the mark, a quick double knock: a hotkey window whose app has no notes of its own. axStart's own figure is this same knock.",
+          "plain": "After the mark, a quick double knock: a hotkey window whose app has no notes of its own. axOpen's own figure is this same knock.",
           "shape": { "voice": "knock", "direction": "falls", "ms": 140, "register": "low" },
           "switches": [
             { "menu": "Options, Text", "item": "Sound on opening a window" }
           ] },
-        { "id": "AppFigure", "methods": [], "heard": "After the mark and 40 ms of silence, the voice of the window's kind with the app's own notes, in place of the voice. Item window, three strikes of 50 ms: axFile A5 F5 D5; axTask D5 F5 A5; axPass A5 D5 A5; axMCP D5 A5 D5; axAutomate A5 A5 D5; axMedia D5 D5 A5; axProcess F5 F5 F5; axTemplate's browser A5 F5 A5. Text editor: axDown E5 held 140 ms; axJSON E5 then G5, 70 ms each; axPreview E5 then C5, 70 ms each. Conversation window, two pops 60 ms apart, high falling from 700 Hz and low from 520 Hz: axChatCloud high, low; axChatLocal low, high; axTerminal high, high; axCalc low, low. Hotkey window, knocks with nothing between, middle from 420 Hz, high from 560 Hz, low from 320 Hz: axStart middle, middle; axClip high, low; axHelp low, high; axTemplate's launcher middle, middle, middle.", "chosen": "By ear, 2026-12-20, from candidates played with their spoken names.", "switch": "Options, Text, Sound on opening a window, in every window.",
+        { "id": "AppFigure", "methods": [], "heard": "After the mark and 40 ms of silence, the voice of the window's kind with the app's own notes, in place of the voice. Item window, three strikes of 50 ms: axFile A5 F5 D5; axList D5 F5 A5; axPass A5 D5 A5; axMCP D5 A5 D5; axWorkflow A5 A5 D5; axMedia D5 D5 A5; axProcess F5 F5 F5; axTemplate's browser A5 F5 A5. Text editor: axDown E5 held 140 ms; axJSON E5 then G5, 70 ms each; axRead E5 then C5, 70 ms each. Conversation window, two pops 60 ms apart, high falling from 700 Hz and low from 520 Hz: axChatCloud high, low; axChatLocal low, high; axTerminal high, high; axCalc low, low. Hotkey window, knocks with nothing between, middle from 420 Hz, high from 560 Hz, low from 320 Hz: axOpen middle, middle; axClipboard high, low; axHelp low, high; axTemplate's launcher middle, middle, middle.", "chosen": "By ear, 2026-12-20, from candidates played with their spoken names.", "switch": "Options, Text, Sound on opening a window, in every window.",
           "plain": "After the mark, the voice of the kind of window with the app's own notes: the same kind of sound for every app of a kind, in a different order or pitch for each app, so that you hear whose window it is.",
           "shape": { "voice": "varies", "direction": "varies", "ms": 210, "register": "varies" },
           "switches": [
@@ -1224,7 +1224,7 @@
       "title": "Spoken: a recorded voice",
       "learn": "A voice of Windows' own speech, recorded once into a small sound file that axKit carries, for a key whose work is not built yet: it says what the key will do, from any program, since NVDA does not speak a program that is not in front.",
       "members": [
-        { "id": "AutomationSoon", "heard": "A voice of Windows saying 'This will soon run an automation', recorded by tools\\spoken-sound.ps1.", "chosen": "Asked by the maintainer on 2026-12-20: 'can you just play a synthesized speech wav file on those keypresses? i just want something to help us remember what will be there and break my axhelp muscle memory'. Its pair, the voice of adding a task, went when that key started axTask's form Add a task.", "switch": "None: it always plays.",
+        { "id": "AutomationSoon", "heard": "A voice of Windows saying 'This will soon run an automation', recorded by tools\\spoken-sound.ps1.", "chosen": "Asked by the maintainer on 2026-12-20: 'can you just play a synthesized speech wav file on those keypresses? i just want something to help us remember what will be there and break my axhelp muscle memory'. Its pair, the voice of adding a task, went when that key started axList's form Add a task.", "switch": "None: it always plays.",
           "plain": "A voice saying: This will soon run an automation.",
           "shape": { "voice": "voice", "direction": "none", "ms": 2603, "register": "none" },
           "switches": [] }
@@ -1236,7 +1236,7 @@
     { "family": "ctrl-punct", "events": ["opened", "busy", "late-notice"], "note": "Ctrl+Period opens the Context menu. Ctrl+Slash asks Claude about the window: the answer is a late notice." },
     { "family": "space", "events": ["changed", "row-selected", "row-deselected", "favorite-added", "favorite-removed", "no-command"], "note": "Ctrl+Space says the new mode; in axFile's folder list it adds a bookmark or takes one out, and in its list of bookmarks it takes one out, each with its own sound. Space and Shift+Space select or deselect, each with its clicks. Space on a row that cannot be checked plays the edge." },
     { "family": "ctrl-letter", "events": ["done", "changed", "row-selected", "said", "opened", "asked", "busy", "failed", "refused"], "note": "Ctrl+A in a list selects every row, with the clicks of selecting." },
-    { "family": "ctrl-digit", "events": ["landed", "landed-on-heading", "nothing-found", "no-command", "refused"], "note": "In axTask, Ctrl with a digit is also an action key of a list, which is where no-command and refused come from." },
+    { "family": "ctrl-digit", "events": ["landed", "landed-on-heading", "nothing-found", "no-command", "refused"], "note": "In axList, Ctrl with a digit is also an action key of a list, which is where no-command and refused come from." },
     { "family": "ctrl-shift-digit", "events": ["landed", "landed-on-heading", "nothing-found"] },
     { "family": "alt-digit", "events": ["landed"] },
     { "family": "ctrl-shift-letter", "events": ["done", "changed", "row-deselected", "opened", "asked", "busy", "failed"], "note": "Ctrl+Shift+A in a list deselects every row, with the clicks of deselecting." },

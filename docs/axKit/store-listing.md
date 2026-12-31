@@ -7,7 +7,7 @@ in `store-distribution.md` 3.0; the rules the texts meet are `docs/axKit/SPEC.md
 policies (10.2.4 dependencies disclosed first, 10.5.1 a privacy policy, 11.16 live generative AI disclosed). Written
 2026-11-08 for the first submission; nothing here is a secret. Read again on 2026-12-20 against the eighteen apps of
 `docs/axKit/apps.md` and the four network contacts of `PRIVACY.md` (axClaude is axChatCloud; axHelp, axChatLocal,
-axMCP, axTemplate and axAutomate joined); the Store's own page still carries the text of the last submission until
+axMCP, axTemplate and axWorkflow joined); the Store's own page still carries the text of the last submission until
 the next one is made.
 
 ## Pricing and availability
@@ -61,10 +61,10 @@ The first sentence names what the access layers need (policy 10.2.4); the rest i
 > The standalone apps: axDown, a plain editor for Markdown and text files with navigation by heading, link and list;
 > axJSON, the same editor for JSON files with a Format command; axFile, a file manager for one folder, with your
 > favourite places a key away and Ctrl+Z for every operation; axMedia, a player for sound and video files with one
-> queue; axPreview, a read-only viewer for a text file; axStart, a program launcher behind a hotkey; axClip, a
+> queue; axRead, a read-only viewer for a text file; axOpen, a program launcher behind a hotkey; axClipboard, a
 > clipboard history behind a hotkey; axTemplate, your own pieces of text put into any program from a hotkey;
-> axProcess, the processes, services and startup programs as one list; axTask, tasks and lists as a folder of small
-> files; axCalc, a calculator with a history; axAutomate, the workflows that drive axKit's own windows.
+> axProcess, the processes, services and startup programs as one list; axList, tasks and lists as a folder of small
+> files; axCalc, a calculator with a history; axWorkflow, the workflows that drive axKit's own windows.
 >
 > The access layers, each over a program you install: axChatCloud, Claude Code as a plain-text conversation you move
 > through line by line; axHelp, the same conversation from anywhere behind a hotkey, with a picture of the window in
@@ -100,15 +100,15 @@ The `CHANGELOG.md` section of the version, as the release notes carry it.
 - axTerminal: PowerShell, Command Prompt or Git Bash as a transcript, with the output of each command found by a key.
 - axFile: a file manager for one folder, with your favourite places a key away, a list of recent operations and Ctrl+Z for each.
 - axMedia: a player for sound and video files with one queue, speed and pitch control.
-- axPreview: a read-only viewer for one text file, with the same navigation keys as the editors.
-- axStart: a program launcher behind a global hotkey, with the first match spoken as you type.
+- axRead: a read-only viewer for one text file, with the same navigation keys as the editors.
+- axOpen: a program launcher behind a global hotkey, with the first match spoken as you type.
 - axProcess: the processes, services and startup programs as one list with three views.
-- axTask: tasks and lists as a folder of small files, with typed fields and smart lists.
+- axList: tasks and lists as a folder of small files, with typed fields and smart lists.
 - axPass: a KeePass password database read and changed by ear, through KeePassXC's own tool.
 - axCalc: a calculator as one expression field and a history list.
-- axClip: a clipboard history behind a hotkey, pasted into the window you came from.
+- axClipboard: a clipboard history behind a hotkey, pasted into the window you came from.
 - axTemplate: your own pieces of text, written once and put into any program from a hotkey, with the selected text and the clipboard where the template says.
-- axAutomate: the workflows that drive axKit's windows, read step by step and run.
+- axWorkflow: the workflows that drive axKit's windows, read step by step and run.
 - Every window: a command palette, the same keys for text size and find, notices inside the window, F4 to send a report.
 - Made for NVDA: native Windows controls, every control named, every result said once, nothing needs a mouse.
 
@@ -139,7 +139,7 @@ first run had the maintainer's folder in axFile's status bar and was retaken). T
 
 1. axDown with the axKit guide: "axDown: a Markdown file, moved through by heading, link and list."
 2. axFile with a folder and its bookmarks open (Ctrl+B): "axFile: one folder, your bookmarks, and every operation to undo."
-3. axTask with a list: "axTask: tasks and lists as small files, with typed fields."
+3. axList with a list: "axList: tasks and lists as small files, with typed fields."
 4. axJSON with a JSON file: "axJSON: a JSON file, moved through by key, with a Format command."
 5. axCalc with its history: "axCalc: one expression field and a history list."
 6. axProcess with its list: "axProcess: the processes, services and startup programs as one list."

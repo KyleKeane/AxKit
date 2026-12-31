@@ -25,8 +25,8 @@ public static class HelpText
           In it, {K(AxFileKeys.PathNext)} and {K(AxFileKeys.PathPrevious)} complete the folder from what you typed, "Documents, folder, 2 of 5"; Down and Up alone are the field's own and complete nothing; {K(AxFileKeys.PathInto)} goes into a completed folder, saying it by its name, and {K(AxFileKeys.PathBack)} goes back a level, saying the folder the path now ends in. Left and Right only read the path; they never change it. Move to folder's field has the same keys, for folders alone.
 
         ## Opening
-          {K(AxFileKeys.Open)} on a file opens it in the program Windows has for it, the one you made its default (axDown, axMedia, axPreview or any other), or in the Windows dialog that picks one when there is none.
-          Preview reads a file in axPreview; on a folder, it opens a new axFile window. {K(BundleKeys.MainAction)} previews too.
+          {K(AxFileKeys.Open)} on a file opens it in the program Windows has for it, the one you made its default (axDown, axMedia, axRead or any other), or in the Windows dialog that picks one when there is none.
+          Preview reads a file in axRead; on a folder, it opens a new axFile window. {K(BundleKeys.MainAction)} previews too.
           Play folder in axMedia, in the Context menu, plays the folder's sound and video files from the first.
           Add to axMedia's queue adds the entry, or the selected entries, and the focus stays here.
           The Context menu of an entry is one list in File Explorer's order, with Open with (Windows default, Choose a program, your own programs), Open with axKit apps (A), Open with axKit access layers (S) and Windows menu, the full Windows menu for the entry.

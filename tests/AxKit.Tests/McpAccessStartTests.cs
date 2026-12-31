@@ -37,7 +37,7 @@ public sealed class McpAccessStartTests : IDisposable
 
     [Theory]
     // Beside standard apps' entries in a hand's spelling, one with control and no read among them.
-    [InlineData("""{"apps": {"later": {"read": true, "control": true}, "down": {"read": true, "control": false}, "CALC": {"read": true, "control": true}, "task": {"read": false, "control": true}}}""", ToolsAccess.Read, ToolsAccess.ReadAndControl, "CALC,down,task")]
+    [InlineData("""{"apps": {"later": {"read": true, "control": true}, "down": {"read": true, "control": false}, "CALC": {"read": true, "control": true}, "list": {"read": false, "control": true}}}""", ToolsAccess.Read, ToolsAccess.ReadAndControl, "CALC,down,list")]
     // A standard app's entry that does not read is closed, and the write, which leaves out what does not read, takes it too.
     [InlineData("""{"apps": {"calc": true, "later": {"read": true, "control": true}, "down": {"read": true, "control": true}}}""", ToolsAccess.ReadAndControl, ToolsAccess.None, "down")]
     [InlineData("""{"apps": {"down": {"read": true, "control": false}, "later": {"read": true, "control": true}}}""", ToolsAccess.Read, ToolsAccess.None, "down")]
@@ -57,7 +57,7 @@ public sealed class McpAccessStartTests : IDisposable
         Assert.Equal(before, Dispatch.Apps.Select(app => McpAccess.AccessIn(written, app.Verb)).ToList());
         Assert.Equal(down, McpAccess.AccessIn(written, Dispatch.AxDown));
         Assert.Equal(calc, McpAccess.AccessIn(written, Dispatch.AxCalc));
-        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(written, Dispatch.AxTask));
+        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(written, Dispatch.AxList));
 
         // Met once: the next start finds nothing to take out and writes nothing.
         File.SetLastWriteTimeUtc(file, Earlier);
@@ -89,7 +89,7 @@ public sealed class McpAccessStartTests : IDisposable
         Assert.False(McpAccess.AnyReadIn(McpAccess.Load(file)));
 
         // A switch turned is refused with the file's own words, which the window shows, and the file stays as it is.
-        var thrown = Assert.Throws<IOException>(() => McpAccess.Change(file, all => McpAccess.With(all, Dispatch.AxTask, ToolsAccess.Read)));
+        var thrown = Assert.Throws<IOException>(() => McpAccess.Change(file, all => McpAccess.With(all, Dispatch.AxList, ToolsAccess.Read)));
         Assert.Equal(McpAccess.NoObject, thrown.Message);
         Assert.Equal(bytes, File.ReadAllBytes(file));
         Assert.Equal(Earlier, File.GetLastWriteTimeUtc(file));

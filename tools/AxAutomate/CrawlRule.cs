@@ -1,6 +1,6 @@
 using AxKit.Core;
 
-namespace AxAutomate.Core;
+namespace AxWorkflow.Core;
 
 /// <summary>
 /// The workflow graph holds axKit's own words (docs/axKit/workflow-graph.md WG-2.1): which scripts' windows may be
@@ -16,8 +16,8 @@ public static class CrawlRule
     // An app's folder there has the app's name, read from its line of Dispatch.Apps.
     private static readonly string[] NotCrawledFolders =
     [
-        Dispatch.Of(Dispatch.AxClip).Name,     // the test desktop shares the clipboard with the user's session
-        Dispatch.Of(Dispatch.AxStart).Name,    // the programs installed
+        Dispatch.Of(Dispatch.AxClipboard).Name,     // the test desktop shares the clipboard with the user's session
+        Dispatch.Of(Dispatch.AxOpen).Name,    // the programs installed
         Dispatch.Of(Dispatch.AxProcess).Name,  // the programs running
         Dispatch.Of(Dispatch.AxTerminal).Name, // a shell's output
         Dispatch.Of(Dispatch.AxMedia).Name,    // the sound devices

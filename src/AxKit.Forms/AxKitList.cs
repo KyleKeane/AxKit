@@ -157,7 +157,7 @@ public class AxKitList : ListBox
     /// The list box's own caret, the line its arrow keys move from, put on the selected line where the two parted: a
     /// line inserted or removed beside the selected one moves the selection with its line and can leave the caret
     /// behind, so that Up then went from the wrong line and skipped a row or stayed (the pass with NVDA of 2026-12-18,
-    /// axTask's list changed by another program; axFile's script 17 fails without this). The caret alone is asked for
+    /// axList's list changed by another program; axFile's script 17 fails without this). The caret alone is asked for
     /// first; a list box of one selection that refuses that is given its own selection again, which sets both. Heard
     /// with NVDA on that day: nothing is read for it.
     /// </summary>
@@ -263,7 +263,7 @@ public class AxKitList : ListBox
 
     /// <summary>
     /// The field that keeps the caret while this list shows its matches under it (the hotkey window's list and the
-    /// one under a notice's field, the command palette's; docs/axStart/SPEC.md AS-D2, bundle AX-10): the list is no
+    /// one under a notice's field, the command palette's; docs/axOpen/SPEC.md AS-D2, bundle AX-10): the list is no
     /// tab stop, a focus it is given (a click) goes back to the field, and that is no entry, so no sound of one. The
     /// field's keys move the selection through <see cref="MoveFromField"/>. Nothing typed reaches the list, so
     /// type-to-find rests; and since Space types into the field, such a list has no selection of several (the one
@@ -389,7 +389,7 @@ public class AxKitList : ListBox
     /// <summary>
     /// Selects a row for a window's command the user asked for (a section jump), as its key would: the move is the
     /// user's (<see cref="UserMovedSelection"/>) also when the command came from the menu, the command palette or a
-    /// run through axKit Tools, where no key passes through this list. Otherwise axTask's Previous section, run so,
+    /// run through axKit Tools, where no key passes through this list. Otherwise axList's Previous section, run so,
     /// would land on a heading without the heading sound its key plays.
     /// </summary>
     public void SelectForCommand(int index)
@@ -533,7 +533,7 @@ public class AxKitList : ListBox
         // AX-7.11: the rename box is a field, and says so itself as the focus enters it (AxKitTextBox.OnEnter).
         _renameCommit = commit;
         _renameEnded = ended;
-        // "New name" for a rename; a new item's title typed in place has a name of its own (axTask's Ctrl+N).
+        // "New name" for a rename; a new item's title typed in place has a name of its own (axList's Ctrl+N).
         _renameBox.AccessibleName = name;
         _renameBox.Bounds = GetItemRectangle(SelectedIndex);
         _renameBox.Text = text;

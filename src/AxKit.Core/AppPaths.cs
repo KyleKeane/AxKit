@@ -54,25 +54,20 @@ public static class AppPaths
     public static string ChatConversationsFolder => Path.Combine(UserFolder, "axChatLocal", "conversations");
 
     /// <summary>
-    /// axTask's top folder of lists when the user set none (docs/axKit/SPEC.md AX-5.11): <c>Tasks</c> in
-    /// <see cref="UserFolder"/>; for someone whose lists are in <c>Documents\Tasks</c> already, the earlier default,
-    /// and who has none in the new place, that folder still (an update moves it, <see cref="TakeOverUserFolders"/>;
-    /// one that could not be moved stays in use). Asked of the disk at each use, so that it is asked after that move.
+    /// axList's top folder of lists when the user set none (docs/axKit/SPEC.md AX-5.11): <c>Lists</c> in
+    /// <see cref="UserFolder"/>, named for the app (the names of 7, 2026-12-30). No earlier place is read or moved.
     /// </summary>
-    public static string TasksFolder =>
-        TasksFolderFor(UserFolder, Path.Combine(Path.GetDirectoryName(UserFolder)!, "Tasks"), Directory.Exists);
+    public static string ListsFolder => Path.Combine(UserFolder, "Lists");
 
     /// <summary>
     /// The first start of a version that keeps the user's content in <see cref="UserFolder"/> (AX-5.11; the
-    /// maintainer's choice of 2026-11-23, "Move both on update"): what the earlier defaults held moves in, by
-    /// <see cref="TakeOverFolder"/>, the whole folder in one step, so that a start that could not move it (OneDrive
-    /// or an older axTask holding a file) leaves it whole and in use, and moves it the next time. Nothing when the
-    /// folder is no full path (Windows named no Documents folder and no profile).
-    /// <c>Documents\Tasks</c> into <c>Tasks</c>, only when it holds axTask's lists (<see cref="IsTaskFolder"/>: the
-    /// name is a common one) and axTask's settings do not name it as a folder the user chose; <c>Documents\axKit
-    /// Claude</c> into <c>Claude</c>, unless AI help's settings name it. Claude Code finds its conversations by the
-    /// folder's path, so axHelp starts a new conversation after the move; the folder's own files, its CLAUDE.md and
-    /// its permissions, move with it. Never in a test run, whose folders are its own.
+    /// maintainer's choice of 2026-11-23, "Move both on update"): what an earlier default held moves in, by
+    /// <see cref="TakeOverFolder"/>, the whole folder in one step, so that a start that could not move it leaves it
+    /// whole and in use, and moves it the next time. Nothing when the folder is no full path (Windows named no
+    /// Documents folder and no profile). <c>Documents\axKit Claude</c> into <c>Claude</c>, unless AI help's settings
+    /// name it. Claude Code finds its conversations by the folder's path, so axHelp starts a new conversation after the
+    /// move; the folder's own files, its CLAUDE.md and its permissions, move with it. Never in a test run, whose folders
+    /// are its own.
     /// </summary>
     public static void TakeOverUserFolders()
     {
@@ -81,33 +76,10 @@ public static class AppPaths
             return;
         }
 
-        var documents = Path.GetDirectoryName(UserFolder)!;
-        var tasks = Path.Combine(documents, "Tasks");
-        if (IsTaskFolder(tasks) && !NamesFolder(ReadOrNull(SettingsFile("axTask")), "folder", tasks))
-        {
-            TakeOverFolder(tasks, Path.Combine(UserFolder, "Tasks"));
-        }
-
-        var claude = Path.Combine(documents, "axKit Claude");
+        var claude = Path.Combine(Path.GetDirectoryName(UserFolder)!, "axKit Claude");
         if (Directory.Exists(claude) && !NamesFolder(ReadOrNull(AiHelpFile), "workingFolder", claude))
         {
             TakeOverFolder(claude, Path.Combine(UserFolder, "Claude"));
-        }
-    }
-
-    /// <summary>Whether a folder holds axTask's lists: a <c>list.json</c> in it or in a folder of it, or a smart list (<c>.filter.json</c>).</summary>
-    public static bool IsTaskFolder(string folder)
-    {
-        try
-        {
-            return Directory.Exists(folder)
-                && (File.Exists(Path.Combine(folder, "list.json"))
-                    || Directory.EnumerateFiles(folder, "*.filter.json").Any()
-                    || Directory.EnumerateDirectories(folder).Any(list => File.Exists(Path.Combine(list, "list.json"))));
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return false;
         }
     }
 
@@ -159,13 +131,6 @@ public static class AppPaths
         {
             return null;
         }
-    }
-
-    /// <summary>The rule of <see cref="TasksFolder"/>, pure: the new place, unless only the earlier one is there.</summary>
-    public static string TasksFolderFor(string userFolder, string earlier, Func<string, bool> exists)
-    {
-        var now = Path.Combine(userFolder, "Tasks");
-        return !exists(now) && exists(earlier) ? earlier : now;
     }
 
     /// <summary>The bundle's one list of recently closed files and folders, for the Window menu (AX-9.4).</summary>
@@ -249,7 +214,7 @@ public static class AppPaths
     /// <summary>The log of events (docs/axKit/events.md section 9 point 5): times and kinds alone, written only while the bundle's switch is on (<see cref="Events.EventLogger"/>).</summary>
     public static string EventLogFile { get; } = Path.Combine(LogsFolder, "events.log");
 
-    /// <summary>The user's reports as an axTask list (docs/axKit/reports.md RP-5.1): one item per report, sent or not.</summary>
+    /// <summary>The user's reports as an axList list (docs/axKit/reports.md RP-5.1): one item per report, sent or not.</summary>
     public static string ReportsFolder { get; } = Path.Combine(SettingsFolder, "reports");
 
     /// <summary>The reports' own settings (RP-6.3): the install's reporter id, and the blocklist last read.</summary>
@@ -271,8 +236,8 @@ public static class AppPaths
     public static string InstalledExe => Path.Combine(InstallFolder, "AxKit.exe");
 
     /// <summary>
-    /// The name of the mutex that keeps one process of a background app (axStart AS-1.2; axClip, axHelp)
-    /// per home: <c>Local\AxKit.AxStart</c> for the user's, and with a mark of the run's folder for a test run
+    /// The name of the mutex that keeps one process of a background app (axOpen AS-1.2; axClipboard, axHelp)
+    /// per home: <c>Local\AxKit.AxOpen</c> for the user's, and with a mark of the run's folder for a test run
     /// (<see cref="AutomationEnvironment.Home"/>), so that the run's app and the user's own, which keeps running from
     /// sign-in, never take each other for a second start (the user's axHelp would otherwise make every test start end
     /// at once).

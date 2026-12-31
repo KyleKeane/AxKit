@@ -122,7 +122,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
   still Ready and not Done.
 - AT-1.5 `AxTerminalApp.Run(args)` is the entry point (AX-1.7), one call into `AppHost.Run` with the log name
   `axTerminal`, the usage text, the settings (`axTerminal.json`) and the window.
-- AT-1.5a **A command handed over** (docs/axTask/forms-framework.md AF-4.5, AF-7.4).
+- AT-1.5a **A command handed over** (docs/axList/forms-framework.md AF-4.5, AF-7.4).
   `terminal [<folder>] --command <program> [<argument> ...]`: everything after `--command` is one command, its
   parts as the process's own arguments, one each, whatever they look like; the one folder stands before the option
   (`HandedCommand.Parse`). The window makes one line of them for the shell it starts, each part quoted by that
@@ -155,7 +155,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
   handed to this window and is not in the command field:" and why. A line the user has changed is the user's own
   and stays. The
   start line of the log holds the number of parts, never the parts (`CommandLineText.ForLog`), since they may hold
-  an item's values. axTask's `terminal` actions are what hands a command over. Tested in `HandedCommandTests`,
+  an item's values. axList's `terminal` actions are what hands a command over. Tested in `HandedCommandTests`,
   `CommandLineTextTests`, `tests/scripts/axTerminal/13-handed-command.txt` and, for what NVDA speaks,
   `tests/nvda-scripts/axTerminal-handed-command.txt`.
 - AT-1.6 Session → **New session…** (Ctrl+N), the shape and the name of axChatCloud's New session (axChatCloud FR-8.6,

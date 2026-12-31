@@ -28,7 +28,7 @@ public static class EditKeys
         + $"{BundleKeys.Text(BundleKeys.ParagraphStart)} and {BundleKeys.Text(BundleKeys.ParagraphEnd)} to the start or the end of the paragraph you are in."
         + (editable ? " " + NewLineKeysLine : string.Empty);
 
-    /// <summary>The F1 texts' words of the line keys alone, for a text whose parent is not the paragraph (axDown's and axPreview's headings, <see cref="MarkdownKeys.KeysLine"/>).</summary>
+    /// <summary>The F1 texts' words of the line keys alone, for a text whose parent is not the paragraph (axDown's and axRead's headings, <see cref="MarkdownKeys.KeysLine"/>).</summary>
     public static string LineKeysLine =>
         $"{BundleKeys.Text(BundleKeys.LineUp)} and {BundleKeys.Text(BundleKeys.LineDown)} go to the start of the previous or the next line, the whole line however word wrap shows it.";
 

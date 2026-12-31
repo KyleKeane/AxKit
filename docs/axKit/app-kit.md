@@ -83,7 +83,7 @@ command list per window (section 2) and one place for an app (section 4).
   Tools asks it (`AxKitForm.McpRunCommand`), and for the user's key, menu and palette it describes what WinForms' message
   handling and the key test's filter enforce (`command-language.md` CL-3.2, CL-4.9).
 - AK-2.6 **The exceptions**, all here and nowhere else, each for security:
-  1. axClip, axPass and axChatLocal, the sensitive apps, answer nothing through axKit Tools but while the user has opened that window
+  1. axClipboard, axPass and axChatLocal, the sensitive apps, answer nothing through axKit Tools but while the user has opened that window
      to axKit Tools from it, and no tool opens one (MC-4.3, MC-4.6): the clipboard, secrets and a conversation that
      stays on this computer, one field (`Dispatch.App.Holds`), and the class secret in the table of each app's
      kind of data (`Dispatch.App.Data`, shown in `apps.md`);
@@ -133,7 +133,7 @@ command list per window (section 2) and one place for an app (section 4).
     shows, which every run gives), `place` (where the window stands after it), `state` (the window's state after the
     change) or `setting` (a setting's new value). From the code first: a choice gives `setting`; a menu item that moves
     the caret or the row gives `place` (the inventory's `moves`, declared where the command is made, `Command.Moves` or
-    `CommandPalette.Moving`: the editors' Navigation, the conversation window's Find, axTask's search and query), so the
+    `CommandPalette.Moving`: the editors' Navigation, the conversation window's Find, axList's search and query), so the
     same move by its menu item and by a key alone gives one answer; a key with no menu item that moves gives `place`,
     one that reads `words`; else by its mark: read `words`, open `place`, change `state`, act `words`; then the
     exceptions, each by its app, its command and its reason (axMedia's Play, pause or resume, marked open, gives the
@@ -151,9 +151,9 @@ command list per window (section 2) and one place for an app (section 4).
     `notBuilt` until phase 3 builds it.
 
   The closed lists, the result of each mark and the exceptions are `docs/axKit/api.json`; everything else is the
-  code's, through the inventory. `AxAutomate.Core/ApiContract` joins the two into one line a command and names what
+  code's, through the inventory. `tools/AxAutomate/ApiContract` joins the two into one line a command and names what
   disagrees (a field outside its list, a row withheld from a door with no reason of that door's, an exception that
-  names no row or equals its default); `tests/AxAutomate.Tests/ApiContractTests` holds it, and `tools/api-page.ps1`
+  names no row or equals its default); `tests/AxWorkflow.Tests/ApiContractTests` holds it, and `tools/api-page.ps1`
   writes the page `docs/axKit/api.md`, one heading an app, which the quick checks hold current.
 
   The lock is the window's, under every door, never a wrapper's: an app's door of axKit Tools closed by default, the
@@ -178,7 +178,7 @@ command list per window (section 2) and one place for an app (section 4).
     project, the window binds each row to what runs, and the menus, the keys, the palette, axKit Tools and the
     command line are made from the rows; nothing reads a command back from a built menu.
   - *An answer given beforehand* to the question a command itself raises: only a proved axHelp and a locked workflow
-    of axAutomate, over the trusted path (the handshake, bundle `SPEC.md` AX-11.17), never a plain script and never
+    of axWorkflow, over the trusted path (the handshake, bundle `SPEC.md` AX-11.17), never a plain script and never
     an AI; that path is the one policy for every exception of this kind.
   - *A setting's value* is read by a program by the setting's name, the settings of consent and of access
     excepted; changing a setting stays withheld, and the Options menu stays closed to programs, whole, until the

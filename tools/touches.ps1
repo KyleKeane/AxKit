@@ -12,8 +12,8 @@ docs\axKit\components.json for the window types and the apps on them, docs\axKit
 the comments "Security rule SR-n:", "Data written, <place>:" and "Outside call, <kind>, <what>:" of the files, the
 test projects, tests\scripts, the apps' documents, and the priorities list beside the repository).
 
-A name is a path (a file or a folder, from the repository's top or from the current folder) or an app (axTask, task,
-AxTask). For a file of AxKit.Forms named after a window type (ItemForm.Mcp.cs is ItemForm) the apps reached are those
+A name is a path (a file or a folder, from the repository's top or from the current folder) or an app (axList, task,
+AxList). For a file of AxKit.Forms named after a window type (ItemForm.Mcp.cs is ItemForm) the apps reached are those
 on that type; for any other shared file (AxKit.Core, AxKit.Forms, AxKit) every app. The tests to run are the file's
 own test project and, for a shared file, the test project of each app reached whose tests name the file's type.
 Beside them, from every test project: the slow classes that hold a file (marked [Trait("Speed", "Slow")], which a
@@ -53,7 +53,7 @@ code 0 when all is well, 1 otherwise. Nothing is written to disk. The script sta
 
 .EXAMPLE
   .\tools\touches.ps1 src\AxKit.Core\ToolDoor.cs   the rules, tests and apps of one file
-  .\tools\touches.ps1 axTask                       an app: its documents, tests and window scripts
+  .\tools\touches.ps1 axList                       an app: its documents, tests and window scripts
   .\tools\touches.ps1 -Changed                     what the work in hand touches
   .\tools\touches.ps1 -Check                       the page can be printed for every project folder
 
@@ -164,7 +164,7 @@ function Get-ChangedFiles {
     return $list
 }
 
-# The project folder of a file under src ("AxTask.Core"), or ''.
+# The project folder of a file under src ("AxList.Core"), or ''.
 function Get-ProjectOf([string]$File) {
     $parts = $File.Split('\')
     if ($parts.Count -ge 3 -and $parts[0] -eq 'src') { return $parts[1] }

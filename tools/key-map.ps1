@@ -85,7 +85,7 @@ foreach ($line in [IO.File]::ReadAllLines($bundlePath)) {
 }
 if ($bundle.Count -eq 0) { $problems.Add('src/AxKit.Forms/BundleKeys.cs: no "public const Keys" line was found') }
 
-# The system-wide keys (SPEC AX-8.11): the lines of BundleKeys.SystemWide, '("axStart''s search field", Keys.Control | ...),'.
+# The system-wide keys (SPEC AX-8.11): the lines of BundleKeys.SystemWide, '("axOpen''s search field", Keys.Control | ...),'.
 # They are hotkeys, in no window's inventory; KeyTests holds the list to the background apps' defaults.
 $systemWide = New-Object System.Collections.Generic.List[object]
 $inSystemWide = $false
@@ -150,7 +150,7 @@ function Get-Order([string]$chord) {
     return '{0}{1} {2}' -f $group, $inside, $modifiers
 }
 
-# "axDown", "axDown and axJSON", "axDown, axJSON and axPreview".
+# "axDown", "axDown and axJSON", "axDown, axJSON and axRead".
 function Join-Names($names) {
     $list = @($names)
     if ($list.Count -le 1) { return "$list" }

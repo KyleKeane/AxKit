@@ -28,7 +28,7 @@ public static class McpTools
     /// <summary>
     /// Whether <c>axkit_open</c> asks the user in a window before the app opens (MC-6.5a; the maintainer's choice of
     /// 2026-11-24, "Yes, asked each time"): an app that runs a program (<see cref="App.RunsAProgram"/>), and any app
-    /// on a path a tool gave, asked every time with the full path (axTask on a folder makes that folder the one it
+    /// on a path a tool gave, asked every time with the full path (axList on a folder makes that folder the one it
     /// works in, MC-D12). A sensitive app is never opened by a tool at all
     /// (<see cref="OpenArguments"/>). <paramref name="verb"/> is the app's own verb, as <see cref="OpenArguments"/> gives it.
     /// </summary>
@@ -177,7 +177,7 @@ public static class McpTools
     /// <summary>What opening the app does, for the question (MC-6.5a): the words after "This".</summary>
     public static string OpenMeans(string verb) => verb switch
     {
-        Dispatch.AxTask => "makes it the folder axTask works in: axTask shows its lists from now on, and axKit Tools can read them and add to them.",
+        Dispatch.AxList => "makes it the folder axList works in: axList shows its lists from now on, and axKit Tools can read them and add to them.",
         Dispatch.AxChatCloud => "starts Claude Code there, which can read and change the files of that folder as you allow it.",
         Dispatch.AxTerminal => "starts a shell there, which runs whatever is typed into it.",
         _ => "opens the app.",
@@ -193,7 +193,7 @@ public static class McpTools
         [Said] = "said",
     };
 
-    // Security rule SR-36: axKit Tools' typed tools over axTask's lists add an item only while axTask's control is on.
+    // Security rule SR-36: axKit Tools' typed tools over axList's lists add an item only while axList's control is on.
     /// <summary>
     /// The typed data tools of one app (MC-8.1): each answered by an open window of that app (its verb here), never by the
     /// broker itself, and whether it changes something, which needs the app's control as a run does (MC-8.3).
@@ -201,9 +201,9 @@ public static class McpTools
     /// </summary>
     public static readonly IReadOnlyDictionary<string, (string App, bool Changes)> AppTools = new Dictionary<string, (string App, bool Changes)>
     {
-        [TaskLists] = (Dispatch.AxTask, false),
-        [TaskItems] = (Dispatch.AxTask, false),
-        [TaskAdd] = (Dispatch.AxTask, true),
+        [TaskLists] = (Dispatch.AxList, false),
+        [TaskItems] = (Dispatch.AxList, false),
+        [TaskAdd] = (Dispatch.AxList, true),
     };
 
     public static IReadOnlyList<McpTool> All { get; } =
@@ -218,9 +218,9 @@ public static class McpTools
         new(Run, "Runs one command of a window, as its menu item would, by its label from axkit_window_commands, and gives what the window then said, or the question it now asks the user. Only while the user lets axKit Tools control the window's app; never an answer to the window's question, which the user gives; a command that acts outside the window (marked act) asks the user first. The window says who ran it.", Require(Schema(("window", "The window's id from axkit_windows."), ("command", "The command's label as axkit_window_commands lists it, such as Word wrap."), ("menu", "Optional: the menus that hold it as axkit_window_commands lists them, such as Navigate, Next, when two commands share a label."), ("text", "Optional: for a command that asks for a text (Find, Go to line, a filter, a name), the text, one line: typed into the field it asks for and its main button pressed, as the user would. Never for a password.")), "window", "command")),
         new(Field, "Puts the focus on one field of the form a window shows (axkit_window_state lists its fields under form, with their numbers, names, kinds and values), so that the user goes on there: by its number, its name or its key, its text selected when select is true. It never types, checks or presses anything: the user fills and sends the form. Only while the user lets axKit Tools control the window's app. The window says who moved the focus.", FieldSchema()),
         new(DraftReport, "Opens axKit's report form (Send a report, F4) in the newest axKit window with your draft in it, for the user to read, change and send to axKit's maintainer, or cancel. You never send it: only the user's own Send does, and the form says that an AI drafted it. For a bug, a feature request or feedback about axKit that the user asked you to report.", Require(Schema(("text", "The report in plain words, at most 4000 characters: what happened, what was expected, the steps. No names, paths or account details of the user's unless the user asked for them."), ("kind", "Optional: bug, feature or feedback.")), "text")),
-        new(TaskLists, "The user's axTask lists as the open axTask window reaches them: the lists of its top folder and of the project folders it found, each with its name for axkit_task_items and axkit_task_add, its place, its number of items and of tasks not done. Needs an open axTask window: axkit_open with the app task opens one.", Schema()),
-        new(TaskItems, "The items of one axTask list, each with its fields (title, type, value). Done items are left out unless done is true.", TaskItemsSchema()),
-        new(TaskAdd, "Adds an item to one axTask list, made from the list's template as the window's New item makes it: a Title and optional field values, a date as 2026-11-18, today, tomorrow, +7 or a weekday such as Monday, a choice as one of its options (Priority: High), anything else as text (Notes). Only while the user lets axKit Tools control axTask; the window says who added it, and Ctrl+Z there takes it back. It never changes or deletes an item.", TaskAddSchema()),
+        new(TaskLists, "The user's axList lists as the open axList window reaches them: the lists of its top folder and of the project folders it found, each with its name for axkit_task_items and axkit_task_add, its place, its number of items and of tasks not done. Needs an open axList window: axkit_open with the app task opens one.", Schema()),
+        new(TaskItems, "The items of one axList list, each with its fields (title, type, value). Done items are left out unless done is true.", TaskItemsSchema()),
+        new(TaskAdd, "Adds an item to one axList list, made from the list's template as the window's New item makes it: a Title and optional field values, a date as 2026-11-18, today, tomorrow, +7 or a weekday such as Monday, a choice as one of its options (Priority: High), anything else as text (Notes). Only while the user lets axKit Tools control axList; the window says who added it, and Ctrl+Z there takes it back. It never changes or deletes an item.", TaskAddSchema()),
         new(Open, "Opens an axKit app in a new window, on a file or folder of this computer or on nothing. The user sees and hears it open. Only an app the user lets axKit Tools read; never a sensitive app (" + Dispatch.SensitiveNames("or") + "), which the user opens.", Schema(("app", "The app's verb from axkit_apps: down, file, git ..."), ("path", "Optional: the full path of a file or folder on this computer."))),
     ];
 
@@ -338,7 +338,7 @@ public static class McpTools
             return ([app.Verb], null);
         }
 
-        // MC-D12 (2026-11-11): axTask started on a folder makes that folder its top folder and saves it, and the
+        // MC-D12 (2026-11-11): axList started on a folder makes that folder its top folder and saves it, and the
         // typed tools reach the top folder's lists. So it opens on a folder only after the user's yes (AsksFirst),
         // never at a client's word alone.
         //

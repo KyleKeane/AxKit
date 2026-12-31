@@ -47,7 +47,7 @@ we get there"); nothing of it is built before:
   out to various services to get additional info when needed", with "a very specific decision tree about what
   questions and commands axhelp can handle and when and how it will reach out to the network".
 - LH-1.15 The wrapper: axHelp is "the wrapper around all axkit apps so that it can perform and accomplish goals on my
-  behalf using the known workflows and building the mcp calls or axautomate flows"; he wants it "at any given moment
+  behalf using the known workflows and building the mcp calls or axworkflow flows"; he wants it "at any given moment
   when i get stuck to request info or to tell it to do something for me within axkit". The list of goals of release
   6.2 (`inventory.md`) is then the list of what axHelp can be told to do.
 - LH-1.16 How a request is read: "simple nlp handlers". He is content to be explicit: the name of a service as the one
@@ -124,7 +124,7 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   machine-readable list of the goals with their steps: `goal-counts.json` and `workflow-record.json` name them, and the
   steps are in the generated pages alone. Stage 0 makes that list. Its first piece is built (2026-12-19):
   `tools\coverage.ps1` prints by app which commands the goals' steps reach, and the list it walks
-  (`AxAutomate.Core`'s `Coverage.Walk`: app, script, goal, steps, each step's command) is the list this clause asks
+  (`AxWorkflow.Core`'s `Coverage.Walk`: app, script, goal, steps, each step's command) is the list this clause asks
   for, written to no file yet.
 - LH-3.4 **The door for tools.** axKit Tools (`mcp.md`): fourteen tools, every command judged by its mark, read and
   change run at once and open and act ask the user first, settings never changed, a program's question never answered,
@@ -179,14 +179,14 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   heading's path kept as the source), built in memory at the first request from the embedded documents, about 1.5 MB
   of text. No package, no database, no file written.
 - LH-5.3 An answer is the document's own words: the steps of the goal as tested, or the passage as written, with its
-  source named ("axFile's guide, The Favorites list"); Enter on it opens that guide at that heading in axPreview.
+  source named ("axFile's guide, The Favorites list"); Enter on it opens that guide at that heading in axRead.
   Nothing is reworded, so nothing can be made up.
 
 ### LH-6 The tools: a closed set, in code
 
 - LH-6.1 The tools are few and typed, each a method with its tests: tell the steps of a goal; say what a key does
   here; open an app, on a path or without; run a command of a window by its name; read a window's state, list and
-  commands; add an item to a list of axTask; draft a report. They are today's axKit Tools seen from inside, with the
+  commands; add an item to a list of axList; draft a report. They are today's axKit Tools seen from inside, with the
   two reference tools added.
 - LH-6.2 Every action goes through the same judging as a tool's call today (LH-3.4): the command's mark decides
   whether it runs at once or asks, and what is never run for a tool is never run for axHelp either, unless decision D4
@@ -198,7 +198,7 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   reaches no protected app. How axHelp asks is still to design and is reviewed by him first.
   Decided on 2026-12-25 and not built (`plan.md`, "The API's reach, his answers of 2026-12-25", question 2): the
   question a command itself raises, such as the confirmation a Delete asks, may be answered beforehand only by the
-  local axHelp, proved, and by a locked workflow of axAutomate, each over the trusted path, the handshake of
+  local axHelp, proved, and by a locked workflow of axWorkflow, each over the trusted path, the handshake of
   LH-6.5; never by a plain script and never by an AI. That path is the one policy for every exception of this
   kind, hardened first and then enforced for anything like it.
 - LH-6.3 An action is the user's own command, found from his own words: one exact match runs by its mark, as a

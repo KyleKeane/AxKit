@@ -98,7 +98,7 @@ public static class PasteTarget
     /// Only a text; only while the clipboard still holds the template the launcher put there, so that nothing copied
     /// since is lost; and never a text that was copied as private (a password from axPass or another password
     /// manager, <paramref name="beforeWasPrivate"/>): put back as plain text it would reach Windows' clipboard
-    /// history, the cloud clipboard and axClip, and its owner's timed clearing would no longer find it. Such a text
+    /// history, the cloud clipboard and axClipboard, and its owner's timed clearing would no longer find it. Such a text
     /// is not put back at all; the user copies it again where it came from.
     /// </summary>
     public static bool GivesBack(string before, bool beforeWasPrivate, bool stillTheTemplate) =>

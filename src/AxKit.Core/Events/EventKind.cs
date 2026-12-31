@@ -117,7 +117,7 @@ public enum EventKind
     /// <summary>You said no, pressed Escape, or the thing was called off.</summary>
     Cancelled,
 
-    /// <summary>Ctrl+Shift+Slash, the key of running an automation from anywhere, whose work is not built yet: a recorded voice says so (axStart AS-4.4).</summary>
+    /// <summary>Ctrl+Shift+Slash, the key of running an automation from anywhere, whose work is not built yet: a recorded voice says so (axOpen AS-4.4).</summary>
     AutomationSoon,
 
     // ---- Something arrived ----
@@ -140,7 +140,7 @@ public enum EventKind
     /// <summary>The status bar or the title followed the program.</summary>
     StatusChanged,
 
-    /// <summary>Something was copied in any program while axClip keeps the history.</summary>
+    /// <summary>Something was copied in any program while axClipboard keeps the history.</summary>
     ClipboardEntry,
 
     /// <summary>Another program changed the file or the folder the window shows.</summary>
@@ -306,10 +306,10 @@ public enum EventSound
     AppFigure,
 
     /// <summary>
-    /// The recorded voice of the key whose work is not built yet (axStart AS-4.4), asked for by the maintainer on
+    /// The recorded voice of the key whose work is not built yet (axOpen AS-4.4), asked for by the maintainer on
     /// 2026-12-20: Windows' own speech saying "This will soon run an automation", made once by tools\spoken-sound.ps1 and
     /// carried in the program (<c>AxKit.Core/Audio/SpokenSounds</c>). Its pair of adding a task went when that key's work
-    /// was built (axTask TK-10).
+    /// was built (axList TK-10).
     /// </summary>
     AutomationSoon,
 }

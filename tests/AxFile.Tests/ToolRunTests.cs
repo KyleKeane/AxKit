@@ -138,7 +138,7 @@ public sealed class ToolRunTests : IDisposable
     public void An_entry_in_the_settings_folder_is_neither_opened_nor_previewed_in_an_allowed_run()
     {
         // Enter on a folder reads it (FolderListing.Read, which the window's ShowFolderAsync asks first too), Enter on
-        // a file hands it to Windows after ToolDoor.PathCheck, Shift+Enter starts axPreview or a new axFile on it
+        // a file hands it to Windows after ToolDoor.PathCheck, Shift+Enter starts axRead or a new axFile on it
         // (WindowMenu.Start, whose door is ToolDoor.AppStart).
         var file = Path.Combine(_settings, "consent.json");
         File.WriteAllText(file, "{}");
@@ -147,13 +147,13 @@ public sealed class ToolRunTests : IDisposable
         var refused = Assert.Throws<UnauthorizedAccessException>(() => InRun(ToolRunState.Allowed, () => FolderListing.Read(folder, showHidden: true, showDotFiles: true)));
         Assert.Equal(ToolPaths.Words(folder, 0), refused.Message);
         Assert.Equal(ToolPaths.Words(file, 0), InRun(ToolRunState.Allowed, () => ToolDoor.PathCheck(file)));
-        Assert.Equal(ToolPaths.Words(file, 0), InRun(ToolRunState.Allowed, () => ToolDoor.AppStart(Dispatch.AxPreview, [file])));
+        Assert.Equal(ToolPaths.Words(file, 0), InRun(ToolRunState.Allowed, () => ToolDoor.AppStart(Dispatch.AxRead, [file])));
         Assert.Equal(ToolPaths.Words(folder, 0), InRun(ToolRunState.Allowed, () => ToolDoor.AppStart(Dispatch.AxFile, [folder])));
 
         // Outside a run, the user opens his own settings folder.
         Assert.Empty(FolderListing.Read(folder, showHidden: true, showDotFiles: true).Entries);
         Assert.Null(ToolDoor.PathCheck(file));
-        Assert.Null(ToolDoor.AppStart(Dispatch.AxPreview, [file]));
+        Assert.Null(ToolDoor.AppStart(Dispatch.AxRead, [file]));
     }
 
     [Fact]

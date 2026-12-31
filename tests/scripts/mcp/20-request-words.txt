@@ -1,27 +1,27 @@
 # Workflow: Read an AI assistant's request where it waits, letter by letter and in its explanation
 # axkit_window_run (docs/axKit/mcp.md MC-7.3, MC-7.3a): the words of the list an AI assistant's request brings, which
-# tests/nvda-scripts/axTask-ai-request-words.txt hears with NVDA. A typed character in the list reads its name again and
-# moves nothing (docs/axTask/nvda-test-plan.md 7.7); axTask's Undo is asked with the step it takes back, and the
+# tests/nvda-scripts/axList-ai-request-words.txt hears with NVDA. A typed character in the list reads its name again and
+# moves nothing (docs/axList/nvda-test-plan.md 7.7); axList's Undo is asked with the step it takes back, and the
 # explanation says what an act may take away inside the window or fill; axCalc's template is asked with the field as it
 # would be. Each question is answered No, and nothing changes.
-file home\AxKit\mcp.json {"apps": {"task": {"read": true, "control": true}, "calc": {"read": true, "control": true}}}
-file home\AxKit\axTask.json {"checkForUpdates": false}
+file home\AxKit\mcp.json {"apps": {"list": {"read": true, "control": true}, "calc": {"read": true, "control": true}}}
+file home\AxKit\axList.json {"checkForUpdates": false}
 file home\AxKit\axCalc.json {"keepHistory": false}
 file tasks\Personal\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
 file "tasks\Personal\Buy milk.json" {"schema":"list.json","Title":"Buy milk","Done":false}
 file home\Documents\axKit\Templates\Double.json {"schema": "list.json", "Title": "Double it", "Text": "*2", "axCalc": true}
-start task {temp}\tasks
-expect state "title":"Lists, axTask
+start list {temp}\tasks
+expect state "title":"Lists, axList
 type pe
 keys right
 expect focus Buy milk
 mcp start
 mcp call axkit_windows
-expect mcp "app": "axTask"
+expect mcp "app": "axList"
 # Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
 wait 3500
 mcp call axkit_task_add {"list":"Personal","title":"Call the dentist"}
-expect said axAutomate added Call the dentist to Personal
+expect said axWorkflow added Call the dentist to Personal
 
 # Check: An AI assistant's Undo is asked with the step it takes back, after the word Attention
 wait 3500
@@ -29,7 +29,7 @@ mcp call axkit_window_run {"window":"{window}","command":"Undo"}
 expect mcp The window asks the user whether to run Undo
 expect said ♪ Offer
 expect said Attention
-expect focus Automation request: it acts outside this window. axAutomate asks to run this window's command Undo (Actions). It sends: nothing; it takes back: axAutomate added Call the dentist to Personal. Asked by axAutomate, an AI: read the explanation before you allow it
+expect focus Automation request: it acts outside this window. axWorkflow asks to run this window's command Undo (Actions). It sends: nothing; it takes back: axWorkflow added Call the dentist to Personal. Asked by axWorkflow, an AI: read the explanation before you allow it
 expect focus 1. Explain this command
 refuse said Permission request
 
@@ -41,7 +41,7 @@ keys ctrl+enter
 expect state "notice":"Automation request: about this window command"
 expect focus # Read this first
 keys ctrl+down ctrl+down
-expect focus axAutomate, an AI model, asks to run a command of this window
+expect focus axWorkflow, an AI model, asks to run a command of this window
 keys ctrl+down ctrl+down
 expect focus # How far it reaches
 keys ctrl+down ctrl+down
@@ -51,17 +51,17 @@ keys escape
 expect focus 1. Explain this command
 
 # Check: A typed character in the request's list reads its name again and moves nothing
-# docs/axTask/nvda-test-plan.md 7.7: a digit, y and n each say the list's name again, the focus stays on Explain, and
+# docs/axList/nvda-test-plan.md 7.7: a digit, y and n each say the list's name again, the focus stays on Explain, and
 # nothing is answered.
 wait 1100
 type 2
-expect said ! Automation request: it acts outside this window. axAutomate asks to run this window's command Undo (Actions)
+expect said ! Automation request: it acts outside this window. axWorkflow asks to run this window's command Undo (Actions)
 expect focus "value":"1. Explain this command"
 type y
-expect said ! Automation request: it acts outside this window. axAutomate asks to run this window's command Undo (Actions)
+expect said ! Automation request: it acts outside this window. axWorkflow asks to run this window's command Undo (Actions)
 expect focus "value":"1. Explain this command"
 type n
-expect said ! Automation request: it acts outside this window. axAutomate asks to run this window's command Undo (Actions)
+expect said ! Automation request: it acts outside this window. axWorkflow asks to run this window's command Undo (Actions)
 expect focus "value":"1. Explain this command"
 refuse said not run
 # Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.

@@ -256,7 +256,7 @@ public sealed partial class CommandGateTests
     {
         Never(CommandRefusal.AppNeverRun, CommandOrigin.ToolCaller, Calm with { AppServesNoToolCaller = true });
         Assert.Equal(McpRun.Closed(Dispatch.AxPass), McpRun.Refusal(CommandRefusal.AppNeverRun, Dispatch.AxPass, null));
-        Assert.Equal(McpRun.Closed(Dispatch.AxClip), McpRun.Refusal(CommandRefusal.AppNeverRun, Dispatch.AxClip, null));
+        Assert.Equal(McpRun.Closed(Dispatch.AxClipboard), McpRun.Refusal(CommandRefusal.AppNeverRun, Dispatch.AxClipboard, null));
         // A standard app's closed door is the pipe's own answer, before the gate.
         Assert.Throws<ArgumentOutOfRangeException>(() => McpRun.Refusal(CommandRefusal.AppNeverRun, Dispatch.AxDown, null));
     }

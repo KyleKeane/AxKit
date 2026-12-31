@@ -10,7 +10,7 @@ namespace AxKit.Tests;
 /// </summary>
 public sealed class PasteTargetTests
 {
-    /// <summary>TP-4.3: the clipboard never gets a private copy back: a password copied as private would otherwise be put back as plain text, into Windows' clipboard history and axClip, past its owner's clearing.</summary>
+    /// <summary>TP-4.3: the clipboard never gets a private copy back: a password copied as private would otherwise be put back as plain text, into Windows' clipboard history and axClipboard, past its owner's clearing.</summary>
     [Fact]
     public void The_clipboard_gets_back_a_plain_text_and_never_a_private_copy()
     {

@@ -5,7 +5,7 @@
 # every other script expects. The title follows a switch turned in the window, a switch turned in another window at
 # once, a call answered after the file changed, a hidden window shown again, a title the app changes, a sensitive
 # window's door through open, close and hide, and a hotkey window's title through its hiding. Nothing is said for a title that
-# changes. Nothing of axClip's list or field is read: the test desktop shares the clipboard with the user's session.
+# changes. Nothing of axClipboard's list or field is read: the test desktop shares the clipboard with the user's session.
 # The hotkeys are ones nobody uses, so that the run never takes the user's.
 start calc
 expect focus Expression
@@ -37,7 +37,7 @@ expect focus Expression
 expect state "windowTitle":"axCalc (axKit Tools: read and control)"
 use 1
 menu Off for all apps
-expect said Every app but axClip, axPass and axChatLocal, axKit Tools: none
+expect said Every app but axClipboard, axPass and axChatLocal, axKit Tools: none
 expect state "windowTitle":"axCalc (axKit Tools: none)"
 use 2
 expect state "windowTitle":"axCalc (axKit Tools: none)"
@@ -68,19 +68,19 @@ close
 expect closed
 
 # Check: A hidden window shown again follows a change made while it was away
-# axStart hidden by Escape, its door opened in the file meanwhile: shown again by a second start, its title says the
+# axOpen hidden by Escape, its door opened in the file meanwhile: shown again by a second start, its title says the
 # door as it shows (on this desktop the window is shown without being activated anew).
-file home\AxKit\axStart.json {"hotkey": "Ctrl+Alt+Shift+F11", "sayFirstMatch": false}
-start start
+file home\AxKit\axOpen.json {"hotkey": "Ctrl+Alt+Shift+F11", "sayFirstMatch": false}
+start open
 expect focus Search programs
-expect state "windowTitle":"axStart (axKit Tools: none)"
+expect state "windowTitle":"axOpen (axKit Tools: none)"
 keys escape
-expect state "windowTitle":"axStart (axKit Tools: none)","visible":false
-file home\AxKit\mcp.json {"apps": {"start": {"read": true, "control": false}}}
-launch start
+expect state "windowTitle":"axOpen (axKit Tools: none)","visible":false
+file home\AxKit\mcp.json {"apps": {"open": {"read": true, "control": false}}}
+launch open
 expect focus "name":"Search programs","role":"Text","value":""
-expect state "windowTitle":"axStart (axKit Tools: read)","visible":true
-menu Quit axStart
+expect state "windowTitle":"axOpen (axKit Tools: read)","visible":true
+menu Quit axOpen
 expect closed
 
 # Check: A title the app changes keeps the door's state at its end
@@ -117,7 +117,7 @@ menu Read on for all apps
 expect state "notice":"Let axKit Tools read all apps?"
 wait 1100
 keys enter
-expect said Every app but axClip, axPass and axChatLocal, axKit Tools: read
+expect said Every app but axClipboard, axPass and axChatLocal, axKit Tools: read
 try said Not in a test run
 expect state "windowTitle":"axChatLocal (axKit Tools: none)"
 menu Open this window to axKit Tools
@@ -133,31 +133,31 @@ close
 expect closed
 
 # Check: A hotkey window's title says its door while open, and none once it hid
-# axClip's door opened for control. A second start while it shows changes nothing of it, the door still open (the
+# axClipboard's door opened for control. A second start while it shows changes nothing of it, the door still open (the
 # script cannot tell whether that start found the window: one that finds none ends without a word in a test run).
 # Escape hides it, which closes the door, and its title says none while it is hidden; a second start then finds the
 # window by its title without the door's words, which only that start can show again, and it says none.
-file home\AxKit\axClip.json {"hotkey": "Ctrl+Alt+Shift+F10", "sayFirstMatch": false}
-start clip
+file home\AxKit\axClipboard.json {"hotkey": "Ctrl+Alt+Shift+F10", "sayFirstMatch": false}
+start clipboard
 expect focus Search the clipboard
-expect state "windowTitle":"axClip (axKit Tools: none)"
+expect state "windowTitle":"axClipboard (axKit Tools: none)"
 menu Open this window to axKit Tools
 expect focus Open this window to axKit Tools?
 wait 1100
 keys down
 expect focus "value":"Read and control"
 keys enter
-expect said axClip, axKit Tools: read and control
-expect state "windowTitle":"axClip (axKit Tools: read and control)"
-launch clip
+expect said axClipboard, axKit Tools: read and control
+expect state "windowTitle":"axClipboard (axKit Tools: read and control)"
+launch clipboard
 expect focus Search the clipboard
-expect state "windowTitle":"axClip (axKit Tools: read and control)"
+expect state "windowTitle":"axClipboard (axKit Tools: read and control)"
 keys escape
-expect state "windowTitle":"axClip (axKit Tools: none)","visible":false
-launch clip
+expect state "windowTitle":"axClipboard (axKit Tools: none)","visible":false
+launch clipboard
 expect focus "name":"Search the clipboard","role":"Text","value":""
-expect state "windowTitle":"axClip (axKit Tools: none)","visible":true
-expect state "title":"axClip","notice":null
+expect state "windowTitle":"axClipboard (axKit Tools: none)","visible":true
+expect state "title":"axClipboard","notice":null
 
-menu Quit axClip
+menu Quit axClipboard
 expect closed

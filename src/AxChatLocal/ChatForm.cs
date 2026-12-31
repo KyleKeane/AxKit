@@ -1025,7 +1025,7 @@ public sealed partial class ChatForm : ConversationForm
         var before = lastWords is null ? string.Empty : ReplySpeech.Closed(lastWords) + " ";
         if (end.Kind == ChatEventKind.Failed)
         {
-            // A reply's failure comes some time after its message was sent, as an axTask list's program that failed:
+            // A reply's failure comes some time after its message was sent, as an axList list's program that failed:
             // the kind's sound (the notice's, EventPresenter), once, with its one line (docs/axKit/families.json).
             EventDoor.Raise(EventKind.Failed);
             Announce(EventKind.Failed, before + "Failed: " + end.Text + backInField + waitingWords, true);

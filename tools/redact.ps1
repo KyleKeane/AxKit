@@ -17,7 +17,7 @@
 
 .EXAMPLE
   Get-Content $log | .\tools\redact.ps1
-  dotnet run --project tools/AxAutomate -c Release --no-build -- tests\scripts\axTask 2>&1 | .\tools\redact.ps1
+  dotnet run --project tools/AxAutomate -c Release --no-build -- tests\scripts\axList 2>&1 | .\tools\redact.ps1
 
 .ROLE
   Group: helper

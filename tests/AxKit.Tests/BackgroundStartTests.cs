@@ -146,23 +146,25 @@ public sealed class BackgroundStartTests
     [Fact]
     public void Only_a_command_line_with_the_apps_verb_is_the_apps_copy()
     {
-        Assert.True(BackgroundStart.IsCopyOf(@"""C:\Program Files\AxKit\AxKit.exe"" clip --hidden", Dispatch.AxClip));
-        Assert.True(BackgroundStart.IsCopyOf(@"C:\Tools\AxKit.exe CLIP", Dispatch.AxClip));
-        Assert.True(BackgroundStart.IsCopyOf(@"AxKit.exe  ""start""", Dispatch.AxStart));
+        Assert.True(BackgroundStart.IsCopyOf(@"""C:\Program Files\AxKit\AxKit.exe"" clipboard --hidden", Dispatch.AxClipboard));
+        Assert.True(BackgroundStart.IsCopyOf(@"C:\Tools\AxKit.exe CLIPBOARD", Dispatch.AxClipboard));
+        Assert.True(BackgroundStart.IsCopyOf(@"AxKit.exe  ""open""", Dispatch.AxOpen));
         // Another app of the same program file, a path that holds the verb, the program alone, a verb that only comes later, nothing at all.
-        Assert.False(BackgroundStart.IsCopyOf(@"""C:\Program Files\AxKit\AxKit.exe"" start --hidden", Dispatch.AxClip));
-        Assert.False(BackgroundStart.IsCopyOf(@"""C:\Program Files\AxKit\AxKit.exe"" file C:\clip", Dispatch.AxClip));
-        Assert.False(BackgroundStart.IsCopyOf(@"""C:\clip\AxKit.exe""", Dispatch.AxClip));
-        Assert.False(BackgroundStart.IsCopyOf(@"""C:\Program Files\AxKit\AxKit.exe"" claude clip", Dispatch.AxClip));
-        Assert.False(BackgroundStart.IsCopyOf(null, Dispatch.AxClip));
-        Assert.False(BackgroundStart.IsCopyOf("  ", Dispatch.AxClip));
+        Assert.False(BackgroundStart.IsCopyOf(@"""C:\Program Files\AxKit\AxKit.exe"" open --hidden", Dispatch.AxClipboard));
+        Assert.False(BackgroundStart.IsCopyOf(@"""C:\Program Files\AxKit\AxKit.exe"" file C:\clipboard", Dispatch.AxClipboard));
+        Assert.False(BackgroundStart.IsCopyOf(@"""C:\clipboard\AxKit.exe""", Dispatch.AxClipboard));
+        Assert.False(BackgroundStart.IsCopyOf(@"""C:\Program Files\AxKit\AxKit.exe"" chatcloud clipboard", Dispatch.AxClipboard));
+        // A verb an app had before is no copy of it (AX-1.1a).
+        Assert.False(BackgroundStart.IsCopyOf(@"""C:\Program Files\AxKit\AxKit.exe"" clip --hidden", Dispatch.AxClipboard));
+        Assert.False(BackgroundStart.IsCopyOf(null, Dispatch.AxClipboard));
+        Assert.False(BackgroundStart.IsCopyOf("  ", Dispatch.AxClipboard));
     }
 
     [Fact]
     public void The_question_and_the_failure_name_the_app()
     {
-        Assert.StartsWith("axClip is running", BackgroundStart.Question("axClip"));
-        Assert.EndsWith("?", BackgroundStart.Question("axClip"));
+        Assert.StartsWith("axClipboard is running", BackgroundStart.Question("axClipboard"));
+        Assert.EndsWith("?", BackgroundStart.Question("axClipboard"));
         Assert.StartsWith("axHelp could not be ended", BackgroundStart.NotEnded("axHelp"));
     }
 

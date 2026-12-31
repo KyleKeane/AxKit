@@ -3,11 +3,11 @@ using System.Text.Json.Nodes;
 namespace AxKit.Core;
 
 /// <summary>
-/// An item as its file holds it (docs/axTask/forms-framework.md section 13): one JSON object of names and values,
+/// An item as its file holds it (docs/axList/forms-framework.md section 13): one JSON object of names and values,
 /// and <c>"schema"</c>, the path, relative to the file, of the configuration it is read through. Nothing of a field
 /// but its value is here; its type, its options and its place are the configuration's (<see cref="ListConfig"/>).
 ///
-/// The object is kept whole and in its order; every change returns a new item. axTask's lists
+/// The object is kept whole and in its order; every change returns a new item. axList's lists
 /// and the reports list (<c>Reports/ReportFiles</c>) are written in it.
 /// </summary>
 public sealed class FlatItem
@@ -153,7 +153,7 @@ public sealed record ShownItem(string Title, IReadOnlyList<ItemField> Fields, IR
 }
 
 /// <summary>
-/// Hide, keep, restore (docs/axTask/forms-framework.md AF-11.3, the maintainer's decision of 2026-11-21): which of an
+/// Hide, keep, restore (docs/axList/forms-framework.md AF-11.3, the maintainer's decision of 2026-11-21): which of an
 /// item's values are shown, in which order, read through its list's configuration. Pure; nothing here changes a
 /// file. A change of the configuration therefore never removes or rewrites a value: a field it no longer names is
 /// kept, and is shown again with the value it had as soon as it is named again.

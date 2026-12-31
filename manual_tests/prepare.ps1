@@ -1,14 +1,14 @@
 # Makes the files for the manual NVDA tests, and puts them back as they were after a test changed them.
 # Every app folder is emptied except its _main.md, then filled again. Git ignores everything made here.
 # Usage: .\manual_tests\prepare.ps1            (all apps)
-#        .\manual_tests\prepare.ps1 axfile     (one app: axchatcloud, axdown, axjson, axterminal, axfile, axmedia, axpreview, axtask, axpass, axautomate)
+#        .\manual_tests\prepare.ps1 axfile     (one app: axchatcloud, axdown, axjson, axterminal, axfile, axmedia, axread, axlist, axpass, axworkflow)
 # Close the axKit windows that have these files open first: a file in use cannot be replaced.
 
 param([string]$App = '')
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
-$apps = @('axchatcloud', 'axdown', 'axjson', 'axterminal', 'axfile', 'axmedia', 'axpreview', 'axtask', 'axpass', 'axautomate')
+$apps = @('axchatcloud', 'axdown', 'axjson', 'axterminal', 'axfile', 'axmedia', 'axread', 'axlist', 'axpass', 'axworkflow')
 if ($App -ne '') {
     if ($apps -notcontains $App) { throw "Unknown app '$App'. One of: $($apps -join ', ')" }
     $apps = @($App)
@@ -344,8 +344,8 @@ function Build-AxFile([string]$d) {
     Write-Text (Join-Path $out 'add-a-file-next-to-me-in-file-explorer.txt') 'Add a file in this folder from File Explorer, then Alt+Tab back.'
     Write-Text (Join-Path $out 'delete-this-folder-while-axfile-is-in-it\stand-here.txt') 'Stand in this folder in axFile, delete the folder in File Explorer, Alt+Tab back.'
 
-    # Hand-overs to axMedia and axPreview (section 4).
-    $hand = New-Folder (Join-Path $d 'hand-over-to-axmedia-and-axpreview')
+    # Hand-overs to axMedia and axRead (section 4).
+    $hand = New-Folder (Join-Path $d 'hand-over-to-axmedia-and-axread')
     Write-Text (Join-Path $hand 'README.md') $readme
     Write-Text (Join-Path $hand 'plain.txt') $plain
     Write-Text (Join-Path $hand 'app.log') $appLog
@@ -380,7 +380,7 @@ function Build-AxMedia([string]$d) {
     Write-Text (Join-Path $d 'no-media-folder\only-text.txt') 'Ctrl+Shift+O on this folder says No sound or video files.'
 }
 
-function Build-AxPreview([string]$d) {
+function Build-AxRead([string]$d) {
     Write-Text (Join-Path $d 'README.md') $readme
     Write-Text (Join-Path $d 'plain.txt') $plain
     Write-Text (Join-Path $d 'app.log') $appLog
@@ -388,13 +388,13 @@ function Build-AxPreview([string]$d) {
     Write-Bytes (Join-Path $d 'binary-not-text.bin') ([byte[]](0, 1, 2, 3, 0, 255, 254, 0) * 64)
     Write-ChangeCmd $d 'README.md'
     # Over 32 MB of text: the "Too large" notice.
-    $line = 'A line of the file that is too large for axPreview, over 32 megabytes of text in all.' + "`r`n"
+    $line = 'A line of the file that is too large for axRead, over 32 megabytes of text in all.' + "`r`n"
     $chunk = $utf8.GetBytes($line * 4000)
     $stream = [IO.File]::Create((Join-Path $d 'too-large-over-32-mb.txt'))
     try { for ($i = 0; $i -lt 100; $i++) { $stream.Write($chunk, 0, $chunk.Length) } } finally { $stream.Dispose() }
 }
 
-# axTask's files are of the lists' one shape (docs/axTask/forms-framework.md section 13): a list's list.json names
+# axList's files are of the lists' one shape (docs/axList/forms-framework.md section 13): a list's list.json names
 # the fields of its items, and an item is its values with "schema", the link to that file.
 function Write-List([string]$folder, [string[]]$fields, [string]$details = '"Notes": ""') {
     Write-Text (Join-Path $folder 'list.json') ("{`r`n  ""format"": ""axkit-list 2"",`r`n  ""details"": { $details },`r`n  ""item fields"": [`r`n" + (($fields | ForEach-Object { '    ' + $_ }) -join ",`r`n") + "`r`n  ],`r`n  ""actions"": []`r`n}`r`n")
@@ -405,7 +405,7 @@ function Write-Item([string]$path, [string]$title, [string[]]$values = @()) {
     Write-Text $path ("{`r`n" + (($members | ForEach-Object { '  ' + $_ }) -join ",`r`n") + "`r`n}`r`n")
 }
 
-function Build-AxTask([string]$d) {
+function Build-AxList([string]$d) {
     $done = '{ "title": "Done", "type": "check", "value": false }'
     $start = '{ "title": "Start", "type": "date", "value": "" }'
     $due = '{ "title": "Due", "type": "date", "value": "" }'
@@ -429,7 +429,7 @@ function Build-AxTask([string]$d) {
     Write-Item (Join-Path $plan 'Week one.json') 'Week one' @('"Done": false', '"Notes": "Read chapter one.\nWrite the summary."')
     Write-Text (Join-Path $house 'notes.txt') 'Not an item: the list counts it as a file not shown.'
 
-    # A list written in axTask's earlier format (forms-framework.md AF-13.6): its row says so, and Enter asks to
+    # A list written in axList's earlier format (forms-framework.md AF-13.6): its row says so, and Enter asks to
     # convert it, a copy kept among the Archived lists.
     $old = New-Folder (Join-Path $t 'Old format')
     Write-Text (Join-Path $old 'list.json') "{`r`n  ""format"": ""axkit-list 1"",`r`n  ""fields"": [`r`n    { ""title"": ""Notes"", ""type"": ""longtext"", ""value"": ""A list from an earlier version."" }`r`n  ],`r`n  ""new item"": [`r`n    { ""title"": ""Done"", ""type"": ""check"", ""value"": false }`r`n  ],`r`n  ""keys"": { ""1"": { ""name"": ""Finish"", ""set"": { ""Done"": true } } }`r`n}`r`n"
@@ -440,7 +440,7 @@ function Build-AxTask([string]$d) {
     $bare = New-Folder (Join-Path $t 'No configuration')
     Write-Item (Join-Path $bare 'Idea.json') 'Idea' @('"Done": false', '"Notes": "One line"')
 
-    # The project folder of docs/axTask/nvda-test-plan.md section 6 (TK-7b): two code projects, each with a tasks folder.
+    # The project folder of docs/axList/nvda-test-plan.md section 6 (TK-7b): two code projects, each with a tasks folder.
     $alpha = New-Folder (Join-Path $d 'projects\alpha\tasks\Home')
     Write-List $alpha @($done, $notes)
     Write-Item (Join-Path $alpha 'Fix the leak.json') 'Fix the leak' @('"Done": false', '"Notes": "A washer of 15 mm"')
@@ -511,15 +511,15 @@ function Build-AxChatCloud([string]$d) {
     Write-Text (Join-Path $proj 'plain.txt') $plain
 }
 
-function Build-AxAutomate([string]$d) {
+function Build-AxWorkflow([string]$d) {
     # A slow workflow for plan 5.5 and 5.6: F5 on it, then work in another window while it types.
     $lines = @(
         '# A slow run for the by-ear check: axDown on a scratch file, typed into a sentence at a time, about half a minute.',
         'file home\AxKit\axDown.json {"checkForUpdates": false}',
-        'file slow.md Typed by axAutomate.',
+        'file slow.md Typed by axWorkflow.',
         '',
         'start down {temp}\slow.md',
-        'expect focus Typed by axAutomate.',
+        'expect focus Typed by axWorkflow.',
         'keys ctrl+end enter',
         'wait 3000',
         'type The first sentence, typed while you work.',
@@ -553,10 +553,10 @@ foreach ($name in $apps) {
         'axterminal' { Build-AxTerminal $folder }
         'axfile' { Build-AxFile $folder }
         'axmedia' { Build-AxMedia $folder }
-        'axpreview' { Build-AxPreview $folder }
-        'axtask' { Build-AxTask $folder }
+        'axread' { Build-AxRead $folder }
+        'axlist' { Build-AxList $folder }
         'axpass' { Build-AxPass $folder }
-        'axautomate' { Build-AxAutomate $folder }
+        'axworkflow' { Build-AxWorkflow $folder }
     }
 }
 

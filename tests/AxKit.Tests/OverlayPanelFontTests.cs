@@ -7,7 +7,7 @@ namespace AxKit.Tests;
 /// <summary>
 /// The notice's part of the text font (<see cref="OverlayPanel.SetTextFont"/>, docs/axKit/SPEC.md AX-7.6): the window
 /// disposes the font before once every control has the new one, so a control of the window's own shown with the
-/// text's font (axTask's list to choose from, a long text) takes the new one with the text; a control with a font of
+/// text's font (axList's list to choose from, a long text) takes the new one with the text; a control with a font of
 /// its own keeps it. The panel stands in a form that is no window of its own, so nothing comes on screen.
 /// </summary>
 public sealed class OverlayPanelFontTests : IDisposable

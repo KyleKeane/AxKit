@@ -1,5 +1,5 @@
 # Workflow: Hear Claude go on by itself when work in the background ends, over Claude Code's stream
-# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axWorkflow's window does not); no Claude Code, no network and no model.
 # axChatCloud, SPEC.md FR-7.3b and FR-7.10: when work Claude left running in the background ends, Claude Code starts a
 # turn by itself, and the window says "Claude goes on by itself", once for the turn, not interrupting, with no sound of
 # its own; its response starts with "Responding to background work" where a turn the user sent says "Responding", and
@@ -17,7 +17,7 @@ file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream background %*
-start claude {temp}\st --claude {temp}\claude.cmd
+start chatcloud {temp}\st --claude {temp}\claude.cmd
 expect said Start Claude Code in this folder?
 wait 1500
 keys tab
@@ -62,7 +62,7 @@ close
 wait 2000
 mkdir wk
 file wk.cmd @"%AXKIT_STANDIN%" standin --stream worker %*
-start claude {temp}\wk --claude {temp}\wk.cmd
+start chatcloud {temp}\wk --claude {temp}\wk.cmd
 expect said Start Claude Code in this folder?
 wait 1500
 keys tab

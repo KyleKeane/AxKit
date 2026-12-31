@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace AxKit.Core;
 
 /// <summary>
-/// One member an object of a kind can have (docs/axTask/forms-framework.md AF-12.1): its name, one line that says
+/// One member an object of a kind can have (docs/axList/forms-framework.md AF-12.1): its name, one line that says
 /// what it is, the values it can take where they are a few (<see cref="Values"/>, written in quotes when
 /// <see cref="Quoted"/>), the JSON text a new member starts with, and the kind of the object it holds
 /// (<see cref="Kind"/>) or of each entry of the list it holds (<see cref="Each"/>).
@@ -105,11 +105,11 @@ public sealed record OptionsTable(string Format, IReadOnlyList<OptionKind> Kinds
 
 /// <summary>
 /// The options of a list's configuration, <c>list.json</c> of the format <c>axkit-list 2</c>
-/// (docs/axTask/forms-framework.md section 12): every member the configuration, a field of the list's items, an
+/// (docs/axList/forms-framework.md section 12): every member the configuration, a field of the list's items, an
 /// action and a field of an action's form can have, with what each is and, where a value is one of a few, the
 /// values. One table, written once: axJSON offers a configuration's members and values from it, the file
 /// <see cref="FileName"/> under <c>docs/axKit</c> is written from it for other programs, and tests hold it to what
-/// the readers take (<see cref="ListConfig"/> here, the actions' reader in axTask).
+/// the readers take (<see cref="ListConfig"/> here, the actions' reader in axList).
 /// </summary>
 public static class ListOptions
 {
@@ -131,7 +131,7 @@ public static class ListOptions
     /// <summary>
     /// The options of an item of a list (AF-12.4): the link, the Title and the fields its list's configuration
     /// names, each with its type said, the value a new item starts with, and its choices where the type has them
-    /// (a choice's options; done or not for a check). The same link axTask reads an item through.
+    /// (a choice's options; done or not for a check). The same link axList reads an item through.
     /// </summary>
     public static OptionsTable ForItem(ListConfig config)
     {

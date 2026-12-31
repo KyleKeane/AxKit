@@ -32,7 +32,7 @@ changing a control, a notice, a sound or an announcement of any window.
   or a notice its text, or plays the refused sound once (`HeldKeyRun.Ended`; the words given to the screen reader are
   noted where `EventDoor` gives them, `AxKitForm.NoteSaid`). In a list or on a button NVDA has no such script and the repeats
   come marked. The key ups between also ended a `ByUser` notice's wait for the keys to be let go: a re-sent Enter
-  closed one until it was judged by time, and Escape pressed while Enter was held closed axTask's form under NVDA
+  closed one until it was judged by time, and Escape pressed while Enter was held closed axList's form under NVDA
   (script 35) until such a key-up was judged by time as well (below).
 - Measured 2026-12-22, 05:16, on the maintainer's computer with NVDA running, his own finger, in a text
   (`tools/KeyProbe`; the file stays on his computer). Held Backspace, 5.4 s: 144 key-downs, none with bit 30, each
@@ -56,7 +56,7 @@ changing a control, a notice, a sound or an announcement of any window.
   finding of 2026-12-22). Marked or not: NVDA's first key-down sent on in a text after a press it let through (the
   list's Enter that opened a form) may carry the mark, since Windows still reads the key down, and its key-up is NVDA's
   all the same (the second reader's finding of 2026-12-22; not measured). A key whose last key-down went to a list, a
-  button or a menu is let go at its key-up as before, and pressed again there it answers at once. In axTask's script
+  button or a menu is let go at its key-up as before, and pressed again there it answers at once. In axList's script
   35 under NVDA (2026-12-22) Escape closed the form 291 ms after Enter opened it: Enter was let go at a key-up, and the
   key-downs that kept coming in the form's text were repeats of a key no longer waited for. Which key-up let it go was
   not measured: most likely the one after NVDA's first key-down sent on in the text, marked (above), since NVDA has no

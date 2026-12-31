@@ -193,7 +193,7 @@ public sealed class BundleSettings
 
     /// <summary>
     /// Whether this install keeps a recent list already: an entry in an app's own file (<see cref="RecentPaths.CountIn"/>;
-    /// <paramref name="appFiles"/> gives each file's text or null, the files of the names the apps had before among them)
+    /// <paramref name="appFiles"/> gives each file's text or null)
     /// or in Recently closed's <paramref name="closedFile"/>. What <see cref="RecentPaths.Kept"/> is told while the switch
     /// was never set, so that an existing user's lists stay kept and a fresh install keeps none.
     /// </summary>
@@ -227,11 +227,9 @@ public sealed class BundleSettings
     private static IEnumerable<string?> AppFiles() => AppFileNames().Select(AppPaths.SettingsFile).Select(ReadOrNull);
 
     /// <summary>
-    /// The names of the apps' own files of before (<see cref="AppPaths.SettingsFile"/>): every app's name and every name
-    /// it had before (<see cref="Dispatch.FormerNamesOf"/>, AX-1.1a), so that a check refused in axClaude.json stays
-    /// refused after the rename to axChatCloud, before axChatCloud.json is there (rule 8).
+    /// The names of the apps' own files of before (<see cref="AppPaths.SettingsFile"/>): every app's name.
     /// </summary>
-    public static IEnumerable<string> AppFileNames() => Dispatch.Apps.SelectMany(app => Dispatch.FormerNamesOf(app).Prepend(app.Name));
+    public static IEnumerable<string> AppFileNames() => Dispatch.Apps.Select(app => app.Name);
 
     /// <summary>
     /// The switch as the apps' own files of before give it, each file's text or null for none: on unless one of them

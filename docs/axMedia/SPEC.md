@@ -3,7 +3,7 @@
 axMedia is an app of the axKit bundle (`docs/axKit/SPEC.md`): a player for sound and video files with one queue, for a
 blind developer who uses the NVDA screen reader. What NVDA was heard to say is recorded in
 `docs/axKit/nvda-test-record.md`. axFile is file operations and management only (`docs/axFile/SPEC.md` AF-5);
-playing is this app's and viewing axPreview's (`docs/axPreview/SPEC.md`), each with a tight hand-over (AM-D1). The
+playing is this app's and viewing axRead's (`docs/axRead/SPEC.md`), each with a tight hand-over (AM-D1). The
 document is kept in step with the code (a behaviour change updates it in the same commit).
 Requirements are numbered `AM-n.m` and decisions `AM-Dn`; the bundle's rules, AX-7 (accessibility), AX-8 (keys) and
 AX-9 (the Window, axKit and Help menus), are cited by number and not repeated. In axMedia's code and documents, "SPEC.md" means this
@@ -74,12 +74,12 @@ top of the window. It works entirely offline (bundle G6).
   media file is Windows' default program, axMedia when the user has chosen it (`docs/axFile/SPEC.md` section 9).
 - AM-1.3 **The hand-over** between the starting process and the open window is one window message, `WM_COPYDATA`,
   to the axMedia window found by its title's ending through the same window list the Window menu reads
-  (`AxKit.Core/AxKitWindows`), carrying a verb (`play`, `add`; axPreview's `open`, axStart's `show`) and the paths, one
+  (`AxKit.Core/AxKitWindows`), carrying a verb (`play`, `add`; axRead's `open`, axOpen's `show`) and the paths, one
   per line, the word `for-tool` after the verb of a play, an add or an open when the starting process is a window a
   run through axKit Tools started (a message without it, an older version's too, is the user's own; no other verb
   carries it); the window answers 1 once it has taken the message, and the starting process, which waits up to five
   seconds for the answer, ends on it (AM-D4). The sending and the receiving are
-  one shared piece, `AxKit.Forms/AppMessage`, which axPreview uses the same way. Nothing listens on the network (G6).
+  one shared piece, `AxKit.Forms/AppMessage`, which axRead uses the same way. Nothing listens on the network (G6).
   Hand-overs that arrive while one is being applied wait in a queue and apply in the order they came, one at a time.
 - AM-1.4 Ways out: Show current file in ▸ File Explorer (no key: the playing file, or the file under the selection,
   selected in File Explorer; "File missing" when it is gone, bundle AX-9.10), axChatCloud and axTerminal (in its folder) and axFile
@@ -280,7 +280,7 @@ events are posted back to it (AX-7.5).
   order, hidden files left out, so that the hand-over is a path, not a list.
 - **AM-D3 Play takes the focus, Add does not.** Opening a media file in axMedia is opening it in its app, as opening a
   Markdown file in axDown is; the keys are then where the sound is. Add to queue is a background act, answered in
-  axFile; a window that an add opens, when none was open, shows without activation and is meant to stay behind. Windows may bring a new window to the front all the same, and NVDA then reads that window and what axFile said is lost: so the window an add opened says "Added 1" itself, once, when the user arrives in it (the maintainer's ask, 2026-11-22). Enter in axFile itself is Windows' default program (the user's decision of 2026-10-22, `docs/axPreview/SPEC.md`
+  axFile; a window that an add opens, when none was open, shows without activation and is meant to stay behind. Windows may bring a new window to the front all the same, and NVDA then reads that window and what axFile said is lost: so the window an add opened says "Added 1" itself, once, when the user arrives in it (the maintainer's ask, 2026-11-22). Enter in axFile itself is Windows' default program (the user's decision of 2026-10-22, `docs/axRead/SPEC.md`
   AP-D2): axMedia gets Enter when the user has made it the default for the kind, as in File Explorer.
 - **AM-D4 The hand-over is a window message, sent by the app to itself.** A second axMedia process started with
   paths finds the open window and hands them over with `WM_COPYDATA`, Win32 of the plainest kind, synchronous and
@@ -301,7 +301,7 @@ events are posted back to it (AX-7.5).
   move an item in every list, the queue's files too, AM-3.7, and that the speed moves to a free key told to him; U
   for speeding up, Shift for its reverse, bundle AX-8.18 rule 2). The other keys near it are taken: Ctrl+Shift+Up
   and Ctrl+Shift+Down go between sections, as in the other item windows (AM-5.2), and Ctrl+Shift+Period and
-  Ctrl+Shift+Comma are the bundle's system-wide keys, axStart's add a task and axClip's search field
+  Ctrl+Shift+Comma are the bundle's system-wide keys, axOpen's add a task and axClipboard's search field
   (bundle AX-8.11), which never reach a window. Ctrl+Left and Ctrl+Right stay the player's way through the file.
 
 ## 8. Testing

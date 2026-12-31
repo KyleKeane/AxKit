@@ -1,5 +1,5 @@
 # Workflow: Read the conversation line by line while a tool's output is put in above the caret, over Claude Code's stream
-# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axWorkflow's window does not); no Claude Code, no network and no model.
 # axChatCloud, SPEC.md FR-3.3, the third of four kinds of change under the reader (script 103 has the first and the
 # reason): every 600 ms for 72 s the stand-in writes a tool's call, the result of the call twenty beats back, whose
 # output row goes in under that call's line, sixty lines up, where the caret reads (StreamModel.TakeResult), and a
@@ -10,7 +10,7 @@ file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code",
 mkdir st
 file walk.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"Write while I read"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Write while I read"}}}\n{"k":"repeat","times":60,"every":0,"lines":[{"type":"assistant","message":{"content":[{"type":"text","text":"Part {n} written before the reading"}]}}]}\n{"k":"repeat","times":120,"every":600,"gap":100,"lines":[{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call-{n}","name":"Bash","input":{"command":"echo beat {n}"}}]}},{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"call-{n-20}","is_error":false,"content":"out of beat {n-20}"}]}},{"type":"assistant","message":{"content":[{"type":"text","text":"Beat {n} after the tool"}]}}]}\n{"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1}}\n{"k":"in","what":"closed"}\n{"k":"exit","code":0}
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0walk.jsonl" %*
-start claude {temp}\st --claude {temp}\claude.cmd
+start chatcloud {temp}\st --claude {temp}\claude.cmd
 expect said Start Claude Code in this folder?
 wait 1500
 keys tab

@@ -124,28 +124,28 @@ expect mcp , axDown,
 # MC-6.5: axkit_open refuses a sensitive app in its own words, and a standard app whose door is closed.
 mcp call axkit_open {"app":"pass"}
 expect mcp error: axKit Tools are closed for axPass, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools.
-mcp call axkit_open {"app":"claude"}
+mcp call axkit_open {"app":"chatcloud"}
 expect mcp error: axKit Tools are closed for axChatCloud: axKit menu, axKit Tools, axKit Tools can read this app.
 
 # Goal: Let axKit Tools read every app
 # MC-6.1: Read on for all apps asks once, as for one app, and names the sensitive apps it leaves alone.
 menu Read on for all apps
 expect state "notice":"Let axKit Tools read all apps?"
-expect state axClip, axPass and axChatLocal are not touched
+expect state axClipboard, axPass and axChatLocal are not touched
 wait 1100
 keys enter
-expect said Every app but axClip, axPass and axChatLocal, axKit Tools: read
+expect said Every app but axClipboard, axPass and axChatLocal, axKit Tools: read
 refuse said Not in a test run
 mcp call axkit_windows
 refuse mcp axPass
 
 # Check: Opening a program's app is asked of the user first, and No opens nothing
-# MC-6.5a: axChatCloud starts a program (asked for here by its verb before, `claude`, AX-1.1a), so the axKit window asks "Open axChatCloud?" with the AI caution, No the default;
+# MC-6.5a: axChatCloud starts a program, so the axKit window asks "Open axChatCloud?" with the AI caution, No the default;
 # the client hears that the user is asked. Escape is No: nothing starts.
 # A request that acts is refused while the user works in the window in front (a key within the last 3 seconds, MC-7.8):
 # with NVDA listening the runner's own Enter above is such a key.
 wait 3500
-mcp call axkit_open {"app":"claude"}
+mcp call axkit_open {"app":"chatcloud"}
 expect mcp The user is asked in this axDown window whether to open axChatCloud
 expect state "notice":"Open axChatCloud?"
 expect state an AI model, asks for this
@@ -165,13 +165,13 @@ expect mcp error: The path must be a full path
 # MC-6.6: every call in the log, by its tool: a read is written by the window that answered it, with the client's
 # name and the program that asked; what no window answers (the list of apps) is written by the broker.
 run findstr /c:"axkit_window_text" home\AxKit\mcp-audit.log
-run findstr /c:"axAutomate (" home\AxKit\mcp-audit.log
+run findstr /c:"axWorkflow (" home\AxKit\mcp-audit.log
 run findstr /c:"axkit_apps" home\AxKit\mcp-audit.log
 
 # Goal: Turn off axKit Tools
 # Off for all apps from the menu, at once: the next call finds no window open to the tools.
 menu Off for all apps
-expect said Every app but axClip, axPass and axChatLocal, axKit Tools: none
+expect said Every app but axClipboard, axPass and axChatLocal, axKit Tools: none
 mcp call axkit_windows
 refuse mcp axDown
 mcp call axkit_window_text {"window":"{window}"}

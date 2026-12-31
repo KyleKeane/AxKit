@@ -4,7 +4,7 @@ namespace AxHelp.Core;
 
 /// <summary>
 /// Whether the screenshot key takes its picture (SPEC.md HE-3.1a): no picture of the window in front when it is a
-/// window of axKit's own whose app is sensitive (<see cref="App.Sensitive"/>: axClip, axPass, axChatLocal) or whose app
+/// window of axKit's own whose app is sensitive (<see cref="App.Sensitive"/>: axClipboard, axPass, axChatLocal) or whose app
 /// cannot be told, and none when such a window of axKit's lies over the window in front inside the picture. A window of
 /// another program is not judged, whatever it shows, and neither is a picture file the user gives (HE-3.3). The window
 /// side reads the facts (<c>AxKit.Forms/WindowOwner.InPicture</c>, <c>BundleWindows.InPicture</c>), each window a

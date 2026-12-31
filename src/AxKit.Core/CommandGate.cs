@@ -69,7 +69,7 @@ public enum CommandRefusal
     /// <summary>Condition 5: no test run, so there is no automation channel.</summary>
     NotATestRun,
 
-    /// <summary>Condition 6: a sensitive app's door of axKit Tools is closed (axPass, axClip, axChatLocal until the user opens it in the window).</summary>
+    /// <summary>Condition 6: a sensitive app's door of axKit Tools is closed (axPass, axClipboard, axChatLocal until the user opens it in the window).</summary>
     AppNeverRun,
 
     /// <summary>Condition 7: an item withheld from axKit Tools.</summary>
@@ -241,7 +241,7 @@ public static class CommandGate
 
     /// <summary>
     /// Why the window puts nothing of a program's before the user now that is no command's question (docs/axKit/mcp.md
-    /// MC-6.5a, MC-9.11: <c>axkit_open</c>'s "Open axTask?", the report form with an AI assistant's draft), or null: the
+    /// MC-6.5a, MC-9.11: <c>axkit_open</c>'s "Open axList?", the report form with an AI assistant's draft), or null: the
     /// window's conditions for axKit Tools first (<see cref="Window"/>), then condition 12, the minute after the user's
     /// No, which holds every question a program raises as it holds a command that asks first.
     /// </summary>

@@ -53,7 +53,7 @@ one is expected where phase 5 ends. Every step is his to change when it is reach
    thing feels, and sound.
 
 **An item's Release field says its phase**: 6.1 is phase 1, 6.2 phase 2, 6.3 phase 3, 6.4 phase 4 and 6.5 phase
-5, so that `tools\item.ps1 plan -Release 6.3` prints phase 3 in the order of work and axTask shows one list for
+5, so that `tools\item.ps1 plan -Release 6.3` prints phase 3 in the order of work and axList shows one list for
 each phase. The numbers name no release. Where another page still names a release of the split of 2026-12-19: the
 inventory of 6.2 is phase 2 and its menus are layer a of phase 3; the forms of 6.3 are layer b of phase 3; 6.4 is
 phase 4; 6.5 is phase 3; 6.6 is phase 5, its consent forms in phase 2.
@@ -77,7 +77,7 @@ go first, and the phases after start from a build that is green.
 - The hotkey windows: four failures behind his own program said by a Windows notification, and the sound of
   success when a template picked in the launcher was put in.
 - axProcess: the Startup list shows the startup entries of Store apps, axKit's own among them.
-- axTask: a query over a list's items by a field's value, the command and its pure code. The tool of axKit Tools
+- axList: a query over a list's items by a field's value, the command and its pure code. The tool of axKit Tools
   for it follows the command; the question axHelp can parse is phase 4's.
 - The small ones: the name of Record raw stream, the settings' copy kept for mending, the settings Lows left, what
   the question's two Enters left, NVDA+End saying blank, the sound design written down as a system in the sounds
@@ -154,7 +154,7 @@ first step that is still changing would each make that proof worth less.
 *The beginnings.*
 
 9. **One launch sequence for every app**: start it by name, take the selection of the program in front, put it in
-   the app's field, selected, so that typing replaces it, then the opening sound. axStart is the first (built
+   the app's field, selected, so that typing replaces it, then the opening sound. axOpen is the first (built
    2026-12-21: what is taken is announced exactly as typed text is, and nothing found says "No matching programs"
    for both). The sequence becomes one piece of shared code, and each app whose first field can take a selection
    joins it, axHelp among them (his answer of 2026-12-22: "all apps in and out of axkit should just act on the
@@ -223,7 +223,7 @@ decisions of 2026-12-25" below say each in full.
    as an asker among them, after the analysis he asked for (below, "The designs owed before layer a" and "The
    sittings before layer a, held 2026-12-25").
 4. **Layer a built**: commands, menus and keys, as its text below says. At its end he hears every window's menus
-   in the order his sitting decided, axFile first and axTask's Context menu in submenus one level deep; and in
+   in the order his sitting decided, axFile first and axList's Context menu in submenus one level deep; and in
    every window one key turns Ask (whether programs may ask that window at all) on and off and says the new state.
    A program's calls are judged in the window's gate by the seven permissions, and the handshake by which a window
    knows axHelp and a workflow's run from every other program is built and tested with the gate; until layer b
@@ -335,7 +335,7 @@ redundant changes").
   opens a menu, types into the palette or sends a key for a program, so that the menus and the palette stay away from
   every program, and a check holds it; a program running as him that sends keys at the operating system level is
   the threat model's line (AX-11.13). Read a second time in full, since it is trust. The sitting on the menus and the framework's work on menus are one job: every window's
-  menus gone through with him, axFile first as the model, and axTask's long context menu gathered into submenus
+  menus gone through with him, axFile first as the model, and axList's long context menu gathered into submenus
   one level deep. **His sitting of 2026-12-24 settled it**: no fixed length, each long menu decided by ear; every
   command has a menu item, the keys that only move or select gathered in a submenu "Move and select" at the end of
   Navigation (so the selection pair leaves Context), with Find and Up one level added to the navigators; the order
@@ -346,7 +346,7 @@ redundant changes").
   Options; F7 and F8 in Context when they read the row and in Actions when they read the window; the hotkey type
   builds the bar, the status pair and Context for its four apps; axTerminal gains a Shell menu; the navigator
   type names and makes the menu items of its shared commands; axFile's Context keeps its two axKit submenus and
-  gains Send to; axTask's Context on an item gathers Read, Edit and Move into submenus; the console type's places
+  gains Send to; axList's Context on an item gathers Read, Edit and Move into submenus; the console type's places
   (Alt+1 to Alt+3) and its field's Send and guard move into the conversation window (`ConversationForm`), so that
   axCalc gains the places and axChatLocal drops its own copy (his answer of 2026-12-24, D4). **Insert template
   leaves the other apps' menus in this layer** (his yes of 2026-12-25, decided and not built): the editors' and
@@ -423,7 +423,7 @@ redundant changes").
   same for every such key (it changes security rule SR-104, so it is specified first and read a second time).
   With layer a, to be weighed there and built no earlier (his thought of the same day): the keys of Markdown
   editing as the keys of structure in every window that has a hierarchy (a heading or group and indenting to a
-  sub-item in axTask, blocks in axAutomate), which moved out of 6 on the evening of 2026-12-25, layer a's key
+  sub-item in axList, blocks in axWorkflow), which moved out of 6 on the evening of 2026-12-25, layer a's key
   inventory leaving those keys unassigned ("Moved out of 6 on 2026-12-25", below); and the reach of the API he asked for: every action a key performs
   as a named command, reading and writing at the caret by units of text, direct queries of the data an app holds,
   events a program can listen for, with parity between a script, an AI and the user's own doors as the goal (the
@@ -462,7 +462,7 @@ redundant changes").
   axFile's address field and folder list, stands in every New form and in every Open and Save as, in place of
   Windows' folder and file pickers.
 - **c. Starting and global keys.** One small background process holds every key that works in any program and is
-  the one Startup entry; axStart, axClip, axHelp and axTemplate's launcher come up from it. With it comes the run
+  the one Startup entry; axOpen, axClipboard, axHelp and axTemplate's launcher come up from it. With it comes the run
   key of the handshake (the permissions, statement 10a; SPEC AX-11.17; `local-help.md` LH-6.5), which means that
   from this layer every start of axKit goes through the background process. The launch sequence of
   phase 2 is its contract and that sequence's scripts, unchanged, its proof. The time of every start is measured
@@ -508,7 +508,7 @@ redundant changes").
   answer of the night of 2026-12-25, after he had Cryptomator weighed; decided, not built): a plain database is
   a folder of JSON files, and an encrypted one is one sealed file, the folder zipped and sealed with AES-GCM
   from .NET, which opens anywhere with the master password alone; Cryptomator's vault is sized after 6, beside
-  KeePass. axHelp and axAutomate open the sealed file themselves, read-only, with the password typed in that
+  KeePass. axHelp and axWorkflow open the sealed file themselves, read-only, with the password typed in that
   program, and need no other window for it. **Agreements and permission grants
   rest in the protected store** (his answer of 2026-12-25, decided and not built; asked: do all
   agreements and permission grants, not only a kept command line's yes, rest there): a plain setting goes in the
@@ -550,7 +550,7 @@ redundant changes").
   `adding-an-app.md`. It is the largest layer and it is last, because layers a to d first take out of the windows
   what would otherwise be moved with them and then moved again. Decided 2026-12-25, and built in this layer: the
   windows of axChatLocal and axChatCloud become one axChat, each earlier layer having written its table once for
-  axChat (below, "The decisions of 2026-12-25"); and an ordinary app's encrypted databases, axTask's sealed lists
+  axChat (below, "The decisions of 2026-12-25"); and an ordinary app's encrypted databases, axList's sealed lists
   and axChat's local conversations, with the window that closes to programs whole while one is unlocked in it
   (his answer of the evening of that day; the permissions, statement 75). Decided on the night of that day for
   this layer, and not built (below, "The sittings before layer a, held 2026-12-25"): a window with an unlocked
@@ -559,7 +559,7 @@ redundant changes").
   axKit windows on the same thing the second is read-only and offers to go to the first. The standard inbox of the item
   windows stood here: it moved out of 6 on 2026-12-25, with the undo for every clearing (below, "Moved out of 6
   on 2026-12-25"). The assistant's plan for this layer, his to change: the item
-  windows of the protected apps are composed over layer d's store, and axAutomate's database of stored workflows
+  windows of the protected apps are composed over layer d's store, and axWorkflow's database of stored workflows
   is built here on layer d's unlock, once, in place of an unlock built first on KeePassXC's tool. axReader's extraction is drawn on this layer's
   Markdown view and is not of 6: it is the first work of 7, its specification written during 6 (his answer of
   2026-12-25).
@@ -605,7 +605,7 @@ any.
 
 1. axKit's own handling of the KeePass format in place of KeePassXC's program, with its sizing (his words: "push
    keepass into the after 6 category of things to consider then").
-2. The query language by which axTemplate, axAutomate and axHelp would ask axPass for a password's value. The
+2. The query language by which axTemplate, axWorkflow and axHelp would ask axPass for a password's value. The
    fold does not need it, and the clipboard serves until then.
 3. A secret named in an axMCP server's starting line, filled from the store: the same mechanism. A token in an
    environment variable serves until then.
@@ -637,7 +637,7 @@ any.
 11. The view of the answers that stand for a session, in axHome, sorted for a screen reader. Layer
     b's one command still ends every such answer, and layer d's Permissions form shows the grants that last.
 12. Every app's setting of where its window starts, with axFile's Start in as the model. axFile keeps its own.
-13. axAutomate's analysis of a workflow under each role, its parts 2 to 4: the analysis for each role, the
+13. axWorkflow's analysis of a workflow under each role, its parts 2 to 4: the analysis for each role, the
     report of the consent dialogs and manual steps it would meet, and the live play. Part 1, every step kind
     mapped to its rows of the table of capabilities, stays in 6.
 14. The timeline of how the guiding principles were sequenced and put into practice.
@@ -765,7 +765,7 @@ window), 75 (the two kinds of app) and 79 (the protected store). His answers of 
 axPass's model, stand over the day's earlier ones: the database is the one unit of stored data, encrypted or
 not, locked or unlocked, and nothing is signed. They are written into statements 12, 48a, 75, 76a and 79; 76a,
 which was the consent between the protected apps, is now who reads an unlocked database. Since that evening
-"a locked workflow" in every statement below means a workflow that rests in axAutomate's encrypted database
+"a locked workflow" in every statement below means a workflow that rests in axWorkflow's encrypted database
 (statement 12), and "locked" of a database means that nobody gets in.
 Five of the nineteen he gave against the reviewer's recommendation, each with its implication heard; each says so
 where it stands (statements 13, 17, 41, 68 and 75, or the section of the specification the statement points at).
@@ -808,7 +808,7 @@ of his statements and answers it rests on; a statement it does not carry in full
     corrected", his choice against the recommendation; R4: "Unlocked acts in none").
 14. A run is started by his hands alone, and no step reaches a protected app: SPEC AX-11.27 and AX-11.25 (S28,
     S31, Q14).
-15. The statement of a workflow takes the place of axAutomate's rule of consent: SPEC AX-11.27 (S22).
+15. The statement of a workflow takes the place of axWorkflow's rule of consent: SPEC AX-11.27 (S22).
 
 #### The permissions
 
@@ -889,7 +889,7 @@ of his statements and answers it rests on; a statement it does not carry in full
     line changed only by his hands or a secure request, nobody writing past, with axTerminal and axMCP both
     ordinary and a standing answer to every text a grave answer; answered: yes, one rule). A kept command line is
     anything stored that axKit will start again: a shell of axTerminal, a server of axMCP, an Open with program of
-    axFile, an action of a list of axTask, the server program of a chat connection, a workflow's run step, and
+    axFile, an action of a list of axList, the server program of a chat connection, a workflow's run step, and
     Start with Windows. It is one rule about an act, the same in a protected app and an ordinary one, and no
     third kind of app: axTerminal and axMCP stay ordinary apps (his question of that day, whether either should
     be protected for its blast radius, answered by the analysis he asked for: protected answers secrecy, and
@@ -902,7 +902,7 @@ of his statements and answers it rests on; a statement it does not carry in full
     writes a plain settings file gains a line that asks him, never one that runs. Where it rests and how a
     window learns of it, his answer of the evening of 2026-12-25 (the analysis of axPass's model, question 3):
     the yeses rest in an encrypted database of the main app, axHome. An ordinary window (axTerminal, axMCP,
-    axFile, axTask, axChat) never takes the master password: it asks axHome, over the proved connection,
+    axFile, axList, axChat) never takes the master password: it asks axHome, over the proved connection,
     whether this exact line is approved, and gets yes or no; that question is the one thing on the list of the
     handshake's fourth role, an axKit window (his answer of the night of 2026-12-25; statement 10a). While that
     database is unlocked, an approved line
@@ -927,7 +927,7 @@ of his statements and answers it rests on; a statement it does not carry in full
     reading D40, of the same morning) a locked workflow's run and a proved axHelp may change it under password
     protection, and by this rule nobody writes a kept command line past his answer. His yes of 2026-12-25
     settles it (his word, and no longer the assistant's reading): a change of Start with Windows by a locked
-    workflow of axAutomate or by a proved axHelp is a secure request that he answers himself, with the master
+    workflow of axWorkflow or by a proved axHelp is a secure request that he answers himself, with the master
     password, and neither changes it alone. Two additions of the same analysis, decided by his yes of the night of 2026-12-25 and not built: the question before a
     server's start says where its definition came from, a folder's own file among them; and an agreement to
     start a server counts for one client alone, so that a model given that server asks again. A chat connection to a local model
@@ -1003,7 +1003,7 @@ of his statements and answers it rests on; a statement it does not carry in full
     74a. *Two inbox frameworks, and the inbox's window* (his words and answers of 2026-12-25, decided and not
     built; his words: "we should unify the inbox framework and unify the more serious request inbox whatever it
     ends up being called ... one for the standard inbox and another for the more secure requests that are ending
-    up in the protected apps"). The standard inbox is the ordinary apps', axTask first: statements 73 and 74. The
+    up in the protected apps"). The standard inbox is the ordinary apps', axList first: statements 73 and 74. The
     secure request inbox is for the protected apps and for the kept command lines of statement 48a. What is
     proposed to a protected app waits inside that app, in one component every protected app shares, one code and
     one experience, where he reads it and accepts or refuses. Nobody writes past it: his answer of that morning
@@ -1050,18 +1050,18 @@ of his statements and answers it rests on; a statement it does not carry in full
     closed to programs; an ordinary app does not, though he may encrypt a database of it (below).
     The one list of the protected apps, each with its state, is the table of trust (`docs/axKit/trust.json`, its
     page `trust.md`), which `TrustTests` holds this statement, SPEC AX-11.25 and the code to; no other document
-    keeps a list of its own. The protected apps: axPass, axClip, axHelp, axAutomate and axHome, the main app,
-    which holds the inbox and the management of all of axKit (axPass and axClip built as the sensitive apps of
-    today; axHelp by his answer of 2026-12-24; axAutomate and the main app by his answers of 2026-12-25 on the
+    keeps a list of its own. The protected apps: axPass, axClipboard, axHelp, axWorkflow and axHome, the main app,
+    which holds the inbox and the management of all of axKit (axPass and axClipboard built as the sensitive apps of
+    today; axHelp by his answer of 2026-12-24; axWorkflow and the main app by his answers of 2026-12-25 on the
     inbox's design, and its name, axHome, by his answer of that night). An app is protected exactly when its
     data class is secret, one fact (his answer of the night of 2026-12-25 on the table of trust's columns):
-    axHelp, axAutomate and axHome get the class secret in the one change that makes axChatLocal ordinary
+    axHelp, axWorkflow and axHome get the class secret in the one change that makes axChatLocal ordinary
     (statement 91), and a test holds the two as one set. Every other app is ordinary, and four are named here because a decision made them so.
     axTemplate is ordinary until it folds into axPass after phase 4, and its templates stay plain files until then
     (his answer, "Ordinary until the merge", given twice on 2026-12-25 against the recommendation, and after his
-    answer of that morning that it be protected like axClip, which it takes back until the fold). axTerminal and
+    answer of that morning that it be protected like axClipboard, which it takes back until the fold). axTerminal and
     axMCP are ordinary: what is dangerous in them is what runs, which the kept command line rule answers for both
-    kinds of app alike (statement 48a). axTask is ordinary, with the standard inbox. axChatLocal is a chat app
+    kinds of app alike (statement 48a). axList is ordinary, with the standard inbox. axChatLocal is a chat app
     under the permissions, treated as axChatCloud is in every rule: the privacy rules it held as a sensitive app
     go (S59, S61; Q16: "Like axChatCloud", his choice against the recommendation that it stay protected; its
     implication, heard: a cloud agent he gives Read in that window reads the local conversation), and the two
@@ -1070,18 +1070,18 @@ of his statements and answers it rests on; a statement it does not carry in full
     private or secret, and the three states of an item that stood in the day's earlier writing (plain, locked,
     private) are dropped (his answers of the evening of 2026-12-25; statement 79).
     What is true of a protected app, each a fact of the kind and no setting: its window is always closed to
-    programs (statement 76); what it keeps rests in encrypted databases of the protected store, axClip alone
+    programs (statement 76); what it keeps rests in encrypted databases of the protected store, axClipboard alone
     keeping nothing on the drive (statement 79); it starts and works without the password, which is asked only
     after his own key, in the app he is in (statement 76a); an unlocked database is read by his
-    hands in its own window, and by axHelp and axAutomate, each after his password typed in that program
+    hands in its own window, and by axHelp and axWorkflow, each after his password typed in that program
     (statement 76a); it is
     changed by his hands in its own window and by nothing else, and a file changed from outside fails its seal
     and is refused; a program's request reaches it only as a secure request, read inside the app, while the inbox
     of axHome says only that one waits (statement 74a); axKit Tools never see it (statement 76); and
     its logs name the command and the kind of target, never a text, a title or a value, and no report is drafted
     in it (statement 77). Its window is left out of pictures of the screen: one rule for the kind, every
-    protected app's window, axHelp's and axAutomate's included (his yes of 2026-12-25, after it had been said
-    for axPass, axClip and the main app alone).
+    protected app's window, axHelp's and axWorkflow's included (his yes of 2026-12-25, after it had been said
+    for axPass, axClipboard and the main app alone).
     What is true of an ordinary app: its content is plain files he can open without axKit, but for a database
     he encrypts; a plain file is read by his hands and by a program he gave Read in that window, and changed by
     his hands, any editor,
@@ -1089,9 +1089,9 @@ of his statements and answers it rests on; a statement it does not carry in full
     (statements 73 and 74); its window shows in pictures; axKit Tools see it under the seven permissions, Ask off
     until he turns it on; and its logs name files and programs by kind and length, the full names under the
     detailed log. An ordinary app may keep encrypted databases too (his answer of the evening of 2026-12-25 to
-    the analysis of axPass's model, question 4, after his words on axTask of that day: "can we have a split of
+    the analysis of axPass's model, question 4, after his words on axList of that day: "can we have a split of
     encrypted lists and decrypted lists ... the full api and just the data access is locked for encrypted
-    lists"): axTask's sealed lists, and axChat's local conversations; a cloud conversation cannot be encrypted,
+    lists"): axList's sealed lists, and axChat's local conversations; a cloud conversation cannot be encrypted,
     because Claude Code keeps it in its own files. Programs have the full API on the plain ones. An encrypted
     one is invisible to programs: no name, no count, not that one exists. While one is unlocked and open in a
     window, that window is closed to programs whole, never filtered, and it opens again when the database is
@@ -1111,7 +1111,7 @@ of his statements and answers it rests on; a statement it does not carry in full
     D30 retired. Until then a program's change of a template is
     as D30 reads it (Edit here and Run commands, into the standard inbox). Proposed, never decided, and moved
     after 6 by his answer of the evening of 2026-12-25 on the scope of 6: a query language of axPass by which axTemplate,
-    axAutomate and axHelp ask for a password's value only at the moment needed, each request an alert stronger than a grave one, Shift
+    axWorkflow and axHelp ask for a password's value only at the moment needed, each request an alert stronger than a grave one, Shift
     and three Enters with its own sound; it is a design to analyse, which he may take back (his words: "it needs
     to be handled with extreme care"), nothing is built on it, and the fold of axTemplate into axPass does not
     need it. The proved askers, the secure channel and the
@@ -1124,7 +1124,7 @@ of his statements and answers it rests on; a statement it does not carry in full
     the place of the consent between the protected apps that stood here (Q14 of 2026-12-24), whose aim it keeps
     in his words of that day: "i do want axhelp to be able to access this info with sufficient proof and
     verification to know that it is the program it says it is". While an encrypted database is unlocked, two
-    programs of axKit may read it and no other: axHelp and axAutomate, each only after his master password is
+    programs of axKit may read it and no other: axHelp and axWorkflow, each only after his master password is
     typed in that program itself, and for as long as the unlock's type says (below; "for that session" stood
     here). The password typed there is the consent: no consent is
     kept for a pair of apps, and the consent per pair, with its design that was owed, is dropped. In the record
@@ -1139,23 +1139,23 @@ of his statements and answers it rests on; a statement it does not carry in full
     The password is asked on demand: only after his own key, in the app he is in, at the moment he opens
     something encrypted, and never at an app's start, so every app starts and works without it. No program's
     request brings the question up: a password question that arrives by itself is not axKit's. *Every unlock has a type* (his words of the night of 2026-12-25, decided and not built: "these should be
-    asked of the user or decided by axhelp or axautomate. if the user does it they should choose the type of
+    asked of the user or decided by axhelp or axworkflow. if the user does it they should choose the type of
     unlock and then enter their password", and then: "add the timed option as well. i guess just give a few
-    discrete options"). The types are three: for this operation, which serves axAutomate, axHelp and the
+    discrete options"). The types are three: for this operation, which serves axWorkflow, axHelp and the
     insert and replace keys; for the session, which lasts until Windows locks or sleeps, he signs out, or his
     Lock command; and one of a few timed choices. He picks the type and then types the password. A request of
-    axHelp's or axAutomate's names the type it asks for, and his password grants it (the assistant's reading,
+    axHelp's or axWorkflow's names the type it asks for, and his password grants it (the assistant's reading,
     his to change: such a request is raised in that program's own window, after his own key there, so that no
     password question arrives by itself). The timed choices are a setting of axKit and of each app; defaults
     for each level of asker are his idea for later. There is no hidden idle clock: a timed unlock is a choice
     he makes, and a KeePass database keeps its ten minutes. The key stays in that program's memory for as long
     as the unlock's type says. It takes the place of what the analysis proposed, an unlock for the session
     alone with no "allow once"; his thought of that morning named both answers.
-    What this is, in the threat model's terms: "only axHelp and axAutomate read" is a rule of axKit's code and
+    What this is, in the threat model's terms: "only axHelp and axWorkflow read" is a rule of axKit's code and
     the handshake (statement 10a), not cryptography. It holds against an agent that works through file tools and
     axKit Tools, and not against code running as him. Until axHelp is local it is Claude Code, a program, and
     reads nothing encrypted. A KeePass database is read by neither until axKit handles that format itself,
-    after 6. axClip keeps no database, so nothing of it is read by either (the assistant's reading of "equal
+    after 6. axClipboard keeps no database, so nothing of it is read by either (the assistant's reading of "equal
     boundaries" in his words of 2026-12-24, his to refuse).
 77. What MC-4.6 holds for a sensitive app holds for a protected app: SPEC AX-11.25 (Q16; S56, S72, S73).
 78. His thought on a form that carries a warning and a checkbox (a workflow's consent, the box Run without asking,
@@ -1166,8 +1166,8 @@ of his statements and answers it rests on; a statement it does not carry in full
     should be stored in a protected store like keepassxc does and only decrypt them when they are approved. unify
     the protected apps into a single framework that keeps their data protected so that nothing else can edit
     them ... i do not want a program to try to edit my workflows"). What a protected app keeps rests in one
-    protected store, the same framework for every protected app that keeps something; axClip keeps no history on
-    the drive, sealed or not (axClip CP-D5 stands). His answers on it. It is built in layer d, with its unlock,
+    protected store, the same framework for every protected app that keeps something; axClipboard keeps no history on
+    the drive, sealed or not (axClipboard CP-D5 stands). His answers on it. It is built in layer d, with its unlock,
     beside the settings store, and not after phase 4. Its format is axKit's own sealed format, not the KeePass
     format (which takes back his earlier wish that the stores be in the KeePass format; the export keeps him from
     being locked in): one sealed file for each database, so that a locked store tells no names and no count; inside,
@@ -1188,7 +1188,7 @@ of his statements and answers it rests on; a statement it does not carry in full
     item, and no third state between; finer control is another database, and moving an item into one is one
     command. A database that is not encrypted is plain files, which any program with file tools reads and
     changes: "only his hands" is true of an encrypted database alone. Locked, nothing reads it, no program and
-    no app of axKit. Unlocked, it is read by his hands, and by axHelp and axAutomate as statement 76a says, and
+    no app of axKit. Unlocked, it is read by his hands, and by axHelp and axWorkflow as statement 76a says, and
     changed by his hands alone. This is so in axPass and in every app that keeps a database, an ordinary app
     among them (statement 75). The words plain, locked and private as three states of an item, and "public",
     "secret" and a mark on an item or an operation, name nothing; a field of the type password inside a
@@ -1196,7 +1196,7 @@ of his statements and answers it rests on; a statement it does not carry in full
     with it: a thing every program may read and none may change (for Claude Code to read a stored workflow he
     exports a copy), anything checked while locked, and a key held only briefly.
     A workflow may still be a plain JSON file: such a file runs unlocked and acts only in the windows
-    its own run started; only a workflow that rests in axAutomate's encrypted database is locked, and nothing
+    its own run started; only a workflow that rests in axWorkflow's encrypted database is locked, and nothing
     is signed (statement 12). The yes of a kept
     command line is kept in an encrypted database of axHome, which an ordinary window asks over the
     proved connection (statement 48a), and by his answer of the same day so is every agreement and
@@ -1283,8 +1283,8 @@ Still open, and what each waits for from him:
   permission, and how it and a locked workflow request that he turn Ask on (statements 23 and 45a); and the
   protected store and its unlock (statements 76a and 79), before layer d builds it. Two designs left what is
   owed on the evening of 2026-12-25: the signed lock of a workflow, since nothing is signed (statement 12), and
-  the consent between axPass, axClip and axHelp, since the password typed in axHelp is that consent (statement
-  76a). Points for the two that stay: the store's says whether he can put a workflow into axAutomate's database
+  the consent between axPass, axClipboard and axHelp, since the password typed in axHelp is that consent (statement
+  76a). Points for the two that stay: the store's says whether he can put a workflow into axWorkflow's database
   before its first run, since a workflow that is not locked does not run with a
   step in his windows (statement 13); what of a stored workflow's scripts and data rests in the database with
   it (statement 12) and what a window does about a grant while axHome's database is locked (statement
@@ -1322,14 +1322,14 @@ None is built; each is built with the layer that holds its part, and the API's c
 `app-kit.md` AK-2.7.
 
 - **Question 2, an answer given beforehand to a command's own question** (the confirmation a Delete asks, a name
-  a command asks for). Only a proved axHelp and a workflow he signed, a locked workflow of axAutomate, may give
+  a command asks for). Only a proved axHelp and a workflow he signed, a locked workflow of axWorkflow, may give
   one, and only over the trusted path: the handshake of statement 10a, and for a workflow its lock as well
   (statement 12). No plain script does, and no AI (his words: "axhelp and axautomate with signed workflow only.
   and this is that same trusted path policy that needs to get hardened and then we start enforcing this path for
   anything like this"). The trusted path is the one policy for every exception of this kind: it is hardened
   first, and then every such exception goes by it and by no second way. It turns back the proposal, by which a
   script of his own would have answered beforehand. Since his answers of that evening nothing is signed: the
-  workflow he meant is a locked one, which rests in axAutomate's encrypted database (statement 12). The assistant's reading, his to refuse: this concerns the
+  workflow he meant is a locked one, which rests in axWorkflow's encrypted database (statement 12). The assistant's reading, his to refuse: this concerns the
   question a command itself raises, and what arrives by itself (an alert, a grave alert and so each
   confirmation, a consent, a program's question) stays as statements 50, 57 to 65 say. His answer of the night
   of 2026-12-25, on the command row's fields: a question of the kind secret may be answered beforehand too, by
@@ -1379,18 +1379,18 @@ plan or reading is his to change.
   1. A database is encrypted or not; an encrypted one is locked or unlocked. No folder, no item and no third
      state: finer control is another database. The three states of an item (plain, locked, private) are
      dropped, and "protected" names the kind of app only. A password field type inside a database stays.
-  2. While an encrypted database is unlocked, axHelp and axAutomate may read it, each only after his password
+  2. While an encrypted database is unlocked, axHelp and axWorkflow may read it, each only after his password
      typed in that program, for that session (since that night: for as long as the unlock's type says, the
      bullet below). Only his hands change it, in its own app's window. Nothing else
      reaches it, ever. A password field stays hidden from axHelp's text. The password is asked only after his
      own key in the app he is in, never at an app's start.
-  3. Stored workflows rest in axAutomate's encrypted database and run unasked after one unlock a session (since
+  3. Stored workflows rest in axWorkflow's encrypted database and run unasked after one unlock a session (since
      that night: for as long as the unlock's type says, statement 12). The
      signed lock and its public key are dropped. A plain JSON workflow runs as decided before. The yes of each
      kept command line rests in an encrypted database of axHome, the main app, which an ordinary window asks
      over the proved connection: unlocked, the line starts with no question; locked, the window asks him for
      that one start.
-  4. An ordinary app may keep encrypted databases too: axTask's sealed lists and axChat's local conversations.
+  4. An ordinary app may keep encrypted databases too: axList's sealed lists and axChat's local conversations.
      Programs have the full API on the plain ones; an encrypted one is invisible to them; a window with one
      unlocked in it is closed to programs whole. Built in layer e. Two kinds of app stay.
   5. Dropped: the consent per pair of protected apps, per-item marks, the middle state. Moved after 6: the query
@@ -1401,7 +1401,7 @@ plan or reading is his to change.
 - **The scope of 6** (his answers of the evening on the pass he asked for): the fold of axTemplate into axPass
   stays inside 6, after phase 4, and one list of what left 6 for 7, "Moved out of 6 on 2026-12-25", above.
 - **Four questions that stood under "Still open", each answered yes**: every protected app's window is left out
-  of pictures of the screen, axHelp's and axAutomate's included (statement 75); axTemplate's windows out of
+  of pictures of the screen, axHelp's and axWorkflow's included (statement 75); axTemplate's windows out of
   pictures and the retiring of the reading D30 take effect only at the fold into axPass (statement 75); a
   change of Start with Windows by a locked workflow or a proved axHelp is a secure request he answers himself
   with the master password (statement 48a); and the root notes: rule 11 and SPEC AX-11.12 carry the caution's
@@ -1433,7 +1433,7 @@ plan or reading is his to change.
   view, and its specification is written during 6; how text is pulled from a PDF with no package (the stack's rule) is its design's first
   question. Until the rename is made, every document and the code say axPreview.
 - **axTemplate folds into axPass, which keeps its name** (his words: "it is about passing data"). One app of
-  databases: a database for each schema, as axTask has lists; a KeePass database one kind among them; each
+  databases: a database for each schema, as axList has lists; a KeePass database one kind among them; each
   database opted in to the insert and replace keys by his hands, off at first; the template keys shared. It is
   built once, after phase 4 and inside 6, before the KeePass format and without it (his answer of
   2026-12-25 on the sequencing: the fold before KeePass, and KeePass handling with its sizing after 6, "push
@@ -1488,7 +1488,7 @@ reads the sources and fails if one does.
    request carries can state it. Who asks is written today in five places (the gate's askers, the handshake's
    roles, the events' path and consent, the askers of the table of capabilities, the proved askers of the
    table of trust); each takes its list from this record, and the doors of the API's contract with them.
-   - *His answer: a consent of its own kind for the password.* A read by axHelp or axAutomate after his
+   - *His answer: a consent of its own kind for the password.* A read by axHelp or axWorkflow after his
      password typed in that program carries a consent named for the password, and not the consent of a
      session, so that the log tells the two apart (against the recommendation, which added no value to the
      list; statement 76a).
@@ -1502,7 +1502,7 @@ reads the sources and fails if one does.
      is counted as his hands exists only in a Test build, decided when the program is compiled. The tests and
      the window scripts move to that build, and three checks prove that the shipped Release has none of it.
      And the shipped window itself refuses the automation channel in a protected window, and in a run whose
-     settings folder is not a run's own. The channel itself ships, for axAutomate's runs. It is an item of its
+     settings folder is not a run's own. The channel itself ships, for axWorkflow's runs. It is an item of its
      own, before layer a's build.
 2. **The outcomes of a call.** A closed list, with the request's id: it ran; it was refused, with one of a
    closed list of reasons; it asks him and waits; it is held by his edit; it ended, with why; and two seats
@@ -1531,8 +1531,8 @@ reads the sources and fails if one does.
      says and types to axHelp, and not the code's name.
    - *His answer: a secret question may be answered beforehand by a stored workflow*, from the encrypted
      store it reads (against the recommendation that nobody answer one beforehand). The assistant's note,
-     his to change: in 6 only from what axAutomate may read under his answer of that evening, an unlocked
-     database after his password typed in axAutomate (statement 76a); the query language by which it would
+     his to change: in 6 only from what axWorkflow may read under his answer of that evening, an unlocked
+     database after his password typed in axWorkflow (statement 76a); the query language by which it would
      ask axPass for a value moved out of 6 (above); how the two meet is a point of layer d's design.
 4. **The protected door, with the four roles.** A protected app's window keeps its pipe and serves it for a
    proved role alone, each role with a closed list of what it may ask. Every other connection is answered
@@ -1545,7 +1545,7 @@ reads the sources and fails if one does.
    - *His answer: a fourth proved role, an axKit window*, with one question on its list: is this exact kept
      command line approved, yes or no, asked of axHome, whose encrypted database holds the approvals
      (statements 10a and 48a; the table of trust, RA-11).
-   - *His answer: the readers open the sealed file themselves.* axHelp and axAutomate each open a sealed
+   - *His answer: the readers open the sealed file themselves.* axHelp and axWorkflow each open a sealed
      database read-only, with the password typed in that program; no other window is needed, and the door
      carries no content (statement 76a).
    - *The inbox of alerts stays in 6*: settled earlier by the list of what moved out of 6, and confirmed by
@@ -1554,11 +1554,11 @@ reads the sources and fails if one does.
    layer it is sealed, from which layer its window is closed to programs, whether it takes secure requests,
    and whether its window is left out of pictures. The columns are written into `trust.json` with layer a's
    tables (the assistant's plan); his two answers are there now.
-   - *His answer: protected exactly when the data class is secret*, one fact: axHelp, axAutomate and axHome
+   - *His answer: protected exactly when the data class is secret*, one fact: axHelp, axWorkflow and axHome
      get the class secret in the change that makes axChatLocal ordinary, and a test holds the two as one set
      (statements 75 and 91).
    - *His answer: the sentence says what is not sealed yet.* Until its content is sealed a protected
-     window's sentence says so: "axAutomate is protected: closed to programs. Its workflows are not encrypted
+     window's sentence says so: "axWorkflow is protected: closed to programs. Its workflows are not encrypted
      yet." (statement 76).
 6. **The main app's id.** Answered by the sitting on the main app: it is axHome, verb `home`; a bare
    `AxKit.exe` opens it from layer c; it has five regions and opens where he left it (below). Its id enters
@@ -1660,7 +1660,7 @@ from his answers of the evening (statements 76a and 79).
 
 5. *Every unlock has a type*, his words later that night: for this operation, for the session, or one of a few
    timed choices; he picks the type and then types the password (statement 76a).
-6. *A new list of axTask starts plain or encrypted by a setting of axTask*, and the New list form shows the
+6. *A new list of axList starts plain or encrypted by a setting of axList*, and the New list form shows the
    choice. The assistant's reading of the default, his to change: plain.
 
 What stays for his ear: the words of a database's row and of its password prompt, with layer d's design.
@@ -1701,7 +1701,7 @@ and 62).
 ## Still to come
 
 **Which release a thing belongs to** (the maintainer's decision of 2026-12-02): every item of the priorities list has
-a Release (6.0.0, 6.1 to 6.6, 7.0 or Later; the releases of 6 are named above), set with `tools\item.ps1 release` or in axTask, where a smart list per
+a Release (6.0.0, 6.1 to 6.6, 7.0 or Later; the releases of 6 are named above), set with `tools\item.ps1 release` or in axList, where a smart list per
 release shows them; `tools\item.ps1 list -Field Release -Value 6.1` prints one. A thing is essential for a release
 only when without it something the maintainer uses daily is broken or unsafe, or it deletes code or infrastructure
 (deletions go first), or he named it for that release; everything else moves to the next one.
@@ -1764,14 +1764,14 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   the item "axKit: an access layer over a program that discovers workflows" holds his words.
 - **An app for timed interval practice** (asked 2026-12-20, for 7.0, when new apps come; no name yet): practice of
   any content the user adds, each item asked again after an interval that grows when it was answered right and
-  shrinks when it was not. On the item window, as axTask: collections of items with their details, each collection a
+  shrinks when it was not. On the item window, as axList: collections of items with their details, each collection a
   practice category with settings of its own in its detail pane (on or off, how often); each item keeps the record of
   its answers, which sets its next time. Local only, the content and the record in the user's own files. Nothing is
   designed yet: the item "an app for timed interval practice" holds his words.
 - **An app for the rules by which axHelp reads a request** (pondered 2026-12-20, for the scoping of 6.4; working
   names axParse or axDispatch): the decision tree as data the user can change, shown as a nested list with details per
-  item on the item window, as axTask shows lists; the user's own entries, each a phrase and what it runs: a window
-  command, a template, a workflow, an action of an axTask list, or a script of his own, run the one way a script is
+  item on the item window, as axList shows lists; the user's own entries, each a phrase and what it runs: a window
+  command, a template, a workflow, an action of an axList list, or a script of his own, run the one way a script is
   run (asked first, as an action is). Nothing is decided: the item "axHelp: a fully local assistant" holds his words.
 - **A key curriculum** (asked 2026-12-02, for after 6.0.0, aiming at 7.0): the key rules taught in tiers, arrows, Tab
   and Enter first, then Alt and Shift, then the rest; every goal sorted by the smallest set of keys that reaches it,
@@ -1785,7 +1785,7 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   answer of 2026-12-08 had said 6.1; it takes in system information, the Wi-Fi and
   Bluetooth app asked the same day, "doing that on windows is difficult with a screenreader"; the name axNet is kept
   free for something else): the categories as a nested list in one pane and the chosen category's settings in the
-  other, on the shared item window as axTask is. It grows one category at a time: a category is built only where
+  other, on the shared item window as axList is. It grows one category at a time: a category is built only where
   Windows has a stable interface for it, and every other category is a row that opens the right page of Windows' own
   Settings (an `ms-settings:` address), so that the app is a whole map from its first day. The first two categories,
   Wi-Fi and Bluetooth: the networks in reach and the devices paired or near, each a list; connect, disconnect, forget
@@ -1800,7 +1800,7 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   apps, the bundle's options, each app's options) and the chosen section in the other; Enter on an app starts it. It
   takes what sits at the end of each window's Options menu today (the theme, the sounds, updates, the keys file, AI help,
   axKit Tools). To settle in its specification: whether `AxKit.exe` with no argument opens it (today that starts the
-  Claude Code window); its border with axStart, which stays the quick finder from any program; how a change reaches the
+  Claude Code window); its border with axOpen, which stays the quick finder from any program; how a change reaches the
   windows that are open (the audit of the settings model, `road-to-6.md` section 4). **Decided on 2026-12-25, not
   built** (the permissions, statement 74a): it is built in phase 3, view by view, and no longer after 6. One
   global key opens it; its main view is the inbox of every request that waits; its menus open full-window views
@@ -1815,11 +1815,11 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   place of a main view with full-window views behind its menus; the apps as rows are its apps region, in 6;
   and it opens where he left it. **Asked on
   2026-12-03**: "the main axkit app should have a simple way for users to choose which apps start automatically so a
-  user can change our default decisions": one list of the background apps (axStart, axClip, axHelp, axTemplate, any
+  user can change our default decisions": one list of the background apps (axOpen, axClipboard, axHelp, axTemplate, any
   later), each with Start with Windows on or off, in place of the switch in each app's own Options; it goes with
   the one background process of phase 3's layer c.
-- **A GitHub app over the gh tool** (the user's decision of 2026-11-14, when axTask's GitHub lists were removed and
-  axTask became local only): a later project, an access layer over GitHub's own command-line tool.
+- **A GitHub app over the gh tool** (the user's decision of 2026-11-14, when axList's GitHub lists were removed and
+  axList became local only): a later project, an access layer over GitHub's own command-line tool.
 - **axGIT, access layer for Git, back** (the maintainer's word of 2026-12-17): an access layer over the user's own
   Git on the item window, the navigator (`framework.md`), with a repository's Changes, Log and Branches as three
   levels and a text as its second pane. It shipped in 6.0.0 and left the bundle in 6.1 at the maintainer's word of
@@ -1914,13 +1914,13 @@ only when without it something the maintainer uses daily is broken or unsafe, or
     whose launch sequence and take it rides (FW-6.5); by the rule that new apps wait for 7 it is in 7, unless he
     moves it to the close of phase 3. Item: "the rewrite key".
 - **axRecent, the recently opened files and workspaces** (the maintainer's idea of 2026-12-18, for 7.0): a window
-  that comes by a hotkey from any program and works just like axStart, with one list: what was opened lately in
+  that comes by a hotkey from any program and works just like axOpen, with one list: what was opened lately in
   axKit's windows, files and workspaces, found by typing and opened again with Enter. It is the other half of his
-  decision of the same day that axStart is a simple list of apps: the recently closed files leave axStart's search
-  (`docs/axStart/SPEC.md` AS-D7, built that day), a recent file is found in the app that opens it, and this window is the
-  one place that has them all. It goes on the hotkey window as axStart is. To settle in its specification: its
+  decision of the same day that axOpen is a simple list of apps: the recently closed files leave axOpen's search
+  (`docs/axOpen/SPEC.md` AS-D7, built that day), a recent file is found in the app that opens it, and this window is the
+  one place that has them all. It goes on the hotkey window as axOpen is. To settle in its specification: its
   hotkey; what a workspace is (a folder of axChatCloud, axTerminal or axFile); whether the list is what was opened
-  or what was closed, and how long; that nothing of a sensitive app is in it; whether axStart's process holds its
+  or what was closed, and how long; that nothing of a sensitive app is in it; whether axOpen's process holds its
   key. Item: "axRecent: a hotkey window of the recently opened files and workspaces".
 
 - **Guided learning, step by step** (the user's direction, 2026-11-16; recorded as a direction, not to be built
@@ -1990,7 +1990,7 @@ these is started, and each needs its spec first.
 
 Features of the apps that exist:
 
-- **axAutomate: workflows as JSON** (asked 2026-11-10): one file per workflow, each step a small fixed record with its
+- **axWorkflow: workflows as JSON** (asked 2026-11-10): one file per workflow, each step a small fixed record with its
   operation, what to do when it fails and the message to report. **Values from the system in a workflow**, such as
   the clipboard's contents (asked the same day), waits on that format.
 - **One shared shape for axList, axTask and axAutomate's workflows** (asked 2026-11-10): templates with actions,
@@ -2000,19 +2000,19 @@ Features of the apps that exist:
   pattern, "filtered" said before the list's name, a symbol jumping to the next item that holds it, nested lists.
 - **axGitHub: an access layer over the `gh` CLI for issues** (asked 2026-11-14, not built), on the shared item window:
   a repository's issues as items, read and changed through `gh`, which signs in and reaches GitHub in its one place
-  (rule 12). It takes the place of axTask's GitHub lists, removed the same day when axTask became local only
+  (rule 12). It takes the place of axList's GitHub lists, removed the same day when axList became local only
   (`docs/axKit/reports.md` RP-7), and may reuse their components; spec first.
-- **axTask: @ as assignment to people** (asked 2026-11-11), with notification of their items and a sort by assignee;
+- **axList: @ as assignment to people** (asked 2026-11-11), with notification of their items and a sort by assignee;
   the smart tags already gather one list per @name.
-- **axTask: lists across projects gathered, notified and searched** (asked 2026-11-10): the axTask folders found under
+- **axList: lists across projects gathered, notified and searched** (asked 2026-11-10): the axList folders found under
   folders the user names, one gathered view, notifications.
 - **Every operation of axKit through axKit Tools** (asked 2026-11-10). Much of it exists: the tools run a
-  window's commands by name and add an axTask item (`mcp.md` MC-7, MC-8); what is left is the typed data tools of the
+  window's commands by name and add an axList item (`mcp.md` MC-7, MC-8); what is left is the typed data tools of the
   other apps.
 - **A remind-me skill** (asked 2026-11-10, not to build yet): "remind me next week ..." in a conversation makes an
-  axTask item with its Due date, through axKit Tools.
+  axList item with its Due date, through axKit Tools.
 - **axClaude: a backlog of questions** (asked 2026-11-12) that Claude keeps and asks when the time is right, proposed
-  as an axTask list Claude adds to instead of asking at once.
+  as an axList list Claude adds to instead of asking at once.
 - **axClaude: say when text was not spoken** before a question took the focus (asked 2026-11-12); knowing what NVDA
   spoke needs an add-on installed for the user.
 - **axChatCloud: Claude Code's own screens**, which are not shown over the stream (`docs/axChatCloud/stream-mode.md`
@@ -2087,7 +2087,7 @@ title in the line. An idea comes back by a new item that points here.
 - **The consent forms of a fresh install made fewer without weakening the consent** (2026-12-19, for the last
   release of 6). Item: "axKit: a fresh install asks many consent forms on the first starts".
 - **axGitHub over gh** (asked again 2026-11-14, above under "Asked for, not built"): issues synchronized and acted
-  on from axTask. Item: "axGitHub: an app of its own for GitHub issues".
+  on from axList. Item: "axGitHub: an app of its own for GitHub issues".
 - **axGithubCopilot** (2026-11-13): an access layer over the GitHub Copilot CLI sharing axChatCloud's code and window.
   Item: "axGithubCopilot: an access layer".
 - **axHelp as a local assistant, in release 6.4** (the maintainer's decisions of 2026-12-19; he said 6.3, and it
@@ -2122,14 +2122,14 @@ title in the line. An idea comes back by a new item that points here.
 - **Sound as events over OSC to a separate audio engine** (2026-11-14). Item: "axKit: sound as events sent over OSC".
 - **The keyboard actions of the focused item as a list on one key** (2026-11-21), beside the context menu and F1.
   Item: "axKit: the keyboard actions of the item in focus".
-- **axTask: AI operations over a list**, such as grouping by theme (2026-11-22, from the old feature list). Item:
-  "axTask: AI operations over a list".
-- **axTask: a portable copy of a list or of all lists, and bringing one in** (2026-11-22). Item: "axTask: save a
+- **axList: AI operations over a list**, such as grouping by theme (2026-11-22, from the old feature list). Item:
+  "axList: AI operations over a list".
+- **axList: a portable copy of a list or of all lists, and bringing one in** (2026-11-22). Item: "axList: save a
   copy of a list".
-- **axTask: the approval of outside reports made simpler** (2026-11-24), to discuss what felt slow first. Item:
-  "axTask: the approval of outside reports made simpler".
-- **axTask's lists on a phone**, synced by any service, with an open format anyone could write a viewer for
-  (2026-11-22). Item: "axTask: the lists on a phone".
+- **axList: the approval of outside reports made simpler** (2026-11-24), to discuss what felt slow first. Item:
+  "axList: the approval of outside reports made simpler".
+- **axList's lists on a phone**, synced by any service, with an open format anyone could write a viewer for
+  (2026-11-22). Item: "axList: the lists on a phone".
 - **Placeholders in a template and a form behind it** (paused 2026-11-23). Item: "Editors: placeholders to fill in a
   template".
 - **The item window's file field** (proposed 2026-11-14 for earcon lists that axKit does not have; parked at
@@ -2188,7 +2188,7 @@ infrastructure, then the build.
   business. **Asked again on 2026-12-02, as axEncrypt** ("adding axCryptomator would be a nice addition to axPass.
   maybe we call it axEncrypt"; the name is his first thought, not settled), for 7.0 or later, and with a second use:
   "an optional encryption layer for nested directory flat file data bases", so that a folder of axKit's own plain
-  files (axTask's lists, notes, any folder of `Documents\axKit`) can lie inside a vault, encrypted file by file, and
+  files (axList's lists, notes, any folder of `Documents\axKit`) can lie inside a vault, encrypted file by file, and
   the apps read it as the plain folder it is while the vault is unlocked. This was the way a password on a file could come
   without breaking the rule of `road-to-6.md` decision 8 (axKit does not encrypt its own data; a program built for it
   does, and axKit is the access layer); that rule was taken back on 2026-12-25 by the protected store (the
@@ -2212,7 +2212,7 @@ infrastructure, then the build.
   amount and current amount and committed for things and then i need to know which are recurring and which are in
   which status", and "i would also want a personal budget system, but that would likely be the same in some
   configurable way just like axtask so that different budgets can have different types of metadata". A first
-  reading, to settle in its specification: on the shared item window, as axTask and axPass are; a budget is a folder
+  reading, to settle in its specification: on the shared item window, as axList and axPass are; a budget is a folder
   of plain JSON files, one a line of the budget, with the budget's own list of fields in its `list.json` (a grant's
   budget and a personal one differ only there); an account has its start amount, and the current amount and what is
   free are reckoned from the lines, never typed (spent, committed, recurring, each line with its status). To settle
@@ -2229,17 +2229,17 @@ infrastructure, then the build.
   Gmail and Outlook), so it waits until the small apps have proved their patterns.
 - **On record only** (2026-10-23): **AxWeb**, a simple browser for reading the web as a transcript of headings,
   links and text (the hard part is the engine: WebView2 is a web view, which B-10 rules out, so a reader over
-  fetched HTML is the likely shape); **AxCalendar**, dates and reminders (shared with axTask's due dates).
-- **axCalendar's first job, asked on 2026-12-03**: the time there is, beside axTask's work there is. The user asks
+  fetched HTML is the likely shape); **AxCalendar**, dates and reminders (shared with axList's due dates).
+- **axCalendar's first job, asked on 2026-12-03**: the time there is, beside axList's work there is. The user asks
   how many hours he can put into a project before a date and how it fits the plan, and hears the free time in
   whole blocks: seven windows of four minutes across a busy day count for nothing, a continuous morning does. The
-  shape (the assistant's, not yet his decision): axTask keeps the work (items, dates, estimates, the order) and the
+  shape (the assistant's, not yet his decision): axList keeps the work (items, dates, estimates, the order) and the
   timeline; axCalendar keeps the busy times and gives the free blocks of each day; the same timeline function then
   takes its hours from those blocks in place of the list's plain "hours a day". The smallest block that counts is
   a setting the user states and every answer repeats, never a hidden number. Open: where the busy times come from
   (typed in axCalendar, a calendar file kept on the computer, or a calendar fetched from a service, which would be
   a new network contact and his decision, rule 8).
-- **A plan of the day that keeps itself true, asked on 2026-12-20**: from axTask's work, the practice app's items
+- **A plan of the day that keeps itself true, asked on 2026-12-20**: from axList's work, the practice app's items
   and whatever else has a time, a schedule and an agenda he is led through with estimated times; when something
   slips, grows or is put off, the plan is worked out again and he is asked how to order what no longer fits. All of
   it plain, deterministic code: the long-term goals he set, the time there is (axCalendar's free blocks), the
@@ -2249,7 +2249,7 @@ infrastructure, then the build.
   weigh what an ordering or a removal would cost, as an option and by his own choice each time (rule 8, rule 11):
   nothing of the planning depends on it. Nothing is designed yet: the axCalendar item holds his words.
 - **Not planned**: a full browser (a web view, B-10; AxWeb is a reader). A PDF reader stood here until
-  2026-12-25 (Windows has no built-in way to pull text from a PDF; axPreview's picture renderer reads scanned
+  2026-12-25 (Windows has no built-in way to pull text from a PDF; axRead's picture renderer reads scanned
   pages through Windows' own OCR): by his decision of that day, pulling the text of a PDF into structured
   Markdown is part of axReader, the app axPreview becomes ("The decisions of 2026-12-25"), decided and not
   built, its extraction the first work of 7, on layer e's Markdown view.

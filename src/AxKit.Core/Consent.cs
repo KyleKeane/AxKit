@@ -267,7 +267,7 @@ internal sealed class EachAgreementAlone : System.Text.Json.Serialization.JsonCo
 /// What the user has agreed to (docs/axKit/SPEC.md AX-11.4 to AX-11.8), in one file for the bundle
 /// (<see cref="AppPaths.ConsentFile"/>). An access layer asks <see cref="Given(string, string, string, string?)"/> before
 /// it connects to a program and calls <see cref="Record"/> when the user checks the box and connects; every other yes
-/// an app keeps is here too (AX-11.5a: axChatCloud's folders, axTask's actions of a
+/// an app keeps is here too (AX-11.5a: axChatCloud's folders, axList's actions of a
 /// list, the files of Claude's working folder), asked at the moment it decides. About, Licence lists <see cref="Read"/>,
 /// and <see cref="Withdraw"/> takes one back, so that the app asks again. A missing or damaged file means nothing was
 /// agreed, so the user is asked again rather than taken to have agreed. Tested in <c>tests/AxKit.Tests</c>.

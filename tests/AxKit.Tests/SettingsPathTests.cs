@@ -20,7 +20,7 @@ public sealed class SettingsPathTests
     [
         ("AxDown", AxDown.AxDownApp.App),
         ("AxJSON", AxJSON.AxJSONApp.App),
-        ("AxPreview", AxPreview.AxPreviewApp.App),
+        ("AxRead", AxRead.AxReadApp.App),
     ];
 
     /// <summary>Why a path is not the app's settings file, or null.</summary>
@@ -88,7 +88,7 @@ public sealed class SettingsPathTests
         // Planted: the app's own file, another app's, and its own name in other capitals.
         var calc = Dispatch.Of(Dispatch.AxCalc);
         Assert.Null(Problem(calc, "CalcSettings", AppPaths.SettingsFile(calc.Name)));
-        Assert.NotNull(Problem(calc, "CalcSettings", AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxClip).Name)));
+        Assert.NotNull(Problem(calc, "CalcSettings", AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxClipboard).Name)));
         Assert.NotNull(Problem(calc, "CalcSettings", AppPaths.SettingsFile(calc.Name.ToUpperInvariant())));
     }
 

@@ -71,7 +71,7 @@ public class CommandPayloadTests
         Assert.Equal(McpRun.NothingIntoField, McpRun.PutInField(null).Words);
     }
 
-    /// <summary>axClip's Paste names the window that takes the paste, then the clip whole; the window's handle is compared at the Yes.</summary>
+    /// <summary>axClipboard's Paste names the window that takes the paste, then the clip whole; the window's handle is compared at the Yes.</summary>
     [Fact]
     public void A_paste_names_its_window_and_the_clip_whole()
     {
@@ -158,7 +158,7 @@ public class CommandPayloadTests
 
     /// <summary>
     /// MC-7.3a: where a send takes nothing from an empty field (axChatCloud, axChatLocal, axCalc) or an empty clip
-    /// (axClip), the question says that nothing goes, never the empty line's words, which are axTerminal's alone; the
+    /// (axClipboard), the question says that nothing goes, never the empty line's words, which are axTerminal's alone; the
     /// raw text is still what the Yes compares, and a field with text is said as it goes.
     /// </summary>
     [Fact]
@@ -330,7 +330,7 @@ public class CommandPayloadTests
         Assert.Contains("if (!SensitiveDoorOpen)", SourceTexts.MemberOfText(mcp, "protected internal bool CloseSensitiveDoorFor(string cause)", bodyOnly: true), StringComparison.Ordinal);
     }
 
-    // ---- axClip's door asks about the history (pure) ----
+    // ---- axClipboard's door asks about the history (pure) ----
 
     [Fact]
     public void The_door_notice_names_the_history_and_offers_to_clear_it_first()
@@ -362,7 +362,7 @@ public class CommandPayloadTests
     }
 
     [Fact]
-    public void The_door_question_is_the_window_bases_and_axClip_only_says_what_it_holds()
+    public void The_door_question_is_the_window_bases_and_axClipboard_only_says_what_it_holds()
     {
         var setup = Source("src/AxKit.Forms/AxKitToolsSetup.cs");
         Assert.Contains("var holding = _form.HoldingAtDoor;", setup, StringComparison.Ordinal);
@@ -378,10 +378,10 @@ public class CommandPayloadTests
         var door = mcp[mcp.IndexOf("internal bool ShowDoorQuestion(", StringComparison.Ordinal)..];
         Assert.Contains("typed: () => Announce(EventKind.QuestionReadAgain, name, true)", door, StringComparison.Ordinal);
         Assert.Contains("hold: true", door, StringComparison.Ordinal);
-        var clip = Source("src/AxClip/ClipForm.cs");
+        var clip = Source("src/AxClipboard/ClipForm.cs");
         Assert.Contains("protected override DoorHolding? HoldingAtDoor => new(\"history\", () => _history.Items.Count, () => _history.Changes, ClearNow, CopiedWhileOpen);", clip, StringComparison.Ordinal);
         Assert.DoesNotContain("Open this window to axKit Tools?", clip, StringComparison.Ordinal);
-        // CP-6.4: the details say, in axClip's own words, that a copy made while the door is open joins the history and
+        // CP-6.4: the details say, in axClipboard's own words, that a copy made while the door is open joins the history and
         // can be read there; the setup puts the sentence last of the details' first paragraph.
         Assert.Contains("private const string CopiedWhileOpen = \"What you copy while it is open to axKit Tools joins the history, and an AI assistant can read it there.\";", clip, StringComparison.Ordinal);
         Assert.Contains("var whileOpen = holding is null ? string.Empty : \" \" + holding.WhileOpen;", setup, StringComparison.Ordinal);
@@ -464,7 +464,7 @@ public class CommandPayloadTests
         ("src/AxTerminal/TerminalForm.Ui.cs", "\"&Up\""),
         ("src/AxTerminal/TerminalForm.Ui.cs", "Ctrl+D (&end of input)"),
         ("src/AxChatLocal/ChatForm.cs", "Send the &message"),
-        ("src/AxClip/ClipForm.cs", "&Paste"),
+        ("src/AxClipboard/ClipForm.cs", "&Paste"),
         ("src/AxMCP/MCPForm.cs", "CallPayload"),
         ("src/AxKit.Forms/ConversationForm.cs", "chooseText"),
     ];
@@ -491,7 +491,7 @@ public class CommandPayloadTests
     /// </summary>
     private static readonly (string File, string First)[] SendsNothingChosen =
     [
-        ("src/AxAutomate/AutomateForm.cs", "&Stop the run"), // ends a run
+        ("src/AxWorkflow/AutomateForm.cs", "&Stop the run"), // ends a run
         ("src/AxCalc/CalcForm.cs", "&Save history..."), // FW, the Windows picker
         ("src/AxCalc/CalcForm.cs", "&Copy answer"), // S, the answer the window shows
         ("src/AxCalc/CalcForm.cs", "&Hexadecimal"), // S, the same in another base
@@ -511,7 +511,7 @@ public class CommandPayloadTests
         ("src/AxChatCloud/MainForm.Ui.cs", "En&d Claude and close this window"), // ends Claude Code
         ("src/AxChatCloud/MainForm.Ui.cs", "Force Claude to res&tart"), // P, the same command line
         ("src/AxChatCloud/MainForm.Ui.cs", "&Keep recordings and exported conversations out of git"), // FW, the git exclude, Options: withheld whole
-        ("src/AxClip/ClipForm.cs", "&Copy without pasting"), // S, the selected clip onto the clipboard
+        ("src/AxClipboard/ClipForm.cs", "&Copy without pasting"), // S, the selected clip onto the clipboard
         ("src/AxFile/FileForm.Browse.cs", "&Eject this drive"), // R, the drive named
         ("src/AxFile/FileForm.Browse.cs", "Drive p&roperties"), // P, Windows' own dialog, which the user answers
         ("src/AxFile/FileForm.Programs.cs", "Windows &default"), // P, the selected file in its program
@@ -603,16 +603,16 @@ public class CommandPayloadTests
         ("src/AxProcess/ProcessForm.cs", "Turn &off"), // R, the selected startup entry
         ("src/AxProcess/ProcessForm.cs", "Turn o&n"), // R, the same
         ("src/AxProcess/ProcessForm.cs", "&Remove..."), // R, the same, asked again
-        ("src/AxStart/StartForm.cs", "&Start"), // P, the selected program
-        ("src/AxStart/StartForm.cs", "Start as &administrator"), // P, the same, Windows' own question first
-        ("src/AxTask/TaskForm.Actions.cs", "&"), // P, a list's action, the user's configuration; one with a hidden field is never for the tools
-        ("src/AxTask/TaskForm.Commands.cs", "&No recent top folders"), // R, a recent top folder
-        ("src/AxTask/TaskForm.cs", "Add &Done to every item"), // R, the list named
-        ("src/AxTask/TaskForm.cs", "Remove Do&ne from every item"), // R, the same
-        ("src/AxTask/TaskForm.cs", "Sto&p the running action"), // ends an action
-        ("src/AxTask/TaskForm.cs", "C&lear the history of changes in this list..."), // R, the list shown in its question; never run through axKit Tools, Options withheld (TK-4.11, AX-5.12)
-        ("src/AxTask/TaskForm.cs", "Ar&chive"), // R, the selected list
-        ("src/AxTask/TaskForm.cs", "Ar&chive"), // R, the selected item
+        ("src/AxOpen/StartForm.cs", "&Start"), // P, the selected program
+        ("src/AxOpen/StartForm.cs", "Start as &administrator"), // P, the same, Windows' own question first
+        ("src/AxList/TaskForm.Actions.cs", "&"), // P, a list's action, the user's configuration; one with a hidden field is never for the tools
+        ("src/AxList/TaskForm.Commands.cs", "&No recent top folders"), // R, a recent top folder
+        ("src/AxList/TaskForm.cs", "Add &Done to every item"), // R, the list named
+        ("src/AxList/TaskForm.cs", "Remove Do&ne from every item"), // R, the same
+        ("src/AxList/TaskForm.cs", "Sto&p the running action"), // ends an action
+        ("src/AxList/TaskForm.cs", "C&lear the history of changes in this list..."), // R, the list shown in its question; never run through axKit Tools, Options withheld (TK-4.11, AX-5.12)
+        ("src/AxList/TaskForm.cs", "Ar&chive"), // R, the selected list
+        ("src/AxList/TaskForm.cs", "Ar&chive"), // R, the selected item
         ("src/AxTemplate/LauncherForm.cs", "&Copy without putting in"), // S, the filled template onto the clipboard, where no program acts on it
         ("src/AxTerminal/TerminalForm.NewShell.cs", "var item = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem(ShellMenuLabels.Switch(i, shell, taken), null, (_, _) => SwitchShell(shell))"), // P, the user's own shell by its name
         ("src/AxTerminal/TerminalForm.Ui.cs", "&New session..."), // P, a form the user fills
@@ -1097,13 +1097,13 @@ public class CommandPayloadTests
     private static readonly (string File, string Text, string Why)[] ActsOnNoSelection =
     [
         ("src/AxPass/PassForm.cs", "CommandPalette.ActsOnNoSelection(Item(\"&Undo\", Undo, ItemKeys.Undo, CommandMark.Act))", "Undo undoes the newest change to the database, wherever it was"),
-        ("src/AxTask/TaskForm.cs", "CommandPalette.ActsOnNoSelection(Item(\"&Undo\", Undo, ItemKeys.Undo, CommandMark.Act))", "Undo takes back the newest step of the window, wherever it was"),
+        ("src/AxList/TaskForm.cs", "CommandPalette.ActsOnNoSelection(Item(\"&Undo\", Undo, ItemKeys.Undo, CommandMark.Act))", "Undo takes back the newest step of the window, wherever it was"),
         ("src/AxMedia/MediaForm.cs", "CommandPalette.ActsOnNoSelection(CommandPalette.Marked(new ToolStripMenuItem(\"&Clear queue\"", "Clear queue empties the whole queue, whatever is selected"),
         ("src/AxFile/FileForm.cs", "CommandPalette.ActsOnNoSelection(Add(actions, new Command(\"Un&do\"", "Undo takes back the newest file operation, whatever is selected"),
     ];
 
     /// <summary>
-    /// MC-7.3: an item window's Undo (axPass's, axTask's) undoes the last step whatever is selected, axFile's Undo the
+    /// MC-7.3: an item window's Undo (axPass's, axList's) undoes the last step whatever is selected, axFile's Undo the
     /// newest file operation, and axMedia's Clear queue empties the whole queue, so a tool's question for it names no target, and its Yes is not refused
     /// because the selection moved: the item is marked so, and the window reads the mark.
     /// </summary>
@@ -1321,7 +1321,7 @@ public class CommandPayloadTests
         Assert.Equal("Done: Fix the tap", McpRun.TakesBack("Done: Fix the tap").Raw);
         Assert.Equal(McpRun.NothingToTakeBack, McpRun.TakesBack(null).Words);
         Assert.Equal(McpRun.PayloadChanged, McpRun.PayloadRefusal(McpRun.TakesBack("Done: Fix the tap"), McpRun.TakesBack("Added Buy milk")));
-        Assert.Contains("() => AxKit.Core.Mcp.McpRun.TakesBack(_undo.Newest?.Said)", Source("src/AxTask/TaskForm.cs"), StringComparison.Ordinal);
+        Assert.Contains("() => AxKit.Core.Mcp.McpRun.TakesBack(_undo.Newest?.Said)", Source("src/AxList/TaskForm.cs"), StringComparison.Ordinal);
         Assert.Contains("() => AxKit.Core.Mcp.McpRun.TakesBack(_undo.Count == 0 ? null : _undo[^1].Said)", Source("src/AxPass/PassForm.cs"), StringComparison.Ordinal);
         Assert.Contains("Payload = () => AxKit.Core.Mcp.McpRun.TakesBack(_actions.Newest()?.Text)", Source("src/AxFile/FileForm.cs"), StringComparison.Ordinal);
 
@@ -1336,14 +1336,14 @@ public class CommandPayloadTests
     }
 
     /// <summary>
-    /// MC-7.0 (the maintainer's decision of 2026-12-16): a tool changes axTask's items unasked because Ctrl+Z takes
-    /// its changes back, so axTask keeps every step until the window closes; under a cap enough of a tool's changes
+    /// MC-7.0 (the maintainer's decision of 2026-12-16): a tool changes axList's items unasked because Ctrl+Z takes
+    /// its changes back, so axList keeps every step until the window closes; under a cap enough of a tool's changes
     /// pushed the user's older steps, and its own first ones, out of reach.
     /// </summary>
     [Fact]
-    public void AxTask_keeps_every_step_of_a_session_for_Ctrl_Z()
+    public void AxList_keeps_every_step_of_a_session_for_Ctrl_Z()
     {
-        Assert.Contains("private readonly StepHistory _undo = new(StepHistory.NoCap);", Source("src/AxTask/TaskForm.Commands.cs"), StringComparison.Ordinal);
+        Assert.Contains("private readonly StepHistory _undo = new(StepHistory.NoCap);", Source("src/AxList/TaskForm.Commands.cs"), StringComparison.Ordinal);
 
         var history = new AxKit.Core.StepHistory(AxKit.Core.StepHistory.NoCap);
         for (var i = 1; i <= 500; i++)

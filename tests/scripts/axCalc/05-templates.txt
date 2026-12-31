@@ -41,7 +41,7 @@ keys enter
 expect said ! 42
 
 # Goal: Type a template into the field with a workflow step
-# axAutomate's step template (docs/axTemplate/SPEC.md TP-6): the template found by its name, its marks filled with the
+# axWorkflow's step template (docs/axTemplate/SPEC.md TP-6): the template found by its name, its marks filled with the
 # texts the step gives, typed where the focus is, and the caret put back at its mark.
 template circle area
 type 4

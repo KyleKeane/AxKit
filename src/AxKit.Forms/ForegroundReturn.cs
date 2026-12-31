@@ -4,7 +4,7 @@ using static AxKit.Forms.User32;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The one rule of the foreground for a window that hides and runs on (docs/axStart/SPEC.md AS-3.4;
+/// The one rule of the foreground for a window that hides and runs on (docs/axOpen/SPEC.md AS-3.4;
 /// docs/axChatCloud/SPEC.md FR-9.6): while the window is hidden, its process never keeps the foreground. Windows
 /// activates a hidden window of the process that hid one or that started hidden, and the user's typing then goes into
 /// a window nobody can see; whenever that happens, the window that was in front before gets the foreground back. The

@@ -72,7 +72,7 @@ public sealed partial class SensitiveDoorTests
         Assert.Contains("_form.ShowDoorQuestion(McpAccess.DoorName(", body, StringComparison.Ordinal);
         // The local's every use but its declaration, a call or a method group, is one of the answers' lambdas (the
         // question's title, "Open this window ...", is a text).
-        // The two plain answers, and the four of a window that holds items (axClip's history).
+        // The two plain answers, and the four of a window that holds items (axClipboard's history).
         var opens = Regex.Matches(outside, @"\bOpen\b(?! this window)").Select(match => outside[Math.Max(0, match.Index - 6)..Math.Min(outside.Length, match.Index + 30)]).ToList();
         Assert.Equal(6, opens.Count);
         Assert.All(opens, open => Assert.Contains("() => Open(ToolsAccess.", open, StringComparison.Ordinal));
@@ -161,8 +161,8 @@ public sealed partial class SensitiveDoorTests
     private static partial Regex TopMostSet();
 
     /// <summary>
-    /// The door closes as the window hides: axClip's Alt+F4, Escape, Hide, its hotkey and, while its door is closed,
-    /// the loss of the front only hide its window, and a hidden axClip runs from sign-in to sign-out, while the notice
+    /// The door closes as the window hides: axClipboard's Alt+F4, Escape, Hide, its hotkey and, while its door is closed,
+    /// the loss of the front only hide its window, and a hidden axClipboard runs from sign-in to sign-out, while the notice
     /// says the door lasts until the window closes or hides. HotkeyForm.HideWindow, the one place a hotkey window
     /// hides, closes it first; no other sensitive window hides. Read in the source: a unit test never shows a window
     /// (tests/scripts/mcp/10-sensitive-door-hides.txt plays it).
@@ -183,7 +183,7 @@ public sealed partial class SensitiveDoorTests
 
         // The sensitive apps' own code never hides their window.
         var apps = Dispatch.Apps.Where(app => app.Sensitive).Select(app => app.Project).ToList();
-        foreach (var typed in new[] { "AxClip", "AxPass", "AxChatLocal" })
+        foreach (var typed in new[] { "AxClipboard", "AxPass", "AxChatLocal" })
         {
             Assert.Contains(typed, apps);
         }
@@ -199,7 +199,7 @@ public sealed partial class SensitiveDoorTests
 
     /// <summary>
     /// The one hide nobody asked for waits while the door is open: a hotkey window hides when another program comes to
-    /// the front, and that hide would close axClip's door as the user goes to the assistant.
+    /// the front, and that hide would close axClipboard's door as the user goes to the assistant.
     /// HideIfAnotherProgramIsInFront asks the door before it hides, and the door's notice in a hotkey window says so.
     /// The decision is HotkeyWindow.WhenAnotherProgramIsInFront's, tested by table (HotkeyWindowTests: a test reading
     /// the condition's text would pass for its opposite too); here, that HotkeyForm calls it, and that a window kept up

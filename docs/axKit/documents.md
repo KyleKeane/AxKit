@@ -22,9 +22,9 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   action can come from (the key, the menu, the palette, a script's `do`, a program through axKit Tools), the table of who may run a
   command of which mark and what the user hears (section 3), the path each origin takes, how a name finds a command,
   the boundary of what axKit promises, and what is not built yet.
-- `item-apps.md` (IA-n): the shape axTask, axPass, axMCP and axAutomate share, the navigator and the detail pane.
+- `item-apps.md` (IA-n): the shape axList, axPass, axMCP and axWorkflow share, the navigator and the detail pane.
 - `item-query.md` (IQ-n): the query over a list of items in flat JSON files, one line of text for every list of the
-  bundle (axTask's, the priorities list, a list's archive): its parts, the comparisons of each field type, how a text
+  bundle (axList's, the priorities list, a list's archive): its parts, the comparisons of each field type, how a text
   is matched, open and closed, the order, the count and what is refused; what is built (`AxKit.Core/ItemQuery`,
   `tools\item.ps1 query`) and what waits on the maintainer's reading.
 - `mcp.md` (MC-n): axKit Tools, what an AI assistant may read and run in axKit's windows and how the user stays in
@@ -91,16 +91,16 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   plan statement 75, the flags of `capabilities.json` and the code's sensitive apps to the file, and each decision
   it names to the document that holds it. A weakness is never written there: it stays on the private list.
 - `reports.md` (RP-n): the reports from every window (F4), encrypted on the user's computer and sent to GitHub as
-  issues of the private reports repository; the envelope; how the maintainer reads them, and why axTask holds no
-  GitHub list (section 7); axTask's action keys, Ctrl+number (section 8).
+  issues of the private reports repository; the envelope; how the maintainer reads them, and why axList holds no
+  GitHub list (section 7); axList's action keys, Ctrl+number (section 8).
 - `outside-reports.md` (OR-n): what is done with a report that comes from outside: its entry in the outside reports
-  list with the harm review and a proposed scope, the maintainer's signed approval in axTask, and the checks that hold
+  list with the harm review and a proposed scope, the maintainer's signed approval in axList, and the checks that hold
   it (rule 9). The approval key's public half is `approval-key.pub` beside it, written by `tools/pin-approval-key.ps1`.
-- `axkit-list 2.options.json`: the options of the list format, for other programs that write axTask's lists; held to
+- `axkit-list 2.options.json`: the options of the list format, for other programs that write axList's lists; held to
   `ListOptions` by `ListOptionsTests`.
 - `theme.md` (TH-n): the theme file, every colour from one JSON file, and the display settings.
 - `adding-an-app.md`: how a new app is made and every place it is registered.
-- `docs/axTask/forms-framework.md` (AF-n.m): axTask's actions and forms: what a list's configuration holds, how an
+- `docs/axList/forms-framework.md` (AF-n.m): axList's actions and forms: what a list's configuration holds, how an
   action and its form run, and the one way an item is changed.
 - `docs/axPass/kdbx-notes.md`: the KeePass file format and keepassxc-cli as their own pages state them, what axPass's
   specification and code cite, with what the pages leave open.

@@ -1,11 +1,11 @@
 # Workflow: Be asked before an AI assistant opens what an access layer shows in another window
 # The lock-down of 2026-12-03 (docs/axKit/mcp.md MC-7.0), the chains of the survey's access layers (lockdown-b, C4): a
-# command marked open now asks first, so an AI assistant no longer puts the last screenshot into axPreview (C4) at
+# command marked open now asks first, so an AI assistant no longer puts the last screenshot into axRead (C4) at
 # once. axHelp's own window without its conversation, so neither Claude Code nor the network is needed.
 file home\AxKit\axHelp.json {"hotkey": "Ctrl+Alt+Shift+F9", "screenshotHotkey": "Ctrl+Alt+Shift+F11", "model": "haiku"}
 
-# Check: The last screenshot is opened in axPreview only after the user's yes
-# Chain C4: axHelp's Open the last screenshot in axPreview is marked open, so it is asked first. Escape is No.
+# Check: The last screenshot is opened in axRead only after the user's yes
+# Chain C4: axHelp's Open the last screenshot in axRead is marked open, so it is asked first. Escape is No.
 start help
 expect focus "name":"axHelp","role":"Text"
 menu axKit Tools can read this app
@@ -20,12 +20,12 @@ mcp start
 mcp call axkit_windows
 expect mcp "app": "axHelp"
 wait 3500
-mcp call axkit_window_run {"window":"{window}","command":"Open the last screenshot in axPreview"}
-expect mcp The window asks the user whether to run Open the last screenshot in axPreview
-expect focus asks to open with this window's command Open the last screenshot in axPreview
+mcp call axkit_window_run {"window":"{window}","command":"Open the last screenshot in axRead"}
+expect mcp The window asks the user whether to run Open the last screenshot in axRead
+expect focus asks to open with this window's command Open the last screenshot in axRead
 wait 1500
 # Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
 keys escape
 expect said Escape again leaves: answers No
 keys escape
-expect said Open the last screenshot in axPreview not run
+expect said Open the last screenshot in axRead not run

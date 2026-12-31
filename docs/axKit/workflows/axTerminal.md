@@ -493,7 +493,7 @@ Starts with: Open axTerminal with the folder myproject.
     You hear the sound Offer.
 8. Press Down.
 9. Press Ctrl+Enter (Send the command).
-    You hear: axAutomate ran Clear transcript.
+    You hear: axWorkflow ran Clear transcript.
 
 ### Hear that an AI assistant's question went behind a program that took the screen
 
@@ -518,7 +518,7 @@ Starts with: Open axTerminal with the folder myproject.
     You hear: Attention.
 2. Press Down.
 3. Press Ctrl+Enter (Send the command).
-    You hear: axAutomate ran Clear transcript.
+    You hear: axWorkflow ran Clear transcript.
 
 ### Finish typing a command while an AI assistant's request waits
 

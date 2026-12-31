@@ -4,7 +4,7 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// Windows' "How do you want to open this file?" dialog, one of the system's own windows (AX-7.2): the program chosen
-/// runs the file, and the dialog's own "Always" makes it the default (docs/axPreview/SPEC.md AP-7.3).
+/// runs the file, and the dialog's own "Always" makes it the default (docs/axRead/SPEC.md AP-7.3).
 /// </summary>
 public static class WindowsOpenWith
 {
@@ -24,7 +24,7 @@ public static class WindowsOpenWith
 
         var info = new OpenAsInfo { File = path, Flags = OaifAllowRegistration | OaifRegisterExt | OaifExec };
         // Outside call, program, Windows: shows Windows' own Open with dialog for a file, and Windows runs the program
-        // the user picks in it (axFile's and axPreview's Open with, Choose another program).
+        // the user picks in it (axFile's and axRead's Open with, Choose another program).
         var hr = SHOpenWithDialog(owner, in info);
         return hr < 0 && hr != ErrorCancelled ? Marshal.GetExceptionForHR(hr)?.Message ?? $"error 0x{hr:X8}" : null;
     }

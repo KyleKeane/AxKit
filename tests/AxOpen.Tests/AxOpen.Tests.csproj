@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AxOpen.Core\AxOpen.Core.csproj" />
+  </ItemGroup>
+
+</Project>

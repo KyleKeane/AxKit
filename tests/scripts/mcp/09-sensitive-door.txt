@@ -1,10 +1,10 @@
 # Workflow: Open a sensitive window to axKit Tools until it closes
-# docs/axKit/mcp.md MC-4.6: axClip, axPass and axChatLocal are sensitive apps. A window of theirs is closed to axKit
+# docs/axKit/mcp.md MC-4.6: axClipboard, axPass and axChatLocal are sensitive apps. A window of theirs is closed to axKit
 # Tools until the user opens it, in that window, with Session, Open this window to axKit Tools and the answer to its
 # question; nothing else opens it (no file, no action for all apps, no tool, no key pressed inside the question's hold), and
 # it closes with the Session menu or with the window. axChatLocal stands in for the three: its window needs no server to
-# open, and before a connection it shows nothing of the user's (axClip would show what the user copied in this session,
-# on the shared clipboard; 10-sensitive-door-hides plays axClip's hide without reading its list). The door is opened
+# open, and before a connection it shows nothing of the user's (axClipboard would show what the user copied in this session,
+# on the shared clipboard; 10-sensitive-door-hides plays axClipboard's hide without reading its list). The door is opened
 # here as the user opens it, with the menu and a key; the runner is the MCP client.
 file home\AxKit\axChatLocal.json {"checkForUpdates": false}
 start chatlocal
@@ -32,7 +32,7 @@ menu Read on for all apps
 expect state "notice":"Let axKit Tools read all apps?"
 wait 1100
 keys enter
-expect said Every app but axClip, axPass and axChatLocal, axKit Tools: read
+expect said Every app but axClipboard, axPass and axChatLocal, axKit Tools: read
 try said Not in a test run
 mcp call axkit_windows
 refuse mcp axChatLocal

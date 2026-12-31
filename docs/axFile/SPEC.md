@@ -2,7 +2,7 @@
 
 axFile is an app of the axKit bundle (`docs/axKit/SPEC.md`): a file manager for one folder, for a blind developer who
 uses the NVDA screen reader. axFile is file operations and management only: playing is axMedia's and reading is
-axPreview's (AF-D2). The document is kept in step with the code (a behaviour change updates it in
+axRead's (AF-D2). The document is kept in step with the code (a behaviour change updates it in
 the same commit). Requirements are numbered `AF-n.m` and decisions `AF-Dn`; the bundle's rules, AX-7
 (accessibility), AX-8 (keys) and AX-9 (the Window, axKit and Help menus), are cited by number and not repeated. In axFile's code and
 documents, "SPEC.md" means this file.
@@ -11,7 +11,7 @@ documents, "SPEC.md" means this file.
 
 One folder in one window: a list of its entries, folders first, named with its count (the folder is the title). Enter
 does what File Explorer does: a folder opens in the list, a file opens in the program the user has made its default in
-Windows (axDown, axJSON, axMedia, axPreview or any other, once chosen there); Shift+Enter reads a file in axPreview;
+Windows (axDown, axJSON, axMedia, axRead or any other, once chosen there); Shift+Enter reads a file in axRead;
 Backspace goes up. The operations, each one notice or one announcement: new folder, new text file, rename in place,
 delete to the Recycle Bin, cut, copy and paste as files, move to a new folder, compress to zip and extract, copy the
 path; marks with Space for several at once; sort, filter, bookmarks, This PC and the drives. Two stops for Tab, always:
@@ -19,7 +19,7 @@ the **address field** above, holding the folder's full path, where a path is typ
 list. The **bookmarks**, the folders and files pinned with Ctrl+Space on the entry in focus or the marked entries, open
 on demand with Ctrl+B: a list by name that typing filters, where Enter shows one. Every operation is
 kept in the window's history: the status bar shows the newest, Ctrl+Z takes them back newest first, and Actions →
-**Recent operations** reads them again and goes to where one left things. Sound and video go to axMedia (Play folder, Add to queue), reading to axPreview, everything else in Windows
+**Recent operations** reads them again and goes to where one left things. Sound and video go to axMedia (Play folder, Add to queue), reading to axRead, everything else in Windows
 is one item away (Open with, Properties, the Windows menu). The window is reached from the other windows on the
 folder of the file or project in hand, and sends back. It works entirely offline (bundle G6).
 
@@ -30,7 +30,7 @@ folder of the file or project in hand, and sends back. It works entirely offline
 - **G2 Enter is the verb.** A folder opens here; a file opens as it would in File Explorer, in the user's own default
   program; the user learns one key, and the same key in both places.
 - **G3 One job.** Files and folders: listing, choosing, moving, naming, deleting, and undoing. Playing is axMedia's,
-  reading is axPreview's, editing is the editors'; axFile hands over and says nothing more than it has to (AF-D2).
+  reading is axRead's, editing is the editors'; axFile hands over and says nothing more than it has to (AF-D2).
 - **G4 Streamlined.** The plan's worry on record: a file tree's behaviour is endless. The operations are the ones
   named here and no more (AF-D5).
 - **G5 Nothing spoken unprompted** (AX-7.3), and nothing answered with silence: a command's result is one short
@@ -47,7 +47,7 @@ folder of the file or project in hand, and sends back. It works entirely offline
    for `.mp3`, axMedia when the user has made it so, with the folder's other chapters after it. Backspace: "Music, 8
    items, Dune, folder".
 2. In axChatCloud on a project, Alt+S, I, F: axFile opens on the project folder. Down to `docs`, Enter: "docs, 5 items,
-   plan.md"; Shift+Enter on `plan.md`: axPreview shows it to read. Backspace:
+   plan.md"; Shift+Enter on `plan.md`: axRead shows it to read. Backspace:
    "myproject, 12 items, docs, folder".
 3. Ctrl+Shift+N, type `notes`, Enter: "Created notes", the folder selected. F2 on it, type `Notes`, Enter: "Renamed to
    Notes". Delete: "Delete Notes? It goes to the Recycle Bin with everything in it.", Enter: "Deleted Notes".
@@ -158,11 +158,11 @@ folder of the file or project in hand, and sends back. It works entirely offline
 - AF-3.2 **Enter** on a file opens it with the program the user has made its default in Windows (`ShellExecute`, as
   Enter in File Explorer; AF-D2); when Windows has none, the Windows dialog that picks a program, as File Explorer
   shows it (AF-4.7). The axKit apps register as programs for their kinds when axKit is installed (AX-2.3), so that
-  axDown, axJSON, axMedia or axPreview can be chosen there (the guide says how; an installer cannot set a default).
+  axDown, axJSON, axMedia or axRead can be chosen there (the guide says how; an installer cannot set a default).
   For a program that comes through axKit Tools, after the user's yes as without it, a file of a type a sensitive app
   opens (a `.kdbx`, axPass's) is not opened this way nor with Open with Windows default: "Not done: a file of axPass
   is opened by the user, never through axKit Tools." (`docs/axKit/mcp.md` MC-4.6); the user's own Enter is as it was.
-  **Shift+Enter** on a file opens it in axPreview to read (Context → Preview; AF-5.3); on a folder it is File
+  **Shift+Enter** on a file opens it in axRead to read (Context → Preview; AF-5.3); on a folder it is File
   Explorer's Shift+Enter, the folder in a new axFile window. There is no Editor item (the maintainer's word of 2026-11-23): Open with axKit apps, axDown or axJSON, opens a file in an editor.
 - AF-3.3 **Open folder…** (Ctrl+O): the Windows folder picker. **Open recent folder ▸**: the last ten folders opened
   by command, "1. name (path)" (AX-9.5): the start, Open folder, Enter in the address field, a bookmark, a recent
@@ -216,7 +216,7 @@ folder of the file or project in hand, and sends back. It works entirely offline
   also mean the alt up and down in the address bar will not list files... i guess this would make sense to me", told
   back to him as what is built), in natural order and hidden or period-named ones as the
   list shows them, replace the text one per press, with a backslash at its end, each said as "Documents, folder, 2 of 5"; past either end the edge earcon and then the
-  completion again, as the command palette and axStart do at an end (AX-10.4); when no name starts with
+  completion again, as the command palette and axOpen do at an end (AX-10.4); when no name starts with
   the text, the edge earcon alone. **Down Arrow** and **Up Arrow** alone are the field's own (one line: they move
   the caret to its end and its start, as in every other field of one line of the bundle, and complete nothing). They
   completed in the address field and in Move to folder's from 2026-12-18 as a week's trial, "to be asked again after a
@@ -607,9 +607,9 @@ Every operation here is an entry of the window's history (AF-9.2) as well as its
   word of 2026-11-23): one item per app of the bundle that opens a path (`Dispatch.Apps` whose `Opens` is not Nothing), the
   standalone apps in the first and the access layers in the second, in the bundle's groups with their separators
   (AX-9.2), a new window of that app on the entry by what it opens (`Dispatch.PathFor`): axDown, axJSON,
-  axPreview and axPass on the file ("Not a file" on a folder), axMedia on the file with its folder's media files after
+  axRead and axPass on the file ("Not a file" on a folder), axMedia on the file with its folder's media files after
   it, or on a folder's (axMedia hands them to its open window itself),
-  axFile on the folder (or the file in its folder), axChatCloud, axTerminal and axTask on the folder, or on the entry's
+  axFile on the folder (or the file in its folder), axChatCloud, axTerminal and axList on the folder, or on the entry's
   folder for a file.
 - AF-4.10 (Ctrl+I inside the open context menu) went with the context menu (AF-D13): the bar's Item
   menu is a standard drop-down and does not take it; F8 in the list says the entry.
@@ -711,7 +711,7 @@ Every operation here is an entry of the window's history (AF-9.2) as well as its
 
 axFile plays nothing and shows no text (G3, AF-D2): it starts the app on the paths, as the Window menu starts a window,
 and the started process finds its open window and hands the paths over with the bundle's window message
-(`AxKit.Forms/AppMessage`; axMedia AM-1.2, axPreview AP-1.2). Nothing of it is on the network (G6).
+(`AxKit.Forms/AppMessage`; axMedia AM-1.2, axRead AP-1.2). Nothing of it is on the network (G6).
 
 - AF-5.1 **Play folder in axMedia** (Context, no key; Ctrl+Enter is Preview's second key, AF-5.3): axMedia on the folder shown, its sound
   and video files in name order from the first, the axMedia window in front; "No sound or video files here" when the
@@ -722,8 +722,8 @@ and the started process finds its open window and hands the paths over with the 
   task, the hidden ones as the settings say); "No sound or video files to add" when the count is none. With no axMedia
   window open, one opens behind this window, without taking the focus (AM-D3), holding the queue for later.
 - AF-5.3 **Preview** (Shift+Enter in the list, and Ctrl+Enter, the bundle's main action, the maintainer's choice of
-  2026-11-26; Context): the file read in axPreview, the window in front; a
-  folder in a new axFile window (AF-3.2). axPreview shows every file through its renderer (axPreview AP-7): a file
+  2026-11-26; Context): the file read in axRead, the window in front; a
+  folder in a new axFile window (AF-3.2). axRead shows every file through its renderer (axRead AP-7): a file
   that is no text as the readable text inside it, with the Details list under it (AP-7.2, AP-7.5).
 - AF-5.4 **Enter** on a sound or video file is Windows' default program (AF-3.2): axMedia when the user has made it
   so, which plays the file with its folder's other media files after it (AM-D2).
@@ -847,7 +847,7 @@ word of 2026-12-20, AF-D1); the bookmarks open on demand (AF-9.1), and the histo
 command (AF-D3).
 
 - AF-9.1 **The bookmarks** (the maintainer's words of 2026-12-20: "make favorites into the on demand popup that
-  behaves like axstart and axtemplate in that it opens a list that can be traversed with arrows and typing filters
+  behaves like axopen and axtemplate in that it opens a list that can be traversed with arrows and typing filters
   that list and enter opens it", "yes ctrl+b is good", and for the order, "By name"; AF-D18). **Ctrl+B** (Navigation
   → Bookmarks ▸ → **Bookmarks…**), from anywhere in the window, opens the notice "Bookmarks", the user's own (its
   keys are not held, bundle AX-6.4): a field, "Bookmarks:", named "Type to filter the bookmarks", and under it every
@@ -937,7 +937,7 @@ docs/axFile/        this spec, user-guide.md (embedded), nvda-test-plan.md
 `FileForm` derives from the window base (AX-6.5): the notices, the fonts, the window's place, find in a list and the
 update flow are the base's. The folder reads and the operations run on background tasks, the shell's delete on a
 single-threaded-apartment thread of its own (AX-7.5). The player seam, the queue and the text rule live in AxMedia.Core
-and AxPreview.Core; `MediaFiles` and `NaturalOrder` are shared in `AxKit.Core`.
+and AxRead.Core; `MediaFiles` and `NaturalOrder` are shared in `AxKit.Core`.
 
 ## 6. Design decisions
 
@@ -954,7 +954,7 @@ and AxPreview.Core; `MediaFiles` and `NaturalOrder` are shared in `AxKit.Core`.
   goes was refused: two stops, always, are learnt once. Until 2026-12-20 the second control was the Favorites list,
   a list beside the folder list rather than a tab control.
 - **AF-D2 Enter is Windows'; playing and reading are other apps'.** The user's direction of 2026-10-22: axFile is
-  file operations and management only; playing is axMedia's and viewing axPreview's, each an
+  file operations and management only; playing is axMedia's and viewing axRead's, each an
   app with a tight hand-over; and Enter on a file opens it in the program the user has made its default in Windows,
   exactly as a double click in File Explorer does, the axKit apps registering as programs for their kinds so that they
   can be chosen there (an installer cannot set a default: Windows lets only the user). The costs are known and
@@ -1082,7 +1082,7 @@ and AxPreview.Core; `MediaFiles` and `NaturalOrder` are shared in `AxKit.Core`.
   beside F12, its notice and its words unchanged (AF-3.3); no menu of the bar has D for its letter.
 
 - **AF-D18 The favorites are the bookmarks, on demand, by name** (the maintainer's words of 2026-12-20: "make
-  favorites into the on demand popup that behaves like axstart and axtemplate in that it opens a list that can be
+  favorites into the on demand popup that behaves like axopen and axtemplate in that it opens a list that can be
   traversed with arrows and typing filters that list and enter opens it"; "yes ctrl+b is good and you can rename
   favorites to bookmarks"; the order, "By name"). What changed for a user of the version before: the word is
   "bookmark" wherever it is heard or read ("Music, folder, bookmark", after the type since 2026-12-21, AF-3.9; "Added

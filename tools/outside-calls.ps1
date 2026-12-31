@@ -112,24 +112,24 @@ $targets = @(
         @('Apps', 'the access layer whose program is missing; axTerminal for PowerShell 7 and Git Bash; axChatLocal for llama.cpp.')) }
     @{ Key = 'Windows'; Kind = 'program'; Lines = @(
         @('What', 'Windows itself: the shell (File Explorer''s parts) and Windows'' own programs by their full paths.'),
-        @('How', 'ShellExecute with a file (the shell opens it with the program Windows has for it, or shows its Open with dialog), a web address (the default browser) or the verb `properties`; the shell''s context menu interface IContextMenu for the Windows menu and the shell''s own commands; the Open with dialog `SHOpenWithDialog`; `explorer.exe` for File Explorer; `ms-windows-store:` for axKit''s page in the Microsoft Store app and `ms-settings:` for Windows'' Startup apps page in the Settings app (the Store''s copy, AX-13); `powershell.exe` for the installer''s `install.ps1` and for axPreview''s own script that asks Windows'' text reader (`Windows.Media.Ocr`) for the text in a picture (docs/axPreview/SPEC.md AP-D11); the Service Control Manager to start a service.'),
+        @('How', 'ShellExecute with a file (the shell opens it with the program Windows has for it, or shows its Open with dialog), a web address (the default browser) or the verb `properties`; the shell''s context menu interface IContextMenu for the Windows menu and the shell''s own commands; the Open with dialog `SHOpenWithDialog`; `explorer.exe` for File Explorer; `ms-windows-store:` for axKit''s page in the Microsoft Store app and `ms-settings:` for Windows'' Startup apps page in the Settings app (the Store''s copy, AX-13); `powershell.exe` for the installer''s `install.ps1` and for axRead''s own script that asks Windows'' text reader (`Windows.Media.Ocr`) for the text in a picture (docs/axRead/SPEC.md AP-D11); the Service Control Manager to start a service.'),
         @('What it reaches', 'nothing on the network by itself; the browser, the program Windows picks for a file, a shell extension or a service then act on their own.'),
         @('Documentation', 'https://learn.microsoft.com/windows/win32/shell/launch; https://learn.microsoft.com/windows/win32/api/shobjidl_core/nn-shobjidl_core-icontextmenu; https://learn.microsoft.com/windows/win32/services/starting-a-service.'),
-        @('Apps', 'every window (links, Show in File Explorer, updates); axFile; axPreview; axProcess.')) }
+        @('Apps', 'every window (links, Show in File Explorer, updates); axFile; axRead; axProcess.')) }
     @{ Key = 'User programs'; Kind = 'program'; Lines = @(
-        @('What', 'programs the user chose: one added to axFile''s Open with list, by the path the user gave (a script runs through Windows PowerShell); one picked in axStart, by its name in the shell''s Applications folder or its target file.'),
-        @('How', 'started through the shell with the selected entries'' paths as arguments (axFile), or as the Start menu starts it, as administrator when the user asks (axStart).'),
+        @('What', 'programs the user chose: one added to axFile''s Open with list, by the path the user gave (a script runs through Windows PowerShell); one picked in axOpen, by its name in the shell''s Applications folder or its target file.'),
+        @('How', 'started through the shell with the selected entries'' paths as arguments (axFile), or as the Start menu starts it, as administrator when the user asks (axOpen).'),
         @('What it reaches', 'whatever the program does, with the user''s rights.'),
-        @('Documentation', 'docs/axFile/SPEC.md (Open with); docs/axStart/SPEC.md.'),
-        @('Apps', 'axFile; axStart.')) }
+        @('Documentation', 'docs/axFile/SPEC.md (Open with); docs/axOpen/SPEC.md.'),
+        @('Apps', 'axFile; axOpen.')) }
     @{ Key = 'List actions'; Kind = 'program'; Lines = @(
-        @('What', 'a program that an action of an axTask list names: the action is written in the list''s configuration, `list.json`, by the user, by another program or by an AI, and axKit checks nothing of it.'),
-        @('How', 'without a window, run to its end under a time limit, in a job that ends with the axTask window. The program is fixed in the file and found on the search path or by its full path, never in the list''s own folder and never off this computer; what the selected item holds reaches it only as single arguments or as its input, never as a command line. Asked about before its first run on this computer and after every change of the action, with the program and every argument written out; Cancel is the default answer.'),
-        @('What it reaches', 'whatever the program does, with the user''s rights; axKit does not know it, and the question says so. axTask''s own code makes no network request.'),
-        @('Documentation', 'docs/axTask/forms-framework.md sections 3, 4 and 7; docs/axTask/SPEC.md TK-7a.'),
-        @('Apps', 'axTask.')) }
+        @('What', 'a program that an action of an axList list names: the action is written in the list''s configuration, `list.json`, by the user, by another program or by an AI, and axKit checks nothing of it.'),
+        @('How', 'without a window, run to its end under a time limit, in a job that ends with the axList window. The program is fixed in the file and found on the search path or by its full path, never in the list''s own folder and never off this computer; what the selected item holds reaches it only as single arguments or as its input, never as a command line. Asked about before its first run on this computer and after every change of the action, with the program and every argument written out; Cancel is the default answer.'),
+        @('What it reaches', 'whatever the program does, with the user''s rights; axKit does not know it, and the question says so. axList''s own code makes no network request.'),
+        @('Documentation', 'docs/axList/forms-framework.md sections 3, 4 and 7; docs/axList/SPEC.md TK-7a.'),
+        @('Apps', 'axList.')) }
     @{ Key = 'axKit'; Kind = 'program'; Lines = @(
-        @('What', 'axKit itself, this very program file: a new window of an app, the restart under its own name when started through an Open with hard link, the restart after an update, a window an AI assistant asked for through axKit Tools, the windows and the server of axKit Tools of a workflow''s run (axAutomate, on the run''s own desktop).'),
+        @('What', 'axKit itself, this very program file: a new window of an app, the restart under its own name when started through an Open with hard link, the restart after an update, a window an AI assistant asked for through axKit Tools, the windows and the server of axKit Tools of a workflow''s run (axWorkflow, on the run''s own desktop).'),
         @('How', 'a new process of this program file (or the installed `AxKit.exe` after an update) with the app''s verb and path; a test run''s variables go only to a window of the run (security rule SR-35).'),
         @('What it reaches', 'nothing new: the same program.'),
         @('Documentation', 'docs/axKit/SPEC.md AX-1, AX-2.3, AX-3, AX-9.'),
@@ -137,17 +137,17 @@ $targets = @(
     @{ Key = 'axKit Tools'; Kind = 'pipe'; Lines = @(
         @('What', 'an AI assistant, Claude Code as an MCP client, which starts `AxKit.exe mcp` as its server; it is answered once the user has opened axKit Tools to an app (axKit menu, axKit Tools), as any program of this Windows account then is.'),
         @('How', 'MCP''s JSON-RPC, one line per message, on the server process''s standard input and output; the server asks the open windows over their named pipes (`AxKit-mcp-<user>-<random>`, this Windows account only, one request and one answer a connection); every call is written to `mcp-audit.log` with its arguments hashed.'),
-        @('What it reaches', 'nothing on the network: pipes on this computer. What the AI assistant does with what it read is under its own terms. A window of axPass, axClip or axChatLocal is read only after the user opened that window to axKit Tools in it, and no tool opens one of these apps; an app that runs a program (every access layer) is started only after the user said yes in a window (MC-6.5a).'),
+        @('What it reaches', 'nothing on the network: pipes on this computer. What the AI assistant does with what it read is under its own terms. A window of axPass, axClipboard or axChatLocal is read only after the user opened that window to axKit Tools in it, and no tool opens one of these apps; an app that runs a program (every access layer) is started only after the user said yes in a window (MC-6.5a).'),
         @('Documentation', 'https://modelcontextprotocol.io/specification; docs/axKit/mcp.md.'),
         @('Apps', 'every window.')) }
     @{ Key = 'Workflow commands'; Kind = 'program'; Lines = @(
-        @('What', 'the command line of a workflow''s `run` step (a test''s `git init`, `findstr`, `copy`), through Windows'' own `cmd.exe`, when a workflow runs: in axAutomate''s window (F5) or with tools/AxAutomate.'),
+        @('What', 'the command line of a workflow''s `run` step (a test''s `git init`, `findstr`, `copy`), through Windows'' own `cmd.exe`, when a workflow runs: in axWorkflow''s window (F5) or with tools/AxAutomate.'),
         @('How', '`cmd.exe /d /s /c "<command line>"` without a window, in the run''s own folder, both outputs read, waited for up to 60 seconds and ended with its process tree after that.'),
         @('What it reaches', 'whatever the command reaches, with the user''s rights; the workflows of `tests/scripts` make and read files in the run''s folder.'),
-        @('Documentation', 'docs/axAutomate/SPEC.md AU-3.3, AU-4.4; docs/axKit/automation.md.'),
-        @('Apps', 'axAutomate; tools/AxAutomate.')) }
+        @('Documentation', 'docs/axWorkflow/SPEC.md AU-3.3, AU-4.4; docs/axKit/automation.md.'),
+        @('Apps', 'axWorkflow; tools/AxAutomate.')) }
     @{ Key = 'Test automation'; Kind = 'pipe'; Lines = @(
-        @('What', 'the automation channel of a window of a workflow''s run, in a run only: axAutomate''s window (F5) or tools/AxAutomate, the bundle''s own test driver, starts the run''s windows on a desktop of the run''s own with the run''s secret (`AXKIT_AUTOMATION`), and each opens the pipe `axkit-auto-<process id>` for it. Never in normal use; the user''s own windows never open it.'),
+        @('What', 'the automation channel of a window of a workflow''s run, in a run only: axWorkflow''s window (F5) or tools/AxAutomate, the bundle''s own test driver, starts the run''s windows on a desktop of the run''s own with the run''s secret (`AXKIT_AUTOMATION`), and each opens the pipe `axkit-auto-<process id>` for it. Never in normal use; the user''s own windows never open it.'),
         @('How', 'a named pipe this Windows account alone may open; the run''s secret and folder are handed to the run''s windows alone in their own environment, and go from it to the window''s memory at its start (security rule SR-35).'),
         @('What it reaches', 'nothing on the network.'),
         @('Documentation', 'docs/axKit/automation.md.'),
@@ -361,9 +361,9 @@ foreach ($file in $files) {
 # run in such a run are judged here, each with its reason; a new call fails until it asks the door or is judged.
 $doorJudged = @{
     'src/AxKit/Program.cs' = 'the process''s own start, before any window or tool'
-    'src/AxAutomate.Core/Run.cs' = 'a workflow run, started by an act command, which asks'
-    'src/AxAutomate.Core/Broker.cs' = 'a workflow run, started by an act command, which asks'
-    'src/AxAutomate.Core/Window.cs' = 'a workflow run, started by an act command, which asks'
+    'src/AxWorkflow.Core/Run.cs' = 'a workflow run, started by an act command, which asks'
+    'src/AxWorkflow.Core/Broker.cs' = 'a workflow run, started by an act command, which asks'
+    'src/AxWorkflow.Core/Window.cs' = 'a workflow run, started by an act command, which asks'
     'src/AxKit.Forms/McpBroker.cs' = 'the broker, a process of its own outside every window''s run: it starts an app itself only past McpAccess and McpTools.AsksFirst, which send every other start to a window that asks the user (MC-6.5a)'
 }
 # A call through a shared piece that asks the door itself passes too: ProcessRun's runs (its RunAsync asks it).

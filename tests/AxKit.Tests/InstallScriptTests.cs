@@ -6,57 +6,43 @@ using AxKit.TestShared;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The installer's and the package's use of the names an app had before (docs/axKit/SPEC.md AX-1.1a):
-/// <c>install.ps1</c> read off its source, as <see cref="HookTests"/> reads the hooks, and
-/// <c>tools/make-manifest.ps1</c> run by Windows PowerShell on a listing in a temporary folder, as
+/// The installer's and the package's commands and entries, by the apps' names alone (docs/axKit/SPEC.md AX-1.1a, the
+/// fresh start of the names of 7): <c>install.ps1</c> read off its source, as <see cref="HookTests"/> reads the hooks,
+/// and <c>tools/make-manifest.ps1</c> run by Windows PowerShell on a listing in a temporary folder, as
 /// <see cref="ItemScriptTests"/> runs the item scripts.
 /// </summary>
 [Trait("Holds", "release")]
 public sealed class InstallScriptTests
 {
     /// <summary>
-    /// install.ps1 writes a command under each former name that keeps one (formerCommands) and removes the Start entry
-    /// of every former name (formerNames); both are among the places a removal and a fresh install take away.
+    /// install.ps1 writes one console command per app, by its name, with its verb, and no command or Start entry under
+    /// a name an app had before; its background apps are told by their present verbs.
     /// </summary>
     [Fact]
-    public void The_installer_keeps_the_former_commands_and_removes_the_former_Start_entries()
+    public void The_installer_writes_each_apps_command_by_its_name_alone()
     {
         var script = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "install.ps1"));
-        Assert.Contains("$app.FormerNames = @($entry.formerNames | Where-Object { $_ })", script, StringComparison.Ordinal);
-        Assert.Contains("$app.FormerCommands = @($entry.formerCommands | Where-Object { $_ })", script, StringComparison.Ordinal);
-        Assert.Contains("$app.FormerShims = @($app.FormerCommands | ForEach-Object { Join-Path $bin ($_ + '.cmd') })", script, StringComparison.Ordinal);
-        Assert.Contains("$app.FormerStarts = @($app.FormerNames | ForEach-Object {", script, StringComparison.Ordinal);
-
-        // The commands are written beside the app's own, with the app's present verb.
-        Assert.Contains("foreach ($shim in @($app.Shim) + $app.FormerShims) {", script, StringComparison.Ordinal);
-        // The Start entries of the names before are removed at every install with a Start menu.
-        Assert.Contains("foreach ($former in $app.FormerStarts) { Remove-Item -LiteralPath $former", script, StringComparison.Ordinal);
-
-        // Both are among the places removed on uninstall and before a fresh install.
-        var at = script.IndexOf("$places = ", StringComparison.Ordinal);
-        Assert.True(at > 0, "install.ps1 has no $places");
-        var places = script[at..script.IndexOf("$earlierPlaces", at, StringComparison.Ordinal)];
-        Assert.Contains("$_.FormerShims", places, StringComparison.Ordinal);
-        Assert.Contains("$_.FormerStarts", places, StringComparison.Ordinal);
+        Assert.Contains("Set-Content -Path $app.Shim -Value @('@echo off', \"`\"$exe`\" $($app.Verb) %*\") -Encoding ascii", script, StringComparison.Ordinal);
+        Assert.DoesNotContain("Former", script, StringComparison.Ordinal);
+        Assert.DoesNotContain("formerNames", script, StringComparison.Ordinal);
+        Assert.DoesNotContain("formerCommands", script, StringComparison.Ordinal);
+        foreach (var verb in new[] { Dispatch.AxOpen, Dispatch.AxClipboard, Dispatch.AxHelp })
+        {
+            Assert.Contains($"@{{ Verb = '{verb}'; Name = '{Dispatch.Of(verb).Name}';", script, StringComparison.Ordinal);
+        }
 
         // Windows PowerShell 5.1 reads a script without a byte order mark as ANSI: the script stays ASCII.
         Assert.DoesNotContain(script, c => c > 127);
     }
 
     /// <summary>
-    /// The package written from a listing keeps an alias under each former name that keeps a command (axClaude.exe once
-    /// the window of Claude Code is called axChatCloud) and none under a former name that does not (axDescribe.exe).
+    /// The package written from a listing holds one alias per app, by its name, and none under a name an app had before
+    /// (axClaude.exe, axDescribe.exe, axStart.exe and the rest are gone).
     /// </summary>
     [Fact]
-    public void The_manifest_holds_the_alias_of_a_former_command_and_no_other_former_name()
+    public void The_manifest_holds_the_apps_aliases_and_no_former_name()
     {
         var listing = JsonNode.Parse(Dispatch.ListingJson())!.AsArray();
-        // The listing as it will be after the shown name changes: the app called axChatCloud, its name before kept.
-        var chatCloud = listing.Single(node => (string)node!["verb"]! == Dispatch.AxChatCloud)!;
-        chatCloud["name"] = "axChatCloud";
-        chatCloud["title"] = "axChatCloud, access layer for Claude Code";
-        chatCloud["formerNames"] = new JsonArray("axClaude");
-        chatCloud["formerCommands"] = new JsonArray("axClaude");
 
         using var temp = new TempFolder("axkit-manifest");
         var apps = temp.File("apps.json", listing.ToJsonString());
@@ -72,10 +58,15 @@ public sealed class InstallScriptTests
         Assert.True(result.ExitCode == 0, result.Error + result.Printed);
 
         var text = File.ReadAllText(manifest);
-        Assert.Contains("<uap5:ExecutionAlias Alias=\"axChatCloud.exe\" />", text, StringComparison.Ordinal);
-        Assert.Contains("<uap5:ExecutionAlias Alias=\"axClaude.exe\" />", text, StringComparison.Ordinal);
-        Assert.Contains("<uap5:ExecutionAlias Alias=\"axHelp.exe\" />", text, StringComparison.Ordinal);
-        Assert.DoesNotContain("axDescribe", text, StringComparison.OrdinalIgnoreCase);
+        foreach (var app in Dispatch.Apps)
+        {
+            Assert.Contains($"<uap5:ExecutionAlias Alias=\"{app.Name}.exe\" />", text, StringComparison.Ordinal);
+        }
+
+        foreach (var former in new[] { "axClaude", "axDescribe", "axStart", "axTask", "axAutomate", "axClip", "axPreview" })
+        {
+            Assert.DoesNotContain($"\"{former}.exe\"", text, StringComparison.OrdinalIgnoreCase);
+        }
     }
 
     /// <summary>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- axOpen's pure code (docs/axOpen/SPEC.md §6): the programs as entries, the matching and its order, the hotkey
+       as text, the settings; no window. -->
+  <PropertyGroup>
+    <TargetFramework>$(AxKitDotNet)</TargetFramework>
+    <RootNamespace>AxOpen.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AxKit.Core\AxKit.Core.csproj" />
+  </ItemGroup>
+
+</Project>

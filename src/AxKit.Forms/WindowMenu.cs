@@ -230,7 +230,7 @@ public sealed class WindowMenu : ToolStripMenuItem
         {
             // The program file blocked (a policy, an antivirus): logged, since the menu has closed and the caller is any window;
             // the verb and Windows' error number alone, since the exception's text names the program's path and its folder.
-            // A caller that keeps the window says a line of its own (axPreview's Ctrl+E).
+            // A caller that keeps the window says a line of its own (axRead's Ctrl+E).
             Log.Error($"axKit {verb} could not be started: Windows error {ex.NativeErrorCode}");
             return null;
         }

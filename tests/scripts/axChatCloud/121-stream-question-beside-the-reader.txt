@@ -1,5 +1,5 @@
 # Workflow: Read the conversation while a question arrives, and go to it with Tab
-# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axWorkflow's window does not); no Claude Code, no network and no model.
 # axChatCloud, SPEC.md D33, Arrival, "A question that arrives while the user reads" (the maintainer, 2026-12-22: "it
 # should always arrive when it does... but it should not necessarily take the cursor"). The window takes up an earlier
 # conversation (tests/fixtures/records/stream-session.jsonl, written by the stand-in at the first start, as in script 51),
@@ -18,7 +18,7 @@ file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @set "CLAUDE_CONFIG_DIR=%~dp0home\.claude"& "%AXKIT_STANDIN%" standin --stream tool --session stream-session %*
-start claude {temp}\st --claude {temp}\claude.cmd
+start chatcloud {temp}\st --claude {temp}\claude.cmd
 expect said Start Claude Code in this folder?
 wait 1500
 keys tab
@@ -28,7 +28,7 @@ wait 1100
 close
 wait 2000
 # The second window takes the earlier conversation up.
-start claude {temp}\st --claude {temp}\claude.cmd
+start chatcloud {temp}\st --claude {temp}\claude.cmd
 refuse said Start Claude Code in this folder?
 expect said Ready
 wait 1100
@@ -91,7 +91,7 @@ expect focus "name":"Conversation","role":"Text","value":"# Output 1 from previo
 close
 wait 2000
 file home\AxKit\axChatCloud.json {"goToQuestionsWhileReading":true}
-start claude {temp}\st --claude {temp}\claude.cmd
+start chatcloud {temp}\st --claude {temp}\claude.cmd
 expect said Ready
 wait 1100
 
@@ -132,7 +132,7 @@ expect focus "name":"Conversation","role":"Text","value":"# Output 1 from previo
 close
 wait 2000
 file home\AxKit\axChatCloud.json {"goToQuestionsWhileReading":true,"interruptForQuestions":true}
-start claude {temp}\st --claude {temp}\claude.cmd
+start chatcloud {temp}\st --claude {temp}\claude.cmd
 expect said Ready
 wait 1100
 

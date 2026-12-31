@@ -1,5 +1,5 @@
 using System.Text;
-using AxAutomate.Core;
+using AxWorkflow.Core;
 
 namespace AxAutomate;
 
@@ -42,9 +42,9 @@ internal static class ReferenceRun
         }
         catch (InvalidOperationException refused)
         {
-            // A script without its label: the generator names every one (docs/axAutomate/SPEC.md AU-5.2a).
+            // A script without its label: the generator names every one (docs/axWorkflow/SPEC.md AU-5.2a).
             say(refused.Message);
-            say("A script's first line is its label, # Workflow: <a task in the user's words> (docs/axAutomate/SPEC.md AU-5.2a).");
+            say("A script's first line is its label, # Workflow: <a task in the user's words> (docs/axWorkflow/SPEC.md AU-5.2a).");
             return 1;
         }
 

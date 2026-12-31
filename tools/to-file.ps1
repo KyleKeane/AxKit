@@ -13,13 +13,13 @@
 
   The forms: .\tools\to-file.ps1 <file> <script or program> <its arguments>. The file comes first; a relative path is
   taken from the current folder, and its folder is made when it is missing. A script's named options and lists reach
-  it as written (-Test axTask, axKit), since this script hands its own arguments on whole. A command that stops with
+  it as written (-Test axList, axKit), since this script hands its own arguments on whole. A command that stops with
   an error writes that error and "exit 1". Read the file with the search tool or by its last lines; never print it
   whole. The script stays ASCII.
 
 .EXAMPLE
   .\tools\to-file.ps1 $env:TEMP\axkit-work\pages-check.txt .\tools\pages.ps1 -Check
-  .\tools\to-file.ps1 $env:TEMP\axkit-work\commit.txt .\tools\commit.ps1 -Subject 'axTask: a line' -BodyFile $env:TEMP\axkit-work\body.txt -Item 'the words' -All -Pages -Test axTask, axKit
+  .\tools\to-file.ps1 $env:TEMP\axkit-work\commit.txt .\tools\commit.ps1 -Subject 'axList: a line' -BodyFile $env:TEMP\axkit-work\body.txt -Item 'the words' -All -Pages -Test axList, axKit
 
 .ROLE
   Group: helper

@@ -4,8 +4,8 @@ namespace AxChatCloud.Core;
 
 /// <summary>
 /// Command line: <c>axKit chatcloud [&lt;folder&gt;] [--project &lt;folder&gt;] [--claude &lt;path&gt;]
-/// [--record &lt;file.jsonl&gt;] [--message, --title, --model, --hide-on-close, --hidden, --ai-tools] [-- claude arguments]</c> (the console command <c>axChatCloud</c>, and <c>axclaude</c> before it, stands for <c>axKit chatcloud</c>;
-/// the verb before, <c>claude</c>, and a folder alone also reach here, docs/axKit/SPEC.md AX-1, AX-1.1a). Values not given fall back to the settings file.
+/// [--record &lt;file.jsonl&gt;] [--message, --title, --model, --hide-on-close, --hidden, --ai-tools] [-- claude arguments]</c> (the console command <c>axChatCloud</c> stands for <c>axKit chatcloud</c>;
+/// a folder alone also reaches here, docs/axKit/SPEC.md AX-1). Values not given fall back to the settings file.
 /// <see cref="ClaudeArgs"/> is null when no <c>--</c> was given (the window then uses <c>--continue</c>, FR-9.1) and
 /// empty after a bare <c>--</c>. The options of Claude Code's screen, <c>--source</c>, <c>--cols</c> and
 /// <c>--rows</c> with their word and <c>--no-ax</c>, are accepted and change nothing, so that an older shortcut or
@@ -32,8 +32,7 @@ public sealed record StartupOptions(
     /// window: its title, its model and hiding on close (axKit Tools need nothing: every window gives
     /// them while they are on, FR-9.7); and on the folder's conversation when a message was sent in this window. Never
     /// <c>--hidden</c> or <c>--message</c>: the window comes back on view, with nothing put into its field. The verb
-    /// is the present one (<see cref="AxKit.Core.Dispatch.AxChatCloud"/>); an older window's restart line says
-    /// <c>claude</c>, which still starts this app (AX-1.1a).
+    /// is the app's (<see cref="AxKit.Core.Dispatch.AxChatCloud"/>).
     /// </summary>
     public IReadOnlyList<string> RestartArguments(string? folder, bool messageSent)
     {
@@ -72,8 +71,7 @@ public sealed record StartupOptions(
 
     public const string Usage = """
         Usage: axKit chatcloud [<folder>] [--project <folder>] [--claude <path>] [--record <file.jsonl>] [--message <text>] [--title <text>] [--model <name>] [--hide-on-close [--hidden]] [--ai-tools] [-- claude arguments]
-               axKit claude ...  the same: the verb before, which still works
-               axChatCloud ...  the same, as the installed console command (axclaude, the command before, still works)
+               axChatCloud ...  the same, as the installed console command
 
           <folder>            the project folder (default: the current folder, or the last one used)
           --claude <path>     claude.exe or claude.cmd to run (default: found on PATH or in the usual install folders)

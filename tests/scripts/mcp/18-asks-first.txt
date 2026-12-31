@@ -1,16 +1,16 @@
 # Workflow: Be asked before an AI assistant takes away what Ctrl+Z cannot bring back
 # docs/axKit/mcp.md MC-7.0, MC-7.3a: with control on, a tool runs without a question only what views the window, what
 # Ctrl+Z undoes inside it, and the few harmless commands MC-7.0 names. A command that takes away inside the window what
-# no Ctrl+Z brings back asks first, as an act: axTerminal's Clear transcript, axTask's Undo with the step it takes
+# no Ctrl+Z brings back asks first, as an act: axTerminal's Clear transcript, axList's Undo with the step it takes
 # back, a template put into axCalc's field with the field as it would be, and an editor's Undo. Each is answered No,
-# and what it would have taken away is still there; axTask's Undo is then asked again and answered Yes, so that the
+# and what it would have taken away is still there; axList's Undo is then asked again and answered Yes, so that the
 # payload read again at the Yes is shown to compare equal. Each window is closed before the next, so that the windows'
 # answer names one.
 mkdir myproject
 # The access layers' reminders agreed to already (AX-11.5): this script is about what comes after them.
 file home\AxKit\consent.json {"items":[{"app":"axTerminal","target":"Windows PowerShell","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"PowerShell 7","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Command Prompt","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Git Bash","version":"0","when":"2026-10-31T00:00:00"}]}
-file home\AxKit\mcp.json {"apps": {"terminal": {"read": true, "control": true}, "task": {"read": true, "control": true}, "calc": {"read": true, "control": true}, "down": {"read": true, "control": true}}}
-file home\AxKit\axTask.json {"checkForUpdates": false}
+file home\AxKit\mcp.json {"apps": {"terminal": {"read": true, "control": true}, "list": {"read": true, "control": true}, "calc": {"read": true, "control": true}, "down": {"read": true, "control": true}}}
+file home\AxKit\axList.json {"checkForUpdates": false}
 file home\AxKit\axCalc.json {"keepHistory": false}
 file tasks\Personal\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
 file "tasks\Personal\Buy milk.json" {"schema":"list.json","Title":"Buy milk","Done":false}
@@ -47,26 +47,26 @@ expect mcp marker-kept-in-transcript
 close
 expect closed
 
-start task {temp}\tasks
-expect state "title":"Lists, axTask
+start list {temp}\tasks
+expect state "title":"Lists, axList
 type pe
 expect focus Personal, list
 keys right
 expect focus Buy milk
 mcp call axkit_windows
-expect mcp "app": "axTask"
+expect mcp "app": "axList"
 wait 3500
 mcp call axkit_task_add {"list":"Personal","title":"Call the dentist"}
 expect mcp "added": "Call the dentist"
-expect said axAutomate added Call the dentist to Personal
+expect said axWorkflow added Call the dentist to Personal
 
 # Goal: Hear which step an AI assistant's Undo would take back, and keep it
-# axTask has no redo, so its Undo is asked first, and the question says the step it would take back by its own words.
+# axList has no redo, so its Undo is asked first, and the question says the step it would take back by its own words.
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Undo"}
 expect mcp The window asks the user whether to run Undo
 expect focus asks to run this window's command Undo (Actions)
-expect focus It sends: nothing; it takes back: axAutomate added Call the dentist to Personal.
+expect focus It sends: nothing; it takes back: axWorkflow added Call the dentist to Personal.
 wait 1100
 # Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
 keys escape
@@ -82,12 +82,12 @@ expect mcp "title": "Call the dentist"
 wait 61000
 mcp call axkit_window_run {"window":"{window}","command":"Undo"}
 expect mcp The window asks the user whether to run Undo
-expect focus It sends: nothing; it takes back: axAutomate added Call the dentist to Personal.
+expect focus It sends: nothing; it takes back: axWorkflow added Call the dentist to Personal.
 wait 1100
 keys down
 expect focus 2. Yes, run it
 keys ctrl+enter
-expect said Undone: axAutomate added Call the dentist to Personal
+expect said Undone: axWorkflow added Call the dentist to Personal
 mcp call axkit_task_items {"list":"Personal"}
 refuse mcp "title": "Call the dentist"
 close

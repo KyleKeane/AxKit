@@ -254,20 +254,20 @@ You hear: Connected to llama.cpp server.
 6. Press End.
     You hear: Done.
 
-## Hear axClip come up with the selected text as its search, with NVDA
+## Hear axClipboard come up with the selected text as its search, with NVDA
 
-Starts with: Open axDown with the file notes.md. Open axClip again, hidden.
+Starts with: Open axDown with the file notes.md. Open axClipboard again, hidden.
 
-### Hear axClip come up with the selected text in its field
+### Hear axClipboard come up with the selected text in its field
 
-1. Open axClip again with --search-key "axkitsel green".
+1. Open axClipboard again with --search-key "axkitsel green".
 2. Go to the window that opened.
     NVDA says: Search the clipboard edit selected axkitsel green.
     NVDA says: axkitsel green pear, 1 of 1.
 
-### Quit axClip
+### Quit axClipboard
 
-1. Choose the menu item Quit axClip.
+1. Choose the menu item Quit axClipboard.
 
 ## Come back to the right place after a Windows dialog
 
@@ -377,36 +377,9 @@ Starts with: Open axDown with the file notes.md. Open axHelp again, hidden. Go b
     NVDA says: Claude's working folder could not be made.
 2. Type "!".
 
-## Hear axStart come up after it started with Windows, with NVDA
+## Add a task from another program with axOpen's key, with NVDA
 
-Starts with: Open axDown with the file notes.md. Open axStart again, hidden.
-
-### Hear axStart come up the first time after it started with Windows
-
-1. Press Ctrl+Alt+Shift+F6.
-    NVDA says: Search programs.
-2. Go to the window that opened.
-
-### Hide axStart and hear it come up again
-
-1. Press Escape.
-2. Press Ctrl+Alt+Shift+F6.
-    NVDA says: Search programs.
-
-## Hear axStart come up with the selected text as its words searched, with NVDA
-
-Starts with: Open axDown with the file notes.md. Open axStart again, hidden.
-
-### Hear axStart come up with the selected text in its field
-
-1. Open axStart again with --search-key calculator.
-2. Go to the window that opened.
-    NVDA says: Search programs edit selected calculator.
-    NVDA says something with "Calculator, 1" in it.
-
-## Add a task from another program with axStart's key, with NVDA
-
-Starts with: Open axDown with the file notes.md. Open axStart again, hidden.
+Starts with: Open axDown with the file notes.md. Open axOpen again, hidden.
 
 ### Add a task from another program and go back to it
 
@@ -445,13 +418,13 @@ Starts with: Open axDown with the file notes.md.
 
 ### Hear Add a task come up with the selected text as its title
 
-1. Open axTask with --quick-add --selection "Buy stamps".
+1. Open axList with --quick-add --selection "Buy stamps".
     NVDA says: Buy stamps.
     NVDA says: Add a task, form.
 
-## Hear what another program changed in a list as you come back to axTask
+## Hear what another program changed in a list as you come back to axList
 
-Starts with: Open axTask with the folder tasks. Open axCalc.
+Starts with: Open axList with the folder tasks. Open axCalc.
 
 ### Hear the items another program added
 
@@ -461,7 +434,7 @@ Starts with: Open axTask with the folder tasks. Open axCalc.
 
 ## Put a template into a field of a form
 
-Starts with: Open axTask with the folder tasks.
+Starts with: Open axList with the folder tasks.
 
 ### Choose a template from a form field's menu
 
@@ -472,6 +445,33 @@ Starts with: Open axTask with the folder tasks.
 4. Press Enter.
     You hear: Thanks inserted.
 5. Press Escape.
+
+## Hear axOpen come up after it started with Windows, with NVDA
+
+Starts with: Open axDown with the file notes.md. Open axOpen again, hidden.
+
+### Hear axOpen come up the first time after it started with Windows
+
+1. Press Ctrl+Alt+Shift+F6.
+    NVDA says: Search programs.
+2. Go to the window that opened.
+
+### Hide axOpen and hear it come up again
+
+1. Press Escape.
+2. Press Ctrl+Alt+Shift+F6.
+    NVDA says: Search programs.
+
+## Hear axOpen come up with the selected text as its words searched, with NVDA
+
+Starts with: Open axDown with the file notes.md. Open axOpen again, hidden.
+
+### Hear axOpen come up with the selected text in its field
+
+1. Open axOpen again with --search-key calculator.
+2. Go to the window that opened.
+    NVDA says: Search programs edit selected calculator.
+    NVDA says something with "Calculator, 1" in it.
 
 ## Hear why Replace at once put nothing in, from another program, with NVDA
 

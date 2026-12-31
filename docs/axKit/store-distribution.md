@@ -81,7 +81,7 @@ folder before makeappx packs it from the one list both kinds of `publish.ps1` co
 The Store's package validation allows at most eight entries per package, and a hidden entry
 (`AppListEntry="none"`) is a "headless app" that needs a waiver; it refused a package that gave every app its own
 `<Application>` and three hidden ones. So the package has eight entries, the apps marked `StoreEntry` in
-`Dispatch.Apps` (axChatCloud, axDown, axFile, axTerminal, axTask, axStart, axClip, axHelp; axHelp's
+`Dispatch.Apps` (axChatCloud, axDown, axFile, axTerminal, axList, axOpen, axClipboard, axHelp; axHelp's
 place is the user's choice of 2026-11-11, AX-13.2), each running `AxKit.exe`, named as the Start menu entries
 (AX-2.2),
 with its own icon as PNG assets (44 and 150, and the 50 by 50 store logo) made by `tools/make-icon.ps1`. The axChatCloud
@@ -98,20 +98,20 @@ eight; `InstallScriptTests` runs `tools/make-manifest.ps1`).
 - File types, per app, as `install.ps1` registers them (axDown `.md`, `.markdown`, `.txt`; axJSON `.json`;
   axMedia the sound and video types; axPass `.kdbx`; from `apps.json`), so that Windows' Open with lists the app on
   them. A package declares a file type once (makeappx refuses a second, found 2026-11-08), so a type belongs to the
-  first app of the list that has it, and axPreview, whose Open with says every file, declares none: Windows has no
+  first app of the list that has it, and axRead, whose Open with says every file, declares none: Windows has no
   package form of "every file", and the files part of File Explorer's Open with axKit submenu (AX-2.3, which showed
-  axDown and axPreview on any file) has none either. axPreview is reached from axFile (Shift+Enter), from a window's
-  Show in submenu and from a shell (`axpreview <file>`).
+  axDown and axRead on any file) has none either. axRead is reached from axFile (Shift+Enter), from a window's
+  Show in submenu and from a shell (`axread <file>`).
 - Folders: the submenu on a folder and a folder's background has no plain manifest equivalent. A packaged app's
   entries there (`desktop4:FileExplorerContextMenus`) need a COM server, an `IExplorerCommand` DLL, which is not
-  built (section 8). In the Store build a folder is opened from axFile, from axStart's search, or from a
-  shell with `axkit claude <folder>`.
+  built (section 8). In the Store build a folder is opened from axFile, from axOpen's search, or from a
+  shell with `axkit chatcloud <folder>`.
 - The console commands as app execution aliases on PATH, in place of the `.cmd` shims in `%USERPROFILE%\.local\bin`
   (AX-2.4): `axKit.exe` and one per app (`axDown.exe`), all on the first entry, since Windows gives the started
   process the command's own path as the first word of its command line (measured 2026-11-09:
   `"…\WindowsApps\axDown.exe"`), which `Dispatch.VerbOfProgramName` reads the app off; measured on 2026-11-08,
-  `axDown.exe <file>` opens the file in axDown and `axKit.exe preview <file>` in axPreview.
-- Startup tasks (`windows.startupTask`) for the apps with `AtSignIn` and an entry (axStart, axClip, axHelp), in place
+  `axDown.exe <file>` opens the file in axDown and `axKit.exe read <file>` in axRead.
+- Startup tasks (`windows.startupTask`) for the apps with `AtSignIn` and an entry (axOpen, axClipboard, axHelp), in place
   of the Run key values `SignInStart` writes: a packaged process's writes under HKCU go to a private hive, so a Run
   value written from inside the package would never run. Windows lists the tasks under Settings, Apps, Startup, where
   the user turns them on and off; the Store build's own Start with Windows item opens that page
@@ -144,7 +144,7 @@ the package; its writes under HKCU are copied to a private hive; its package fol
   and `%APPDATA%` landed in the user's folders, not in the package's. That is Windows' default for the children of a
   packaged desktop app (the `PROC_THREAD_ATTRIBUTE_DESKTOP_APP_POLICY` attribute exists to change it, and is not
   needed). So the shells of axTerminal, Claude Code in axChatCloud, git, KeePassXC's tool, winget and the installers, the
-  programs the user starts from axStart and axFile, and the browser all keep their own files where they always were.
+  programs the user starts from axOpen and axFile, and the browser all keep their own files where they always were.
   A child that runs a program file of the package keeps the identity (measured the same way), which is what New
   window and the window start of axKit Tools rely on.
 - A file the package writes for a program outside it to read goes where both see the same folder. Measured with a
@@ -302,7 +302,7 @@ What was measured, in the loose package registered with Developer Mode on (2026-
   package (3.3).
 - An entry starts its app from the package (measured on one); the aliases `axKit.exe`, `axDown.exe` and the rest are on the PATH
   under `%LOCALAPPDATA%\Microsoft\WindowsApps`; `axDown.exe <file>` opened the file in axDown and
-  `axKit.exe preview <file>` in axPreview.
+  `axKit.exe read <file>` in axRead.
 - Every declared file type carries the package's progid under its Open with list (`.md`, `.txt`, `.markdown` axDown's,
   `.json` axJSON's, `.mp3` axMedia's, `.kdbx` axPass's).
 - A process placed inside the package from outside (`Invoke-CommandInDesktopPackage`) is virtualized, which is not

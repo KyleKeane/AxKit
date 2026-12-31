@@ -15,7 +15,7 @@ public sealed record HandOver(string Verb, IReadOnlyList<string> Paths, bool For
 
 /// <summary>
 /// The hand-over between a starting process and the open window of the same app (docs/axMedia/SPEC.md AM-1.2,
-/// AM-1.3, AM-D4; docs/axPreview/SPEC.md AP-1.2): an app that keeps one window (axMedia, axPreview) is started with
+/// AM-1.3, AM-D4; docs/axRead/SPEC.md AP-1.2): an app that keeps one window (axMedia, axRead) is started with
 /// paths, finds its newest open window through the same window list the Window menu reads, hands the paths over with
 /// one <c>WM_COPYDATA</c> message carrying a text (the verb, then one path per line), and ends. For the verbs that
 /// take the focus it first lets the window's process bring itself to the front (<c>AllowSetForegroundWindow</c>,
@@ -33,10 +33,10 @@ public static class AppMessage
     /// <summary>axMedia: the paths appended to the queue; nothing starts, and the focus stays where it was.</summary>
     public const string Add = "add";
 
-    /// <summary>axPreview: the one file shown.</summary>
+    /// <summary>axRead: the one file shown.</summary>
     public const string Open = "open";
 
-    /// <summary>axStart: the hidden window shown with the focus in its field (docs/axStart/SPEC.md AS-1.2); no paths.</summary>
+    /// <summary>axOpen: the hidden window shown with the focus in its field (docs/axOpen/SPEC.md AS-1.2); no paths.</summary>
     public const string Show = "show";
 
     /// <summary>axChatCloud: the one line after the verb put into the message field, not sent, and the window in front (axHelp's conversation, docs/axHelp/SPEC.md HE-2).</summary>
@@ -100,7 +100,7 @@ public static class AppMessage
     public const string ForToolMark = "for-tool";
 
     /// <summary>
-    /// Whether a verb hands over a place the window that takes it may remember (axMedia's play and add, axPreview's
+    /// Whether a verb hands over a place the window that takes it may remember (axMedia's play and add, axRead's
     /// open): the verbs that carry <see cref="ForToolMark"/>. The other verbs never carry it, so that a window of an
     /// earlier version, which knows no mark, never reads one as a part of their line; for play, add and open such a window
     /// that is still open after an update reads the mark as a part of what it is handed.
@@ -158,8 +158,8 @@ public static class AppMessage
     }
 
     /// <summary>
-    /// Hands the verb and the paths to one window found by the caller: axStart's, which is hidden and so not in the
-    /// axKit menu's list (docs/axStart/SPEC.md AS-1.2). True when the window took them.
+    /// Hands the verb and the paths to one window found by the caller: axOpen's, which is hidden and so not in the
+    /// axKit menu's list (docs/axOpen/SPEC.md AS-1.2). True when the window took them.
     /// </summary>
     public static bool SendTo(nint target, string appName, string verb, IReadOnlyList<string> paths)
     {

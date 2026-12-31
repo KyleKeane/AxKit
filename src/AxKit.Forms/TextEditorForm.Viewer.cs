@@ -6,9 +6,9 @@ using AxKit.Core.Events;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The viewer's own part of the editor shell (docs/axPreview/SPEC.md AP-D4): what the shell does only in its
-/// read-only mode, axPreview. The app names here (Edit in axDown, Edit in axJSON, the <c>.json</c> rule, Play in
-/// axMedia) are axPreview's rule of where a file goes on (AP-1.4, AP-7.3), written where the viewer lives rather than
+/// The viewer's own part of the editor shell (docs/axRead/SPEC.md AP-D4): what the shell does only in its
+/// read-only mode, axRead. The app names here (Edit in axDown, Edit in axJSON, the <c>.json</c> rule, Play in
+/// axMedia) are axRead's rule of where a file goes on (AP-1.4, AP-7.3), written where the viewer lives rather than
 /// in the viewer's data, since the shell makes the menu items. The Details list (AP-6) and the renderers' pages
 /// (AP-7) are here too.
 /// </summary>
@@ -175,7 +175,7 @@ public sealed partial class TextEditorForm
     /// <summary>
     /// File → Read the clipboard's picture (Ctrl+Shift+V, AP-7.2 item 4): the picture on the clipboard, which Windows'
     /// own Alt+PrintScreen puts there from the window in front and PrintScreen from the whole screen, saved as a PNG
-    /// beside axPreview's logs and opened here, where the picture renderer reads its text.
+    /// beside axRead's logs and opened here, where the picture renderer reads its text.
     /// </summary>
     private void ReadClipboardPicture()
     {
@@ -227,8 +227,8 @@ public sealed partial class TextEditorForm
     private static bool IsClipboardPicture(string? path) =>
         path is not null && KeptFiles.IsClipboardPicturePath(path, ClipboardPictureFolder());
 
-    /// <summary>The folder the clipboard's pictures are saved in, beside axPreview's logs.</summary>
-    private static string ClipboardPictureFolder() => Path.Combine(Path.GetDirectoryName(AppPaths.LogsFolder)!, "axPreview");
+    /// <summary>The folder the clipboard's pictures are saved in, beside axRead's logs.</summary>
+    private static string ClipboardPictureFolder() => Path.Combine(Path.GetDirectoryName(AppPaths.LogsFolder)!, "axRead");
 
     /// <summary>
     /// A window of the shell starts: the clipboard's pictures no living window holds are deleted, on a task (never the
@@ -317,14 +317,14 @@ public sealed partial class TextEditorForm
         {
             // Security rule SR-71: A viewer never opens a file that would run when opened.
             // A viewer shows a stranger's file; opening a program, a script or a shortcut would run it.
-            ShowNotice(Notice.Plain("Not run from axPreview",
-                $"{Path.GetFileName(path)} is a program, a script or a shortcut: opening it runs it. axPreview only shows files. If you trust it, run it from axFile or File Explorer; Open with, Choose another program, opens it in a program you pick.").ByUser());
+            ShowNotice(Notice.Plain("Not run from axRead",
+                $"{Path.GetFileName(path)} is a program, a script or a shortcut: opening it runs it. axRead only shows files. If you trust it, run it from axFile or File Explorer; Open with, Choose another program, opens it in a program you pick.").ByUser());
             return;
         }
 
         try
         {
-            // Outside call, program, Windows: opens the viewed file with the program Windows has for it (axPreview's
+            // Outside call, program, Windows: opens the viewed file with the program Windows has for it (axRead's
             // Open with Windows default, AP-7.3), through the Windows shell; never a file that would run (security rule SR-71).
             Process.Start(new ProcessStartInfo(path) { UseShellExecute = true })?.Dispose();
         }

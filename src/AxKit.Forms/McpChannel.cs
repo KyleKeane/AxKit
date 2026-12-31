@@ -328,8 +328,8 @@ internal sealed class McpChannel
             }
 
             // Security rule SR-110: A window that is not shown, or that its user put away, answers axKit Tools nothing.
-            // A window that is not shown (a hotkey window running in the background: axStart, axHelp, axTemplate's
-            // launcher) is no open window to axKit Tools either (MC-6.2): the "Open axTask?" question or a drafted
+            // A window that is not shown (a hotkey window running in the background: axOpen, axHelp, axTemplate's
+            // launcher) is no open window to axKit Tools either (MC-6.2): the "Open axList?" question or a drafted
             // report opened in it would wait where nobody sees or hears them. Asked on the window's thread at the
             // moment of use, like the door, never read by the pipe's thread from the control's state itself.
             if (!OnWindow(() => _form.Visible))

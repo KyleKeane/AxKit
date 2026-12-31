@@ -6,7 +6,7 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// Every menu of the bar is reachable at every width and text size (docs/axKit/SPEC.md AX-9.1; the maintainer's report
-/// of 2026-12-16 from the Store's copy, "Menus were fewer" in axStart, whose window is a quarter of the screen wide): a
+/// of 2026-12-16 from the Store's copy, "Menus were fewer" in axOpen, whose window is a quarter of the screen wide): a
 /// bar in one row leaves out the menus past its width, which neither Alt with their letter nor the arrows reach. The
 /// bar the window base makes wraps (<see cref="AxKitForm.WrapMenuBar"/>); here, a bar of the eight menus in a window
 /// narrower than they want, laid out without a window shown.

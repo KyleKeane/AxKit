@@ -6,7 +6,7 @@ using AxKit.TestShared;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The one way an item's property is changed by name (<see cref="ItemChange"/>, docs/axTask/forms-framework.md
+/// The one way an item's property is changed by name (<see cref="ItemChange"/>, docs/axList/forms-framework.md
 /// AF-15; the maintainer's ask of 2026-12-03): a key by a field's title, a level below it after a full stop, a value
 /// checked against the field's type, several at once as one change, and the source check that no other code of
 /// <c>src</c> sets a value into an item.
@@ -65,7 +65,7 @@ public sealed class ItemChangeTests
             ["Created"] = JsonValue.Create("2026-12-03T14:00"),
             ["Done"] = JsonValue.Create("TRUE"),
             ["Estimate"] = JsonValue.Create("3.5"),
-            ["App"] = JsonValue.Create("axTask"),
+            ["App"] = JsonValue.Create("axList"),
             ["Notes"] = JsonValue.Create("First line\nSecond line"),
             ["Details"] = JsonValue.Create("../other/Item.json"),
             ["Sprint"] = JsonValue.Create(7),
@@ -77,7 +77,7 @@ public sealed class ItemChangeTests
         Assert.Equal("2026-12-03T14:00", FieldTypes.TextOf(ValueOf(item, "Created")));
         Assert.True(FieldTypes.IsTrue(ValueOf(item, "Done")));
         Assert.Equal("3.5", ValueOf(item, "Estimate")!.ToJsonString());
-        Assert.Equal("axTask", FieldTypes.TextOf(ValueOf(item, "App")));
+        Assert.Equal("axList", FieldTypes.TextOf(ValueOf(item, "App")));
         Assert.Equal("First line\nSecond line", FieldTypes.TextOf(ValueOf(item, "Notes")));
         Assert.Equal("../other/Item.json", FieldTypes.TextOf(ValueOf(item, "Details")));
         // A type this version does not know keeps the value as it is given.
@@ -180,7 +180,7 @@ public sealed class ItemChangeTests
         var twice = ItemChange.Set(once.Item!, new Dictionary<string, JsonNode?> { ["details.LINK"] = JsonValue.Create("Other.json"), ["Details.Shape.Kind"] = JsonValue.Create(2) }).Item!;
         Assert.Equal("""{"Link":"Other.json","Shape":{"Kind":2}}""", ValueOf(twice, "Details")!.ToJsonString());
 
-        Assert.Equal("App.Kind: App holds a value, not fields of its own", ItemChange.Set(ItemChange.Set(Sample(), "App", JsonValue.Create("axTask")).Item!, "App.Kind", JsonValue.Create("x")).Refused);
+        Assert.Equal("App.Kind: App holds a value, not fields of its own", ItemChange.Set(ItemChange.Set(Sample(), "App", JsonValue.Create("axList")).Item!, "App.Kind", JsonValue.Create("x")).Refused);
         Assert.Equal("Details.Link.Kind: Link holds a value, not fields of its own", ItemChange.Set(twice, "Details.Link.Kind", JsonValue.Create("x")).Refused);
     }
 
@@ -225,10 +225,10 @@ public sealed class ItemChangeTests
         var file = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["src/AxKit.Core/FlatItem.cs"] = "the one writer: ItemView.Changed writes a change ItemChange made",
-            ["src/AxTask.Core/ItemFolder.cs"] = "NewItemFile writes a new item's file from its document, whose values ItemChange set",
+            ["src/AxList.Core/ItemFolder.cs"] = "NewItemFile writes a new item's file from its document, whose values ItemChange set",
             ["src/AxKit.Core/Conversion/EarlierFormat.cs"] = "the converter makes an item of the current shape from one of the earlier format; no property is changed",
             ["src/AxKit.Core/Reports/ReportFiles.cs"] = "the report sender makes its report and sets its Status, Issue and Number without the list's configuration, so that a report is sent when the user's list.json does not read (RP-6)",
-            ["src/AxTask.Core/OutsideReports.cs"] = "an approval writes the entry's own values, never through a configuration's view: what is signed never depends on which fields a configuration names (OR-5)",
+            ["src/AxList.Core/OutsideReports.cs"] = "an approval writes the entry's own values, never through a configuration's view: what is signed never depends on which fields a configuration names (OR-5)",
         };
 
         var offenders = new List<string>();

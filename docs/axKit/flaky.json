@@ -30,7 +30,7 @@
       "item": "mended 89f9d8d9"
     },
     {
-      "test": "AxAutomate.Tests.SweepTests.A_process_whose_starter_ended_during_the_run_ends_with_the_run",
+      "test": "AxWorkflow.Tests.SweepTests.A_process_whose_starter_ended_during_the_run_ends_with_the_run",
       "cause": "timing",
       "evidence": "the build of 208c6557 on GitHub, 2026-12-26 (run 51870679197): failed at its first attempt and passed at the next; its log: 'the starter did not end', the starter having lived by a ping for a fixed time",
       "mend": "the starter ends on an event the test makes (its input closed), never a fixed time",

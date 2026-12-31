@@ -178,7 +178,7 @@ public sealed class OverlayPanelHoldTests : IDisposable
 
     /// <summary>
     /// The notices that let what an AI asked through axKit Tools happen (docs/axKit/mcp.md MC-7.3): the question of a
-    /// run, in its notice form, and <c>axkit_open</c>'s "Open axTask?". Their buttons carry no letter, so that no typed
+    /// run, in its notice form, and <c>axkit_open</c>'s "Open axList?". Their buttons carry no letter, so that no typed
     /// character answers them, Alt or not (a letter presses any other notice's button with Alt);
     /// Enter or Space on a button answers, after the hold. Any other notice keeps its letters
     /// (<see cref="A_button_pressed_inside_the_hold_does_nothing_whatever_pressed_it"/>).

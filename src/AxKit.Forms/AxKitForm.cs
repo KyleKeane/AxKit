@@ -135,7 +135,7 @@ public abstract partial class AxKitForm : Form
     /// <summary>
     /// The files and folders the window holds open, which axKit Tools ask about (docs/axKit/mcp.md MC-7.0a): a window
     /// that holds one in axKit's own folders serves no tool (<see cref="ClosedRefusal"/>). By default the path its
-    /// title names; a window that reaches more than its title names adds it (axTask's top folders and project folders,
+    /// title names; a window that reaches more than its title names adds it (axList's top folders and project folders,
     /// whose lists the typed tools read whatever level is shown) and calls <see cref="PlacesChanged"/> when they change.
     /// Read on the window's thread alone, by <see cref="PlacesChanged"/>.
     /// </summary>
@@ -171,7 +171,7 @@ public abstract partial class AxKitForm : Form
 
     /// <summary>
     /// The places the window holds read again (<see cref="PlacesHeld"/>), on the window's thread, by every title with a
-    /// path and by a window whose places change otherwise (axTask's folders): kept as a new array only when they
+    /// path and by a window whose places change otherwise (axList's folders): kept as a new array only when they
     /// changed, so that a judgement of the pipe stays the judgement of what the window holds. As a place in axKit's own
     /// folders comes, the title says "none" and what the window said is no longer kept for a program, and what was kept is
     /// dropped (security rule SR-34: nothing heard where no tool may read is handed over later).
@@ -332,7 +332,7 @@ public abstract partial class AxKitForm : Form
     /// <summary>The control <see cref="Announce"/> raises on while no notice shows; the focus target unless the window says otherwise (a transcript, the list that has the focus).</summary>
     protected virtual Control AnnounceSource => FocusTarget;
 
-    /// <summary>The words About, Licence says in place of the target of an agreement whose mark is <paramref name="mark"/>, worked out as About opens and never kept; null (the default) leaves the stored target. A window that can tell what a mark stands for overrides it (axTask: the actions of its open list).</summary>
+    /// <summary>The words About, Licence says in place of the target of an agreement whose mark is <paramref name="mark"/>, worked out as About opens and never kept; null (the default) leaves the stored target. A window that can tell what a mark stands for overrides it (axList: the actions of its open list).</summary>
     protected virtual string? AgreementWords(string mark) => null;
 
     /// <summary>Whether an unprompted notice plays the chime; a window with a sound setting says.</summary>
@@ -514,7 +514,7 @@ public abstract partial class AxKitForm : Form
 
     /// <summary>
     /// The bar wraps onto more rows when the window is narrower than its menus (AX-9.1; the maintainer's report of
-    /// 2026-12-16, "Menus were fewer" in axStart): a bar in one row, as WinForms lays it out by default, leaves out the
+    /// 2026-12-16, "Menus were fewer" in axOpen): a bar in one row, as WinForms lays it out by default, leaves out the
     /// menus that do not fit its width, and neither Alt with their letter nor the arrows reach them. In rows, every menu
     /// is placed at every width and text size; Left and Right still go through them in the bar's order (WinForms walks
     /// the bar by the order of its items, not by where they stand), and Alt alone and F10 open the bar as before.
@@ -1028,7 +1028,7 @@ public abstract partial class AxKitForm : Form
         help.DropDownItems.Add(resources);
         help.DropDownItems.Add(new ToolStripSeparator());
         // Reports (RP-2.2): the report itself, with its bundle key shown and held as a value (WF-2.1), and the list of
-        // them in axTask.
+        // them in axList.
         help.DropDownItems.Add(CommandPalette.Keyed(CommandPalette.Marked(new ToolStripMenuItem("&Send a report...", null, (_, _) => ShowReport())
         {
             ShortcutKeyDisplayString = BundleKeys.Text(BundleKeys.Report),
@@ -1205,7 +1205,7 @@ public abstract partial class AxKitForm : Form
     /// </summary>
     private static bool LeaveOutOfScreenPictures(nint window, out int error)
     {
-        // Security rule SR-86: axPass's and axClip's windows ask Windows to leave them out of pictures of the screen.
+        // Security rule SR-86: axPass's and axClipboard's windows ask Windows to leave them out of pictures of the screen.
         if (SetWindowDisplayAffinity(window, ExcludeFromCapture) || SetWindowDisplayAffinity(window, MonitorOnly))
         {
             error = 0;
@@ -1233,7 +1233,7 @@ public abstract partial class AxKitForm : Form
     /// <summary>
     /// Whether Windows leaves the window out of every picture of the screen (AX-11.14: a screenshot, screen sharing, a
     /// recording): as the app's sensitivity says (<see cref="Sensitive"/>, <see cref="App.Sensitive"/>), so axPass's and
-    /// axClip's windows are, unless a sensitive app's window says otherwise here, which axChatLocal's alone does (the
+    /// axClipboard's windows are, unless a sensitive app's window says otherwise here, which axChatLocal's alone does (the
     /// maintainer's answer of 2026-12-14). NVDA reads the window as before: it reads through accessibility, not pictures.
     /// </summary>
     protected virtual bool LeftOutOfScreenPictures => Sensitive;
@@ -1994,7 +1994,7 @@ public abstract partial class AxKitForm : Form
     }
 
     /// <summary>
-    /// Whether what the window says goes into <see cref="Recent"/> (RP-4.2). Not for the sensitive apps (axPass, axClip and
+    /// Whether what the window says goes into <see cref="Recent"/> (RP-4.2). Not for the sensitive apps (axPass, axClipboard and
     /// axChatLocal, <see cref="App.Sensitive"/>), whose announcements may be a field's value, a clipboard entry or a
     /// model's reply, whatever the state of their door of axKit Tools; and not for the console
     /// windows, whose spoken replies and output are the user's conversation (<c>ConsoleForm</c>): those record their
@@ -2029,7 +2029,7 @@ public abstract partial class AxKitForm : Form
 
     /// <summary>
     /// Whether a command added so far has the key: a shared piece that adds its keys after the app's own asks, so
-    /// that it does not list a command on a key the app gave to another (axAutomate's F5 runs, and the item
+    /// that it does not list a command on a key the app gave to another (axWorkflow's F5 runs, and the item
     /// window's Refresh would otherwise stand on it in the listing, where a "Refresh" of a script or of axKit Tools would
     /// start a run).
     /// </summary>
@@ -2067,7 +2067,7 @@ public abstract partial class AxKitForm : Form
             var text = BundleKeys.Text(key).TrimEnd('.');
 
             // An earlier command takes the key everywhere, or wherever this one would act (the same condition): the
-            // listing would name this command on a key that does the other (axAutomate's Refresh on F5).
+            // listing would name this command on a key that does the other (axWorkflow's Refresh on F5).
             if (_commands.Take(i).FirstOrDefault(earlier => earlier.Key == key && (earlier.When is null || earlier.When == command.When)) is { } shadow)
             {
                 problems.Add($"{Plain(command.Label)} ({text}) never runs: {Plain(shadow.Label)} takes the key {(shadow.When is null ? "everywhere" : "wherever it would act")}");

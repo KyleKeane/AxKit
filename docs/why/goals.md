@@ -42,7 +42,7 @@ The inventory leaves a numbered entry of a list out on purpose (`CommandInventor
 
 - Connect again from the menu (axChatLocal, "Connect to a model on a local server"): `menu 1. A running server`.
 - Connect to another saved connection from the menu (axChatLocal, "Open a saved connection by its title"): `menu 2. Second server`.
-- Remove a project folder (axTask, "Add project folders and search every list"): `menu 1. projects`.
+- Remove a project folder (axList, "Add project folders and search every list"): `menu 1. projects`.
 - Switch to a shell of your own (axTerminal, "Add a shell of your own"): `menu 1. Test cmd`.
 - Remove a shell of your own (axTerminal, "Add a shell of your own"): `menu 1. Remove Test cmd`.
 
@@ -51,9 +51,9 @@ The inventory leaves a numbered entry of a list out on purpose (`CommandInventor
 Named in the file's `namedSteps`, each with why: a shell of the computer or a label that holds axKit's version, which the inventory leaves out on purpose (`CommandInventory.Kept`), or an action of the script's own list, the user's data, which it never holds. It stays.
 
 - Check for updates (axDown, "Check for updates and remove axKit"): `menu Check for updates (axKit` (a label that holds axKit's version).
-- Fill in an action's form (axTask, "Run the actions of a list"): `menu Find what I type` (an action of the script's own list).
-- Stop a running action (axTask, "Run the actions of a list"): `menu Wait` (an action of the script's own list).
-- Put a command into axTerminal's command field (axTask, "Run the actions of a list"): `menu Look in the terminal` (an action of the script's own list).
+- Fill in an action's form (axList, "Run the actions of a list"): `menu Find what I type` (an action of the script's own list).
+- Stop a running action (axList, "Run the actions of a list"): `menu Wait` (an action of the script's own list).
+- Put a command into axTerminal's command field (axList, "Run the actions of a list"): `menu Look in the terminal` (an action of the script's own list).
 - Switch to another shell (axTerminal, "Switch shells and folders"): `menu Windows PowerShell` (a shell of the computer).
 - Switch the shell and find the handed command written for it (axTerminal, "Switch the shell with a handed command still in the field"): `menu Command Prompt` (a shell of the computer).
 
@@ -61,12 +61,12 @@ Named in the file's `namedSteps`, each with why: a shell of the computer or a la
 
 The window has the command, and the inventory, written from the windows themselves, does not hold it: the windows did not offer it in the state the inventory's run saw. It leaves once the inventory is written again from a run that reaches it (`AxAutomate --inventory write`).
 
+- Put a list's items in the order of work (axList, "See what stands before a date on the timeline"): `menu Order of work, Options, Sort by`.
 - Turn a startup program off (axProcess, "Turn a startup program off, on again, or remove it"): `menu Turn off`.
 - Turn a startup program on again (axProcess, "Turn a startup program off, on again, or remove it"): `menu Turn on`.
 - Turn a Startup folder shortcut off and on again from its details (axProcess, "Turn a startup program off, on again, or remove it"): `menu Turn off`.
 - Turn a Store app's startup entry off (axProcess, "Turn a Store app's startup entry off and on again"): `menu Turn off`.
 - Turn a Store app's startup entry on again (axProcess, "Turn a Store app's startup entry off and on again"): `menu Turn on`.
-- Put a list's items in the order of work (axTask, "See what stands before a date on the timeline"): `menu Order of work, Options, Sort by`.
 - Close this window to axKit Tools (mcp, "Open a sensitive window to axKit Tools until it closes"): `menu Close this window to axKit Tools`.
 
 ## The rungs of help, from the lowest
@@ -332,11 +332,11 @@ Each moment with the rungs that answer it today, from the lowest.
   - Ways: Keyboard navigation alone 2, A shortcut 1, A menu 1, The command palette 1, axHelp step by step 0.
   - Lowest rung: The keys of the window alone 4, The menu bar 1.
   - Its goals:
-    - [Read a file in axPreview](../axKit/workflows/axFile.md#read-a-file-in-axpreview)
-    - [Read another file in the same axPreview window](../axKit/workflows/axFile.md#read-another-file-in-the-same-axpreview-window)
+    - [Read a file in axRead](../axKit/workflows/axFile.md#read-a-file-in-axread)
+    - [Read another file in the same axRead window](../axKit/workflows/axFile.md#read-another-file-in-the-same-axread-window)
     - [Open a folder in a new axFile window](../axKit/workflows/axFile.md#open-a-folder-in-a-new-axfile-window)
-    - [Show a file in the open window](../axKit/workflows/axPreview.md#show-a-file-in-the-open-window)
-    - [Open a second window](../axKit/workflows/axPreview.md#open-a-second-window)
+    - [Show a file in the open window](../axKit/workflows/axRead.md#show-a-file-in-the-open-window)
+    - [Open a second window](../axKit/workflows/axRead.md#open-a-second-window)
 - Show the file I work on among the files of its folder: reaches. 2 goals of the scripts.
   - Ways: Keyboard navigation alone 0, A shortcut 0, A menu 2, The command palette 2, axHelp step by step 2.
   - Lowest rung: The menu bar 2.
@@ -425,9 +425,9 @@ Each moment with the rungs that answer it today, from the lowest.
     - [Hear the line number on a key](../axKit/workflows/axJSON.md#hear-the-line-number-on-a-key)
     - [Hear the line number after each move](../axKit/workflows/axJSON.md#hear-the-line-number-after-each-move)
     - [Turn the spoken line numbers off](../axKit/workflows/axJSON.md#turn-the-spoken-line-numbers-off)
-    - [Hear the line number on a key](../axKit/workflows/axPreview.md#hear-the-line-number-on-a-key)
-    - [Hear the line number after each move](../axKit/workflows/axPreview.md#hear-the-line-number-after-each-move)
-    - [Turn the spoken line numbers off](../axKit/workflows/axPreview.md#turn-the-spoken-line-numbers-off)
+    - [Hear the line number on a key](../axKit/workflows/axRead.md#hear-the-line-number-on-a-key)
+    - [Hear the line number after each move](../axKit/workflows/axRead.md#hear-the-line-number-after-each-move)
+    - [Turn the spoken line numbers off](../axKit/workflows/axRead.md#turn-the-spoken-line-numbers-off)
 - Move by headings, lists, links and tables: reaches. 12 goals of the scripts.
   - Ways: Keyboard navigation alone 0, A shortcut 12, A menu 5, The command palette 5, axHelp step by step 2.
   - Lowest rung: The menu bar 12.
@@ -448,15 +448,15 @@ Each moment with the rungs that answer it today, from the lowest.
   - Ways: Keyboard navigation alone 3, A shortcut 5, A menu 2, The command palette 2, axHelp step by step 1.
   - Lowest rung: The keys of the window alone 4, The menu bar 4, The command palette 1.
   - Its goals:
-    - [Open a text file in axPreview](../axKit/workflows/axPreview.md#open-a-text-file-in-axpreview)
-    - [Read the text line by line](../axKit/workflows/axPreview.md#read-the-text-line-by-line)
-    - [Go to a line by its number](../axKit/workflows/axPreview.md#go-to-a-line-by-its-number)
-    - [Find a word in the text](../axKit/workflows/axPreview.md#find-a-word-in-the-text)
-    - [Turn word wrap off and on](../axKit/workflows/axPreview.md#turn-word-wrap-off-and-on)
-    - [Reload the file after a change](../axKit/workflows/axPreview.md#reload-the-file-after-a-change)
-    - [Read a file's details](../axKit/workflows/axPreview.md#read-a-files-details-1)
-    - [Find a line of the details by typing its first letters](../axKit/workflows/axPreview.md#find-a-line-of-the-details-by-typing-its-first-letters)
-    - [Move between the text and the details](../axKit/workflows/axPreview.md#move-between-the-text-and-the-details)
+    - [Open a text file in axRead](../axKit/workflows/axRead.md#open-a-text-file-in-axread)
+    - [Read the text line by line](../axKit/workflows/axRead.md#read-the-text-line-by-line)
+    - [Go to a line by its number](../axKit/workflows/axRead.md#go-to-a-line-by-its-number)
+    - [Find a word in the text](../axKit/workflows/axRead.md#find-a-word-in-the-text)
+    - [Turn word wrap off and on](../axKit/workflows/axRead.md#turn-word-wrap-off-and-on)
+    - [Reload the file after a change](../axKit/workflows/axRead.md#reload-the-file-after-a-change)
+    - [Read a file's details](../axKit/workflows/axRead.md#read-a-files-details-1)
+    - [Find a line of the details by typing its first letters](../axKit/workflows/axRead.md#find-a-line-of-the-details-by-typing-its-first-letters)
+    - [Move between the text and the details](../axKit/workflows/axRead.md#move-between-the-text-and-the-details)
 
 ### Find a place in a document
 
@@ -509,8 +509,8 @@ Each moment with the rungs that answer it today, from the lowest.
     - [Cut a selection, hear it, and the text is gone](../axKit/workflows/axDown.md#cut-a-selection-hear-it-and-the-text-is-gone)
     - [Select all the text](../axKit/workflows/axJSON.md#select-all-the-text)
     - [Select all the text from the command palette](../axKit/workflows/axJSON.md#select-all-the-text-from-the-command-palette)
-    - [Select all the text](../axKit/workflows/axPreview.md#select-all-the-text)
-    - [Select all the text from the command palette](../axKit/workflows/axPreview.md#select-all-the-text-from-the-command-palette)
+    - [Select all the text](../axKit/workflows/axRead.md#select-all-the-text)
+    - [Select all the text from the command palette](../axKit/workflows/axRead.md#select-all-the-text-from-the-command-palette)
 
 ### Give a document its structure and format
 
@@ -538,25 +538,25 @@ Each moment with the rungs that answer it today, from the lowest.
   - Ways: Keyboard navigation alone 0, A shortcut 2, A menu 1, The command palette 1, axHelp step by step 0.
   - Lowest rung: The menu bar 2.
   - Its goals:
-    - [Read a Word document](../axKit/workflows/axPreview.md#read-a-word-document)
-    - [Read an OpenDocument text by its headings](../axKit/workflows/axPreview.md#read-an-opendocument-text-by-its-headings)
+    - [Read a Word document](../axKit/workflows/axRead.md#read-a-word-document)
+    - [Read an OpenDocument text by its headings](../axKit/workflows/axRead.md#read-an-opendocument-text-by-its-headings)
 - See what a zip file holds: reaches. 1 goal of the scripts.
   - Ways: Keyboard navigation alone 1, A shortcut 0, A menu 0, The command palette 0, axHelp step by step 0.
   - Lowest rung: The keys of the window alone 1.
   - Its goals:
-    - [Read the contents of a zip](../axKit/workflows/axPreview.md#read-the-contents-of-a-zip)
+    - [Read the contents of a zip](../axKit/workflows/axRead.md#read-the-contents-of-a-zip)
 - Read the text in a picture: reaches. 2 goals of the scripts.
   - Ways: Keyboard navigation alone 0, A shortcut 2, A menu 1, The command palette 1, axHelp step by step 0.
   - Lowest rung: The keys of the window alone 1, The menu bar 1.
   - Its goals:
-    - [Read the text in a picture](../axKit/workflows/axPreview.md#read-the-text-in-a-picture)
-    - [Read the text of a picture on the clipboard](../axKit/workflows/axPreview.md#read-the-text-of-a-picture-on-the-clipboard)
+    - [Read the text in a picture](../axKit/workflows/axRead.md#read-the-text-in-a-picture)
+    - [Read the text of a picture on the clipboard](../axKit/workflows/axRead.md#read-the-text-of-a-picture-on-the-clipboard)
 - Read what any other file holds: reaches. 2 goals of the scripts.
   - Ways: Keyboard navigation alone 1, A shortcut 0, A menu 0, The command palette 0, axHelp step by step 0.
   - Lowest rung: The keys of the window alone 2.
   - Its goals:
-    - [Preview a sound file](../axKit/workflows/axPreview.md#preview-a-sound-file)
-    - [Read the text inside any other file](../axKit/workflows/axPreview.md#read-the-text-inside-any-other-file)
+    - [Preview a sound file](../axKit/workflows/axRead.md#preview-a-sound-file)
+    - [Read the text inside any other file](../axKit/workflows/axRead.md#read-the-text-inside-any-other-file)
 - Read a paper laid out in two columns: not yet.
 - Read a printed letter by scanning it: not yet.
 
@@ -760,96 +760,96 @@ Each moment with the rungs that answer it today, from the lowest.
   - Ways: Keyboard navigation alone 6, A shortcut 11, A menu 10, The command palette 10, axHelp step by step 2.
   - Lowest rung: The keys of the window alone 6, The menu bar 10, The command palette 1.
   - Its goals:
-    - [Move among the lists by their headings](../axKit/workflows/axTask.md#move-among-the-lists-by-their-headings)
-    - [Open a list](../axKit/workflows/axTask.md#open-a-list)
-    - [Hear the status bar](../axKit/workflows/axTask.md#hear-the-status-bar)
-    - [Open an item's fields](../axKit/workflows/axTask.md#open-an-items-fields)
-    - [Move between the list and the fields](../axKit/workflows/axTask.md#move-between-the-list-and-the-fields)
-    - [Mark a task done or not done](../axKit/workflows/axTask.md#mark-a-task-done-or-not-done)
-    - [Set a due date by typing a weekday](../axKit/workflows/axTask.md#set-a-due-date-by-typing-a-weekday)
-    - [Give a field its first value](../axKit/workflows/axTask.md#give-a-field-its-first-value)
-    - [Change a choice to its previous or next value](../axKit/workflows/axTask.md#change-a-choice-to-its-previous-or-next-value)
-    - [Set a check field on or off](../axKit/workflows/axTask.md#set-a-check-field-on-or-off)
-    - [Rename an item](../axKit/workflows/axTask.md#rename-an-item)
-    - [Add an item](../axKit/workflows/axTask.md#add-an-item)
-    - [Archive an item and undo it](../axKit/workflows/axTask.md#archive-an-item-and-undo-it)
-    - [Hear every field of an item](../axKit/workflows/axTask.md#hear-every-field-of-an-item)
-    - [Show all tasks, the soonest due first](../axKit/workflows/axTask.md#show-all-tasks-the-soonest-due-first)
-    - [Come back to the list you had](../axKit/workflows/axTask.md#come-back-to-the-list-you-had)
-    - [Open a folder of lists used lately](../axKit/workflows/axTask.md#open-a-folder-of-lists-used-lately-1)
+    - [Move among the lists by their headings](../axKit/workflows/axList.md#move-among-the-lists-by-their-headings)
+    - [Open a list](../axKit/workflows/axList.md#open-a-list)
+    - [Hear the status bar](../axKit/workflows/axList.md#hear-the-status-bar)
+    - [Open an item's fields](../axKit/workflows/axList.md#open-an-items-fields)
+    - [Move between the list and the fields](../axKit/workflows/axList.md#move-between-the-list-and-the-fields)
+    - [Mark a task done or not done](../axKit/workflows/axList.md#mark-a-task-done-or-not-done)
+    - [Set a due date by typing a weekday](../axKit/workflows/axList.md#set-a-due-date-by-typing-a-weekday)
+    - [Give a field its first value](../axKit/workflows/axList.md#give-a-field-its-first-value)
+    - [Change a choice to its previous or next value](../axKit/workflows/axList.md#change-a-choice-to-its-previous-or-next-value)
+    - [Set a check field on or off](../axKit/workflows/axList.md#set-a-check-field-on-or-off)
+    - [Rename an item](../axKit/workflows/axList.md#rename-an-item)
+    - [Add an item](../axKit/workflows/axList.md#add-an-item)
+    - [Archive an item and undo it](../axKit/workflows/axList.md#archive-an-item-and-undo-it)
+    - [Hear every field of an item](../axKit/workflows/axList.md#hear-every-field-of-an-item)
+    - [Show all tasks, the soonest due first](../axKit/workflows/axList.md#show-all-tasks-the-soonest-due-first)
+    - [Come back to the list you had](../axKit/workflows/axList.md#come-back-to-the-list-you-had)
+    - [Open a folder of lists used lately](../axKit/workflows/axList.md#open-a-folder-of-lists-used-lately-1)
 - Make lists, group them and give them their fields: reaches. 29 goals of the scripts.
   - Ways: Keyboard navigation alone 10, A shortcut 16, A menu 16, The command palette 16, axHelp step by step 2.
   - Lowest rung: The keys of the window alone 10, The menu bar 16, The command palette 3.
   - Its goals:
-    - [Read a list's details](../axKit/workflows/axTask.md#read-a-lists-details)
-    - [Write notes of several lines](../axKit/workflows/axTask.md#write-notes-of-several-lines)
-    - [Link one item to another](../axKit/workflows/axTask.md#link-one-item-to-another)
-    - [Make a checklist a plain list and back](../axKit/workflows/axTask.md#make-a-checklist-a-plain-list-and-back)
-    - [Make a plain list a checklist again](../axKit/workflows/axTask.md#make-a-plain-list-a-checklist-again)
-    - [Make a new list](../axKit/workflows/axTask.md#make-a-new-list)
-    - [Hide and show done tasks](../axKit/workflows/axTask.md#hide-and-show-done-tasks)
-    - [Move a list into a new section](../axKit/workflows/axTask.md#move-a-list-into-a-new-section)
-    - [Move among the sections by their headings](../axKit/workflows/axTask.md#move-among-the-sections-by-their-headings)
-    - [Make a new list in a section](../axKit/workflows/axTask.md#make-a-new-list-in-a-section)
-    - [Put a list in a section from its details](../axKit/workflows/axTask.md#put-a-list-in-a-section-from-its-details)
-    - [Move a list back to Your lists](../axKit/workflows/axTask.md#move-a-list-back-to-your-lists)
-    - [Archive a list and undo it](../axKit/workflows/axTask.md#archive-a-list-and-undo-it)
-    - [Rename a list](../axKit/workflows/axTask.md#rename-a-list)
-    - [Read which fields a list's items have](../axKit/workflows/axTask.md#read-which-fields-a-lists-items-have)
-    - [Take a field out of a list and keep its values](../axKit/workflows/axTask.md#take-a-field-out-of-a-list-and-keep-its-values)
-    - [Put a field back and find its values again](../axKit/workflows/axTask.md#put-a-field-back-and-find-its-values-again)
-    - [Give a list its configuration](../axKit/workflows/axTask.md#give-a-list-its-configuration-1)
-    - [Add an item to a list that has no configuration yet](../axKit/workflows/axTask.md#add-an-item-to-a-list-that-has-no-configuration-yet)
-    - [Make a smart list and see its file open in axJSON](../axKit/workflows/axTask.md#make-a-smart-list-and-see-its-file-open-in-axjson)
-    - [Move among the tags by their symbols](../axKit/workflows/axTask.md#move-among-the-tags-by-their-symbols)
-    - [Gather a tag's items from every list](../axKit/workflows/axTask.md#gather-a-tags-items-from-every-list)
-    - [Find the smart lists that share a first word](../axKit/workflows/axTask.md#find-the-smart-lists-that-share-a-first-word)
-    - [Convert a list of the earlier format](../axKit/workflows/axTask.md#convert-a-list-of-the-earlier-format)
-    - [Take a conversion back](../axKit/workflows/axTask.md#take-a-conversion-back)
-    - [Convert every list of the earlier format at once](../axKit/workflows/axTask.md#convert-every-list-of-the-earlier-format-at-once)
-    - [Hear a damaged item in its list](../axKit/workflows/axTask.md#hear-a-damaged-item-in-its-list)
-    - [Open a damaged item's file in axJSON](../axKit/workflows/axTask.md#open-a-damaged-items-file-in-axjson)
-    - [Hear how many items a gathering list could not read](../axKit/workflows/axTask.md#hear-how-many-items-a-gathering-list-could-not-read)
+    - [Read a list's details](../axKit/workflows/axList.md#read-a-lists-details)
+    - [Write notes of several lines](../axKit/workflows/axList.md#write-notes-of-several-lines)
+    - [Link one item to another](../axKit/workflows/axList.md#link-one-item-to-another)
+    - [Make a checklist a plain list and back](../axKit/workflows/axList.md#make-a-checklist-a-plain-list-and-back)
+    - [Make a plain list a checklist again](../axKit/workflows/axList.md#make-a-plain-list-a-checklist-again)
+    - [Make a new list](../axKit/workflows/axList.md#make-a-new-list)
+    - [Hide and show done tasks](../axKit/workflows/axList.md#hide-and-show-done-tasks)
+    - [Move a list into a new section](../axKit/workflows/axList.md#move-a-list-into-a-new-section)
+    - [Move among the sections by their headings](../axKit/workflows/axList.md#move-among-the-sections-by-their-headings)
+    - [Make a new list in a section](../axKit/workflows/axList.md#make-a-new-list-in-a-section)
+    - [Put a list in a section from its details](../axKit/workflows/axList.md#put-a-list-in-a-section-from-its-details)
+    - [Move a list back to Your lists](../axKit/workflows/axList.md#move-a-list-back-to-your-lists)
+    - [Archive a list and undo it](../axKit/workflows/axList.md#archive-a-list-and-undo-it)
+    - [Rename a list](../axKit/workflows/axList.md#rename-a-list)
+    - [Read which fields a list's items have](../axKit/workflows/axList.md#read-which-fields-a-lists-items-have)
+    - [Take a field out of a list and keep its values](../axKit/workflows/axList.md#take-a-field-out-of-a-list-and-keep-its-values)
+    - [Put a field back and find its values again](../axKit/workflows/axList.md#put-a-field-back-and-find-its-values-again)
+    - [Give a list its configuration](../axKit/workflows/axList.md#give-a-list-its-configuration-1)
+    - [Add an item to a list that has no configuration yet](../axKit/workflows/axList.md#add-an-item-to-a-list-that-has-no-configuration-yet)
+    - [Make a smart list and see its file open in axJSON](../axKit/workflows/axList.md#make-a-smart-list-and-see-its-file-open-in-axjson)
+    - [Move among the tags by their symbols](../axKit/workflows/axList.md#move-among-the-tags-by-their-symbols)
+    - [Gather a tag's items from every list](../axKit/workflows/axList.md#gather-a-tags-items-from-every-list)
+    - [Find the smart lists that share a first word](../axKit/workflows/axList.md#find-the-smart-lists-that-share-a-first-word)
+    - [Convert a list of the earlier format](../axKit/workflows/axList.md#convert-a-list-of-the-earlier-format)
+    - [Take a conversion back](../axKit/workflows/axList.md#take-a-conversion-back)
+    - [Convert every list of the earlier format at once](../axKit/workflows/axList.md#convert-every-list-of-the-earlier-format-at-once)
+    - [Hear a damaged item in its list](../axKit/workflows/axList.md#hear-a-damaged-item-in-its-list)
+    - [Open a damaged item's file in axJSON](../axKit/workflows/axList.md#open-a-damaged-items-file-in-axjson)
+    - [Hear how many items a gathering list could not read](../axKit/workflows/axList.md#hear-how-many-items-a-gathering-list-could-not-read)
 - Add items and change them: reaches. 15 goals of the scripts.
   - Ways: Keyboard navigation alone 1, A shortcut 10, A menu 13, The command palette 13, axHelp step by step 2.
   - Lowest rung: The keys of the window alone 1, The menu bar 14.
   - Its goals:
-    - [Give a task a date and time in words](../axKit/workflows/axTask.md#give-a-task-a-date-and-time-in-words)
-    - [Add an item with its list's fields](../axKit/workflows/axTask.md#add-an-item-with-its-lists-fields)
-    - [Open an item's form and move through its fields](../axKit/workflows/axTask.md#open-an-items-form-and-move-through-its-fields)
-    - [Change several fields of an item and save them as one step](../axKit/workflows/axTask.md#change-several-fields-of-an-item-and-save-them-as-one-step)
-    - [Rename an item in its form](../axKit/workflows/axTask.md#rename-an-item-in-its-form)
-    - [Open the form on a field from the detail pane](../axKit/workflows/axTask.md#open-the-form-on-a-field-from-the-detail-pane)
-    - [Add an item to a list from the top level](../axKit/workflows/axTask.md#add-an-item-to-a-list-from-the-top-level)
-    - [Add an item, and its Created field holds the day](../axKit/workflows/axTask.md#add-an-item-and-its-created-field-holds-the-day)
-    - [Give a new item its due date and priority in its title](../axKit/workflows/axTask.md#give-a-new-item-its-due-date-and-priority-in-its-title)
-    - [Move an item down in its list](../axKit/workflows/axTask.md#move-an-item-down-in-its-list)
-    - [Move an item to the bottom of its list](../axKit/workflows/axTask.md#move-an-item-to-the-bottom-of-its-list)
-    - [Put new items at the top of a list](../axKit/workflows/axTask.md#put-new-items-at-the-top-of-a-list)
-    - [Turn on the history of a list](../axKit/workflows/axTask.md#turn-on-the-history-of-a-list)
-    - [Read what changed in an item](../axKit/workflows/axTask.md#read-what-changed-in-an-item)
-    - [Clear the history of a list](../axKit/workflows/axTask.md#clear-the-history-of-a-list)
+    - [Give a task a date and time in words](../axKit/workflows/axList.md#give-a-task-a-date-and-time-in-words)
+    - [Add an item with its list's fields](../axKit/workflows/axList.md#add-an-item-with-its-lists-fields)
+    - [Open an item's form and move through its fields](../axKit/workflows/axList.md#open-an-items-form-and-move-through-its-fields)
+    - [Change several fields of an item and save them as one step](../axKit/workflows/axList.md#change-several-fields-of-an-item-and-save-them-as-one-step)
+    - [Rename an item in its form](../axKit/workflows/axList.md#rename-an-item-in-its-form)
+    - [Open the form on a field from the detail pane](../axKit/workflows/axList.md#open-the-form-on-a-field-from-the-detail-pane)
+    - [Add an item to a list from the top level](../axKit/workflows/axList.md#add-an-item-to-a-list-from-the-top-level)
+    - [Add an item, and its Created field holds the day](../axKit/workflows/axList.md#add-an-item-and-its-created-field-holds-the-day)
+    - [Give a new item its due date and priority in its title](../axKit/workflows/axList.md#give-a-new-item-its-due-date-and-priority-in-its-title)
+    - [Move an item down in its list](../axKit/workflows/axList.md#move-an-item-down-in-its-list)
+    - [Move an item to the bottom of its list](../axKit/workflows/axList.md#move-an-item-to-the-bottom-of-its-list)
+    - [Put new items at the top of a list](../axKit/workflows/axList.md#put-new-items-at-the-top-of-a-list)
+    - [Turn on the history of a list](../axKit/workflows/axList.md#turn-on-the-history-of-a-list)
+    - [Read what changed in an item](../axKit/workflows/axList.md#read-what-changed-in-an-item)
+    - [Clear the history of a list](../axKit/workflows/axList.md#clear-the-history-of-a-list)
 - Act on several items at once: reaches. 10 goals of the scripts.
   - Ways: Keyboard navigation alone 2, A shortcut 6, A menu 6, The command palette 6, axHelp step by step 0.
   - Lowest rung: The keys of the window alone 2, The menu bar 6, The command palette 2.
   - Its goals:
-    - [Select a range as you move, with Shift and an arrow](../axKit/workflows/axTask.md#select-a-range-as-you-move-with-shift-and-an-arrow)
-    - [Give the selection up with Escape, and select every item with Ctrl+A](../axKit/workflows/axTask.md#give-the-selection-up-with-escape-and-select-every-item-with-ctrla)
-    - [Mark several tasks done at once](../axKit/workflows/axTask.md#mark-several-tasks-done-at-once)
-    - [Set a field of every selected item with an action of the list](../axKit/workflows/axTask.md#set-a-field-of-every-selected-item-with-an-action-of-the-list)
-    - [Move every selected item to another list with an action of the list](../axKit/workflows/axTask.md#move-every-selected-item-to-another-list-with-an-action-of-the-list)
-    - [Archive several items at once](../axKit/workflows/axTask.md#archive-several-items-at-once)
-    - [Move the selected items to a list chosen in a form](../axKit/workflows/axTask.md#move-the-selected-items-to-a-list-chosen-in-a-form)
-    - [Move an item to a new list](../axKit/workflows/axTask.md#move-an-item-to-a-new-list)
-    - [Set fields of the selected items](../axKit/workflows/axTask.md#set-fields-of-the-selected-items)
-    - [Clear fields of the selected items](../axKit/workflows/axTask.md#clear-fields-of-the-selected-items)
+    - [Select a range as you move, with Shift and an arrow](../axKit/workflows/axList.md#select-a-range-as-you-move-with-shift-and-an-arrow)
+    - [Give the selection up with Escape, and select every item with Ctrl+A](../axKit/workflows/axList.md#give-the-selection-up-with-escape-and-select-every-item-with-ctrla)
+    - [Mark several tasks done at once](../axKit/workflows/axList.md#mark-several-tasks-done-at-once)
+    - [Set a field of every selected item with an action of the list](../axKit/workflows/axList.md#set-a-field-of-every-selected-item-with-an-action-of-the-list)
+    - [Move every selected item to another list with an action of the list](../axKit/workflows/axList.md#move-every-selected-item-to-another-list-with-an-action-of-the-list)
+    - [Archive several items at once](../axKit/workflows/axList.md#archive-several-items-at-once)
+    - [Move the selected items to a list chosen in a form](../axKit/workflows/axList.md#move-the-selected-items-to-a-list-chosen-in-a-form)
+    - [Move an item to a new list](../axKit/workflows/axList.md#move-an-item-to-a-new-list)
+    - [Set fields of the selected items](../axKit/workflows/axList.md#set-fields-of-the-selected-items)
+    - [Clear fields of the selected items](../axKit/workflows/axList.md#clear-fields-of-the-selected-items)
 - Find, narrow and sort items: reaches. 3 goals of the scripts.
   - Ways: Keyboard navigation alone 0, A shortcut 1, A menu 2, The command palette 2, axHelp step by step 0.
   - Lowest rung: The menu bar 2, The command palette 1.
   - Its goals:
-    - [Narrow the lists to those whose name contains a text](../axKit/workflows/axTask.md#narrow-the-lists-to-those-whose-name-contains-a-text)
-    - [Put a list's items in the order of their names](../axKit/workflows/axTask.md#put-a-lists-items-in-the-order-of-their-names)
-    - [Find an item by a text in its name](../axKit/workflows/axTask.md#find-an-item-by-a-text-in-its-name)
+    - [Narrow the lists to those whose name contains a text](../axKit/workflows/axList.md#narrow-the-lists-to-those-whose-name-contains-a-text)
+    - [Put a list's items in the order of their names](../axKit/workflows/axList.md#put-a-lists-items-in-the-order-of-their-names)
+    - [Find an item by a text in its name](../axKit/workflows/axList.md#find-an-item-by-a-text-in-its-name)
 
 ### Note a task the moment it comes up
 
@@ -857,10 +857,10 @@ Each moment with the rungs that answer it today, from the lowest.
   - Ways: Keyboard navigation alone 3, A shortcut 1, A menu 0, The command palette 0, axHelp step by step 0.
   - Lowest rung: The keys of the window alone 4.
   - Its goals:
-    - [Add a task with the key from any program](../axKit/workflows/axTask.md#add-a-task-with-the-key-from-any-program)
-    - [Add a task and fill in its details](../axKit/workflows/axTask.md#add-a-task-and-fill-in-its-details)
-    - [Add the selected text as a task](../axKit/workflows/axTask.md#add-the-selected-text-as-a-task)
-    - [Add a task with its key pressed before axStart's window was made](../axKit/workflows/axStart.md#add-a-task-with-its-key-pressed-before-axstarts-window-was-made)
+    - [Add a task with the key from any program](../axKit/workflows/axList.md#add-a-task-with-the-key-from-any-program)
+    - [Add a task and fill in its details](../axKit/workflows/axList.md#add-a-task-and-fill-in-its-details)
+    - [Add the selected text as a task](../axKit/workflows/axList.md#add-the-selected-text-as-a-task)
+    - [Add a task with its key pressed before axOpen's window was made](../axKit/workflows/axOpen.md#add-a-task-with-its-key-pressed-before-axopens-window-was-made)
 
 ### See what is due and what is late
 
@@ -868,26 +868,26 @@ Each moment with the rungs that answer it today, from the lowest.
   - Ways: Keyboard navigation alone 1, A shortcut 1, A menu 2, The command palette 2, axHelp step by step 0.
   - Lowest rung: The keys of the window alone 1, The menu bar 2.
   - Its goals:
-    - [Hear how many items are due as a list opens](../axKit/workflows/axTask.md#hear-how-many-items-are-due-as-a-list-opens)
-    - [Review the due items one at a time](../axKit/workflows/axTask.md#review-the-due-items-one-at-a-time)
-    - [Put a list's items in the order of their dates](../axKit/workflows/axTask.md#put-a-lists-items-in-the-order-of-their-dates)
+    - [Hear how many items are due as a list opens](../axKit/workflows/axList.md#hear-how-many-items-are-due-as-a-list-opens)
+    - [Review the due items one at a time](../axKit/workflows/axList.md#review-the-due-items-one-at-a-time)
+    - [Put a list's items in the order of their dates](../axKit/workflows/axList.md#put-a-lists-items-in-the-order-of-their-dates)
 - See what must be done before a date: reaches. 13 goals of the scripts.
   - Ways: Keyboard navigation alone 3, A shortcut 9, A menu 9, The command palette 9, axHelp step by step 1.
   - Lowest rung: The keys of the window alone 3, The menu bar 9, a step the walk does not match to a row of the inventory 1.
   - Its goals:
-    - [Hear which items are late on the timeline as a list opens](../axKit/workflows/axTask.md#hear-which-items-are-late-on-the-timeline-as-a-list-opens)
-    - [Hear where an item stands with F8](../axKit/workflows/axTask.md#hear-where-an-item-stands-with-f8)
-    - [Put a list's items in the order of work](../axKit/workflows/axTask.md#put-a-lists-items-in-the-order-of-work)
-    - [Review the due items and those late on the timeline](../axKit/workflows/axTask.md#review-the-due-items-and-those-late-on-the-timeline)
-    - [Change the hours of work a day in the list's details](../axKit/workflows/axTask.md#change-the-hours-of-work-a-day-in-the-lists-details)
-    - [Set the days worked in the list's details](../axKit/workflows/axTask.md#set-the-days-worked-in-the-lists-details)
-    - [Make a simple list](../axKit/workflows/axTask.md#make-a-simple-list)
-    - [Give the list a template in its details](../axKit/workflows/axTask.md#give-the-list-a-template-in-its-details)
-    - [Set the hours of work a day in the list's details](../axKit/workflows/axTask.md#set-the-hours-of-work-a-day-in-the-lists-details)
-    - [Add an item with a date to the list](../axKit/workflows/axTask.md#add-an-item-with-a-date-to-the-list)
-    - [Give the item its estimate](../axKit/workflows/axTask.md#give-the-item-its-estimate)
-    - [Hear the day an item is expected with F8](../axKit/workflows/axTask.md#hear-the-day-an-item-is-expected-with-f8)
-    - [Make a list of a kind that ships with axKit](../axKit/workflows/axTask.md#make-a-list-of-a-kind-that-ships-with-axkit)
+    - [Hear which items are late on the timeline as a list opens](../axKit/workflows/axList.md#hear-which-items-are-late-on-the-timeline-as-a-list-opens)
+    - [Hear where an item stands with F8](../axKit/workflows/axList.md#hear-where-an-item-stands-with-f8)
+    - [Put a list's items in the order of work](../axKit/workflows/axList.md#put-a-lists-items-in-the-order-of-work)
+    - [Review the due items and those late on the timeline](../axKit/workflows/axList.md#review-the-due-items-and-those-late-on-the-timeline)
+    - [Change the hours of work a day in the list's details](../axKit/workflows/axList.md#change-the-hours-of-work-a-day-in-the-lists-details)
+    - [Set the days worked in the list's details](../axKit/workflows/axList.md#set-the-days-worked-in-the-lists-details)
+    - [Make a simple list](../axKit/workflows/axList.md#make-a-simple-list)
+    - [Give the list a template in its details](../axKit/workflows/axList.md#give-the-list-a-template-in-its-details)
+    - [Set the hours of work a day in the list's details](../axKit/workflows/axList.md#set-the-hours-of-work-a-day-in-the-lists-details)
+    - [Add an item with a date to the list](../axKit/workflows/axList.md#add-an-item-with-a-date-to-the-list)
+    - [Give the item its estimate](../axKit/workflows/axList.md#give-the-item-its-estimate)
+    - [Hear the day an item is expected with F8](../axKit/workflows/axList.md#hear-the-day-an-item-is-expected-with-f8)
+    - [Make a list of a kind that ships with axKit](../axKit/workflows/axList.md#make-a-list-of-a-kind-that-ships-with-axkit)
 
 ### Keep the tasks of my projects
 
@@ -895,12 +895,12 @@ Each moment with the rungs that answer it today, from the lowest.
   - Ways: Keyboard navigation alone 0, A shortcut 4, A menu 4, The command palette 4, axHelp step by step 0.
   - Lowest rung: The menu bar 4, The command palette 1, a step the walk does not match to a row of the inventory 1.
   - Its goals:
-    - [Find the project folders by their headings](../axKit/workflows/axTask.md#find-the-project-folders-by-their-headings)
-    - [Mark a project's task done from All tasks](../axKit/workflows/axTask.md#mark-a-projects-task-done-from-all-tasks)
-    - [Open a project and mark a task done in it](../axKit/workflows/axTask.md#open-a-project-and-mark-a-task-done-in-it)
-    - [Add a project folder by its path](../axKit/workflows/axTask.md#add-a-project-folder-by-its-path)
-    - [Search every list](../axKit/workflows/axTask.md#search-every-list)
-    - [Remove a project folder](../axKit/workflows/axTask.md#remove-a-project-folder)
+    - [Find the project folders by their headings](../axKit/workflows/axList.md#find-the-project-folders-by-their-headings)
+    - [Mark a project's task done from All tasks](../axKit/workflows/axList.md#mark-a-projects-task-done-from-all-tasks)
+    - [Open a project and mark a task done in it](../axKit/workflows/axList.md#open-a-project-and-mark-a-task-done-in-it)
+    - [Add a project folder by its path](../axKit/workflows/axList.md#add-a-project-folder-by-its-path)
+    - [Search every list](../axKit/workflows/axList.md#search-every-list)
+    - [Remove a project folder](../axKit/workflows/axList.md#remove-a-project-folder)
 
 ### Find time and schedule it
 
@@ -963,10 +963,10 @@ Each moment with the rungs that answer it today, from the lowest.
   - Ways: Keyboard navigation alone 0, A shortcut 0, A menu 4, The command palette 4, axHelp step by step 1.
   - Lowest rung: The menu bar 4.
   - Its goals:
-    - [Query this list is refused where no list is shown](../axKit/workflows/axTask.md#query-this-list-is-refused-where-no-list-is-shown)
-    - [Query a list by a field's value](../axKit/workflows/axTask.md#query-a-list-by-a-fields-value)
-    - [Count the items a query finds](../axKit/workflows/axTask.md#count-the-items-a-query-finds)
-    - [Open an item a query found where it lives](../axKit/workflows/axTask.md#open-an-item-a-query-found-where-it-lives)
+    - [Query this list is refused where no list is shown](../axKit/workflows/axList.md#query-this-list-is-refused-where-no-list-is-shown)
+    - [Query a list by a field's value](../axKit/workflows/axList.md#query-a-list-by-a-fields-value)
+    - [Count the items a query finds](../axKit/workflows/axList.md#count-the-items-a-query-finds)
+    - [Open an item a query found where it lives](../axKit/workflows/axList.md#open-an-item-a-query-found-where-it-lives)
 
 ### Work in a spreadsheet
 
@@ -1438,7 +1438,7 @@ Each moment with the rungs that answer it today, from the lowest.
     - [Let an AI assistant move to a field of a form](../axKit/workflows/axkit-tools.md#let-an-ai-assistant-move-to-a-field-of-a-form)
     - [Let an AI assistant read the task lists](../axKit/workflows/axkit-tools.md#let-an-ai-assistant-read-the-task-lists)
     - [Let an AI assistant read a list's items](../axKit/workflows/axkit-tools.md#let-an-ai-assistant-read-a-lists-items)
-    - [Let axKit Tools control axTask, so that an AI assistant can add tasks](../axKit/workflows/axkit-tools.md#let-axkit-tools-control-axtask-so-that-an-ai-assistant-can-add-tasks)
+    - [Let axKit Tools control axList, so that an AI assistant can add tasks](../axKit/workflows/axkit-tools.md#let-axkit-tools-control-axlist-so-that-an-ai-assistant-can-add-tasks)
     - [Let an AI assistant add a task](../axKit/workflows/axkit-tools.md#let-an-ai-assistant-add-a-task)
     - [Undo a task an AI assistant added](../axKit/workflows/axkit-tools.md#undo-a-task-an-ai-assistant-added)
     - [Let an AI assistant add a task to another list](../axKit/workflows/axkit-tools.md#let-an-ai-assistant-add-a-task-to-another-list)
@@ -1570,25 +1570,25 @@ Each moment with the rungs that answer it today, from the lowest.
   - Ways: Keyboard navigation alone 8, A shortcut 6, A menu 4, The command palette 4, axHelp step by step 3.
   - Lowest rung: The keys of the window alone 12, The menu bar 5, The command palette 2.
   - Its goals:
-    - [Refresh the list of programs](../axKit/workflows/axStart.md#refresh-the-list-of-programs)
-    - [Move through the matches](../axKit/workflows/axStart.md#move-through-the-matches)
-    - [Jump to the first or last match, or by a page](../axKit/workflows/axStart.md#jump-to-the-first-or-last-match-or-by-a-page)
-    - [Jump to the first match, then by a page](../axKit/workflows/axStart.md#jump-to-the-first-match-then-by-a-page)
-    - [Hear the selected match's kind and path](../axKit/workflows/axStart.md#hear-the-selected-matchs-kind-and-path)
-    - [Hide the window and show it again](../axKit/workflows/axStart.md#hide-the-window-and-show-it-again)
-    - [Hear the first match as you type](../axKit/workflows/axStart.md#hear-the-first-match-as-you-type)
-    - [Hear the new first match after deleting a letter](../axKit/workflows/axStart.md#hear-the-new-first-match-after-deleting-a-letter)
-    - [Search by several words](../axKit/workflows/axStart.md#search-by-several-words)
-    - [Change the hotkey](../axKit/workflows/axStart.md#change-the-hotkey)
-    - [Turn the spoken first match off and on](../axKit/workflows/axStart.md#turn-the-spoken-first-match-off-and-on)
-    - [Find an app of axKit by its name](../axKit/workflows/axStart.md#find-an-app-of-axkit-by-its-name)
-    - [Hear that the match is an app of axKit](../axKit/workflows/axStart.md#hear-that-the-match-is-an-app-of-axkit)
-    - [Bring up axStart for the first time after it started with Windows](../axKit/workflows/axStart.md#bring-up-axstart-for-the-first-time-after-it-started-with-windows)
-    - [Hide axStart and bring it up again](../axKit/workflows/axStart.md#hide-axstart-and-bring-it-up-again)
-    - [Hear that the key of running an automation will soon run one](../axKit/workflows/axStart.md#hear-that-the-key-of-running-an-automation-will-soon-run-one)
-    - [Start an app from axStart and hear the mark here and the figure in the app](../axKit/workflows/axStart.md#start-an-app-from-axstart-and-hear-the-mark-here-and-the-figure-in-the-app)
-    - [Bring up axStart for the first time with the selected text](../axKit/workflows/axStart.md#bring-up-axstart-for-the-first-time-with-the-selected-text)
-    - [Search programs for the selected text](../axKit/workflows/axStart.md#search-programs-for-the-selected-text)
+    - [Refresh the list of programs](../axKit/workflows/axOpen.md#refresh-the-list-of-programs)
+    - [Move through the matches](../axKit/workflows/axOpen.md#move-through-the-matches)
+    - [Jump to the first or last match, or by a page](../axKit/workflows/axOpen.md#jump-to-the-first-or-last-match-or-by-a-page)
+    - [Jump to the first match, then by a page](../axKit/workflows/axOpen.md#jump-to-the-first-match-then-by-a-page)
+    - [Hear the selected match's kind and path](../axKit/workflows/axOpen.md#hear-the-selected-matchs-kind-and-path)
+    - [Hide the window and show it again](../axKit/workflows/axOpen.md#hide-the-window-and-show-it-again)
+    - [Hear the first match as you type](../axKit/workflows/axOpen.md#hear-the-first-match-as-you-type)
+    - [Hear the new first match after deleting a letter](../axKit/workflows/axOpen.md#hear-the-new-first-match-after-deleting-a-letter)
+    - [Search by several words](../axKit/workflows/axOpen.md#search-by-several-words)
+    - [Change the hotkey](../axKit/workflows/axOpen.md#change-the-hotkey)
+    - [Turn the spoken first match off and on](../axKit/workflows/axOpen.md#turn-the-spoken-first-match-off-and-on)
+    - [Find an app of axKit by its name](../axKit/workflows/axOpen.md#find-an-app-of-axkit-by-its-name)
+    - [Hear that the match is an app of axKit](../axKit/workflows/axOpen.md#hear-that-the-match-is-an-app-of-axkit)
+    - [Bring up axOpen for the first time after it started with Windows](../axKit/workflows/axOpen.md#bring-up-axopen-for-the-first-time-after-it-started-with-windows)
+    - [Hide axOpen and bring it up again](../axKit/workflows/axOpen.md#hide-axopen-and-bring-it-up-again)
+    - [Hear that the key of running an automation will soon run one](../axKit/workflows/axOpen.md#hear-that-the-key-of-running-an-automation-will-soon-run-one)
+    - [Start an app from axOpen and hear the mark here and the figure in the app](../axKit/workflows/axOpen.md#start-an-app-from-axopen-and-hear-the-mark-here-and-the-figure-in-the-app)
+    - [Bring up axOpen for the first time with the selected text](../axKit/workflows/axOpen.md#bring-up-axopen-for-the-first-time-with-the-selected-text)
+    - [Search programs for the selected text](../axKit/workflows/axOpen.md#search-programs-for-the-selected-text)
 
 ### Move between apps and windows
 
@@ -1604,12 +1604,12 @@ Each moment with the rungs that answer it today, from the lowest.
     - [Open a recent file from the palette](../axKit/workflows/axDown.md#open-a-recent-file-from-the-palette)
     - [Find another open window from the palette](../axKit/workflows/axDown.md#find-another-open-window-from-the-palette)
     - [Reopen a window that was closed](../axKit/workflows/axDown.md#reopen-a-window-that-was-closed)
-    - [Open a recent file from the palette](../axKit/workflows/axPreview.md#open-a-recent-file-from-the-palette)
+    - [Open a recent file from the palette](../axKit/workflows/axRead.md#open-a-recent-file-from-the-palette)
 - Close a window: reaches. 1 goal of the scripts.
   - Ways: Keyboard navigation alone 1, A shortcut 0, A menu 0, The command palette 0, axHelp step by step 0.
   - Lowest rung: The keys of the window alone 1.
   - Its goals:
-    - [Close the window](../axKit/workflows/axPreview.md#close-the-window)
+    - [Close the window](../axKit/workflows/axRead.md#close-the-window)
 
 ### See what runs, and end it
 
@@ -1661,20 +1661,20 @@ Each moment with the rungs that answer it today, from the lowest.
   - Ways: Keyboard navigation alone 3, A shortcut 8, A menu 3, The command palette 3, axHelp step by step 0.
   - Lowest rung: The keys of the window alone 6, The menu bar 3, The command palette 5.
   - Its goals:
-    - [Move through the copied items](../axKit/workflows/axClip.md#move-through-the-copied-items)
-    - [Jump to the newest or oldest item, or by a page](../axKit/workflows/axClip.md#jump-to-the-newest-or-oldest-item-or-by-a-page)
-    - [Jump to the newest item, then by a page](../axKit/workflows/axClip.md#jump-to-the-newest-item-then-by-a-page)
-    - [Read an item's whole text](../axKit/workflows/axClip.md#read-an-items-whole-text)
-    - [Pause the recording and start it again](../axKit/workflows/axClip.md#pause-the-recording-and-start-it-again)
-    - [Remove an item](../axKit/workflows/axClip.md#remove-an-item)
-    - [Clear the clipboard history](../axKit/workflows/axClip.md#clear-the-clipboard-history)
-    - [Hide the window and show it again](../axKit/workflows/axClip.md#hide-the-window-and-show-it-again)
-    - [Read a copy of several lines in full](../axKit/workflows/axClip.md#read-a-copy-of-several-lines-in-full)
-    - [Type a second word to narrow the list](../axKit/workflows/axClip.md#type-a-second-word-to-narrow-the-list)
-    - [Bring up axClip for the first time after it started with Windows](../axKit/workflows/axClip.md#bring-up-axclip-for-the-first-time-after-it-started-with-windows)
-    - [Hide axClip and bring it up again](../axKit/workflows/axClip.md#hide-axclip-and-bring-it-up-again)
-    - [Bring up axClip with the selected text](../axKit/workflows/axClip.md#bring-up-axclip-with-the-selected-text)
-    - [Bring up axClip with nothing taken](../axKit/workflows/axClip.md#bring-up-axclip-with-nothing-taken)
+    - [Move through the copied items](../axKit/workflows/axClipboard.md#move-through-the-copied-items)
+    - [Jump to the newest or oldest item, or by a page](../axKit/workflows/axClipboard.md#jump-to-the-newest-or-oldest-item-or-by-a-page)
+    - [Jump to the newest item, then by a page](../axKit/workflows/axClipboard.md#jump-to-the-newest-item-then-by-a-page)
+    - [Read an item's whole text](../axKit/workflows/axClipboard.md#read-an-items-whole-text)
+    - [Pause the recording and start it again](../axKit/workflows/axClipboard.md#pause-the-recording-and-start-it-again)
+    - [Remove an item](../axKit/workflows/axClipboard.md#remove-an-item)
+    - [Clear the clipboard history](../axKit/workflows/axClipboard.md#clear-the-clipboard-history)
+    - [Hide the window and show it again](../axKit/workflows/axClipboard.md#hide-the-window-and-show-it-again)
+    - [Read a copy of several lines in full](../axKit/workflows/axClipboard.md#read-a-copy-of-several-lines-in-full)
+    - [Type a second word to narrow the list](../axKit/workflows/axClipboard.md#type-a-second-word-to-narrow-the-list)
+    - [Bring up axClipboard for the first time after it started with Windows](../axKit/workflows/axClipboard.md#bring-up-axclipboard-for-the-first-time-after-it-started-with-windows)
+    - [Hide axClipboard and bring it up again](../axKit/workflows/axClipboard.md#hide-axclipboard-and-bring-it-up-again)
+    - [Bring up axClipboard with the selected text](../axKit/workflows/axClipboard.md#bring-up-axclipboard-with-the-selected-text)
+    - [Bring up axClipboard with nothing taken](../axKit/workflows/axClipboard.md#bring-up-axclipboard-with-nothing-taken)
 
 ### Keep my programs up to date
 
@@ -1766,9 +1766,9 @@ Each moment with the rungs that answer it today, from the lowest.
   - Its goals:
     - [Open this window to axKit Tools](../axKit/workflows/axkit-tools.md#open-this-window-to-axkit-tools)
     - [Close this window to axKit Tools](../axKit/workflows/axkit-tools.md#close-this-window-to-axkit-tools)
-    - [Open axClip's window to axKit Tools](../axKit/workflows/axkit-tools.md#open-axclips-window-to-axkit-tools)
-    - [Keep the clipboard history when you open axClip to axKit Tools](../axKit/workflows/axkit-tools.md#keep-the-clipboard-history-when-you-open-axclip-to-axkit-tools)
-    - [Clear the clipboard history as you open axClip to axKit Tools](../axKit/workflows/axkit-tools.md#clear-the-clipboard-history-as-you-open-axclip-to-axkit-tools)
+    - [Open axClipboard's window to axKit Tools](../axKit/workflows/axkit-tools.md#open-axclipboards-window-to-axkit-tools)
+    - [Keep the clipboard history when you open axClipboard to axKit Tools](../axKit/workflows/axkit-tools.md#keep-the-clipboard-history-when-you-open-axclipboard-to-axkit-tools)
+    - [Clear the clipboard history as you open axClipboard to axKit Tools](../axKit/workflows/axkit-tools.md#clear-the-clipboard-history-as-you-open-axclipboard-to-axkit-tools)
     - [Say yes to an AI assistant's Open on a password database and hear that it was not done](../axKit/workflows/axkit-tools.md#say-yes-to-an-ai-assistants-open-on-a-password-database-and-hear-that-it-was-not-done)
 
 ### Approve with a secret only I know
@@ -1777,8 +1777,8 @@ Each moment with the rungs that answer it today, from the lowest.
   - Ways: Keyboard navigation alone 0, A shortcut 0, A menu 2, The command palette 2, axHelp step by step 0.
   - Lowest rung: The menu bar 2.
   - Its goals:
-    - [A wrong passphrase approves nothing](../axKit/workflows/axTask.md#a-wrong-passphrase-approves-nothing)
-    - [Approve an entry with the passphrase](../axKit/workflows/axTask.md#approve-an-entry-with-the-passphrase)
+    - [A wrong passphrase approves nothing](../axKit/workflows/axList.md#a-wrong-passphrase-approves-nothing)
+    - [Approve an entry with the passphrase](../axKit/workflows/axList.md#approve-an-entry-with-the-passphrase)
 
 ## Teach and assess
 
@@ -1807,7 +1807,7 @@ Each moment with the rungs that answer it today, from the lowest.
   - Ways: Keyboard navigation alone 0, A shortcut 1, A menu 1, The command palette 1, axHelp step by step 0.
   - Lowest rung: The menu bar 1.
   - Its goals:
-    - [Read a PowerPoint presentation slide by slide](../axKit/workflows/axPreview.md#read-a-powerpoint-presentation-slide-by-slide)
+    - [Read a PowerPoint presentation slide by slide](../axKit/workflows/axRead.md#read-a-powerpoint-presentation-slide-by-slide)
 - Make a presentation every student can follow: in part, by the goals of "Read a presentation slide by slide". 1 goal of the scripts.
   - Ways: Keyboard navigation alone 0, A shortcut 1, A menu 1, The command palette 1, axHelp step by step 0.
   - Lowest rung: The menu bar 1.
@@ -1867,33 +1867,33 @@ Each moment with the rungs that answer it today, from the lowest.
   - Ways: Keyboard navigation alone 6, A shortcut 3, A menu 5, The command palette 5, axHelp step by step 1.
   - Lowest rung: The keys of the window alone 7, The menu bar 5.
   - Its goals:
-    - [Open a folder of workflows](../axKit/workflows/axAutomate.md#open-a-folder-of-workflows)
-    - [Open a workflow and read its steps](../axKit/workflows/axAutomate.md#open-a-workflow-and-read-its-steps)
-    - [Read a step's details](../axKit/workflows/axAutomate.md#read-a-steps-details)
-    - [Read what a workflow covers and whether it can run](../axKit/workflows/axAutomate.md#read-what-a-workflow-covers-and-whether-it-can-run)
-    - [Read the marks after a step's sentence](../axKit/workflows/axAutomate.md#read-the-marks-after-a-steps-sentence)
-    - [Read what a step does when it fails and what it reports](../axKit/workflows/axAutomate.md#read-what-a-step-does-when-it-fails-and-what-it-reports)
-    - [Read the folder again after a workflow was added](../axKit/workflows/axAutomate.md#read-the-folder-again-after-a-workflow-was-added)
-    - [Read every key of the window](../axKit/workflows/axAutomate.md#read-every-key-of-the-window)
-    - [Open a workflow file as text in axJSON](../axKit/workflows/axAutomate.md#open-a-workflow-file-as-text-in-axjson)
-    - [Open a script as text in axDown](../axKit/workflows/axAutomate.md#open-a-script-as-text-in-axdown)
-    - [Put the workflows in the order of their names](../axKit/workflows/axAutomate.md#put-the-workflows-in-the-order-of-their-names)
-    - [Come back to the folder used last](../axKit/workflows/axAutomate.md#come-back-to-the-folder-used-last)
+    - [Open a folder of workflows](../axKit/workflows/axWorkflow.md#open-a-folder-of-workflows)
+    - [Open a workflow and read its steps](../axKit/workflows/axWorkflow.md#open-a-workflow-and-read-its-steps)
+    - [Read a step's details](../axKit/workflows/axWorkflow.md#read-a-steps-details)
+    - [Read what a workflow covers and whether it can run](../axKit/workflows/axWorkflow.md#read-what-a-workflow-covers-and-whether-it-can-run)
+    - [Read the marks after a step's sentence](../axKit/workflows/axWorkflow.md#read-the-marks-after-a-steps-sentence)
+    - [Read what a step does when it fails and what it reports](../axKit/workflows/axWorkflow.md#read-what-a-step-does-when-it-fails-and-what-it-reports)
+    - [Read the folder again after a workflow was added](../axKit/workflows/axWorkflow.md#read-the-folder-again-after-a-workflow-was-added)
+    - [Read every key of the window](../axKit/workflows/axWorkflow.md#read-every-key-of-the-window)
+    - [Open a workflow file as text in axJSON](../axKit/workflows/axWorkflow.md#open-a-workflow-file-as-text-in-axjson)
+    - [Open a script as text in axDown](../axKit/workflows/axWorkflow.md#open-a-script-as-text-in-axdown)
+    - [Put the workflows in the order of their names](../axKit/workflows/axWorkflow.md#put-the-workflows-in-the-order-of-their-names)
+    - [Come back to the folder used last](../axKit/workflows/axWorkflow.md#come-back-to-the-folder-used-last)
 - Run workflows, and hear how they went: reaches. 11 goals of the scripts.
   - Ways: Keyboard navigation alone 3, A shortcut 8, A menu 8, The command palette 8, axHelp step by step 0.
   - Lowest rung: The keys of the window alone 3, The menu bar 8.
   - Its goals:
-    - [Run every workflow of a folder](../axKit/workflows/axAutomate.md#run-every-workflow-of-a-folder)
-    - [Read how a workflow's last run went](../axKit/workflows/axAutomate.md#read-how-a-workflows-last-run-went)
-    - [Read why a step of the run failed](../axKit/workflows/axAutomate.md#read-why-a-step-of-the-run-failed)
-    - [Read the report of a workflow's last run](../axKit/workflows/axAutomate.md#read-the-report-of-a-workflows-last-run)
-    - [Run one workflow and stop it partway](../axKit/workflows/axAutomate.md#run-one-workflow-and-stop-it-partway)
-    - [Run a workflow that runs commands](../axKit/workflows/axAutomate.md#run-a-workflow-that-runs-commands)
-    - [Stop the run of a folder partway](../axKit/workflows/axAutomate.md#stop-the-run-of-a-folder-partway)
-    - [Read on the rows how far a stopped run came](../axKit/workflows/axAutomate.md#read-on-the-rows-how-far-a-stopped-run-came)
-    - [Run only the workflows you selected](../axKit/workflows/axAutomate.md#run-only-the-workflows-you-selected)
-    - [Hear why a workflow that opens a sensitive app cannot run](../axKit/workflows/axAutomate.md#hear-why-a-workflow-that-opens-a-sensitive-app-cannot-run)
-    - [Run a folder whose workflows open sensitive apps](../axKit/workflows/axAutomate.md#run-a-folder-whose-workflows-open-sensitive-apps)
+    - [Run every workflow of a folder](../axKit/workflows/axWorkflow.md#run-every-workflow-of-a-folder)
+    - [Read how a workflow's last run went](../axKit/workflows/axWorkflow.md#read-how-a-workflows-last-run-went)
+    - [Read why a step of the run failed](../axKit/workflows/axWorkflow.md#read-why-a-step-of-the-run-failed)
+    - [Read the report of a workflow's last run](../axKit/workflows/axWorkflow.md#read-the-report-of-a-workflows-last-run)
+    - [Run one workflow and stop it partway](../axKit/workflows/axWorkflow.md#run-one-workflow-and-stop-it-partway)
+    - [Run a workflow that runs commands](../axKit/workflows/axWorkflow.md#run-a-workflow-that-runs-commands)
+    - [Stop the run of a folder partway](../axKit/workflows/axWorkflow.md#stop-the-run-of-a-folder-partway)
+    - [Read on the rows how far a stopped run came](../axKit/workflows/axWorkflow.md#read-on-the-rows-how-far-a-stopped-run-came)
+    - [Run only the workflows you selected](../axKit/workflows/axWorkflow.md#run-only-the-workflows-you-selected)
+    - [Hear why a workflow that opens a sensitive app cannot run](../axKit/workflows/axWorkflow.md#hear-why-a-workflow-that-opens-a-sensitive-app-cannot-run)
+    - [Run a folder whose workflows open sensitive apps](../axKit/workflows/axWorkflow.md#run-a-folder-whose-workflows-open-sensitive-apps)
 
 ### Let a list act on its items
 
@@ -1901,15 +1901,15 @@ Each moment with the rungs that answer it today, from the lowest.
   - Ways: Keyboard navigation alone 0, A shortcut 6, A menu 0, The command palette 0, axHelp step by step 0.
   - Lowest rung: The command palette 6, a step the walk does not match to a row of the inventory 3.
   - Its goals:
-    - [Run an action key on an item](../axKit/workflows/axTask.md#run-an-action-key-on-an-item)
-    - [Move an item to another list with an action key](../axKit/workflows/axTask.md#move-an-item-to-another-list-with-an-action-key)
-    - [Give a list another action](../axKit/workflows/axTask.md#give-a-list-another-action)
-    - [Set fields with an action's key](../axKit/workflows/axTask.md#set-fields-with-an-actions-key)
-    - [Read what a program would do before its first run, and cancel it](../axKit/workflows/axTask.md#read-what-a-program-would-do-before-its-first-run-and-cancel-it)
-    - [Run a program on an item, and hear how it ends](../axKit/workflows/axTask.md#run-a-program-on-an-item-and-hear-how-it-ends)
-    - [Fill in an action's form](../axKit/workflows/axTask.md#fill-in-an-actions-form)
-    - [Stop a running action](../axKit/workflows/axTask.md#stop-a-running-action)
-    - [Put a command into axTerminal's command field](../axKit/workflows/axTask.md#put-a-command-into-axterminals-command-field)
+    - [Run an action key on an item](../axKit/workflows/axList.md#run-an-action-key-on-an-item)
+    - [Move an item to another list with an action key](../axKit/workflows/axList.md#move-an-item-to-another-list-with-an-action-key)
+    - [Give a list another action](../axKit/workflows/axList.md#give-a-list-another-action)
+    - [Set fields with an action's key](../axKit/workflows/axList.md#set-fields-with-an-actions-key)
+    - [Read what a program would do before its first run, and cancel it](../axKit/workflows/axList.md#read-what-a-program-would-do-before-its-first-run-and-cancel-it)
+    - [Run a program on an item, and hear how it ends](../axKit/workflows/axList.md#run-a-program-on-an-item-and-hear-how-it-ends)
+    - [Fill in an action's form](../axKit/workflows/axList.md#fill-in-an-actions-form)
+    - [Stop a running action](../axKit/workflows/axList.md#stop-a-running-action)
+    - [Put a command into axTerminal's command field](../axKit/workflows/axList.md#put-a-command-into-axterminals-command-field)
 
 ## Learn and look things up
 
@@ -2010,7 +2010,7 @@ Each moment with the rungs that answer it today, from the lowest.
     - [Read the attribution](../axKit/workflows/axDown.md#read-the-attribution)
     - [Read the axKit guide](../axKit/workflows/axDown.md#read-the-axkit-guide)
     - [Read the user guide](../axKit/workflows/axFile.md#read-the-user-guide)
-    - [Read the user guide](../axKit/workflows/axPreview.md#read-the-user-guide)
+    - [Read the user guide](../axKit/workflows/axRead.md#read-the-user-guide)
 - Learn what each sound means: reaches. 1 goal of the scripts.
   - Ways: Keyboard navigation alone 0, A shortcut 0, A menu 1, The command palette 1, axHelp step by step 0.
   - Lowest rung: The menu bar 1.
@@ -2027,8 +2027,8 @@ Each moment with the rungs that answer it today, from the lowest.
     - [Hear what a key does without doing it](../axKit/workflows/axDown.md#hear-what-a-key-does-without-doing-it)
     - [End the key test](../axKit/workflows/axDown.md#end-the-key-test)
     - [Hear what a key does without doing it](../axKit/workflows/axFile.md#hear-what-a-key-does-without-doing-it)
-    - [Test what a key does](../axKit/workflows/axTask.md#test-what-a-key-does)
-    - [End the key test](../axKit/workflows/axTask.md#end-the-key-test)
+    - [Test what a key does](../axKit/workflows/axList.md#test-what-a-key-does)
+    - [End the key test](../axKit/workflows/axList.md#end-the-key-test)
 
 ### Know where I am and what happened
 
@@ -2041,10 +2041,10 @@ Each moment with the rungs that answer it today, from the lowest.
   - Ways: Keyboard navigation alone 0, A shortcut 2, A menu 3, The command palette 3, axHelp step by step 0.
   - Lowest rung: The menu bar 3, The command palette 1.
   - Its goals:
-    - [Hear that a text to read opened](../axKit/workflows/axTask.md#hear-that-a-text-to-read-opened)
-    - [Hear that a field to type in opened](../axKit/workflows/axTask.md#hear-that-a-field-to-type-in-opened)
-    - [Hear that a form opened, and its explanation only on demand](../axKit/workflows/axTask.md#hear-that-a-form-opened-and-its-explanation-only-on-demand)
-    - [Turn the entry sounds off and on](../axKit/workflows/axTask.md#turn-the-entry-sounds-off-and-on)
+    - [Hear that a text to read opened](../axKit/workflows/axList.md#hear-that-a-text-to-read-opened)
+    - [Hear that a field to type in opened](../axKit/workflows/axList.md#hear-that-a-field-to-type-in-opened)
+    - [Hear that a form opened, and its explanation only on demand](../axKit/workflows/axList.md#hear-that-a-form-opened-and-its-explanation-only-on-demand)
+    - [Turn the entry sounds off and on](../axKit/workflows/axList.md#turn-the-entry-sounds-off-and-on)
 
 ### Know when I reach the end
 
@@ -2056,7 +2056,7 @@ Each moment with the rungs that answer it today, from the lowest.
     - [Hear the edge sound at the first and the last line](../axKit/workflows/axDown.md#hear-the-edge-sound-at-the-first-and-the-last-line)
     - [Hear the edge sound at the end of the conversation](../axKit/workflows/axChatCloud.md#hear-the-edge-sound-at-the-end-of-the-conversation)
     - [Hear the ends of a question's answers](../axKit/workflows/axChatCloud.md#hear-the-ends-of-a-questions-answers)
-    - [Hear that a list with no item has nowhere to go](../axKit/workflows/axTask.md#hear-that-a-list-with-no-item-has-nowhere-to-go)
+    - [Hear that a list with no item has nowhere to go](../axKit/workflows/axList.md#hear-that-a-list-with-no-item-has-nowhere-to-go)
 
 ### Keep control of the keyboard
 
@@ -2080,7 +2080,7 @@ Each moment with the rungs that answer it today, from the lowest.
   - Lowest rung: The menu bar 2.
   - Its goals:
     - [Change the text size](../axKit/workflows/axDown.md#change-the-text-size)
-    - [Change the text size](../axKit/workflows/axPreview.md#change-the-text-size)
+    - [Change the text size](../axKit/workflows/axRead.md#change-the-text-size)
 - Change the colours: reaches. 3 goals of the scripts.
   - Ways: Keyboard navigation alone 0, A shortcut 0, A menu 3, The command palette 3, axHelp step by step 0.
   - Lowest rung: The menu bar 3.

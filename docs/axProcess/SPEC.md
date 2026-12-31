@@ -11,7 +11,7 @@ documents, "SPEC.md" means this file.
 Task Manager answers "what is using the memory", "what hangs", "what starts with Windows", but its lists are grids
 that NVDA reads in part, and its columns move. axProcess is one window with one list that shows one of three lists of this
 computer: the running **processes** with their memory and processor use, the **services** with their state, and
-the programs that **start** at sign-in. The window is a navigator, as axTask's and axMedia's (PR-2.2): the three are
+the programs that **start** at sign-in. The window is a navigator, as axList's and axMedia's (PR-2.2): the three are
 rows of the top level, "This computer", and it starts inside Processes. Arrows explore; Enter shows a row's details
 with what can be done to it; Space selects processes and startup programs; Delete ends a process after a question,
 and in Startup removes a startup program after one, with rows selected all of them; a startup program is turned
@@ -254,8 +254,8 @@ off and on again there as Task Manager does it (PR-5.4). Nothing refreshes by it
   a DTD. A name is the package maker's text: it is cut to 100 characters (at a space past the half where there is
   one, with "…" after it) and any character not seen is written as its code, as the bundle's names are
   (`DisplayText.Visible`), before it is in a row, a sentence, a notice's title or the log. Two tasks that would read
-  alike have their task's id after the name, "axKit (AxStart)". axKit's own three, axStart, axClip and axHelp, are
-  listed so when axKit is installed from the Store ("axKit axStart, enabled, Store app"). Enter shows "Package
+  alike have their task's id after the name, "axKit (AxOpen)". axKit's own three, axOpen, axClipboard and axHelp, are
+  listed so when axKit is installed from the Store ("axKit axOpen, enabled, Store app"). Enter shows "Package
   <family name>", "Task <task id>", "Set by its Store app" and the state, with Turn off or Turn on and Close; Show
   program in axFile says "Windows does not say where <name>'s program is". **Turn off** writes 1 and **Turn on** 2,
   as Task Manager does, into the value `State` of the task's own key, which must be there already: the key is never

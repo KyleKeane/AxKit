@@ -1,0 +1,25 @@
+# Workflow: Sort the workflows of a folder
+# axWorkflow, docs/axWorkflow/user-guide.md "Filter and sort": Sort by over a folder of workflows. A workflow file is
+# listed by its title, so the first file, titled Zebra check, stands first in the folder's own order and last by name.
+# Nothing is run. The navigator's Ctrl+F, F3, Shift+F3, Filter and Ctrl+Delete (bundle AX-8.17, docs/axKit/framework.md
+# FW-4.10a), the same in every item window, are heard in their host, axList's 22-filter-and-sort.
+mkdir flows
+file flows\01-zebra.workflow.json {"format": "axkit-workflow 1", "title": "Zebra check", "steps": [{"do": "start", "arguments": "down"}, {"do": "close"}]}
+file flows\02-apple.txt # A script.\n\nstart down\nclose
+file flows\03-apricot.txt # Another script.\n\nstart down\nclose
+
+start workflow {temp}\flows
+expect state "title":"flows, axWorkflow,
+expect focus Zebra check, workflow, 2 steps
+# A modifier key sent while the window still settles can lose its modifier (the channel); let it settle.
+wait 500
+
+# Goal: Put the workflows in the order of their names
+# Options, Sort by, Name: Zebra check goes last; then the folder's own order again.
+menu Name, Options, Sort by
+expect said ! Sorted by name
+expect list "items":["02-apple, workflow, 2 steps","03-apricot, workflow, 2 steps","Zebra check, workflow, 2 steps"]
+# Check: The list's own order comes back from the same menu
+menu The list's own order, Options, Sort by
+expect said ! Sorted by the list's own order
+expect list "items":["Zebra check, workflow, 2 steps","02-apple, workflow, 2 steps","03-apricot, workflow, 2 steps"]

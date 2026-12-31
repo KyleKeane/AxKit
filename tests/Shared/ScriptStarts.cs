@@ -5,16 +5,14 @@ namespace AxKit.TestShared;
 /// <summary>
 /// The window starts of the window scripts under tests/scripts and tests/nvda-scripts, for the check that holds what a
 /// start of an app must say: <c>StandInStartTests</c> (no script that is not live starts the real Claude Code). A line
-/// is read as the runner's <c>Run.Step</c> reads it (src/AxAutomate.Core/Run.cs): its <c>\uXXXX</c> escapes filled in
+/// is read as the runner's <c>Run.Step</c> reads it (src/AxWorkflow.Core/Run.cs): its <c>\uXXXX</c> escapes filled in
 /// as <c>ScriptLines.Filled</c> fills them, every "iffound" in front taken away, then a step "start" or "launch", its
 /// words split as Windows splits a command line (white space outside quotes, the quotes taken away). The app is
-/// resolved as <c>Dispatch.Decide</c> resolves it: a first word that is an app's verb, its present one or one it had
-/// before (<see cref="AxKit.Core.Dispatch.OfVerb"/>, which reads <see cref="AxKit.Core.Dispatch.Former"/>:
-/// <c>claude</c> and <c>chatcloud</c> alike), is that app, given by its present verb; one that
+/// resolved as <c>Dispatch.Decide</c> resolves it: a first word that is an app's verb in any case
+/// (<see cref="AxKit.Core.Dispatch.OfVerb"/>) is that app, given by its verb; one that
 /// starts with "--" (an option such as --project, or the bare --) or names a folder is axChatCloud
 /// (<see cref="AxKit.Core.Dispatch.AxChatCloud"/>); one the script made with a <c>file</c> step is a file's editor
-/// ("editor"). A path is taken for a folder unless the script made it a file, so that the check fails closed (a start
-/// by either verb is Claude Code's window). Compiled into every test project through tests/Directory.Build.props.
+/// ("editor"). A path is taken for a folder unless the script made it a file, so that the check fails closed. Compiled into every test project through tests/Directory.Build.props.
 /// </summary>
 internal static class ScriptStarts
 {

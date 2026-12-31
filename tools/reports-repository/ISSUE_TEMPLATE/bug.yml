@@ -17,13 +17,13 @@ body:
         - axTerminal
         - axFile
         - axMedia
-        - axPreview
-        - axStart
+        - axRead
+        - axOpen
         - axProcess
-        - axTask
+        - axList
         - axPass
         - axCalc
-        - axClip
+        - axClipboard
         - The bundle (install, update, the axKit menu)
     validations:
       required: true

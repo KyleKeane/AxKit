@@ -26,7 +26,7 @@ public static class TextModes
     /// <summary>Said when the mode key turns navigation mode on.</summary>
     public const string NavigationMode = "Navigation mode";
 
-    /// <summary>Said when the mode key is pressed in a text that cannot be edited at all (axChatCloud's conversation, axTerminal's terminal, axPreview's text, a notice's text); nothing changes.</summary>
+    /// <summary>Said when the mode key is pressed in a text that cannot be edited at all (axChatCloud's conversation, axTerminal's terminal, axRead's text, a notice's text); nothing changes.</summary>
     public const string ReadOnly = "Read only: there is no edit mode here";
 
     /// <summary>What the status bar adds while the focused text is in navigation mode, where the window has a status bar.</summary>

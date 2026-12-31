@@ -3,7 +3,7 @@
   Records one sentence in Windows' own voice into a small WAV file that axKit carries as a sound of its own.
 
 .DESCRIPTION
-  A key whose work is not built yet says what it will do with a recorded voice (docs/axStart/SPEC.md AS-4.4; the
+  A key whose work is not built yet says what it will do with a recorded voice (docs/axOpen/SPEC.md AS-4.4; the
   maintainer's ask of 2026-12-20: "no can you just play a stnrhesized speech wab file on thoe keypresses?"), since NVDA
   does not speak a program that is not in front. This makes such a recording once, from the sentence given: SAPI's
   default voice (the one tools\spoken-countdown.ps1 speaks with) speaks it into a file, 11,025 samples a second,

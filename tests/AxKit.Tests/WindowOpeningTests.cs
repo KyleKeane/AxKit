@@ -19,7 +19,7 @@ public sealed class WindowOpeningTests
     {
         Assert.True(WindowOpening.AtStart(AppOf(Dispatch.AxDown), [], handsOver: false));
         Assert.True(WindowOpening.AtStart(AppOf(Dispatch.AxDown), ["notes.md"], handsOver: false));
-        Assert.True(WindowOpening.AtStart(AppOf(Dispatch.AxTask), [], handsOver: false));
+        Assert.True(WindowOpening.AtStart(AppOf(Dispatch.AxList), [], handsOver: false));
         Assert.True(WindowOpening.AtStart(AppOf(Dispatch.AxChatCloud), ["--hide-on-close"], handsOver: false));
         Assert.True(WindowOpening.AtStart(AppOf(Dispatch.AxMedia), ["--new", "song.mp3"], handsOver: false));
 
@@ -34,18 +34,18 @@ public sealed class WindowOpeningTests
         // At sign-in, and a conversation kept ready in the background.
         Assert.False(WindowOpening.AtStart(AppOf(Dispatch.AxChatCloud), ["--hidden"], handsOver: false));
         Assert.False(WindowOpening.AtStart(AppOf(Dispatch.AxTemplate), ["--hidden"], handsOver: false));
-        Assert.False(WindowOpening.AtStart(AppOf(Dispatch.AxStart), ["--hidden"], handsOver: false));
+        Assert.False(WindowOpening.AtStart(AppOf(Dispatch.AxOpen), ["--hidden"], handsOver: false));
 
         // A second start that hands its paths to the open window and ends: that window plays it as it comes up.
         Assert.False(WindowOpening.AtStart(AppOf(Dispatch.AxMedia), ["song.mp3"], handsOver: true));
-        Assert.False(WindowOpening.AtStart(AppOf(Dispatch.AxPreview), ["notes.txt"], handsOver: true));
+        Assert.False(WindowOpening.AtStart(AppOf(Dispatch.AxRead), ["notes.txt"], handsOver: true));
     }
 
     [Fact]
     public void A_hotkey_window_plays_it_where_its_one_copy_is_settled()
     {
-        Assert.False(WindowOpening.AtStart(AppOf(Dispatch.AxStart), [], handsOver: false));
-        Assert.False(WindowOpening.AtStart(AppOf(Dispatch.AxClip), [], handsOver: false));
+        Assert.False(WindowOpening.AtStart(AppOf(Dispatch.AxOpen), [], handsOver: false));
+        Assert.False(WindowOpening.AtStart(AppOf(Dispatch.AxClipboard), [], handsOver: false));
         Assert.False(WindowOpening.AtStart(AppOf(Dispatch.AxHelp), [], handsOver: false));
         Assert.False(WindowOpening.AtStart(AppOf(Dispatch.AxTemplate), ["--launcher"], handsOver: false));
         Assert.False(WindowOpening.AtStart(AppOf(Dispatch.AxTemplate), ["--search", "words"], handsOver: false));
@@ -56,11 +56,11 @@ public sealed class WindowOpeningTests
     {
         Assert.True(WindowOpening.MayHandOver(AppOf(Dispatch.AxMedia), ["song.mp3"]));
         Assert.True(WindowOpening.MayHandOver(AppOf(Dispatch.AxMedia), ["--add", "song.mp3"]));
-        Assert.True(WindowOpening.MayHandOver(AppOf(Dispatch.AxPreview), ["notes.txt"]));
+        Assert.True(WindowOpening.MayHandOver(AppOf(Dispatch.AxRead), ["notes.txt"]));
         Assert.False(WindowOpening.MayHandOver(AppOf(Dispatch.AxMedia), []));
         Assert.False(WindowOpening.MayHandOver(AppOf(Dispatch.AxMedia), ["--new", "song.mp3"]));
         Assert.False(WindowOpening.MayHandOver(AppOf(Dispatch.AxDown), ["notes.md"]));
-        Assert.Equal(["axPreview", "axMedia"], Dispatch.Apps.Where(app => app.KeepsOneWindow).Select(app => app.Name));
+        Assert.Equal(["axRead", "axMedia"], Dispatch.Apps.Where(app => app.KeepsOneWindow).Select(app => app.Name));
     }
 
     /// <summary>Every app states its window's type, the one components.json gives it (ComponentsTests holds the two to each other).</summary>
@@ -68,7 +68,7 @@ public sealed class WindowOpeningTests
     public void Every_app_has_a_window_type()
     {
         Assert.All(Dispatch.Apps, app => Assert.NotNull(app.Window));
-        Assert.Equal(["axStart", "axClip", "axHelp"], Dispatch.Apps.Where(app => app.Window == WindowType.Hotkey).Select(app => app.Name));
+        Assert.Equal(["axOpen", "axClipboard", "axHelp"], Dispatch.Apps.Where(app => app.Window == WindowType.Hotkey).Select(app => app.Name));
     }
 
     /// <summary>
@@ -120,11 +120,11 @@ public sealed class WindowOpeningTests
     public void The_mark_is_played_only_where_the_new_process_will_play_its_figure()
     {
         var axCalc = Dispatch.Of(Dispatch.AxCalc);
-        var axStart = Dispatch.Of(Dispatch.AxStart);
+        var axOpen = Dispatch.Of(Dispatch.AxOpen);
 
         // What the starter asks is what the new process asks: a window app plays, a hotkey app and a hidden start do not.
         Assert.True(WindowOpening.AtStart(axCalc, [], handsOver: false));
-        Assert.False(WindowOpening.AtStart(axStart, [], handsOver: false));
+        Assert.False(WindowOpening.AtStart(axOpen, [], handsOver: false));
         Assert.False(WindowOpening.AtStart(axCalc, [WindowOpening.Hidden], handsOver: false));
         Assert.False(WindowOpening.AtStart(axCalc, [], handsOver: true));
         Assert.Equal("AXKIT_OPENING_MARK_PLAYED", WindowOpening.MarkPlayedVariable);

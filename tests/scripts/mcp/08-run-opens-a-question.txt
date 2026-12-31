@@ -42,7 +42,7 @@ expect focus 2. Yes, run it
 # NVDA a key step waits for its speech, and a third Enter that came more than that time after the second would meet the
 # question's own hold, with its sound, which is the rule working and not this check.
 quick 400 enter enter enter
-expect said axAutomate ran Clear history
+expect said axWorkflow ran Clear history
 expect state "notice":"Clear the history?"
 refuse said History cleared
 refuse said ♪ Edge

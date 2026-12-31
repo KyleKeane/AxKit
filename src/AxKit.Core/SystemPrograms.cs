@@ -103,7 +103,7 @@ public static class SystemPrograms
         }
 
         var name = Path.GetFileName(program);
-        // Security rule SR-46: A batch file started through SystemPrograms.LineFor (Claude Code's, AI help's, the registration of axKit Tools', an axTask action's) gets every argument quoted.
+        // Security rule SR-46: A batch file started through SystemPrograms.LineFor (Claude Code's, AI help's, the registration of axKit Tools', an axList action's) gets every argument quoted.
         var at = program.IndexOfAny([.. CmdNeverSafe, .. CmdOperators]);
         if (at >= 0)
         {
@@ -137,7 +137,7 @@ public static class SystemPrograms
             return new ProgramLine(program, string.Join(' ', list.Select(QuoteArgument)), null);
         }
 
-        // Security rule SR-46: A batch file started through SystemPrograms.LineFor (Claude Code's, AI help's, the registration of axKit Tools', an axTask action's) gets every argument quoted.
+        // Security rule SR-46: A batch file started through SystemPrograms.LineFor (Claude Code's, AI help's, the registration of axKit Tools', an axList action's) gets every argument quoted.
         if (BatchRefusal(program, list) is { } refusal)
         {
             return new ProgramLine(string.Empty, string.Empty, refusal);

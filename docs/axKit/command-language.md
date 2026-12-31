@@ -31,7 +31,7 @@ AX-11.12 (AI content says so), `user-workflows.md` WF-1 (names), WF-2 (the inven
   - **read**: it says or shows something and changes nothing (Say the status, Keyboard shortcuts);
   - **open**: it opens a window or a file, or moves within the window (Go to line, a recent file);
   - **change**: it changes the window's own state or the text the window holds, as Ctrl+Z undoes (Bold, a line moved
-    in axDown, a field of an axTask item);
+    in axDown, a field of an axList item);
   - **act**: it reaches outside the window: it deletes, moves, sends, starts a program, writes a file or the
     clipboard, uses the network, or its effect is in doubt; or inside the window it takes away what no Ctrl+Z brings
     back or fills what the user sends next (Clear transcript, an Undo, the editors' too though their Redo exists, a
@@ -53,11 +53,11 @@ AX-11.12 (AI content says so), `user-workflows.md` WF-1 (names), WF-2 (the inven
   live windows and never by hand (`user-workflows.md` WF-2.6 to WF-2.10): a row per command of every app, each
   with its label, menus, key, further keys, key text, mark, whether it is a key alone and whether axKit Tools may see
   it; without what is state. `window-commands.md` is the same to read, and `key-map.md` is the same by key. Held by
-  every window run (`--inventory check`) and by `tests/AxAutomate.Tests/CommandInventoryTests`.
+  every window run (`--inventory check`) and by `tests/AxWorkflow.Tests/CommandInventoryTests`.
 
 ## 2. Where an action can come from
 
-- CL-2.1 **The origins, as built.** Three are the user's own hands, two are a run's (a check's or one of axAutomate's), one is an AI's:
+- CL-2.1 **The origins, as built.** Three are the user's own hands, two are a run's (a check's or one of axWorkflow's), one is an AI's:
   1. **The key**: the user presses the command's key in the window.
   2. **The menu**: the user chooses the menu item.
   3. **The command palette** (F1 and Ctrl+Comma, `SPEC.md` AX-10): the user types words, picks a line, presses Enter.
@@ -65,14 +65,14 @@ AX-11.12 (AI content says so), `user-workflows.md` WF-1 (names), WF-2 (the inven
      key runs it now; the runner presses that key, or chooses the menu item of a command that has no key.
   5. **The automation channel's `choose`** (and its older `menu`): the runner names a menu item and the window
      clicks it. The channel exists only in a window a runner started with its secret (`AXKIT_AUTOMATION`,
-     security rule SR-35), on a desktop of its own; never in the user's windows. It ships, for axAutomate's runs:
-     a run is a test's or one of axAutomate's (condition 5, below). Decided on 2026-12-25 and not built: a test
+     security rule SR-35), on a desktop of its own; never in the user's windows. It ships, for axWorkflow's runs:
+     a run is a test's or one of axWorkflow's (condition 5, below). Decided on 2026-12-25 and not built: a test
      run that is counted as the user's hands exists only in a Test build (`SPEC.md` AX-11.17).
   6. **A program through axKit Tools**, `axkit_window_run` (`mcp.md` MC-7): an AI assistant names a command of a window, while the user's two switches are on (no client is paired, MC-6.4).
 - CL-2.2 **Not built: speech.** No origin takes spoken or typed sentences. Section 8 (e) says where it would join.
 - CL-2.3 **Tools of axKit Tools that are not a window's command**, named here so that the table is not read as covering them;
-  each keeps its own rules in `mcp.md`: `axkit_open` (opens an app on a path; axChatCloud, axTerminal and axTask on a path
-  only after the user's yes in a window, MC-6.5, MC-6.5a, MC-D12), `axkit_task_add` (adds an item to a list of the open axTask window, behind axKit
+  each keeps its own rules in `mcp.md`: `axkit_open` (opens an app on a path; axChatCloud, axTerminal and axList on a path
+  only after the user's yes in a window, MC-6.5, MC-6.5a, MC-D12), `axkit_task_add` (adds an item to a list of the open axList window, behind axKit
   Tools can control this app, said, never asked, MC-8.3) and `axkit_draft_report` (a report shown in a window's form for
   the user to send, MC-9.11). No tool offers the user a command to run (MC-9). The reading tools read and run nothing.
 - CL-2.4 **Whoever starts a command, what runs is the window's own command**: the same code the menu item runs.
@@ -155,8 +155,8 @@ The conditions:
    lists that are slow to fill (axFile's Drives, Open with). No window adds entries of its own, axFile's folder's
    files included (`SPEC.md` AX-10.5).
 5. **Only in a run.** The automation channel answers only a runner that started the window with its secret, on
-   its own desktop. The channel ships, for axAutomate's runs: a run is a test's or one of axAutomate's.
-6. **A sensitive window answers nothing through axKit Tools while its door is closed** (axClip, axPass and axChatLocal, `mcp.md`
+   its own desktop. The channel ships, for axWorkflow's runs: a run is a test's or one of axWorkflow's.
+6. **A sensitive window answers nothing through axKit Tools while its door is closed** (axClipboard, axPass and axChatLocal, `mcp.md`
    MC-4.6). Closed, their windows serve no pipe; should one be reached, it refuses: "axKit Tools are closed for axPass,
    a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools." (`McpRun.Closed`;
    asked again on the window's thread by every request it answers.) The door is opened only by the user, in that
@@ -197,7 +197,7 @@ The conditions:
   `McpRun`: the never-run apps, the switch's words, the busy rule, the question's words, the selection's identity, the
   minute after a No), `tests/AxKit.Tests/CommandPaletteTests` (an item with no mark is act; a withheld menu withholds
   everything under it from axKit Tools and nothing from the palette), `tests/AxKit.Tests/CommandMarkTests`,
-  `tests/AxAutomate.Tests/DoStepTests`, `tests/AxKit.Tests/KeyTestTests`, and the window
+  `tests/AxWorkflow.Tests/DoStepTests`, `tests/AxKit.Tests/KeyTestTests`, and the window
   scripts `tests/scripts/mcp/02-run-commands.txt`, `03-run-asks-first.txt` and `05-run-asks-in-a-list.txt`.
 - CL-3.2 **The table is a test.** One pure function answers every cell,
   `CommandGate.Decide(origin, mark, state)` (`src/AxKit.Core/CommandGate.cs`): the origin (`CommandOrigin`: Key, Menu,
@@ -236,9 +236,9 @@ Each origin, by function and file, down to the code that runs the command.
   (`CommandPalette.cs`; the lines of `CommandPalette.Entries`), and nothing else; `Palette.Find`
   (`src/AxKit.Core/Palette.cs`) gives the matches; Enter is `RunPaletteEntry`, which closes the notice and posts the
   line's action: the menu item found again if it was made anew, then `PerformClick`. From there, CL-4.2.
-- CL-4.4 **A script's `do`.** `Run.Do` (`src/AxAutomate.Core/Run.cs`) asks the window `commands data`
+- CL-4.4 **A script's `do`.** `Run.Do` (`src/AxWorkflow.Core/Run.cs`) asks the window `commands data`
   (`AutomationChannel`, `AxKitForm.CommandRows` in `AxKitForm.Commands.cs`, `CommandListing.Rows` in
-  `src/AxKit.Core/CommandListing.cs`); `DoStep.Decide` (`src/AxAutomate.Core/DoStep.cs`) resolves the name
+  `src/AxKit.Core/CommandListing.cs`); `DoStep.Decide` (`src/AxWorkflow.Core/DoStep.cs`) resolves the name
   (`CommandNames.Resolve`) and decides. A key: the runner's own `keys` step, which posts the key to the window; from
   there, CL-4.1. No key: the channel's `choose`, CL-4.5.
 - CL-4.5 **The channel's `choose`.** `AutomationChannel.Choose` (`AutomationChannel.cs`), `AxKitForm.Choose`
@@ -364,7 +364,7 @@ Each origin, by function and file, down to the code that runs the command.
   than the MCP that we give it to accomplish something in the command line"; "we should not even try to constrain
   actions since they will just happen a different way, so we better just give good paths".
 - CL-6.2 **A limit in an axKit tool is justified only when it protects something inside axKit**:
-  1. a secret axKit holds (axPass's fields, axClip's history; condition 6);
+  1. a secret axKit holds (axPass's fields, axClipboard's history; condition 6);
   2. a question meant for the user (no tool answers a notice or presses a key; condition 1);
   3. a setting that decides what is run or read (the switches of axKit Tools, AI help's folders; condition 7);
   4. the user's hands on the keyboard (conditions 2 and 10);
@@ -376,8 +376,8 @@ Each origin, by function and file, down to the code that runs the command.
   rule and a confirmation where the table asks one.
 - CL-6.4 **Good paths asked for**, each its own piece of work, 2 and 4 built, 1 and 3 not:
   1. Add an item, or make a list, in a folder the user names (today `axkit_task_add` reaches only the lists of the
-     open axTask window, MC-D12).
-  2. Built: open axTask on a folder (`axkit_open` asks the user first, MC-6.5a, since it makes the folder the top
+     open axList window, MC-D12).
+  2. Built: open axList on a folder (`axkit_open` asks the user first, MC-6.5a, since it makes the folder the top
      folder).
   3. Commands that take an argument: move to a folder, rename to a name, go to a line (today a command that needs one
      asks the user in its own notice, MC-7.7).
@@ -399,8 +399,8 @@ Each origin, by function and file, down to the code that runs the command.
   or more share, the canonical name in each app (CL-5.1) compared without regard to case, a key alone of a menu row's
   label passed over, has one mark in all of them and, among those that have a chord, one chord; or it is listed in
   `docs/axKit/command-exceptions.json` with what differs ("mark", "key", "mark and key") and its reason, written as
-  data and read by the test. Built in `src/AxAutomate.Core/CommandMeanings.cs` over the inventory (CL-1.5); held by
-  `tests/AxAutomate.Tests/CommandMeaningsTests`, which fails on a name that differs and is not listed as it differs,
+  data and read by the test. Built in `tools/AxAutomate/CommandMeanings.cs` over the inventory (CL-1.5); held by
+  `tests/AxWorkflow.Tests/CommandMeaningsTests`, which fails on a name that differs and is not listed as it differs,
   on a listed name that does not differ, and on an entry without its reason, so that a new difference is made one
   or added on purpose and the list never keeps what was made one. Made one: Select all is change in the editors, as
   every list's; axFile's File Explorer is open, as every window's; axMedia's commands that add to the queue are Add
@@ -408,7 +408,7 @@ Each origin, by function and file, down to the code that runs the command.
   the families; the others differ in what they reach (axFile's and axChatCloud's start a program or change the disk)
   or are two Windows standards under one word. **Not built: one chord, one family**
   (that a chord's command is of the kind its family says): it waits on the families being settled (CL-7.2), and would touch
-  `tools/key-map.ps1` or a test of `tests/AxAutomate.Tests`, and `key-families.json`.
+  `tools/key-map.ps1` or a test of `tests/AxWorkflow.Tests`, and `key-families.json`.
 
 ## 8. Not built, in the order to build it
 
@@ -428,7 +428,7 @@ Each origin, by function and file, down to the code that runs the command.
      whoever clicks; the keys of the whole window by `WriteKey`; an entry of a numbered list of the user's things by
      its menus and its number (CL-4.7).
   4. Built: `choose` is held by the key test (**decided on 2026-11-25**; only a run reaches it, a test's or one
-     of axAutomate's):
+     of axWorkflow's):
      `AxKitForm.Choose` asks `CommandGate.Window`. The channel's `menu` step stays unheld, since the scripts open a
      notice through it to end a key test (`tests/scripts/axDown/15-key-test.txt`).
   5. The second checks of a run through axKit Tools (CL-4.8, 2) keep their own function: their words and their order differ from the
@@ -456,7 +456,7 @@ Each origin, by function and file, down to the code that runs the command.
   Not started; what recognises the speech is not chosen.
 - (f) **A way walked and a macro run**: two planned things run a
   window's commands for the user in the window he is in, the palette walking a way through the workflow graph
-  (`workflow-graph.md` WG-6.1) and a macro of axAutomate's launcher (`docs/axAutomate/SPEC.md` AU-D4, its item). Each
+  (`workflow-graph.md` WG-6.1) and a macro of axWorkflow's launcher (`docs/axWorkflow/SPEC.md` AU-D4, its item). Each
   is an origin of `CommandGate`, written into the table of section 3 with its tests before it is built: a read or a
   change runs and is said as it runs; an act asks first, as it does through axKit Tools; a notice it meets ends it. A
   macro's steps are edges of the workflow graph, so the graph checks a macro before it runs: the place it expects to

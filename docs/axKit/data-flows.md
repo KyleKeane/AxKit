@@ -23,7 +23,7 @@ Writes:
 - app-keys, settings; personal: no.
 - theme, settings; personal: no.
 - sounds-names, settings; personal: no.
-- unreadable-settings-copy, backup; personal: possible: whatever the settings file held; an earlier axClip's copy held clipboard text, which axClip deletes (ClipSettings.RemoveCopyBeside).
+- unreadable-settings-copy, backup; personal: possible: whatever the settings file held; an earlier axClipboard's copy held clipboard text, which axClipboard deletes (ClipSettings.RemoveCopyBeside).
 - consent, consent; personal: yes: the paths of the folders and repositories agreed to, and the marks of what was agreed.
 - reports, report; personal: yes: the report's text as the user wrote it, and what he chose to add.
 - reports-settings, settings; personal: possible: the reporter id, a random number that names no one.
@@ -36,21 +36,21 @@ Writes:
 - updates, cache; personal: no.
 - old-program-files, program; personal: no.
 - store-first-start, program; personal: no: the version.
-- earlier-folders, program; personal: yes: the user's settings, lists and Claude's folder, moved whole.
+- earlier-folders, program; personal: yes: the user's settings and Claude's folder, moved whole.
 
 Reaches:
 
 - GitHub, network: the update check as a window starts, while Options, Check for updates at start is on, and at Help, Check for updates; the release's zip and its signature only when the user chooses Update; a report and the block list only when the user sends a report (F4, then Send or Ctrl+Enter), the unsent ones with it and when Your reports opens, never at a window's start.
 - Claude Code, program: at the user's question to AI help (Shift+F1) in a window that offers it, every window but axChatLocal's; at Add axKit to Claude Code (axKit menu, axKit Tools); in axChatCloud as a session starts, for its check of the sign-in and at the user's Sign in; axHelp's conversation is an axChatCloud window.
 - Installers, program: only when the user chooses Install it now in the notice of a missing program: Claude Code for AI help in any window and for axChatCloud, KeePassXC for axPass, PowerShell 7 or Git for Git Bash for axTerminal, llama.cpp for axChatLocal (AX-2.9).
-- Windows, program: at the user's command: a link opened in the browser, Show in File Explorer, Windows' Open with, the Store's page or Windows' Startup apps page in the Store's copy, the installer script of an update the user chose; in axFile, a file opened, Properties and the Windows menu; in axPreview, Open with Windows default and the text of a picture; in axProcess, a service the user starts.
-- axKit, program: a new window at the user's command (the axKit menu, the Window menu, axFile's Open with axKit apps and access layers) or at an AI assistant's axkit_open; the restart after an update; the background apps at the first start of the Store's copy; in axAutomate, the windows and the server of axKit Tools of a workflow's run, on the run's own desktop.
+- Windows, program: at the user's command: a link opened in the browser, Show in File Explorer, Windows' Open with, the Store's page or Windows' Startup apps page in the Store's copy, the installer script of an update the user chose; in axFile, a file opened, Properties and the Windows menu; in axRead, Open with Windows default and the text of a picture; in axProcess, a service the user starts.
+- axKit, program: a new window at the user's command (the axKit menu, the Window menu, axFile's Open with axKit apps and access layers) or at an AI assistant's axkit_open; the restart after an update; the background apps at the first start of the Store's copy; in axWorkflow, the windows and the server of axKit Tools of a workflow's run, on the run's own desktop.
 - axKit Tools, pipe: only while the user has opened axKit Tools to the app (axKit menu, axKit Tools): the window's pipe answers the server an AI assistant started; a sensitive app's window only after the user opened that window in it.
-- Test automation, pipe: only in an automated run (axAutomate's F5 or tools/AxAutomate), never in normal use: each window of the run opens its pipe, and axAutomate connects to it.
+- Test automation, pipe: only in an automated run (axWorkflow's F5 or tools/AxAutomate), never in normal use: each window of the run opens its pipe, and axWorkflow connects to it.
 
-## axStart
+## axOpen
 
-Its own page: `docs/axStart/data-flow.md`.
+Its own page: `docs/axOpen/data-flow.md`.
 
 Writes, listed by its name (and what every app writes):
 
@@ -58,7 +58,7 @@ Writes, listed by its name (and what every app writes):
 
 Reaches, listed by its name (and what every app reaches):
 
-- User programs, program: only the program the user picks: in axFile one the user added to Open with, on the selected entries; in axStart the one the user chooses to start.
+- User programs, program: only the program the user picks: in axFile one the user added to Open with, on the selected entries; in axOpen the one the user chooses to start.
 
 ## axFile
 
@@ -70,12 +70,12 @@ Writes, listed by its name (and what every app writes):
 
 Reaches, listed by its name (and what every app reaches):
 
-- Windows, program: at the user's command: a link opened in the browser, Show in File Explorer, Windows' Open with, the Store's page or Windows' Startup apps page in the Store's copy, the installer script of an update the user chose; in axFile, a file opened, Properties and the Windows menu; in axPreview, Open with Windows default and the text of a picture; in axProcess, a service the user starts.
-- User programs, program: only the program the user picks: in axFile one the user added to Open with, on the selected entries; in axStart the one the user chooses to start.
+- Windows, program: at the user's command: a link opened in the browser, Show in File Explorer, Windows' Open with, the Store's page or Windows' Startup apps page in the Store's copy, the installer script of an update the user chose; in axFile, a file opened, Properties and the Windows menu; in axRead, Open with Windows default and the text of a picture; in axProcess, a service the user starts.
+- User programs, program: only the program the user picks: in axFile one the user added to Open with, on the selected entries; in axOpen the one the user chooses to start.
 
-## axClip
+## axClipboard
 
-Its own page: `docs/axClip/data-flow.md`.
+Its own page: `docs/axClipboard/data-flow.md`.
 
 Writes, listed by its name (and what every app writes):
 
@@ -116,9 +116,9 @@ Writes, listed by its name (and what every app writes):
 
 Reaches nothing listed by its name: only what every app reaches.
 
-## axPreview
+## axRead
 
-Its own page: `docs/axPreview/data-flow.md`.
+Its own page: `docs/axRead/data-flow.md`.
 
 Writes, listed by its name (and what every app writes):
 
@@ -127,7 +127,7 @@ Writes, listed by its name (and what every app writes):
 
 Reaches, listed by its name (and what every app reaches):
 
-- Windows, program: at the user's command: a link opened in the browser, Show in File Explorer, Windows' Open with, the Store's page or Windows' Startup apps page in the Store's copy, the installer script of an update the user chose; in axFile, a file opened, Properties and the Windows menu; in axPreview, Open with Windows default and the text of a picture; in axProcess, a service the user starts.
+- Windows, program: at the user's command: a link opened in the browser, Show in File Explorer, Windows' Open with, the Store's page or Windows' Startup apps page in the Store's copy, the installer script of an update the user chose; in axFile, a file opened, Properties and the Windows menu; in axRead, Open with Windows default and the text of a picture; in axProcess, a service the user starts.
 
 ## axMedia
 
@@ -137,9 +137,9 @@ Writes nothing listed by its name: only what every app writes.
 
 Reaches nothing listed by its name: only what every app reaches.
 
-## axTask
+## axList
 
-Its own page: `docs/axTask/data-flow.md`.
+Its own page: `docs/axList/data-flow.md`.
 
 Writes, listed by its name (and what every app writes):
 
@@ -171,11 +171,11 @@ Writes, listed by its name (and what every app writes):
 
 Reaches, listed by its name (and what every app reaches):
 
-- Windows, program: at the user's command: a link opened in the browser, Show in File Explorer, Windows' Open with, the Store's page or Windows' Startup apps page in the Store's copy, the installer script of an update the user chose; in axFile, a file opened, Properties and the Windows menu; in axPreview, Open with Windows default and the text of a picture; in axProcess, a service the user starts.
+- Windows, program: at the user's command: a link opened in the browser, Show in File Explorer, Windows' Open with, the Store's page or Windows' Startup apps page in the Store's copy, the installer script of an update the user chose; in axFile, a file opened, Properties and the Windows menu; in axRead, Open with Windows default and the text of a picture; in axProcess, a service the user starts.
 
-## axAutomate
+## axWorkflow
 
-Its own page: `docs/axAutomate/data-flow.md`.
+Its own page: `docs/axWorkflow/data-flow.md`.
 
 Writes, listed by its name (and what every app writes):
 
@@ -185,9 +185,9 @@ Writes, listed by its name (and what every app writes):
 
 Reaches, listed by its name (and what every app reaches):
 
-- axKit, program: a new window at the user's command (the axKit menu, the Window menu, axFile's Open with axKit apps and access layers) or at an AI assistant's axkit_open; the restart after an update; the background apps at the first start of the Store's copy; in axAutomate, the windows and the server of axKit Tools of a workflow's run, on the run's own desktop.
-- Workflow commands, program: only in a workflow's run step, when the user runs a workflow in axAutomate (F5) or with tools/AxAutomate.
-- Test automation, pipe: only in an automated run (axAutomate's F5 or tools/AxAutomate), never in normal use: each window of the run opens its pipe, and axAutomate connects to it.
+- axKit, program: a new window at the user's command (the axKit menu, the Window menu, axFile's Open with axKit apps and access layers) or at an AI assistant's axkit_open; the restart after an update; the background apps at the first start of the Store's copy; in axWorkflow, the windows and the server of axKit Tools of a workflow's run, on the run's own desktop.
+- Workflow commands, program: only in a workflow's run step, when the user runs a workflow in axWorkflow (F5) or with tools/AxAutomate.
+- Test automation, pipe: only in an automated run (axWorkflow's F5 or tools/AxAutomate), never in normal use: each window of the run opens its pipe, and axWorkflow connects to it.
 
 ## axTerminal
 
@@ -285,7 +285,7 @@ Reaches, listed by its name (and what every app reaches):
 | app-keys | settings | every app | no |
 | theme | settings | every app | no |
 | sounds-names | settings | every app | no |
-| unreadable-settings-copy | backup | every app | possible: whatever the settings file held; an earlier axClip's copy held clipboard text, which axClip deletes (ClipSettings.RemoveCopyBeside) |
+| unreadable-settings-copy | backup | every app | possible: whatever the settings file held; an earlier axClipboard's copy held clipboard text, which axClipboard deletes (ClipSettings.RemoveCopyBeside) |
 | consent | consent | every app | yes: the paths of the folders and repositories agreed to, and the marks of what was agreed |
 | reports | report | every app | yes: the report's text as the user wrote it, and what he chose to add |
 | reports-settings | settings | every app | possible: the reporter id, a random number that names no one |
@@ -298,10 +298,10 @@ Reaches, listed by its name (and what every app reaches):
 | chat-model | cache | axChatLocal | no |
 | saved-as-text | user-content | axCalc, axChatLocal, axTerminal, axChatCloud | yes: what the window showed |
 | text-documents | user-content | axDown, axJSON | yes: the user's document |
-| item-lists | user-content | axTask, axTemplate | yes: the user's tasks, notes and templates |
-| list-history | user-content | axTask | yes: the values of the items as they changed |
+| item-lists | user-content | axList, axTemplate | yes: the user's tasks, notes and templates |
+| list-history | user-content | axList | yes: the values of the items as they changed |
 | list-copies | backup | every app | yes: the list's items as they were |
-| approval-key | key | axTask | yes: a secret, the private half encrypted with the approval passphrase (AES-GCM, PBKDF2) |
+| approval-key | key | axList | yes: a secret, the private half encrypted with the approval passphrase (AES-GCM, PBKDF2) |
 | pass-database | user-content | axPass | yes: an existing file the user chose to write over |
 | pass-backups | backup | axPass | yes: the database, encrypted by KeePass as it was |
 | user-files | user-content | axFile | yes: the user's files |
@@ -310,17 +310,17 @@ Reaches, listed by its name (and what every app reaches):
 | screenshots | user-content | axHelp | yes: what was on the screen |
 | recordings | recording | axTerminal, axChatCloud | yes: everything the console showed, account details and paths among it |
 | claude-code-files | temporary | every app | no: the path of the program file |
-| workflow-runs | temporary | axAutomate | possible: what a workflow's own steps write |
-| failed-workflow-logs | temporary | axAutomate | no: the logs of a run's own windows, never the user's |
-| clipboard-picture | temporary | axDown, axJSON, axPreview | yes: whatever the picture shows |
+| workflow-runs | temporary | axWorkflow | possible: what a workflow's own steps write |
+| failed-workflow-logs | temporary | axWorkflow | no: the logs of a run's own windows, never the user's |
+| clipboard-picture | temporary | axDown, axJSON, axRead | yes: whatever the picture shows |
 | tools-last-result | temporary | axMCP | possible: whatever the server's tool answered |
-| preview-script | cache | axPreview | no |
+| preview-script | cache | axRead | no |
 | updates | cache | every app | no |
 | old-program-files | program | every app | no |
 | store-first-start | program | every app | no: the version |
-| earlier-folders | program | every app | yes: the user's settings, lists and Claude's folder, moved whole |
-| sign-in-start | registry | axStart, axClip, axHelp, axTemplate | no: the program file's path |
-| run-registry-stand-in | registry | axAutomate | no: a stand-in of the run's own |
+| earlier-folders | program | every app | yes: the user's settings and Claude's folder, moved whole |
+| sign-in-start | registry | axOpen, axClipboard, axHelp, axTemplate | no: the program file's path |
+| run-registry-stand-in | registry | axWorkflow | no: a stand-in of the run's own |
 | startup-entries | registry | axProcess | no |
 
 ## Each target and its apps
@@ -339,13 +339,13 @@ The rules that guard each flow are those of `docs/axKit/security.json`, each wit
 | Windows Firewall | program | axChatLocal | only when the user chooses Add the rule now, Windows asking for administrator rights as its settings have it; never unasked and never in a test run (CH-10.6). | SR-79 |
 | MCP servers | program | axMCP | only when the user starts a server in axMCP, after the user's consent for that server (AX-11.4). | SR-20, SR-47, SR-80, SR-113 |
 | Installers | program | every app | only when the user chooses Install it now in the notice of a missing program: Claude Code for AI help in any window and for axChatCloud, KeePassXC for axPass, PowerShell 7 or Git for Git Bash for axTerminal, llama.cpp for axChatLocal (AX-2.9). | SR-17, SR-48, SR-69 |
-| Windows | program | every app, axFile, axPreview, axProcess | at the user's command: a link opened in the browser, Show in File Explorer, Windows' Open with, the Store's page or Windows' Startup apps page in the Store's copy, the installer script of an update the user chose; in axFile, a file opened, Properties and the Windows menu; in axPreview, Open with Windows default and the text of a picture; in axProcess, a service the user starts. | SR-5, SR-17, SR-23, SR-71 |
-| User programs | program | axFile, axStart | only the program the user picks: in axFile one the user added to Open with, on the selected entries; in axStart the one the user chooses to start. | SR-17, SR-45, SR-47 |
-| List actions | program | axTask | only when the user runs an action of a list, asked about before its first run on this computer and after every change of the action, Cancel the default answer (TK-7a). | SR-46, SR-62, SR-63, SR-64, SR-66 |
-| axKit | program | every app, axAutomate | a new window at the user's command (the axKit menu, the Window menu, axFile's Open with axKit apps and access layers) or at an AI assistant's axkit_open; the restart after an update; the background apps at the first start of the Store's copy; in axAutomate, the windows and the server of axKit Tools of a workflow's run, on the run's own desktop. | SR-5, SR-6, SR-29, SR-105, SR-116 |
+| Windows | program | every app, axFile, axRead, axProcess | at the user's command: a link opened in the browser, Show in File Explorer, Windows' Open with, the Store's page or Windows' Startup apps page in the Store's copy, the installer script of an update the user chose; in axFile, a file opened, Properties and the Windows menu; in axRead, Open with Windows default and the text of a picture; in axProcess, a service the user starts. | SR-5, SR-17, SR-23, SR-71 |
+| User programs | program | axFile, axOpen | only the program the user picks: in axFile one the user added to Open with, on the selected entries; in axOpen the one the user chooses to start. | SR-17, SR-45, SR-47 |
+| List actions | program | axList | only when the user runs an action of a list, asked about before its first run on this computer and after every change of the action, Cancel the default answer (TK-7a). | SR-46, SR-62, SR-63, SR-64, SR-66 |
+| axKit | program | every app, axWorkflow | a new window at the user's command (the axKit menu, the Window menu, axFile's Open with axKit apps and access layers) or at an AI assistant's axkit_open; the restart after an update; the background apps at the first start of the Store's copy; in axWorkflow, the windows and the server of axKit Tools of a workflow's run, on the run's own desktop. | SR-5, SR-6, SR-29, SR-105, SR-116 |
 | axKit Tools | pipe | every app | only while the user has opened axKit Tools to the app (axKit menu, axKit Tools): the window's pipe answers the server an AI assistant started; a sensitive app's window only after the user opened that window in it. | SR-1, SR-3, SR-7, SR-30, SR-31, SR-106, SR-110, SR-111 |
-| Workflow commands | program | axAutomate | only in a workflow's run step, when the user runs a workflow in axAutomate (F5) or with tools/AxAutomate. | SR-67, SR-68, SR-108 |
-| Test automation | pipe | every app, axAutomate | only in an automated run (axAutomate's F5 or tools/AxAutomate), never in normal use: each window of the run opens its pipe, and axAutomate connects to it. | SR-30, SR-35 |
+| Workflow commands | program | axWorkflow | only in a workflow's run step, when the user runs a workflow in axWorkflow (F5) or with tools/AxAutomate. | SR-67, SR-68, SR-108 |
+| Test automation | pipe | every app, axWorkflow | only in an automated run (axWorkflow's F5 or tools/AxAutomate), never in normal use: each window of the run opens its pipe, and axWorkflow connects to it. | SR-30, SR-35 |
 
 ## The same as a picture
 
@@ -355,17 +355,17 @@ say. A box with round ends is something reached outside axKit, a drum a place wr
 ```mermaid
 flowchart LR
     all["every app"]
-    a1["axStart"]
+    a1["axOpen"]
     a2["axFile"]
-    a3["axClip"]
+    a3["axClipboard"]
     a4["axTemplate"]
     a5["axDown"]
     a6["axJSON"]
-    a7["axPreview"]
-    a9["axTask"]
+    a7["axRead"]
+    a9["axList"]
     a10["axCalc"]
     a11["axProcess"]
-    a12["axAutomate"]
+    a12["axWorkflow"]
     a13["axTerminal"]
     a14["axPass"]
     a15["axChatCloud"]

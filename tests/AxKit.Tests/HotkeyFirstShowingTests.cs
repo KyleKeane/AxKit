@@ -6,7 +6,7 @@ using AxKit.TestShared;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The first showing of a hotkey window after a hidden start (docs/axStart/SPEC.md AS-1.1, AS-4.1; the maintainer's
+/// The first showing of a hotkey window after a hidden start (docs/axOpen/SPEC.md AS-1.1, AS-4.1; the maintainer's
 /// reports of 2026-12-15 and 2026-12-19: after a start with --hidden, the first press of the hotkey showed the window
 /// and NVDA said nothing; the log had a "Shown" with no "Activated" after it, and every later one had). A window of the
 /// test's own on <see cref="HotkeyForm"/>, started as <c>--hidden</c> starts it (<c>Application.Run</c>, whose first
@@ -32,7 +32,7 @@ public sealed class HotkeyFirstShowingTests
     /// event only while the control's window belongs to the window in front or its top window is always on top (NVDA's
     /// <c>eventHandler.shouldAcceptEvent</c>). The other, the window in front as the focus came, is what the order of
     /// <c>ShowWindowInFront</c> gives (shown without an activation, then the front taken); it cannot be asked here,
-    /// where no window is ever in front, and is heard by tests/nvda-scripts/axStart-first-showing.txt.
+    /// where no window is ever in front, and is heard by tests/nvda-scripts/axOpen-first-showing.txt.
     /// </summary>
     private sealed record Showing(bool ActivatedByWindows, bool ActivatedEvent, bool ActiveWindow, bool FocusInField, bool OnTopAsTheFocusCame);
 
@@ -56,7 +56,7 @@ public sealed class HotkeyFirstShowingTests
                     // The program in front as the app starts hidden, which the front goes back to as the window hides.
                     using var behind = new Form { ShowInTaskbar = false, Text = "The program in front", StartPosition = FormStartPosition.Manual, Bounds = new Rectangle(0, 0, 300, 200) };
                     behind.Show();
-                    using var window = new ProbeWindow(Path.Combine(folder.Path, "axStart.json"), trace);
+                    using var window = new ProbeWindow(Path.Combine(folder.Path, "axOpen.json"), trace);
                     // Each showing read once the hotkey's messages have all been handled: the thread's first idle after it.
                     EventHandler settled = (_, _) => window.TakeShowingOnceHandled(showings);
                     Application.Idle += settled;
@@ -131,9 +131,9 @@ public sealed class HotkeyFirstShowingTests
         private bool _hotkeyHandled;
 
         public ProbeWindow(string settingsPath, List<string> trace)
-            // An app of Dispatch.Apps by name, as the window base asks (axStart: not sensitive, no door to open). Its Start
+            // An app of Dispatch.Apps by name, as the window base asks (axOpen: not sensitive, no door to open). Its Start
             // with Windows is on, which in a process that is not the installed program writes nothing (SignInStart.Apply).
-            : base("axStart", new ProbeSettings(), settingsPath, null, hidden: true)
+            : base("axOpen", new ProbeSettings(), settingsPath, null, hidden: true)
         {
             _trace = trace;
             SearchField.AccessibleName = "Search the probe";

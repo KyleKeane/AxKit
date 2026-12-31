@@ -65,17 +65,17 @@ foreach ($page in 'README.md', 'CHANGELOG.md', 'PRIVACY.md', 'NOTICE.md', 'GOVER
 }
 Copy-Item (Join-Path $root 'docs\axKit\README.md') (Join-Path $demo 'axKit guide.md')
 & (Join-Path $root 'manual_tests\prepare.ps1') axjson | Out-Null
-& (Join-Path $root 'manual_tests\prepare.ps1') axtask | Out-Null
+& (Join-Path $root 'manual_tests\prepare.ps1') axlist | Out-Null
 $json = Get-ChildItem (Join-Path $root 'manual_tests\axJSON') -Filter '*.json' -File | Sort-Object Length -Descending | Select-Object -First 1
 if ($json) { Copy-Item $json.FullName $demo; $jsonName = $json.Name } else { $jsonName = 'global.json' }
-Copy-Item (Join-Path $root 'manual_tests\axTask\*') (Join-Path $demo 'Tasks') -Recurse -Force
+Copy-Item (Join-Path $root 'manual_tests\axList\*') (Join-Path $demo 'Tasks') -Recurse -Force
 # The access layer's shot takes the demo folder, never the repository, which is the maintainer's folder.
 
 # One shot per line: the file's number and name, the verb, the argument, and the seconds to wait for the window to settle.
 $shots = @(
     @{ Name = '1-axdown'; Verb = 'down'; Argument = (Join-Path $demo 'axKit guide.md'); Settle = 3 },
     @{ Name = '2-axfile'; Verb = 'file'; Argument = $demo; Settle = 3 },
-    @{ Name = '3-axtask'; Verb = 'task'; Argument = (Join-Path $demo 'Tasks'); Settle = 3 },
+    @{ Name = '3-axlist'; Verb = 'list'; Argument = (Join-Path $demo 'Tasks'); Settle = 3 },
     @{ Name = '4-axjson'; Verb = 'json'; Argument = (Join-Path $demo $jsonName); Settle = 3 },
     @{ Name = '5-axcalc'; Verb = 'calc'; Argument = ''; Settle = 3 },
     @{ Name = '6-axprocess'; Verb = 'process'; Argument = ''; Settle = 5 }

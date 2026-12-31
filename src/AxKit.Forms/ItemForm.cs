@@ -28,7 +28,7 @@ public sealed record ItemDetail(string Name, string? Key, ItemDocument? Document
 /// app's own, so that the app's come first), the detail pane filled silently for the selection, and every field
 /// command with its notices (<c>ItemForm.Fields.cs</c>). The app fills in what a level holds (<see cref="ReadLevel"/>),
 /// how it goes in and out of a list, what the detail pane shows, and how a change is saved (<see cref="SaveFields"/>):
-/// a file for axTask, the KeePassXC tool for axPass.
+/// a file for axList, the KeePassXC tool for axPass.
 /// </summary>
 public abstract partial class ItemForm : AxKitForm
 {
@@ -184,7 +184,7 @@ public abstract partial class ItemForm : AxKitForm
     /// <summary>Why a typed name is refused for the row, said through the window base's Refuse with the box kept open; null when it is fine.</summary>
     protected virtual string? RefusedName(ItemRow row, string name) => null;
 
-    /// <summary>The row renamed to a name <see cref="RefusedName"/> took, once the box has closed; an item's rename by default, as its Title field's (axTask renames a list its own way).</summary>
+    /// <summary>The row renamed to a name <see cref="RefusedName"/> took, once the box has closed; an item's rename by default, as its Title field's (axList renames a list its own way).</summary>
     protected virtual void RenameTo(ItemRow row, string name) => RenameItem(row, name);
 
     /// <summary>Delete in the navigator (IA-D4).</summary>
@@ -214,7 +214,7 @@ public abstract partial class ItemForm : AxKitForm
 
     /// <summary>
     /// The bar's Context menu (AX-9.11) over the app's three menus of what acts on the selection, which are never placed
-    /// on the bar: a list's (axTask's List, axPass's Group, axMCP's Server), an item's (Item, Entry) and a field's.
+    /// on the bar: a list's (axList's List, axPass's Group, axMCP's Server), an item's (Item, Entry) and a field's.
     /// Context holds the field's in the detail pane, the item's or the list's in the navigator; made once, with the bar.
     /// </summary>
     protected ToolStripMenuItem CreateContextMenu(ToolStripMenuItem list, ToolStripMenuItem item, ToolStripMenuItem field)
@@ -307,7 +307,7 @@ public abstract partial class ItemForm : AxKitForm
     /// <summary>
     /// Ctrl+N, F2 and Delete in the detail pane of fields: keys with no command there, which play the sound of
     /// one (the maintainer's decision of 2026-11-23, "Remove the keys there"). Which fields an item has is its
-    /// list's configuration in axTask and the program's own in axPass, axMCP and axAutomate. A key the app gave a
+    /// list's configuration in axList and the program's own in axPass, axMCP and axWorkflow. A key the app gave a
     /// command of its own there never reaches this: the commands run first.
     /// </summary>
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
@@ -333,11 +333,11 @@ public abstract partial class ItemForm : AxKitForm
     /// Whether the app's navigator has a selection of several rows (AX-8.16): the keys of
     /// <see cref="SelectionKeys"/> are the window's commands then, and the app's commands that can act on several
     /// things ask <see cref="Selection"/> for what is selected. No by default: an app says yes once its commands
-    /// act on a selection, so that nothing is ever selected that a command then passes by. axTask does.
+    /// act on a selection, so that nothing is ever selected that a command then passes by. axList does.
     /// </summary>
     protected virtual bool HasSelection => false;
 
-    /// <summary>Whether a row can be selected, in an app that <see cref="HasSelection"/>: a heading never can; the app says which of the others (axTask: an item, not a list).</summary>
+    /// <summary>Whether a row can be selected, in an app that <see cref="HasSelection"/>: a heading never can; the app says which of the others (axList: an item, not a list).</summary>
     protected virtual bool CanSelectRow(ItemRow row) => true;
 
     /// <summary>
@@ -568,7 +568,7 @@ public abstract partial class ItemForm : AxKitForm
 
     /// <summary>
     /// The level shown, for <see cref="McpTarget"/>: the status bar's place by default; an app whose place can change
-    /// under a refill off the user's command (axTask's counts of found lists) names the level by its state instead, so
+    /// under a refill off the user's command (axList's counts of found lists) names the level by its state instead, so
     /// that a Run is never refused for a selection that did not change.
     /// </summary>
     protected virtual string LevelIdentity() => _placeLabel.Text ?? "";
@@ -760,7 +760,7 @@ public abstract partial class ItemForm : AxKitForm
     private void AddSharedKeys()
     {
         // A shared key the app gave to a command of its own that acts anywhere is the app's: the shared command
-        // would never run, and is not listed (framework FW-4.7; the F5 case of axAutomate, made general).
+        // would never run, and is not listed (framework FW-4.7; the F5 case of axWorkflow, made general).
         // A key the app has no use for (KeysWithoutUse) is no command of the window either. And a key the app gave
         // to a command of its own in the very place the shared command acts (the same condition: axFile's own
         // Enter, Delete and F2 with InNavigator) is the app's too (KeyTakenWhere).
@@ -780,7 +780,7 @@ public abstract partial class ItemForm : AxKitForm
         // Act, as the item windows' Undo items are (mcp.md MC-7.0): an item window has no redo. A key alone, which no tool
         // reaches; a window's menu item for it states its own mark.
         Shared(KeyKind.Acts, new Command("Undo", ItemKeys.Undo, Undo) { When = NotRenaming, Mark = CommandMark.Act });
-        // Not where the app gave F5 to a command of its own (axAutomate runs with it, AU-D8): its menu's Refresh is the command there.
+        // Not where the app gave F5 to a command of its own (axWorkflow runs with it, AU-D8): its menu's Refresh is the command there.
         if (!KeyTaken(ItemKeys.Refresh))
         {
             Shared(KeyKind.Reads, new Command("Refresh", ItemKeys.Refresh, () => Refresh(announce: true)) { When = NotRenaming, Mark = CommandMark.Read });
@@ -1004,7 +1004,7 @@ public abstract partial class ItemForm : AxKitForm
     });
 
     /// <summary>
-    /// A new item's title typed in the list itself (axTask TK-4.3; the maintainer's ask of 2026-11-22: "adding an item
+    /// A new item's title typed in the list itself (axList TK-4.3; the maintainer's ask of 2026-11-22: "adding an item
     /// should just happen in line in the same way editing the title does with f2"): a row "New item" at the top or the
     /// bottom of the rows, the rename box over it, empty, named "Title of the new item". Enter with a title calls
     /// <paramref name="made"/>, which writes the item and fills the level; Escape, or the focus leaving the box, takes
@@ -1145,7 +1145,7 @@ public abstract partial class ItemForm : AxKitForm
 
     private void OpenList(ItemRow row)
     {
-        // A navigator entering a list whose key is a place on the disk (a folder of axFile's, of axTask's lists) asks the
+        // A navigator entering a list whose key is a place on the disk (a folder of axFile's, of axList's lists) asks the
         // judgement first in a run through axKit Tools: a place no tool reaches is refused, the door says why, and the
         // level stays (docs/axKit/mcp.md MC-7.0).
         if (Path.IsPathFullyQualified(row.Key) && ToolDoor.PathCheck(row.Key) is not null)
@@ -1157,7 +1157,7 @@ public abstract partial class ItemForm : AxKitForm
         {
             // A list that cannot be gone into (axMCP's remote server, MP-1.4; axPass's groups of one name, PW-6.9):
             // refused, the refused sound and the reason, the level as it was; the app never raises the sound itself.
-            // An empty reason: the app has said or asked something itself (axTask's question before a list of the
+            // An empty reason: the app has said or asked something itself (axList's question before a list of the
             // earlier format is converted).
             if (why.Length > 0)
             {
@@ -1180,13 +1180,13 @@ public abstract partial class ItemForm : AxKitForm
     }
 
     /// <summary>
-    /// The key of the row a list just gone into opens on, said with the level as the first row is (axTask's row the list
+    /// The key of the row a list just gone into opens on, said with the level as the first row is (axList's row the list
     /// was left on, TK-4.5c); null, the default, and a key no row has open it on its first row.
     /// </summary>
     protected virtual string? RowToOpenOn() => null;
 
     /// <summary>
-    /// A sentence the app has to say of the list just gone into, said after the level in the same announcement (axTask's
+    /// A sentence the app has to say of the list just gone into, said after the level in the same announcement (axList's
     /// "2 items are due", TK-4.12); null, the default, says nothing more.
     /// </summary>
     protected virtual string? OpenedNote() => null;
@@ -1307,7 +1307,7 @@ public abstract partial class ItemForm : AxKitForm
     private void SetLevelTitle(Opened? title) => SetTitle(title);
 
     /// <summary>
-    /// The status bar's second part alone, for a state that changes while the level stays (axTask's "Running" and
+    /// The status bar's second part alone, for a state that changes while the level stays (axList's "Running" and
     /// an action's name, forms-framework.md AF-7.6): nothing read again, nothing said.
     /// </summary>
     protected void SetPlace(string place)
@@ -1317,7 +1317,7 @@ public abstract partial class ItemForm : AxKitForm
     }
 
     /// <summary>
-    /// The level read again for something that changed off the user's command (axTask's projects found, TK-7b.2): when
+    /// The level read again for something that changed off the user's command (axList's projects found, TK-7b.2): when
     /// the same rows are there by key, only the words of the rows that changed are rewritten in place and the selection
     /// stays, so that NVDA has nothing to read again; when rows came or went around the selected row, which stays, and
     /// the rows that stay keep their order, those rows are removed and inserted in place (<see cref="AxKitList.Patch"/>)

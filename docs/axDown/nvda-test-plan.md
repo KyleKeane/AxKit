@@ -33,14 +33,14 @@ letter), and a `long.md` with headings and lines longer than the window.
 5a. New line said (AD-2.8, bundle AX-7.8; `tests/scripts/axDown/12-say-new-line.txt`). At the end of a line, type a
    word and press Enter: NVDA says the word, then "new line". Enter in the middle of a line: "new line". Options,
    Text, Say new line: "Say new line, not checked"; Enter makes a line and nothing is said. Again: "Say new line, checked", and
-   Enter says "new line" again. Arrow keys say nothing of it. In an item app's long text field (axTask, a list's
+   Enter says "new line" again. Arrow keys say nothing of it. In an item app's long text field (axList, a list's
    Notes), Enter says "new line"; Tab, then Enter on Save keeps the text and says no "new line". In axTerminal,
    Shift+Enter in the command field says "new line" and Enter, which runs the command, does not.
 5b. Heading sound (bundle AX-7.9; `tests/scripts/axDown/13-heading-sound.txt`). In a Markdown file, Down onto a
    heading's line: a short rising sound, then NVDA reads the heading; Down off it, and onto a plain line: no sound.
    Ctrl+Home onto a first-line heading and the heading jumps (Navigation, Next, Heading): the sound first. A `#` line in a
    fenced code block: no sound. A title underlined with `===` or `---` (`tests/scripts/axDown/22-setext-headings.txt`): the sound on the title's line, none on the underline. A long heading wrapped over two rows sounds once. Options, Text, Sound on headings:
-   "Sound on headings, not checked", and Down onto a heading is silent; again: "Sound on headings, checked". In axPreview the same on
+   "Sound on headings, not checked", and Down onto a heading is silent; again: "Sound on headings, checked". In axRead the same on
    a Markdown file, and in any notice's text (Help, Keyboard shortcuts) h and Down onto a heading line. By ear: is the sound over before NVDA
    starts, and does it carry over speech at your rate?
 6. Undo and redo (AD-2.5). Type a word, wait two seconds, type another: Ctrl+Z removes the second word only, Ctrl+Z

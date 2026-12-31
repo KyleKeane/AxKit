@@ -89,7 +89,7 @@ public static class EventPresenter
         EventKind.FieldEntered => [EventSound.FieldOpen],
         EventKind.TextEntered => [EventSound.TextOpen],
         EventKind.Failed => [EventSound.Notice],
-        // The key whose work is not built yet (axStart AS-4.4): a recorded voice that says what it will do, the
+        // The key whose work is not built yet (axOpen AS-4.4): a recorded voice that says what it will do, the
         // maintainer's ask of 2026-12-20 ("can you just play a synthesized speech wav file on those keypresses?").
         EventKind.AutomationSoon => [EventSound.AutomationSoon],
 

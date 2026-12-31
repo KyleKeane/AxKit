@@ -5,7 +5,7 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// A secret on the clipboard (security rule SR-83; axPass PW-5.4): the text with the marks password managers set, which Windows
-/// clipboard history (Windows+V), the cloud clipboard and clipboard monitors such as axClip honour by keeping no
+/// clipboard history (Windows+V), the cloud clipboard and clipboard monitors such as axClipboard honour by keeping no
 /// copy: <c>ExcludeClipboardContentFromMonitorProcessing</c>, <c>CanIncludeInClipboardHistory</c> 0,
 /// <c>CanUploadToCloudClipboard</c> 0 and the older <c>Clipboard Viewer Ignore</c>, named once in
 /// <see cref="ClipboardFormats"/>. <see cref="ClearIfUnchanged"/>
@@ -79,7 +79,7 @@ public static class PrivateClipboard
         }
     }
 
-    /// <summary>Whether the clipboard carries one of <see cref="ClipboardFormats.Excluding"/> now; asked without opening the clipboard (axClip's window and <see cref="HoldsPrivateCopy"/>).</summary>
+    /// <summary>Whether the clipboard carries one of <see cref="ClipboardFormats.Excluding"/> now; asked without opening the clipboard (axClipboard's window and <see cref="HoldsPrivateCopy"/>).</summary>
     public static bool HasExcludingFormat() => ClipboardFormats.Excluding.Any(format => IsClipboardFormatAvailable(RegisterClipboardFormat(format)));
 
     /// <summary>

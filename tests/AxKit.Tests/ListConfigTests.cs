@@ -4,7 +4,7 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>
-/// A list's configuration and an item read through it (docs/axTask/forms-framework.md sections 11 and 13): the file
+/// A list's configuration and an item read through it (docs/axList/forms-framework.md sections 11 and 13): the file
 /// a person edits, hide, keep and restore, and a file that does not read.
 /// </summary>
 public sealed class ListConfigTests

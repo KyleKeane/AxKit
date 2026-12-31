@@ -42,13 +42,13 @@ Starts with: Open axDown with the file notes.md.
 
 1. Choose Read on for all apps in the axKit menu, axKit Tools.
 2. Press Enter.
-    You hear: Every app but axClip, axPass and axChatLocal, axKit Tools: read.
+    You hear: Every app but axClipboard, axPass and axChatLocal, axKit Tools: read.
 3. Ask Claude to list the open windows.
 
 ### Turn off axKit Tools
 
 1. Choose Off for all apps in the axKit menu, axKit Tools.
-    You hear: Every app but axClip, axPass and axChatLocal, axKit Tools: none.
+    You hear: Every app but axClipboard, axPass and axChatLocal, axKit Tools: none.
 2. Ask Claude to list the open windows.
 3. Ask Claude to read the window's text.
     The tool answers: error: axKit Tools are closed for axDown: axKit menu, axKit Tools, axKit Tools can read this app.
@@ -65,8 +65,8 @@ Starts with: Open axDown with the file notes.md.
 ### Let an AI assistant run a window's command
 
 1. Ask Claude to run the command Select all.
-    The tool answers: axAutomate ran Select all.
-    You hear: axAutomate ran Select all.
+    The tool answers: axWorkflow ran Select all.
+    You hear: axWorkflow ran Select all.
 
 ### Let an AI assistant change a setting
 
@@ -77,7 +77,7 @@ Starts with: Open axDown with the file notes.md.
 
 1. Ask Claude to run the command Find first with the text "second".
     The tool answers with ran: Find first.
-    You hear: axAutomate ran Find first with the text second.
+    You hear: axWorkflow ran Find first with the text second.
 
 ### Stop axKit Tools from controlling an app
 
@@ -101,7 +101,7 @@ Starts with: Open axFile with the folder files.
 
 1. Press Down.
 2. Press Ctrl+Enter (Preview; Context menu).
-    You hear: axAutomate ran New folder.
+    You hear: axWorkflow ran New folder.
 
 ### Deny a command an AI assistant asks to run
 
@@ -114,7 +114,7 @@ Starts with: Open axFile with the folder files.
 
 ## Let an AI assistant read and add tasks
 
-Starts with: Open axTask with the folder tasks.
+Starts with: Open axList with the folder tasks.
 
 ### Let an AI assistant read the task lists
 
@@ -130,40 +130,40 @@ Starts with: Open axTask with the folder tasks.
 2. Ask Claude to read the items of the list Personal, the done ones too.
     The tool answers with title: Old chore.
 
-### Let axKit Tools control axTask, so that an AI assistant can add tasks
+### Let axKit Tools control axList, so that an AI assistant can add tasks
 
 1. Choose axKit Tools can control this app in the axKit menu, axKit Tools.
-    You hear: axTask, axKit Tools: read and control.
+    You hear: axList, axKit Tools: read and control.
 
 ### Let an AI assistant add a task
 
 1. Ask Claude to add "Call the dentist" to the list Personal, with Due 2026-11-18 and Priority High.
     The tool answers with added: Call the dentist.
-    You hear: axAutomate added Call the dentist to Personal.
+    You hear: axWorkflow added Call the dentist to Personal.
 
 ### Undo a task an AI assistant added
 
 1. Press Ctrl+Z (Undo; Actions menu).
-    You hear: Undone: axAutomate added Call the dentist to Personal.
+    You hear: Undone: axWorkflow added Call the dentist to Personal.
 
 ### Let an AI assistant add a task to another list
 
 1. Press Home.
 2. Ask Claude to add "Post the parcel" to the list Errands.
     The tool answers with added: Post the parcel.
-    You hear: axAutomate added Post the parcel to Errands.
+    You hear: axWorkflow added Post the parcel to Errands.
 
 ### Let an AI assistant add a task to a project's list
 
 1. Ask Claude to add "Buy a washer" to the list home.
-    You hear: axAutomate added Buy a washer to alpha / Home.
+    You hear: axWorkflow added Buy a washer to alpha / Home.
 
 ### Stop axKit Tools from adding tasks
 
 1. Choose axKit Tools can control this app in the axKit menu, axKit Tools.
-    You hear: axTask, axKit Tools: read.
+    You hear: axList, axKit Tools: read.
 2. Ask Claude to add "Call the dentist" to the list Personal.
-    The tool answers: error: axKit Tools cannot control axTask.
+    The tool answers: error: axKit Tools cannot control axList.
 
 ## Answer an AI assistant's request in a list, with the text still there
 
@@ -216,7 +216,7 @@ Starts with: Open axTemplate.
 
 1. Ask Claude to put the focus on the field Text.
     The tool answers with focused: Text.
-    You hear: axAutomate moved to Text.
+    You hear: axWorkflow moved to Text.
 
 ## Answer the question a command an AI assistant ran asks you
 
@@ -246,15 +246,15 @@ Starts with: Open axChatLocal.
 
 ## A sensitive window that hides closes to axKit Tools
 
-Starts with: Open axClip.
+Starts with: Open axClipboard.
 
-### Open axClip's window to axKit Tools
+### Open axClipboard's window to axKit Tools
 
 1. Choose Open this window to axKit Tools in the Session menu.
 2. Press Enter.
-    You hear: axClip, axKit Tools: read.
+    You hear: axClipboard, axKit Tools: read.
 3. Ask Claude to list the open windows.
-    The tool answers with app: axClip.
+    The tool answers with app: axClipboard.
 
 ## Be asked before an AI assistant opens a file, starts a program or saves
 
@@ -266,7 +266,7 @@ Starts with: Open axDown with the file notes.md.
     The tool answers: The window asks the user whether to run Save.
 2. Press Down.
 3. Press Ctrl+Enter (New section or list item; Actions menu).
-    You hear: axAutomate ran Save.
+    You hear: axWorkflow ran Save.
 
 ## Keep your settings and your files from a run through axKit Tools unless you say yes
 
@@ -291,25 +291,25 @@ Starts with: Open axTerminal with the folder myproject.
 1. Open axTemplate.
 2. Ask Claude to run the command Bookmark this line.
     The tool answers with ran: Bookmark this line.
-    You hear: Bookmark this line, run by axAutomate.
+    You hear: Bookmark this line, run by axWorkflow.
 
-## Choose whether axClip's history stays when you open it to axKit Tools
+## Choose whether axClipboard's history stays when you open it to axKit Tools
 
-Starts with: Open axClip.
+Starts with: Open axClipboard.
 
-### Keep the clipboard history when you open axClip to axKit Tools
+### Keep the clipboard history when you open axClipboard to axKit Tools
 
 1. Choose Open this window to axKit Tools in the Session menu.
 2. Press Down.
 3. Press Enter.
-    You hear: axClip, axKit Tools: read.
+    You hear: axClipboard, axKit Tools: read.
 
-### Clear the clipboard history as you open axClip to axKit Tools
+### Clear the clipboard history as you open axClipboard to axKit Tools
 
 1. Choose Open this window to axKit Tools in the Session menu.
 2. Press Enter.
     You hear: Clipboard history cleared.
-    You hear: axClip, axKit Tools: read.
+    You hear: axClipboard, axKit Tools: read.
 
 ## Be asked before an AI assistant takes away what Ctrl+Z cannot bring back
 
@@ -326,14 +326,14 @@ Starts with: Open axTerminal with the folder myproject.
 4. Ask Claude to read the window's text.
     The tool answers: marker-kept-in-transcript.
 5. Close the window.
-6. Open axTask with the folder tasks.
+6. Open axList with the folder tasks.
 7. Type "pe".
 8. Press Right.
 9. Ask Claude to list the open windows.
-    The tool answers with app: axTask.
+    The tool answers with app: axList.
 10. Ask Claude to add "Call the dentist" to the list Personal.
     The tool answers with added: Call the dentist.
-    You hear: axAutomate added Call the dentist to Personal.
+    You hear: axWorkflow added Call the dentist to Personal.
 
 ### Hear which step an AI assistant's Undo would take back, and keep it
 
@@ -352,7 +352,7 @@ Starts with: Open axTerminal with the folder myproject.
     The tool answers: The window asks the user whether to run Undo.
 2. Press Down.
 3. Press Ctrl+Enter (Done or not done; Context menu).
-    You hear: Undone: axAutomate added Call the dentist to Personal.
+    You hear: Undone: axWorkflow added Call the dentist to Personal.
 4. Ask Claude to read the items of the list Personal.
 5. Close the window.
 6. Open axCalc.

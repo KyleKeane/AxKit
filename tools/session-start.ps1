@@ -335,7 +335,7 @@ if ($computer.Code -eq 0) {
 # was away is never lost in a scrolled reply (his ask of 2026-12-03).
 # The target dates: an item may carry a date it is meant to be done by, its Due (the maintainer, 2026-12-02: "help flag
 # up things that are time sensitive and request an update"): every dated open item with its days, not ok while one is
-# past its date or late on the timeline (docs/axTask/SPEC.md TK-4.13: the open items laid end to end by their
+# past its date or late on the timeline (docs/axList/SPEC.md TK-4.13: the open items laid end to end by their
 # estimates; tools\item.ps1 timeline).
 # The components: every item, open or archived, with no Component or one not on the list (docs/axKit/plan.md, phase 2,
 # lock 7). The order of work: the checks of tools\item.ps1 plan -Check over every open item (the maintainer, 2026-12-25:

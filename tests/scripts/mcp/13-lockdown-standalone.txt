@@ -1,7 +1,7 @@
 # Workflow: Keep your settings and your files from a run through axKit Tools unless you say yes
 # The lock-down of 2026-12-03 (docs/axKit/mcp.md MC-7.0), the chains of the survey's standalone apps (lockdown-c, C1 to
 # C5): the settings files are not the tools' (C1), a .claude or .git folder is never reached (C2), a save is asked
-# first (C3), the shell is handed a file only after the user's yes (C4), and axTask is opened on a folder only after
+# first (C3), the shell is handed a file only after the user's yes (C4), and axList is opened on a folder only after
 # it (C5). The paths are the computer's own C:\Windows, refused before anything is read.
 file data.json {"name": "axKit", "items": [1, 2]}
 file page.txt A page to view.
@@ -60,17 +60,17 @@ expect closed
 
 # Check: A file is handed to File Explorer only after the user's yes
 # Chain C4: Show current file in, File Explorer hands the file's folder to the shell; marked open, it is asked first.
-start preview {temp}\page.txt
+start read {temp}\page.txt
 menu axKit Tools can read this app
-expect state "notice":"Let axKit Tools read axPreview?"
+expect state "notice":"Let axKit Tools read axRead?"
 wait 1100
 keys enter
-expect said axPreview, axKit Tools: read
+expect said axRead, axKit Tools: read
 try said Not in a test run
 menu axKit Tools can control this app
-expect said axPreview, axKit Tools: read and control
+expect said axRead, axKit Tools: read and control
 mcp call axkit_windows
-expect mcp "app": "axPreview"
+expect mcp "app": "axRead"
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"File Explorer","menu":"Session, Show current file in"}
 expect mcp The window asks the user whether to run File Explorer
@@ -152,16 +152,16 @@ expect focus today.txt
 keys left
 expect focus Tasks
 
-# Check: axTask is opened on a folder only after the user's yes
-# Chain C5: Open with axKit apps, axTask on a folder is marked open, so it is asked first; Escape is No.
+# Check: axList is opened on a folder only after the user's yes
+# Chain C5: Open with axKit apps, axList on a folder is marked open, so it is asked first; Escape is No.
 wait 3500
-mcp call axkit_window_run {"window":"{window}","command":"axTask","menu":"Context, Open with axKit apps"}
-expect mcp The window asks the user whether to run axTask
-expect focus asks to open with this window's command axTask
+mcp call axkit_window_run {"window":"{window}","command":"axList","menu":"Context, Open with axKit apps"}
+expect mcp The window asks the user whether to run axList
+expect focus asks to open with this window's command axList
 wait 1500
 # Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
 keys escape
 expect said Escape again leaves: answers No
 keys escape
-expect said axTask not run
+expect said axList not run
 expect focus Tasks

@@ -119,7 +119,7 @@ public sealed class BenchmarkTests
         var repository = SourceTexts.RepositoryRoot();
         var files = Directory.GetFiles(Path.Combine(repository, "tools"), "*.ps1", SearchOption.AllDirectories)
             .Concat(Directory.GetFiles(Path.Combine(repository, "tools", "AxAutomate"), "*.cs", SearchOption.AllDirectories))
-            .Concat(Directory.GetFiles(Path.Combine(repository, "src", "AxAutomate.Core"), "*.cs", SearchOption.AllDirectories))
+            .Concat(Directory.GetFiles(Path.Combine(repository, "src", "AxWorkflow.Core"), "*.cs", SearchOption.AllDirectories))
             .Append(Path.Combine(repository, "tests", "AxKit.Tests", "BenchmarkTests.cs"))
             .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 && !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal));

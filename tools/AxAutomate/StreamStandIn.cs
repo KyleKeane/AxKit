@@ -59,7 +59,7 @@
 //                         Code does) before it is answered. Only an answer of the subtype success answers it; the log
 //                         names its behaviour and counts the permission updates it gave back, never a value, and says
 //                         in fixed words whether those are the suggestions asked with, unchanged, and whether the
-//                         input came back as asked (AxAutomate.Core GivenBack; axChatCloud's script 111). A
+//                         input came back as asked (AxWorkflow.Core GivenBack; axChatCloud's script 111). A
 //                         hand-written record with withdrawAfterMs has Claude Code take the question back by itself
 //                         when no answer came in that many milliseconds. Without --permission-prompt-tool stdio among
 //                         the arguments nothing is asked
@@ -85,7 +85,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using AxAutomate.Core;
+using AxWorkflow.Core;
 
 namespace AxAutomate;
 

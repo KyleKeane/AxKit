@@ -5,7 +5,7 @@ namespace AxKit.Core;
 /// <summary>
 /// A file written whole or not at all (bundle SPEC AX-5.7): the bytes go to a temporary file of its own name beside
 /// the target, flushed to the disk, which then takes the target's place (Windows' replace: two renames). Every file
-/// the user or the app depends on is written this way: a document an editor saves, an axTask item, a settings file,
+/// the user or the app depends on is written this way: a document an editor saves, an axList item, a settings file,
 /// the theme, a report, a key. A file made new for the user to fill (an export, a template) need not be.
 /// A write into the temporary file that fails, whatever its cause, fails the save with the target as it was. Where
 /// the temporary file cannot be made, flushed or closed, or put in place, the file is written in place, which

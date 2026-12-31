@@ -39,7 +39,7 @@ public sealed partial class ItemRefusalTests
 
         public TestNavigator()
             // A navigator app of the bundle's by its name, which the window base asks of Dispatch (not a sensitive one).
-            : base(Dispatch.Of(Dispatch.AxTask).Name, new TestSettings(),Path.Combine(Path.GetTempPath(), "axkit-item-refusal-tests", "settings.json"), null)
+            : base(Dispatch.Of(Dispatch.AxList).Name, new TestSettings(),Path.Combine(Path.GetTempPath(), "axkit-item-refusal-tests", "settings.json"), null)
         {
             var menu = new MenuStrip();
             menu.Items.Add(new ToolStripMenuItem(BarMenus[4]));
@@ -72,7 +72,7 @@ public sealed partial class ItemRefusalTests
                 case "remote":
                     return RemoteWords;
                 case "asked":
-                    // The app asked something itself (axTask's conversion): the item window says nothing more.
+                    // The app asked something itself (axList's conversion): the item window says nothing more.
                     Asked++;
                     return string.Empty;
                 default:
@@ -453,7 +453,7 @@ public sealed partial class ItemRefusalTests
     }
 
     /// <summary>
-    /// axPreview's Ctrl+E starts another window through <see cref="WindowMenu.StartKept"/>: a start refused or failed is
+    /// axRead's Ctrl+E starts another window through <see cref="WindowMenu.StartKept"/>: a start refused or failed is
     /// said in the window, with the app's name alone, and the failed start's log line holds Windows' error number, never
     /// the exception's text, which names the program's path and its folder.
     /// </summary>

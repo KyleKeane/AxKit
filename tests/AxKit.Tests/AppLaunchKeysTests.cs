@@ -15,9 +15,9 @@ public sealed class AppLaunchKeysTests
     {
         Assert.Equal(
             [
-                "axStart Ctrl+F1", "axFile Ctrl+F2", "axClip Ctrl+F3", "axTemplate Ctrl+F4",
-                "axDown Ctrl+F5", "axJSON Ctrl+F6", "axPreview Ctrl+F7", "axMedia Ctrl+F8",
-                "axTask Ctrl+F9", "axCalc Ctrl+F10", "axProcess Ctrl+F11", "axAutomate Ctrl+F12",
+                "axOpen Ctrl+F1", "axFile Ctrl+F2", "axClipboard Ctrl+F3", "axTemplate Ctrl+F4",
+                "axDown Ctrl+F5", "axJSON Ctrl+F6", "axRead Ctrl+F7", "axMedia Ctrl+F8",
+                "axList Ctrl+F9", "axCalc Ctrl+F10", "axProcess Ctrl+F11", "axWorkflow Ctrl+F12",
                 "axTerminal Ctrl+Shift+F1", "axPass Ctrl+Shift+F3",
                 "axChatCloud Ctrl+Shift+F5", "axChatLocal Ctrl+Shift+F6",
                 "axHelp Ctrl+Shift+F9", "axMCP Ctrl+Shift+F10",
@@ -151,42 +151,41 @@ public sealed class AppLaunchKeysTests
     [Fact]
     public void An_entry_gives_its_app_a_key_none_takes_it_away_and_an_app_left_out_keeps_its_default()
     {
-        var resolved = AppLaunchKeys.Resolve("""{ "about": "anything", "axfile": "ctrl+f9", "axTask": "Ctrl + F2", "axCalc": "None", "axTerminal": "Ctrl+Shift+F12" }""", Bundle);
+        var resolved = AppLaunchKeys.Resolve("""{ "about": "anything", "axfile": "ctrl+f9", "axList": "Ctrl + F2", "axCalc": "None", "axTerminal": "Ctrl+Shift+F12" }""", Bundle);
         Assert.Empty(resolved.Refused);
         Assert.Equal("Ctrl+F9", KeyOf(resolved, "axFile"));
-        Assert.Equal("Ctrl+F2", KeyOf(resolved, "axTask"));
+        Assert.Equal("Ctrl+F2", KeyOf(resolved, "axList"));
         Assert.Equal("none", KeyOf(resolved, "axCalc"));
         Assert.Equal("Ctrl+Shift+F12", KeyOf(resolved, "axTerminal"));
-        Assert.Equal("Ctrl+F1", KeyOf(resolved, "axStart"));
+        Assert.Equal("Ctrl+F1", KeyOf(resolved, "axOpen"));
         Assert.Equal(AppLaunchKeys.Default.Count - 1, resolved.Keys.Count);
         // Each app at its default's place, so the menus and the F1 text keep the bundle's order.
         Assert.Equal(AppLaunchKeys.Default.Where(key => key.App.Name != "axCalc").Select(key => key.App), resolved.Keys.Select(key => key.App));
-        Assert.Equal("axFile Ctrl+F9, axTask Ctrl+F2, axCalc no key, axTerminal Ctrl+Shift+F12", AppLaunchKeys.Changes(resolved.Keys));
+        Assert.Equal("axFile Ctrl+F9, axList Ctrl+F2, axCalc no key, axTerminal Ctrl+Shift+F12", AppLaunchKeys.Changes(resolved.Keys));
     }
 
     /// <summary>
-    /// AX-1.1a: an entry under a name the app had before (axDescribe, axClaude) is the app's entry, so that a key the
-    /// user chose is kept through a rename; the app named twice, once by each name, keeps the first entry.
+    /// AX-1.1a: an entry under a name an app had before (axTask, axClaude) names no app (the fresh start of the names
+    /// of 7): it is skipped with its reason, and the app keeps its default key.
     /// </summary>
     [Fact]
-    public void An_entry_under_a_name_the_app_had_before_is_the_apps()
+    public void An_entry_under_a_name_the_app_had_before_is_skipped()
     {
-        var resolved = AppLaunchKeys.Resolve("""{ "axDescribe": "Ctrl+Shift+F12", "axClaude": "Ctrl+Shift+F8" }""", Bundle);
-        Assert.Empty(resolved.Refused);
-        Assert.Equal("Ctrl+Shift+F12", KeyOf(resolved, "axHelp"));
-        Assert.Equal("Ctrl+Shift+F8", KeyOf(resolved, Dispatch.Of(Dispatch.AxChatCloud).Name));
-
-        var twice = AppLaunchKeys.Resolve("""{ "axDescribe": "Ctrl+Shift+F12", "AXHELP": "Ctrl+Shift+F11" }""", Bundle);
-        Assert.Equal("Ctrl+Shift+F12", KeyOf(twice, "axHelp"));
-        Assert.Single(twice.Refused);
+        var resolved = AppLaunchKeys.Resolve("""{ "axTask": "Ctrl+Shift+F12", "axClaude": "Ctrl+Shift+F8" }""", Bundle);
+        Assert.Equal(2, resolved.Refused.Count);
+        Assert.Contains("\"axTask\"", resolved.Refused[0], StringComparison.Ordinal);
+        Assert.Contains("\"axClaude\"", resolved.Refused[1], StringComparison.Ordinal);
+        var defaults = AppLaunchKeys.Resolve("{}", Bundle);
+        Assert.Equal(KeyOf(defaults, "axList"), KeyOf(resolved, "axList"));
+        Assert.Equal(KeyOf(defaults, Dispatch.Of(Dispatch.AxChatCloud).Name), KeyOf(resolved, Dispatch.Of(Dispatch.AxChatCloud).Name));
     }
 
     [Fact]
     public void Two_apps_may_swap_their_keys_in_one_file()
     {
-        var resolved = AppLaunchKeys.Resolve("""{ "axStart": "Ctrl+F2", "axFile": "Ctrl+F1" }""", Bundle);
+        var resolved = AppLaunchKeys.Resolve("""{ "axOpen": "Ctrl+F2", "axFile": "Ctrl+F1" }""", Bundle);
         Assert.Empty(resolved.Refused);
-        Assert.Equal("Ctrl+F2", KeyOf(resolved, "axStart"));
+        Assert.Equal("Ctrl+F2", KeyOf(resolved, "axOpen"));
         Assert.Equal("Ctrl+F1", KeyOf(resolved, "axFile"));
     }
 
@@ -202,11 +201,11 @@ public sealed class AppLaunchKeysTests
               "axJSON": "Alt+F6",
               "axMedia": "Ctrl+Shift+F8",
               "axTerminal": "Ctrl+F2",
-              "axPreview": "Ctrl+A",
+              "axRead": "Ctrl+A",
               "axCalc": "Ctrl+F7",
-              "axTask": "Ctrl+F1",
-              "axClip": "none",
-              "axClip": "Ctrl+F3"
+              "axList": "Ctrl+F1",
+              "axClipboard": "none",
+              "axClipboard": "Ctrl+F3"
             }
             """,
             [("Thing", "ctrl+f7")]);
@@ -218,28 +217,28 @@ public sealed class AppLaunchKeysTests
                 "axJSON: Alt+F6 is not Ctrl with a function key, F1 to F12, a standalone app's kind of key; axJSON keeps its default key",
                 "axMedia: Ctrl+Shift+F8 is not Ctrl with a function key, F1 to F12, a standalone app's kind of key; axMedia keeps its default key",
                 "axTerminal: Ctrl+F2 is not Ctrl+Shift with a function key, F1 to F12, an access layer's kind of key; axTerminal keeps its default key",
-                "axPreview: Ctrl+A is not Ctrl with a function key, F1 to F12, a standalone app's kind of key; axPreview keeps its default key",
+                "axRead: Ctrl+A is not Ctrl with a function key, F1 to F12, a standalone app's kind of key; axRead keeps its default key",
                 "axCalc: Ctrl+F7 is the bundle's key for Thing; axCalc keeps its default key",
-                "axClip is named a second time; the second entry is skipped",
-                "axTask: Ctrl+F1 is axStart's key; give axStart another key or none in the same file; axTask keeps its default key",
+                "axClipboard is named a second time; the second entry is skipped",
+                "axList: Ctrl+F1 is axOpen's key; give axOpen another key or none in the same file; axList keeps its default key",
             ],
             resolved.Refused);
-        // axClip's first entry holds: no key; every other app keeps its default.
-        Assert.Equal(AppLaunchKeys.Default.Where(key => key.App.Name != "axClip"), resolved.Keys);
-        Assert.Equal("none", KeyOf(resolved, "axClip"));
+        // axClipboard's first entry holds: no key; every other app keeps its default.
+        Assert.Equal(AppLaunchKeys.Default.Where(key => key.App.Name != "axClipboard"), resolved.Keys);
+        Assert.Equal("none", KeyOf(resolved, "axClipboard"));
         Assert.Equal("Ctrl+F2", KeyOf(resolved, "axFile"));
-        Assert.Equal("Ctrl+F9", KeyOf(resolved, "axTask"));
+        Assert.Equal("Ctrl+F9", KeyOf(resolved, "axList"));
     }
 
     [Fact]
     public void A_key_given_twice_holds_for_the_first_and_a_refusal_that_keeps_a_default_refuses_what_took_it()
     {
         // axDown's entry is refused for Ctrl+F2, so axDown keeps Ctrl+F5, which axFile's entry asked for: refused too.
-        var resolved = AppLaunchKeys.Resolve("""{ "axStart": "Ctrl+F12", "axFile": "Ctrl+F5", "axDown": "Ctrl+F12" }""", Bundle);
+        var resolved = AppLaunchKeys.Resolve("""{ "axOpen": "Ctrl+F12", "axFile": "Ctrl+F5", "axDown": "Ctrl+F12" }""", Bundle);
         Assert.Equal(
             [
-                "axDown: Ctrl+F12 is given to axStart before it in the file; axDown keeps its default key",
-                "axStart: Ctrl+F12 is axAutomate's key; give axAutomate another key or none in the same file; axStart keeps its default key",
+                "axDown: Ctrl+F12 is given to axOpen before it in the file; axDown keeps its default key",
+                "axOpen: Ctrl+F12 is axWorkflow's key; give axWorkflow another key or none in the same file; axOpen keeps its default key",
                 "axFile: Ctrl+F5 is axDown's key; give axDown another key or none in the same file; axFile keeps its default key",
             ],
             resolved.Refused);

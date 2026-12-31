@@ -57,7 +57,7 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// Whether the forms' fields get their menu of templates (TP-5.5), shown as Windows' own (NativeMenu), which the
-    /// NVDA pass hears (tests/nvda-scripts/axTask-template-in-a-form.txt); false keeps Windows' menu, should a pass
+    /// NVDA pass hears (tests/nvda-scripts/axList-template-in-a-form.txt); false keeps Windows' menu, should a pass
     /// hear none.
     /// </summary>
     private static readonly bool FormTemplatesOn = true;

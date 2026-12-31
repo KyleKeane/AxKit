@@ -70,7 +70,7 @@ if (Test-Path -LiteralPath $archived) { $itemFiles += @(Get-ChildItem -LiteralPa
 foreach ($file in $itemFiles) {
     if ($file.Name -eq 'list.json') { continue }
     try { $item = [IO.File]::ReadAllText($file.FullName) | ConvertFrom-Json } catch { continue }
-    # An item is its names and values with its link (docs/axTask/forms-framework.md section 13); a file without the
+    # An item is its names and values with its link (docs/axList/forms-framework.md section 13); a file without the
     # link is no item.
     if ($null -eq $item -or -not "$($item.schema)".Trim()) { continue }
     $where = [string]$item.'Where it is written'

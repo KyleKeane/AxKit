@@ -9,14 +9,11 @@ namespace AxKit.Core;
 public sealed record Template(string Title, string Text, IReadOnlyList<string> ShowsIn, string Path)
 {
     /// <summary>
-    /// Whether the template shows in the command palette of the app of this name: checked for it, for a name the app
-    /// had before (<see cref="Dispatch.FormerNamesOf"/>, AX-1.1a: a template checked for axClaude shows in axChatCloud,
-    /// since the folder's configuration keeps the old check beside the new one and takes no field away), or for every
-    /// axKit app (TP-5.1).
+    /// Whether the template shows in the command palette of the app of this name: checked for it, or for every axKit
+    /// app (TP-5.1).
     /// </summary>
     public bool ShowsInApp(string app) =>
-        ShowsIn.Contains(TemplateStore.EveryAppField, StringComparer.OrdinalIgnoreCase) || ShowsIn.Contains(app, StringComparer.OrdinalIgnoreCase)
-        || (Dispatch.ByName(app) is { } known && Dispatch.FormerNamesOf(known).Any(former => ShowsIn.Contains(former, StringComparer.OrdinalIgnoreCase)));
+        ShowsIn.Contains(TemplateStore.EveryAppField, StringComparer.OrdinalIgnoreCase) || ShowsIn.Contains(app, StringComparer.OrdinalIgnoreCase);
 }
 
 /// <summary>
@@ -37,7 +34,7 @@ public sealed record TemplateFolder(IReadOnlyList<Template> Templates, IReadOnly
 
 /// <summary>
 /// The templates' folder as a list of the bundle's item format (SPEC.md TP-2; docs/axKit/item-apps.md IA-4,
-/// docs/axTask/forms-framework.md sections 11 and 13): its <c>list.json</c> names the fields of a template, and
+/// docs/axList/forms-framework.md sections 11 and 13): its <c>list.json</c> names the fields of a template, and
 /// every other <c>.json</c> file is one template, an item read through it (<see cref="ListConfig"/>,
 /// <see cref="FlatItem"/>). A template's fields are its Title, its <see cref="TextField"/>, and one check for each
 /// place it also shows inside axKit: <see cref="EveryAppField"/>, then one for each app, by the app's name. Nothing
@@ -184,7 +181,7 @@ public static class TemplateStore
         return files;
     }
 
-    /// <summary>The folder's Archive (TP-D9, 2026-11-24): where a deleted template goes, as axTask's Archive; a folder inside the templates' folder, which neither the browser nor the launcher reads.</summary>
+    /// <summary>The folder's Archive (TP-D9, 2026-11-24): where a deleted template goes, as axList's Archive; a folder inside the templates' folder, which neither the browser nor the launcher reads.</summary>
     public static string ArchiveFolder(string folder) => System.IO.Path.Combine(folder, "Archive");
 
     /// <summary>
@@ -202,7 +199,7 @@ public static class TemplateStore
     /// <summary>
     /// The apps that get a check of their own (TP-2.2, TP-5.2), by name, in the bundle's order: the ones whose window
     /// has a field or a text that Actions, Insert template puts a template into (the editors, the conversation windows),
-    /// and the ones whose forms are where text is written (axTask, axPass, axMCP; the maintainer's answer of
+    /// and the ones whose forms are where text is written (axList, axPass, axMCP; the maintainer's answer of
     /// 2026-11-24, "Insert template in forms too"), where Shift+F10 in a form's field lists the templates (TP-5.5); a
     /// form of any app here has that menu. A new one says so on its line of <see cref="Dispatch.Apps"/>
     /// (<see cref="App.TemplateCheck"/>), the one place the list is read from; the folder's configuration gains its check the

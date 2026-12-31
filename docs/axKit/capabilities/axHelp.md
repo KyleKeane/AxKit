@@ -25,7 +25,7 @@ None.
 ## Send to my apps: what "Programs may send to my apps" lets a program do, 2 commands
 
 - Claude's working folder, in the Actions menu. Reach: new-session. Askers: his hands alone; a protected app answers no program (N-12). CR-49.
-- Open the last screenshot in axPreview, in the Actions menu. Reach: new-session. Askers: his hands alone; a protected app answers no program (N-12). CR-49.
+- Open the last screenshot in axRead, in the Actions menu. Reach: new-session. Askers: his hands alone; a protected app answers no program (N-12). CR-49.
 
 ## Run commands: what "Programs may run commands" lets a program do, 3 commands
 

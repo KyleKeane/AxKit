@@ -18,11 +18,11 @@ here and not built.
   whatever tools we decide to include in the chain and think carefully about which things we build into axKit
   directly and which things we leave to the user to add onto the system."
 - A converter the user adds (pandoc named, its maker and trust to be checked), run locally through axKit's own tools
-  (axAutomate, axTerminal or axTask), then a safety scanner, then the text into axChatLocal. "We want to keep things simple
+  (axWorkflow, axTerminal or axList), then a safety scanner, then the text into axChatLocal. "We want to keep things simple
   for the user, but we should ensure we are not skipping any corners."
 - "A system that surfaces any potentially malicious content for review": student submissions and external documents;
   "a report and record of any issues that can then be reported"; "anything that could be executed should be flagged
-  into a list and anything that could be malicious should be in another list"; reviewed in axTask "so I can review
+  into a list and anything that could be malicious should be in another list"; reviewed in axList "so I can review
   each and provide feedback that can be used to build a better classifier"; he can train custom models, "so the more
   local data I collect the better".
 - "The strictest policies regarding protection of this data; assume everything is absolutely kept secret and
@@ -83,7 +83,7 @@ which the file takes each row as it is built.
 | The index (AxChatLocal.Core, SQLite from Windows) | passages | the collection's file (encrypted) | the llama.cpp server, for vectors | |
 | The llama.cpp server (started by axKit, section 4) | requests from axKit | replies to axKit | 127.0.0.1 only | downloads, the web UI, the tunnel, tools |
 | axChatLocal's window | the user's question, the replies | the conversation (off until turned on) | the llama.cpp server | |
-| axTask (the review lists) | findings | his labels and notes (encrypted) | | |
+| axList (the review lists) | findings | his labels and notes (encrypted) | | |
 | The custody record (section 6) | every step's facts | its own file (encrypted, chained) | | |
 | The training export | labelled findings | one JSON Lines file he asks for | | names, whole documents |
 
@@ -137,7 +137,7 @@ which the file takes each row as it is built.
 | AnythingLLM, Open WebUI, PrivateGPT, LM Studio, GPT4All, Khoj, Jan | various | not adopted | telemetry on by default (AnythingLLM, Khoj), update checks (Open WebUI), no encryption of the index (all), not usable with NVDA (GPT4All, LM Studio) | |
 
 The user runs an added converter through axKit's own tools, never a second interface: a step of a collection's
-intake that names the converter (axAutomate or axTask runs it; axTerminal shows the exact command for one file), with
+intake that names the converter (axWorkflow or axList runs it; axTerminal shows the exact command for one file), with
 the safe options fixed by axKit's one place for that program.
 
 **Converters are one modular family, never one tool locked in** (the maintainer, 2026-11-30: text from images and
@@ -145,13 +145,13 @@ OCR "should be a clear modular add on that can have other tools as options, sinc
 particular functionality; there will be many options for this operation and we just want a seamless tool with options
 for methods that a user can use"; where it lives beside the document conversion is still to be decided). So axKit knows a few
 **operations** (text from a document, text from an image, later others), and each operation has **methods** the user
-chooses among: for text from an image, Windows' own reader (`Windows.Media.Ocr`, which axPreview uses), a local
+chooses among: for text from an image, Windows' own reader (`Windows.Media.Ocr`, which axRead uses), a local
 OCR program the user adds, or a local vision model through the llama.cpp server; for text from a document, axKit's own
 readers, Windows' text readers, pandoc. Each method is one place of axKit's own (root rule 12: its program, its safe
 options, its run in a child process with a time limit and in a job), and every method of an operation gives the same result shape (text, with where each part came from), so the
-intake, axPreview and axChatLocal use any of them alike. The user picks a method per operation in one setting, axKit-wide;
+intake, axRead and axChatLocal use any of them alike. The user picks a method per operation in one setting, axKit-wide;
 a method missing on the computer is said, never a silent fallback to another. The design of this family is part of
-the collections stage's specification (section 8); axPreview's OCR moves onto it when it is built.
+the collections stage's specification (section 8); axRead's OCR moves onto it when it is built.
 
 ## 6. What is defended, and by whom
 
@@ -194,7 +194,7 @@ the collections stage's specification (section 8); axPreview's OCR moves onto it
   extracted text. A local prompt-injection classifier joins later (a model that runs in llama.cpp, such as Granite
   Guardian, Apache-2.0, or one he trains); Prompt Guard 2 does not run in llama.cpp. Every verdict is a signal for
   review, never a decision.
-- **Two lists in axTask**, filled by the check: "Could be executed" and "Could be malicious". One item per finding:
+- **Two lists in axList**, filled by the check: "Could be executed" and "Could be malicious". One item per finding:
   the file's pseudonymous id, the format, the place, the least excerpt (invisible characters shown by name), the check
   and its words, the date. A file with a "could be executed" finding is not read further until he has reviewed it.
 - **His review is the training data.** Each item has his verdict (real, harmless, unsure) and a note; the labelled
@@ -213,7 +213,7 @@ the collections stage's specification (section 8); axPreview's OCR moves onto it
 2. Built: the launcher and model management (section 4, `SPEC.md` CH-10), the data-flow file and its page and test
    (section 3).
 3. Collections: the readers, the index on SQLite with FTS5 and vectors, answers with sources (D6).
-4. The intake check, the two lists in axTask and the custody record (sections 6 and 7).
+4. The intake check, the two lists in axList and the custody record (sections 6 and 7).
 5. The converters the user adds (pandoc first), each with its one place.
 6. Kept conversations and the context's shortening, built (`SPEC.md` CH-5.2, CH-5.3); the other protocols, not
    built (`SPEC.md` CH-3.1).

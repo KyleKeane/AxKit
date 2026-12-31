@@ -2,7 +2,7 @@ namespace AxKit.Core;
 
 /// <summary>
 /// A row of a list as the marks see it (docs/axKit/SPEC.md AX-8.16): the key its mark is kept by (a file's path, an
-/// item's file), its name, and whether it can be selected at all (a heading and, in axTask, a list cannot: the keys
+/// item's file), its name, and whether it can be selected at all (a heading and, in axList, a list cannot: the keys
 /// that select many pass over it).
 /// </summary>
 public sealed record MarkRow(string Key, string Name, bool CanMark = true);

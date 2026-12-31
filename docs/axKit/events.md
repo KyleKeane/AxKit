@@ -260,7 +260,7 @@ until he has settled it.
     question that we need to ensure is thoroughly considered. i will be using it as a screenreader, but it is true
     that i want to be very careful about data in these apps." Until it is decided, nothing of a protected app goes
     on a route: SPEC AX-11.25 stands as it is written, and a protected app (the apps of `docs/axKit/trust.json`;
-    axPass, axClip and axHelp at that sitting) cannot be put on
+    axPass, axClipboard and axHelp at that sitting) cannot be put on
     a route's list. To weigh at that sitting: with a separate channel (point 14), the engine would then say nothing
     in those apps. Taken up again on 2026-12-25 and still not decided: point 24 gives a protected event a path of
     its own, which reaches no route, and names the three futures he keeps open.
@@ -361,7 +361,7 @@ asked later the same day; the sentences it changes are named there and at the he
     the route has a sitting of its own, after 6.
 31. An eighth consent. **A consent of its own kind for the password** (his decision of the night of 2026-12-25, on
     the design of the origin of a call, against the recommendation that the session's consent serve): a read of
-    an unlocked encrypted database by axHelp or axAutomate, after his master password typed in that program,
+    an unlocked encrypted database by axHelp or axWorkflow, after his master password typed in that program,
     carries a consent named for the password, so that the log tells it from an answer given for a session
     (EV-11.11; SPEC AX-11.25). The id `password` is the assistant's naming, his to change. Point 26's seven
     consents are eight by it.
@@ -406,7 +406,7 @@ Tools, `axkit_window_said`) still has them, marked "Not spoken: ".
   after "Notified: " (`Announcer.Notified`). axTemplate's Replace at once, and since his ear on it (2026-12-21)
   axHelp's screenshot that could not be taken; since his decision of the same day, axHelp's refusal of a sensitive
   window (`SayOrNotify(kind, window, words, notified)`: the window in front says the refusal, the notification a fixed
-  sentence that names no app, since Windows keeps it with its time), a conversation of axHelp's or axStart's Add a task that did not start, and AI help's working folder that
+  sentence that names no app, since Windows keeps it with its time), a conversation of axHelp's or axOpen's Add a task that did not start, and AI help's working folder that
   could not be made (SPEC.md AX-7.3e).
 - **The boundary**: `Announcer`, the one UI Automation notification, is internal and called by the door alone
   (`EventDoorTests`: no other file names it but the two channels that listen to `Raised`); the door's internal
@@ -437,10 +437,10 @@ same moment, by the same switch.
   (question-read-again among them, reply-while-typing, axChatCloud's two bells of 2026-12-21 for a piece of Claude's
   reply that arrives while a message is typed, its SPEC.md FR-7.3c, the wooden bonk of a key with no command, the maintainer's choice by ear of
   2026-12-19 beside the edge sound; the selection's three of the same day, row-selected, row-deselected and
-  landed-on-selected, SPEC AX-8.16; and automation-soon, axStart's key of a thing to come, whose sound is a recording
+  landed-on-selected, SPEC AX-8.16; and automation-soon, axOpen's key of a thing to come, whose sound is a recording
   of Windows' own voice saying what the key will soon do, at the maintainer's ask of 2026-12-20: "can you just play a
-  stnrhesized speech wab file on thoe keypresses?", docs/axStart/SPEC.md AS-4.4, `AxKit.Core/Audio/SpokenSounds`; its
-  pair add-task-soon went when that key started axTask's form Add a task, axTask's SPEC TK-10), and two for the three kinds that sound two ways
+  stnrhesized speech wab file on thoe keypresses?", docs/axOpen/SPEC.md AS-4.4, `AxKit.Core/Audio/SpokenSounds`; its
+  pair add-task-soon went when that key started axList's form Add a task, axList's SPEC TK-10), and two for the three kinds that sound two ways
   (EV-3.3): nothing-found (the buzz, the edge), no-command
   (the bonk, the edge), program-asks (the trill, the two notes). The test holds the table to the file, and pins
   exactly those three, so that none joins them unnoticed. And one kind, window-opened (SPEC AX-7.11a, chosen by ear on
@@ -458,7 +458,7 @@ same moment, by the same switch.
   `AppHost`; at a hotkey or a hand-over that brings a window up), never while the sounds are muted unless a hand-over
   brings a window that was put away up again; a chime or an entry sound waits behind it instead of cutting it off.
 - **Every place raises its kind**: each place that plays a sound or mutes the sounds, in the shared window pieces,
-  axChatCloud, axTerminal, axTask, axFile and axMedia, has its kind; the raises that name a sound are the places of
+  axChatCloud, axTerminal, axList, axFile and axMedia, has its kind; the raises that name a sound are the places of
   the three kinds with two. A notice says its own kind (`Notice.Kind`: opened by itself, a failure, an AI assistant's
   automation request), and the window base raises it, through the one place of the attention requests (EV-5.7),
   with the user's word before it.
@@ -646,7 +646,7 @@ What his words of 2026-12-25 changed in these sections, against the text of the 
   7. `program`: a program under an access layer that is no AI (a shell, KeePassXC's tool).
   8. `door`: a program at an outside door of axKit (axKit Tools, the API, its command line), whatever it calls
      itself.
-  9. `workflow`: a workflow's run (axAutomate).
+  9. `workflow`: a workflow's run (axWorkflow).
   10. `windows`: Windows, or another program's act that axKit watches (a copy in any program, a file another
       program changed, a sign-out).
 
@@ -659,7 +659,7 @@ What his words of 2026-12-25 changed in these sections, against the text of the 
   4. `stored`: a stored permission, box or role covers it (SPEC AX-11.18).
   5. `lock`: the consents of a locked workflow cover it (SPEC AX-11.27).
   6. `password`: his master password, typed in the program that reads, covers it: a read of an unlocked
-     encrypted database by axHelp or axAutomate (SPEC AX-11.25). It is never the consent of a session.
+     encrypted database by axHelp or axWorkflow (SPEC AX-11.25). It is never the consent of a session.
   7. `none`: nothing of his was asked or covers it: what a program does by itself, its output, its question
      arriving.
   8. `unsorted`: the place has not said.
@@ -912,7 +912,7 @@ contract first, then its parts.
   as decided on 2026-11-25 (section 9, point 5; section 10): the local time and the kind's id, one kind once in a
   turn, off until the user turns it on, on this computer alone, never a word, a window, an app or a `seq`.
   Proposed: the handler gives a `log` output, and `EventLogger` writes it on the pool, as today.
-- EV-13.10 **The automation channel**, in a run alone, a test's or one of axAutomate's, for which the channel
+- EV-13.10 **The automation channel**, in a run alone, a test's or one of axWorkflow's, for which the channel
   ships (SR-35; decided on 2026-12-25 and not built: a test run that is counted as the user's hands exists only in
   a Test build, SPEC AX-11.17). Proposed: it is no client of the router. It
   reads the handler's outputs, every one, as one timeline, each with its kind, beside the focus and the values it

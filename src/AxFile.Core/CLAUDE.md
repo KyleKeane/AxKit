@@ -1,6 +1,6 @@
 # AxFile.Core, the pure code
 
-Everything of axFile that needs no window: a folder's entries, the file operations with their undo, the window's history of operations, the settings with the bookmarks. Unit tested in `tests/AxFile.Tests` over temporary folders. The spec is `docs/axFile/SPEC.md` ("SPEC.md" below); the window is `src/AxFile`, with its own `CLAUDE.md`. The bundle rules are in the root `CLAUDE.md`. The player seam and the queue are `AxMedia.Core`'s and the text rule `AxPreview.Core`'s; `MediaFiles` and `NaturalOrder` are `AxKit.Core`'s.
+Everything of axFile that needs no window: a folder's entries, the file operations with their undo, the window's history of operations, the settings with the bookmarks. Unit tested in `tests/AxFile.Tests` over temporary folders. The spec is `docs/axFile/SPEC.md` ("SPEC.md" below); the window is `src/AxFile`, with its own `CLAUDE.md`. The bundle rules are in the root `CLAUDE.md`. The player seam and the queue are `AxMedia.Core`'s and the text rule `AxRead.Core`'s; `MediaFiles` and `NaturalOrder` are `AxKit.Core`'s.
 
 ## Commands
 

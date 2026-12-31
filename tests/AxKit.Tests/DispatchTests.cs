@@ -22,11 +22,11 @@ public sealed class DispatchTests
     {
         Assert.Equal(["down"], Dispatch.WithApplicationVerb([], "AxDown"));
         Assert.Equal(["down", "notes.md"], Dispatch.WithApplicationVerb(["notes.md"], "AxDown"));
-        Assert.Equal(["start"], Dispatch.WithApplicationVerb([], "AxStart"));
+        Assert.Equal(["open"], Dispatch.WithApplicationVerb([], "AxOpen"));
 
         // Windows passed the entry's own parameters as well: nothing is added twice.
         Assert.Equal(["down", "notes.md"], Dispatch.WithApplicationVerb(["down", "notes.md"], "AxDown"));
-        Assert.Equal(["start", "--hidden"], Dispatch.WithApplicationVerb(["start", "--hidden"], "AxStart"));
+        Assert.Equal(["open", "--hidden"], Dispatch.WithApplicationVerb(["open", "--hidden"], "AxOpen"));
         Assert.Equal(["Down", "notes.md"], Dispatch.WithApplicationVerb(["Down", "notes.md"], "AxDown"));
 
         // The first entry ("AxKit"), no entry, an unknown entry, or a word of the bundle's first: the command line as it is.
@@ -86,13 +86,13 @@ public sealed class DispatchTests
             .Where(app => app.GetProperty("atSignIn").GetBoolean())
             .Select(app => app.GetProperty("verb").GetString()!)
             .ToArray();
-        Assert.Equal([Dispatch.AxStart, Dispatch.AxClip, Dispatch.AxHelp], atSignIn);
+        Assert.Equal([Dispatch.AxOpen, Dispatch.AxClipboard, Dispatch.AxHelp], atSignIn);
     }
 
     [Fact]
     public void VerbNamesTheAppAndPassesTheRestOn()
     {
-        var launch = Dispatch.Decide(["claude", Folder, "--record", "x.vt"]);
+        var launch = Dispatch.Decide(["chatcloud", Folder, "--record", "x.vt"]);
         Assert.Equal(Dispatch.AxChatCloud, launch.App);
         Assert.Equal([Folder, "--record", "x.vt"], launch.Arguments);
 
@@ -118,18 +118,18 @@ public sealed class DispatchTests
         Assert.Equal(["a.mp3", "b.mp3", "--add"], launch.Arguments);
         Assert.Contains(Dispatch.Apps, app => app.Verb == Dispatch.AxMedia && app.Name == "axMedia");
         Assert.Contains("AxKit media", Dispatch.Usage);
-        // axPreview is always named by its verb: a file alone keeps going to its editor (docs/axPreview/SPEC.md AP-1.1).
-        launch = Dispatch.Decide(["preview", "notes.md", "--new"]);
-        Assert.Equal(Dispatch.AxPreview, launch.App);
+        // axRead is always named by its verb: a file alone keeps going to its editor (docs/axRead/SPEC.md AP-1.1).
+        launch = Dispatch.Decide(["read", "notes.md", "--new"]);
+        Assert.Equal(Dispatch.AxRead, launch.App);
         Assert.Equal(["notes.md", "--new"], launch.Arguments);
-        Assert.Contains(Dispatch.Apps, app => app.Verb == Dispatch.AxPreview && app.Name == "axPreview");
-        Assert.Contains("AxKit preview", Dispatch.Usage);
-        // axStart, the launcher, takes no path (docs/axStart/SPEC.md AS-1.1).
-        launch = Dispatch.Decide(["start", "--hidden"]);
-        Assert.Equal(Dispatch.AxStart, launch.App);
+        Assert.Contains(Dispatch.Apps, app => app.Verb == Dispatch.AxRead && app.Name == "axRead");
+        Assert.Contains("AxKit read", Dispatch.Usage);
+        // axOpen, the launcher, takes no path (docs/axOpen/SPEC.md AS-1.1).
+        launch = Dispatch.Decide(["open", "--hidden"]);
+        Assert.Equal(Dispatch.AxOpen, launch.App);
         Assert.Equal(["--hidden"], launch.Arguments);
-        Assert.Contains(Dispatch.Apps, app => app.Verb == Dispatch.AxStart && app.Name == "axStart");
-        Assert.Contains("AxKit start", Dispatch.Usage);
+        Assert.Contains(Dispatch.Apps, app => app.Verb == Dispatch.AxOpen && app.Name == "axOpen");
+        Assert.Contains("AxKit open", Dispatch.Usage);
     }
 
     /// <summary>AX-1.2: a sound or video file alone on the command line starts axMedia, as a double click in File Explorer would once it is the default.</summary>
@@ -154,120 +154,65 @@ public sealed class DispatchTests
     public void VerbIgnoresCase()
     {
         Assert.Equal(Dispatch.AxDown, Dispatch.Decide(["Down"]).App);
-        Assert.Equal(Dispatch.AxChatCloud, Dispatch.Decide(["CLAUDE"]).App);
+        Assert.Equal(Dispatch.AxChatCloud, Dispatch.Decide(["CHATCLOUD"]).App);
         Assert.Equal(Dispatch.AxChatCloud, Dispatch.Decide(["ChatCloud"]).App);
     }
 
-    /// <summary>AX-1.1a: the rename of axClaude: the present verb is chatcloud, and the verb before still starts the app with every argument, under its present verb.</summary>
-    [Fact]
-    public void The_verb_before_still_starts_the_app_with_its_arguments()
-    {
-        Assert.Equal("chatcloud", Dispatch.AxChatCloud);
-        foreach (var word in new[] { "claude", "CLAUDE", "Claude" })
-        {
-            var launch = Dispatch.Decide([word, Folder, "--", "--continue"]);
-            Assert.Equal(Dispatch.AxChatCloud, launch.App);
-            Assert.Equal([Folder, "--", "--continue"], launch.Arguments);
-            Assert.Null(launch.Error);
-        }
-
-        var described = Dispatch.Decide(["describe", "picture.png"]);
-        Assert.Equal(Dispatch.AxHelp, described.App);
-        Assert.Equal(["picture.png"], described.Arguments);
-    }
-
-    /// <summary>AX-1.1a: the table of former verbs and names is one table, apart from the apps: no former verb is a present one, no former name is another app's, and each names an app by its present verb.</summary>
-    [Fact]
-    public void The_former_verbs_and_names_are_one_table_apart_from_the_apps()
-    {
-        // axClaude's command was installed by the release before and stays; axDescribe's went in 5.7.0 and does not come back.
-        Assert.Equal([("describe", "axDescribe", Dispatch.AxHelp, false), ("claude", "axClaude", Dispatch.AxChatCloud, true)], Dispatch.Former.Select(former => (former.Verb, former.Name, former.Now, former.KeepsCommand)));
-        foreach (var former in Dispatch.Former)
-        {
-            Assert.Contains(Dispatch.Apps, app => app.Verb == former.Now);
-            Assert.DoesNotContain(Dispatch.Apps, app => string.Equals(app.Verb, former.Verb, StringComparison.OrdinalIgnoreCase));
-            Assert.DoesNotContain(Dispatch.Apps, app => app.Verb != former.Now && string.Equals(app.Name, former.Name, StringComparison.OrdinalIgnoreCase));
-            Assert.DoesNotContain(former.Verb, new[] { Dispatch.Bundle, Dispatch.Mcp, Dispatch.Listing });
-        }
-
-        Assert.Equal(Dispatch.Former.Count, Dispatch.Former.Select(former => former.Verb.ToLowerInvariant()).Distinct().Count());
-        Assert.Equal(Dispatch.Former.Count, Dispatch.Former.Select(former => former.Name.ToLowerInvariant()).Distinct().Count());
-    }
-
-    /// <summary>AX-1.1a: OfVerb and ByName give the app a former verb or name now is; Of takes a present verb alone.</summary>
-    [Fact]
-    public void A_former_verb_or_name_gives_the_app_it_now_is()
-    {
-        Assert.Same(Dispatch.Of(Dispatch.AxChatCloud), Dispatch.OfVerb("claude"));
-        Assert.Same(Dispatch.Of(Dispatch.AxChatCloud), Dispatch.OfVerb("CHATCLOUD"));
-        Assert.Same(Dispatch.Of(Dispatch.AxHelp), Dispatch.OfVerb("Describe"));
-        Assert.Same(Dispatch.Of(Dispatch.AxChatCloud), Dispatch.ByName("AXCLAUDE"));
-        Assert.Same(Dispatch.Of(Dispatch.AxHelp), Dispatch.ByName("axDescribe"));
-        Assert.Null(Dispatch.OfVerb("axClaude"));
-        Assert.Null(Dispatch.ByName("claude"));
-        Assert.Throws<InvalidOperationException>(() => Dispatch.Of("claude"));
-    }
-
-    /// <summary>AX-1.1a, AX-13.2: a former name's console command in the Store's copy gives the present verb, and a command line that begins with a former verb is left as it is.</summary>
-    [Fact]
-    public void A_former_command_name_and_a_former_verb_in_the_Stores_copy()
-    {
-        Assert.Equal(Dispatch.AxChatCloud, Dispatch.VerbOfProgramName(@"C:\WindowsApps\axClaude.exe"));
-        Assert.Equal(Dispatch.AxHelp, Dispatch.VerbOfProgramName("AXDESCRIBE.EXE"));
-        Assert.Equal([Dispatch.AxChatCloud, Folder], Dispatch.WithApplicationVerb([Folder], "AxKit", @"C:\WindowsApps\axClaude.exe"));
-        Assert.Equal(["claude", Folder], Dispatch.WithApplicationVerb(["claude", Folder], "AxDown"));
-        Assert.Equal(["describe"], Dispatch.WithApplicationVerb(["describe"], "AxHelp"));
-    }
-
     /// <summary>
-    /// AX-1.4, AX-1.1a: the listing names the present verbs alone; each app's former names
-    /// (formerNames, the Start menu entries the installer removes) and of those the ones whose row keeps a command
-    /// (formerCommands, the installer's commands and the package's aliases): axDescribe's Start entry goes, and no
-    /// command of it comes back.
+    /// AX-1.1a, the fresh start of the names of 7 (docs/axKit/apps-of-7.md, the maintainer's word of 2026-12-30: "old
+    /// words should not work after the rename"): a verb or a name an app had before starts nothing and names no app,
+    /// as a word, as a console command's name in the Store's copy, or as a name read back from the user's files.
     /// </summary>
+    [Theory]
+    [InlineData("claude", "axClaude")]
+    [InlineData("describe", "axDescribe")]
+    [InlineData("start", "axStart")]
+    [InlineData("task", "axTask")]
+    [InlineData("automate", "axAutomate")]
+    [InlineData("clip", "axClip")]
+    [InlineData("preview", "axPreview")]
+    public void An_old_verb_or_name_starts_nothing(string verb, string name)
+    {
+        Assert.Null(Dispatch.OfVerb(verb));
+        Assert.Null(Dispatch.OfVerb(verb.ToUpperInvariant()));
+        Assert.Null(Dispatch.ByName(name));
+        Assert.Null(Dispatch.VerbOfProgramName($@"C:\WindowsApps\{name}.exe"));
+        Assert.DoesNotContain(Dispatch.Apps, app => string.Equals(app.Verb, verb, StringComparison.OrdinalIgnoreCase) || string.Equals(app.Name, name, StringComparison.OrdinalIgnoreCase));
+        Assert.Throws<InvalidOperationException>(() => Dispatch.Of(verb));
+
+        var launch = Dispatch.Decide([verb, "--hidden"]);
+        Assert.Equal(Dispatch.Bundle, launch.App);
+        Assert.NotNull(launch.Error);
+        Assert.Equal([verb, Folder], Dispatch.WithApplicationVerb([verb, Folder], "AxKit"));
+        Assert.DoesNotContain($"AxKit {verb} ", Dispatch.Usage, StringComparison.Ordinal);
+        // A whole word: axClip is a part of axClipboard.
+        var wholeName = new System.Text.RegularExpressions.Regex($@"\b{name}\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        Assert.DoesNotMatch(wholeName, Dispatch.Usage);
+        Assert.DoesNotMatch(wholeName, Dispatch.ListingJson());
+    }
+
+    /// <summary>AX-1.4: the listing holds each app's present words alone, with no member for a name it had before.</summary>
     [Fact]
-    public void The_listing_carries_the_former_names()
+    public void The_listing_names_no_former_name()
     {
         var listing = System.Text.Json.Nodes.JsonNode.Parse(Dispatch.ListingJson())!.AsArray();
-        IEnumerable<string> NamesIn(System.Text.Json.Nodes.JsonNode node, string member) => node[member]!.AsArray().Select(name => (string)name!);
-        Assert.DoesNotContain(listing, node => Dispatch.Former.Any(former => former.Verb == (string)node!["verb"]!));
-        var help = listing.Single(node => (string)node!["verb"]! == Dispatch.AxHelp)!;
-        Assert.Equal(["axDescribe"], NamesIn(help, "formerNames"));
-        Assert.Empty(NamesIn(help, "formerCommands"));
-        var down = listing.Single(node => (string)node!["verb"]! == Dispatch.AxDown)!;
-        Assert.Empty(NamesIn(down, "formerNames"));
-        Assert.Empty(NamesIn(down, "formerCommands"));
-
-        // No former name is the app's present name, so no command is written twice.
-        foreach (var app in Dispatch.Apps)
+        Assert.All(listing, node =>
         {
-            Assert.DoesNotContain(Dispatch.FormerNamesOf(app), name => string.Equals(name, app.Name, StringComparison.OrdinalIgnoreCase));
-            Assert.All(Dispatch.FormerCommandsOf(app), name => Assert.Contains(name, Dispatch.FormerNamesOf(app)));
-        }
-
-        // axChatCloud, called axClaude before its rename: the old name's Start entry goes and its command stays.
-        var chatCloud = Dispatch.Of(Dispatch.AxChatCloud);
-        Assert.Equal("axChatCloud", chatCloud.Name);
-        string[] expected = ["axClaude"];
-        var entry = listing.Single(node => (string)node!["verb"]! == Dispatch.AxChatCloud)!;
-        Assert.Equal(expected, Dispatch.FormerNamesOf(chatCloud));
-        Assert.Equal(expected, Dispatch.FormerCommandsOf(chatCloud));
-        Assert.Equal(expected, NamesIn(entry, "formerNames"));
-        Assert.Equal(expected, NamesIn(entry, "formerCommands"));
+            Assert.Null(node!["formerNames"]);
+            Assert.Null(node!["formerCommands"]);
+        });
     }
 
-    /// <summary>AX-1.1, AX-1.1a: the usage names the present verb and says the one before still works.</summary>
+    /// <summary>AX-1.1: the usage names the verb and the console commands, and nothing of a name an app had before.</summary>
     [Fact]
-    public void The_usage_names_the_present_verb_and_the_one_before()
+    public void The_usage_names_the_verb()
     {
         Assert.Contains("AxKit chatcloud [<folder>]", Dispatch.Usage);
-        Assert.Contains("AxKit claude [<folder>] ...  the same: the verb before, which still works", Dispatch.Usage);
         Assert.Contains("the same as AxKit chatcloud <folder>", Dispatch.Usage);
         Assert.Contains("Usage: AxKit [chatcloud|", Dispatch.Usage);
-        // The installed console command follows the name; the one before still works.
         Assert.Contains("The installed console commands axkit, axChatCloud, ", Dispatch.Usage);
-        Assert.Contains("axclaude, the command before axChatCloud, still stands for AxKit chatcloud.", Dispatch.Usage);
-        Assert.DoesNotContain("axClaude", Dispatch.Usage);
+        Assert.DoesNotContain("the verb before", Dispatch.Usage, StringComparison.Ordinal);
+        Assert.DoesNotContain("the command before", Dispatch.Usage, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -366,7 +311,7 @@ public sealed class DispatchTests
         Assert.Equal(Dispatch.AxJSON, Dispatch.Decide(["json", "x.json"]).App);
         Assert.Equal(["x.json"], Dispatch.Decide(["JSON", "x.json"]).Arguments);
         Assert.Contains("AxKit json", Dispatch.Usage);
-        Assert.Equal(["axStart", "axFile", "axClip", "axTemplate", "axDown", "axJSON", "axPreview", "axMedia", "axTask", "axCalc", "axProcess", "axAutomate", "axTerminal", "axPass", "axChatCloud", "axChatLocal", "axHelp", "axMCP"], Dispatch.Apps.Select(a => a.Name));
+        Assert.Equal(["axOpen", "axFile", "axClipboard", "axTemplate", "axDown", "axJSON", "axRead", "axMedia", "axList", "axCalc", "axProcess", "axWorkflow", "axTerminal", "axPass", "axChatCloud", "axChatLocal", "axHelp", "axMCP"], Dispatch.Apps.Select(a => a.Name));
     }
 
     [Fact]

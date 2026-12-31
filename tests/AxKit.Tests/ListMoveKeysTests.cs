@@ -16,10 +16,10 @@ public sealed class ListMoveKeysTests
     private static readonly IReadOnlyDictionary<string, IReadOnlyList<(string Name, Keys Key)>> Tables =
         new Dictionary<string, IReadOnlyList<(string Name, Keys Key)>>(StringComparer.OrdinalIgnoreCase)
         {
-            ["AxTask"] = AxTask.AxTaskKeys.All,
+            ["AxList"] = AxList.AxListKeys.All,
             ["AxPass"] = AxPass.AxPassKeys.All,
             ["AxMCP"] = AxMCP.AxMCPKeys.All,
-            ["AxAutomate"] = AxAutomate.AxAutomateKeys.All,
+            ["AxWorkflow"] = AxWorkflow.AxWorkflowKeys.All,
             ["AxMedia"] = AxMedia.AxMediaKeys.All,
             ["AxProcess"] = AxProcess.AxProcessKeys.All,
             ["AxFile"] = AxFile.AxFileKeys.All,

@@ -152,7 +152,7 @@ points here. Each app's own commands are in its `CLAUDE.md`.
 - `run.ps1 [-App <verb>] [<path>]` builds `src/AxKit` and starts one app, axChatCloud on a folder by default (`-New`,
   `-NoBuild`, `-Test`); `-App down` with no file opens `docs/axDown/tutorial.md`. The verbs are the apps' commands
   (`apps.md`). It also keeps the three background apps
-  running from the same build: axStart, axClip and axHelp are ended before the build, since they hold its folder, and
+  running from the same build: axOpen, axClipboard and axHelp are ended before the build, since they hold its folder, and
   each that is not running is started hidden afterwards, whether it ran before or not, so that the hotkeys work and
   run the code just built. Before a build it also ends axHelp's conversation when that runs on hidden, with Claude
   Code and the broker of axKit Tools under it, and a broker left behind by a Claude Code that has ended: each holds the
@@ -175,7 +175,7 @@ and the pages it wrote are committed.
   `tests/nvda-scripts` and the command inventory `window-commands.json`: `workflows.md`, the index, by app every
   workflow's label and under it its goals; `workflows/<app>.md`, each goal's steps with their keys and what is heard;
   `window-commands.md`, every window's commands. The generator is C#, run as `tools/AxAutomate --reference`; it
-  builds the runner and plays nothing. A new script gets its label (axAutomate SPEC AU-5.2a). After a run with
+  builds the runner and plays nothing. A new script gets its label (axWorkflow SPEC AU-5.2a). After a run with
   `--inventory write`, or a change to a script, run it and commit the pages with that change (WF-11.4). Without
   `-Check` it also reconciles `quiet-keys.json` with the workflow graph (`tools/quiet-keys.ps1 reconcile`).
   `-BuiltRunnerFolder <folder>` hands it a runner already built there (`tools/pages.ps1` builds one for its whole run);
@@ -251,7 +251,7 @@ and the pages it wrote are committed.
   `-Unreached` lists the commands no step reaches under their first menu; `-Check` prints no page and fails on an app
   without scripts or a `do` step its window's app does not have. It writes nothing and holds no number.
 - `tools/lint-scripts.ps1 [<script or folder> ...] [-All]` reads window scripts for faults and plays none, through
-  `AxAutomate --lint` (`AxAutomate.Core` `ScriptLint`): one line a fault, `<script>, line <n>: <kind>: <what to do>`,
+  `AxAutomate --lint` (`AxWorkflow.Core` `ScriptLint`): one line a fault, `<script>, line <n>: <kind>: <what to do>`,
   the kinds step (a step the runner does not know or would refuse before a run), number (a number another script of
   the folder has), check in a goal (a goal with no step of its own before a check, or a goal of `goal-counts.json` the
   script now counts at no action or has no more), goal without a step, title (a goal or check title twice), do (a
@@ -302,7 +302,7 @@ and the pages it wrote are committed.
   each sound with `WaveTone` itself, so the line he picks is built into `Sounds.cs` number for number.
 - `tools/spoken-sound.ps1 -Sentence <words> -Path <file.wav>`: records one sentence in Windows' own voice (SAPI's
   default, 11,025 samples a second, 16 bits, mono) into a WAV file that axKit carries as a sound of its own, for a key
-  whose work is not built yet (axStart's AS-4.4); the recordings live in `src/AxKit.Core/Audio/Spoken`, read by
+  whose work is not built yet (axOpen's AS-4.4); the recordings live in `src/AxKit.Core/Audio/Spoken`, read by
   `SpokenSounds` and played through the door. It prints the voice and the size, and holds nothing of the computer.
 - `tools/owed.ps1` prints the owed page: everything tested in code and not yet heard or tried for real, by kind (a
   hearing with NVDA, a live check with a real outside program or situation, a window check on the hidden desktop, a
@@ -841,7 +841,7 @@ made up for the occasion.
   by nothing (the queue page `-Queue` left with the queue trial); a line without them (an older line, the commit
   step's, the push check's) still reads.
 - `tools/sync-repos.ps1`: the two repositories beside this one on the maintainer's computer, `..\axkit-reports` (the
-  clone of the reports repository) and `..\axkit-management` (the private axTask lists): fetched, the lists committed
+  clone of the reports repository) and `..\axkit-management` (the private axList lists): fetched, the lists committed
   as one dated commit, pulled fast-forward, pushed, one line each, nothing forced. Before the lists are committed,
   the copy of the assistant's memory in that repository's folder `.memory` is made the same as the memory
   (`tools/work-folders.ps1`, `Copy-Memory`; one line says how many notes were copied and removed), so the copy goes
@@ -859,7 +859,7 @@ made up for the occasion.
   ..." only while git has a merge to commit (the hook asks for `MERGE_HEAD`). Its guard on the pinned approval key
   asks the index the commit is made from, which the hook hands on, so that `git commit -a` and `git commit --
   <path>` are seen as a staged change is. The same index is asked for the order of work (the tooling plan of
-  2026-12-25, unit 11; the order itself is `docs/axTask/SPEC.md` TK-5a.4): code under `src` (every file there but a note, `.md`) is refused while an item the message names waits on
+  2026-12-25, unit 11; the order itself is `docs/axList/SPEC.md` TK-5a.4): code under `src` (every file there but a note, `.md`) is refused while an item the message names waits on
   an open item, or is of a stage later than the earliest stage holding an open item tagged #critical-path and not
   tagged #parallel; anything under `src` is refused while an open item tagged #solo is started, unless the message
   names an item of its unit; documents and data alone are never refused for the order. `Item done:` of an item tagged
@@ -882,7 +882,7 @@ made up for the occasion.
   that holds the lists), so that two writers take turns: the second says "Waiting: another writer of the lists holds
   their lock; ..." and writes when the first ends, refused after 120 seconds; from holds it through its trial and its
   run. `new -Title -App -Priority -Where -Notes -Component [-Release] [-Stage] [-Order] [-Next] [-WaitsOn] [-DoneWhen]` writes a new item with the list's own fields, its file named
-  from the title as axTask names it, and refuses a name that exists, a priority the list does not have, and, where the list has the field Component, a missing component or one that is no option (`component` in an entry of `from`);
+  from the title as axList names it, and refuses a name that exists, a priority the list does not have, and, where the list has the field Component, a missing component or one that is no option (`component` in an entry of `from`);
   an item of a phase of 6 (`-Release 6.1` to `6.5`) also needs `-Stage` and `-Component` where the list has them and
   `-DoneWhen <one line>`, written as the Notes' last line "Done when: ..." (a line "Done when:" already in `-Notes`
   stands for it; both are refused), every missing one named in one refusal; an entry `new` of `from` takes
@@ -896,14 +896,14 @@ made up for the occasion.
   on pointed at it, with its kind tag and Next step where it has them ("Waited on it, now free (#build, Next step
   Waits): <title>"); `done` of an item tagged #gate is refused while `tools/trace.ps1 -Gate <its Stage>` fails, the
   gate item itself not counted; `set -Name <words> -Field <key> -Value <value>` sets one value by its field's name, with the
-  checks and words of axTask's one way of changing an item (`docs/axTask/forms-framework.md` AF-15: a choice one of
+  checks and words of axList's one way of changing an item (`docs/axList/forms-framework.md` AF-15: a choice one of
   its options, a date 2027-01-31, a check true or false, a number a number; a link the words of another item's title,
   written as the path to it, and for Waits on neither the item itself nor a circle; a level below a field after a full stop,
   `Details.Link`) and prints "Priorities list, Priority High: <title>", and with `-Field Outcome` alone it reaches a done
   item in the Archive too; `release -Name <words> -Release <release>`
   is its short way for Release; `plan -Release <release>` prints the release's open items in work order (Order,
   Priority, title), each with its Next step and the item it waits on, then "Next for the assistant" and "Next for the
-  maintainer" (the fields of a list for a project's work, `docs/axTask/SPEC.md` section 5a, and `working-process.md`
+  maintainer" (the fields of a list for a project's work, `docs/axList/SPEC.md` section 5a, and `working-process.md`
   section 6: which form sets each); `plan -Stage <words>` and `plan -Unit <unit tag>` (#unit-3a-7, the # may be left
   out) print one stage's or one unit's open items in the order of work, alone or with `-Release`, a unit's being what
   a builder's brief is written from; `plan -Check` prints the checks of the order of work alone, ending "order of work:
@@ -916,7 +916,7 @@ made up for the occasion.
   17 days to spare"), with `-Summary` the target dates line of `tools/session-start.ps1`, not ok while an item is past
   its date or late on the timeline; `timeline` prints the open items in the order of work (Priority, then the list's
   own order), laid end to end from today by their Estimate in hours and the list's `hours a day` and `days worked`
-  (its details in list.json; `docs/axTask/SPEC.md` TK-4.13), each with its estimate and its expected day, "due
+  (its details in list.json; `docs/axList/SPEC.md` TK-4.13), each with its estimate and its expected day, "due
   2027-01-31, expected 2027-01-14: 17 days to spare" or "9 days late", and a last line with the sum, the count
   without an estimate and the two settings as they stand; `archive` moves every done item into the top folder's `Archive\priorities`, out of the list,
   which the sync of every push does by itself (the maintainer's ask of 2026-11-23). The words must name exactly one item, as a commit message's (`tools/items.ps1` is the matching
@@ -964,7 +964,7 @@ made up for the occasion.
   report's triage entry (`new`, `review`, `ready`, `done`, `reopen`) and never an approval; `tools/outside-check.ps1`
   holds the work to the maintainer's signed approvals, asks no network, and is run by the pre-push hook, which refuses
   the push when it names anything, and by `tools/session-start.ps1`; `tools/pin-approval-key.ps1 -Trailer <line>` pins
-  the approval key the maintainer set or changed in axTask, in a commit of its own; `tools/approvals.ps1` is the
+  the approval key the maintainer set or changed in axList, in a commit of its own; `tools/approvals.ps1` is the
   functions they share and runs nothing.
 - `tools/ReportKey` (`dotnet run --project tools\ReportKey -c Release -- <command>`): the maintainer's key for the
   sealed reports, one command per run (`reports-setup.md` section 5, `reports.md` RP-6.1a). `issues` prints every

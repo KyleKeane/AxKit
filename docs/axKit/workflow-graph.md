@@ -27,8 +27,8 @@ goal last passed, by tier, WF-6).
 
 ## 2. Words
 
-- **Place**: where the focus is inside one window, named by the window: axClaude's message field, its conversation,
-  its question list; axFile's file list; axDown's text. A place has a stable id, `axClaude.message`, that no title,
+- **Place**: where the focus is inside one window, named by the window: axChatCloud's message field, its conversation,
+  its question list; axFile's file list; axDown's text. A place has a stable id, `axChatCloud.message`, that no title,
   file name or text changes.
 - **Over it**: what stands over a place and takes the keys: nothing, a menu, a notice, the palette, a form.
 - **Mode**: a state of the window that changes what the keys of a place do: axTerminal's screen view, a list's
@@ -38,13 +38,13 @@ goal last passed, by tier, WF-6).
   navigation mode of a text (AX-8.13: the letters type or jump), Claude busy or ready, axTerminal's screen view, the
   navigator's selection (Escape gives up a selection before it goes back) and its filter (Ctrl+Delete), and the level
   of a navigator where a key acts only at the top (Left).
-- **Node**: a place, what is over it, and the window's modes: `axClaude.message | none | ready`. The desktop with no
+- **Node**: a place, what is over it, and the window's modes: `axChatCloud.message | none | ready`. The desktop with no
   axKit window in front is one node of its own, `outside`.
 - **Edge**: one action from a node, and the node it lands on, with what the user hears there (the words, the kind of
   event of EventKind) and the command it runs (the inventory's row), when it runs one.
 - **Action**: G7's: one key, one chord, one choice in a list, or one typed name with its Enter.
 - **Waypoint**: a node marked as one a user aims for: each app's main place with nothing over it, and the few more an
-  app names (axClaude's conversation, axFile's folder list). Every window has at least one.
+  app names (axChatCloud's conversation, axFile's folder list). Every window has at least one.
 - **Goal**: a section of a script under a `Goal:` line (WF-3.1), now also the node it ends on and the action that
   finishes it.
 - **Walk**: the nodes and edges a script passes through, step by step.
@@ -97,7 +97,7 @@ Non-goals:
   question (`ControlArea`), each with its id. A notice names its own kind (an error, a question, a form).
   Built (`AxKitForm.OverId`): `none`, `menu`, `dialog` (a Windows dialog, while `DialogShowing`),
   `palette`, `form`, `error`, `question` (a notice with a field, a list or more than one button), `notice`, and
-  `choice` (the focus inside a `ControlArea`, which stands in a place: axClaude's question, Go to line). The choice in
+  `choice` (the focus inside a `ControlArea`, which stands in a place: axChatCloud's question, Go to line). The choice in
   a place is over it, not a place of its own (the assistant's). The second pane of the navigator is one place, `fields`
   (its text pane left on 2026-12-29, `docs/axKit/removed.md`). While
   something is over the places, the place is the one the focus was last in. The channel's `state` carries `place` and
@@ -116,7 +116,7 @@ Non-goals:
   walks for whatever a crawl does not try (WG-3). A command marked `act` is never tried by the crawl: it can send,
   delete or run. The crawl takes time, so it runs with `--inventory write` or `rewrite` only, never with every test run; the gate
   (WG-5.1) compares the tables and the committed file, and only the crawl writes landings.
-  Built (`AxAutomate.Core/GraphCrawl`, `tools/AxAutomate/GraphRun.cs`; `automation.md`, "The command
+  Built (`tools/AxAutomate/GraphCrawl.cs`, `tools/AxAutomate/GraphRun.cs`; `automation.md`, "The command
   inventory"): under `--inventory write` and `rewrite`, after the first script of an app that passed and has a
   `check commands` after its `start`, the window is started afresh as that script starts it and crawled. Every place
   on view is reached (the channel's `goto`); at each, every chord a row of `commands data` would run now and every
@@ -138,11 +138,11 @@ Non-goals:
   is taken to change nothing that matters).
   Which apps the crawl writes (the assistant's): the graph is axKit's own words, committed with the repository, so
   an app whose window reads the computer or the user's session is never crawled (`CrawlRule.MayCrawl`: the scripts of
-  axClip, axStart, axProcess, axTerminal and axMedia; a script with a needs line, which names an outside
-  program, as axClaude's, axHelp's and axPass's do; any script outside `tests/scripts`), nor axFile (Enter opens a file in the
+  axClipboard, axOpen, axProcess, axTerminal and axMedia; a script with a needs line, which names an outside
+  program, as axChatCloud's, axHelp's and axPass's do; any script outside `tests/scripts`), nor axFile (Enter opens a file in the
   computer's own program, Left at the top lists the drives) or axTemplate (Enter types into the program in front)
   (`GraphRun.CrawlsNot`).
-- WG-2.3 **`outside` has its edges too**: the hotkeys of axStart and every app's launch key (Ctrl+F-key,
+- WG-2.3 **`outside` has its edges too**: the hotkeys of axOpen and every app's launch key (Ctrl+F-key,
   Ctrl+Shift+F-key, AX-8.18), each landing on the app's first waypoint.
 - WG-2.4 **One order**, as the inventory has: the apps by name, a window's nodes by id, a node's edges by chord, so
   that what is written is what is compared.
@@ -166,7 +166,7 @@ Non-goals:
 - WG-3.3 **What a goal's count holds**: only the actions the user takes for the goal. The steps a script takes to make
   an example (typing a file's text, making a folder) and those that only look are not counted: a goal line marks its
   first counted step and its last, or the counted steps are the ones after the goal reaches its waypoint.
-  Built (`AxAutomate.Core/GoalCounts`), with a rule in place of marks, from the script's own steps (the assistant's:
+  Built (`AxWorkflow.Core/GoalCounts`), with a rule in place of marks, from the script's own steps (the assistant's:
   a rule read off the steps needs no change to the goals and says the same thing for each, and what the rule misses is
   on the page to see):
   - **What is counted**: every `# Goal:` section of every script of `tests/scripts` (a script without a goal line is
@@ -191,7 +191,7 @@ Non-goals:
     typing and the typing keys between (Enter, Tab, Space, Backspace, Delete, a letter or a digit), are not counted,
     and the page names them after the goal's steps ("Not counted, the example: ..."). Typing with no command after it
     is the goal itself (axCalc's `type 2+2`, `keys enter` is one action). The rule does not see an example typed in the
-    middle of a goal (axClaude's five lines typed to move through by page): those are counted, and the page shows
+    middle of a goal (axChatCloud's five lines typed to move through by page): those are counted, and the page shows
     them in the goal's steps.
 - WG-3.4 **The check** (`tools/graph-check.ps1`, in the quick checks, `tools/pages.ps1 -Check`, without a window): the shortest paths over the
   committed file, the bounds checked for every node and every goal, and every goal over them named with its count
@@ -201,7 +201,7 @@ Non-goals:
   longer, shortened app by app at his sittings, rather than a check that fails at once and stops the work until all
   are shortened).
   Built: `AxAutomate --bounds` (`tools/AxAutomate/BoundsRun.cs`, the counts of WG-3.3 and
-  `AxAutomate.Core/GraphBounds`, a breadth-first search over the window's own nodes, an edge one action; an edge that
+  `tools/AxAutomate/GraphBounds`, a breadth-first search over the window's own nodes, an edge one action; an edge that
   leaves the window is not followed) prints the page with `--page` (by app: the goals over four with their count and
   their steps, the most first, those at four, the nodes over the waypoint bound; the totals at the top) and writes the
   baseline `docs/axKit/goal-counts.json` (each goal's workflow, title, script and count). `tools/graph-check.ps1` runs it and
@@ -216,7 +216,7 @@ Non-goals:
   that a check put inside a goal, which splits it and takes its count to 0, is never taken in unseen; a goal renamed
   or removed on purpose goes in with `-Write`.
 - WG-3.5 **A consent form is one node and one action** (the maintainer's ask): several questions that come together
-  (axClaude's permissions at a start, AX-11.5's reminders) are one form with a check box per question, each box
+  (axChatCloud's permissions at a start, AX-11.5's reminders) are one form with a check box per question, each box
   starting at the answer most users give; Enter takes them all. The form is one action whatever is changed on it
   (the maintainer, 2026-11-26, rather than one action per box changed and Enter one more). A goal that meets two
   consent questions one after the other is over the bounds by that, and the fix is the form.
@@ -244,7 +244,7 @@ Non-goals:
 - WG-5.2 **The approval**: the difference is committed with the new file, and the commit message has a line `Map
   change: <why>` (the commit-msg hook refuses a commit that changes the file without one, as it refuses one without
   an Item line). The line is written from the maintainer's own decision, named in the item (the maintainer,
-  2026-11-26, rather than a list in axTask he signs, as the outside reports are).
+  2026-11-26, rather than a list in axList he signs, as the outside reports are).
 - WG-5.3 **What a change owes**: every changed edge is owed a hearing until an NVDA pass walks it (WG-4.3), and the
   guides and F1 texts that name it change in the same commit, as a key change does today.
 - WG-5.4 **Words that only move**: a changed word of an announcement is a change like any other. An announcement and
@@ -256,7 +256,7 @@ Non-goals:
   where the focus is ("Ctrl+F2, then Ctrl+N"); Enter walks the whole path and Shift+Enter takes its first step (the
   maintainer, 2026-11-26). A way walked for the user is a command run by something other than his hands: it passes
   the command gate as an origin of its own, with its row of the table written first (`command-language.md` section 8
-  (f)), as a macro of axAutomate's launcher will; an act on the way asks first.
+  (f)), as a macro of axWorkflow's launcher will; an act on the way asks first.
 - WG-6.2 **The how-to pages** (`workflows/`) give each goal its shortest path from its waypoint first, and the
   script's example after it.
 - WG-6.3 **AI help** answers "how do I" from the file rather than from the guides' prose, with its caution (rule 11).

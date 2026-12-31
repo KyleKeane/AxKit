@@ -75,7 +75,7 @@ public static class BundleHelp
             + ". Alt+K, A lists the apps and Alt+K, L the access layers, each with its key; Options, Edit app keys file gives an app a key of your own";
     }
 
-    /// <summary>"F1 to F4 getting around, axStart, axFile, ...; F5 to F8 ...": the blocks of one kind, from <see cref="AppLaunchKeys"/>.</summary>
+    /// <summary>"F1 to F4 getting around, axOpen, axFile, ...; F5 to F8 ...": the blocks of one kind, from <see cref="AppLaunchKeys"/>.</summary>
     private static string Blocks(bool shift) => string.Join("; ", AppLaunchKeys.Default.Where(key => key.Shift == shift).GroupBy(key => key.App.Group).Select(group =>
     {
         var first = ((group.First().Number - 1) / AppLaunchKeys.Block * AppLaunchKeys.Block) + 1;

@@ -17,7 +17,7 @@ user's default for every session.
 ## 2. The windows driven from inside: the automation channel
 
 The channel is `AxKit.Forms/AutomationChannel` (started by the window base when it first shows), with `AXKIT_HOME`
-in `AppPaths`; `tools/AxAutomate` (axAutomate) drives it on the test desktop, and the scripts are in `tests/scripts`.
+in `AppPaths`; `tools/AxAutomate` (axWorkflow) drives it on the test desktop, and the scripts are in `tests/scripts`.
 
 Run one:
 
@@ -29,10 +29,10 @@ The run names the program it drives: `--build` builds the sources as they are in
 <AxKit.exe>` names a built one (to run several folders against one build, build once with `dotnet build
 src\AxKit\AxKit.csproj -c Test -o <folder>` and give `--exe <folder>\AxKit.exe`). What a run plays is the Test build
 (`docs/axKit/test-build.json`, `docs/axKit/SPEC.md` AX-11.17): Release's settings plus one compile symbol, under which
-alone a window takes the scripts' switches (axStart's `--task-key`, `--automation-key` and `--search-key`, axClip's
-`--search-key`, axHelp's `--selection`, axTask's `--quick-add --selection`, axTemplate's `--search`, `--replace` and
-`--new`); the shipped Release has none of their code and refuses each, as an unknown argument in axStart, axClip,
-axHelp and axTemplate, and in axTask as a command line of more than one path, "axTask opens one folder or item." `--build`, `test.ps1` and every script that builds
+alone a window takes the scripts' switches (axOpen's `--task-key`, `--automation-key` and `--search-key`, axClipboard's
+`--search-key`, axHelp's `--selection`, axList's `--quick-add --selection`, axTemplate's `--search`, `--replace` and
+`--new`); the shipped Release has none of their code and refuses each, as an unknown argument in axOpen, axClipboard,
+axHelp and axTemplate, and in axList as a command line of more than one path, "axList opens one folder or item." `--build`, `test.ps1` and every script that builds
 for the tests or the scripts take the configuration from `tools/build-kind.ps1`, never typed in; the pass with NVDA
 plays the program `publish.ps1` makes, the Release that ships, and `publish.ps1` refuses to pack an assembly that
 holds the Test build's marker (`NoTestDoorTests`). There is no default, not even
@@ -48,7 +48,7 @@ NVDA (tier 3) waits for them and plays with none beside it. A window that does
 not answer a step within 30 seconds fails the step, and the run goes on to its end. The run's folder is deleted at
 the end unless `--keep` is given; the windows' logs of a script that failed are copied first to
 `%TEMP%\axkit-automate-failed\<run>\<script>`, and the summary's last lines say where, so that a failure seen once
-leaves its exception to read (the newest ten runs stay; `AxAutomate.Core/FailedLogs.cs`).
+leaves its exception to read (the newest ten runs stay; `AxWorkflow.Core/FailedLogs.cs`).
 
 **A failed script played again alone.** In a run of more than one script, each script that failed is played once
 more after the run's last script, alone, with nothing else of the run going (`tools/AxAutomate/PlayedAgain.cs`, in the
@@ -62,7 +62,7 @@ failed script, then one with the two counts:
 ```
 Again alone, failed again: 06-entries.txt at line 121, expect said Saved: a fault of the script or the program, to find before the push.
 Again alone, failed again: 03-x.txt at line 80, keys enter (in the run at line 73, expect focus Name): a fault of the script or the program, to find before the push.
-Again alone, passed: 33-x.txt: failed under the run or the computer's load; play it again by its file, tests\scripts\axTask\33-x.txt.
+Again alone, passed: 33-x.txt: failed under the run or the computer's load; play it again by its file, tests\scripts\axList\33-x.txt.
 Again alone: 2 failed again, 1 passed alone.
 ```
 
@@ -90,29 +90,29 @@ recorded run changes that one file and no page, and the file is committed with t
 with the line `Item: none, the workflow record of the <tier> run of <date>`. An entry whose label or title no script
 has any more is dropped by the next recorded run. What a pass found stays in `docs/axKit/nvda-test-record.md`.
 
-The steps, the run on its own desktop and the report are the engine in `src/AxAutomate.Core` (`ScriptRunner`, `Run`,
-`Window`; docs/axAutomate/SPEC.md AU-5.1), which axAutomate's window plays workflows
+The steps, the run on its own desktop and the report are the engine in `src/AxWorkflow.Core` (`ScriptRunner`, `Run`,
+`Window`; docs/axWorkflow/SPEC.md AU-5.1), which axWorkflow's window plays workflows
 through as well; `tools/AxAutomate` is the command line over it, with the same arguments and output. It runs a
 `.workflow.json` file as well as a `.txt` script.
 
 **A check run and a workflow.** Both play on a desktop of their own, with their own settings folder and secret; what
-tells them apart is one parameter inside the process, `hosted` (`Run`, `ScriptRunner.Play`): axAutomate's window
+tells them apart is one parameter inside the process, `hosted` (`Run`, `ScriptRunner.Play`): axWorkflow's window
 passes it for every run it starts, the command line never does, and no workflow, setting or environment variable sets
 it. A check run of the command line may do what a workflow may not: it plays the sensitive apps' own scripts
-(axClip, axPass, axChatLocal, the doors of axKit Tools in `tests/scripts/mcp`), which open each door as a user does,
-by its question. No step of a hosted run reaches a sensitive app's window (docs/axAutomate/SPEC.md AU-6b.10,
+(axClipboard, axPass, axChatLocal, the doors of axKit Tools in `tests/scripts/mcp`), which open each door as a user does,
+by its question. No step of a hosted run reaches a sensitive app's window (docs/axWorkflow/SPEC.md AU-6b.10,
 `SensitiveSteps`): a workflow whose `start`, `launch` or `run` steps open one is refused before anything of it runs,
 and at run time the one place that makes a window the run's (`Run.Bind`) refuses a window whose channel names a
 sensitive app in its first answer, ends it, and fails the run there. Neither hold covers what a program started by
 the workflow opens, by a `run` step's command line (on the user's own desktop) or by a command typed into the run's
-axTerminal: such a window is outside the run and takes no step of it. `tests/scripts/axAutomate/07-sensitive-apps.txt`
-plays axAutomate's window inside a check run, and the runs that window starts are hosted: the refusal is heard there.
+axTerminal: such a window is outside the run and takes no step of it. `tests/scripts/axWorkflow/07-sensitive-apps.txt`
+plays axWorkflow's window inside a check run, and the runs that window starts are hosted: the refusal is heard there.
 
 For the windows' own behaviour: keys, focus, announcements, notices, menus, the control area. Runs any time,
 including while the user works, because nothing takes the foreground.
 
 - **On only for a run, and only for the runner** (security rule SR-35). A run is a check run or a workflow's run
-  from axAutomate's window: the channel ships, for axAutomate's runs, and is no part of a test run alone. Decided on
+  from axWorkflow's window: the channel ships, for axWorkflow's runs, and is no part of a test run alone. Decided on
   2026-12-25 (`docs/axKit/SPEC.md` AX-11.17; `docs/axKit/plan.md`, "The designs owed before layer
   a", the first design): a test run that is counted as the user's hands exists only in a Test build, decided when
   the program is compiled. Built (2026-12-26): the Test configuration, Release's settings with the symbol
@@ -123,7 +123,7 @@ including while the user works, because nothing takes the foreground.
   256 random bits for each run and gives it to the windows it starts as `AXKIT_AUTOMATION`; a window opens its channel
   only with a secret of 32 characters or more, and the client's first line must be that secret (compared in constant
   time), or the client is let go; the window answers it with its app's name, `{"ok":true,"app":"axDown"}`, which a run
-  in axAutomate's window holds to the rule of the sensitive apps before any step reaches the window. `AxKit.Core/AutomationEnvironment` reads the variables once, as the process starts,
+  in axWorkflow's window holds to the rule of the sensitive apps before any step reaches the window. `AxKit.Core/AutomationEnvironment` reads the variables once, as the process starts,
   and takes them out of its environment: a shell in axTerminal, Claude, git or the user's own programs never inherit
   them; only a new axKit window of the same run gets them (`WindowMenu.StartWith`). Without a secret, no pipe exists and
   nothing is recorded. A window in a run is shown without activation, so it never takes the keyboard from the
@@ -131,11 +131,11 @@ including while the user works, because nothing takes the foreground.
 - **Its own files.** The runner sets `AXKIT_HOME` to a folder of the run's, under which the windows keep their
   settings, their logs and the recently closed list (`AppPaths`), so that a run neither reads nor writes the user's;
   the folder counts only together with the run's secret. The background apps' one-at-a-time mutex carries a mark of
-  that folder (`AppPaths.OneAtATime`), so that a run's axStart, axClip or axHelp never takes the user's
+  that folder (`AppPaths.OneAtATime`), so that a run's axOpen, axClipboard or axHelp never takes the user's
   own, running from sign-in, for a second start and ends at once.
 - **Only the run's own windows.** A window of a run lists, messages and closes only windows of the same
-  run: the Window menu's Open windows, Close all windows, the hand-over to an app's open window (axMedia, axPreview)
-  or to a background app's hidden one (axStart, axClip, axHelp and its conversation), and the order of windows
+  run: the Window menu's Open windows, Close all windows, the hand-over to an app's open window (axMedia, axRead)
+  or to a background app's hidden one (axOpen, axClipboard, axHelp and its conversation), and the order of windows
   that axKit Tools give. Every process of a run holds a named mutex of Windows for as long as it lives,
   `Local\AxKit.Run.<the run's mark>.<process id>` (`AxKit.Core/RunMembership`, taken in `Program.Main` before any
   window exists), and the one place that finds other processes' windows (`AxKit.Forms/BundleWindows`) leaves out, in
@@ -155,7 +155,7 @@ including while the user works, because nothing takes the foreground.
   the folders `AxKit\startup\yours` and `everyone` under the run's folder (`AxProcess.Core/StartupPlaces`). A script
   seeds it (a `file` step for a folder entry, a PowerShell `run` step for the registry, which first deletes any key of
   the run's mark) and deletes the key at its end; the runner deletes the run's own key when the script's run ends,
-  passed or failed (`AxAutomate.Core/RunRegistryKey.cs`), so a step that fails before the last leaves none. A view of a run therefore lists the stand-in's entries and no other.
+  passed or failed (`AxWorkflow.Core/RunRegistryKey.cs`), so a step that fails before the last leaves none. A view of a run therefore lists the stand-in's entries and no other.
 - **One named pipe per window**, `\\.\pipe\axkit-auto-<process id>`, for the current user alone and refused to
   clients over the network (its access list); the runner connects through `AxKit.Core/UserPipe.Connect`, as every
   client of an axKit pipe does, so a pipe another account or a program below Medium integrity made under the name is
@@ -192,11 +192,11 @@ including while the user works, because nothing takes the foreground.
   started and left by its starter within a single step. A window left behind would stay in front in the NVDA tier and
   fail the scripts after it at their first key.
 - **The user's clipboard kept**: the run's desktop shares the clipboard with the user's session, and a
-  few scripts write it. The command line (`tools/AxAutomate`, with `ClipboardText` of `src/AxAutomate.Core`) reads the
+  few scripts write it. The command line (`tools/AxAutomate`, with `ClipboardText` of `src/AxWorkflow.Core`) reads the
   clipboard's text before its first script and puts it back after its last, also when a script fails or the run stops
   on an error. A clipboard that held no text before the run has a script's text taken off it again, so that a test text is
   not what the user pastes next; a picture or files it held before cannot be kept, since a script's text replaced
-  them. A private copy, one that carries a password manager's marks (`AxKit.Core/ClipboardFormats`, the rule axClip
+  them. A private copy, one that carries a password manager's marks (`AxKit.Core/ClipboardFormats`, the rule axClipboard
   and axTemplate read), is never read and never put back, whether it is on the clipboard before the run or at its end;
   a clipboard that could not be opened is taken as such a copy, as axTemplate takes one. When nothing changed the
   clipboard during the run it is left as it is; otherwise, when it held a private copy before the run or holds one at
@@ -204,8 +204,8 @@ including while the user works, because nothing takes the foreground.
   the run's report says so. Not covered: a runner that is killed; what the user copies during the run, which the text
   of before the run replaces, and which is emptied at the end when a private copy was there before the run or the
   user's copy is itself private; a private copy of before the run, which is not put back once anything changed the
-  clipboard, so that the user copies it again; Windows' own clipboard history and the user's running axClip, which
-  both record the test texts as they pass; and a workflow played in axAutomate's window, which goes through the
+  clipboard, so that the user copies it again; Windows' own clipboard history and the user's running axClipboard, which
+  both record the test texts as they pass; and a workflow played in axWorkflow's window, which goes through the
   engine and not this command line.
 - **Commands**:
   - `keys <keys>`: key presses as a user makes them, `ctrl+shift+p`, `escape`, `down`, posted to the focused
@@ -228,7 +228,7 @@ including while the user works, because nothing takes the foreground.
     `expect state "windowTitle":"..."`), the status bar's texts, whether a notice shows and its title, the control area's name, and
     `visible`, false for a window hidden by its own close (axChatCloud FR-9.6), which `activate` leaves hidden;
     `leftOutOfPictures`, whether Windows leaves the window out of pictures of the screen, as Windows itself says
-    (`GetWindowDisplayAffinity`, `SPEC.md` AX-11.14: true for axPass and axClip, false for every other window); and
+    (`GetWindowDisplayAffinity`, `SPEC.md` AX-11.14: true for axPass and axClipboard, false for every other window); and
     (`workflow-graph.md` WG-1.2, WG-1.3) `place`, the id of the place the focus is in (`axCalc.field`,
     from the window's places table; the place it was last in while something is over it), and `over`, what stands
     over it: `none`, `menu`, `dialog` (a Windows dialog), `palette`, `form`, `error`, `question` and `notice` (a
@@ -249,7 +249,7 @@ including while the user works, because nothing takes the foreground.
     known by its scan code alone, which a real key with NVDA could share), that reading is written anew with the run's keys alone down (the press's modifiers
     and the keys held), every other key up: the thread's state can hold keys the run never pressed, and a notice
     opened by a held Enter once waited for three keys and took an Escape pressed after Enter's release as held
-    (axTask's script 35 on 2026-12-21). Windows keeps only some keys so set (`SetKeyboardState`): Enter and Escape
+    (axList's script 35 on 2026-12-21). Windows keeps only some keys so set (`SetKeyboardState`): Enter and Escape
     stayed down, F1, Space, a letter and the arrows read up again at once (measured on the run's desktop on
     2026-12-21), so a script that needs the key down there holds Enter or Escape. A client that leaves the channel,
     at the end of its requests or killed in the middle of one, lets every key it held go. Not handled before the answer, as `press`: the runner paces them.
@@ -266,7 +266,7 @@ including while the user works, because nothing takes the foreground.
     `keys` takes, lower case, the modifiers in the order ctrl, shift, alt; empty for none), `also` (further chords of
     the same command: axDown's Redo is `ctrl+y`, also `ctrl+shift+z`), `keyText` (the key as the menu shows it),
     `mark` (read, open, change, act), `checked` (null for an item that is no check item), `keyOnly`, `ai` (whether
-    axKit Tools may see and run it: never a key alone, never a row of axPass, axClip or axChatLocal) and `now`, the chord that
+    axKit Tools may see and run it: never a key alone, never a row of axPass, axClipboard or axChatLocal) and `now`, the chord that
     would run the command if pressed at this moment, empty when none would (the focus is elsewhere, a notice
     shows). The key is the one its menu item was given where it was made (`CommandPalette.Keyed`), never read out of
     the text the menu shows: an item whose text describes a place ("Alt+F4", "Enter in the message field"), and the
@@ -314,7 +314,7 @@ including while the user works, because nothing takes the foreground.
     joined), or in the script's own lines that are not comments and not refusals. A refusal with no such piece (a
     number, a mark, one typed character) is one the rule cannot judge: `RefusalsTests` lists it apart with its kind,
     never as passed, and its list of exceptions (a true refusal of an outside program's words, with the reason) may
-    only shrink (`AxAutomate.Core/Refusals`). A refusal found only across the holes of a string, with no text of two
+    only shrink (`AxWorkflow.Core/Refusals`). A refusal found only across the holes of a string, with no text of two
     words or more found whole (a piece, or the text in a hole), is judged weaker: a sentence the program no longer says
     can still fit a live template that way (`asks to use axKit` fits `{Who} asks to use {tool}`). `RefusalsTests` lists
     it apart in a list that may only shrink; it is mended by expecting, in a check, what the window does show there.
@@ -337,7 +337,7 @@ including while the user works, because nothing takes the foreground.
     activation of a `start`, `use` or `adopt` (`Run.BringToFront`). An input step, written alone on its line, with no
     value. A script moves a row or the caret first, so that the place is not the default, then `away`, then `expect
     focus` (and `expect state` for a caret's line and column) where it was. The step fails when the window could not
-    be left (a window put away). A hotkey window hides as it is left (docs/axStart/SPEC.md AS-3.5) and stays hidden:
+    be left (a window put away). A hotkey window hides as it is left (docs/axOpen/SPEC.md AS-3.5) and stays hidden:
     its script expects `"visible":false` and shows it again by a second start, a fresh showing by that window's own
     rule. With NVDA the channel's `leave` is not sent: the runner takes the foreground straight from the window, with the
     right it holds for its own process only, for a small window of its own (`RunnerWindow`, titled "axKit test run,
@@ -349,12 +349,12 @@ including while the user works, because nothing takes the foreground.
     and `127-focus-comes-back-in-a-question`, the choice in the field's place); axDown's also reads in the window's log
     that the window was activated a second time, so that the step is known to leave the window and not only to ask.
   - `launch <verb> --hidden` (`Window.LaunchesHidden`): a background app started hidden, as the sign-in, the installer
-    and the build start it (axStart, axClip, axHelp, axTemplate's launcher). A plain `launch` waits for its process to
+    and the build start it (axOpen, axClipboard, axHelp, axTemplate's launcher). A plain `launch` waits for its process to
     end, which a hidden start never does, and a `start` waits for a pipe that a hidden window opens only at its first
     showing; this form waits for nothing, on either tier. A `wait` after it gives the app the time to take its mutex
     and its hotkey; then a second start (`launch start`) or, with NVDA, the hotkey itself (`keys`) shows the window,
-    and `adopt` makes it the run's. `tests/scripts/axStart/06-first-showing-after-sign-in.txt` (and axClip's and
-    axTemplate's of the same name) check the first showing after such a start; `tests/nvda-scripts/axStart-first-showing.txt`
+    and `adopt` makes it the run's. `tests/scripts/axOpen/06-first-showing-after-sign-in.txt` (and axClipboard's and
+    axTemplate's of the same name) check the first showing after such a start; `tests/nvda-scripts/axOpen-first-showing.txt`
     hears it after one press of the hotkey.
   - `burst <key> ...` and `expect last` (`SPEC.md` AX-7.14): `burst` posts all its presses at once
     through the channel's `press`, none handled before the next arrives, as a fast run of arrows; with NVDA too, the
@@ -363,7 +363,7 @@ including while the user works, because nothing takes the foreground.
     `expect last` asks the channel's `last` (the window's last word: a list's resting row sent
     again, or its last announcement, whichever came later; when it came; when the last key was posted; the row its list
     rests on) and passes, within 5 s, when the word came after the last key and names that row whole: the row itself,
-    or the row with a hotkey window's place after a comma, never a part of it (`AxAutomate.Core/LastWord`). On the
+    or the row with a hotkey window's place after a comma, never a part of it (`AxWorkflow.Core/LastWord`). On the
     run's own desktop that is all it checks: axKit's own resend, the word the window gave. With NVDA it checks NVDA's
     own last word as well (section 3, "Fast keys and NVDA's last word"); until a pass with NVDA has run it, that
     hearing stays owed (`tools/owed.ps1`). The
@@ -394,7 +394,7 @@ including while the user works, because nothing takes the foreground.
     changes of the text seen and how near each press came to one, what the window said: its announcements, those that
     held a line a press had landed on before them, the presses that landed on a line said before them, the lines said
     twice, the records of the caret's line), then each failure by its press, its lines' numbers and how long before
-    the press the text last changed (`AxAutomate.Core/CaretWalk`). On the run's own desktop each press goes through the
+    the press the text last changed (`AxWorkflow.Core/CaretWalk`). On the run's own desktop each press goes through the
     channel's `keys`; with NVDA it is a real key, and the read after it waits until the window has taken the key: the
     runner asks the window's `keydowns` (section 3, "A key that did not arrive") before the press and before each read
     after it, and judges the first read after the count changed, since the channel answers on the window's thread only
@@ -412,7 +412,7 @@ including while the user works, because nothing takes the foreground.
     modifier (a held key repeats alone; a press while it is down may have its own, each a key the scripts know); a
     pace of 1 to 1000 ms, 0 to 100 repeats, and the key down 5000 ms at most from its first key-down to its key-up (the
     pace times the key-downs and presses), or the script is refused before it runs (`ScriptLines.BadNumber`,
-    `AxAutomate.Core/HeldPlan`). On the
+    `AxWorkflow.Core/HeldPlan`). On the
     run's own desktop the channel posts each key-down (`down`, the repeat's mark from the second on) and the key-up
     (`up`), and a press while it is down through `press`; with NVDA the key-downs are real (`SendInput`, Windows marks
     a key-down of a key already down as a repeat itself), each only while a window of the run is in front, which is
@@ -425,7 +425,7 @@ including while the user works, because nothing takes the foreground.
     closed, Task Manager, `Stop-Process`) is not promised a handler: a real key it held may stay down until that key
     is pressed and let go. An input step; `hold` before it holds the window's thread during it. The detail gives
     the moments after the first key-down: `5 key-downs, the last at +200 ms, let go at +250 ms`. The scripts
-    `tests/scripts/axTask/34-held-down-at-the-last-row.txt` (a list's edge), `35-held-enter-opens-a-form.txt` (a
+    `tests/scripts/axList/34-held-down-at-the-last-row.txt` (a list's edge), `35-held-enter-opens-a-form.txt` (a
     notice the user opens waits for the key), `tests/scripts/axCalc/08-held-keys-on-a-notice.txt` (a notice's answers)
     and `tests/scripts/axChatCloud/115-held-keys-on-a-question.txt` (a question's answers) use it.
   - `held resent <ms> <repeats> <key> [<press> ...]`: the same key held as NVDA passes it on in a text, so that the run's
@@ -439,7 +439,7 @@ including while the user works, because nothing takes the foreground.
     NVDA the real NVDA does it, and the word changes nothing. A pace of 8 ms or less is refused before the run (the
     key-up comes before the next key-down). The step is NVDA's in a text, never a list's or a button's: there NVDA
     sends a held key's repeats on marked, as `held` does. `held resent 100 2 enter escape` in
-    `tests/scripts/axTask/35-held-enter-opens-a-form.txt` is the symptom the pass with NVDA heard on 2026-12-22, on
+    `tests/scripts/axList/35-held-enter-opens-a-form.txt` is the symptom the pass with NVDA heard on 2026-12-22, on
     the run's own desktop: the form opened by Enter on an item, Escape pressed just after a key-up, and the form still
     open; and `tests/scripts/axCalc/08-held-keys-on-a-notice.txt` holds a question's text to it. The key-up after the
     first key-down, which went to the item's list, is the step's and was not measured: NVDA has no script of its own
@@ -526,7 +526,7 @@ status bar that changed since the place was first reached (a mode left on, a lin
 before the next key. The crawled apps replace theirs in the file, the others are kept; `tools\map.ps1` prints the map
 from it, and `tools\graph-check.ps1` checks the bounds over it (`-Page` prints them, WG-3.4). By
 rule (`tools/AxAutomate/CrawlRule.cs`, `MayCrawl`) a window that reads the computer or the user's session is never crawled:
-no script of `tests/scripts/axClip` (the test desktop shares the clipboard with the user's session), `axStart` (the
+no script of `tests/scripts/axClipboard` (the test desktop shares the clipboard with the user's session), `axOpen` (the
 programs installed), `axProcess` (the programs running), `axTerminal` (a shell's output) or
 `axMedia` (the sound devices), none of `tests/nvda-scripts`, and none with a `# Needs:` line; nor axFile and
 axTemplate, whose keys reach outside the window. The run says so once for each.
@@ -535,7 +535,7 @@ axTemplate, whose keys reach outside the window. The run says so once for each.
 When a run says the inventory is stale: if you changed a menu, a key or a label, run the same scripts with
 `--inventory write`, then `tools\workflows.ps1`, and commit the file with the change that made it differ; if you did
 not, the window changed by itself, which is the finding. The cheap check, in `test.ps1` and CI without a window
-(`tests/AxAutomate.Tests/RepositoryWorkflowTests.cs`): the file is well formed and written as the writer writes it,
+(`tests/AxWorkflow.Tests/RepositoryWorkflowTests.cs`): the file is well formed and written as the writer writes it,
 holds no row the inventory never keeps and no account path, and every `do` step of every script names a command of
 it under the app of the window the step reaches (a step whose app has no rows yet is passed over). That the file is
 current is the window runs' check, not this one.
@@ -543,7 +543,7 @@ current is the window runs' check, not this one.
 ### The lint, before a script is played
 
 `tools\lint-scripts.ps1` reads window scripts for the faults that were found late, in a run of the windows or in a
-four-hour pass with NVDA, and plays nothing: `AxAutomate --lint` (`AxAutomate.Core` `ScriptLint`, run by
+four-hour pass with NVDA, and plays nothing: `AxAutomate --lint` (`AxWorkflow.Core` `ScriptLint`, run by
 `tools/AxAutomate/LintRun.cs`) needs no window, takes no lock and writes nothing. One line a fault, `<script>, line
 <n>: <kind>: <what to do>`: a step the runner does not know or would refuse before a run (step); a number another
 script of the folder has (number); a goal with no step of its own before a check, or a goal of `goal-counts.json`
@@ -559,7 +559,7 @@ scripts before it plays them; `ScriptLintTests` holds it.
 
 ### What the scripts cover, and what stays manual
 
-The NVDA test plans of axDown, axJSON, axPreview, axFile, axTerminal, axMedia and axProcess (the
+The NVDA test plans of axDown, axJSON, axRead, axFile, axTerminal, axMedia and axProcess (the
 services only read, never started or stopped, since a run with administrator rights would do it for real) are scripts
 in `tests/scripts/<app>`, one per section of the plan. Every app of the bundle has its folder there
 (`docs/axKit/apps.md` gives each one's count), axChatCloud among them, whose scripts with a live Claude Code run on
@@ -571,7 +571,7 @@ Haiku. Every step a script cannot drive is a `#` line naming the plan step and w
 - The Windows pickers (Open, Save as, Font, the folder picker) and the shell's own windows (Open with, Properties,
   File Explorer, a default program).
 - The clipboard: the test desktop shares it with the user's session, so copy and paste steps are not run. Three scripts
-  write it on purpose, since the clipboard is what they check: axClip's `01-basics` (three test texts), axPreview's
+  write it on purpose, since the clipboard is what they check: axClipboard's `01-basics` (three test texts), axRead's
   `04-details-and-kinds` (one test picture, for Ctrl+Shift+V) and axDown's `23-copy-and-cut` (a test sentence, for
   the line a copy and a cut say, SPEC.md AX-7.3d). The runner puts the user's text back after its last
   script ("The user's clipboard kept" above); a picture or files the user had there are not kept and stay replaced.
@@ -590,7 +590,7 @@ Claude Code, no network and no model.
   every window of the run, and the cmd.exe and the stand-in under them, inherit it. A script's `claude.cmd` is one
   line: `@"%AXKIT_STANDIN%" standin --stream <case> %*`, started as the batch stand-ins are, `start claude
   {temp}\<folder> --claude {temp}\claude.cmd`. Only the command line sets the variable: a stand-in script says in
-  its `# Needs:` line that it needs `tools/AxAutomate`, and does not run in axAutomate's window.
+  its `# Needs:` line that it needs `tools/AxAutomate`, and does not run in axWorkflow's window.
 - **The guard: no real Claude Code in a run that is not live.** A run whose script's
   `# Needs:` line names nothing live (`ScriptReader.IsLive`; `PlayOptions.Live`, `Run.RealClaude`) puts its own folder
   into `AXKIT_NO_REAL_CLAUDE` for every process it starts: its windows, the cmd.exe of a `run` step, the broker of axKit
@@ -608,7 +608,7 @@ Claude Code, no network and no model.
   `AutomationEnvironment.GuardRefusals`, which the windows say and the runner looks for. A command that a `run`
   step or axTerminal runs is not held by this guard. A bare `start` or `launch`, `AxKit.exe` with no arguments, is axChatCloud over the real program:
   stopped by the same guard. A guard the runner inherited is never lifted or moved, so a live workflow played in a
-  run's axAutomate window stays under it. axAutomate's window plays a workflow live only when its `# Needs:` line
+  run's axWorkflow window stays under it. axWorkflow's window plays a workflow live only when its `# Needs:` line
   says so. Beside the guard, `StandInStartTests` reads every script that is not live: a start of axChatCloud without
   `--claude`, and a `run` step that names Claude Code or axKit as a program (the words split as cmd.exe runs them,
   quoted commands, carets, a path's file name without its extension, npm's package, and the text of a file the
@@ -779,7 +779,7 @@ The assistant runs this tier itself to hear a change as NVDA speaks it, in the s
    says "This is the last test." The time is what the scripts still to come took the last time they passed with NVDA
    listening, kept in `%TEMP%\axkit-nvda-times.json`; a script without a kept time counts as the average of the run
    so far, and the first script of the first pass on a computer says no time. The words and the estimate are
-   `PassProgress` of `AxAutomate.Core`, with their tests; the run prints each as "NVDA tier: ...". When it is over the
+   `PassProgress` of `AxWorkflow.Core`, with their tests; the run prints each as "NVDA tier: ...". When it is over the
    loop stops and Windows' voice says "NVDA tests finished. The keyboard is yours." Each line waits until NVDA has
    started nothing new for a few seconds (3 before, 4 after, at most 30): NVDA's audio ducking lowers Windows' voice
    when they overlap, and without the wait NVDA reads the closing windows after "finished" (seen 2026-10-31).
@@ -865,7 +865,7 @@ What the tier guarantees on the user's desktop, so that a pass never reaches the
   section 2), whatever a script asks: Close all windows closes the run's windows, a hand-over finds the run's window
   or none.
 - **No key goes to a window outside the run**, with one exception. Before every key the runner looks at the
-  foreground (`Run.InFront`, the rules in `AxAutomate.Core/Front`): with a window of the run in front the key is
+  foreground (`Run.InFront`, the rules in `AxWorkflow.Core/Front`): with a window of the run in front the key is
   sent. Otherwise the current window is asked to activate itself, with the runner's leave, which is enough whenever
   Windows grants the runner the foreground. It does not when the desktop is in front as the pass starts, or the
   runner's terminal is behind another program: half a second later, and once more a second after that, the runner
@@ -891,7 +891,7 @@ What the tier guarantees on the user's desktop, so that a pass never reaches the
 None of the foreground part can be run while the user is at the keyboard, so it is checked by its unit tests
 (`FrontTests`) and by reading; a pass confirms it by its first script.
 
-Side effects of the tier on the user's own session: axClip's script puts three test texts on the real clipboard (the
+Side effects of the tier on the user's own session: axClipboard's script puts three test texts on the real clipboard (the
 runner puts the user's text back after the last script), and axPass's leaves the copies to the pass by ear for the same reason; the windows of the run come
 to the front of the user's desktop and go again.
 
@@ -927,12 +927,12 @@ over two moments, is not caught, and a twin named that is not there fails the te
 
 ### A refusal and the run's own folder
 
-The run's folder is named after its script (`%TEMP%\axkit-automate\<id>\axTask-your-reports-window-42`, `{temp}`), and
+The run's folder is named after its script (`%TEMP%\axkit-automate\<id>\axList-your-reports-window-42`, `{temp}`), and
 the run's home folder is under it (`home\AxKit\reports`); a window's title that holds such a path is said, listed and
 answered whenever the window is. So a refused word that stands only in that path failed scripts that were right:
 `refuse mcp reports` met the folder's name in a title, `refuse spoken Home` the home folder (2026-12-21). Before a
 refusal of any kind (`refuse said`, `spoken`, `mcp`, `focus`, `state`, `list`, `text`, `commands`) judges a text,
-every path of the run's folder is taken out of it (`AxAutomate.Core/RunPaths`): the folder as the run was given it,
+every path of the run's folder is taken out of it (`AxWorkflow.Core/RunPaths`): the folder as the run was given it,
 with back slashes, with forward slashes and with doubled back slashes as JSON writes it, case ignored, where a
 separator, the path's end or the text's end follows it, and the rest of the path up to its end: a white space, a
 control character, a comma, a semicolon or a character no file name holds (`< > : " | ? *`). A name with a space in it
@@ -968,7 +968,7 @@ So, with NVDA listening:
 - `expect last`, after a `quick`, a `burst` or any step that pressed keys, checks the window's record as on the
   run's own desktop, then waits until NVDA's capture log has gained no line for 1.5 s (10 s at most), takes the last
   `speak` line written after the step's last key, and passes only when that word names the row the list rests on and
-  no other row of the list (`AxAutomate.Core/HeardLast`, the rows from the channel's `list`): the row whole, without
+  no other row of the list (`AxWorkflow.Core/HeardLast`, the rows from the channel's `list`): the row whole, without
   regard to case, NVDA's "2 of 5" at the end aside, and no other row in it unless that row is a part of the resting
   row, since an answer "Yes" is inside "Yes, and do not ask again" and a word that says the longer answer names that
   one. A last word that NVDA cut off after starting it, and did not say again, fails too (`HeardLast.Cut`: a `cancel`
@@ -1026,7 +1026,7 @@ the key had not arrived (`nvda-test-record.md`, "Owed: a Tab key that never reac
   its own presses, to read the caret only after the window has taken the key (section 2, "walk").
 - When a later step fails, and when the script fails after its steps, the runner asks again, and the failure's detail
   gains one sentence when the window took fewer: "The window took none of the 1 key sent by line 132.", "The window
-  took 2 of the 3 keys sent by line 40." (`AxAutomate.Core/KeysTaken`). When every key arrived nothing is added. It
+  took 2 of the 3 keys sent by line 40." (`AxWorkflow.Core/KeysTaken`). When every key arrived nothing is added. It
   is a fact added to a failure, never a failure of its own and never a second press: a key may rightly pass the
   window's loop by (a Windows dialog, the shell's menu, a key NVDA keeps for itself), and a key sent again would hide
   the fault a user can meet.

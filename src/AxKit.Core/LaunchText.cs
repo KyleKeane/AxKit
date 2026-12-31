@@ -27,7 +27,7 @@ public static class LaunchText
 
     /// <summary>
     /// The line an app's first field starts with from <paramref name="selection"/>, at most <paramref name="longest"/>
-    /// characters with the unseen ones written out (an app whose field holds less passes its own, axTask's Title the
+    /// characters with the unseen ones written out (an app whose field holds less passes its own, axList's Title the
     /// length a Title gives a file name). The codes are written first and the line cut after, so that 200 unseen
     /// characters never become 1600 characters of codes for NVDA to read; a cut that leaves a character unseen at the
     /// end (a non-joiner that now joins nothing) has it written out, and the cut is made shorter until what is written

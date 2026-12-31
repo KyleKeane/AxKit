@@ -1,6 +1,6 @@
 namespace AxKit.Core;
 
-/// <summary>A row of a list as the moves see it: its key, the name the words give it, whether it is a section's heading, and whether it takes part in the moves (axTask's file that does not read as an item does not).</summary>
+/// <summary>A row of a list as the moves see it: its key, the name the words give it, whether it is a section's heading, and whether it takes part in the moves (axList's file that does not read as an item does not).</summary>
 public sealed record MoveRow(string Key, string Name, bool IsSection = false, bool CanMove = true);
 
 /// <summary>
@@ -195,7 +195,7 @@ public static class ListMove
     }
 
     /// <summary>
-    /// The whole order after a move among the rows shown, when the app keeps rows the list does not show (axTask's
+    /// The whole order after a move among the rows shown, when the app keeps rows the list does not show (axList's
     /// done tasks hidden, a filter): <paramref name="moved"/> leave their places in <paramref name="all"/> and go, in
     /// their order, right after the shown row now before them, or right before the one now after them when they are
     /// first. Names are matched without case; a row of <paramref name="all"/> the list did not show keeps its place
@@ -203,7 +203,7 @@ public static class ListMove
     /// row of <paramref name="all"/> from it up to the next heading goes with it, the hidden ones too, so that none is
     /// left under the section before, and the section goes in front of the next heading after the shown row before it,
     /// or last, so that it never lands between a section and that section's hidden rows. No caller passes headings
-    /// yet: axTask's and axMedia's orders have none today.
+    /// yet: axList's and axMedia's orders have none today.
     /// </summary>
     public static List<string> Among(IReadOnlyList<string> all, IReadOnlyList<string> shownAfter, IReadOnlyList<string> moved, IReadOnlyCollection<string>? headings = null)
     {

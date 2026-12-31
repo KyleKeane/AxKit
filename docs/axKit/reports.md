@@ -5,11 +5,11 @@ the current focus already in it; the user either types their idea and sends, or 
 and add what makes the report unambiguous to act on; three kinds, feedback, bug and feature request, recategorised
 later as needed; a feature for every user of axKit, not the maintainer alone, so it goes to GitHub over its own API,
 is saved on the computer first and sent when there is a network, with anything unsent going along the next time;
-reviewed in axTask through a template, transparent. The list of reports and the report itself are in the Help
-menu, and in axTask Ctrl+number keys run the actions the user assigns to a list's items (section 8). The reports
+reviewed in axList through a template, transparent. The list of reports and the report itself are in the Help
+menu, and in axList Ctrl+number keys run the actions the user assigns to a list's items (section 8). The reports
 repository, the reporter
-account and the token are set up by `reports-setup.md`. Numbered RP-n for the bundle spec to cite; the axTask part
-(section 8) is TK and IA material, which `docs/axTask/SPEC.md` cites.
+account and the token are set up by `reports-setup.md`. Numbered RP-n for the bundle spec to cite; the axList part
+(section 8) is TK and IA material, which `docs/axList/SPEC.md` cites.
 
 ## 1. Summary
 
@@ -17,9 +17,9 @@ account and the token are set up by `reports-setup.md`. Numbered RP-n for the bu
   standard controls with the field for the user's words focused (section 3; bundle AX-8.10). Enter there makes a new
   line; Tab reaches the kind, the box for more detail, what is sent with the report and the buttons; Ctrl+Enter or
   the Send button sends; Escape cancels and keeps nothing. The Help
-  menu has it as "Send a report…" and, beside it, "Your reports", which opens the list of reports in axTask;
+  menu has it as "Send a report…" and, beside it, "Your reports", which opens the list of reports in axList;
   the command palette lists both (AX-10.2).
-- **Saved first, sent second.** Send writes the report as an item of the axTask list `Reports` under the user's axKit
+- **Saved first, sent second.** Send writes the report as an item of the axList list `Reports` under the user's axKit
   data folder, then sends it to GitHub as an issue of the reports repository over GitHub's REST API, with the reporter
   token, a token of the maintainer's own GitHub account that GitHub limits to that repository's issues and that ships
   inside the executable (RP-6.2): nothing to sign in to (RP-D2). No network or a refusal
@@ -35,20 +35,20 @@ account and the token are set up by `reports-setup.md`. Numbered RP-n for the bu
   only random ids and versions (RP-D12), the reports repository's own workflow, and the
   token's revocation and rotation at a release let the maintainer stop nonsense from one install or one version
   (RP-6.4). A version whose token was revoked says so and offers the report for copying.
-- **axTask shows it all.** The Reports list is an ordinary axTask list with a template, so the user reads, edits and
+- **axList shows it all.** The Reports list is an ordinary axList list with a template, so the user reads, edits and
   deletes reports as items, and Ctrl+1 to Ctrl+9 run the actions the user assigned to a list (section 8): set a
-  field, move the item, open a field's address. axTask itself is local only: it has no GitHub lists
+  field, move the item, open a field's address. axList itself is local only: it has no GitHub lists
   and contacts no host (section 7, RP-D10).
 
 ## 2. The key and the menu
 
 - **RP-2.1 F4.** Checked 2026-11-07: no window's key table uses F4 (Alt+F4 is Windows'). Ctrl+P, which the user also
-  asked about, is three windows' own (axClip's pause, axMedia's pause, axTerminal's say-folder), and Ctrl+Shift+P was
+  asked about, is three windows' own (axClipboard's pause, axMedia's pause, axTerminal's say-folder), and Ctrl+Shift+P was
   the palette; so F4, bundle-wide. `BundleKeys.Report = Keys.F4`, named "Report" in the keys table; `KeyTests` keeps the
   windows off it.
 - **RP-2.2 The Help menu** (AX-9.1) holds, after the command palette, the keyboard shortcuts, the guide and the
   app's pages, and a separator: "&Send a report…" with F4 shown (S: R is Recently closed's letter), and "&Your
-  reports", which opens `%APPDATA%\AxKit\reports` in axTask (a new axTask window through `WindowMenu.Start`, the
+  reports", which opens `%APPDATA%\AxKit\reports` in axList (a new axList window through `WindowMenu.Start`, the
   folder and its `list.json` made first); Diagnostics and a separator follow. Both carry their words into every
   window's palette and F1 text through the window base; nothing is added to an app's own menus.
 - **RP-2.3 While a notice shows,** F4 does nothing, as every window key (AX-6.5). The report's recent actions record
@@ -136,17 +136,17 @@ edited in the form. A user who does not want a part sent leaves the box unchecke
   numbered list of the user's own things (a recent file, a window, a folder, a template of the user's) by its menus
   and its number alone, "Session, Open recent file, entry 2", since its name may name a file (RP-4.2a). The title
   of each notice shown is written too, or the fixed words the notice gives in its place (`Notice.Recorded`); a
-  sensitive app's window (MC-4.6) never writes a title: every notice of axPass, axClip and axChatLocal gives fixed
+  sensitive app's window (MC-4.6) never writes a title: every notice of axPass, axClipboard and axChatLocal gives fixed
   words (`SensitiveRecordTests`), one shown there without them, by the shared code, is written "A notice"
   (`RecentActions.NoticeText`), and an entry of a numbered list of the user's things run through axKit Tools is
   written by its menus and its number, "Session, Saved connections, entry 1" (`RecentActions.LabelOrEntryNumber`). A window
-  whose announcements may carry the user's content (axPass, axClip, axChatLocal, the console windows) writes its commands
+  whose announcements may carry the user's content (axPass, axClipboard, axChatLocal, the console windows) writes its commands
   and notices alone (RP-4.2).
 - **RP-4.2 Never the user's text.** The content of an edit field (the message to Claude, a document, a password), a
-  conversation line of axChatCloud, a clipboard entry of axClip, a field value of axPass or a message or reply of axChatLocal
+  conversation line of axChatCloud, a clipboard entry of axClipboard, a field value of axPass or a message or reply of axChatLocal
   is never in a report. Neither is a recording (Options, Developer, Record raw stream): a report carries none, and a
   recording that a user sends some other way is read by no one, the assistant included (the maintainer's decision of
-  2026-12-14); it is for the user's own look at what the program wrote. The focus line names the control and its place only. axPass's, axClip's and axChatLocal's windows
+  2026-12-14); it is for the user's own look at what the program wrote. The focus line names the control and its place only. axPass's, axClipboard's and axChatLocal's windows
   (the sensitive apps, `Dispatch.App.Holds` with its `Report` words, docs/axKit/mcp.md section 7, MC-4.6; whatever
   the window's door to axKit Tools) and the console windows,
   axChatCloud and axTerminal, whose spoken replies and output are the user's conversation (a spoken reply of
@@ -193,15 +193,15 @@ edited in the form. A user who does not want a part sent leaves the box unchecke
 
 ## 5. Saving: the Reports list
 
-- **RP-5.1 The folder.** `%APPDATA%\AxKit\reports` is an axTask list (docs/axKit/item-apps.md section 4): `list.json`,
+- **RP-5.1 The folder.** `%APPDATA%\AxKit\reports` is an axList list (docs/axKit/item-apps.md section 4): `list.json`,
   the list's configuration with the fields below as its `item fields`, written when the folder is first made, and one
-  JSON file per report, its values with the link to that configuration, named after its Title (IA-4.5). axTask opens
+  JSON file per report, its values with the link to that configuration, named after its Title (IA-4.5). axList opens
   it as any folder; the Help menu's "Your reports" opens it (RP-2.2). axJSON opens any item. A list an earlier
   version of axKit made, in the older item format, is converted the first time the report form or the sender meets
-  it (`ReportFiles.EnsureList`; docs/axTask/forms-framework.md AF-13.6), a copy of the folder kept beside it as
+  it (`ReportFiles.EnsureList`; docs/axList/forms-framework.md AF-13.6), a copy of the folder kept beside it as
   `reports, before conversion`, without a question: the list is the form's own, and a report that waits in it would
   otherwise never be read and sent. A report id an earlier version wrote into the file (RP-6.9) is no field of the
-  list: it is kept, and axTask names it in the item's last line ("1 more field kept: reportId").
+  list: it is kept, and axList names it in the item's last line ("1 more field kept: reportId").
 - **RP-5.2 The fields** (the template's order): Title; Kind (choice: Feedback, the template's value, Bug or Feature
   request); Report (text, the user's words); App (text, as RP-3 item 3); Where (text); Actions (text, one action per
   line); Log (text); Created (date and time); Status (text, Draft as the template's value: Draft, Not sent yet, or Sent, with the reason after a colon when not sent: "Not sent
@@ -214,16 +214,16 @@ edited in the form. A user who does not want a part sent leaves the box unchecke
   list whose Notes are still an earlier version's own words (5.1.0 to 5.8.0 said "public issue", and the words after
   them called the repository one "that only the maintainer can read") gets the new words the next time a report is
   saved or Your reports opens (`ReportFiles.EnsureList`, `ReportFiles.ListNotesBefore`).
-- **RP-5.3 Editing.** Until it is sent, every field edited in axTask goes into the report as edited. After, edits stay
+- **RP-5.3 Editing.** Until it is sent, every field edited in axList goes into the report as edited. After, edits stay
   local. Delete archives as any item (IA-D4) and never touches GitHub.
-- **RP-5.4 Not for axKit Tools.** The folder is in axKit's own settings folder, so the axTask window Your reports
-  opens serves no tool, whatever axTask's switches of axKit Tools say: every request through axKit Tools to that
+- **RP-5.4 Not for axKit Tools.** The folder is in axKit's own settings folder, so the axList window Your reports
+  opens serves no tool, whatever axList's switches of axKit Tools say: every request through axKit Tools to that
   window is refused, so an AI assistant or any program reads nothing of the reports through it, runs none of its
-  commands and finds none of its items with the typed tools of axTask's lists; what the window says while it shows
+  commands and finds none of its items with the typed tools of axList's lists; what the window says while it shows
   the reports is never kept for a program; and an item's edit in a run through the tools is refused there in any
   window, a move out of the folder and an undo included (docs/axKit/mcp.md MC-7.0a). The window shows the folder
-  alone: a folder in axKit's own folders is never axTask's top folder in the settings, so the next axTask started
-  without a folder opens the user's own lists (docs/axTask/SPEC.md TK-4.5b). The user's own reading and editing in
+  alone: a folder in axKit's own folders is never axList's top folder in the settings, so the next axList started
+  without a folder opens the user's own lists (docs/axList/SPEC.md TK-4.5b). The user's own reading and editing in
   that window are as before (its search finds in the reports, a hit there opens there, and Left at its top stays),
   but that its search finds in his own lists too, its top has no Projects sections, its smart lists gather the
   reports alone, the list open in it is not remembered, and its close puts his own top folder into Recently closed.
@@ -335,8 +335,8 @@ compromise are settled when one happens; the levers are built.
 
   No form in the app asks to be unblocked, and there is no rate limit beyond the half-minute gap: for real abuse
   the lever is the token (below). The maintainer changes the file on GitHub
-  itself, in the browser or with `gh` (`reports-setup.md` section 3): axKit only reads it, and nothing in axTask
-  writes it (RP-D10; axTask has no Block this reporter or Block this version). Copies up to 5.8.0 ask for the list at its old address
+  itself, in the browser or with `gh` (`reports-setup.md` section 3): axKit only reads it, and nothing in axList
+  writes it (RP-D10; axList has no Block this reporter or Block this version). Copies up to 5.8.0 ask for the list at its old address
   in the reports repository, which answers "not found" since that repository is private, so their own check finds
   an empty list; the workflow stops what they send. The **workflow** in the reports repository
   (`issues: opened`) reads `reporter` and `version` from the envelope in every new issue's body (and, for an issue
@@ -378,7 +378,7 @@ compromise are settled when one happens; the levers are built.
   app and its target, so the target's name is a new one with the terms: an old record does not count, the notice
   shows before the next report, and every old record is taken out of the file when the new one is written.
 - **RP-6.7 When sending runs.** Right after a report is saved, and then every "Not sent yet" item of the list, oldest
-  first; when "Your reports" opens the list from the Help menu (axTask says "2 reports sent" or the reason); never at
+  first; when "Your reports" opens the list from the Help menu (axList says "2 reports sent" or the reason); never at
   a window's start: a standalone app stays off the network until the user acts, the update check being the bundle's
   one automatic request (G6, AX-3). Each send has a ten-second limit; its reason, in a few words, goes into Status.
 - **RP-6.8 The rule changes, in one commit with the code** (bundle rule 8, B-15, G6, AX-11.11, `PRIVACY.md`,
@@ -387,7 +387,7 @@ compromise are settled when one happens; the levers are built.
   user names (`docs/axChatLocal/SPEC.md` CH-7), and its download of the model over HTTPS from huggingface.co and
   the Hugging Face hosts its redirects name, only when the user presses Download the model and says yes
   (CH-10.4a); and, over HTTPS to GitHub, the updater and the report sender, the report sender only when the user
-  acts (RP-D2). axTask makes none (section 7, RP-D10). The
+  acts (RP-D2). axList makes none (section 7, RP-D10). The
   two endpoints (the issue, at `api.github.com`; the block list, at `raw.githubusercontent.com`, in a public
   repository of its own) carry `Outside call, network, GitHub:` comments and appear on
   `docs/axKit/outside-calls.md` (B-17). The security audit has entries for the token in the build, the reporter id
@@ -395,7 +395,7 @@ compromise are settled when one happens; the levers are built.
   that the repository is private (RP-6.1a, RP-4.4).
 - **RP-6.9 What waits in the reports folder is sent** (the maintainer's decision of 2026-12-02). The sender sends
   every item file of the reports folder that holds a report and awaits sending (`ReportFiles.Unsent`), whoever wrote it and whatever its file is named: the form's own
-  reports, one the user changed or renamed in axTask, and an item put into the folder by hand or by another
+  reports, one the user changed or renamed in axList, and an item put into the folder by hand or by another
   program. The folder is the user's own (`%APPDATA%\AxKit\reports`), other Windows accounts cannot write to it, and
   a program of this account is outside what axKit defends against (bundle AX-11.13). axKit keeps no list of the
   report files its own form saved (`%APPDATA%\AxKit\reports-written.json`), the form writes no id into a file
@@ -404,23 +404,23 @@ compromise are settled when one happens; the levers are built.
   does not name and is no part of what is sent. It adds no network contact: the sends are RP-6.1's.
   `ReportSenderTests`.
 
-## 7. The maintainer's side: the GitHub lists of axTask, removed
+## 7. The maintainer's side: the GitHub lists of axList, removed
 
 What happens to a report once it is in, its harm review and the maintainer's signed approval before any work, is
 `docs/axKit/outside-reports.md`.
 
-- **RP-7.1 What they were.** In 5.1.0 to 5.8.0 axTask had GitHub lists, now removed (RP-D10): a list whose
+- **RP-7.1 What they were.** In 5.1.0 to 5.8.0 axList had GitHub lists, now removed (RP-D10): a list whose
   `list.json` had `"github": {"repository": "owner/name", "state": "open"}` filled itself from that repository's
   issues when it opened and on F5, one item per issue with the user's Notes kept, and Context → GitHub on an item
   changed the issue with a token of the user's own (the kinds, Close, Reopen, Comment…, Block this reporter, Block
   this version), opened it on GitHub or opened it in axClaude.
-- **RP-7.2 Why they went** (the user's decisions of 2026-11-14, RP-D10): "axTask is local only". The actions and
+- **RP-7.2 Why they went** (the user's decisions of 2026-11-14, RP-D10): "axList is local only". The actions and
   the token were placeholders for operating GitHub from a task list, never used in earnest. A task list that also
   speaks to a service is two things, and a complex interaction such as GitHub belongs in an app of its own, where the
-  program that signs in and writes is one place (rule 12). So nothing in axTask contacts GitHub or any other host,
-  and axTask keeps no token; `GitHubIssues` has no listing, patch, comment or blocklist-writing calls, only what the
+  program that signs in and writes is one place (rule 12). So nothing in axList contacts GitHub or any other host,
+  and axList keeps no token; `GitHubIssues` has no listing, patch, comment or blocklist-writing calls, only what the
   report sender uses. A list made as a GitHub list stays as an ordinary
-  local list with its items, its `"github"` member kept and meaning nothing (docs/axTask/SPEC.md TK-7a.2). A token
+  local list with its items, its `"github"` member kept and meaning nothing (docs/axList/SPEC.md TK-7a.2). A token
   an earlier version kept stays in `%LOCALAPPDATA%\AxKit\github.token`, unused, for the user to delete.
 - **RP-7.3 How the reports are read.** The reports are the issues of `KyleKeane/AxKit-reports`, a private
   repository. On GitHub and through `gh` a sealed report shows its envelope alone; its text is read on the
@@ -434,11 +434,11 @@ What happens to a report once it is in, its harm review and the maintainer's sig
 - **RP-7.4 The later plan.** axGitHub: an access layer over the `gh` CLI for issues, on the shared item window, which
   may reuse what the GitHub lists had (`docs/axKit/plan.md`, Still to come; asked 2026-11-14, not built).
 
-## 8. Ctrl+number: the user's own actions on items (axTask, every list)
+## 8. Ctrl+number: the user's own actions on items (axList, every list)
 
-- **RP-8.1 The keys.** Ctrl+1 to Ctrl+9 in axTask, anywhere in the window, run the action the current list assigns to
+- **RP-8.1 The keys.** Ctrl+1 to Ctrl+9 in axList, anywhere in the window, run the action the current list assigns to
   that number, on the item selected in the navigator (or the item whose fields the pane shows). The list's `list.json`
-  holds them among its `"actions"`, each with its name, its key and what it does (docs/axTask/forms-framework.md
+  holds them among its `"actions"`, each with its name, its key and what it does (docs/axList/forms-framework.md
   section 3; a list of the older format holds them under `"keys"` by digit, `"1": { "name": "Done", "set": { "Done":
   true } }`, which the conversion of a list turns into these, the same keys and the same actions):
 
@@ -453,7 +453,7 @@ What happens to a report once it is in, its harm review and the maintainer's sig
 
   One kind of action per key: `set` (fields to values, one undo step, IA-5.4), `move` (to a list by a path relative to
   this one, IA-D3), `open` (a field's web address, handed to the browser, or an app's verb on the item's file). Every action works on
-  the files of the computer: axTask sends nothing anywhere (RP-7.2). A key without
+  the files of the computer: axList sends nothing anywhere (RP-7.2). A key without
   an entry: the edge earcon and "No action on Ctrl+3 in this list; its actions are written in its configuration,
   Ctrl+J on the list". An `open` of
   `claude` or `terminal` starts its program only in a folder on a drive of this computer: on
@@ -461,13 +461,13 @@ What happens to a report once it is in, its harm review and the maintainer's sig
   computer" and starts nothing, since a `list.json` may come from a list the user did not write (security rule
   SR-66; `axkit_open` of axKit Tools starts the two only after the user's yes in a window, mcp.md MC-6.5a). For the same reason a `move` or
   an `open` that this install neither wrote nor accepted is said at the first press and done at the second
-  (docs/axTask/SPEC.md TK-7a.3).
+  (docs/axList/SPEC.md TK-7a.3).
 - **RP-8.2 Assigning them.** An action is written in the list's configuration, `list.json`, edited in axJSON from
-  the list (Context, Edit the list's configuration, Ctrl+J); axTask has no form for it, and no Actions, "Action
-  keys…" (docs/axTask/forms-framework.md AF-11.1).
+  the list (Context, Edit the list's configuration, Ctrl+J); axList has no form for it, and no Actions, "Action
+  keys…" (docs/axList/forms-framework.md AF-11.1).
 - **RP-8.3 Shown everywhere a command is.** Context on an item lists the assigned actions with their keys, so the palette and
   F1 list them (AX-10.2); the names are the user's.
-- **RP-8.4 All tasks leaves the digits** (TK-7; its key is Alt+0, docs/axTask/SPEC.md TK-D21), so the nine digits are free for actions in every list (RP-D7).
+- **RP-8.4 All tasks leaves the digits** (TK-7; its key is Alt+0, docs/axList/SPEC.md TK-D21), so the nine digits are free for actions in every list (RP-D7).
 - **RP-8.5 Defaults.** The Reports list's `list.json` (RP-5.1) comes with 1 to 3 the kinds, since
   its items are the user's own reports (not 4, Open on GitHub: the issue is in a private repository; a list made by
   5.8.0 or earlier keeps its keys, that one among them, the user's to change); an ordinary list has none until the
@@ -480,7 +480,7 @@ What happens to a report once it is in, its harm review and the maintainer's sig
   text of an edit field or a conversation (RP-4.2). Nothing names the user: the token that posts is the maintainer's (RP-6.2), the
   reporter id is a random id of the install (RP-6.3). A report is sealed on the user's computer for the maintainer's
   key and stored in a private repository (RP-4.4, RP-6.1a), said at consent and in the form's text. The sender touches the network only on the user's action (RP-6.7). The reporter token can reach one
-  repository's issues and nothing else, and is revoked and replaced at will (RP-6.2, RP-6.4); axTask
+  repository's issues and nothing else, and is revoked and replaced at will (RP-6.2, RP-6.4); axList
   holds no token and asks the network nothing (RP-7.2). `PrivacyTests` keeps the repository free of what a report may
   contain, since nothing of a report is committed, and the token never enters the source (RP-6.2).
 
@@ -507,11 +507,11 @@ What happens to a report once it is in, its harm review and the maintainer's sig
 - **RP-D5 One key, one kind of action, as data in `list.json`**: set, move or open, no scripting (B-10).
 - **RP-D6 Escape keeps a draft** when words were typed: a blind user's Escape by habit must not lose a paragraph.
   **Reversed by RP-D13**: the form keeps no draft; drafts the form of 5.1.0 to 5.8.0 kept stay (RP-3.3).
-- **RP-D7 All tasks off the digits** (Alt+0, docs/axTask/SPEC.md TK-D21), the digits to the list's actions.
-- **RP-D10 axTask is local only; the GitHub lists are removed** (the user, 2026-11-14). The actions on an issue
+- **RP-D7 All tasks off the digits** (Alt+0, docs/axList/SPEC.md TK-D21), the digits to the list's actions.
+- **RP-D10 axList is local only; the GitHub lists are removed** (the user, 2026-11-14). The actions on an issue
   (the kinds, Close, Reopen, Comment, Block this reporter, Block this version) and the user's token are removed, not
-  hidden; and, "axTask is local only", the reading too, with New GitHub list, the GitHub submenu and Open in
-  axClaude; nothing in axTask contacts GitHub. Of axKit's own network requests, the updater and the report sender
+  hidden; and, "axList is local only", the reading too, with New GitHub list, the GitHub submenu and Open in
+  axClaude; nothing in axList contacts GitHub. Of axKit's own network requests, the updater and the report sender
   are GitHub's (RP-6.8). A complex interaction such as GitHub gets an app of its own later, axGitHub, an access layer
   over the `gh` CLI on the shared item window (rule 12), which may reuse components (RP-7.4).
 - **RP-D11 The reports repository is private and every report is sealed on the user's computer with the
@@ -552,6 +552,6 @@ What happens to a report once it is in, its harm review and the maintainer's sig
 ## 11. Open questions, for the user when reading this
 
 - The default kind: Feedback, as written, or Bug.
-- Whether the Reports list also appears in axTask's top level under a fixed "axKit" section, or through the menu only.
+- Whether the Reports list also appears in axList's top level under a fixed "axKit" section, or through the menu only.
 - Whether blocking by reporter id should also be offered to the user as a way to see what was sent from their
   install: the reports repository's issues searched for the id (a link in the Reports list's `list.json`).

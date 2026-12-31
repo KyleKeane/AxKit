@@ -6,7 +6,7 @@
 file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
-start claude {temp}\st -- --model haiku --effort low --permission-mode default --strict-mcp-config
+start chatcloud {temp}\st -- --model haiku --effort low --permission-mode default --strict-mcp-config
 
 expect said Start Claude Code in this folder?
 wait 1500

@@ -9,7 +9,7 @@ namespace AxTemplate;
 /// call into the bundle's <see cref="AppHost"/>. Two windows, each a start of its own (SPEC.md TP-1, TP-D8):
 /// a plain start shows the browser, <see cref="BrowserForm"/>, and starts the launcher in the background when it
 /// does not run yet (TP-1.1); <c>--launcher</c> is the launcher behind the hotkey, <see cref="LauncherForm"/>, one
-/// copy at a time held by a named mutex as axClip's (TP-1.2): a second start of it hands "show" to the running
+/// copy at a time held by a named mutex as axClipboard's (TP-1.2): a second start of it hands "show" to the running
 /// window and ends, or with <c>--hidden</c> just ends.
 /// </summary>
 public static class AxTemplateApp
@@ -135,7 +135,7 @@ public static class AxTemplateApp
                 }
 
                 var launcherSettings = TemplateSettings.Load(TemplateSettings.DefaultPath, out var launcherError);
-                // As axStart's (docs/axStart/SPEC.md AS-1.1): the three keys registered before the window is made, the
+                // As axOpen's (docs/axOpen/SPEC.md AS-1.1): the three keys registered before the window is made, the
                 // two beside the search in the order of LauncherForm.ExtraHotkeys, so that a press waits for the window.
                 HotkeyForm.RegisterAtStart(launcherSettings, [launcherSettings.ReplaceKey, launcherSettings.NewTemplateKey]);
 #if AXKIT_TEST_BUILD

@@ -1,5 +1,5 @@
 # Workflow: Say no to Claude Code in a folder, and to what Claude asks to do
-# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axWorkflow's window does not); no Claude Code, no network and no model.
 # axChatCloud, docs/axChatCloud/stream-mode.md SM-7.1, SM-7.2 and SM-7.4 (2026-11-17): no is where everything starts. Enter on
 # the folder's question starts nothing, and the question comes again with the next start. Enter on what Claude asks to
 # do refuses it: Claude Code is told no, the call's line becomes a tool error, and Claude says what it could not do. The
@@ -9,7 +9,7 @@ file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream denied %*
-start claude {temp}\st --claude {temp}\claude.cmd
+start chatcloud {temp}\st --claude {temp}\claude.cmd
 
 # Check: Enter on the folder's question starts nothing
 expect said Start Claude Code in this folder?

@@ -30,17 +30,17 @@ public class StoreFirstStartTests
         var verbs = StoreFirstStart.ToStart(Dispatch.AxFile, startedHidden: false, marker: null, "5.11.0", On, NoneOnInWindows);
 
         Assert.Equal(Dispatch.Apps.Where(app => app.AtSignIn || app.InBackground).Select(app => app.Verb), verbs);
-        Assert.Contains(Dispatch.AxStart, verbs);
+        Assert.Contains(Dispatch.AxOpen, verbs);
         Assert.Contains(Dispatch.AxTemplate, verbs);
     }
 
     [Fact]
     public void A_background_app_does_not_start_itself_again()
     {
-        var verbs = StoreFirstStart.ToStart(Dispatch.AxStart, startedHidden: true, marker: null, "5.11.0", On, NoneOnInWindows);
+        var verbs = StoreFirstStart.ToStart(Dispatch.AxOpen, startedHidden: true, marker: null, "5.11.0", On, NoneOnInWindows);
 
-        Assert.DoesNotContain(Dispatch.AxStart, verbs);
-        Assert.Contains(Dispatch.AxClip, verbs);
+        Assert.DoesNotContain(Dispatch.AxOpen, verbs);
+        Assert.Contains(Dispatch.AxClipboard, verbs);
         // axTemplate's own start is its browser, which starts the launcher itself.
         Assert.DoesNotContain(Dispatch.AxTemplate, StoreFirstStart.ToStart(Dispatch.AxTemplate, startedHidden: false, marker: null, "5.11.0", On, NoneOnInWindows));
     }
@@ -62,23 +62,23 @@ public class StoreFirstStartTests
     }
 
     /// <summary>
-    /// AX-13.4c (the maintainer's report of 2026-12-16: axStart's hotkey gone after the Store's update): after an update,
+    /// AX-13.4c (the maintainer's report of 2026-12-16: axOpen's hotkey gone after the Store's update): after an update,
     /// each app with a startup task that Windows holds as on is started too, and only those; never the app this
     /// process is.
     /// </summary>
     [Fact]
     public void The_first_start_after_an_update_starts_each_app_whose_startup_task_Windows_holds_on()
     {
-        var verbs = StoreFirstStart.ToStart(Dispatch.AxFile, startedHidden: false, marker: "5.10.0", "5.11.0", On, app => app.Verb == Dispatch.AxStart);
-        Assert.Equal(Dispatch.Apps.Where(app => app.Verb == Dispatch.AxStart || app.Verb == Dispatch.AxTemplate).Select(app => app.Verb), verbs);
+        var verbs = StoreFirstStart.ToStart(Dispatch.AxFile, startedHidden: false, marker: "5.10.0", "5.11.0", On, app => app.Verb == Dispatch.AxOpen);
+        Assert.Equal(Dispatch.Apps.Where(app => app.Verb == Dispatch.AxOpen || app.Verb == Dispatch.AxTemplate).Select(app => app.Verb), verbs);
 
         var all = StoreFirstStart.ToStart(Dispatch.AxFile, startedHidden: false, marker: "5.10.0", "5.11.0", On, _ => true);
         Assert.Equal(Dispatch.Apps.Where(app => app.AtSignIn || app.InBackground).Select(app => app.Verb), all);
 
         // The app that starts is never started again by itself, the update's first start being its own.
-        var fromStart = StoreFirstStart.ToStart(Dispatch.AxStart, startedHidden: true, marker: "5.10.0", "5.11.0", On, _ => true);
-        Assert.DoesNotContain(Dispatch.AxStart, fromStart);
-        Assert.Contains(Dispatch.AxClip, fromStart);
+        var fromStart = StoreFirstStart.ToStart(Dispatch.AxOpen, startedHidden: true, marker: "5.10.0", "5.11.0", On, _ => true);
+        Assert.DoesNotContain(Dispatch.AxOpen, fromStart);
+        Assert.Contains(Dispatch.AxClipboard, fromStart);
         Assert.Contains(Dispatch.AxHelp, fromStart);
     }
 
@@ -94,26 +94,26 @@ public class StoreFirstStartTests
         }
 
         StoreFirstStart.ToStart(Dispatch.AxFile, startedHidden: false, marker: null, "5.11.0", On, Asked);
-        StoreFirstStart.ToStart(Dispatch.AxClip, startedHidden: true, marker: "5.11.0", "5.11.0", On, Asked);
+        StoreFirstStart.ToStart(Dispatch.AxClipboard, startedHidden: true, marker: "5.11.0", "5.11.0", On, Asked);
         StoreFirstStart.ToStart(Dispatch.AxFile, startedHidden: false, marker: "5.11.0", "5.11.0", On, Asked);
         Assert.Empty(asked);
 
-        StoreFirstStart.ToStart(Dispatch.AxClip, startedHidden: false, marker: "5.10.0", "5.11.0", On, Asked);
-        Assert.Equal(Dispatch.Apps.Where(app => app.AtSignIn && app.Verb != Dispatch.AxClip).Select(app => app.Verb), asked);
+        StoreFirstStart.ToStart(Dispatch.AxClipboard, startedHidden: false, marker: "5.10.0", "5.11.0", On, Asked);
+        Assert.Equal(Dispatch.Apps.Where(app => app.AtSignIn && app.Verb != Dispatch.AxClipboard).Select(app => app.Verb), asked);
     }
 
     [Fact]
     public void A_startup_tasks_hidden_start_brings_the_app_without_one_along()
     {
-        Assert.Equal([Dispatch.AxTemplate], StoreFirstStart.ToStart(Dispatch.AxClip, startedHidden: true, marker: "5.11.0", "5.11.0", On, _ => true));
+        Assert.Equal([Dispatch.AxTemplate], StoreFirstStart.ToStart(Dispatch.AxClipboard, startedHidden: true, marker: "5.11.0", "5.11.0", On, _ => true));
         // Shown by its hotkey's own start or by the user: not the sign-in.
-        Assert.Empty(StoreFirstStart.ToStart(Dispatch.AxClip, startedHidden: false, marker: "5.11.0", "5.11.0", On, _ => true));
+        Assert.Empty(StoreFirstStart.ToStart(Dispatch.AxClipboard, startedHidden: false, marker: "5.11.0", "5.11.0", On, _ => true));
     }
 
     [Fact]
     public void Its_own_setting_turned_off_keeps_it_from_starting_after_the_first_start()
     {
-        Assert.Empty(StoreFirstStart.ToStart(Dispatch.AxClip, startedHidden: true, marker: "5.11.0", "5.11.0", Off, NoneOnInWindows));
+        Assert.Empty(StoreFirstStart.ToStart(Dispatch.AxClipboard, startedHidden: true, marker: "5.11.0", "5.11.0", Off, NoneOnInWindows));
         Assert.Empty(StoreFirstStart.ToStart(Dispatch.AxFile, startedHidden: false, marker: "5.10.0", "5.11.0", Off, NoneOnInWindows));
         // The setting is never asked of an app that has a startup task: Windows' own page decides for it.
         var asked = new List<string>();
@@ -144,8 +144,8 @@ public class StoreFirstStartTests
     public void A_startup_tasks_state_is_read_under_the_package_family_and_the_tasks_id()
     {
         Assert.Equal(
-            @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData\axKit.axKit_abc\AxStart",
-            StartupTaskState.KeyOf("axKit.axKit_abc", "AxStart"));
+            @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData\axKit.axKit_abc\AxOpen",
+            StartupTaskState.KeyOf("axKit.axKit_abc", "AxOpen"));
         // Outside a package, as a test process is, nothing is read and nothing is on; nor for an app without a task.
         Assert.Null(PackageIdentity.FamilyName);
         Assert.All(Dispatch.Apps, app => Assert.False(StartupTaskState.HoldsOn(app)));

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- axOpen's window side, as a class library inside AxKit.exe (docs/axKit/SPEC.md AX-1.7): the window, the shell's
+       Applications folder, the sign-in start, its key table and its texts; the pure code is AxOpen.Core. -->
+  <PropertyGroup>
+    <TargetFramework>$(AxKitDotNet)-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>axOpen</RootNamespace>
+    <AssemblyName>axOpen</AssemblyName>
+  </PropertyGroup>
+
+  <!-- The Test build (docs/axKit/test-build.json): this symbol under the Test configuration alone, for the window
+       scripts' switches of the three keys (the list's switches), their reading and their hand-over, compiled into no
+       other build. No other configuration sets it (NoTestDoorTests). -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Test'">
+    <DefineConstants>$(DefineConstants);AXKIT_TEST_BUILD</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AxOpen.Core\AxOpen.Core.csproj" />
+    <ProjectReference Include="..\AxKit.Core\AxKit.Core.csproj" />
+    <ProjectReference Include="..\AxKit.Forms\AxKit.Forms.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Help, User guide shows this file. -->
+    <EmbeddedResource Include="..\..\docs\axOpen\user-guide.md" LogicalName="UserGuide.md" />
+  </ItemGroup>
+
+</Project>

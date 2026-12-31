@@ -9,8 +9,8 @@
   the limit of 8", and AppListEntry="none" needs a waiver), so the entries are the apps marked storeEntry in the
   listing (Dispatch.Apps), eight at most. The axChatCloud entry (project AxChatCloud) comes first, has the id AxKit and no
   parameters, so that it starts axChatCloud as AxKit.exe does with nothing (AX-1.3) and carries what the whole bundle
-  needs: every app's console command (axKit.exe, axChatCloud.exe, axDown.exe ..., and each former name's that keeps one, formerCommands;
-  the program tells the app by the command's own name, Dispatch.VerbOfProgramName) and the file types of the apps that have no entry (the program tells the app by the
+  needs: every app's console command (axKit.exe, axChatCloud.exe, axDown.exe ...; the program tells the app by the
+  command's own name, Dispatch.VerbOfProgramName) and the file types of the apps that have no entry (the program tells the app by the
   file's kind, AX-1.2). Every other entry runs AxKit.exe with its verb as parameters (uap10:Parameters, which Windows
   passes), with its own name, images and file types; an app that starts at sign-in carries its startup task with
   "<verb> --hidden" as the task's parameters. Windows lists the entries in the Start menu as "axKit <title>" and the
@@ -115,7 +115,7 @@ function StartupTask-Extension([string]$taskId, [string]$displayName, [string]$p
 }
 
 # A package declares a file type once (makeappx refuses a second), so the first app of the list keeps a type two apps
-# share, and an app whose Open with says every file ("*", axPreview) declares none: a package cannot claim every file.
+# share, and an app whose Open with says every file ("*", axRead) declares none: a package cannot claim every file.
 $declared = New-Object 'System.Collections.Generic.HashSet[string]'
 function Types-Of($app) {
     $types = @($app.openWith | Where-Object { $_ -and $_ -ne '*' } | ForEach-Object { $_.ToLowerInvariant() } | Sort-Object -Unique | Where-Object { -not $declared.Contains($_) })
@@ -169,9 +169,7 @@ foreach ($app in $otherEntries) {
 }
 $firstExtensions = @()
 # The aliases in the apps' own case (axDown.exe), the names a screen reader says as they are; Windows finds them typed any way.
-# A name an app had before keeps its alias where its row says so (formerCommands, docs/axKit/SPEC.md AX-1.1a:
-# axClaude.exe, never axDescribe.exe), which the program tells apart as it tells the others (Dispatch.VerbOfProgramName).
-$aliases = @('axKit.exe') + @($listing | ForEach-Object { "$($_.name).exe" }) + @($listing | ForEach-Object { @($_.formerCommands | Where-Object { $_ }) } | ForEach-Object { "$_.exe" })
+$aliases = @('axKit.exe') + @($listing | ForEach-Object { "$($_.name).exe" })
 $firstExtensions += Alias-Extension $aliases
 $firstExtensions += FileTypes-Of $firstEntry
 foreach ($app in $listing | Where-Object { -not $_.storeEntry }) { $firstExtensions += FileTypes-Of $app }

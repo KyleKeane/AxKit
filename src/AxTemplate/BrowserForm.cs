@@ -470,7 +470,7 @@ public sealed class BrowserForm : ItemForm
 
     /// <summary>
     /// Delete: the selected templates, or the one the navigator is on, after a question, moved into the folder's
-    /// Archive (TP-D9; the maintainer's answer of 2026-11-24: "make an archive directory just like we do with axtask so
+    /// Archive (TP-D9; the maintainer's answer of 2026-11-24: "make an archive directory just like we do with axlist so
     /// old items can be recovered"), where axFile reaches them and the browser and the launcher do not; Ctrl+Z brings
     /// them back while the window is open, and later they are moved back by hand.
     /// </summary>
@@ -604,11 +604,11 @@ public sealed class BrowserForm : ItemForm
         }
     });
 
-    // ---- the template's form (TP-8.3a): the item window's, as axTask's ----
+    // ---- the template's form (TP-8.3a): the item window's, as axList's ----
 
     /// <summary>
     /// A template's form (the maintainer, 2026-11-23: "enter on any template should open a form with all fields"):
-    /// the item window's own (ItemForm.Form.cs), the same as axTask's, over the document the pane shows. A new name
+    /// the item window's own (ItemForm.Form.cs), the same as axList's, over the document the pane shows. A new name
     /// that another template has is refused in the form, and a save writes every change as one step, the file renamed
     /// with a new Title, as F2 does.
     /// </summary>
@@ -688,7 +688,7 @@ public sealed class BrowserForm : ItemForm
         ShowError("Error", shown);
     }
 
-    /// <summary>A step applied, kept for Ctrl+Z, the panes filled on <paramref name="select"/>, its words said unless <paramref name="sayNow"/> is false (the caller says them later). The files are small and on this computer: written here, as axTask's.</summary>
+    /// <summary>A step applied, kept for Ctrl+Z, the panes filled on <paramref name="select"/>, its words said unless <paramref name="sayNow"/> is false (the caller says them later). The files are small and on this computer: written here, as axList's.</summary>
     private bool Commit(Step step, string? select, bool sayNow = true)
     {
         try

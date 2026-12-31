@@ -13,18 +13,18 @@ every window" or under a heading that names the windows without it; under an app
 - axMCP, access layer for MCP servers. Menu: axKit, Access layers. Key: Ctrl+Shift+F10. Mark: act. Never run through axKit Tools.
 - axPass, access layer for KeePassXC. Menu: axKit, Access layers. Key: Ctrl+Shift+F3. Mark: act. Never run through axKit Tools.
 - axTerminal, access layer for your shell. Menu: axKit, Access layers. Key: Ctrl+Shift+F1. Mark: act. Never run through axKit Tools.
-- axAutomate. Menu: axKit, Apps. Key: Ctrl+F12. Mark: open. Never run through axKit Tools.
 - axCalc. Menu: axKit, Apps. Key: Ctrl+F10. Mark: open. Never run through axKit Tools.
-- axClip. Menu: axKit, Apps. Key: Ctrl+F3. Mark: open. Never run through axKit Tools.
+- axClipboard. Menu: axKit, Apps. Key: Ctrl+F3. Mark: open. Never run through axKit Tools.
 - axDown. Menu: axKit, Apps. Key: Ctrl+F5. Mark: open. Never run through axKit Tools.
 - axFile. Menu: axKit, Apps. Key: Ctrl+F2. Mark: open. Never run through axKit Tools.
 - axJSON. Menu: axKit, Apps. Key: Ctrl+F6. Mark: open. Never run through axKit Tools.
+- axList. Menu: axKit, Apps. Key: Ctrl+F9. Mark: open. Never run through axKit Tools.
 - axMedia. Menu: axKit, Apps. Key: Ctrl+F8. Mark: open. Never run through axKit Tools.
-- axPreview. Menu: axKit, Apps. Key: Ctrl+F7. Mark: open. Never run through axKit Tools.
+- axOpen. Menu: axKit, Apps. Key: Ctrl+F1. Mark: open. Never run through axKit Tools.
 - axProcess. Menu: axKit, Apps. Key: Ctrl+F11. Mark: open. Never run through axKit Tools.
-- axStart. Menu: axKit, Apps. Key: Ctrl+F1. Mark: open. Never run through axKit Tools.
-- axTask. Menu: axKit, Apps. Key: Ctrl+F9. Mark: open. Never run through axKit Tools.
+- axRead. Menu: axKit, Apps. Key: Ctrl+F7. Mark: open. Never run through axKit Tools.
 - axTemplate. Menu: axKit, Apps. Key: Ctrl+F4. Mark: open. Never run through axKit Tools.
+- axWorkflow. Menu: axKit, Apps. Key: Ctrl+F12. Mark: open. Never run through axKit Tools.
 - Add axKit to Claude Code. Menu: axKit, axKit Tools. Key: none. Mark: act. Never run through axKit Tools.
 - Control on for all apps. Menu: axKit, axKit Tools. Key: none. Mark: act. Never run through axKit Tools.
 - Off for all apps. Menu: axKit, axKit Tools. Key: none. Mark: act. Never run through axKit Tools.
@@ -75,69 +75,14 @@ every window" or under a heading that names the windows without it; under an app
 - Close all windows. Menu: Window. Key: none. Mark: act. Never run through axKit Tools.
 - Say the status. Menu: Window. Key: F9. Mark: read. Never run through axKit Tools.
 
-## In every window but axChatLocal, axClip and axPass
+## In every window but axChatLocal, axClipboard and axPass
 
 - axKit Tools can control this app. Menu: axKit, axKit Tools. Key: none. Mark: act. Never run through axKit Tools.
 - axKit Tools can read this app. Menu: axKit, axKit Tools. Key: none. Mark: act. Never run through axKit Tools.
 
-## In every window but axClip, axHelp and axStart
+## In every window but axClipboard, axHelp and axOpen
 
 - Exit. Menu: Session. Key: Alt+F4. Mark: act.
-
-## axAutomate
-
-- Deselect all. Menu: Actions. Key: Ctrl+Shift+A. Also: Escape. Mark: change.
-- Run. Menu: Actions. Key: Ctrl+R. Also: Ctrl+Enter. Mark: act. Never run through axKit Tools.
-- Select all. Menu: Actions. Key: Ctrl+A. Mark: change.
-- The last run's report. Menu: Actions. Key: F8. Mark: read.
-- Open. Menu: Context. Key: Enter. Mark: open.
-- Read in full. Menu: Context. Key: F7. Mark: read.
-- Select or deselect. Menu: Context. Key: Space. Mark: change.
-- Select to here. Menu: Context. Key: Shift+Space. Mark: change.
-- The workflow's file as text. Menu: Context. Key: Ctrl+J. Mark: open.
-- The automated checks of axKit. Menu: Help, axAutomate resources. Key: none. Mark: act.
-- Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
-- Filter. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
-- Name. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
-- The list's own order. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
-- Open a folder of workflows. Menu: Session. Key: Ctrl+O. Mark: open.
-- Refresh. Menu: Session. Key: F5. Mark: read.
-- Change the field. Menu: none, a key alone. Key: Enter. Mark: change. Never run through axKit Tools.
-- Check the field. Menu: none, a key alone. Key: Space. Mark: change. Never run through axKit Tools.
-- Clear the filter. Menu: none, a key alone. Key: Ctrl+Delete. Mark: change. Never run through axKit Tools.
-- Delete. Menu: none, a key alone. Key: Delete. Mark: act. Never run through axKit Tools.
-- Find in the list. Menu: none, a key alone. Key: Ctrl+F. Mark: read. Never run through axKit Tools.
-- Find next. Menu: none, a key alone. Key: F3. Mark: read. Never run through axKit Tools.
-- Find previous. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run through axKit Tools.
-- First item of the section. Menu: none, a key alone. Key: Ctrl+Page Up. Mark: open. Never run through axKit Tools.
-- Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run through axKit Tools.
-- Last item of the section. Menu: none, a key alone. Key: Ctrl+Page Down. Mark: open. Never run through axKit Tools.
-- Move the item down. Menu: none, a key alone. Key: Alt+Down. Mark: change. Never run through axKit Tools.
-- Move the item to the bottom of its section. Menu: none, a key alone. Key: Alt+Page Down. Mark: change. Never run through axKit Tools.
-- Move the item to the top of its section. Menu: none, a key alone. Key: Alt+Page Up. Mark: change. Never run through axKit Tools.
-- Move the item up. Menu: none, a key alone. Key: Alt+Up. Mark: change. Never run through axKit Tools.
-- Move the section down. Menu: none, a key alone. Key: Shift+Alt+Down. Mark: change. Never run through axKit Tools.
-- Move the section first. Menu: none, a key alone. Key: Shift+Alt+Page Up. Mark: change. Never run through axKit Tools.
-- Move the section last. Menu: none, a key alone. Key: Shift+Alt+Page Down. Mark: change. Never run through axKit Tools.
-- Move the section up. Menu: none, a key alone. Key: Shift+Alt+Up. Mark: change. Never run through axKit Tools.
-- New item. Menu: none, a key alone. Key: Ctrl+N. Mark: change. Never run through axKit Tools.
-- New list. Menu: none, a key alone. Key: Ctrl+Shift+N. Mark: change. Never run through axKit Tools.
-- Next section. Menu: none, a key alone. Key: Ctrl+Shift+Down. Mark: open. Never run through axKit Tools.
-- Previous section. Menu: none, a key alone. Key: Ctrl+Shift+Up. Mark: open. Never run through axKit Tools.
-- Rename. Menu: none, a key alone. Key: F2. Mark: change. Never run through axKit Tools.
-- Select to the first workflow. Menu: none, a key alone. Key: Shift+Home. Mark: change. Never run through axKit Tools.
-- Select to the last workflow. Menu: none, a key alone. Key: Shift+End. Mark: change. Never run through axKit Tools.
-- Select to the next workflow. Menu: none, a key alone. Key: Shift+Down. Mark: change. Never run through axKit Tools.
-- Select to the previous workflow. Menu: none, a key alone. Key: Shift+Up. Mark: change. Never run through axKit Tools.
-- Switch between the navigator and the detail pane. Menu: none, a key alone. Key: Ctrl+Tab. Also: Ctrl+Shift+Tab, F6. Mark: open. Never run through axKit Tools.
-- The Context menu. Menu: none, a key alone. Key: Shift+F10. Also: Ctrl+Period, Apps. Mark: open. Never run through axKit Tools.
-- The field's menu. Menu: none, a key alone. Key: Shift+F10. Also: Ctrl+Period, Apps. Mark: open. Never run through axKit Tools.
-- The next value of the field. Menu: none, a key alone. Key: Right. Mark: change. Never run through axKit Tools.
-- The previous value of the field. Menu: none, a key alone. Key: Left. Mark: change. Never run through axKit Tools.
-- To the detail pane. Menu: none, a key alone. Key: Tab. Also: Shift+Tab. Mark: open. Never run through axKit Tools.
-- To the navigator. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Escape. Mark: open. Never run through axKit Tools.
-- Undo. Menu: none, a key alone. Key: Ctrl+Z. Mark: act. Never run through axKit Tools.
-- Up a level. Menu: none, a key alone. Key: Left. Also: Backspace. Mark: open. Never run through axKit Tools.
 
 ## axCalc
 
@@ -295,7 +240,7 @@ every window" or under a heading that names the windows without it; under an app
 - Switch between the view and the field. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab, F6. Mark: open. Never run through axKit Tools.
 - The guard: Escape sends nothing. Menu: none, a key alone. Key: Escape. Mark: read. Never run through axKit Tools.
 
-## axClip
+## axClipboard
 
 - Clear history. Menu: Actions. Key: Ctrl+Shift+Delete. Mark: act. Never run through axKit Tools.
 - This app is sensitive: its door to axKit Tools is in the Session menu. Menu: axKit, axKit Tools. Key: none. Mark: read. Never run through axKit Tools.
@@ -311,7 +256,7 @@ every window" or under a heading that names the windows without it; under an app
 - Start with Windows. Menu: Options, General. Key: none. Mark: act. Never run through axKit Tools.
 - Hide. Menu: Session. Key: Escape. Mark: change.
 - Open this window to axKit Tools. Menu: Session. Key: none. Mark: act. Never run through axKit Tools.
-- Quit axClip. Menu: Session. Key: none. Mark: act.
+- Quit axClipboard. Menu: Session. Key: none. Mark: act.
 - First match. Menu: none, a key alone. Key: Ctrl+Home. Mark: read. Never run through axKit Tools.
 - Last match. Menu: none, a key alone. Key: Ctrl+End. Mark: read. Never run through axKit Tools.
 - Next match. Menu: none, a key alone. Key: Down. Mark: read. Never run through axKit Tools.
@@ -439,13 +384,13 @@ every window" or under a heading that names the windows without it; under an app
 - axMCP, access layer for MCP servers. Menu: Context, Open with axKit access layers. Key: none. Mark: act.
 - axPass, access layer for KeePassXC. Menu: Context, Open with axKit access layers. Key: none. Mark: act. Never run through axKit Tools.
 - axTerminal, access layer for your shell. Menu: Context, Open with axKit access layers. Key: none. Mark: act.
-- axAutomate. Menu: Context, Open with axKit apps. Key: none. Mark: open.
 - axDown. Menu: Context, Open with axKit apps. Key: none. Mark: open.
 - axFile. Menu: Context, Open with axKit apps. Key: none. Mark: open.
 - axJSON. Menu: Context, Open with axKit apps. Key: none. Mark: open.
+- axList. Menu: Context, Open with axKit apps. Key: none. Mark: open.
 - axMedia. Menu: Context, Open with axKit apps. Key: none. Mark: open.
-- axPreview. Menu: Context, Open with axKit apps. Key: none. Mark: open.
-- axTask. Menu: Context, Open with axKit apps. Key: none. Mark: open.
+- axRead. Menu: Context, Open with axKit apps. Key: none. Mark: open.
+- axWorkflow. Menu: Context, Open with axKit apps. Key: none. Mark: open.
 - Keyboard shortcuts in Windows. Menu: Help, File resources. Key: none. Mark: act.
 - Go to folder. Menu: Navigation. Key: F12. Also: Alt+D. Mark: open.
 - Up one level. Menu: Navigation. Key: Backspace. Mark: open.
@@ -502,7 +447,7 @@ every window" or under a heading that names the windows without it; under an app
 
 - Claude's working folder. Menu: Actions. Key: none. Mark: open.
 - Open the conversation. Menu: Actions. Key: Enter. Also: Ctrl+Enter. Mark: act.
-- Open the last screenshot in axPreview. Menu: Actions. Key: Ctrl+O. Mark: open.
+- Open the last screenshot in axRead. Menu: Actions. Key: Ctrl+O. Mark: open.
 - Put a picture file into the conversation. Menu: Actions. Key: Ctrl+D. Mark: act.
 - Nothing for the focus here yet. Menu: Context. Key: none. Mark: read.
 - Claude Code. Menu: Help, Claude resources. Key: none. Mark: act.
@@ -578,6 +523,128 @@ every window" or under a heading that names the windows without it; under an app
 - axTerminal, access layer for your shell. Menu: Session, Show current file in. Key: none. Mark: act.
 - File Explorer. Menu: Session, Show current file in. Key: none. Mark: open.
 - Between the text and the field under it. Menu: none, a key alone. Key: Ctrl+Tab. Also: Ctrl+Shift+Tab, F6. Mark: open. Never run through axKit Tools.
+
+## axList
+
+- Add Done to every item. Menu: Actions. Key: none. Mark: act.
+- Deselect all. Menu: Actions. Key: Ctrl+Shift+A. Also: Escape. Mark: change.
+- New item. Menu: Actions. Key: Ctrl+N. Mark: change.
+- New list. Menu: Actions. Key: Ctrl+Shift+N. Mark: change.
+- New list from a template. Menu: Actions. Key: Ctrl+Shift+T. Mark: change.
+- New smart list. Menu: Actions. Key: none. Mark: change.
+- Remove Done from every item. Menu: Actions. Key: none. Mark: act.
+- Review due items. Menu: Actions. Key: Ctrl+D. Mark: change. Never run through axKit Tools.
+- Select all. Menu: Actions. Key: Ctrl+A. Mark: change.
+- Stop the running action. Menu: Actions. Key: none. Mark: act.
+- Undo. Menu: Actions. Key: Ctrl+Z. Mark: act.
+- A heading: nothing to act on. Menu: Context. Key: none. Mark: read.
+- Approve this report. Menu: Context. Key: none. Mark: act. Never run through axKit Tools.
+- Archive. Menu: Context. Key: Delete. Mark: act.
+- Change. Menu: Context. Key: Enter. Mark: change.
+- Clear fields. Menu: Context. Key: none. Mark: change.
+- Decline this report. Menu: Context. Key: none. Mark: act. Never run through axKit Tools.
+- Done or not done. Menu: Context. Key: Ctrl+Enter. Mark: change.
+- Edit the list's configuration. Menu: Context. Key: Ctrl+J. Mark: open.
+- History. Menu: Context. Key: none. Mark: read.
+- Move down in the list. Menu: Context. Key: Alt+Down. Mark: change.
+- Move to a list. Menu: Context. Key: Ctrl+M. Mark: change.
+- Move to section. Menu: Context. Key: Ctrl+M. Mark: change.
+- Move to the bottom of the list. Menu: Context. Key: Alt+Page Down. Mark: change.
+- Move to the top of the list. Menu: Context. Key: Alt+Page Up. Mark: change.
+- Move up in the list. Menu: Context. Key: Alt+Up. Mark: change.
+- Open in axJSON. Menu: Context. Key: Ctrl+J. Mark: open.
+- Open its form. Menu: Context. Key: Enter. Mark: open.
+- Read in full. Menu: Context. Key: F7. Mark: read.
+- Read with details. Menu: Context. Key: F8. Mark: read.
+- Rename. Menu: Context. Key: F2. Mark: change.
+- Select or deselect. Menu: Context. Key: Space. Mark: change.
+- Select to here. Menu: Context. Key: Shift+Space. Mark: change.
+- Set fields. Menu: Context. Key: none. Mark: change.
+- Show in axFile. Menu: Context. Key: Ctrl+E. Mark: open.
+- Later. Menu: Context, Actions of this list. Key: Ctrl+2. Mark: act.
+- No actions in this list. Menu: Context, Actions of this list. Key: none. Mark: read.
+- Priority high. Menu: Context, Actions of this list. Key: Ctrl+1. Mark: act.
+- Read the last output. Menu: Context, Actions of this list. Key: none. Mark: read.
+- JSON. Menu: Help, Item resources. Key: none. Mark: act.
+- All tasks. Menu: Navigation. Key: Alt+0. Mark: open.
+- Find in every list. Menu: Navigation. Key: Ctrl+Shift+F. Mark: read.
+- Next section. Menu: Navigation. Key: Ctrl+Shift+Down. Mark: open.
+- Previous section. Menu: Navigation. Key: Ctrl+Shift+Up. Mark: open.
+- Query this list. Menu: Navigation. Key: none. Mark: read.
+- Add a project folder. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
+- Approval passphrase. Menu: Options. Key: none. Mark: act. Never run through axKit Tools.
+- Clear the history of changes in this list. Menu: Options. Key: none. Mark: act. Never run through axKit Tools.
+- Filter. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
+- Hide done tasks. Menu: Options. Key: Ctrl+H. Mark: change. Never run through axKit Tools.
+- Keep a history of changes in this list. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
+- New items at the top of this list. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
+- Due date. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
+- Name. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
+- The list's own order. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
+- Refresh. Menu: Session. Key: F5. Mark: read.
+- Top folder. Menu: Session. Key: none. Mark: act. Never run through axKit Tools.
+- Action key 1. Menu: none, a key alone. Key: Ctrl+1. Mark: act. Never run through axKit Tools.
+- Action key 2. Menu: none, a key alone. Key: Ctrl+2. Mark: act. Never run through axKit Tools.
+- Action key 3. Menu: none, a key alone. Key: Ctrl+3. Mark: act. Never run through axKit Tools.
+- Action key 4. Menu: none, a key alone. Key: Ctrl+4. Mark: act. Never run through axKit Tools.
+- Action key 5. Menu: none, a key alone. Key: Ctrl+5. Mark: act. Never run through axKit Tools.
+- Action key 6. Menu: none, a key alone. Key: Ctrl+6. Mark: act. Never run through axKit Tools.
+- Action key 7. Menu: none, a key alone. Key: Ctrl+7. Mark: act. Never run through axKit Tools.
+- Action key 8. Menu: none, a key alone. Key: Ctrl+8. Mark: act. Never run through axKit Tools.
+- Action key 9. Menu: none, a key alone. Key: Ctrl+9. Mark: act. Never run through axKit Tools.
+- Action key Shift+1. Menu: none, a key alone. Key: Ctrl+Shift+1. Mark: act. Never run through axKit Tools.
+- Action key Shift+2. Menu: none, a key alone. Key: Ctrl+Shift+2. Mark: act. Never run through axKit Tools.
+- Action key Shift+3. Menu: none, a key alone. Key: Ctrl+Shift+3. Mark: act. Never run through axKit Tools.
+- Action key Shift+4. Menu: none, a key alone. Key: Ctrl+Shift+4. Mark: act. Never run through axKit Tools.
+- Action key Shift+5. Menu: none, a key alone. Key: Ctrl+Shift+5. Mark: act. Never run through axKit Tools.
+- Action key Shift+6. Menu: none, a key alone. Key: Ctrl+Shift+6. Mark: act. Never run through axKit Tools.
+- Action key Shift+7. Menu: none, a key alone. Key: Ctrl+Shift+7. Mark: act. Never run through axKit Tools.
+- Action key Shift+8. Menu: none, a key alone. Key: Ctrl+Shift+8. Mark: act. Never run through axKit Tools.
+- Action key Shift+9. Menu: none, a key alone. Key: Ctrl+Shift+9. Mark: act. Never run through axKit Tools.
+- Back from the search. Menu: none, a key alone. Key: Escape. Mark: open. Never run through axKit Tools.
+- Change the field. Menu: none, a key alone. Key: Enter. Mark: change. Never run through axKit Tools.
+- Check the field. Menu: none, a key alone. Key: Space. Mark: change. Never run through axKit Tools.
+- Clear the filter. Menu: none, a key alone. Key: Ctrl+Delete. Mark: change. Never run through axKit Tools.
+- Delete. Menu: none, a key alone. Key: Delete. Mark: act. Never run through axKit Tools.
+- Find in the list. Menu: none, a key alone. Key: Ctrl+F. Mark: read. Never run through axKit Tools.
+- Find next. Menu: none, a key alone. Key: F3. Mark: read. Never run through axKit Tools.
+- Find previous. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run through axKit Tools.
+- First item of the section. Menu: none, a key alone. Key: Ctrl+Page Up. Mark: open. Never run through axKit Tools.
+- Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run through axKit Tools.
+- Last item of the section. Menu: none, a key alone. Key: Ctrl+Page Down. Mark: open. Never run through axKit Tools.
+- Move the item down. Menu: none, a key alone. Key: Alt+Down. Mark: change. Never run through axKit Tools.
+- Move the item to the bottom of its section. Menu: none, a key alone. Key: Alt+Page Down. Mark: change. Never run through axKit Tools.
+- Move the item to the top of its section. Menu: none, a key alone. Key: Alt+Page Up. Mark: change. Never run through axKit Tools.
+- Move the item up. Menu: none, a key alone. Key: Alt+Up. Mark: change. Never run through axKit Tools.
+- Move the section down. Menu: none, a key alone. Key: Shift+Alt+Down. Mark: change. Never run through axKit Tools.
+- Move the section first. Menu: none, a key alone. Key: Shift+Alt+Page Up. Mark: change. Never run through axKit Tools.
+- Move the section last. Menu: none, a key alone. Key: Shift+Alt+Page Down. Mark: change. Never run through axKit Tools.
+- Move the section up. Menu: none, a key alone. Key: Shift+Alt+Up. Mark: change. Never run through axKit Tools.
+- Next heading level 1. Menu: none, a key alone. Key: Ctrl+1. Mark: read. Never run through axKit Tools.
+- Next heading level 2. Menu: none, a key alone. Key: Ctrl+2. Mark: read. Never run through axKit Tools.
+- Next heading level 3. Menu: none, a key alone. Key: Ctrl+3. Mark: read. Never run through axKit Tools.
+- Open. Menu: none, a key alone. Key: Enter. Mark: open. Never run through axKit Tools.
+- Open it where it lives. Menu: none, a key alone. Key: Right. Also: Enter. Mark: open. Never run through axKit Tools.
+- Open the file in axJSON. Menu: none, a key alone. Key: Enter. Mark: open. Never run through axKit Tools.
+- Previous heading level 1. Menu: none, a key alone. Key: Ctrl+Shift+1. Mark: read. Never run through axKit Tools.
+- Previous heading level 2. Menu: none, a key alone. Key: Ctrl+Shift+2. Mark: read. Never run through axKit Tools.
+- Previous heading level 3. Menu: none, a key alone. Key: Ctrl+Shift+3. Mark: read. Never run through axKit Tools.
+- Read in full. Menu: none, a key alone. Key: F7. Mark: read. Never run through axKit Tools.
+- Rename. Menu: none, a key alone. Key: F2. Mark: change. Never run through axKit Tools.
+- Select or deselect. Menu: none, a key alone. Key: Space. Mark: change. Never run through axKit Tools.
+- Select to here. Menu: none, a key alone. Key: Shift+Space. Mark: change. Never run through axKit Tools.
+- Select to the first item. Menu: none, a key alone. Key: Shift+Home. Mark: change. Never run through axKit Tools.
+- Select to the last item. Menu: none, a key alone. Key: Shift+End. Mark: change. Never run through axKit Tools.
+- Select to the next item. Menu: none, a key alone. Key: Shift+Down. Mark: change. Never run through axKit Tools.
+- Select to the previous item. Menu: none, a key alone. Key: Shift+Up. Mark: change. Never run through axKit Tools.
+- Switch between the navigator and the detail pane. Menu: none, a key alone. Key: Ctrl+Tab. Also: Ctrl+Shift+Tab, F6. Mark: open. Never run through axKit Tools.
+- The Context menu. Menu: none, a key alone. Key: Shift+F10. Also: Ctrl+Period, Apps. Mark: open. Never run through axKit Tools.
+- The field's menu. Menu: none, a key alone. Key: Shift+F10. Also: Ctrl+Period, Apps. Mark: open. Never run through axKit Tools.
+- The next value of the field. Menu: none, a key alone. Key: Right. Mark: change. Never run through axKit Tools.
+- The previous value of the field. Menu: none, a key alone. Key: Left. Mark: change. Never run through axKit Tools.
+- To the detail pane. Menu: none, a key alone. Key: Tab. Also: Shift+Tab. Mark: open. Never run through axKit Tools.
+- To the navigator. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Escape. Mark: open. Never run through axKit Tools.
+- Up a level. Menu: none, a key alone. Key: Left. Also: Backspace. Mark: open. Never run through axKit Tools.
 
 ## axMCP
 
@@ -704,6 +771,30 @@ every window" or under a heading that names the windows without it; under an app
 - The Context menu. Menu: none, a key alone. Key: Shift+F10. Also: Ctrl+Period, Apps. Mark: open. Never run through axKit Tools.
 - Up a level. Menu: none, a key alone. Key: Left. Also: Backspace. Mark: open. Never run through axKit Tools.
 
+## axOpen
+
+- No actions here yet. Menu: Actions. Key: none. Mark: read.
+- Information. Menu: Context. Key: F8. Mark: read.
+- Open file location. Menu: Context. Key: Ctrl+O. Mark: open.
+- Start. Menu: Context. Key: Enter. Mark: act.
+- Start as administrator. Menu: Context. Key: Ctrl+Shift+Enter. Mark: act.
+- Keyboard shortcuts in Windows. Menu: Help, Windows resources. Key: none. Mark: act.
+- Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
+- Say the first match while typing. Menu: Options, General. Key: none. Mark: change. Never run through axKit Tools.
+- Start with Windows. Menu: Options, General. Key: none. Mark: act. Never run through axKit Tools.
+- Add a task. Menu: Options, Hotkeys. Key: none. Mark: open. Never run through axKit Tools.
+- Run an automation. Menu: Options, Hotkeys. Key: none. Mark: open. Never run through axKit Tools.
+- Search programs. Menu: Options, Hotkeys. Key: none. Mark: open. Never run through axKit Tools.
+- Hide. Menu: Session. Key: Escape. Mark: change.
+- Quit axOpen. Menu: Session. Key: none. Mark: act.
+- Refresh programs. Menu: Session. Key: F5. Mark: read.
+- First match. Menu: none, a key alone. Key: Ctrl+Home. Mark: read. Never run through axKit Tools.
+- Last match. Menu: none, a key alone. Key: Ctrl+End. Mark: read. Never run through axKit Tools.
+- Next match. Menu: none, a key alone. Key: Down. Mark: read. Never run through axKit Tools.
+- Page down. Menu: none, a key alone. Key: Page Down. Mark: read. Never run through axKit Tools.
+- Page up. Menu: none, a key alone. Key: Page Up. Mark: read. Never run through axKit Tools.
+- Previous match. Menu: none, a key alone. Key: Up. Mark: read. Never run through axKit Tools.
+
 ## axPass
 
 - Deselect all. Menu: Actions. Key: Ctrl+Shift+A. Also: Escape. Mark: change.
@@ -788,7 +879,61 @@ every window" or under a heading that names the windows without it; under an app
 - Unlock. Menu: none, a key alone. Key: Enter. Mark: act. Never run through axKit Tools.
 - Up a level. Menu: none, a key alone. Key: Left. Also: Backspace. Mark: open. Never run through axKit Tools.
 
-## axPreview
+## axProcess
+
+- Deselect all. Menu: Actions. Key: Ctrl+Shift+A. Also: Escape. Mark: change.
+- Select all. Menu: Actions. Key: Ctrl+A. Mark: change.
+- Summary. Menu: Actions. Key: F7. Mark: read.
+- Copy line. Menu: Context. Key: Ctrl+C. Mark: act.
+- Details. Menu: Context. Key: Enter. Mark: act.
+- End process. Menu: Context. Key: Delete. Also: Ctrl+Enter. Mark: act.
+- End process tree. Menu: Context. Key: none. Mark: act.
+- Nothing selected. Menu: Context. Key: none. Mark: read.
+- Select or deselect. Menu: Context. Key: Space. Mark: change.
+- Select to here. Menu: Context. Key: Shift+Space. Mark: change.
+- Show program in axFile. Menu: Context. Key: Ctrl+E. Mark: open.
+- Services. Menu: Help, Windows resources. Key: none. Mark: act.
+- Task Manager. Menu: Help, Windows resources. Key: none. Mark: act.
+- Processes. Menu: Navigation. Key: Alt+1. Mark: open.
+- Services. Menu: Navigation. Key: Alt+2. Mark: open.
+- Startup. Menu: Navigation. Key: Alt+3. Mark: open.
+- Up to This computer. Menu: Navigation. Key: Left. Mark: open.
+- Filter. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
+- Memory. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
+- Name. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
+- Processor. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
+- Refresh. Menu: Session. Key: F5. Mark: read.
+- Back to the list. Menu: none, a key alone. Key: Ctrl+Tab. Also: Ctrl+Shift+Tab, F6. Mark: open. Never run through axKit Tools.
+- Clear the filter. Menu: none, a key alone. Key: Ctrl+Delete. Mark: change. Never run through axKit Tools.
+- Delete. Menu: none, a key alone. Key: Delete. Mark: act. Never run through axKit Tools.
+- End process. Menu: none, a key alone. Key: Ctrl+Enter. Mark: act. Never run through axKit Tools.
+- Find in the list. Menu: none, a key alone. Key: Ctrl+F. Mark: read. Never run through axKit Tools.
+- Find next. Menu: none, a key alone. Key: F3. Mark: read. Never run through axKit Tools.
+- Find previous. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run through axKit Tools.
+- First item of the section. Menu: none, a key alone. Key: Ctrl+Page Up. Mark: open. Never run through axKit Tools.
+- Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run through axKit Tools.
+- Last item of the section. Menu: none, a key alone. Key: Ctrl+Page Down. Mark: open. Never run through axKit Tools.
+- Move the item down. Menu: none, a key alone. Key: Alt+Down. Mark: change. Never run through axKit Tools.
+- Move the item to the bottom of its section. Menu: none, a key alone. Key: Alt+Page Down. Mark: change. Never run through axKit Tools.
+- Move the item to the top of its section. Menu: none, a key alone. Key: Alt+Page Up. Mark: change. Never run through axKit Tools.
+- Move the item up. Menu: none, a key alone. Key: Alt+Up. Mark: change. Never run through axKit Tools.
+- Move the section down. Menu: none, a key alone. Key: Shift+Alt+Down. Mark: change. Never run through axKit Tools.
+- Move the section first. Menu: none, a key alone. Key: Shift+Alt+Page Up. Mark: change. Never run through axKit Tools.
+- Move the section last. Menu: none, a key alone. Key: Shift+Alt+Page Down. Mark: change. Never run through axKit Tools.
+- Move the section up. Menu: none, a key alone. Key: Shift+Alt+Up. Mark: change. Never run through axKit Tools.
+- Next section. Menu: none, a key alone. Key: Ctrl+Shift+Down. Mark: open. Never run through axKit Tools.
+- Open. Menu: none, a key alone. Key: Enter. Mark: open. Never run through axKit Tools.
+- Previous section. Menu: none, a key alone. Key: Ctrl+Shift+Up. Mark: open. Never run through axKit Tools.
+- Select or deselect. Menu: none, a key alone. Key: Space. Mark: change. Never run through axKit Tools.
+- Select to here. Menu: none, a key alone. Key: Shift+Space. Mark: change. Never run through axKit Tools.
+- Select to the first item. Menu: none, a key alone. Key: Shift+Home. Mark: change. Never run through axKit Tools.
+- Select to the last item. Menu: none, a key alone. Key: Shift+End. Mark: change. Never run through axKit Tools.
+- Select to the next item. Menu: none, a key alone. Key: Shift+Down. Mark: change. Never run through axKit Tools.
+- Select to the previous item. Menu: none, a key alone. Key: Shift+Up. Mark: change. Never run through axKit Tools.
+- The Context menu. Menu: none, a key alone. Key: Shift+F10. Also: Ctrl+Period, Apps. Mark: open. Never run through axKit Tools.
+- Up a level. Menu: none, a key alone. Key: Left. Also: Backspace. Mark: open. Never run through axKit Tools.
+
+## axRead
 
 - No actions here yet. Menu: Actions. Key: none. Mark: read.
 - Copy. Menu: Context. Key: Ctrl+C. Mark: act.
@@ -844,206 +989,6 @@ every window" or under a heading that names the windows without it; under an app
 - Copy the detail's value. Menu: none, a key alone. Key: Ctrl+C. Mark: act. Never run through axKit Tools.
 - Open the detail. Menu: none, a key alone. Key: Enter. Mark: open. Never run through axKit Tools.
 - Say the line. Menu: none, a key alone. Key: L. Mark: read. Never run through axKit Tools.
-
-## axProcess
-
-- Deselect all. Menu: Actions. Key: Ctrl+Shift+A. Also: Escape. Mark: change.
-- Select all. Menu: Actions. Key: Ctrl+A. Mark: change.
-- Summary. Menu: Actions. Key: F7. Mark: read.
-- Copy line. Menu: Context. Key: Ctrl+C. Mark: act.
-- Details. Menu: Context. Key: Enter. Mark: act.
-- End process. Menu: Context. Key: Delete. Also: Ctrl+Enter. Mark: act.
-- End process tree. Menu: Context. Key: none. Mark: act.
-- Nothing selected. Menu: Context. Key: none. Mark: read.
-- Select or deselect. Menu: Context. Key: Space. Mark: change.
-- Select to here. Menu: Context. Key: Shift+Space. Mark: change.
-- Show program in axFile. Menu: Context. Key: Ctrl+E. Mark: open.
-- Services. Menu: Help, Windows resources. Key: none. Mark: act.
-- Task Manager. Menu: Help, Windows resources. Key: none. Mark: act.
-- Processes. Menu: Navigation. Key: Alt+1. Mark: open.
-- Services. Menu: Navigation. Key: Alt+2. Mark: open.
-- Startup. Menu: Navigation. Key: Alt+3. Mark: open.
-- Up to This computer. Menu: Navigation. Key: Left. Mark: open.
-- Filter. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
-- Memory. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
-- Name. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
-- Processor. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
-- Refresh. Menu: Session. Key: F5. Mark: read.
-- Back to the list. Menu: none, a key alone. Key: Ctrl+Tab. Also: Ctrl+Shift+Tab, F6. Mark: open. Never run through axKit Tools.
-- Clear the filter. Menu: none, a key alone. Key: Ctrl+Delete. Mark: change. Never run through axKit Tools.
-- Delete. Menu: none, a key alone. Key: Delete. Mark: act. Never run through axKit Tools.
-- End process. Menu: none, a key alone. Key: Ctrl+Enter. Mark: act. Never run through axKit Tools.
-- Find in the list. Menu: none, a key alone. Key: Ctrl+F. Mark: read. Never run through axKit Tools.
-- Find next. Menu: none, a key alone. Key: F3. Mark: read. Never run through axKit Tools.
-- Find previous. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run through axKit Tools.
-- First item of the section. Menu: none, a key alone. Key: Ctrl+Page Up. Mark: open. Never run through axKit Tools.
-- Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run through axKit Tools.
-- Last item of the section. Menu: none, a key alone. Key: Ctrl+Page Down. Mark: open. Never run through axKit Tools.
-- Move the item down. Menu: none, a key alone. Key: Alt+Down. Mark: change. Never run through axKit Tools.
-- Move the item to the bottom of its section. Menu: none, a key alone. Key: Alt+Page Down. Mark: change. Never run through axKit Tools.
-- Move the item to the top of its section. Menu: none, a key alone. Key: Alt+Page Up. Mark: change. Never run through axKit Tools.
-- Move the item up. Menu: none, a key alone. Key: Alt+Up. Mark: change. Never run through axKit Tools.
-- Move the section down. Menu: none, a key alone. Key: Shift+Alt+Down. Mark: change. Never run through axKit Tools.
-- Move the section first. Menu: none, a key alone. Key: Shift+Alt+Page Up. Mark: change. Never run through axKit Tools.
-- Move the section last. Menu: none, a key alone. Key: Shift+Alt+Page Down. Mark: change. Never run through axKit Tools.
-- Move the section up. Menu: none, a key alone. Key: Shift+Alt+Up. Mark: change. Never run through axKit Tools.
-- Next section. Menu: none, a key alone. Key: Ctrl+Shift+Down. Mark: open. Never run through axKit Tools.
-- Open. Menu: none, a key alone. Key: Enter. Mark: open. Never run through axKit Tools.
-- Previous section. Menu: none, a key alone. Key: Ctrl+Shift+Up. Mark: open. Never run through axKit Tools.
-- Select or deselect. Menu: none, a key alone. Key: Space. Mark: change. Never run through axKit Tools.
-- Select to here. Menu: none, a key alone. Key: Shift+Space. Mark: change. Never run through axKit Tools.
-- Select to the first item. Menu: none, a key alone. Key: Shift+Home. Mark: change. Never run through axKit Tools.
-- Select to the last item. Menu: none, a key alone. Key: Shift+End. Mark: change. Never run through axKit Tools.
-- Select to the next item. Menu: none, a key alone. Key: Shift+Down. Mark: change. Never run through axKit Tools.
-- Select to the previous item. Menu: none, a key alone. Key: Shift+Up. Mark: change. Never run through axKit Tools.
-- The Context menu. Menu: none, a key alone. Key: Shift+F10. Also: Ctrl+Period, Apps. Mark: open. Never run through axKit Tools.
-- Up a level. Menu: none, a key alone. Key: Left. Also: Backspace. Mark: open. Never run through axKit Tools.
-
-## axStart
-
-- No actions here yet. Menu: Actions. Key: none. Mark: read.
-- Information. Menu: Context. Key: F8. Mark: read.
-- Open file location. Menu: Context. Key: Ctrl+O. Mark: open.
-- Start. Menu: Context. Key: Enter. Mark: act.
-- Start as administrator. Menu: Context. Key: Ctrl+Shift+Enter. Mark: act.
-- Keyboard shortcuts in Windows. Menu: Help, Windows resources. Key: none. Mark: act.
-- Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
-- Say the first match while typing. Menu: Options, General. Key: none. Mark: change. Never run through axKit Tools.
-- Start with Windows. Menu: Options, General. Key: none. Mark: act. Never run through axKit Tools.
-- Add a task. Menu: Options, Hotkeys. Key: none. Mark: open. Never run through axKit Tools.
-- Run an automation. Menu: Options, Hotkeys. Key: none. Mark: open. Never run through axKit Tools.
-- Search programs. Menu: Options, Hotkeys. Key: none. Mark: open. Never run through axKit Tools.
-- Hide. Menu: Session. Key: Escape. Mark: change.
-- Quit axStart. Menu: Session. Key: none. Mark: act.
-- Refresh programs. Menu: Session. Key: F5. Mark: read.
-- First match. Menu: none, a key alone. Key: Ctrl+Home. Mark: read. Never run through axKit Tools.
-- Last match. Menu: none, a key alone. Key: Ctrl+End. Mark: read. Never run through axKit Tools.
-- Next match. Menu: none, a key alone. Key: Down. Mark: read. Never run through axKit Tools.
-- Page down. Menu: none, a key alone. Key: Page Down. Mark: read. Never run through axKit Tools.
-- Page up. Menu: none, a key alone. Key: Page Up. Mark: read. Never run through axKit Tools.
-- Previous match. Menu: none, a key alone. Key: Up. Mark: read. Never run through axKit Tools.
-
-## axTask
-
-- Add Done to every item. Menu: Actions. Key: none. Mark: act.
-- Deselect all. Menu: Actions. Key: Ctrl+Shift+A. Also: Escape. Mark: change.
-- New item. Menu: Actions. Key: Ctrl+N. Mark: change.
-- New list. Menu: Actions. Key: Ctrl+Shift+N. Mark: change.
-- New list from a template. Menu: Actions. Key: Ctrl+Shift+T. Mark: change.
-- New smart list. Menu: Actions. Key: none. Mark: change.
-- Remove Done from every item. Menu: Actions. Key: none. Mark: act.
-- Review due items. Menu: Actions. Key: Ctrl+D. Mark: change. Never run through axKit Tools.
-- Select all. Menu: Actions. Key: Ctrl+A. Mark: change.
-- Stop the running action. Menu: Actions. Key: none. Mark: act.
-- Undo. Menu: Actions. Key: Ctrl+Z. Mark: act.
-- A heading: nothing to act on. Menu: Context. Key: none. Mark: read.
-- Approve this report. Menu: Context. Key: none. Mark: act. Never run through axKit Tools.
-- Archive. Menu: Context. Key: Delete. Mark: act.
-- Change. Menu: Context. Key: Enter. Mark: change.
-- Clear fields. Menu: Context. Key: none. Mark: change.
-- Decline this report. Menu: Context. Key: none. Mark: act. Never run through axKit Tools.
-- Done or not done. Menu: Context. Key: Ctrl+Enter. Mark: change.
-- Edit the list's configuration. Menu: Context. Key: Ctrl+J. Mark: open.
-- History. Menu: Context. Key: none. Mark: read.
-- Move down in the list. Menu: Context. Key: Alt+Down. Mark: change.
-- Move to a list. Menu: Context. Key: Ctrl+M. Mark: change.
-- Move to section. Menu: Context. Key: Ctrl+M. Mark: change.
-- Move to the bottom of the list. Menu: Context. Key: Alt+Page Down. Mark: change.
-- Move to the top of the list. Menu: Context. Key: Alt+Page Up. Mark: change.
-- Move up in the list. Menu: Context. Key: Alt+Up. Mark: change.
-- Open in axJSON. Menu: Context. Key: Ctrl+J. Mark: open.
-- Open its form. Menu: Context. Key: Enter. Mark: open.
-- Read in full. Menu: Context. Key: F7. Mark: read.
-- Read with details. Menu: Context. Key: F8. Mark: read.
-- Rename. Menu: Context. Key: F2. Mark: change.
-- Select or deselect. Menu: Context. Key: Space. Mark: change.
-- Select to here. Menu: Context. Key: Shift+Space. Mark: change.
-- Set fields. Menu: Context. Key: none. Mark: change.
-- Show in axFile. Menu: Context. Key: Ctrl+E. Mark: open.
-- Later. Menu: Context, Actions of this list. Key: Ctrl+2. Mark: act.
-- No actions in this list. Menu: Context, Actions of this list. Key: none. Mark: read.
-- Priority high. Menu: Context, Actions of this list. Key: Ctrl+1. Mark: act.
-- Read the last output. Menu: Context, Actions of this list. Key: none. Mark: read.
-- JSON. Menu: Help, Item resources. Key: none. Mark: act.
-- All tasks. Menu: Navigation. Key: Alt+0. Mark: open.
-- Find in every list. Menu: Navigation. Key: Ctrl+Shift+F. Mark: read.
-- Next section. Menu: Navigation. Key: Ctrl+Shift+Down. Mark: open.
-- Previous section. Menu: Navigation. Key: Ctrl+Shift+Up. Mark: open.
-- Query this list. Menu: Navigation. Key: none. Mark: read.
-- Add a project folder. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
-- Approval passphrase. Menu: Options. Key: none. Mark: act. Never run through axKit Tools.
-- Clear the history of changes in this list. Menu: Options. Key: none. Mark: act. Never run through axKit Tools.
-- Filter. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
-- Hide done tasks. Menu: Options. Key: Ctrl+H. Mark: change. Never run through axKit Tools.
-- Keep a history of changes in this list. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
-- New items at the top of this list. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
-- Due date. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
-- Name. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
-- The list's own order. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
-- Refresh. Menu: Session. Key: F5. Mark: read.
-- Top folder. Menu: Session. Key: none. Mark: act. Never run through axKit Tools.
-- Action key 1. Menu: none, a key alone. Key: Ctrl+1. Mark: act. Never run through axKit Tools.
-- Action key 2. Menu: none, a key alone. Key: Ctrl+2. Mark: act. Never run through axKit Tools.
-- Action key 3. Menu: none, a key alone. Key: Ctrl+3. Mark: act. Never run through axKit Tools.
-- Action key 4. Menu: none, a key alone. Key: Ctrl+4. Mark: act. Never run through axKit Tools.
-- Action key 5. Menu: none, a key alone. Key: Ctrl+5. Mark: act. Never run through axKit Tools.
-- Action key 6. Menu: none, a key alone. Key: Ctrl+6. Mark: act. Never run through axKit Tools.
-- Action key 7. Menu: none, a key alone. Key: Ctrl+7. Mark: act. Never run through axKit Tools.
-- Action key 8. Menu: none, a key alone. Key: Ctrl+8. Mark: act. Never run through axKit Tools.
-- Action key 9. Menu: none, a key alone. Key: Ctrl+9. Mark: act. Never run through axKit Tools.
-- Action key Shift+1. Menu: none, a key alone. Key: Ctrl+Shift+1. Mark: act. Never run through axKit Tools.
-- Action key Shift+2. Menu: none, a key alone. Key: Ctrl+Shift+2. Mark: act. Never run through axKit Tools.
-- Action key Shift+3. Menu: none, a key alone. Key: Ctrl+Shift+3. Mark: act. Never run through axKit Tools.
-- Action key Shift+4. Menu: none, a key alone. Key: Ctrl+Shift+4. Mark: act. Never run through axKit Tools.
-- Action key Shift+5. Menu: none, a key alone. Key: Ctrl+Shift+5. Mark: act. Never run through axKit Tools.
-- Action key Shift+6. Menu: none, a key alone. Key: Ctrl+Shift+6. Mark: act. Never run through axKit Tools.
-- Action key Shift+7. Menu: none, a key alone. Key: Ctrl+Shift+7. Mark: act. Never run through axKit Tools.
-- Action key Shift+8. Menu: none, a key alone. Key: Ctrl+Shift+8. Mark: act. Never run through axKit Tools.
-- Action key Shift+9. Menu: none, a key alone. Key: Ctrl+Shift+9. Mark: act. Never run through axKit Tools.
-- Back from the search. Menu: none, a key alone. Key: Escape. Mark: open. Never run through axKit Tools.
-- Change the field. Menu: none, a key alone. Key: Enter. Mark: change. Never run through axKit Tools.
-- Check the field. Menu: none, a key alone. Key: Space. Mark: change. Never run through axKit Tools.
-- Clear the filter. Menu: none, a key alone. Key: Ctrl+Delete. Mark: change. Never run through axKit Tools.
-- Delete. Menu: none, a key alone. Key: Delete. Mark: act. Never run through axKit Tools.
-- Find in the list. Menu: none, a key alone. Key: Ctrl+F. Mark: read. Never run through axKit Tools.
-- Find next. Menu: none, a key alone. Key: F3. Mark: read. Never run through axKit Tools.
-- Find previous. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run through axKit Tools.
-- First item of the section. Menu: none, a key alone. Key: Ctrl+Page Up. Mark: open. Never run through axKit Tools.
-- Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run through axKit Tools.
-- Last item of the section. Menu: none, a key alone. Key: Ctrl+Page Down. Mark: open. Never run through axKit Tools.
-- Move the item down. Menu: none, a key alone. Key: Alt+Down. Mark: change. Never run through axKit Tools.
-- Move the item to the bottom of its section. Menu: none, a key alone. Key: Alt+Page Down. Mark: change. Never run through axKit Tools.
-- Move the item to the top of its section. Menu: none, a key alone. Key: Alt+Page Up. Mark: change. Never run through axKit Tools.
-- Move the item up. Menu: none, a key alone. Key: Alt+Up. Mark: change. Never run through axKit Tools.
-- Move the section down. Menu: none, a key alone. Key: Shift+Alt+Down. Mark: change. Never run through axKit Tools.
-- Move the section first. Menu: none, a key alone. Key: Shift+Alt+Page Up. Mark: change. Never run through axKit Tools.
-- Move the section last. Menu: none, a key alone. Key: Shift+Alt+Page Down. Mark: change. Never run through axKit Tools.
-- Move the section up. Menu: none, a key alone. Key: Shift+Alt+Up. Mark: change. Never run through axKit Tools.
-- Next heading level 1. Menu: none, a key alone. Key: Ctrl+1. Mark: read. Never run through axKit Tools.
-- Next heading level 2. Menu: none, a key alone. Key: Ctrl+2. Mark: read. Never run through axKit Tools.
-- Next heading level 3. Menu: none, a key alone. Key: Ctrl+3. Mark: read. Never run through axKit Tools.
-- Open. Menu: none, a key alone. Key: Enter. Mark: open. Never run through axKit Tools.
-- Open it where it lives. Menu: none, a key alone. Key: Right. Also: Enter. Mark: open. Never run through axKit Tools.
-- Open the file in axJSON. Menu: none, a key alone. Key: Enter. Mark: open. Never run through axKit Tools.
-- Previous heading level 1. Menu: none, a key alone. Key: Ctrl+Shift+1. Mark: read. Never run through axKit Tools.
-- Previous heading level 2. Menu: none, a key alone. Key: Ctrl+Shift+2. Mark: read. Never run through axKit Tools.
-- Previous heading level 3. Menu: none, a key alone. Key: Ctrl+Shift+3. Mark: read. Never run through axKit Tools.
-- Read in full. Menu: none, a key alone. Key: F7. Mark: read. Never run through axKit Tools.
-- Rename. Menu: none, a key alone. Key: F2. Mark: change. Never run through axKit Tools.
-- Select or deselect. Menu: none, a key alone. Key: Space. Mark: change. Never run through axKit Tools.
-- Select to here. Menu: none, a key alone. Key: Shift+Space. Mark: change. Never run through axKit Tools.
-- Select to the first item. Menu: none, a key alone. Key: Shift+Home. Mark: change. Never run through axKit Tools.
-- Select to the last item. Menu: none, a key alone. Key: Shift+End. Mark: change. Never run through axKit Tools.
-- Select to the next item. Menu: none, a key alone. Key: Shift+Down. Mark: change. Never run through axKit Tools.
-- Select to the previous item. Menu: none, a key alone. Key: Shift+Up. Mark: change. Never run through axKit Tools.
-- Switch between the navigator and the detail pane. Menu: none, a key alone. Key: Ctrl+Tab. Also: Ctrl+Shift+Tab, F6. Mark: open. Never run through axKit Tools.
-- The Context menu. Menu: none, a key alone. Key: Shift+F10. Also: Ctrl+Period, Apps. Mark: open. Never run through axKit Tools.
-- The field's menu. Menu: none, a key alone. Key: Shift+F10. Also: Ctrl+Period, Apps. Mark: open. Never run through axKit Tools.
-- The next value of the field. Menu: none, a key alone. Key: Right. Mark: change. Never run through axKit Tools.
-- The previous value of the field. Menu: none, a key alone. Key: Left. Mark: change. Never run through axKit Tools.
-- To the detail pane. Menu: none, a key alone. Key: Tab. Also: Shift+Tab. Mark: open. Never run through axKit Tools.
-- To the navigator. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Escape. Mark: open. Never run through axKit Tools.
-- Up a level. Menu: none, a key alone. Key: Left. Also: Backspace. Mark: open. Never run through axKit Tools.
 
 ## axTemplate
 
@@ -1180,3 +1125,58 @@ every window" or under a heading that names the windows without it; under an app
 - Background music on or off. Menu: none, a key alone. Key: Ctrl+M. Mark: change. Never run through axKit Tools.
 - Send the command. Menu: none, a key alone. Key: Ctrl+Enter. Mark: act. Never run through axKit Tools.
 - Switch between the view and the field. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab, F6. Mark: open. Never run through axKit Tools.
+
+## axWorkflow
+
+- Deselect all. Menu: Actions. Key: Ctrl+Shift+A. Also: Escape. Mark: change.
+- Run. Menu: Actions. Key: Ctrl+R. Also: Ctrl+Enter. Mark: act. Never run through axKit Tools.
+- Select all. Menu: Actions. Key: Ctrl+A. Mark: change.
+- The last run's report. Menu: Actions. Key: F8. Mark: read.
+- Open. Menu: Context. Key: Enter. Mark: open.
+- Read in full. Menu: Context. Key: F7. Mark: read.
+- Select or deselect. Menu: Context. Key: Space. Mark: change.
+- Select to here. Menu: Context. Key: Shift+Space. Mark: change.
+- The workflow's file as text. Menu: Context. Key: Ctrl+J. Mark: open.
+- The automated checks of axKit. Menu: Help, axWorkflow resources. Key: none. Mark: act.
+- Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
+- Filter. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
+- Name. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
+- The list's own order. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
+- Open a folder of workflows. Menu: Session. Key: Ctrl+O. Mark: open.
+- Refresh. Menu: Session. Key: F5. Mark: read.
+- Change the field. Menu: none, a key alone. Key: Enter. Mark: change. Never run through axKit Tools.
+- Check the field. Menu: none, a key alone. Key: Space. Mark: change. Never run through axKit Tools.
+- Clear the filter. Menu: none, a key alone. Key: Ctrl+Delete. Mark: change. Never run through axKit Tools.
+- Delete. Menu: none, a key alone. Key: Delete. Mark: act. Never run through axKit Tools.
+- Find in the list. Menu: none, a key alone. Key: Ctrl+F. Mark: read. Never run through axKit Tools.
+- Find next. Menu: none, a key alone. Key: F3. Mark: read. Never run through axKit Tools.
+- Find previous. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run through axKit Tools.
+- First item of the section. Menu: none, a key alone. Key: Ctrl+Page Up. Mark: open. Never run through axKit Tools.
+- Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run through axKit Tools.
+- Last item of the section. Menu: none, a key alone. Key: Ctrl+Page Down. Mark: open. Never run through axKit Tools.
+- Move the item down. Menu: none, a key alone. Key: Alt+Down. Mark: change. Never run through axKit Tools.
+- Move the item to the bottom of its section. Menu: none, a key alone. Key: Alt+Page Down. Mark: change. Never run through axKit Tools.
+- Move the item to the top of its section. Menu: none, a key alone. Key: Alt+Page Up. Mark: change. Never run through axKit Tools.
+- Move the item up. Menu: none, a key alone. Key: Alt+Up. Mark: change. Never run through axKit Tools.
+- Move the section down. Menu: none, a key alone. Key: Shift+Alt+Down. Mark: change. Never run through axKit Tools.
+- Move the section first. Menu: none, a key alone. Key: Shift+Alt+Page Up. Mark: change. Never run through axKit Tools.
+- Move the section last. Menu: none, a key alone. Key: Shift+Alt+Page Down. Mark: change. Never run through axKit Tools.
+- Move the section up. Menu: none, a key alone. Key: Shift+Alt+Up. Mark: change. Never run through axKit Tools.
+- New item. Menu: none, a key alone. Key: Ctrl+N. Mark: change. Never run through axKit Tools.
+- New list. Menu: none, a key alone. Key: Ctrl+Shift+N. Mark: change. Never run through axKit Tools.
+- Next section. Menu: none, a key alone. Key: Ctrl+Shift+Down. Mark: open. Never run through axKit Tools.
+- Previous section. Menu: none, a key alone. Key: Ctrl+Shift+Up. Mark: open. Never run through axKit Tools.
+- Rename. Menu: none, a key alone. Key: F2. Mark: change. Never run through axKit Tools.
+- Select to the first workflow. Menu: none, a key alone. Key: Shift+Home. Mark: change. Never run through axKit Tools.
+- Select to the last workflow. Menu: none, a key alone. Key: Shift+End. Mark: change. Never run through axKit Tools.
+- Select to the next workflow. Menu: none, a key alone. Key: Shift+Down. Mark: change. Never run through axKit Tools.
+- Select to the previous workflow. Menu: none, a key alone. Key: Shift+Up. Mark: change. Never run through axKit Tools.
+- Switch between the navigator and the detail pane. Menu: none, a key alone. Key: Ctrl+Tab. Also: Ctrl+Shift+Tab, F6. Mark: open. Never run through axKit Tools.
+- The Context menu. Menu: none, a key alone. Key: Shift+F10. Also: Ctrl+Period, Apps. Mark: open. Never run through axKit Tools.
+- The field's menu. Menu: none, a key alone. Key: Shift+F10. Also: Ctrl+Period, Apps. Mark: open. Never run through axKit Tools.
+- The next value of the field. Menu: none, a key alone. Key: Right. Mark: change. Never run through axKit Tools.
+- The previous value of the field. Menu: none, a key alone. Key: Left. Mark: change. Never run through axKit Tools.
+- To the detail pane. Menu: none, a key alone. Key: Tab. Also: Shift+Tab. Mark: open. Never run through axKit Tools.
+- To the navigator. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Escape. Mark: open. Never run through axKit Tools.
+- Undo. Menu: none, a key alone. Key: Ctrl+Z. Mark: act. Never run through axKit Tools.
+- Up a level. Menu: none, a key alone. Key: Left. Also: Backspace. Mark: open. Never run through axKit Tools.

@@ -40,7 +40,7 @@ public sealed class CommandLineTextTests
     }
 
     /// <summary>
-    /// The test run's doors of the launch sequence (axHelp's <c>--selection</c>, axClip's <c>--search-key</c>) carry
+    /// The test run's doors of the launch sequence (axHelp's <c>--selection</c>, axClipboard's <c>--search-key</c>) carry
     /// words in place of a selection; refused outside a test run, a start typed by hand still reaches the start line:
     /// their words are logged as their length, as a message's are.
     /// </summary>
@@ -50,8 +50,8 @@ public sealed class CommandLineTextTests
         var help = CommandLineText.ForLog(["help", "--selection", "my bank password"]);
         Assert.Equal("help --selection <words, 16 characters>", help);
         Assert.DoesNotContain("bank", help);
-        var clip = CommandLineText.ForLog(["clip", "--search-key", "private words"]);
-        Assert.Equal("clip --search-key <words, 13 characters>", clip);
+        var clip = CommandLineText.ForLog(["clipboard", "--search-key", "private words"]);
+        Assert.Equal("clipboard --search-key <words, 13 characters>", clip);
         Assert.DoesNotContain("private", clip);
         Assert.Equal("--selection", CommandLineText.ForLog(["--selection"]));
     }

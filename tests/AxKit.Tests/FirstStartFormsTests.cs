@@ -46,7 +46,7 @@ public sealed class FirstStartFormsTests
         var file = Path.Combine(temp.Path, "consent.json");
         Assert.True(Consent.Record(file, Consent.BundleApp, ConsentTarget.ClaudeCode.Program, "6.1.0", new DateTime(2026, 12, 21)));
 
-        foreach (var app in new[] { "axFile", "axDown", "axTask", Consent.ChatCloudApp })
+        foreach (var app in new[] { "axFile", "axDown", "axList", Consent.ChatCloudApp })
         {
             Assert.True(Consent.AddToClaudeCodeAgreed(file, app), app);
         }

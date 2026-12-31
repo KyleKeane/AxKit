@@ -1,5 +1,5 @@
 # Workflow: Take a command another window hands over
-# axTerminal, SPEC.md AT-1.5a (docs/axTask/forms-framework.md AF-7.4): started with --command and the command's
+# axTerminal, SPEC.md AT-1.5a (docs/axList/forms-framework.md AF-7.4): started with --command and the command's
 # parts, the window puts them into its command field as one line for its shell, each part still one part, and sends
 # nothing: the user reads the line and presses Enter himself. While the line stands there as it came, the field's
 # own name is the caution, so that NVDA reads it before the command whenever the focus arrives; changed, sent or

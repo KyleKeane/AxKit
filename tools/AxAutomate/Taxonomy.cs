@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using AxKit.Core;
 
-namespace AxAutomate.Core;
+namespace AxWorkflow.Core;
 
 /// <summary>Goals of a window script placed under a task: the script's label, and the titles of its goals, or none for every goal of that script.</summary>
 public sealed record TaxonomyPlacement(string Workflow, IReadOnlyList<string> Goals);

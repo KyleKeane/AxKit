@@ -21,7 +21,7 @@ public sealed class ScreenshotWindowTests
         ScreenshotWindow.Refusal(Window(title, commandLine, owners), [], Screen);
 
     [Theory]
-    [InlineData("axClip", "\"C:\\Program Files\\AxKit\\AxKit.exe\" clip --hidden", "axClip")]
+    [InlineData("axClipboard", "\"C:\\Program Files\\AxKit\\AxKit.exe\" clipboard --hidden", "axClipboard")]
     [InlineData("Work, axPass, D:\\safe\\work.kdbx", "\"C:\\Program Files\\AxKit\\AxKit.exe\" pass", "axPass")]
     [InlineData("A model, axChatLocal", "AxKit.exe chatlocal", "axChatLocal")]
     // By the title alone, the command line unread.
@@ -29,10 +29,10 @@ public sealed class ScreenshotWindowTests
     // By the verb alone: a name of the user's that makes the title name another app, or a Windows dialog of the app.
     [InlineData("a, axCalc, D:\\x, axChatLocal", "AxKit.exe chatlocal", "axChatLocal")]
     [InlineData("Open", "AxKit.exe pass", "axPass")]
-    [InlineData(null, "AxKit.exe CLIP", "axClip")]
+    [InlineData(null, "AxKit.exe CLIPBOARD", "axClipboard")]
     // A console command of the Store's package: the app is the command's own name (AX-13.2).
     [InlineData("Open", "\"D:\\Programs\\Microsoft\\WindowsApps\\axPass.exe\"", "axPass")]
-    [InlineData(null, "axClip.exe --hidden", "axClip")]
+    [InlineData(null, "axClipboard.exe --hidden", "axClipboard")]
     // With the command line telling no app, a sensitive app's name as any part of the title.
     [InlineData("axDown, axPass, notes", null, "axPass")]
     [InlineData("axDown, axPass, notes", "AxKit.exe", "axPass")]
@@ -51,7 +51,7 @@ public sealed class ScreenshotWindowTests
         Assert.Null(Front("Save As", "AxKit.exe", "notes.md, axDown, C:\\work\\notes.md"));
         Assert.Null(Front("Open", null, "notes.md, axDown, C:\\work\\notes.md"));
         // An owner of a sensitive app is enough whatever the dialog's own title says.
-        Assert.Equal(ScreenshotWindow.Sensitive("axClip"), Front("notes.md, axDown, C:\\x", "AxKit.exe", "axClip"));
+        Assert.Equal(ScreenshotWindow.Sensitive("axClipboard"), Front("notes.md, axDown, C:\\x", "AxKit.exe", "axClipboard"));
     }
 
     [Fact]

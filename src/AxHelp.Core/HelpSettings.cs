@@ -21,7 +21,7 @@ public sealed class HelpSettings : HotkeySettings
 
     /// <summary>
     /// The conversation's former defaults (HE-D5), taken over to the new one where a file holds one: Windows+Alt+H, and
-    /// Ctrl+Shift+Slash, the question mark's key, until 2026-12-20, axStart's run an automation since.
+    /// Ctrl+Shift+Slash, the question mark's key, until 2026-12-20, axOpen's run an automation since.
     /// </summary>
     protected override IReadOnlyList<Hotkey> RetiredDefaults => [new(Hotkey.Windows | Hotkey.Alt, 'H'), new(Hotkey.Control | Hotkey.Shift, 0xBF)];
 
@@ -30,7 +30,7 @@ public sealed class HelpSettings : HotkeySettings
 
     /// <summary>
     /// The screenshot's former defaults (HE-D5), taken over as the conversation's are: Windows+Alt+S, Ctrl+Shift+Comma
-    /// (axClip's since 2026-11-24), and Ctrl+Shift+Period until 2026-12-20, axStart's add a task since.
+    /// (axClipboard's since 2026-11-24), and Ctrl+Shift+Period until 2026-12-20, axOpen's add a task since.
     /// </summary>
     public static IReadOnlyList<Hotkey> RetiredScreenshotHotkeys => [new(Hotkey.Windows | Hotkey.Alt, 'S'), new(Hotkey.Control | Hotkey.Shift, 0xBC), new(Hotkey.Control | Hotkey.Shift, 0xBE)];
 
@@ -138,7 +138,7 @@ public sealed class HelpSettings : HotkeySettings
     }
 
     /// <summary>
-    /// The arguments of <c>AxKit.exe claude</c> for the conversation (HE-2.1): the working folder, the title "axHelp",
+    /// The arguments of <c>AxKit.exe chatcloud</c> for the conversation (HE-2.1): the working folder, the title "axHelp",
     /// the model on every start of Claude Code, and the message for its field when there is one; Claude Code continues the folder's last conversation, or starts one, as axChatCloud does by default (FR-9.1).
     /// Always with <c>--hide-on-close</c> (HE-1.3: closing the conversation hides it, axChatCloud FR-9.6). No source: the
     /// conversation is fed as every axChatCloud window is, by Claude Code's stream (docs/axChatCloud/stream-mode.md SM-9.5).

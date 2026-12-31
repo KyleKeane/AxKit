@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- axClipboard's pure code (docs/axClipboard/SPEC.md §5): the history, what a copy is kept for, the settings; no window. -->
+  <PropertyGroup>
+    <TargetFramework>$(AxKitDotNet)</TargetFramework>
+    <RootNamespace>AxClipboard.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AxKit.Core\AxKit.Core.csproj" />
+  </ItemGroup>
+
+</Project>

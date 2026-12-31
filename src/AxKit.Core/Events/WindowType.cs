@@ -8,15 +8,15 @@ namespace AxKit.Core.Events;
 /// </summary>
 public enum WindowType
 {
-    /// <summary>The text editor shell (axDown, axJSON, axPreview).</summary>
+    /// <summary>The text editor shell (axDown, axJSON, axRead).</summary>
     Editor,
 
     /// <summary>The conversation window, and the console window over it for a program (axCalc, axTerminal, axChatCloud, axChatLocal).</summary>
     Conversation,
 
-    /// <summary>The item window, the bundle's navigator (axFile, axMedia, axTask, axProcess, axAutomate, axTemplate's browser, axPass, axMCP).</summary>
+    /// <summary>The item window, the bundle's navigator (axFile, axMedia, axList, axProcess, axWorkflow, axTemplate's browser, axPass, axMCP).</summary>
     Navigator,
 
-    /// <summary>The hotkey window (axStart, axClip, axHelp, axTemplate's launcher).</summary>
+    /// <summary>The hotkey window (axOpen, axClipboard, axHelp, axTemplate's launcher).</summary>
     Hotkey,
 }

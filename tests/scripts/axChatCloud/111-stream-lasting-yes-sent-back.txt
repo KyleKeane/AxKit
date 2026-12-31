@@ -1,5 +1,5 @@
 # Workflow: Give Claude Code back its own lasting yes, as recorded, over Claude Code's stream
-# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axWorkflow's window does not); no Claude Code, no network and no model.
 # axChatCloud, docs/axChatCloud/stream-mode.md SM-7.4 (the maintainer's decision of 2026-12-16): the fourth answer is
 # Claude Code's own suggestion, given back unchanged as the answer's permission updates. The maintainer's report of
 # 2026-12-15, a permission asked again after "Yes, and do not ask again": this script holds what the window writes back
@@ -7,12 +7,12 @@
 # stand-in plays two recordings of Claude Code 2.1.334 (tests/fixtures/streams): suggest-rule, a shell command with the
 # suggestion of a rule for the folder's local settings, and suggest-mode, a Write with the suggestion of the mode accept
 # edits for the session. Its log says in fixed words whether the updates that came back are the suggestions it asked
-# with, unchanged, and whether the call's input came back as asked (AxAutomate.Core GivenBack), never a value.
+# with, unchanged, and whether the call's input came back as asked (AxWorkflow.Core GivenBack), never a value.
 file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream suggest-rule %*
-start claude {temp}\st --claude {temp}\claude.cmd
+start chatcloud {temp}\st --claude {temp}\claude.cmd
 
 # Check: Claude Code is started in the folder
 expect said Start Claude Code in this folder?
@@ -53,7 +53,7 @@ close
 wait 2000
 mkdir mode
 file mode.cmd @"%AXKIT_STANDIN%" standin --stream suggest-mode %*
-start claude {temp}\mode --claude {temp}\mode.cmd
+start chatcloud {temp}\mode --claude {temp}\mode.cmd
 expect said Start Claude Code in this folder?
 wait 1500
 keys tab

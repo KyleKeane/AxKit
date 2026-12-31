@@ -1,38 +1,38 @@
 # Workflow: Let an AI assistant read and add tasks
-# axTask's typed data tools (docs/axKit/mcp.md MC-8, docs/axTask/SPEC.md TK-8): the lists and the items read through
-# the open axTask window, an item added there by words with a Due date, said in the window and seen in its list, taken
+# axList's typed data tools (docs/axKit/mcp.md MC-8, docs/axList/SPEC.md TK-8): the lists and the items read through
+# the open axList window, an item added there by words with a Due date, said in the window and seen in its list, taken
 # back with Ctrl+Z; an add into another list and into a project's list, the selection left where it was; a list
-# elsewhere refused; the add refused while axKit Tools cannot control axTask. The runner is the MCP client.
+# elsewhere refused; the add refused while axKit Tools cannot control axList. The runner is the MCP client.
 # A list made as a GitHub list (TK-7a.2): the "github" member of its list.json means nothing now; it is an ordinary list.
 file tasks\Issues\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[],"actions":[],"github":{"repository":"owner/repo"}}
 file tasks\Errands\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[],"actions":[]}
 file projects\alpha\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
 file "projects\alpha\Home\Fix the tap.json" {"schema":"list.json","Title":"Fix the tap","Done":false}
-file home\AxKit\axTask.json {"checkForUpdates": false}
+file home\AxKit\axList.json {"checkForUpdates": false}
 # The settings file names the project folder by its full path, which only the run knows.
-run powershell -NoProfile -Command "[IO.File]::WriteAllText('home\AxKit\axTask.json', (ConvertTo-Json -InputObject @{checkForUpdates=$false; projectFolders=@((Resolve-Path 'projects').Path)}))"
+run powershell -NoProfile -Command "[IO.File]::WriteAllText('home\AxKit\axList.json', (ConvertTo-Json -InputObject @{checkForUpdates=$false; projectFolders=@((Resolve-Path 'projects').Path)}))"
 file tasks\Personal\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false},{"title":"Due","type":"date","value":""},{"title":"Priority","type":"choice","value":"Normal","options":["High","Normal","Low"]}],"actions":[]}
 file "tasks\Personal\Buy milk.json" {"schema":"list.json","Title":"Buy milk","Done":false,"Due":""}
 file "tasks\Personal\Old chore.json" {"schema":"list.json","Title":"Old chore","Done":true}
-start task {temp}\tasks
-expect state "title":"Lists, axTask
+start list {temp}\tasks
+expect state "title":"Lists, axList
 type pe
 expect focus Personal, list, 2 items
 keys right
 expect focus Buy milk
 
-# Check: The task tools are refused while axTask's door is closed
-# MC-8: axTask's tools go by axTask's own switches; closed, the answer says where the user opens it.
+# Check: The task tools are refused while axList's door is closed
+# MC-8: axList's tools go by axList's own switches; closed, the answer says where the user opens it.
 mcp start
 mcp call axkit_task_lists
-expect mcp error: axKit Tools are closed for axTask: axKit menu, axKit Tools, axKit Tools can read this app.
+expect mcp error: axKit Tools are closed for axList: axKit menu, axKit Tools, axKit Tools can read this app.
 
-# axTask's read on, as in 01-read-and-pair; the notice names the lists.
+# axList's read on, as in 01-read-and-pair; the notice names the lists.
 menu axKit Tools can read this app
-expect state "notice":"Let axKit Tools read axTask?"
-expect state items added to your axTask lists only after you also turn on control
+expect state "notice":"Let axKit Tools read axList?"
+expect state items added to your axList lists only after you also turn on control
 keys enter
-expect said axTask, axKit Tools: read
+expect said axList, axKit Tools: read
 try said Not in a test run
 mcp call axkit_task_lists
 
@@ -58,20 +58,20 @@ expect mcp "title": "Old chore"
 # Check: A list outside the window's folders is refused
 # MC-D12: a list named by a path outside the window's folders is refused.
 mcp call axkit_task_items {"list":"D:\\Elsewhere\\Personal"}
-expect mcp is not one of the axTask window's lists
+expect mcp is not one of the axList window's lists
 
-# Check: Adding is refused while axKit Tools cannot control axTask
-# MC-8.3: adding is a change, refused while axTask's control is off, and the window says nothing.
+# Check: Adding is refused while axKit Tools cannot control axList
+# MC-8.3: adding is a change, refused while axList's control is off, and the window says nothing.
 # Under NVDA the keys are real input: the window in front changes only after 3 s without one (MC-7.8).
 wait 3500
 mcp call axkit_task_add {"list":"Personal","title":"Call the dentist","fields":{"Due":"2026-11-18"}}
-expect mcp error: axKit Tools cannot control axTask: axKit menu, axKit Tools, axKit Tools can control this app.
+expect mcp error: axKit Tools cannot control axList: axKit menu, axKit Tools, axKit Tools can control this app.
 refuse said added Call the dentist
 
-# Goal: Let axKit Tools control axTask, so that an AI assistant can add tasks
-# The same switch as 02-run-commands' goal in axDown; here it opens axTask's adds.
+# Goal: Let axKit Tools control axList, so that an AI assistant can add tasks
+# The same switch as 02-run-commands' goal in axDown; here it opens axList's adds.
 menu axKit Tools can control this app
-expect said axTask, axKit Tools: read and control
+expect said axList, axKit Tools: read and control
 
 # Check: A value the field does not take is refused
 # TK-8.3: a value the field does not take is refused with its reason, and nothing is written.
@@ -86,7 +86,7 @@ expect mcp error: Priority: Not one of the options: High, Normal, Low
 wait 3500
 mcp call axkit_task_add {"list":"Personal","title":"Call the dentist","fields":{"Due":"2026-11-18","Priority":"High"}}
 expect mcp "added": "Call the dentist"
-expect said axAutomate added Call the dentist to Personal
+expect said axWorkflow added Call the dentist to Personal
 expect focus Call the dentist
 run findstr /c:"2026-11-18" "tasks\Personal\Call the dentist.json"
 run findstr /c:"High" "tasks\Personal\Call the dentist.json"
@@ -94,7 +94,7 @@ run findstr /c:"High" "tasks\Personal\Call the dentist.json"
 # Goal: Undo a task an AI assistant added
 # One step of the window's undo: Ctrl+Z takes it back.
 keys ctrl+z
-expect said Undone: axAutomate added Call the dentist to Personal
+expect said Undone: axWorkflow added Call the dentist to Personal
 refuse focus Call the dentist
 
 # Goal: Let an AI assistant add a task to another list
@@ -105,7 +105,7 @@ expect focus Buy milk
 wait 3500
 mcp call axkit_task_add {"list":"Errands","title":"Post the parcel"}
 expect mcp "added": "Post the parcel"
-expect said axAutomate added Post the parcel to Errands
+expect said axWorkflow added Post the parcel to Errands
 expect focus Buy milk
 run findstr /c:"Post the parcel" "tasks\Errands\Post the parcel.json"
 
@@ -114,35 +114,35 @@ run findstr /c:"Post the parcel" "tasks\Errands\Post the parcel.json"
 # Under NVDA the keys are real input: the window in front changes only after 3 s without one (MC-7.8).
 wait 3500
 mcp call axkit_task_add {"list":"home","title":"Buy a washer"}
-expect said axAutomate added Buy a washer to alpha / Home
+expect said axWorkflow added Buy a washer to alpha / Home
 expect focus Buy milk
 run findstr /c:"Buy a washer" "projects\alpha\Home\Buy a washer.json"
 
 # Check: A list made as a GitHub list takes an add like any other
-# TK-8.3, TK-7a.2 (2026-11-14): axTask has no GitHub lists any more, so an add into a list made as one is taken as
+# TK-8.3, TK-7a.2 (2026-11-14): axList has no GitHub lists any more, so an add into a list made as one is taken as
 # into any list (from 2026-11-12 it was refused).
 # Under NVDA the keys are real input: the window in front changes only after 3 s without one (MC-7.8).
 wait 3500
 mcp call axkit_task_add {"list":"Issues","title":"A new issue"}
-expect said axAutomate added A new issue to Issues
+expect said axWorkflow added A new issue to Issues
 run findstr /c:"A new issue" "tasks\Issues\A new issue.json"
 
 # Goal: Stop axKit Tools from adding tasks
 # Off again from the menu: the next add is refused at once.
 menu axKit Tools can control this app
-expect said axTask, axKit Tools: read
+expect said axList, axKit Tools: read
 # Under NVDA the keys are real input: the window in front changes only after 3 s without one (MC-7.8).
 wait 3500
 mcp call axkit_task_add {"list":"Personal","title":"Call the dentist"}
-expect mcp error: axKit Tools cannot control axTask
+expect mcp error: axKit Tools cannot control axList
 
 # Check: The adds are in the log
 # MC-6.6: the calls are in the log by their tool.
 run findstr /c:"axkit_task_add" home\AxKit\mcp-audit.log
 
-# Check: With no axTask window open the tools say how to open one
-# MC-D10: the tools work through an open axTask window; with none open, nothing happens and the answer says how to open one.
+# Check: With no axList window open the tools say how to open one
+# MC-D10: the tools work through an open axList window; with none open, nothing happens and the answer says how to open one.
 keys alt+f4
 expect closed
 mcp call axkit_task_lists
-expect mcp error: No axTask window is open
+expect mcp error: No axList window is open

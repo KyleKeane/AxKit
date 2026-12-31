@@ -1,13 +1,13 @@
 # tools/AxAutomate, the command line of the window checks
 
-The runner: the command line over axAutomate's engine (project `AxAutomate.Runner`, program `AxAutomate.exe`), which `tools/run-scripts.ps1`, `nvda-pass.ps1` and the page scripts run; `Program.cs`'s header lists every option and step word. The engine and what axAutomate's window runs are `src/AxAutomate.Core`, with its own `CLAUDE.md`; the bundle rules are in the root `CLAUDE.md`.
+The runner: the command line over axWorkflow's engine (project `AxAutomate.Runner`, program `AxAutomate.exe`), which `tools/run-scripts.ps1`, `nvda-pass.ps1` and the page scripts run; `Program.cs`'s header lists every option and step word. The engine and what axWorkflow's window runs are `src/AxWorkflow.Core`, with its own `CLAUDE.md`; the bundle rules are in the root `CLAUDE.md`.
 
 ## What lives here and not in src
 
-The files of the namespace `AxAutomate.Core` that nothing built into AxKit.exe reaches live here, beside the command line that runs them, so that the shipped program carries none of them (moved from `src/AxAutomate.Core` on 2026-12-30, unchanged, their namespace kept). Unit tested in `tests/AxAutomate.Tests`, which references this project as well as `src/AxAutomate.Core`. A file of `src/AxAutomate.Core` comes here only when no project of `src` reaches it; nothing in `src` references `tools` (`LayoutTests`). A piece the window comes to need goes back to `src/AxAutomate.Core` whole, with its note.
+The files of the namespace `AxWorkflow.Core` that nothing built into AxKit.exe reaches live here, beside the command line that runs them, so that the shipped program carries none of them (moved from `src/AxWorkflow.Core` on 2026-12-30, unchanged, their namespace kept). Unit tested in `tests/AxWorkflow.Tests`, which references this project as well as `src/AxWorkflow.Core`. A file of `src/AxWorkflow.Core` comes here only when no project of `src` reaches it; nothing in `src` references `tools` (`LayoutTests`). A piece the window comes to need goes back to `src/AxWorkflow.Core` whole, with its note.
 
 ```
-.\test.ps1 AxAutomate
+.\test.ps1 AxWorkflow
 dotnet build tools\AxAutomate\AxAutomate.Runner.csproj -c Release -o <scratch>   # then <scratch>\AxAutomate.exe <script> --exe <AxKit.exe>
 ```
 
@@ -28,5 +28,5 @@ dotnet build tools\AxAutomate\AxAutomate.Runner.csproj -c Release -o <scratch>  
 
 ## Gotchas
 
-- These files call four members of `src/AxAutomate.Core` that are public for them: `CommandInventory.PassedOver`, `CommandInventory.IsNumberedEntry`, `Reference.Keys` and `Refusals.Unmarked`.
+- These files call four members of `src/AxWorkflow.Core` that are public for them: `CommandInventory.PassedOver`, `CommandInventory.IsNumberedEntry`, `Reference.Keys` and `Refusals.Unmarked`.
 - `Refusals.CodeFiles` reads the strings of `src` and of this folder's stand-ins (`*StandIn*.cs`) alone, for the refusals and `CutExpectations`: the strings of the other files here are not among them, so a sentence a window speaks is never written here.

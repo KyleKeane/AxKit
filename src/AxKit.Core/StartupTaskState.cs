@@ -6,7 +6,7 @@ namespace AxKit.Core;
 /// <summary>
 /// Whether Windows holds a startup task of the Store's package as on (docs/axKit/SPEC.md AX-13.4c): the state Windows'
 /// Startup apps page shows and changes, which Windows keeps per user in the registry, under the package's family name
-/// and the task's id (tools/make-manifest.ps1 gives each task its app's project name, "AxStart"), as the DWORD
+/// and the task's id (tools/make-manifest.ps1 gives each task its app's project name, "AxOpen"), as the DWORD
 /// <c>State</c>: 2 is on; 0 and 1 are off (1: turned off by the user). Seen on the development computer for five
 /// packages of other makers, with the values 0, 1 and 2; Microsoft documents no such place. So it is read only, and only
 /// ever to start more, never less: anything but a DWORD of 2 (no package, no key, no value, a value of another type, a

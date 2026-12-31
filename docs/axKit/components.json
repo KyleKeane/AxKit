@@ -9,7 +9,7 @@
       "file": "src/AxKit.Forms/AxKitList.cs",
       "what": "Rows you move through with the arrow keys. Every list of every window is this one.",
       "built in": "Type the start of a name to jump to it; the edge sound at the first and the last row; rename in place with F2 where rows have names.",
-      "selection": "With src/AxKit.Forms/ListSelection.cs: Space selects the row you are on, Shift with an arrow selects as it moves, Ctrl+A all, Escape none (SPEC AX-8.16). On in axFile's folder list, axTask's navigator and axMedia's queue so far.",
+      "selection": "With src/AxKit.Forms/ListSelection.cs: Space selects the row you are on, Shift with an arrow selects as it moves, Ctrl+A all, Escape none (SPEC AX-8.16). On in axFile's folder list, axList's navigator and axMedia's queue so far.",
       "entry events": ["list-entered"],
       "says": "NVDA reads the row; a selected row ends in ', selected'.",
       "keys": ["moves", "letter", "space", "shift-select", "enter", "delete", "escape"],
@@ -69,8 +69,8 @@
       "entry events": ["form-entered"],
       "says": "After NVDA has read the first control: the title and the word 'form'.",
       "keys": ["ctrl-tab", "enter", "enter-forms", "escape"],
-      "host": "axTask",
-      "checks": ["tests/scripts/axTask/18-item-form.txt"]
+      "host": "axList",
+      "checks": ["tests/scripts/axList/18-item-form.txt"]
     },
     {
       "id": "notice",
@@ -120,8 +120,8 @@
       "panes": ["list", "list", "field"],
       "moving": "Right goes into a row that holds a level; Left and Backspace go up. Enter opens the row. Tab and the other pane keys switch to the second pane, or to the field above the list; Escape comes back.",
       "for the eye": "KeyHint (src/AxKit.Forms/KeyHint.cs): while the field above the list has the focus and its text is not the app's place, the field's keys in a few lines drawn over the list's top right (the app's AddressKeyLines; axFile's Enter, Escape and Tab). No focus, no Tab stop, no click, nothing said; gone with the focus and under a notice.",
-      "host": "axTask",
-      "checks": ["tests/scripts/axTask/01-navigate-and-fields.txt", "tests/scripts/axTask/20-selection.txt", "tests/scripts/axTask/22-filter-and-sort.txt", "tests/scripts/axTask/23-edge-in-small-lists.txt"]
+      "host": "axList",
+      "checks": ["tests/scripts/axList/01-navigate-and-fields.txt", "tests/scripts/axList/20-selection.txt", "tests/scripts/axList/22-filter-and-sort.txt", "tests/scripts/axList/23-edge-in-small-lists.txt"]
     },
     {
       "id": "hotkey",
@@ -131,14 +131,14 @@
       "what": "For something called from anywhere in Windows with a key: a field that always holds the caret, and under it a list the arrow keys move through from the field.",
       "panes": ["field", "list"],
       "moving": "Down and Up move through the list while you type. Enter does the app's thing with the row. Escape hides the window.",
-      "host": "axStart",
-      "checks": ["tests/scripts/axStart/01-basics.txt", "tests/scripts/axStart/02-typing-and-the-hotkey.txt", "tests/scripts/axStart/03-no-match-and-options.txt"]
+      "host": "axOpen",
+      "checks": ["tests/scripts/axOpen/01-basics.txt", "tests/scripts/axOpen/02-typing-and-the-hotkey.txt", "tests/scripts/axOpen/03-no-match-and-options.txt"]
     }
   ],
   "built by hand": [
     { "file": "AxTerminal/TerminalForm.Screen.cs", "line": "Controls.Add(_screen);", "why": "The terminal's screen is the shared console view, put into the window by the app until the console window gives it its place." },
-    { "file": "AxClip/ClipForm.cs", "line": "Controls.AddRange([Overlay, Matches, SearchField, _status, _menu]);", "why": "A hotkey window puts the hotkey window's own pieces into its window itself, where the window type should." },
-    { "file": "AxStart/StartForm.cs", "line": "Controls.AddRange([Overlay, Matches, SearchField, _status, _menu]);", "why": "A hotkey window puts the hotkey window's own pieces into its window itself, where the window type should." },
+    { "file": "AxClipboard/ClipForm.cs", "line": "Controls.AddRange([Overlay, Matches, SearchField, _status, _menu]);", "why": "A hotkey window puts the hotkey window's own pieces into its window itself, where the window type should." },
+    { "file": "AxOpen/StartForm.cs", "line": "Controls.AddRange([Overlay, Matches, SearchField, _status, _menu]);", "why": "A hotkey window puts the hotkey window's own pieces into its window itself, where the window type should." },
     { "file": "AxTemplate/LauncherForm.cs", "line": "Controls.AddRange([Overlay, Matches, SearchField, _status, _menu]);", "why": "A hotkey window puts the hotkey window's own pieces into its window itself, where the window type should." },
     { "file": "AxHelp/HelpForm.cs", "line": "Controls.AddRange([Overlay, _text, _status, _menu]);", "why": "A hotkey window puts the hotkey window's own pieces into its window itself, where the window type should." },
     { "file": "AxMedia/MediaForm.cs", "line": "private readonly Panel _video = new();", "why": "The bare panel is the surface the video is drawn on, which no component is yet." }
@@ -147,14 +147,14 @@
     { "app": "axFile", "window": "FileForm", "type": "navigator", "note": "A folder is a level and its entries the rows, read off the UI thread, with the address field above the list (the item window's field, AddressName) and no second pane: two stops for Tab. The last to move; some of its commands are still its own. Its own: file operations and their undo, the shell, the clipboard, zip, bookmarks, drives." },
     { "app": "axDown", "window": "", "type": "editor", "note": "Its own: Markdown's jumps and keys." },
     { "app": "axJSON", "window": "", "type": "editor", "note": "Its own: JSON's outline, Format, its options of a place." },
-    { "app": "axPreview", "window": "", "type": "editor", "note": "Read-only, with the list of details. Its own: the renderers, the file's details." },
+    { "app": "axRead", "window": "", "type": "editor", "note": "Read-only, with the list of details. Its own: the renderers, the file's details." },
     { "app": "axMedia", "window": "MediaForm", "type": "navigator", "note": "One level, the queue, and no second pane: a queue and its controls. Its own: the player, the hand-over of files, the video." },
-    { "app": "axTask", "window": "TaskForm", "type": "navigator", "note": "Its own: lists as folders, tasks, smart lists, actions, projects." },
-    { "app": "axStart", "window": "StartForm", "type": "hotkey", "note": "Its own: finding programs, starting them." },
-    { "app": "axClip", "window": "ClipForm", "type": "hotkey", "note": "Its own: the clipboard's history." },
+    { "app": "axList", "window": "TaskForm", "type": "navigator", "note": "Its own: lists as folders, tasks, smart lists, actions, projects." },
+    { "app": "axOpen", "window": "StartForm", "type": "hotkey", "note": "Its own: finding programs, starting them." },
+    { "app": "axClipboard", "window": "ClipForm", "type": "hotkey", "note": "Its own: the clipboard's history." },
     { "app": "axCalc", "window": "CalcForm", "type": "conversation", "note": "The shape without a program behind it: its text is the answers given. Its own: the evaluator, variables, bases." },
     { "app": "axProcess", "window": "ProcessForm", "type": "navigator", "note": "Three lists of This computer, read off the UI thread, and no second pane; it starts inside Processes. Its own: reading processes, services and startup; ending and changing them." },
-    { "app": "axAutomate", "window": "AutomateForm", "type": "navigator", "note": "Its own: the workflows, running them." },
+    { "app": "axWorkflow", "window": "AutomateForm", "type": "navigator", "note": "Its own: the workflows, running them." },
     { "app": "axTemplate", "window": "BrowserForm", "type": "navigator", "second window": "LauncherForm", "second type": "hotkey", "note": "Two windows, each a start of its own (docs/axTemplate/SPEC.md TP-D8): the browser of the templates, and the launcher behind the hotkey. Its own: the templates' folder as a list of the item format, the finding, the paste into the program in front." },
     { "app": "axTerminal", "window": "TerminalForm", "type": "conversation", "note": "Its own: the shell's adapter, shells of one's own, the command history." },
     { "app": "axPass", "window": "PassForm", "type": "navigator", "note": "Its own: KeePassXC's tool, the lock, the clipboard's clearing." },

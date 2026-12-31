@@ -282,7 +282,7 @@ namespace {{Project}};
 /// {{Name}}'s window (SPEC.md {{P}}-2): the bundle's navigator, <see cref="ItemForm"/> (docs/axKit/framework.md, every
 /// app on a window type), which holds the list, the detail pane, the moves, the shared keys, the notices, the fonts,
 /// the window's place and the update flow. One level of lines; nothing changes yet, and each change is refused in one
-/// sentence. A first draft from tools/new-app.ps1; axAutomate's <c>AutomateForm</c> is an example of a window grown
+/// sentence. A first draft from tools/new-app.ps1; axWorkflow's <c>AutomateForm</c> is an example of a window grown
 /// from here.
 /// </summary>
 public sealed class {{Short}}Form : ItemForm
@@ -865,7 +865,7 @@ Still by hand, beside them:
     should open $Name (AX-1.2).
   - docs\axKit\SPEC.md's summary sentence; docs\axKit\README.md's Start entries and commands; run.ps1's
     examples; install.ps1's header comment; docs\axKit\plan.md's Still to come, if $Name was there.
-  - A background app (a hotkey, as axStart and axClip): install.ps1's `$background table and run.ps1's restart.
+  - A background app (a hotkey, as axOpen and axClipboard): install.ps1's `$background table and run.ps1's restart.
   - KeyTests: the known keys and the overrides, when the window's keys meet another window's.
   - The lock files tests\$Project.Tests\packages.lock.json and tests\AxKit.Tests\packages.lock.json were written by
     the restore above: commit both with the rest, after .\tools\packages.ps1 -Check.

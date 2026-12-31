@@ -116,7 +116,7 @@ public static class EventDoor
     /// word path. For a failure in words alone, the decision's second form: a success is its sound alone. Only a fixed
     /// sentence of the window's, never a text the user had in hand or anything of a sensitive window: the notification
     /// stays in Windows' notification centre. Used by axTemplate's Replace at once, axHelp's screenshot that could not
-    /// be taken and its refusal of a sensitive window, a conversation of axHelp's or axStart's Add a task that did not
+    /// be taken and its refusal of a sensitive window, a conversation of axHelp's or axOpen's Add a task that did not
     /// start, and AI help's working folder that could not be made (the maintainer's decision of 2026-12-21, "Yes, all
     /// four the same way"). <c>NotifiedWordsTests</c> holds every caller to its fixed sentences.
     /// </summary>

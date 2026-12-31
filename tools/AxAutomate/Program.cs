@@ -25,7 +25,7 @@
 //                when the run's first window cannot come to the front at all, the run stops with one line, exit 2.
 //   --keep       keeps %TEMP%\axkit-automate\<process id>, the run's folder ({temp} in a script), with its logs;
 //                without it the folder goes, but a failed script's logs are kept in %TEMP%\axkit-automate-failed
-//                (the newest ten runs; AxAutomate.Core FailedLogs), and the summary's last lines say where
+//                (the newest ten runs; AxWorkflow.Core FailedLogs), and the summary's last lines say where
 //   --repository the repository whose docs/axKit/window-commands.json the run reads and writes; by default the
 //                folder above this program that holds AxKit.sln, and none when no folder does (a runner built into
 //                %TEMP%): without one the command inventory is off
@@ -73,11 +73,11 @@
 //     --check    writes nothing: exit 0 when the page is current, 1 when it is not.
 //   --taxonomy   plays nothing (TaxonomyRun): holds docs/axKit/taxonomy.json to the goals of tests\scripts and the
 //                command inventory, and writes docs/why/goals.md with every way to each goal and the
-//                lowest rung of help that reaches it (AxAutomate.Core Taxonomy). tools\taxonomy.ps1 runs it.
+//                lowest rung of help that reaches it (AxWorkflow.Core Taxonomy). tools\taxonomy.ps1 runs it.
 //     --check    writes nothing: exit 0 when the file holds and the page is current, 1 naming each fault.
 //     --confirm  besides the page, writes docs/axKit/taxonomy-baseline.json: new ids taken in, the goals' count of
 //                each workflow placed whole confirmed. Never passed by tools\pages.ps1: a person looks first.
-//   --lint       plays nothing and writes nothing (LintRun, AxAutomate.Core ScriptLint): reads each script named and
+//   --lint       plays nothing and writes nothing (LintRun, AxWorkflow.Core ScriptLint): reads each script named and
 //                every *.txt under each folder named, and prints one line a fault, "<script>, line <n>: <kind>: <what to
 //                do>": a step the runner does not know or would refuse, a number another script of the folder has, a
 //                check inside a goal (or a goal with no step), a section title twice, a do step naming no command of
@@ -94,7 +94,7 @@
 //                record (--into: another file), goal by goal; a result recorded there at a newer commit stays, and a
 //                goal no script of the repository has is left out (RecordRun.Bring, WF-6.8). When that record does not
 //                read or changes meanwhile, the file is copied to %TEMP%\axkit-work instead, exit 5, said in its line.
-//   --no-replay a script that failed is not played again (AxAutomate.Core PlayedAgain). Without it, a run of more than
+//   --no-replay a script that failed is not played again (AxWorkflow.Core PlayedAgain). Without it, a run of more than
 //                one script plays each script that failed once more, alone, after its last script, and says under the
 //                verdict, one line a script, whether it failed again (the step and line; a fault of the script or the
 //                program) or passed alone (the run or the computer's load: play it again by its file), then a line with
@@ -116,7 +116,7 @@
 //   run <command line>        a command through cmd.exe in {temp}, waited for up to 60 s (git init, git commit ...)
 //   start <arguments>         AxKit.exe with these arguments, on the test desktop; the window becomes the current one
 //   launch <arguments>        AxKit.exe on the test desktop without waiting for a window: a start that hands over to an
-//                             open window (axMedia, axPreview) and ends; waits up to 30 s for the process to end. With
+//                             open window (axMedia, axRead) and ends; waits up to 30 s for the process to end. With
 //                             --hidden among its arguments (launch start --hidden), a background app started hidden,
 //                             as at sign-in: waits for nothing; a second start or its hotkey shows it, then adopt
 //   adopt                     waits up to 15 s for an axKit window the app itself started (Ctrl+N, New window, Show
@@ -136,7 +136,7 @@
 //                             one line onto the line next to it, Page Up and Page Down by their first press's lines, a
 //                             letter onto the first line that starts with <text>, and the caret stays put between
 //                             presses; fails on a press that did not, with the numbers and what the window said in the
-//                             detail (AxAutomate.Core CaretWalk; docs/axKit/automation.md section 2)
+//                             detail (AxWorkflow.Core CaretWalk; docs/axKit/automation.md section 2)
 //   held <ms> <repeats> <key> [<press> ...]   one key with no modifier held down: its key-downs <ms> apart with no
 //                             key-up between (the press, then <repeats> repeats), each <press> a tap while it is down,
 //                             then one pace later the key let go, on every path out of the step and again at the run's
@@ -215,14 +215,14 @@
 // runner or has a window on the run's desktop, and started after the runner, is then ended with its tree, a line in the
 // report.
 //
-// The steps, the run on its own desktop and the report's lines are the engine of src/AxAutomate.Core (ScriptRunner, Run,
-// docs/axAutomate/SPEC.md AU-5.1), which axAutomate's window plays workflows through as well; this program is the
+// The steps, the run on its own desktop and the report's lines are the engine of src/AxWorkflow.Core (ScriptRunner, Run,
+// docs/axWorkflow/SPEC.md AU-5.1), which axWorkflow's window plays workflows through as well; this program is the
 // command line over it. A .workflow.json file runs too, written as the same lines (ScriptLines, AU-5.2).
 
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
-using AxAutomate.Core;
+using AxWorkflow.Core;
 
 namespace AxAutomate;
 
@@ -347,7 +347,7 @@ internal static class Program
             return TaxonomyRun.Run(repository, check, confirm, Console.WriteLine);
         }
 
-        // The lint (LintRun.cs, AxAutomate.Core ScriptLint): window scripts read for faults; plays nothing.
+        // The lint (LintRun.cs, AxWorkflow.Core ScriptLint): window scripts read for faults; plays nothing.
         if (args[0] == RunOptions.LintOption)
         {
             var (targets, repository, refused) = RunOptions.ReadLint(args);
@@ -483,7 +483,7 @@ internal static class Program
 
         var clock = Stopwatch.StartNew();
 
-        // The run's desktop shares the clipboard with the user's, and some scripts write it (axClip's): its text is
+        // The run's desktop shares the clipboard with the user's, and some scripts write it (axClipboard's): its text is
         // read before the first script and put back after the last, whatever ends the run. No text there (empty, a
         // picture, files), a private copy or a clipboard that could not be opened, whose text is not read: nothing is
         // put back.

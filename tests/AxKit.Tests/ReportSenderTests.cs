@@ -259,7 +259,7 @@ public sealed class ReportSenderTests : IDisposable
     [Fact]
     public async Task What_waits_in_the_folder_is_sent_whoever_wrote_it_and_whatever_its_file_is_named()
     {
-        // The form's own report, renamed by axTask with its title (IA-4.5) and changed there; and an item the form did
+        // The form's own report, renamed by axList with its title (IA-4.5) and changed there; and an item the form did
         // not write, with the id earlier versions wrote into a report's file. No list is kept of which is which: the
         // folder is the user's own, and both go.
         var own = Save("Mine", "my words");

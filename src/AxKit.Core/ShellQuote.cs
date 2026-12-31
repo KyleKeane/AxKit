@@ -2,8 +2,8 @@ namespace AxKit.Core;
 
 /// <summary>
 /// One command line for a shell, made of a program and its arguments, each element quoted by that shell's own rule
-/// so that it stays one element whatever it holds (docs/axTask/forms-framework.md AF-4.5). It is for a line a
-/// person reads before sending it himself (axTask's terminal actions put it into axTerminal's command field): a
+/// so that it stays one element whatever it holds (docs/axList/forms-framework.md AF-4.5). It is for a line a
+/// person reads before sending it himself (axList's terminal actions put it into axTerminal's command field): a
 /// program axKit starts itself is never started through a shell, and takes its arguments as a list
 /// (<see cref="SystemPrograms.LineFor"/>).
 ///

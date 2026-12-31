@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace AxKit.Core;
 
 /// <summary>
-/// One control of an item's form (docs/axTask/forms-framework.md AF-14.1): which field it is for, its kind, its name
+/// One control of an item's form (docs/axList/forms-framework.md AF-14.1): which field it is for, its kind, its name
 /// (an instruction, which NVDA reads as the control's name), and what it starts with: a text, a check, or a list of
 /// options with one selected.
 /// </summary>

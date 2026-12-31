@@ -9,8 +9,8 @@ every waypoint of a window is two actions or fewer from any node of it. Every go
 counted as WG-3.3 says (the app's own key free, the steps that prepare or look not counted, the example's text a goal
 types before its first command not counted), and the waypoint bound is found by breadth-first search over
 docs\axKit\workflow-graph.json. The page, which -Page prints and nothing writes, lists by app the goals over four with
-their count and their steps, those at four, and the nodes over the waypoint bound. The counting is C# (AxAutomate.Core's
-GoalCounts and GraphBounds), run by the command line of the automated checks, "AxAutomate --bounds"
+their count and their steps, those at four, and the nodes over the waypoint bound. The counting is C# (AxWorkflow.Core's
+GoalCounts, and GraphBounds in tools\AxAutomate), run by the command line of the automated checks, "AxAutomate --bounds"
 (tools\AxAutomate\BoundsRun.cs), which plays nothing and needs no window.
 
 The baseline holds each goal's count: a goal may get shorter, never longer (WG-3.4, the maintainer's decision of

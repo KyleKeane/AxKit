@@ -21,7 +21,7 @@ public enum StartStage
     Opening,
 
     /// <summary>
-    /// A background app's own system-wide key registered (docs/axStart/SPEC.md AS-1.1): right after its settings are
+    /// A background app's own system-wide key registered (docs/axOpen/SPEC.md AS-1.1): right after its settings are
     /// read, before its window is made, the moment from which a press of the key is answered; a dash for every other app.
     /// </summary>
     Key,

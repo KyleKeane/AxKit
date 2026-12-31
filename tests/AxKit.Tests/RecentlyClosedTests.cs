@@ -19,7 +19,7 @@ public sealed class RecentlyClosedTests
     }
 
     /// <summary>
-    /// A file that holds a sensitive app's path, whoever wrote it, is read without it (MC-4.6): the menu, axStart and
+    /// A file that holds a sensitive app's path, whoever wrote it, is read without it (MC-4.6): the menu, axOpen and
     /// the next write of the file all get the app alone, once, and the other apps' entries as they are.
     /// </summary>
     [Fact]
@@ -91,25 +91,19 @@ public sealed class RecentlyClosedTests
     }
 
     /// <summary>
-    /// AX-1.1a: an entry written under a name the app had before (axDescribe, now axHelp; axClaude, now axChatCloud) is
-    /// the app's entry: its title says the present name, the menu opens the app, and the same path closed again under
-    /// the present name is the same item, not a second one.
+    /// AX-1.1a: an entry written under a name an app had before (axTask, axClaude) is no app's entry (the fresh start
+    /// of the names of 7): its title keeps the word as it stands, and the same path closed under the app's name is
+    /// another item.
     /// </summary>
     [Fact]
-    public void An_entry_under_a_name_the_app_had_before_is_the_apps()
+    public void An_entry_under_a_name_the_app_had_before_is_no_apps()
     {
         IReadOnlyList<ClosedItem> items = [];
-        items = RecentlyClosed.Add(items, new("axDescribe", string.Empty));
-        items = RecentlyClosed.Add(items, new("axDown", @"C:\work\a.md"));
-        Assert.Equal("axHelp", RecentlyClosed.Title(items[1]));
-        Assert.Same(Dispatch.Of(Dispatch.AxHelp), Dispatch.ByName(items[1].App));
-        items = RecentlyClosed.Add(items, new("axHelp", string.Empty));
-        Assert.Equal(["axHelp", "axDown"], items.Select(i => i.App));
-
-        items = RecentlyClosed.Add(items, new("axClaude", @"C:\work"));
-        items = RecentlyClosed.Add(items, new(Dispatch.Of(Dispatch.AxChatCloud).Name, @"C:\WORK"));
-        Assert.Equal(3, items.Count);
-        Assert.Same(Dispatch.Of(Dispatch.AxChatCloud), Dispatch.ByName(items[0].App));
+        items = RecentlyClosed.Add(items, new("axTask", @"C:\lists"));
+        Assert.Null(Dispatch.ByName(items[0].App));
+        items = RecentlyClosed.Add(items, new(Dispatch.Of(Dispatch.AxList).Name, @"C:\LISTS"));
+        Assert.Equal(2, items.Count);
+        Assert.Same(Dispatch.Of(Dispatch.AxList), Dispatch.ByName(items[0].App));
     }
 
     [Fact]
@@ -130,8 +124,8 @@ public sealed class RecentlyClosedTests
     [InlineData("axDown", @"C:\work\notes.md", @"notes.md, axDown, C:\work\notes.md")]
     [InlineData("axChatCloud", @"C:\work\myproject\", @"myproject, axChatCloud, C:\work\myproject\")]
     [InlineData("axChatCloud", @"C:\", @"C:\, axChatCloud")]
-    // An entry written before the rename to axChatCloud is said under the app's present name (AX-1.1a).
-    [InlineData("axClaude", @"C:\work\myproject\", @"myproject, axChatCloud, C:\work\myproject\")]
+    // An entry under a name an app had before keeps its word as it stands (AX-1.1a).
+    [InlineData("axClaude", @"C:\work\myproject\", @"myproject, axClaude, C:\work\myproject\")]
     public void The_title_is_the_name_the_app_and_the_full_path(string app, string path, string title) =>
         Assert.Equal(title, RecentlyClosed.Title(new(app, path)));
 

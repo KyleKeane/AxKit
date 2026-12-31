@@ -10,7 +10,7 @@ file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code",
 mkdir th
 file th.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"Say hello"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Say hello"}}}\n{"t":30,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"thinking","thinking":"A greeting, so I greet back.","signature":"c2ln"}]}}}\n{"t":40,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"Hello, how can I help?"}]}}}\n{"t":60,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1,"result":"Hello, how can I help?"}}\n{"t":70,"k":"in","what":"closed"}\n{"t":70,"k":"exit","code":0}
 file th.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0th.jsonl" %*
-start claude {temp}\th --claude {temp}\th.cmd
+start chatcloud {temp}\th --claude {temp}\th.cmd
 expect said Start Claude Code in this folder?
 wait 1500
 keys tab

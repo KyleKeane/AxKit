@@ -4,7 +4,7 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The item's form (docs/axTask/forms-framework.md AF-14.1): one standard control per field, and what the controls'
+/// The item's form (docs/axList/forms-framework.md AF-14.1): one standard control per field, and what the controls'
 /// values make of the item when the form is saved.
 /// </summary>
 public sealed class ItemFormRulesTests

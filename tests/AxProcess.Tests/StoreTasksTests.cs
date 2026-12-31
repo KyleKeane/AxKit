@@ -92,11 +92,11 @@ public sealed class StoreTasksTests
         // axKit's own package declares three tasks; were their names not read, all three would be "axKit".
         var entries = StoreTasks.Entries(
         [
-            new("axKit.axKit_abc", "AxStart", 2, null, "axKit", true),
-            new("axKit.axKit_abc", "AxClip", 1, null, "axKit", true),
+            new("axKit.axKit_abc", "AxOpen", 2, null, "axKit", true),
+            new("axKit.axKit_abc", "AxClipboard", 1, null, "axKit", true),
             new("axKit.axKit_abc", "AxHelp", 2, "axKit axHelp", "axKit", true),
         ]);
-        Assert.Equal(["axKit (AxStart)", "axKit (AxClip)", "axKit axHelp"], entries.Select(entry => entry.Name));
+        Assert.Equal(["axKit (AxOpen)", "axKit (AxClipboard)", "axKit axHelp"], entries.Select(entry => entry.Name));
         Assert.Equal(3, entries.Select(entry => entry.Key).Distinct().Count());
     }
 
@@ -331,7 +331,7 @@ public sealed class StoreTasksTests
               <Applications>
                 <Application Id="App">
                   <Extensions>
-                    <desktop:Extension Category="windows.startupTask"><desktop:StartupTask TaskId="AxStart" Enabled="true" DisplayName="axKit axStart" /></desktop:Extension>
+                    <desktop:Extension Category="windows.startupTask"><desktop:StartupTask TaskId="AxOpen" Enabled="true" DisplayName="axKit axOpen" /></desktop:Extension>
                     <uap5:Extension Category="windows.startupTask">
                       <uap5:StartupTask
                         TaskId="StartNotesOnLogin"
@@ -347,7 +347,7 @@ public sealed class StoreTasksTests
         var tasks = StoreTasks.ManifestTasks(manifest);
         Assert.NotNull(tasks);
         Assert.Equal(3, tasks.Count);
-        Assert.Equal("axKit axStart", tasks["AxStart"]);
+        Assert.Equal("axKit axOpen", tasks["AxOpen"]);
         Assert.Equal("ms-resource:AppName", tasks["startnotesonlogin"]);
         Assert.Null(tasks["Nameless"]);
     }

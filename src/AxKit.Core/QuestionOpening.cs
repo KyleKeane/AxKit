@@ -57,7 +57,7 @@ public static class QuestionOpening
 
     /// <summary>
     /// The name of the request to open an app that an AI assistant makes through axKit Tools (docs/axKit/mcp.md
-    /// MC-6.5a), the notice's title, which the focus reads after the user's word: "Open axTask?". It says what it asks,
+    /// MC-6.5a), the notice's title, which the focus reads after the user's word: "Open axList?". It says what it asks,
     /// so the word is said alone before it, as before every request whose name says what it is.
     /// </summary>
     public static string OpenAppName(string app) => $"Open {app}?";

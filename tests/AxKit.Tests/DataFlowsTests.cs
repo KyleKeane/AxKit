@@ -185,9 +185,9 @@ public sealed class DataFlowsTests
         [
             "// Outside call, program, Windows: axFile's own, named beside every app.",
         ]);
-        (string, string[]) axPreview = ("src/AxPreview.Core/Planted.cs",
+        (string, string[]) axRead = ("src/AxRead.Core/Planted.cs",
         [
-            "// Outside call, program, Windows: axPreview's own, where every app alone is not enough for a target.",
+            "// Outside call, program, Windows: axRead's own, where every app alone is not enough for a target.",
         ]);
         (string, string[]) stranger = ("src/AxStranger/Planted.cs",
         [
@@ -202,7 +202,7 @@ public sealed class DataFlowsTests
             ("KeePassXC", ["axPass"]),
         ];
 
-        var calls = Calls([gitInAxDown, shared, chatLocal, axFile, axPreview, stranger]).ToList();
+        var calls = Calls([gitInAxDown, shared, chatLocal, axFile, axRead, stranger]).ToList();
         var problems = Agreement(calls, targets, "docs/axKit/data-flows.json", byName: true);
 
         Assert.Equal(10, calls.Count);
@@ -213,7 +213,7 @@ public sealed class DataFlowsTests
                 "src/AxDown/Planted.cs:3: names 'Git' in axDown's folders, and its apps in docs/axKit/data-flows.json do not name axDown",
                 "src/AxDown/Planted.cs:6: names 'Somewhere else', which docs/axKit/data-flows.json does not declare",
                 "src/AxChatLocal.Core/Planted.cs:1: names 'GitHub' in axChatLocal's folders, and its apps in docs/axKit/data-flows.json do not name axChatLocal",
-                "src/AxPreview.Core/Planted.cs:1: names 'Windows' in axPreview's folders, and its apps in docs/axKit/data-flows.json do not name axPreview",
+                "src/AxRead.Core/Planted.cs:1: names 'Windows' in axRead's folders, and its apps in docs/axKit/data-flows.json do not name axRead",
                 "src/AxStranger/Planted.cs:1: src/AxStranger is no folder of an app of Dispatch.Apps and no shared folder",
                 "Git: lists axMedia, and no line of axMedia's folders or of a shared folder names it",
                 "GitHub: lists every app, and no line of a shared folder names it: only the folders of axChatLocal do",
@@ -253,7 +253,7 @@ public sealed class DataFlowsTests
             ("app-settings", [EveryApp]),
             ("text-documents", ["axDown", "axJSON"]),
             ("reports", [EveryApp]),
-            ("sign-in-start", ["axStart", "axClip"]),
+            ("sign-in-start", ["axOpen", "axClipboard"]),
         ];
         var writes = DataMapTests.Writes([axDown, axCalc, shared], map).Select(write => (write.File, write.Line, Name: write.Id!)).ToList();
 

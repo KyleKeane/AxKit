@@ -13,7 +13,7 @@ public static class AxHelpKeys
     /// <summary>A picture file of the user's chosen in the Windows file picker and put into the conversation (HE-3.3).</summary>
     public const Keys PictureFile = Keys.Control | Keys.D;
 
-    /// <summary>The last screenshot opened in axPreview, which reads the text in it.</summary>
+    /// <summary>The last screenshot opened in axRead, which reads the text in it.</summary>
     public const Keys OpenScreenshot = Keys.Control | Keys.O;
 
     /// <summary>The window hidden at once.</summary>

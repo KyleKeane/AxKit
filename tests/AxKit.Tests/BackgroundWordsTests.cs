@@ -55,7 +55,7 @@ public sealed class BackgroundWordsTests
             EventDoor.Muted = true;
             try
             {
-                using var window = new ProbeWindow(Path.Combine(folder.Path, "axStart.json"));
+                using var window = new ProbeWindow(Path.Combine(folder.Path, "axOpen.json"));
                 EventDoor.SayOrNotify(EventKind.NothingFound, window, Words);
                 held = [.. (List<(string Text, bool Interrupt)>)typeof(AxKitForm).GetField("_beforeActivation", Any)!.GetValue(window)!];
             }
@@ -130,8 +130,8 @@ public sealed class BackgroundWordsTests
     private sealed class ProbeWindow : HotkeyForm
     {
         public ProbeWindow(string settingsPath)
-            // An app of Dispatch.Apps by name, as the window base asks (axStart: not sensitive, no door to open).
-            : base("axStart", new ProbeSettings(), settingsPath, null, hidden: true)
+            // An app of Dispatch.Apps by name, as the window base asks (axOpen: not sensitive, no door to open).
+            : base("axOpen", new ProbeSettings(), settingsPath, null, hidden: true)
         {
             SearchField.AccessibleName = "Search the probe";
             Matches.AccessibleName = "Matches, 0";

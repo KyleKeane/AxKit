@@ -255,7 +255,7 @@ public static class StoreTasks
     /// so that only a task Windows itself started from that manifest is ever switched; a task the manifest does not
     /// declare, and every task of a package whose manifest could not be read, is left out. Each is named by the
     /// task's display name, else the package's, else the package's own name, as <see cref="Shown"/> gives it; where
-    /// two tasks would read alike, each has its task's id after the name, "axKit (AxStart)". No command; on when
+    /// two tasks would read alike, each has its task's id after the name, "axKit (AxOpen)". No command; on when
     /// Windows holds it on.
     /// </summary>
     public static IReadOnlyList<StartupEntry> Entries(IEnumerable<StoreTaskRead> reads)

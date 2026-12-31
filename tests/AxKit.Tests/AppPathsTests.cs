@@ -8,11 +8,11 @@ namespace AxKit.Tests;
 /// </summary>
 public sealed class AppPathsTests
 {
-    /// <summary>The background apps' one-at-a-time mutex (axStart AS-1.2): the user's name outside a test run, where the tests themselves run.</summary>
+    /// <summary>The background apps' one-at-a-time mutex (axOpen AS-1.2): the user's name outside a test run, where the tests themselves run.</summary>
     [Fact]
     public void The_one_at_a_time_name_is_the_apps_under_the_users_home()
     {
-        Assert.Equal(@"Local\AxKit.AxStart", AppPaths.OneAtATime("AxStart"));
+        Assert.Equal(@"Local\AxKit.AxOpen", AppPaths.OneAtATime("AxOpen"));
         Assert.Equal(@"Local\AxKit.AxHelp", AppPaths.OneAtATime("AxHelp"));
     }
 
@@ -78,18 +78,11 @@ public sealed class AppPathsTests
         }
     }
 
-    /// <summary>AX-5.11: an update moves Documents\Tasks only when it holds axTask's lists, since the name is a common one.</summary>
+    /// <summary>AX-5.11: axList's lists are in Lists in the user's folder, named for the app; no earlier place is read.</summary>
     [Fact]
-    public void A_folder_is_axTasks_only_when_it_holds_a_list_or_a_smart_list()
+    public void The_lists_folder_is_named_for_axList_in_the_users_folder()
     {
-        using var temp = new TempFolder("axkit-tests");
-        Assert.False(AppPaths.IsTaskFolder(Path.Combine(temp.Path, "missing")));
-        temp.File(@"Tasks\notes.txt", "another program's");
-        Assert.False(AppPaths.IsTaskFolder(Path.Combine(temp.Path, "Tasks")));
-        temp.File(@"Tasks\Home\list.json", "{}");
-        Assert.True(AppPaths.IsTaskFolder(Path.Combine(temp.Path, "Tasks")));
-        temp.File(@"Smart\All tasks.filter.json", "{}");
-        Assert.True(AppPaths.IsTaskFolder(Path.Combine(temp.Path, "Smart")));
+        Assert.Equal(Path.Combine(AppPaths.UserFolder, "Lists"), AppPaths.ListsFolder);
     }
 
     /// <summary>AX-5.11: a folder the user chose in a settings file is never moved by an update.</summary>
@@ -118,19 +111,6 @@ public sealed class AppPathsTests
         Assert.True(AppPaths.NamesFolder(text, name, @"D:\Docs\Tasks"));
         // Another member named twice is not the folder's: the folder is read as before.
         Assert.False(AppPaths.NamesFolder("""{ "folder": "D:\\Lists", "size": 1, "size": 2 }""", "folder", @"D:\Docs\Tasks"));
-    }
-
-    /// <summary>AX-5.11: axTask's lists are in the new place, but for someone whose lists are in Documents\Tasks and nowhere else.</summary>
-    [Fact]
-    public void The_tasks_folder_is_the_new_one_unless_only_the_earlier_one_is_there()
-    {
-        const string user = @"D:\Docs\axKit";
-        const string earlier = @"D:\Docs\Tasks";
-        const string now = @"D:\Docs\axKit\Tasks";
-        Assert.Equal(now, AppPaths.TasksFolderFor(user, earlier, _ => false));
-        Assert.Equal(earlier, AppPaths.TasksFolderFor(user, earlier, path => path == earlier));
-        Assert.Equal(now, AppPaths.TasksFolderFor(user, earlier, _ => true));
-        Assert.Equal(now, AppPaths.TasksFolderFor(user, earlier, path => path == now));
     }
 
     [Fact]
@@ -178,32 +158,29 @@ public sealed class AppPathsTests
         Assert.False(Directory.Exists(old));
     }
 
-    /// <summary>AX-5.11: a move that cannot finish leaves the old folder whole and in use, never the lists in two folders.</summary>
+    /// <summary>AX-5.11: a move that cannot finish leaves the old folder whole and in use, never its files in two folders.</summary>
     [Fact]
     public void A_folder_with_a_file_in_use_stays_whole_until_it_can_move()
     {
         using var temp = new TempFolder("axkit-tests");
-        var old = Path.Combine(temp.Path, "Tasks");
-        var current = Path.Combine(temp.Path, "axKit", "Tasks");
-        temp.File(@"Tasks\Home\list.json", "{}");
-        temp.File(@"Tasks\Home\buy milk.md", "one");
-        var held = temp.File(@"Tasks\Work\list.json", "{}");
+        var old = Path.Combine(temp.Path, "axKit Claude");
+        var current = Path.Combine(temp.Path, "axKit", "Claude");
+        temp.File(@"axKit Claude\CLAUDE.md", "{}");
+        temp.File(@"axKit Claude\notes\buy milk.md", "one");
+        var held = temp.File(@"axKit Claude\.claude\settings.local.json", "{}");
 
         using (new FileStream(held, FileMode.Open, FileAccess.Read, FileShare.Read))
         {
             AppPaths.TakeOverFolder(old, current);
             Assert.False(Directory.Exists(current));
-            Assert.True(File.Exists(Path.Combine(old, "Home", "list.json")));
-            Assert.True(File.Exists(Path.Combine(old, "Home", "buy milk.md")));
-            // The old folder is the one in use meanwhile.
-            Assert.Equal(old, AppPaths.TasksFolderFor(Path.Combine(temp.Path, "axKit"), old, Directory.Exists));
+            Assert.True(File.Exists(Path.Combine(old, "CLAUDE.md")));
+            Assert.True(File.Exists(Path.Combine(old, "notes", "buy milk.md")));
         }
 
         AppPaths.TakeOverFolder(old, current);
         Assert.False(Directory.Exists(old));
-        Assert.Equal("one", File.ReadAllText(Path.Combine(current, "Home", "buy milk.md")));
-        Assert.True(File.Exists(Path.Combine(current, "Work", "list.json")));
-        Assert.Equal(current, AppPaths.TasksFolderFor(Path.Combine(temp.Path, "axKit"), old, Directory.Exists));
+        Assert.Equal("one", File.ReadAllText(Path.Combine(current, "notes", "buy milk.md")));
+        Assert.True(File.Exists(Path.Combine(current, ".claude", "settings.local.json")));
     }
 
     /// <summary>AX-5.11: without a Documents folder the user's folder is under the profile, and a path that is not whole is never moved.</summary>

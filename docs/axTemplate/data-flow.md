@@ -10,13 +10,13 @@ every place in full: `docs/axKit/data-map.md`; every call in full: `docs/axKit/o
 
 ### item-lists
 
-- What: The item lists: axTask's items and lists with their configurations, axTemplate's templates with their configuration and their Archive.
-- Where: axTask's top folder (AppPaths.TasksFolder, Documents\axKit\Tasks, or the folder the user chose) and its project folders; axTemplate's folder (AppPaths.TemplatesRoot, Documents\axKit\Templates); written by Changes and TemplateStore
+- What: The item lists: axList's items and lists with their configurations, axTemplate's templates with their configuration and their Archive.
+- Where: axList's top folder (AppPaths.ListsFolder, Documents\axKit\Lists, or the folder the user chose) and its project folders; axTemplate's folder (AppPaths.TemplatesRoot, Documents\axKit\Templates); written by Changes and TemplateStore
 - Kind: user-content, what the user wrote or chose: his documents, lists, files and the files axKit writes into a folder of his for him.
 - Personal: yes: the user's tasks, notes and templates.
 - Protection: Changes: a named exception of the file door, since Ctrl+Z takes an item's edit back; refused in axKit's own folders and in a .git or .claude part of a path in every run through axKit Tools; a file is compared with what was read before it is changed.
-- Kept: the user's files; an archived item moves to the Archive, never deleted by axTask.
-- Also written by: axTask.
+- Kept: the user's files; an archived item moves to the Archive, never deleted by axList.
+- Also written by: axList.
 
 ### sign-in-start
 
@@ -26,7 +26,7 @@ every place in full: `docs/axKit/data-map.md`; every call in full: `docs/axKit/o
 - Personal: no: the program file's path.
 - Protection: the settings door (ToolDoor.SettingsCheck) before the key is opened; the Store's copy uses its startup task instead.
 - Kept: until the user turns Start with Windows off.
-- Also written by: axStart, axClip and axHelp.
+- Also written by: axOpen, axClipboard and axHelp.
 
 Besides, axTemplate writes what every app writes: app-settings, bundle-settings, recently-closed, ai-help-settings, tools-settings, app-keys, theme, sounds-names, unreadable-settings-copy, consent, reports, reports-settings, log, event-log, tools-log, list-copies, ai-working-folder, claude-code-files, updates, old-program-files, store-first-start and earlier-folders.
 

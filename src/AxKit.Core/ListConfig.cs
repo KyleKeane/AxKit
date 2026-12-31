@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace AxKit.Core;
 
 /// <summary>
-/// A list's configuration, its <c>list.json</c> in the shape of docs/axTask/forms-framework.md section 11
+/// A list's configuration, its <c>list.json</c> in the shape of docs/axList/forms-framework.md section 11
 /// (<c>axkit-list 2</c>): the list's own details by name, the fields of its items in the order they are shown, and its
 /// actions. It is the schema every item of the list is read through (section 13): an item's file holds values, and
 /// everything else of a field is written here once.

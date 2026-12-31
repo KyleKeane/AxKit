@@ -12,7 +12,7 @@ public enum ToolsAccess
     /// <summary>Programs may read what the app's windows show, and open the app.</summary>
     Read,
 
-    /// <summary>Programs may read, and also run the windows' commands, put the focus on a form's field, and add to axTask's lists.</summary>
+    /// <summary>Programs may read, and also run the windows' commands, put the focus on a form's field, and add to axList's lists.</summary>
     ReadAndControl,
 }
 
@@ -116,12 +116,12 @@ public static class McpAccess
     /// A standard app's door as <paramref name="settings"/> hold it, by its verb in any case. Closed for a sensitive app
     /// whatever the file says, for a word no app has, for an app with no entry, and for an entry whose read is off
     /// (control without read counts for nothing). The entry is the one under the app's present verb, whatever word
-    /// <paramref name="appVerb"/> is: an entry under a former verb
-    /// (<c>claude</c>, AX-1.1a) is never read, so a door opened before a rename reads closed after it.
+    /// <paramref name="appVerb"/> is: an entry under a verb no app has is never read, so a door opened before a rename
+    /// reads closed after it.
     /// </summary>
     public static ToolsAccess AccessIn(McpSettings settings, string appVerb)
     {
-        // Security rule SR-3: A sensitive app (axPass, axClip, axChatLocal) is opened to axKit Tools only by the user's answer in its own window.
+        // Security rule SR-3: A sensitive app (axPass, axClipboard, axChatLocal) is opened to axKit Tools only by the user's answer in its own window.
         if (Dispatch.OfVerb(appVerb) is not { Sensitive: false } app)
         {
             return ToolsAccess.None;
@@ -170,7 +170,7 @@ public static class McpAccess
     public static McpSettings With(McpSettings settings, string appVerb, ToolsAccess access)
     {
         var app = Dispatch.OfVerb(appVerb) ?? throw new ArgumentException($"No app has the verb {appVerb}.", nameof(appVerb));
-        // Security rule SR-3: A sensitive app (axPass, axClip, axChatLocal) is opened to axKit Tools only by the user's answer in its own window.
+        // Security rule SR-3: A sensitive app (axPass, axClipboard, axChatLocal) is opened to axKit Tools only by the user's answer in its own window.
         if (app.Sensitive)
         {
             throw new ArgumentException($"{app.Name} is a sensitive app: its door is opened in its window alone, never in a file.", nameof(appVerb));
@@ -202,8 +202,8 @@ public static class McpAccess
     /// app's, which no file opens, and one of a verb no app has. Such an entry is dropped at every write, and by the
     /// first start that meets one (<see cref="OnlyStandardAtStart(string)"/>), so that none waits in the file for an
     /// app added later with that verb.
-    /// An entry under a verb an app had before (<see cref="Dispatch.Former"/>, AX-1.1a: <c>claude</c>) is no standard
-    /// app's either: a door is kept under the app's present verb alone, so such an entry is never read
+    /// An entry under a verb an app had before is no standard app's either: a door is kept under the app's present
+    /// verb alone, so such an entry is never read
     /// (<see cref="AccessIn"/> reads <see cref="App.Verb"/>) and goes at the next write or start as any other (the
     /// door of a renamed app reads closed until the user opens it again).
     /// Of a standard app named twice in two spellings (<c>CALC</c> and <c>calc</c>), which only a table built in memory
@@ -217,7 +217,7 @@ public static class McpAccess
         // "apps": null in a hand-written file is an empty list.
         settings.Apps ??= [];
         var read = StandardApps.Select(app => KeyOf(settings, app)).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        // Security rule SR-3: A sensitive app (axPass, axClip, axChatLocal) is opened to axKit Tools only by the user's answer in its own window.
+        // Security rule SR-3: A sensitive app (axPass, axClipboard, axChatLocal) is opened to axKit Tools only by the user's answer in its own window.
         foreach (var key in settings.Apps.Keys.Where(key => !read.Contains(key)).ToList())
         {
             settings.Apps.Remove(key);
@@ -334,7 +334,7 @@ public static class McpAccess
     /// <summary>What a window says after one app's door changed: "axCalc, axKit Tools: read".</summary>
     public static string Said(string appName, ToolsAccess access) => $"{appName}, axKit Tools: {Words(access)}";
 
-    /// <summary>What a window says after every standard app's door changed: "Every app but axClip, axPass and axChatLocal, axKit Tools: read".</summary>
+    /// <summary>What a window says after every standard app's door changed: "Every app but axClipboard, axPass and axChatLocal, axKit Tools: read".</summary>
     public static string SaidForAll(ToolsAccess access) => $"Every app but {Dispatch.SensitiveNames("and")}, axKit Tools: {Words(access)}";
 
     /// <summary>
@@ -345,7 +345,7 @@ public static class McpAccess
 
     /// <summary>
     /// What a sensitive window's door notice says of what the window holds that a program could read (the maintainer,
-    /// 2026-12-03, for axClip's history): "The history holds 14 items; a program can read every one."; null when it
+    /// 2026-12-03, for axClipboard's history): "The history holds 14 items; a program can read every one."; null when it
     /// holds none, and the notice is the other sensitive apps'.
     /// </summary>
     public static string? HeldAtDoor(string noun, int count) => count switch

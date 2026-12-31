@@ -4,14 +4,14 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// The text in hand of the program in front, the one take of every app that starts from it (the launch sequence,
-/// <see cref="LaunchSelection"/>: axStart's search, axClip's search, axHelp's conversation, axTask's Add a task and
+/// <see cref="LaunchSelection"/>: axOpen's search, axClipboard's search, axHelp's conversation, axList's Add a task and
 /// axTemplate's three keys; the maintainer, 2026-12-21: "Yes, the selection"), read through <see cref="FocusedText.InHand"/>:
 /// UI Automation alone, no key sent, nothing selected, the clipboard never touched (SR-104), with the same refusals for
 /// every app: nothing from a console, from a window of axKit's whose app is sensitive or cannot be told, from a field
 /// that says it is a password or one that gives no text; and only from the window judged: the focused element is read
 /// only when it is in that window (<see cref="FocusedText.InWindow"/>), so that a focus anywhere else gives nothing. The selection alone, or for axTemplate's Replace at once and
 /// New template the word at the caret when nothing is selected (<see cref="TextInHand.Taking"/>). The read is given up
-/// after <see cref="ReadMs"/> for a start (axStart, axClip, axHelp, axTask); axTemplate's keys wait for it with no bound
+/// after <see cref="ReadMs"/> for a start (axOpen, axClipboard, axHelp, axList); axTemplate's keys wait for it with no bound
 /// of axKit's (<see cref="InHand"/>'s <c>waitMs</c>). Never logs the text.
 /// </summary>
 public static class SelectionInFront

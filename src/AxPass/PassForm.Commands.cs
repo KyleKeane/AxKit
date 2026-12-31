@@ -807,7 +807,7 @@ public sealed partial class PassForm
         try
         {
             // Security rule SR-83: A password or user name copied by axPass goes to the clipboard marked private.
-            // Marked private as the password is: no copy in Windows clipboard history or axClip.
+            // Marked private as the password is: no copy in Windows clipboard history or axClipboard.
             PrivateClipboard.Copy(user);
             Announce("Copied the user name of " + entry.Name, true);
         }
@@ -820,7 +820,7 @@ public sealed partial class PassForm
     /// <summary>
     /// Ctrl+C (PW-5.4, PW-D4; security rule SR-83): the one password read from the tool at this moment (<c>show -s -a
     /// Password</c>), put on the clipboard marked private, so that Windows clipboard history, the cloud clipboard and
-    /// axClip keep no copy, and cleared after 30 seconds, on lock and on close, if nothing else was copied meanwhile.
+    /// axClipboard keep no copy, and cleared after 30 seconds, on lock and on close, if nothing else was copied meanwhile.
     /// The tool's own <c>clip</c> set no such marks on Windows.
     /// </summary>
     private void CopyPassword()

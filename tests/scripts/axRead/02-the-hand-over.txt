@@ -1,0 +1,30 @@
+# Workflow: Preview a file from another app
+# axRead, test plan section 2 (The hand-over, AP-1.2, AP-1.3), what can be driven from inside the windows
+# (docs/axRead/nvda-test-plan.md).
+# 2.1 to 2.4 from axFile are in axFile's 04-hand-overs; 2.5, File Explorer's Open with axKit and Windows' default
+# program, are outside the windows (manual).
+# The run's own settings: no update check, whose network call logs an ERROR when GitHub cannot be reached.
+file README.md # Readme\n\nThe first window's file.
+file plain.txt Plain text file, line 1.\nLine 2.
+
+# Goal: Show a file in the open window
+# 2.6, the first half: axread plain.txt while a window is open: a second process hands the file over and ends
+# without a window of its own (launch waits for it to end); the open window shows it.
+start read {temp}\README.md
+expect state , axRead, 
+expect state \README.md","notice"
+launch read {temp}\plain.txt
+expect state , axRead, 
+expect state \plain.txt","notice"
+expect focus {"name":"plain.txt","role":"Text","value":"Plain text file, line 1."}
+
+# Goal: Open a second window
+# 2.6, the second half: axread --new README.md opens a second window while one is open.
+start read --new {temp}\README.md
+expect state , axRead, 
+expect state \README.md","notice"
+expect focus README.md
+use 1
+expect state , axRead, 
+expect state \plain.txt","notice"
+expect focus plain.txt

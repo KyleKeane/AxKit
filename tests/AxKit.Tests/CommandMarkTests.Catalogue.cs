@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using AxAutomate.Core;
+using AxWorkflow.Core;
 using AxKit.Core;
 
 namespace AxKit.Tests;
@@ -82,19 +82,19 @@ public sealed partial class CommandMarkTests
     /// <summary>
     /// The keys of a shared piece that act, judged in one app, that the app has no menu command for, by app and label as
     /// the inventory lists the key, each with why. Mostly a key the app binds only to refuse it: its override of the
-    /// command says why through the window base's Refuse, and nothing changes (axAutomate views its workflows, AU-6).
+    /// command says why through the window base's Refuse, and nothing changes (axWorkflow views its workflows, AU-6).
     /// The rest the app runs as its own menu command runs it under another method (Enter's form where the app gives
     /// none). Nothing here is reachable by axKit Tools: a key alone never is.
     /// </summary>
     private static readonly (string App, string Label, string Why)[] ActsWithoutCommandIn =
     [
-        ("axAutomate", "Undo", "refused: Undo says \"Nothing to undo: nothing changes here\" (AutomateForm.Undo, AU-6)"),
-        ("axAutomate", "New item", "refused with ViewOnly (AutomateForm.NewItem, AU-6)"),
-        ("axAutomate", "New list", "refused with ViewOnly (AutomateForm.NewList, AU-6)"),
-        ("axAutomate", "Rename", "refused with ViewOnly (AutomateForm.RenameRefused, AU-6)"),
-        ("axAutomate", "Delete", "refused with ViewOnly (AutomateForm.DeleteRow, AU-6)"),
-        ("axAutomate", "Change the field", "refused: the detail pane holds lines and no fields (AutomateForm.DetailOf gives no document), so Enter says the line's words (ItemForm.ChangeField)"),
-        ("axAutomate", "Check the field", "refused: no field to check, \"Not a check: Enter changes the field\" (ItemForm.CheckField)"),
+        ("axWorkflow", "Undo", "refused: Undo says \"Nothing to undo: nothing changes here\" (AutomateForm.Undo, AU-6)"),
+        ("axWorkflow", "New item", "refused with ViewOnly (AutomateForm.NewItem, AU-6)"),
+        ("axWorkflow", "New list", "refused with ViewOnly (AutomateForm.NewList, AU-6)"),
+        ("axWorkflow", "Rename", "refused with ViewOnly (AutomateForm.RenameRefused, AU-6)"),
+        ("axWorkflow", "Delete", "refused with ViewOnly (AutomateForm.DeleteRow, AU-6)"),
+        ("axWorkflow", "Change the field", "refused: the detail pane holds lines and no fields (AutomateForm.DetailOf gives no document), so Enter says the line's words (ItemForm.ChangeField)"),
+        ("axWorkflow", "Check the field", "refused: no field to check, \"Not a check: Enter changes the field\" (ItemForm.CheckField)"),
         ("axMCP", "New list", "says that servers are added with Ctrl+N at the top level, and nothing changes (MCPForm.NewList)"),
         ("axMCP", "Open", "no row has a form here (FormOf), so Enter runs OpenSelected, which Server's Start, or open and Item's Open its arguments run"),
         ("axMCP", "Change the field", "no row has a form here, so Enter runs ChangeField, which Field's Change... runs"),
@@ -174,7 +174,7 @@ public sealed partial class CommandMarkTests
                 }
 
                 // A key of a shared piece is judged in each app that binds it (the second reader's finding of 2026-12-20:
-                // judged by any app's menu, axAutomate's refused keys passed as acting, and a new app's gap would have):
+                // judged by any app's menu, axWorkflow's refused keys passed as acting, and a new app's gap would have):
                 // the apps whose inventory lists it as a key alone that acts, each by its own folder's menus and the
                 // piece's own. Its label is a literal, so that the inventory's rows find it.
                 if (!arguments[0].StartsWith('"'))
@@ -245,22 +245,22 @@ public sealed partial class CommandMarkTests
         ("Find and Find first", null, "Find", TextTaken.Free),
         ("Find and Find first", null, "Find first", TextTaken.Free),
         ("Find and Find first", null, "Find in the list", TextTaken.Free),
-        ("axTask's Find in every list", "axTask", "Find in every list", TextTaken.Free),
-        ("axTask's Query this list", "axTask", "Query this list", TextTaken.Free),
+        ("axList's Find in every list", "axList", "Find in every list", TextTaken.Free),
+        ("axList's Query this list", "axList", "Query this list", TextTaken.Free),
         ("a filter", null, "Filter", TextTaken.Free),
         ("the editors' Go to line", null, "Go to line", TextTaken.Free),
         ("Go to time", "axMedia", "Go to time", TextTaken.Free),
         ("an item's title or field", "axPass", "Change", TextTaken.Free),
         ("an item's title or field", "axMCP", "Change", TextTaken.Free),
         ("a new folder", "axFile", "New folder", TextTaken.Name),
-        ("list, smart list, item", "axTask", "New list", TextTaken.Name),
-        ("list, smart list, item", "axTask", "New smart list", TextTaken.Name),
-        ("list, smart list, item", "axTask", "New item", TextTaken.Name),
+        ("list, smart list, item", "axList", "New list", TextTaken.Name),
+        ("list, smart list, item", "axList", "New smart list", TextTaken.Name),
+        ("list, smart list, item", "axList", "New item", TextTaken.Name),
         ("entry or group", "axPass", "New entry", TextTaken.Name),
         ("entry or group", "axPass", "New group", TextTaken.Name),
         ("axFile's Go to folder", "axFile", "Go to folder", TextTaken.Path),
         ("and Move to folder", "axFile", "Move to folder", TextTaken.Path),
-        ("axTask's Add a project folder", "axTask", "Add a project folder", TextTaken.Path),
+        ("axList's Add a project folder", "axList", "Add a project folder", TextTaken.Path),
         ("axChatCloud's words that keep a reply line silent", "axChatCloud", "Words that keep a reply line silent", TextTaken.Free),
         ("the name of axFile's Add a program", "axFile", "Add a program to Open with", TextTaken.Name),
         ("the word said before a question", null, "Word said before a question", TextTaken.Free),

@@ -77,9 +77,9 @@ public sealed class TouchesScriptTests
     public void A_change_to_an_app_owes_a_hearing_of_its_scripts_that_only_nvda_can_run()
     {
         var folder = Path.Combine(SourceTexts.RepositoryRoot(), "tests", "nvda-scripts");
-        var own = Directory.GetFiles(folder, "axTask-*.txt").Select(Path.GetFileName).ToArray();
+        var own = Directory.GetFiles(folder, "axList-*.txt").Select(Path.GetFileName).ToArray();
         Assert.NotEmpty(own);
-        var page = Page("axTask");
+        var page = Page("axList");
         foreach (var name in own)
         {
             Assert.Contains(page, line => line.Contains(@"tests\nvda-scripts\" + name, StringComparison.Ordinal) && line.Contains("NVDA", StringComparison.Ordinal));
@@ -98,7 +98,7 @@ public sealed class TouchesScriptTests
     /// <summary>
     /// A file only a slow class holds is named with that class and the line that runs it (2026-12-22: a change to
     /// tools/pages.ps1 failed PagesScriptTests on GitHub alone), and a file another project's ratchet lists by name is
-    /// named with that class (2026-12-23: PictureText.cs and HandKeyTests of AxKit.Tests, unrun by axPreview's tests).
+    /// named with that class (2026-12-23: PictureText.cs and HandKeyTests of AxKit.Tests, unrun by axRead's tests).
     /// </summary>
     [Fact]
     public void A_file_a_slow_class_or_another_projects_ratchet_holds_is_named_with_the_line_that_runs_it()
@@ -107,7 +107,7 @@ public sealed class TouchesScriptTests
         Assert.Contains("class PagesScriptTests (AxKit.Tests)", tool);
         Assert.Contains(tool, line => line.StartsWith(@".\test.ps1 AxKit -Class ", StringComparison.Ordinal) && line.Contains("PagesScriptTests", StringComparison.Ordinal));
 
-        var picture = Page(@"src\AxPreview.Core\PictureText.cs");
+        var picture = Page(@"src\AxRead.Core\PictureText.cs");
         // HandKeyTests names the file and walks every file of src: it stays owed, on the line of the classes that walk.
         Assert.Contains(picture, line => line.StartsWith("the classes of AxKit.Tests that read every file under src (", StringComparison.Ordinal) && line.Contains("HandKeyTests", StringComparison.Ordinal));
         Assert.Contains(picture, line => line.StartsWith(@".\test.ps1 AxKit", StringComparison.Ordinal));

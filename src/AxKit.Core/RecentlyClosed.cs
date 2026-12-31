@@ -31,7 +31,7 @@ public static class RecentlyClosed
 
     /// <summary>
     /// What the list keeps of what a closing window held (MC-4.6): the path for a standard app; for a sensitive one
-    /// (<see cref="App.Sensitive"/>) an empty path, so that its row is the app's name alone in the Window menu, in axStart
+    /// (<see cref="App.Sensitive"/>) an empty path, so that its row is the app's name alone in the Window menu, in axOpen
     /// and in the file, and reopens the app as its own start does (axPass on its last database), never naming the
     /// database.
     /// </summary>
@@ -130,10 +130,10 @@ public static class RecentlyClosed
     public static string Title(ClosedItem item) =>
         AxKitWindows.Title(Dispatch.ByName(item.App)?.Name ?? item.App, item.Path.Length == 0 ? null : Opened.At(item.Path));
 
-    /// <summary>Whether two entries are one: the same app, a name it had before counting as its present one (<see cref="Dispatch.ByName"/>, AX-1.1a), and the same path.</summary>
+    /// <summary>Whether two entries are one: the same app, its name in any case (<see cref="Dispatch.ByName"/>), and the same path.</summary>
     private static bool Same(ClosedItem a, ClosedItem b) =>
         string.Equals(PresentName(a.App), PresentName(b.App), StringComparison.OrdinalIgnoreCase) && string.Equals(a.Path, b.Path, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>The present name of the app an entry names (an entry written under "axClaude" is axChatCloud's), or the word as it stands for no app.</summary>
+    /// <summary>The name of the app an entry names, as the app spells it, or the word as it stands for no app.</summary>
     private static string PresentName(string app) => Dispatch.ByName(app)?.Name ?? app;
 }

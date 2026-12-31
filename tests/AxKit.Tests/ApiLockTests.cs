@@ -48,7 +48,6 @@ public sealed class ApiLockTests
     /// </summary>
     private static readonly string[] ChooseLines =
     [
-        "src/AxAutomate.Core/FolderChoice.cs, public static (List<string> Playing, List<PassedOver> PassedOver): public static (List<string> Playing, List<PassedOver> PassedOver) Choose(IReadOnlyList<string> scripts, bool live)",
         "src/AxJSON/AxJSONApp.cs, private static Offered Shown((JsonOffer? Offer, string? Said): var edit = offer.Choose(chosen);",
         "src/AxKit.Forms/AutomationChannel.cs, private object Choose(string json): private object Choose(string json)",
         // The one caller of the window's choose: the automation channel, which exists in a run of the automated checks alone.
@@ -61,6 +60,7 @@ public sealed class ApiLockTests
         "src/AxKit.Forms/NativeMenu.cs, public static bool Choose(IWin32Window owner, IReadOnlyList<ToolStripMenuItem> items, Point screenPoint): public static bool Choose(IWin32Window owner, IReadOnlyList<ToolStripMenuItem> items, Point screenPoint)",
         "src/AxKit.Forms/OverlayPanel.cs, private void Choose(OverlayChoice choice): private void Choose(OverlayChoice choice)",
         "src/AxKit.Forms/OverlayPanel.cs, public void Populate(Notice notice): button.Click += (_, _) => Choose(choice);",
+        "src/AxWorkflow.Core/FolderChoice.cs, public static (List<string> Playing, List<PassedOver> PassedOver): public static (List<string> Playing, List<PassedOver> PassedOver) Choose(IReadOnlyList<string> scripts, bool live)",
     ];
 
     [Fact]

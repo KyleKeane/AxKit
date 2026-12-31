@@ -81,11 +81,11 @@ internal sealed class AxKitToolsSetup
         var claude = ClaudeCodeProgram.Find(null);
         var control = access == ToolsAccess.ReadAndControl;
         var which = forAll ? "the axKit windows" : $"the {App.Name} windows";
-        var lists = forAll || App.Verb == Dispatch.AxTask ? " and add items to your axTask lists" : string.Empty;
+        var lists = forAll || App.Verb == Dispatch.AxList ? " and add items to your axList lists" : string.Empty;
         // MC-7.2: control as it will be after Turn on.
         var runs = control
             ? $"Control is turned on with it, so such a program may also run the windows' commands{lists}, each said as it happens, a command that acts outside its window asked of you first."
-            : $"The windows' commands are run{(lists.Length > 0 ? " and items added to your axTask lists" : string.Empty)} only after you also turn on control ({(forAll ? "Control on for all apps, or axKit Tools can control this app in an app's window" : "axKit Tools can control this app")}), which is off.";
+            : $"The windows' commands are run{(lists.Length > 0 ? " and items added to your axList lists" : string.Empty)} only after you also turn on control ({(forAll ? "Control on for all apps, or axKit Tools can control this app in an app's window" : "axKit Tools can control this app")}), which is off.";
         var untouched = forAll ? $" {Dispatch.SensitiveNames("and")} are not touched: each is opened only in its own window, by you, with Session, Open this window to axKit Tools, until that window closes or hides." : string.Empty;
         var text = $"{McpAccess.Explanation}\n\n"
             + $"While it is on, any program that runs under your Windows account can read what {which} show (their text, lists and status) and open {(forAll ? "these apps" : App.Name)}: "
@@ -191,7 +191,7 @@ internal sealed class AxKitToolsSetup
 
     /// <summary>
     /// The question, with what the window holds that a program could read when the window says so
-    /// (<see cref="AxKitForm.HoldingAtDoor"/>, axClip's history): its count, read now and again at the answer, and the
+    /// (<see cref="AxKitForm.HoldingAtDoor"/>, axClipboard's history): its count, read now and again at the answer, and the
     /// four answers that clear it first or keep it. A history that changed meanwhile (its count, or its changes
     /// counted: a copy at the cap leaves the count as it was) opens nothing and clears nothing: the question comes
     /// again with <paramref name="changed"/> first.
@@ -205,7 +205,7 @@ internal sealed class AxKitToolsSetup
         // A hotkey window stays up while its door is open, though another program comes to the front (HotkeyForm),
         // and any hide closes the door: said here, where the door is opened.
         var staysUp = _form is HotkeyForm ? $" {app.Name} stays up while it is open to axKit Tools; hiding it closes it to them." : string.Empty;
-        // What joins the holding while the door is open, in the window's own words, last of the paragraph (axClip's copies).
+        // What joins the holding while the door is open, in the window's own words, last of the paragraph (axClipboard's copies).
         var whileOpen = holding is null ? string.Empty : " " + holding.WhileOpen;
         var held = holding is null ? null : McpAccess.HeldAtDoor(holding.Noun, count);
         var text = (changed is null ? string.Empty : changed + "\n\n")
@@ -325,7 +325,7 @@ internal sealed class AxKitToolsSetup
     /// <summary>Claude Code run without a window, its arguments as a list (cmd for npm's claude.cmd), at most 30 seconds; its exit code and what it printed.</summary>
     private static (int Code, string Output) RunClaude(string claude, IReadOnlyList<string> arguments)
     {
-        // Security rule SR-46: A batch file started through SystemPrograms.LineFor (Claude Code's, AI help's, the registration of axKit Tools', an axTask action's) gets every argument quoted.
+        // Security rule SR-46: A batch file started through SystemPrograms.LineFor (Claude Code's, AI help's, the registration of axKit Tools', an axList action's) gets every argument quoted.
         // On the bundle's one rule: claude.cmd runs through cmd.exe with every argument quoted; a path cmd
         // would act on inside quotes too (an AxKit.exe under C:\100%) is refused rather than run, with the sentence
         // that names the character.
@@ -380,7 +380,7 @@ internal sealed class AxKitToolsSetup
         }
     }
 
-    /// <summary>The audit log (MC-6.6) in axPreview; said when there is none yet.</summary>
+    /// <summary>The audit log (MC-6.6) in axRead; said when there is none yet.</summary>
     public void ReadMcpLog()
     {
         if (!File.Exists(AppPaths.McpAuditFile))
@@ -389,7 +389,7 @@ internal sealed class AxKitToolsSetup
             return;
         }
 
-        WindowMenu.Start(Dispatch.AxPreview, AppPaths.McpAuditFile);
+        WindowMenu.Start(Dispatch.AxRead, AppPaths.McpAuditFile);
     }
 }
 
@@ -398,6 +398,6 @@ internal sealed class AxKitToolsSetup
 /// the question's words ("history"), its count as it stands, how many times it changed (compared with the count at the
 /// answer), the window's own clearing of it, done before the door opens, and the sentence its details say of what
 /// joins it while the door is open (<paramref name="WhileOpen"/>, the window's own words). <see cref="AxKitForm.HoldingAtDoor"/>;
-/// axClip's alone today.
+/// axClipboard's alone today.
 /// </summary>
 public sealed record DoorHolding(string Noun, Func<int> Count, Func<long> Changes, Action Clear, string WhileOpen);

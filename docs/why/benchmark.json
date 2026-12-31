@@ -250,7 +250,7 @@
     {"id": "teaching.assess.final", "activity": "teaching", "title": "Work out final grades", "level": 0},
     {"id": "teaching.assess.voice", "activity": "teaching", "title": "Give feedback by voice", "level": 0},
     {"id": "teaching.slides.read", "activity": "teaching", "title": "Read a presentation slide by slide", "level": 2},
-    {"id": "teaching.slides.make", "activity": "teaching", "title": "Make a presentation every student can follow", "level": 1, "part": "Checking what each slide of a presentation says.", "goals": [{"app": "axPreview", "workflow": "Read a PowerPoint presentation and an OpenDocument text", "goal": "Read a PowerPoint presentation slide by slide", "keys": 3, "announcements": 1, "words": 5, "passed": true}], "keys": 3, "announcements": 1, "words": 5, "seconds": 2.9},
+    {"id": "teaching.slides.make", "activity": "teaching", "title": "Make a presentation every student can follow", "level": 1, "part": "Checking what each slide of a presentation says.", "goals": [{"app": "axRead", "workflow": "Read a PowerPoint presentation and an OpenDocument text", "goal": "Read a PowerPoint presentation slide by slide", "keys": 3, "announcements": 1, "words": 5, "passed": true}], "keys": 3, "announcements": 1, "words": 5, "seconds": 2.9},
     {"id": "research.papers.figures", "activity": "research", "title": "Understand a figure or a chart", "level": 0},
     {"id": "research.papers.equations", "activity": "research", "title": "Understand an equation", "level": 0},
     {"id": "research.literature.search", "activity": "research", "title": "Search a database of papers", "level": 0},

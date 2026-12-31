@@ -131,8 +131,8 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// Whether the command that runs now was clicked through axKit Tools (MC-7.5): true only while its click runs. For a
-    /// command that then asks the user more than it would ask him for his own press (axTask's actions that start a
-    /// program, docs/axTask/forms-framework.md AF-7.5); a command that goes on later takes the answer with it.
+    /// command that then asks the user more than it would ask him for his own press (axList's actions that start a
+    /// program, docs/axList/forms-framework.md AF-7.5); a command that goes on later takes the answer with it.
     /// </summary>
     protected bool ClickedForToolCaller { get; private set; }
 

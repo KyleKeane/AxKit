@@ -114,7 +114,7 @@ public sealed class ItemQueryTests
         Assert.Equal("The query says open or closed once.", Refused("open; closed"));
         Assert.Equal("The query says count once.", Refused("count; count"));
         Assert.Equal("The query says by once: name every field to order by in it, with commas between them.", Refused("by Order; by Title"));
-        Assert.Equal("The query has one part of conditions: join them with and, or with or, in that one part.", Refused("Release is 6.1; App is axTask"));
+        Assert.Equal("The query has one part of conditions: join them with and, or with or, in that one part.", Refused("Release is 6.1; App is axList"));
         Assert.Equal("A double quote is not closed: a value in double quotes stands alone, with a double quote inside it written twice.", Refused("Title has \"half"));
     }
 
@@ -125,32 +125,32 @@ public sealed class ItemQueryTests
     {
         using var temp = new TempFolder("axkit-item-query");
         var list = List(temp);
-        Item(list, "Open one", "\"Done\":false,\"App\":\"axTask\"");
-        Item(list, "Done in the list", "\"Done\":true,\"App\":\"axTask\"");
+        Item(list, "Open one", "\"Done\":false,\"App\":\"axList\"");
+        Item(list, "Done in the list", "\"Done\":true,\"App\":\"axList\"");
         var archive = ArchiveOf(list);
-        Item(archive, "Archived one", "\"Done\":true,\"App\":\"axTask\"");
-        Item(Path.Combine(list, "inside"), "In a folder inside", "\"App\":\"axTask\"");
-        Item(Path.Combine(temp.Path, "Archive", "other"), "Another list's archive", "\"App\":\"axTask\"");
-        Item(Path.Combine(temp.Path, "other"), "Another list", "\"App\":\"axTask\"");
-        File.WriteAllText(Path.Combine(list, ".hidden.json"), "{\"schema\":\"list.json\",\"Title\":\"Dot\",\"App\":\"axTask\"}");
-        File.WriteAllText(Path.Combine(list, "notes.txt"), "{\"schema\":\"list.json\",\"Title\":\"Text file\",\"App\":\"axTask\"}");
+        Item(archive, "Archived one", "\"Done\":true,\"App\":\"axList\"");
+        Item(Path.Combine(list, "inside"), "In a folder inside", "\"App\":\"axList\"");
+        Item(Path.Combine(temp.Path, "Archive", "other"), "Another list's archive", "\"App\":\"axList\"");
+        Item(Path.Combine(temp.Path, "other"), "Another list", "\"App\":\"axList\"");
+        File.WriteAllText(Path.Combine(list, ".hidden.json"), "{\"schema\":\"list.json\",\"Title\":\"Dot\",\"App\":\"axList\"}");
+        File.WriteAllText(Path.Combine(list, "notes.txt"), "{\"schema\":\"list.json\",\"Title\":\"Text file\",\"App\":\"axList\"}");
         File.WriteAllText(Path.Combine(list, "broken.json"), "{ not json");
-        File.WriteAllText(Path.Combine(list, "no link.json"), "{\"Title\":\"No link\",\"App\":\"axTask\"}");
+        File.WriteAllText(Path.Combine(list, "no link.json"), "{\"Title\":\"No link\",\"App\":\"axList\"}");
 
-        Assert.Equal(["Open one", "Archived one", "Done in the list"], Titles(list, "App is axTask"));
-        Assert.Equal("3 items match: 1 open and 2 closed; 2 files do not read as items and are passed over.", Lines(list, "App is axTask")[^1]);
+        Assert.Equal(["Open one", "Archived one", "Done in the list"], Titles(list, "App is axList"));
+        Assert.Equal("3 items match: 1 open and 2 closed; 2 files do not read as items and are passed over.", Lines(list, "App is axList")[^1]);
 
         // The list's own folder under Archive, named, with the copy of list.json the archiving leaves there: every item
         // there is closed, and nothing beside it is read.
         File.Copy(Path.Combine(list, ListConfig.FileName), Path.Combine(archive, ListConfig.FileName));
-        Assert.Equal(["closed, App axTask: Archived one", "1 item matches: 0 open and 1 closed."], Lines(archive, "App is axTask"));
+        Assert.Equal(["closed, App axList: Archived one", "1 item matches: 0 open and 1 closed."], Lines(archive, "App is axList"));
         Assert.True(ItemQuery.IsArchive(archive));
         Assert.Null(ItemQuery.ArchiveOf(archive));
         Assert.Equal(archive, ItemQuery.ArchiveOf(list + Path.DirectorySeparatorChar));
     }
 
     /// <summary>
-    /// IQ-2.1, the maintainer's answer of 2026-12-22: the items axTask put into the Archive itself before Delete went into
+    /// IQ-2.1, the maintainer's answer of 2026-12-22: the items axList put into the Archive itself before Delete went into
     /// the list's own folder there stay where they are, and a query of the list finds those that say they are its own:
     /// an item's "schema" naming the list's list.json. One that names "list.json" beside it says nothing of its list and
     /// is not read; a file there that does not read is no item of the list and is not counted.
@@ -160,15 +160,15 @@ public sealed class ItemQueryTests
     {
         using var temp = new TempFolder("axkit-item-query");
         var list = List(temp);
-        Item(list, "Open one", "\"Done\":false,\"App\":\"axTask\"");
-        Item(ArchiveOf(list), "In its own folder", "\"Done\":true,\"App\":\"axTask\"");
+        Item(list, "Open one", "\"Done\":false,\"App\":\"axList\"");
+        Item(ArchiveOf(list), "In its own folder", "\"Done\":true,\"App\":\"axList\"");
         var top = Path.Combine(temp.Path, "Archive");
-        File.WriteAllText(Path.Combine(top, "Named.json"), "{\"schema\":\"../priorities/list.json\",\"Title\":\"Named\",\"Done\":false,\"App\":\"axTask\"}");
-        File.WriteAllText(Path.Combine(top, "Beside.json"), "{\"schema\":\"list.json\",\"Title\":\"Beside\",\"App\":\"axTask\"}");
-        File.WriteAllText(Path.Combine(top, "Other.json"), "{\"schema\":\"../other/list.json\",\"Title\":\"Other\",\"App\":\"axTask\"}");
+        File.WriteAllText(Path.Combine(top, "Named.json"), "{\"schema\":\"../priorities/list.json\",\"Title\":\"Named\",\"Done\":false,\"App\":\"axList\"}");
+        File.WriteAllText(Path.Combine(top, "Beside.json"), "{\"schema\":\"list.json\",\"Title\":\"Beside\",\"App\":\"axList\"}");
+        File.WriteAllText(Path.Combine(top, "Other.json"), "{\"schema\":\"../other/list.json\",\"Title\":\"Other\",\"App\":\"axList\"}");
         File.WriteAllText(Path.Combine(top, "broken.json"), "{ not json");
 
-        Assert.Equal(["open, App axTask: Open one", "closed, App axTask: In its own folder", "closed, App axTask: Named", "3 items match: 1 open and 2 closed."], Lines(list, "App is axTask"));
+        Assert.Equal(["open, App axList: Open one", "closed, App axList: In its own folder", "closed, App axList: Named", "3 items match: 1 open and 2 closed."], Lines(list, "App is axList"));
         Assert.True(ItemQuery.NamesConfiguration(Path.Combine(top, "Named.json"), "../priorities/list.json", Path.Combine(list, ListConfig.FileName)));
         Assert.True(ItemQuery.NamesConfiguration(Path.Combine(top, "Named.json"), "..\\PRIORITIES\\list.json", Path.Combine(list, ListConfig.FileName)));
         Assert.False(ItemQuery.NamesConfiguration(Path.Combine(top, "Beside.json"), "list.json", Path.Combine(list, ListConfig.FileName)));
@@ -212,17 +212,17 @@ public sealed class ItemQueryTests
     {
         using var temp = new TempFolder("axkit-item-query");
         var list = List(temp);
-        Item(list, "Alpha", "\"Release\":\"6.1\",\"App\":\"axTask\"");
-        Item(list, "Beta", "\"Release\":\"6.2\",\"App\":\"axTask\"");
+        Item(list, "Alpha", "\"Release\":\"6.1\",\"App\":\"axList\"");
+        Item(list, "Beta", "\"Release\":\"6.2\",\"App\":\"axList\"");
         Item(list, "Gamma", "\"Release\":\"6.1\",\"App\":\"axDown\"");
-        Assert.Equal(["Alpha"], Titles(list, "Release is 6.1 and App is axTask"));
-        Assert.Equal(["Alpha", "Beta", "Gamma"], Titles(list, "Release is 6.1 OR App is axTask"));
+        Assert.Equal(["Alpha"], Titles(list, "Release is 6.1 and App is axList"));
+        Assert.Equal(["Alpha", "Beta", "Gamma"], Titles(list, "Release is 6.1 OR App is axList"));
         Assert.Equal(["Alpha", "Beta", "Gamma"], Titles(list, "open"));
 
-        Assert.Equal("A query joins its conditions all with and or all with or, never both.", Refused("Release is 6.1 and App is axTask or App is axDown"));
+        Assert.Equal("A query joins its conditions all with and or all with or, never both.", Refused("Release is 6.1 and App is axList or App is axDown"));
         Assert.Equal("The query ends with and: a condition is missing after it.", Refused("Release is 6.1 and"));
         Assert.Equal("A condition is missing before or.", Refused("or Release is 6.1"));
-        Assert.Equal("A condition is missing before and.", Refused("Release is 6.1 and and App is axTask"));
+        Assert.Equal("A condition is missing before and.", Refused("Release is 6.1 and and App is axList"));
     }
 
     // ---- IQ-5: a field by its title, a level below it ----
@@ -383,14 +383,14 @@ public sealed class ItemQueryTests
     {
         using var temp = new TempFolder("axkit-item-query");
         var list = List(temp);
-        Item(list, "Regex", "\"Notes\":\"Line one.\\nHe said a.*b (6.1) [x]\",\"App\":\" axTask \"");
-        Item(list, "Plain", "\"Notes\":\"aXb\",\"App\":\"axTaskbar\"");
+        Item(list, "Regex", "\"Notes\":\"Line one.\\nHe said a.*b (6.1) [x]\",\"App\":\" axList \"");
+        Item(list, "Plain", "\"Notes\":\"aXb\",\"App\":\"axListbar\"");
         Assert.Equal(["Regex"], Titles(list, "Notes has a.*b (6.1) [x]"));
         Assert.Equal(["Regex"], Titles(list, "Notes has HE SAID"));
         Assert.Equal(["Plain"], Titles(list, "Notes has no ."));
-        Assert.Equal(["Regex"], Titles(list, "App is AXTASK"));
-        Assert.Equal(["Plain"], Titles(list, "App is not axTask"));
-        Assert.Equal(["Plain", "Regex"], Titles(list, "App has task"));
+        Assert.Equal(["Regex"], Titles(list, "App is AXLIST"));
+        Assert.Equal(["Plain"], Titles(list, "App is not axList"));
+        Assert.Equal(["Plain", "Regex"], Titles(list, "App has list"));
     }
 
     // ---- IQ-9: open, closed or both ----
@@ -400,12 +400,12 @@ public sealed class ItemQueryTests
     {
         using var temp = new TempFolder("axkit-item-query");
         var list = List(temp);
-        Item(list, "Open", "\"App\":\"axTask\"");
-        Item(list, "Done here", "\"Done\":true,\"App\":\"axTask\"");
-        Item(ArchiveOf(list), "Archived, not done", "\"Done\":false,\"App\":\"axTask\"");
-        Assert.Equal(["Open"], Titles(list, "App is axTask; open"));
-        Assert.Equal(["Archived, not done", "Done here"], Titles(list, "App is axTask; closed"));
-        Assert.Equal(["Open", "Archived, not done", "Done here"], Titles(list, "App is axTask"));
+        Item(list, "Open", "\"App\":\"axList\"");
+        Item(list, "Done here", "\"Done\":true,\"App\":\"axList\"");
+        Item(ArchiveOf(list), "Archived, not done", "\"Done\":false,\"App\":\"axList\"");
+        Assert.Equal(["Open"], Titles(list, "App is axList; open"));
+        Assert.Equal(["Archived, not done", "Done here"], Titles(list, "App is axList; closed"));
+        Assert.Equal(["Open", "Archived, not done", "Done here"], Titles(list, "App is axList"));
     }
 
     // ---- IQ-10: the order ----
@@ -438,16 +438,16 @@ public sealed class ItemQueryTests
     {
         using var temp = new TempFolder("axkit-item-query");
         var list = List(temp);
-        Item(list, "Alpha", "\"Release\":\"6.1\",\"Order\":15,\"App\":\"axTask\",\"Notes\":\"Long\\nnotes\"");
-        Item(list, "Beta", "\"Release\":\"6.1\",\"App\":\"axTask\"");
-        Item(ArchiveOf(list), "Gamma", "\"Done\":true,\"Release\":\"6.1\",\"App\":\"axTask\"");
+        Item(list, "Alpha", "\"Release\":\"6.1\",\"Order\":15,\"App\":\"axList\",\"Notes\":\"Long\\nnotes\"");
+        Item(list, "Beta", "\"Release\":\"6.1\",\"App\":\"axList\"");
+        Item(ArchiveOf(list), "Gamma", "\"Done\":true,\"Release\":\"6.1\",\"App\":\"axList\"");
         Assert.Equal(
         [
-            "open, Release 6.1, App axTask, Order 15: Alpha",
-            "open, Release 6.1, App axTask, Order empty: Beta",
-            "closed, Release 6.1, App axTask, Order empty: Gamma",
+            "open, Release 6.1, App axList, Order 15: Alpha",
+            "open, Release 6.1, App axList, Order empty: Beta",
+            "closed, Release 6.1, App axList, Order empty: Gamma",
             "3 items match: 2 open and 1 closed.",
-        ], Lines(list, "Release is 6.1 and app is axTask and Notes has no zzz and Title has a; by order, App"));
+        ], Lines(list, "Release is 6.1 and app is axList and Notes has no zzz and Title has a; by order, App"));
         Assert.Equal(["2 items match: 2 open and 0 closed."], Lines(list, "Release is 6.1; open; count"));
         Assert.Equal(["closed, Done true: Gamma", "1 item matches: 0 open and 1 closed."], Lines(list, "Done is true"));
         Assert.Equal(["No item matches."], Lines(list, "Release is 7.0"));

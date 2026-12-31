@@ -47,7 +47,7 @@ public static class FieldTypes
     public static JsonNode? Empty(string type) => type == Check ? JsonValue.Create(false) : JsonValue.Create(string.Empty);
 
     /// <summary>
-    /// The type a value has by JSON's own kind, for a value no configuration gives a type (docs/axTask/forms-framework.md
+    /// The type a value has by JSON's own kind, for a value no configuration gives a type (docs/axList/forms-framework.md
     /// AF-11.5): true and false are a check, a number a number, a text of several lines a long text, anything else text.
     /// </summary>
     public static string OfKind(JsonNode? value) => value is not JsonValue known ? Text : known.GetValueKind() switch

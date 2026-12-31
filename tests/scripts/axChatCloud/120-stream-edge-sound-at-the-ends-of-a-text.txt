@@ -1,5 +1,5 @@
 # Workflow: Hear the edge sound at the first and the last row of the conversation and the message field
-# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axWorkflow's window does not); no Claude Code, no network and no model.
 # Bundle SPEC AX-8.6 (the maintainer, 2026-12-22: "down on the bottom of a document anywhere should have the same bonk
 # as in a list at the bottom. and same for up at the top. we need boundaries."): in every text of several lines, Down
 # with no modifier on the last row and Up on the first play the edge sound, as at the end of a list; the caret stays
@@ -9,7 +9,7 @@ file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*
-start claude {temp}\st --claude {temp}\claude.cmd
+start chatcloud {temp}\st --claude {temp}\claude.cmd
 expect said Start Claude Code in this folder?
 wait 1500
 keys tab
