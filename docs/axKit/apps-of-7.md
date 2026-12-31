@@ -22,9 +22,10 @@ is named. An app's entry below never says otherwise.
 
 1. **An app is local or it is connected, whole.** A local app makes no network request at all, and there is no
    permission in it that would let one through: an optional network feature is essential to its app or it is removed. No
-   window is local and connected at once ("it will be too confusing"). Connected: axAI, axBrowse, axMail, axNetwork.
-   Every other app is local. Three local apps run programs that act on their own terms, and each says so: axTerminal
-   (the shell), axWorkflow (run steps) and axUtilities (scripts). Opening a file, a link or a program the user picks
+   window is local and connected at once ("it will be too confusing"). Connected: axAI, axBrowse, axMail, axNetwork
+   and axTerminal (the maintainer, 2026-12-31: the shell's commands reach what they reach). Every other app is local.
+   Two local apps have steps that run a program on its own terms, axWorkflow and axUtilities. Proposed, waiting for the
+   maintainer's yes: every such command runs in axTerminal, from release 6 on, so that both are local without a footnote. Opening a file, a link or a program the user picks
    hands it to Windows and is no request of the app's (axOpen, axFile and the like); axVault runs KeePassXC's tool,
    which reaches nothing.
 2. **An access layer** is an interface with clear boundaries over an outside program, which does what it does on its own
@@ -47,7 +48,10 @@ is named. An app's entry below never says otherwise.
 7. **What axKit keeps is one file**, plain or encrypted, a zip of JSON with an extension of the app's own (SPEC
    AX-11.25). Shared formats, Markdown and JSON among them, stay the files they are.
 8. **Settings are inherited**, axKit's value and then the app's own; two switches of all of axKit, one for AI and one for
-   the network, stand above every value (SPEC AX-5.13). Permissions alone go down to the window, and everything starts
+   the network, stand above every value (SPEC AX-5.13). AI off ends every AI conversation, starts no AI program and refuses every
+   request of an AI or its tools to any window; axHelp keeps working. Network off refuses every request axKit makes and
+   starts no cloud AI's program; a program the user runs in axTerminal can still reach the network, and axKit says so as
+   the switch is turned off. Permissions alone go down to the window, and everything starts
    closed: opening a window is the moment of informed consent. An AI needs two things open: axAI says which AI has which
    tools, the window says what any program may do in it, and the stricter wins. An AI started outside axKit meets the
    window's permissions alone.
@@ -278,7 +282,11 @@ below opens it; the Ctrl+F and Ctrl+Shift+F keys of today's Apps menu go.
   - Two switches, both off at first: *offered to axHelp*, which runs it by name, and *offered to AI*, a row of the MCP
     that axAI can then give to an AI. Each workflow has them, and so has a section, for everything in it; a workflow's
     own value wins, and an inherited one says which section it is from. Putting a workflow into a section that offers
-    says so. A workflow whose steps changed is off for both until the user turns it on again, in such a section too.
+    says so. The user's own save is the consent to what they changed, so the switches stay as they are.
+  - No program ever changes a workflow that is there (rule 11). Proposed, waiting for the maintainer's yes: an AI hands in
+    a draft, which waits in a section of its own, marked as an AI's, that no switch covers and nothing runs, until the
+    user has read what differs and accepts it; the workflows rest in one encrypted file, whose seal is the signature;
+    axKit's own are read-only, and a copy of one is the user's.
   - Whoever starts it, a run stays inside the permissions of the windows it acts in (rule 4). Protected.
   - From the codebase: axWorkflow (`src/AxWorkflow`), renamed from axAutomate.
 - **X, axXray**: look inside a window NVDA cannot read
