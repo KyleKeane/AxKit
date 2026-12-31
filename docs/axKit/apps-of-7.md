@@ -10,8 +10,10 @@ this in"): one plain word each, every first letter different, so that ax and a l
 the app's core features and where it comes from: the code it is built from when that code exists today, or "New"
 when nothing of it is written. Five plain renames are done (axOpen, axList, axWorkflow, axClipboard, axRead); nothing
 else here is built. The plain renames happen once, before layer a records its baseline, as a fresh start ("old words should not work after the rename ... you should not try to keep
-old crap that is deprecated": no former command words, no aliases); the joins at layer e, with the chat apps' merge; the new apps are designs of 7, each with its
-item (plan.md, "Later apps"). A behaviour of a built app is its own `SPEC.md`'s, never this page's.
+old crap that is deprecated": no former command words, no aliases). Every join is made in release 6, at layer e (his answer of 2026-12-31, "Every
+join in 6"): axAI, axEdit, axFile with the player, axSettings with axProcess, and axVault. Four new apps get a small
+first form in 6, each with only the parts that need a home then: axInbox in layer c, axSettings and axNetwork in layer d,
+axUtilities in layer e ("All four, small"). Every other new app is a design of 7, with its item (plan.md, "Later apps"). A behaviour of a built app is its own `SPEC.md`'s, never this page's.
 
 ## The rules every app keeps
 
@@ -21,32 +23,45 @@ is named. An app's entry below never says otherwise.
 1. **An app is local or it is connected, whole.** A local app makes no network request at all, and there is no
    permission in it that would let one through: an optional network feature is essential to its app or it is removed. No
    window is local and connected at once ("it will be too confusing"). Connected: axAI, axBrowse, axMail, axNetwork.
-   Every other app is local. Three local apps start programs that act on their own terms, and each says so: axTerminal
-   (the shell), axWorkflow (run steps) and axUtilities (scripts).
+   Every other app is local. Three local apps run programs that act on their own terms, and each says so: axTerminal
+   (the shell), axWorkflow (run steps) and axUtilities (scripts). Opening a file, a link or a program the user picks
+   hands it to Windows and is no request of the app's (axOpen, axFile and the like); axVault runs KeePassXC's tool,
+   which reaches nothing.
 2. **An access layer** is an interface with clear boundaries over an outside program, which does what it does on its own
    terms. Connected or not is a separate fact about the app.
 3. **axAI is connected, always.** It promises of no conversation that it stays on this computer, a local model's
    included, since an MCP server a model is given is an outside program. A chat says which AI gets the words. The one
-   helper with a promise is axHelp.
+   helper with a promise is axHelp. axAI connects to any endpoint the user names: a cloud agent, a model on this
+   computer, on the local network or on another computer.
 4. **axHelp is local, with no AI, and nothing reaches it.** It hands a request to axAI and gets nothing back: one way. No
    axKit Tools, no MCP and no API ever reads or controls it. A window's own axHelp, a request form inside an app, acts in
    that window alone and strictly under that window's permissions; only the axHelp app holds more than a window does.
-   The specification of the window's helper is written after the local axHelp is built.
+   No other asker does: a workflow, stored and locked or not, stays inside the permissions of the windows it acts in,
+   and its lock saves only repeated questions about what they already allow. The specification of the window's helper is written after the local axHelp is built.
 5. **AI help is retired** (Shift+F1, Claude's answers inside a window). Claude leaves every window but axAI's; what stays
    is Add axKit to Claude Code, which moves to axAI.
 6. **What is open to edit is held** by its window from opening to closing, against every program; another's change comes
-   through the window (SPEC AX-11.24). A window that only reads holds nothing: it shows the copy it read and says that
+   through the window (SPEC AX-11.24): to what the user is on, by the window's commands, heard; to anything else, at
+   once, under the window's permission, said, logged and taken back by Ctrl+Z. No inbox holds such a change. A window that only reads holds nothing: it shows the copy it read and says that
    copy's time.
 7. **What axKit keeps is one file**, plain or encrypted, a zip of JSON with an extension of the app's own (SPEC
    AX-11.25). Shared formats, Markdown and JSON among them, stay the files they are.
 8. **Settings are inherited**, axKit's value and then the app's own; two switches of all of axKit, one for AI and one for
    the network, stand above every value (SPEC AX-5.13). Permissions alone go down to the window, and everything starts
-   closed: opening a window is the moment of informed consent.
+   closed: opening a window is the moment of informed consent. An AI needs two things open: axAI says which AI has which
+   tools, the window says what any program may do in it, and the stricter wins. An AI started outside axKit meets the
+   window's permissions alone.
 9. **Every MCP tool is one row of the same shape**: its name, what it says it does, the values it takes, its permission,
    what it runs. axKit Tools are the locked exemplar, a list that can be read and not edited. axUtilities' functions are a
    list in axList, made from a template, each off until it is turned on in axAI and off again when it changes.
+   axWorkflow's MCP offers workflows the same way, one row a workflow, run by name (its entry, below).
 10. **A contract is a table, written as rows in C#**: the apps, the keys, the commands, the settings, the places, the
     connections. Code names a row, so that the compiler holds it, and never repeats a row's words.
+11. **An app is protected or it is ordinary, whole** (SPEC AX-11.25). A protected app is closed to every program for good
+    and left out of pictures of the screen: axAI, axClipboard, axHelp, axInbox, axSettings, axVault and axWorkflow. What
+    may reach into one is named here and nowhere else: axHelp and the user's own key put a request into axAI, with
+    nothing coming back; axWorkflow's MCP names and runs the workflows the user offered, and reads and changes none.
+    What an outside AI's program keeps in files of its own is not axKit's to seal, and axAI says so.
 
 ### What moves by rule 1
 
@@ -64,9 +79,10 @@ agreed by the maintainer the same day ("i think you got all the right decisions"
 | Web request | axData, planned | axBrowse, its answer saved as a file (his word) |
 | A service's calendar kept in step | axPlan, planned | gone; a calendar file is imported |
 
-Not settled: whether a chat server on another computer goes; whether a link in his own text still opens the browser
-from a local window; whether a script that needs the network belongs in axUtilities; and which app holds GitHub's side
-of Git.
+The assistant's recommendations, told to the maintainer and theirs to change: a link in the user's own text still opens
+the browser, at the user's own key; a script that needs the network may live in axUtilities, marked so and asked; Git's
+GitHub side has no app and is typed in axTerminal until Git's return is designed; the update of axKit is axNetwork's,
+and so are the installers of outside programs (KeePassXC, llama.cpp), which the app that misses one only names.
 
 ## Two doors, held hard
 
@@ -76,7 +92,8 @@ through axai".
 - **axNetwork is the one door to the network.**
   - Every connection axKit makes is an entry of axNetwork's list: what it reaches, which app asked, whether it is
     open, what has crossed. Shut until the user opens it; closing it disconnects at once.
-  - axKit's own requests pass through it in code: the update check and download, the report sender, a chat server on
+  - Only the connected apps make requests, each from its own process through the door; axKit's own are made by axNetwork.
+    They pass through it in code: the update check and download, the report sender, a chat server on
     the network, the model's download, and later axBrowse, axMail and GitHub. Today each is
     marked by its "Outside call" comment (B-17) and listed in `outside-calls.md`: those are the places it takes over.
   - The programs an access layer starts (Claude Code, a shell, Git, an MCP server) reach the network themselves.
@@ -87,8 +104,8 @@ through axai".
 - **axAI is the one door to AI.**
   - Every AI that axKit lets act or speak is started, set and seen in axAI: a cloud agent (Claude Code, later a
     second agent of the same kind), a local model, the rewrite key's program.
-  - What an AI may do is granted in axAI and nowhere else: which AI, which MCP tools, which apps' doors of axKit Tools
-    (each closed by default today), and whether it may run commands. One list shows every grant; revoking one ends it.
+  - Which AI has which MCP tools, axKit Tools among them, is granted in axAI, and one list there shows every grant;
+    revoking one ends it. The window an AI acts in must be open as well (rule 8).
   - Rule 11 holds everywhere an AI's words or requests reach the user: the caution from `AiCaution`, never written
     afresh. axHelp itself has no AI (its local design, no neural network); where it would ask one, it offers to send the request
     to an axAI chat, one way.
@@ -103,7 +120,7 @@ none if at all possible and i do like the routing through the single app for sma
   of `AxKitHttp` (`src/AxKit.Core/AxKitHttp.cs`), and every request of those clients passes one handler,
   `NetworkDoor`, as it is sent; no other code makes a request (AX-11.11; `outside-calls.md` lists every one). So his
   question, whether axNetwork switches an app's connection off or carries its data between windows, has a plain
-  answer: no window carries another's data. Each app's request goes out from its own process through the shared
+  answer: no window carries another's data. Each connected app's request goes out from its own process through the shared
   door; the door asks axNetwork's state (open or shut, per connection) before it lets the request go, and writes
   what crossed to the record axNetwork reads. Switching off and routing are the same backend: the door. axNetwork is
   the window over it.
@@ -122,11 +139,11 @@ none if at all possible and i do like the routing through the single app for sma
   - None, the network never reached: axClipboard, axData (his word of 2026-12-31), axEdit, axFile, axGraph, axHelp, axInbox, axJournal, axKeep,
     axList, axOpen, axPlan, axQuiz, axRead (text from pictures is Windows' own reader, on this computer), axSettings
     (Wi-Fi and Bluetooth are Windows' own settings, not a request of axKit's), axVault, axXray, axZip.
-  - Through axNetwork's door: axAI (a cloud agent's program, a chat server, the model's download), axBrowse (pages),
+  - Through axNetwork's door: axAI (a cloud agent's program, a chat server anywhere), axBrowse (pages),
     axMail (mail and messaging services), GitHub's side of Git (push, pull, issues; its app is open).
   - Programs the user starts, reaching what they reach: axTerminal's shell, axWorkflow's run steps, axUtilities'
     scripts; each start the user's act, shown in axNetwork as a program that may reach the network.
-  - axKit's own, today in every window and moving to axNetwork: the update check and download, the report sender.
+  - axKit's own, today in every window and moving to axNetwork: the update check and download, the report sender, the model's download.
 
 ## The apps
 
@@ -143,10 +160,10 @@ below opens it; the Ctrl+F and Ctrl+Shift+F keys of today's Apps menu go.
       selection or a screenshot to one. What axHelp sends arrives the same way, one conversation the default.
     - One window (his answers of 2026-12-31): the MCP servers and the grants are two one-page forms over it, never a
       window of their own: one form installs, turns on and off and removes the servers; one form for each chat model
-      gives it None, Read or Read and control over every server and over axKit's own tools. No MCP editor inside axAI
-      and no editor nested in a form: a server's file is made in axList from a template, or in axEdit. axMCP is
+      gives it Closed, Read or Read and control over every server and over axKit's own tools. No MCP editor inside axAI
+      and no editor nested in a form: a server is an item of a list in axList, made from a template. axMCP is
       redesigned from the ground into these forms. Where every MCP tool is kept is rule 9.
-    - A sensitive app as a whole: a joined app takes the strictest flag of its parts.
+    - Protected as a whole (his answer of 2026-12-31, "Closed for good"; rule 11).
   - From the codebase
     - axChatCloud (`src/AxChatCloud`, the conversation window over Claude Code's stream) and axChatLocal
       (`src/AxChatLocal`, a local server, kept conversations, the model download), merged at layer e (item "axChat:
@@ -159,8 +176,8 @@ below opens it; the Ctrl+F and Ctrl+Shift+F keys of today's Apps menu go.
   - From the codebase: New (the AxWeb idea of 2026-10-23); the reading keys of axRead.
 - **C, axClipboard**: the history of what you copy
   - Core features: kept in the background; one key from anywhere brings a search over everything copied, newest
-    first; Enter pastes into the program you were in; a sensitive app, opened by the user.
-  - From the codebase: axClip (`src/AxClip`, the hotkey window), renamed.
+    first; Enter pastes into the program you were in; protected.
+  - From the codebase: axClipboard (`src/AxClipboard`, the hotkey window), renamed from axClip.
 - **D, axData**: data as tables
   - Core features: spreadsheets (CSV and the common sheet formats) read row by row and cell by cell, and changed;
     a database's tables and a query field (SQLite); a budget as one kind of sheet.
@@ -193,6 +210,7 @@ below opens it; the Ctrl+F and Ctrl+Shift+F keys of today's Apps menu go.
   - From the codebase: axHelp (`src/AxHelp`, a hotkey window over Claude Code today), rebuilt local (plan
     `local-help.md`); its Claude Code part goes, and a conversation with Claude is axAI's.
 - **I, axInbox**: every notification in one list
+  - Its first form, in 6: the requests of programs that wait for the user's answer. Protected, since it carries answers.
   - Core features: Windows' notifications and axKit's in one list, newest first, read, acted on, cleared.
   - From the codebase: New (the far-future "one list of notifications"); axKit's own events (`EventKind`).
 - **J, axJournal**: a dated journal
@@ -205,17 +223,18 @@ below opens it; the Ctrl+F and Ctrl+Shift+F keys of today's Apps menu go.
 - **L, axList**: lists from templates
   - Core features: a plain list to full task management, by template; one file per list, held whole while it is open
     (rules 6 and 7); sections inside a list, one level; lists filtered and sorted.
-  - From the codebase: axTask (`src/AxTask`, the item window), renamed.
+  - From the codebase: axList (`src/AxList`, the item window), renamed from axTask.
 - **M, axMail**: mail and messages from people
   - Core features: mail read and written; later messaging services, as each allows a client of one's own; every
     connection through axNetwork.
   - From the codebase: New (axMail and axMessage of the plan).
 - **N, axNetwork**: the one door to the network (above)
+  - Its first form, in 6: updates, the installers, sending reports, the model's download, and the list of connections.
   - From the codebase: New; the Outside call comments and `outside-calls.md`, the updater, the report sender.
 - **O, axOpen**: open what you had
   - Core features: one key from anywhere; the apps and programs, the recent files, the recent folders, each its own
     list on its own key, never one search filtered awkwardly (his caution).
-  - From the codebase: axStart (`src/AxStart`, the hotkey window), renamed; axRecent of the plan joins it.
+  - From the codebase: axOpen (`src/AxOpen`, the hotkey window), renamed from axStart; axRecent of the plan joins it.
 - **P, axPlan**: the calendar and the plan of the day
   - Core features: the days and their appointments; the free time in whole blocks; the plan of the day from
     axList's work.
@@ -227,8 +246,10 @@ below opens it; the Ctrl+F and Ctrl+Shift+F keys of today's Apps menu go.
 - **R, axRead**: read a file without changing it
   - Core features: every reading key of the editor, read-only, over a copy whose time it says (rule 6); the text taken out of a zip, a PDF, a Word document
     or a picture (the extraction tool).
-  - From the codebase: axPreview (`src/AxPreview`, the text editor shell), renamed.
+  - From the codebase: axRead (`src/AxRead`, the text editor shell), renamed from axPreview.
 - **S, axSettings**: every setting in one place
+  - Its first form, in 6: the forms of Settings and Permissions, and the encrypted record of the permissions and the
+    agreements given; axProcess joins it at layer e. Protected, the programs running included.
   - Core features: axKit's own settings; Windows' settings, Wi-Fi and Bluetooth first; the programs running, the
     services and the programs that start at sign-in.
   - From the codebase: axProcess (`src/AxProcess`) joins it; axKit's settings today in each window's Options.
@@ -237,20 +258,29 @@ below opens it; the Ctrl+F and Ctrl+Shift+F keys of today's Apps menu go.
     so first (rule 11).
   - From the codebase: axTerminal (`src/AxTerminal`), as it is.
 - **U, axUtilities**: small tools and your own scripts
+  - Its first form, in 6: axCalc's functions and axList's actions that run a program.
   - Core features: one list of small tools and scripts, each with a clear interface, run from the list or a key of
     the user's. A large collection of single-page utilities, each launched on its own: converters, number bases,
     simple math (2026-12-31, the maintainer's word: "axutilities should be plural ... the one place to try to gather extra little
     bits of useful thngs"); each can have an MCP of its own, configurable.
   - From the codebase: New (the plan's custom keys to scripts).
 - **V, axVault**: passwords, secrets and templates
-  - Core features: passwords and secrets kept encrypted; templates put in where the caret is; encrypted folders. One
+  - Core features: passwords and secrets kept encrypted; templates put in where the caret is; a folder of the user's files sealed as one file. One
     meaning per key for every entry (2026-12-31): Enter opens it, Ctrl+Enter copies its main value, Ctrl+N makes one,
-    Delete archives it; a second value has its own key. Sensitive as a whole.
+    Delete archives it; a second value has its own key. Protected as a whole.
   - From the codebase: axPass (`src/AxPass`) and axTemplate (`src/AxTemplate`), joined (item "axPass: axTemplate
     folds into axPass"), renamed.
 - **W, axWorkflow**: workflows
   - Core features: workflows as lists of steps, read and run; later found by the workflow discovery program.
-  - From the codebase: axAutomate (`src/AxAutomate`), renamed.
+  - Sections and filters as axList has them, the same shared list, so that the user groups and orders the workflows.
+  - An MCP of its own (the maintainer, 2026-12-31): one row a workflow, its name, what it does and what it takes. A
+    workflow is run by name, one at a time; its steps are never read or changed that way.
+  - Two switches, both off at first: *offered to axHelp*, which runs it by name, and *offered to AI*, a row of the MCP
+    that axAI can then give to an AI. Each workflow has them, and so has a section, for everything in it; a workflow's
+    own value wins, and an inherited one says which section it is from. Putting a workflow into a section that offers
+    says so. A workflow whose steps changed is off for both until the user turns it on again, in such a section too.
+  - Whoever starts it, a run stays inside the permissions of the windows it acts in (rule 4). Protected.
+  - From the codebase: axWorkflow (`src/AxWorkflow`), renamed from axAutomate.
 - **X, axXray**: look inside a window NVDA cannot read
   - Core features: a window's objects and what UI Automation sees of each; later, the screen parser that finds an
     inaccessible window's objects and acts on them.
@@ -262,7 +292,7 @@ below opens it; the Ctrl+F and Ctrl+Shift+F keys of today's Apps menu go.
 
 ## Retired, and out of the list
 
-- axCalc (`src/AxCalc`) is retired at layer e: no calculator app of axKit's own; its number bases and simple math
+- axCalc (`src/AxCalc`) is retired once axUtilities has all its functions, at layer e: no calculator app of axKit's own; its number bases and simple math
   become utilities of axUtilities (2026-12-31).
 - axAudio, an audio workshop, was considered and left out.
 - Not apps, so no letter: the rewrite key (its program chosen in axAI), axKit's own file and folder picker (a piece
