@@ -82,10 +82,15 @@ a question are all this.
 1. Entered on the line it was left on. The arrows, Home, End and the page keys are Windows' own; NVDA reads.
 2. Ctrl+Up and Ctrl+Down go by the whole line, with Shift by paragraph or heading.
 3. Down on the last line and Up on the first play the edge sound.
-4. A letter jumps to the next thing of its kind, with Shift to the one before: h a heading, 1 to 6 a heading of that
-   level, k a link, l a list. None there: a sound and "No next heading".
+4. A letter jumps to the next thing of its kind, with Shift to the one before, the same in every text: h a heading, 1 to
+   6 a heading of that level, k a link, l a list, i a list item, t a table, q a quote, p a paragraph. None there: a sound
+   and "No next heading". A conversation adds its own to these and changes none: y the user's messages, r each reply, c
+   each piece of a reply, e errors, w what the AI did with a tool, a the questions it asked, m marks the line, b the next
+   mark, Backspace back to the line before the jump. Where a line's number was on l, it is Shift+F12 alone.
 5. Every other typed character plays the wooden bonk and does nothing more, in every read-only text. F7 reads it whole.
-6. Selecting, copying and finding as in every text.
+6. Selecting and finding as in every text. **Ctrl+C with nothing selected copies the whole line the caret is on**,
+   however word wrap shows it; with a selection it copies that. Either way "Copied" and how it begins is said. Enter does
+   nothing in a conversation too: it no longer takes a line into the field.
 7. Where it grows, new lines go at the end and nothing is read again. The user's line stays theirs, also after the
    window was left and come back to. Feeding lines in is a piece of code of its own under the text.
 8. When old lines are let go, the user's line is not among them.
@@ -112,7 +117,8 @@ For: type or correct one short thing.
 For: write more than a line.
 
 1. Tab leaves it, but in an editor's window, where Tab types a tab.
-2. Moving as in the read-only text; a jump letter takes Ctrl with it, since a plain letter types.
+2. Moving by line, word and paragraph as in the read-only text. In axEdit alone Ctrl with a jump letter jumps; elsewhere
+   Ctrl with a letter is the window's (a chat's Ctrl+I, Ctrl+K and Ctrl+P among them).
 3. Down on the last line and Up on the first play the edge sound. A line break says "new line", behind a setting.
 4. Navigation mode is in axEdit alone. Elsewhere Ctrl+Space plays the edge sound.
 5. Nothing puts text in or moves the caret while the user types. Leaving, or something that arrives, loses nothing.
@@ -160,8 +166,12 @@ One component for information, for a question and for a form. In place of what t
 9. Several answers allowed: the list is a list with settings, and Ctrl+Enter sends.
 10. While something long runs it shows how far it is; Escape cancels it and says so.
 
-The Find box and the box that renames a row are no dialogs: Enter does their one thing (the assistant's). A chat's
-message field is none either: Enter sends there.
+A dialog opened from a dialog takes its place, and Escape goes back one step (the assistant's). An item's checks in a form
+are one list with settings; there is no check box by itself.
+
+**The small box** is no dialog: one field of one line, shown over the text or on the row, for Find, Go to line, a filter,
+renaming a row and typing a new row's name. Enter does its one thing, Escape closes it, and the user is back where they
+were (the assistant's). A chat's message field is no dialog either: Enter sends there.
 
 ### The queue
 
@@ -196,12 +206,63 @@ to the maintainer only by its name so far.
 4. Enter takes the row. Escape closes and nothing is done; the user is back where they were.
 5. Nothing found: "No commands match" and what was typed. Enter then says it again and closes nothing.
 6. The order of what is found is one rule, the same in every such list.
+7. Choosing a file or a folder is this piece as well: Enter on a folder goes into it (the assistant's; the place picker of
+   `plan.md`).
+
+## Windows
+
+Every window: a menu bar, one part or two, a status bar; a dialog takes the place of the parts while it is
+open. Ctrl+Tab goes to the next part, and Tab does too but in an editor's text. A window come back to is where it was left.
+F6 goes to what waits, F9 says the status, F1 lists the commands. A window adds nothing inside its parts.
+
+- **Conversation** (axAI, axTerminal): the read-only text that grows, and the field under it, where it starts. Enter sends,
+  Shift+Enter makes a new line, Escape in the text goes to the field.
+- **Editor** (axEdit; axRead, read-only): one text, where it starts.
+- **Navigator** (axFile, axList, axVault, axSettings and others): a list in levels and nothing beside it, in every app.
+  Right goes in, Left and Backspace go out, Enter opens the row, F8 reads its details as information. At the top Left
+  plays the edge sound, and Ctrl+Tab does everywhere in it. axFile's address field is a small box opened by its key, and
+  its Ctrl+Space, which adds a bookmark, stays: a list has no modes.
+- **Hotkey window** (axOpen, axClipboard): the field with a list under it and nothing else. Escape hides it, and the user is
+  back in the program they came from. Listening for the key is a service beside it.
+
+## Unlocking
+
+One form wherever something encrypted is opened (the maintainer: "a single form with the password getting focus and then a
+list of buttons for the various options. ctrl+enter has a default that is set in settings"): the password, where the
+cursor is; then the ways to unlock as a list of answers, for this once, for a time, for the session. Enter on one unlocks
+in that way. Ctrl+Enter unlocks in the way chosen in the settings.
+
+## The keys can be changed by the user
+
+The maintainer: "some configurable key mapping that a user can tweak ... super simple to have loaded from a file ... so we
+are just setting a default configuration". The table of keys is the default. One file of the user's own holds only what
+they changed, a line for each: the command and its key. It is read as an app starts (the rest of this section is the
+assistant's).
+
+1. A line that cannot be read, names no command, or gives a key that is taken where both are heard changes nothing: the
+   default stands, and the app says once which line and why.
+2. F1, the menus and the guides' own lists of keys show the keys as they are, never the defaults.
+3. Not changeable, since safety or finding the way out rests on them: Enter, Ctrl+Enter, Escape, Tab, F1, F6, Alt+F1,
+   Alt+Shift+F1, Alt+F4, and the gesture of a grave alert.
+4. No program, AI or workflow writes the file through axKit.
 
 ## The sounds
 
 Asked by the maintainer: "a distinctive noise for each form element" and "a sound for info, choice dialog, and form".
-Each is chosen by their ear before it is built; the kinds join the closed list of events (`events.md`) with the
-contracts.
+Chosen by their ear on 2026-12-31 ("it is good"), as the calls of `WaveTone` below; the kinds join the closed list of
+events (`events.md`) with the contracts.
+
+| Heard on | Sound |
+| --- | --- |
+| Button | Notes 0.4 988:35 |
+| List | Notes 0.4 880:20 740:20 622:20 523:35 |
+| List with settings | Notes 0.4 880:20 740:20 622:20 523:20 1047:40 |
+| Read-only text | Notes 0.4 294:95 |
+| Field of one line | Notes 0.35 698:95 |
+| Text of several lines | Notes 0.35 698:45 0:18 698:60 |
+| A dialog of information | Notes 0.35 523.25:80 659.25:150 |
+| A question | Notes 0.35 523.25:70 659.25:70 987.77:150 |
+| A form | Notes 0.35 392:55 523.25:55 659.25:55 783.99:160 |
 
 1. Each primitive that Tab reaches has a sound: button, list, list with settings, read-only text, field of one line, text
    of several lines. It is heard at each landing, inside a form too, so it is very short.
@@ -226,5 +287,7 @@ short and with a long text, and that a key pressed meanwhile stops them.
 | AX-7.11 | a button has no sound, a form's controls are silent between them | each has its sound |
 | AX-8.6 | a field of one line has no edge | Up and Down play the edge sound |
 | AX-8.10, the two modes | navigation mode in every field of several lines but a message field | in axEdit alone |
+| AX-8.3, the conversation's letters | i, t, q, k, l, o, s of its own | the standard letters, and y, r, c, e, w, a, m, b |
+| the item window | a second part beside the list | one list |
 | AX-8.16 | ", selected" ends the row | name, state, details |
 | AX-9, AX-10.2 | an unavailable command is passed over and left out | it is there and says why |
