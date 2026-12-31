@@ -1,4 +1,4 @@
-# axJSON, the app
+# axJSON, the window
 
 The window side of axJSON: an `EditorApp` record for the bundle's text editor shell (`src/AxKit.Forms/TextEditorForm`), the key table and the texts. The pure code (the JSON outline, the formatter, the options, the moves and their words) is `src/AxJSON.Core`, with its own `CLAUDE.md`. The spec is `docs/axJSON/SPEC.md` ("SPEC.md" below); the guide `docs/axJSON/user-guide.md` is embedded by `AxJSON.csproj`; the manual test plan is `docs/axJSON/nvda-test-plan.md`. The bundle rules are in the root `CLAUDE.md`.
 

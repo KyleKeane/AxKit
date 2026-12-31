@@ -18,9 +18,10 @@ public static class AxDownKeys
     public const Keys HeadingShallower = Keys.Alt | Keys.Shift | Keys.Left;
 
     // The moves (SPEC.md AD-12.7, the maintainer's rules of 2026-11-30): Alt with an arrow acts on the unit,
-    // the logical line, or the list item for Right and Left; Alt+Shift with Up and Down on its parent, the heading
-    // section (Alt+Shift with Right and Left stay a heading's level, above); Alt with Page Up and Page Down moves the
-    // line to its section's top or bottom, Alt+Shift with them the section first or last among its own.
+    // the logical line, or for Right and Left the line's unit one level in or out, a plain line, a list item or a heading
+    // with its section (2026-12-30); Alt+Shift with Up and Down on its parent, the heading section (Alt+Shift with Right
+    // and Left stay the one line's heading level, above); Alt with Page Up and Page Down moves the line to its section's
+    // top or bottom, Alt+Shift with them the section first or last among its own.
     public const Keys LineUp = Keys.Alt | Keys.Up;
     public const Keys LineDown = Keys.Alt | Keys.Down;
     public const Keys SectionUp = Keys.Alt | Keys.Shift | Keys.Up;
@@ -29,8 +30,8 @@ public static class AxDownKeys
     public const Keys LineToSectionBottom = Keys.Alt | Keys.PageDown;
     public const Keys SectionFirst = Keys.Alt | Keys.Shift | Keys.PageUp;
     public const Keys SectionLast = Keys.Alt | Keys.Shift | Keys.PageDown;
-    public const Keys ListItemDeeper = Keys.Alt | Keys.Right;
-    public const Keys ListItemShallower = Keys.Alt | Keys.Left;
+    public const Keys UnitDeeper = Keys.Alt | Keys.Right;
+    public const Keys UnitShallower = Keys.Alt | Keys.Left;
 
     /// <summary>
     /// Every key of the window with its name, for the collision test, made from the window's own record

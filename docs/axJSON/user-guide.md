@@ -4,7 +4,7 @@ axJSON is a small editor for JSON files, part of axKit, made for working with a 
 
 ## Install
 
-axKit installs all its apps at once; see the axKit guide (Help, About, axKit guide). axJSON is "axKit axJSON" in the Start menu, `axJSON` in a console, and "Open with" for `.json` files in File Explorer.
+axJSON is part of axKit. Installing axKit (see the axKit guide: Help, About, axKit guide) gives you a Start menu entry `axKit axJSON` and a console command `axJSON`. Any axKit window starts one too: Alt+K, Apps, axJSON. axKit installs all its apps at once, and axJSON is also under "Open with" for `.json` files in File Explorer.
 
 ## Start
 
@@ -107,7 +107,7 @@ axJSON remembers the font, the text size, Say line numbers, the recent files and
 
 ## Updates
 
-New versions of axKit are published on GitHub, and every app of axKit updates together. When axJSON starts, it asks GitHub once whether there is a newer one; if there is, a notice opens with four buttons. I accept all terms, install and restart downloads and installs the new version, then closes axJSON (asking first about unsaved changes) and starts the new version on the same file; I accept all terms, install and close installs it and closes without starting it again. Later, the answer of Enter and of Escape, keeps the version you have, so one Enter never installs, and Help, Update to axKit n offers it until you take it. Help, Check for updates asks at any time. Help, About, Version names the version you have and the latest release on GitHub.
+One update brings every app of axKit up to date. axJSON asks for a newer axKit when it starts, unless Options, Check for updates at start is off (one switch for every app; the Microsoft Store's copy has none, since the Store updates it), and offers it in a notice where Enter and Escape keep the version you have; Help, Check for updates asks at any time. I accept all terms, install and restart, in that notice, closes axJSON (asking first about unsaved changes) and starts the new version on the same file.
 
 ## If something goes wrong
 
@@ -116,8 +116,8 @@ New versions of axKit are published on GitHub, and every app of axKit updates to
 
 ## About axJSON
 
-axJSON is part of axKit, made by Dr. Kyle Keane, www.kylekeane.com. It is free software under the GNU AGPL 3 (the `LICENSE` file next to the program), with the terms in `NOTICE.md` (Help, About, Licence): use it, study it, change it and share it; a changed version that is shared gives its source under the same licence and carries a name of its own.
+axJSON is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), free software under the GNU AGPL 3. Help, About names the version, and its Licence has the terms (`NOTICE.md`).
 
 ## Disclaimer
 
-axJSON is provided "as is" and "as available", without warranty of any kind, express or implied, including but not limited to the implied warranties of merchantability, fitness for a particular purpose, title and non-infringement. The developer has no obligation to provide support, maintenance, updates or corrections. To the fullest extent permitted by law, the developer is not liable for any claim, damages or other liability, whether in contract, tort or otherwise, arising from or in connection with the software or its use, including loss of data or work. You use axJSON at your own risk.
+axJSON comes with no warranty of any kind, and you use it at your own risk; the full disclaimer is in `NOTICE.md` (Help, About, Licence). axJSON writes a file only when you save it; Format repairs what it names and drops comments, and one Ctrl+Z takes it back. Keep a copy of what matters.

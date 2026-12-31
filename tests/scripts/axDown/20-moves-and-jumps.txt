@@ -1,6 +1,7 @@
 # Workflow: Move lines, heading sections and list items, and jump by heading, section and paragraph
 # axDown, docs/axDown/SPEC.md AD-12.7 and AD-2.3b (batch K2, the maintainer's rules of 2026-11-30): Alt with an arrow
-# acts on the unit, the line or the list item; Alt+Shift on its parent, the heading section; Alt with Page Up or Page
+# acts on the unit, the line, and with Right or Left a plain line, a list item or a heading with its section (AD-D11,
+# 2026-12-30); Alt+Shift on its parent, the heading section; Alt with Page Up or Page
 # Down to the parent's edge. Ctrl+Shift+Up and Down go by heading, Ctrl+Page Up and Down to the heading section's first
 # and last line, Ctrl+P and Ctrl+Shift+P by paragraph. Every move one undo step and one sentence.
 file moves.md # Notes\n\n## Alpha\n\nalpha one\nalpha two\nalpha three\n\n### Alpha deeper\n\ndeep text\n\n## Beta\n\nbeta text\n\n## Lists\n\n- one\n- two\n- three\n\n```\n# not a heading\n```\n\nlast line
@@ -80,6 +81,68 @@ expect focus {"name":"moves.md","role":"Text","value":"  - two"}
 keys alt+left
 expect said ! Level 1
 expect focus {"name":"moves.md","role":"Text","value":"- two"}
+# Check: The same keys take a heading's section one level deeper
+# AD-12.7, AD-D11 (2026-12-30): Alt+Right on Alpha takes Alpha and the level 3 heading in its section one level
+# deeper; Shift+Alt+Right would change Alpha alone. docs/axDown/nvda-test-plan.md, section 10c. Checks of this goal,
+# not goals of their own, so that the goals of this script stay those its task was confirmed with.
+keys f12
+type 3
+keys enter
+keys alt+right
+expect said ! Section at heading 3
+expect focus {"name":"moves.md","role":"Text","value":"### Alpha"}
+# Check: The heading in its section went one level deeper with it
+keys ctrl+shift+down
+expect said ! Alpha deeper, heading level 4
+# Check: One Undo takes the whole section back
+keys ctrl+z
+expect said ! Undone
+keys ctrl+home ctrl+shift+down ctrl+shift+down
+expect said ! Alpha deeper, heading level 3
+# Check: A heading of level 1 goes no shallower
+keys ctrl+home
+said
+keys alt+left
+expect said ♪ Edge
+expect said ! Heading 1: nothing changed
+# Check: Alt+Left makes a list item of the first level a plain line
+# On "- one", a blank line above it: its marker goes.
+keys f12
+type 19
+keys enter
+keys alt+left
+expect said ! Plain line
+expect focus {"name":"moves.md","role":"Text","value":"one"}
+# Check: One Undo brings the item back
+keys ctrl+z
+expect said ! Undone
+expect focus {"name":"moves.md","role":"Text","value":"- one"}
+# Check: An item right under another stays, since its words would join that item
+keys f12
+type 20
+keys enter
+said
+keys alt+left
+expect said ♪ Edge
+expect said ! It would read as the words of the item above it: nothing changed
+# Check: Alt+Right makes a plain line a list item
+# The last line, after a code block: a dash and a space.
+keys ctrl+end
+keys alt+right
+expect said ! List item
+expect focus {"name":"moves.md","role":"Text","value":"- last line"}
+# Check: Alt+Left makes it a plain line again
+keys alt+left
+expect said ! Plain line
+expect focus {"name":"moves.md","role":"Text","value":"last line"}
+# Check: A line of code stays as it is
+keys f12
+type 24
+keys enter
+said
+keys alt+right
+expect said ♪ Edge
+expect said ! On a line of code: nothing changed
 
 # Goal: Go to the end and the start of a heading section
 # Ctrl+Page Down from Alpha: the end of its last line with text, its level 3 heading's text included; Ctrl+Page Up

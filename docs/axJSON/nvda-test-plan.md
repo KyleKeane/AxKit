@@ -2,7 +2,7 @@
 
 The files for this plan are in `manual_tests/axJSON`, made and reset by `.\manual_tests\prepare.ps1 axjson`; its `_main.md` says which folder or file each section uses.
 
-Manual checks with NVDA running, against `docs/axJSON/SPEC.md`. axJSON is the editor shell axDown is, so
+Run with NVDA before a release, after `.\run.ps1 -App json`. Every step says what NVDA should read; a step that reads differently is a defect. The specification is `docs/axJSON/SPEC.md` (AJ-n.m). axJSON is the editor shell axDown is, so
 `docs/axDown/nvda-test-plan.md` sections 1 to 7 (start, reading and writing, files, find and go to line, text size,
 menus, updates) apply as they are, with "axJSON" for "axDown" and `settings.json` for the files; run them once on
 axJSON after a change to the shell. What follows is axJSON's own. Prepare `settings.json`:

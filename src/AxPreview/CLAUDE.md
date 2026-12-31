@@ -1,4 +1,4 @@
-# axPreview, the app side
+# axPreview, the window
 
 axPreview has no window of its own: it is the text editor shell (`src/AxKit.Forms/TextEditorForm`) in its read-only mode, with what differs as data (`EditorApp` with `ReadOnly` and `Refuse`). This folder holds that data, the key table and the texts. The pure code (`TextSniff`) is `src/AxPreview.Core`, with its own `CLAUDE.md`. The spec is `docs/axPreview/SPEC.md` ("SPEC.md" below); the guide `docs/axPreview/user-guide.md` is embedded by `AxPreview.csproj` for Help → User guide; the manual test plan is `docs/axPreview/nvda-test-plan.md`. The bundle rules are in the root `CLAUDE.md`.
 
@@ -24,7 +24,7 @@ dotnet build AxKit.sln
 2. No second window: the notices are the shell's; the Windows file and font pickers are the only separate windows.
 3. Run the `accessibility-review` skill on a change to the shell's read-only mode before it is pushed, and hear it with NVDA following the test plan at the time `docs/axKit/process.json` gives.
 
-## Gotchas already learned
+## Gotchas
 
 - A read-only `TextBox` paints itself in the control colour unless its `BackColor` and `ForeColor` are set to the window's; the shell sets them in read-only mode.
 - `l` is a plain letter: the shell takes it only while the text has the focus, so that the Go to line field still accepts it.

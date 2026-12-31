@@ -6,6 +6,7 @@
 - axKit: AI help reads only in Claude's working folder and the folders you allowed; a lasting yes once given in that folder's own Claude Code no longer widens it.
 - axKit: the log of axKit Tools names the program that called, and any path in a call's words, by its kind and the length of its name, like every other log; the full names only while Options, Developer, Detailed log is on.
 - axDown: Ctrl+Enter adds where you are: on a list item the next item of its list, numbered on; elsewhere a new heading of your section's level after the section. Save stays on Ctrl+S.
+- axDown: Alt+Right and Alt+Left act on what your line is: on a heading they take its whole section a level deeper or shallower; Alt+Right turns a plain or blank line into an item of the list above it, and Alt+Left turns an item of the first level back into a plain line.
 - axDown, axJSON, axPreview: Shift+F12 says the line you are on, "Line 12 of 40", and Options, Text, Say line numbers (off at first) says the line's number each time you move to another line.
 - axKit: the user guides say About, Updates and the disclaimer in the same words in every app, the full legal text staying in Help, About, Licence; axFile, axMedia, axProcess and axTemplate's guides gain their Filter and sort section, and axStart's its disclaimer.
 - For developers: twelve files that only the window-check runner uses moved out of the program into tools/AxAutomate, about 195 KB less in the published axKit.

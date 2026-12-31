@@ -78,6 +78,7 @@
   ordered sibling it takes under it 1; Alt+Left moves the lines after it under its old parent by its marker's width
   less the parent's, so that they read under it); the line moves carry a setext heading's underline with its words, and
   a line passes a setext heading with the blank line above it where alone it would join the heading's words.
+  `Depth`: Alt+Right and Left by the line (AD-D11), its own check for a section.
   Each move reads its text once with `MarkdownBlocks.Read` and hands that reading to the check.
   Tested in `MarkdownMoveTests`, with generated nested lists that put a tab in every place one can take and numbers
   of one to three digits, every Alt+Left among them (the lines after the item under its old parent checked

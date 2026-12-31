@@ -2,7 +2,7 @@
 
 The files for this plan are in `manual_tests/axDown`, made and reset by `.\manual_tests\prepare.ps1 axdown`; its `_main.md` says which folder or file each section uses.
 
-Manual checks with NVDA running, against `docs/axDown/SPEC.md`. Run the sections a change touches before a release;
+Run with NVDA before a release, after `.\run.ps1 -App down`. Every step says what NVDA should read; a step that reads differently is a defect. The specification is `docs/axDown/SPEC.md` (AD-n.m). Run the sections a change touches before a release;
 run all of them before a release that changes the window. Prepare a folder with `plain.txt` (UTF-8, no
 mark, CRLF), `bom.md` (UTF-8 with a mark, LF), `wide.txt` (UTF-16 LE), `ansi.txt` (Windows-1252 with an accented
 letter), and a `long.md` with headings and lines longer than the window.
@@ -255,7 +255,7 @@ On a copy of `manual_tests/axDown/_main.md`, or any Markdown file with headings 
    and Down show the level 3 heading went with it; in the level 3 section with no other of its level,
    Shift+Alt+Down: "The last of its level here: nothing moved". Shift+Alt+Page Up: "Moved first, above the heading ...".
 4. On the second item of a list, Alt+Right: "Level 2", the item indented under the first; Alt+Left: "Level 1". On a
-   plain line Alt+Right: "Not a list item: nothing changed".
+   plain line Alt+Left: the edge sound and "Plain line: nothing changed" (Alt+Right there, section 10c).
 5. Ctrl+Space, then Alt+Down: the edge sound and "Navigation mode: press Ctrl+Space to edit"; nothing moves.
 5a. The second look at K2 (2026-12-01). Select two lines with Shift+Down and press Alt+Up: the same two lines are
    still selected after the move, NVDA reading the selection as it does after a key; with the selection made upward
@@ -292,6 +292,28 @@ On a copy of `manual_tests/axDown/_main.md`, or any Markdown file with headings 
 5. Ctrl+Z after any of them: "Undone", the whole change gone in one step. Ctrl+S still saves: "Saved".
 6. Ctrl+Space, then Ctrl+Enter: the edge sound and "Navigation mode: press Ctrl+Space to edit"; nothing changed.
 7. By ear, the maintainer's: the two sentences, and whether the caret lands where he wants to type.
+
+## 10c. A level in or out (SPEC.md AD-12.7, AD-D11, 2026-12-30)
+
+On a copy of `manual_tests/axDown/_main.md`, or any Markdown file with headings of three levels and a list; the
+automated part is in `tests/scripts/axDown/20-moves-and-jumps.txt`.
+
+1. On a level 2 heading with a level 3 heading under it, Alt+Right: "Section at heading 3"; Ctrl+Shift+Down and
+   Ctrl+Shift+Up read both headings one level deeper. Alt+Left: "Section at heading 2", both back. Ctrl+Z after one:
+   "Undone", every heading of the section back in one step.
+2. On a level 1 heading, Alt+Left: the edge sound and "Heading 1: nothing changed". In a section with a level 6
+   heading in it, Alt+Right: the edge sound and "A heading of level 6 in the section: nothing changed".
+3. Shift+Alt+Right on the level 2 heading: "Heading 3", the heading alone, the one under it as it was.
+4. On a plain line after a bulleted list and a blank line, Alt+Right: "List item", the line now an item of that list,
+   the caret where it was in the words; on a blank line after a numbered list, the next number, the caret after it;
+   after a task "- [x]", a new task's "- [ ] ".
+5. On an item of the first level with an item nested under it and a blank line above it, Alt+Left: "Plain line", the
+   marker gone and the nested item now of the first level. On the middle item of a list with no blank lines,
+   Alt+Left: the edge sound and "It would read as the words of the item above it: nothing changed".
+6. On a line in a fenced code block, Alt+Right: the edge sound and "On a line of code: nothing changed"; in a table:
+   "In a table: nothing changed".
+7. By ear, the maintainer's: the four sentences, and whether the menu names List item deeper and List item shallower
+   should become Deeper and Shallower.
 
 ## 11. Templates (SPEC.md AD-13, 2026-11-23)
 

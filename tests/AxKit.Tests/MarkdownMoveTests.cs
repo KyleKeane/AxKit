@@ -857,4 +857,160 @@ public sealed class MarkdownMoveTests
         Assert.Equal("Moved below the heading Two", section.Said);
         Assert.Equal("Two\n---\ntwo\n\nOne\n---\none", Apply(sections, section));
     }
+
+    // ---- the unit's depth, Alt+Right and Alt+Left (2026-12-30) ----
+
+    [Fact]
+    public void Alt_Right_on_a_heading_takes_its_whole_section_one_level_deeper()
+    {
+        var text = "# A\n\n## B\n\ntext\n\n### C\n\n## D";
+        var caret = text.IndexOf('B');
+        var change = MarkdownMove.Depth(text, caret, deeper: true);
+        Assert.Equal("# A\n\n### B\n\ntext\n\n#### C\n\n## D", Apply(text, change));
+        Assert.Equal(MarkdownMove.SectionAt(3), change.Said);
+        Assert.False(change.Edge);
+        // The caret stays on the B, one number sign further on.
+        Assert.Equal(caret + 1, change.Caret);
+        var back = MarkdownMove.Depth(Apply(text, change), change.Caret, deeper: false);
+        Assert.Equal(text, Apply(Apply(text, change), back));
+        Assert.Equal(MarkdownMove.SectionAt(2), back.Said);
+    }
+
+    [Fact]
+    public void Alt_Left_on_a_heading_takes_its_section_shallower_and_the_ends_play_the_edge()
+    {
+        var text = "# A\n## B\n### C\n#### D";
+        Assert.Equal("# A\n# B\n## C\n### D", Apply(text, MarkdownMove.Depth(text, text.IndexOf('B'), deeper: false)));
+        var top = MarkdownMove.Depth(text, 0, deeper: false);
+        Assert.True(top.Edge);
+        Assert.Equal(MarkdownMove.HeadingOneEdge, top.Said);
+        Assert.Equal(string.Empty, top.Text);
+        // A heading of level 6 anywhere in the section: no heading goes deeper.
+        var deep = "## A\n###### Z\n## B";
+        var refused = MarkdownMove.Depth(deep, 0, deeper: true);
+        Assert.True(refused.Edge);
+        Assert.Equal(MarkdownMove.DeepestHeadingEdge, refused.Said);
+        // Beside it, B's own section goes deeper.
+        Assert.Equal("## A\n###### Z\n### B", Apply(deep, MarkdownMove.Depth(deep, deep.IndexOf('B'), deeper: true)));
+    }
+
+    [Fact]
+    public void An_underlined_heading_changes_its_underline_and_level_3_is_written_with_number_signs()
+    {
+        var text = "Title\n=====\n\nSub #\n---\n\ntext";
+        var change = MarkdownMove.Depth(text, text.IndexOf("====", StringComparison.Ordinal), deeper: true);
+        Assert.Equal("Title\n-----\n\n### Sub \\#\n\ntext", Apply(text, change));
+        Assert.Equal(MarkdownMove.SectionAt(2), change.Said);
+        var back = "Title\n-----\n\ntext";
+        Assert.Equal("Title\n=====\n\ntext", Apply(back, MarkdownMove.Depth(back, 0, deeper: false)));
+        // On the heading of level 2 itself, the caret stays in its words.
+        var sub = "Sub\n---\nx";
+        var made = MarkdownMove.Depth(sub, 1, deeper: true);
+        Assert.Equal("### Sub\nx", Apply(sub, made));
+        Assert.Equal("### S".Length, made.Caret);
+    }
+
+    [Fact]
+    public void Alt_Left_on_an_item_of_the_first_level_makes_it_a_plain_line()
+    {
+        var text = "- a\n  - b\n    - c";
+        var change = MarkdownMove.Depth(text, text.IndexOf('a'), deeper: false);
+        Assert.Equal("a\n- b\n  - c", Apply(text, change));
+        Assert.Equal(MarkdownMove.PlainLineMade, change.Said);
+        Assert.Equal(0, change.Caret);
+        // Its ordered items come out with it, a list of their own after its words; a wider marker's lines by its width.
+        var ordered = "1. a\n   1. b\n   2. c\n      more";
+        Assert.Equal("a\n1. b\n2. c\n   more", Apply(ordered, MarkdownMove.Depth(ordered, 3, deeper: false)));
+        // Between two items it would be the words of the one above.
+        var middle = "- a\n- b\n- c";
+        Assert.Equal(MarkdownMove.JoinsItemAboveEdge, MarkdownMove.Depth(middle, middle.IndexOf('b'), deeper: false).Said);
+        // "2." right after a paragraph's line is no item: refused.
+        var numbered = "1. a\n2. b";
+        var refused = MarkdownMove.Depth(numbered, 3, deeper: false);
+        Assert.True(refused.Edge);
+        Assert.Equal("Line 2 would read as the words above it: nothing changed", refused.Said);
+        // A deeper item goes one level out as before.
+        var nested = "- a\n  - b";
+        Assert.Equal("Level 1", MarkdownMove.Depth(nested, nested.IndexOf('b'), deeper: false).Said);
+    }
+
+    [Fact]
+    public void Alt_Right_on_a_plain_or_blank_line_makes_a_list_item_of_the_list_above()
+    {
+        var plain = MarkdownMove.Depth("text", 0, deeper: true);
+        Assert.Equal("- text", Apply("text", plain));
+        Assert.Equal(MarkdownMove.ListItemMade, plain.Said);
+        Assert.Equal(2, plain.Caret);
+        var blank = MarkdownMove.Depth("# H\n\n", 5, deeper: true);
+        Assert.Equal("# H\n\n- ", Apply("# H\n\n", blank));
+        Assert.Equal(7, blank.Caret);
+        Assert.Equal("1. a\n\n2. b", Apply("1. a\n\nb", MarkdownMove.Depth("1. a\n\nb", 6, deeper: true)));
+        Assert.Equal("1. a\n2. ", Apply("1. a\n", MarkdownMove.Depth("1. a\n", 5, deeper: true)));
+        Assert.Equal("* [x] a\n\n* [ ] b", Apply("* [x] a\n\nb", MarkdownMove.Depth("* [x] a\n\nb", 9, deeper: true)));
+        // The rest of its paragraph comes into the item as its words.
+        Assert.Equal("- one\ntwo", Apply("one\ntwo", MarkdownMove.Depth("one\ntwo", 0, deeper: true)));
+        // Alt+Left on a plain line: nothing to leave.
+        var left = MarkdownMove.Depth("text", 0, deeper: false);
+        Assert.True(left.Edge);
+        Assert.Equal(MarkdownMove.PlainLineEdge, left.Said);
+    }
+
+    [Fact]
+    public void Code_the_front_matter_a_table_and_a_quote_stay_as_they_are()
+    {
+        var code = "```\n# code\n```";
+        Assert.Equal(MarkdownMove.CodeEdge, MarkdownMove.Depth(code, 5, deeper: true).Said);
+        var front = "---\ntitle: x\n---\n\ntext";
+        Assert.Equal(MarkdownMove.FrontMatterEdge, MarkdownMove.Depth(front, 5, deeper: true).Said);
+        var table = "| a | b |\n| --- | --- |\n| 1 | 2 |";
+        var row = MarkdownMove.Depth(table, table.IndexOf('1'), deeper: true);
+        Assert.True(row.Edge);
+        Assert.Equal(MarkdownMove.TableEdge, row.Said);
+        Assert.Equal(MarkdownMove.QuoteEdge, MarkdownMove.Depth("> words", 3, deeper: true).Said);
+        Assert.Equal(MarkdownMove.CommentEdge, MarkdownMove.Depth("<!--\nnote\n-->", 6, deeper: true).Said);
+    }
+
+    [Fact]
+    public void Every_line_of_a_mixed_text_takes_either_key_and_a_change_reads_back()
+    {
+        // Every line, both ways: an edge changes nothing; a change of a heading's section goes back with the other key.
+        var text = "---\ntitle: x\n---\n\nIntro\n=====\n\nwords\nmore words\n\n- a\n  - [ ] b\n    text\n\n1. one\n\n## Two\n\n> quote\n\n```\ncode\n```\n\n| a |\n| - |\n| 1 |\n\n### Three ###\n\nSub\n---\n\n<!-- c -->\n";
+        var starts = MarkdownMoveLineStarts(text);
+        foreach (var start in starts)
+        {
+            foreach (var deeper in new[] { true, false })
+            {
+                var change = MarkdownMove.Depth(text, start, deeper);
+                if (change.Edge)
+                {
+                    Assert.Equal((0, string.Empty), (change.Length, change.Text));
+                    continue;
+                }
+
+                Assert.InRange(change.Caret, 0, Apply(text, change).Length);
+                // A deeper section ends where it ended, so the other key takes it back; an underlined heading written with
+                // number signs stays so, and a shallower one takes the sections after it of its new level under it, as a
+                // list item does its siblings.
+                var after = Apply(text, change);
+                if (deeper && change.Said.StartsWith("Section at", StringComparison.Ordinal) && after.Count(c => c == '\n') == text.Count(c => c == '\n'))
+                {
+                    Assert.Equal(text, Apply(after, MarkdownMove.Depth(after, change.Caret, deeper: false)));
+                }
+            }
+        }
+    }
+
+    private static List<int> MarkdownMoveLineStarts(string text)
+    {
+        var starts = new List<int> { 0 };
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (text[i] == '\n')
+            {
+                starts.Add(i + 1);
+            }
+        }
+
+        return starts;
+    }
 }

@@ -351,7 +351,7 @@ then. Afterwards, spoken through one UI Automation notification on the editor (A
 after Save as); "Reloaded, <name> changed on disk" and "<name> changed on disk; Save will ask" on coming back to the window, "Reloaded" after Reload and lose mine (AD-3.6); "Not found" (find); "Line n of m" after Go to line, or "Not a line number", and after Say the line number (AD-2.9); "Line n", while Say line numbers is on, after a key that took the caret to another line, not interrupting (AD-2.9); "Word wrap, checked" / "Word wrap, not checked"; "Say line numbers, checked" / "Say line numbers, not checked"; "Undone", "Redone", "Nothing to undo", "Nothing to redo" (AD-2.5); "Text size n"; "No file yet" (Show current file in on Untitled);
 "Install, heading level 2" after a heading jump, "No next heading" / "No previous heading" when there is none;
 a template's name and "inserted", "Link inserted" (AD-13); "List item added" and "Section added, heading 2" after Ctrl+Enter, and before the first heading the edge sound alone (AD-12.8); the format commands' sentences, "Heading 2", "No heading", "Bold on", "Bold off", "List item on, 3 lines" and their like (AD-12);
-the moves' sentences, "Moved below line 12", "2 lines moved above line 4", "Moved below the heading Results", "Moved first, above the heading Install", "Moved to the top of the section Notes", "Level 2", and where nothing moves, after the edge sound, "The first line: nothing moved", "The last of its level here: nothing moved", "Not a list item: nothing changed" and their like (AD-12.7);
+the moves' sentences, "Moved below line 12", "2 lines moved above line 4", "Moved below the heading Results", "Moved first, above the heading Install", "Moved to the top of the section Notes", "Level 2", "List item", "Plain line", "Section at heading 3", and where nothing moves, after the edge sound, "The first line: nothing moved", "The last of its level here: nothing moved", "Plain line: nothing changed" and their like (AD-12.7);
 a paragraph's first line after Ctrl+P, "No next paragraph", and the heading or the line Ctrl+Page Up and Ctrl+Page Down reach (AD-2.3b);
 "Navigation mode" / "Edit mode" on Ctrl+Space, and "Navigation mode: press Ctrl+Space to edit", after the edge sound, for a menu command that would change the text in navigation mode (AD-5.3);
 after Copy or Cut of selected text, the word and how the text begins, "Copied: The quick brown fox, and 40 more words.", "Cut: one two." (bundle AX-7.3d). Opening a file speaks nothing of its own: the focus arrives in the editor and NVDA reads
@@ -496,7 +496,35 @@ and his ear (AD-12.6).
     closing lines: "Moved to the bottom of the front matter", "Moved to the top of the comment".
   - **Shift+Alt+Page Up** and **Shift+Alt+Page Down** move the heading section first or last among the sections of
     its level under the same parent: "Moved first, above the heading Install", "Moved last, below the heading Notes".
-  - **Alt+Right** puts the list item the caret is on under the item above it at its level, indented to where that
+  - **Alt+Right** and **Alt+Left** take the unit of the caret's line one level in or out, by what the line is
+    (AD-D11; `MarkdownMove.Depth`), one undo step and one sentence each:
+    - On a heading's line (a setext heading's underline among them), the heading and every heading of its section
+      (up to the next heading of its level or a higher one) one level deeper or shallower: one number sign more or
+      fewer; an underlined heading of level 1 or 2 changes its underline's character, and one of level 2 made deeper
+      is written with number signs, its words on one line and the underline gone, as Shift+Alt+Right writes it. Said
+      "Section at heading 3", the heading's new level. Where a heading of the section is at level 6, Alt+Right changes
+      nothing, "A heading of level 6 in the section: nothing changed"; on a heading of level 1, Alt+Left, "Heading 1:
+      nothing changed"; both with the edge sound. A shallower section takes the sections after it of its new level
+      under it, as Alt+Left on a list item takes its siblings. Shift+Alt+Right and Shift+Alt+Left still change the
+      one line's level alone (AD-12.5).
+    - On a list item, the item's level, below. Alt+Left on an item of the first level makes it a plain line: its
+      marker and the blanks after it go, and every line under it comes out with it by as many columns, its own items
+      one level shallower, "Plain line". The items after it at its level stay, a list of their own after it. Where
+      its words would join the item above it ("- a", "- b", "- c", Alt+Left on b: no blank line between them), "It
+      would read as the words of the item above it: nothing changed"; where an item after it would no longer read as
+      one ("1. a", "2. b", Alt+Left on a: "2." cannot start a list after a paragraph's line), the reason, as for
+      every move.
+    - On a plain line or a blank one, Alt+Right makes it a list item of the first level: the marker of the item of the
+      first level the nearest line with text above it is in, when it is in one (the same bullet, an ordered list's
+      next number, an unchecked box after a task's marker), at that item's indentation; else "- ". The line's own
+      blanks in front give way to the marker, the caret keeps its place in the words, or stands after the marker on
+      a blank line, and the lines of its paragraph after it become the item's words. Said "List item". Where it
+      would not read as an item (an empty item or "2." right after a paragraph's line), the reason. Alt+Left on a
+      plain line: "Plain line: nothing changed", with the edge sound.
+    - On a line of code, the front matter, a comment, a table or a block quote nothing changes, with the edge sound:
+      "On a line of code: nothing changed", "In the front matter: ...", "In a comment: ...", "In a table: ...", "In a
+      block quote: ...". A line inside a list item that opens none is "Not a list item: nothing changed", as before.
+  - On a list item, **Alt+Right** puts the list item the caret is on under the item above it at its level, indented to where that
     item's words start, CommonMark's content column (two spaces under "- ", three under "1. ", four under "-" and a
     tab: a tab counts to the next multiple of 4); **Alt+Left** puts it at its parent's indentation. Items with up
     to three spaces in front of the words of the item above are of its level (" * b" under "- a" is beside it). The
@@ -505,9 +533,9 @@ and his ear (AD-12.6).
     level. They move with it by as many columns as its words stand further from its marker than its old
     parent's words from the parent's (none when the markers are of one width), so that each stands to its words as it
     stood to the parent's and reads as it read there, one level under it: "- a", "  1. b", "  2. c", Alt+Left on b, is
-    "- a", "1. b", "   1. c". Said by the level it is at now, "Level 2". On a line that is no list item "Not a list item: nothing changed"; with no item
-    above at its level "No item above it at its level to go under: nothing changed"; at the first level "Level 1:
-    nothing changed". Only the indentation changes, at the item's own column: deeper puts the spaces in there and
+    "- a", "1. b", "   1. c". Said by the level it is at now, "Level 2". With no item
+    above at its level "No item above it at its level to go under: nothing changed"; at the first level Alt+Left
+    makes it a plain line (above). Only the indentation changes, at the item's own column: deeper puts the spaces in there and
     keeps the rest of each line, shallower takes out the columns just in front of it (a tab across that column
     written as its spaces), so each line keeps its own blanks and every character of the code under the item stays
     as it was; on a line that is no code, every tab of the blanks after that column is written as its spaces
@@ -545,7 +573,9 @@ and his ear (AD-12.6).
     an item of any depth, with generated nested lists whose every code line keeps its code through every depth
     change, a fence on an item's own line and a tab across the code's start, a tab after a marker, five blanks after
     it and whitespace-only lines of code, the generated lists with a tab in every place one can take, numbers of one,
-    two and three digits, and setext headings; `MarkdownBlocksTests` the shared reading; `MarkdownSectionsTests` front matter,
+    two and three digits, and setext headings; the unit's depth on a heading's section, an underlined heading, a
+    plain and a blank line, an item of the first level, code, front matter, a table, a quote and every line of a mixed
+    text both ways; `MarkdownBlocksTests` the shared reading; `MarkdownSectionsTests` front matter,
     comments, a heading under a list item and setext headings); `AxDownApp` gives them to the shell as
     `EditorApp.Moves`. **Open, for the maintainer:** the words; whether Alt+Page should go into deeper sections (now
     a line stays under its own heading); whether moving a list item should renumber the rest of an ordered list
@@ -682,6 +712,16 @@ are read and written on the UI thread (a 32 MB file is the ceiling, AD-3.7).
   in axDown since 2026-11-26; it gives way to this, and Save keeps Ctrl+S; axJSON keeps Ctrl+Enter as Save (his
   decision of 2026-11-26 stands for it). The same day: Say line numbers and Say the line number, Shift+F12 (AD-2.9),
   the key taken from the tables, Shift with Go to line's F12 (AX-8.18 rule 5), and in no table before.
+- **AD-D11 Alt+Right and Alt+Left take the line's unit one level in or out, whatever it is** (the maintainer,
+  2026-12-30, dictated from his phone: "Holdt plus left and right arrow should also work on headings and any other
+  hierarchy", read as Alt; and after it "Alt left and right on a black line should act at Clart shift enter does for
+  sections and should turn the line into or out of a list item", read as a blank line, and as the Alt+Shift arrows
+  do for a heading, which make a plain line a heading of level 1 and back). One rule for the two keys (AD-12.7): a plain or blank line becomes a list
+  item, a list item goes a level deeper or shallower and one of the first level becomes a plain line, a heading
+  takes its whole section a level deeper or shallower. Alt+Shift+Right and Alt+Shift+Left stay the one line's
+  heading level (his rule of 2026-11-30). The menu items keep their names, List item deeper and List item shallower,
+  until the command names change with the tables of every app that names them (the capabilities, the commands
+  without an ask, the workflow graph).
 
 ## 8. Testing
 

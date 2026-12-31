@@ -2,7 +2,8 @@ namespace AxKit.Core;
 
 /// <summary>
 /// axDown's moves (docs/axDown/SPEC.md AD-12.7, the maintainer's rules of 2026-11-30): Alt with an arrow acts
-/// on the unit, the logical line or the list item; Alt+Shift with an arrow on its parent, the heading section
+/// on the unit, the logical line, or for Right and Left the line's unit by what it is, a plain line, a list item or a
+/// heading with its section (<see cref="Depth"/>); Alt+Shift with Up and Down on its parent, the heading section
 /// (<see cref="MarkdownSections"/>); Alt with Page Up or Page Down moves the unit to the start or the end of its
 /// parent, Alt+Shift with them the parent first or last among its own. Each is a pure function from the text and the
 /// caret or the selection to one <see cref="MarkdownChange"/>: the characters that changed, where the caret stands
@@ -307,6 +308,418 @@ public static class MarkdownMove
         return Moved(text, lines, order, caretLine, column, heading.Line, newStart, said);
     }
 
+    // ---- the unit's depth, Alt+Right and Alt+Left ----
+
+    /// <summary>Said after a plain line was made a list item.</summary>
+    public const string ListItemMade = "List item";
+
+    /// <summary>Said after a list item of the first level was made a plain line.</summary>
+    public const string PlainLineMade = "Plain line";
+
+    /// <summary>Said on Alt+Left on a plain line: it has no level to leave.</summary>
+    public const string PlainLineEdge = "Plain line: nothing changed";
+
+    /// <summary>Said on Alt+Left on a heading of level 1: a section goes no shallower.</summary>
+    public const string HeadingOneEdge = "Heading 1: nothing changed";
+
+    /// <summary>Said on Alt+Right on a heading whose section holds a heading of level 6, the deepest there is.</summary>
+    public const string DeepestHeadingEdge = "A heading of level 6 in the section: nothing changed";
+
+    /// <summary>Said on a line of code: its characters are code, no unit.</summary>
+    public const string CodeEdge = "On a line of code: nothing changed";
+
+    /// <summary>Said on a line of the front matter.</summary>
+    public const string FrontMatterEdge = "In the front matter: nothing changed";
+
+    /// <summary>Said on a line of an HTML comment.</summary>
+    public const string CommentEdge = "In a comment: nothing changed";
+
+    /// <summary>Said on a line of a table.</summary>
+    public const string TableEdge = "In a table: nothing changed";
+
+    /// <summary>Said on a line of a block quote, whose nesting no move changes.</summary>
+    public const string QuoteEdge = "In a block quote: nothing changed";
+
+    /// <summary>Said on Alt+Left on an item of the first level right under another item: its words would be that item's, with no blank line between.</summary>
+    public const string JoinsItemAboveEdge = "It would read as the words of the item above it: nothing changed";
+
+    /// <summary>Said after a heading section was made deeper or shallower: the new level of its heading, "Section at heading 3".</summary>
+    public static string SectionAt(int level) => $"Section at heading {level}";
+
+    /// <summary>
+    /// Alt+Right (<paramref name="deeper"/> true) or Alt+Left: the unit of the caret's line one level in or out, by
+    /// what the line is (docs/axDown/SPEC.md AD-12.7; the maintainer, 2026-12-30: "Alt plus left and right arrow
+    /// should also work on headings and any other hierarchy", and on a blank line "turn the line into or out of a list
+    /// item"). On a line of a heading (a setext heading's underline among them), the heading and every heading of its
+    /// section one level deeper or shallower, said "Section at heading 3"; nothing where one would pass 6 or the
+    /// heading pass 1. On a list item, <see cref="ListDepth(string, int, bool)"/>, but for Alt+Left on an item of the
+    /// first level, which becomes a plain line, the lines under it coming out with it (<see cref="ItemToPlain"/>, "Plain
+    /// line"). On a plain line or a blank one, Alt+Right makes it a list item of the first level, of the list just above
+    /// it (<see cref="PlainToItem"/>, "List item"); Alt+Left there has nothing to leave. Code, the front matter, a
+    /// comment, a table and a block quote are left as they are, the edge sound and where with it; a line inside a list
+    /// item that opens none is <see cref="ListDepth(string, int, bool)"/>'s, as before.
+    /// </summary>
+    public static MarkdownChange Depth(string text, int caret, bool deeper)
+    {
+        caret = Math.Clamp(caret, 0, text.Length);
+        var lines = MarkdownSections.Lines.Of(text);
+        var read = MarkdownBlocks.Read(text);
+        var line = lines.IndexOf(caret);
+        var headings = MarkdownSections.Headings(read);
+        if (headings.Find(heading => heading.Holds(line)) is { } found)
+        {
+            return SectionDepth(text, caret, lines, read, headings, found, deeper);
+        }
+
+        var at = read[line];
+        if (at.Item is not null)
+        {
+            return !deeper && at.Parent < 0 ? ItemToPlain(text, caret, lines, read, line) : ListDepth(text, caret, deeper, lines, read);
+        }
+
+        var blank = at.Blank && at.Code == LineCode.None && !at.Hidden;
+        if (at.Items.Count > 0 && !blank)
+        {
+            return ListDepth(text, caret, deeper, lines, read);
+        }
+
+        if (at.FrontMatter)
+        {
+            return Nothing(caret, FrontMatterEdge);
+        }
+
+        if (at.Hidden)
+        {
+            return Nothing(caret, CommentEdge);
+        }
+
+        if (at.Code != LineCode.None)
+        {
+            return Nothing(caret, CodeEdge);
+        }
+
+        var content = lines.Contents[line];
+        var lead = LeadEnd(content);
+        if (lead <= 3 && lead < content.Length && content[lead] == '>')
+        {
+            return Nothing(caret, QuoteEdge);
+        }
+
+        if (!blank && MarkdownOutline.Tables(text).Any(table => lines.IndexOf(table.Start) is var header && line >= header && line <= header + table.Rows))
+        {
+            return Nothing(caret, TableEdge);
+        }
+
+        return deeper ? PlainToItem(text, caret, lines, read, line) : Nothing(caret, PlainLineEdge);
+    }
+
+    /// <summary>
+    /// A heading's section one level deeper or shallower: every heading from it up to the next of its level or a higher
+    /// one. A heading of number signs gets one more or one fewer; an underlined one of level 1 or 2 changes its
+    /// underline's character, "=" for 1 and "-" for 2, and one of level 2 made deeper is written with number signs, its
+    /// lines of words joined and its underline gone, as Alt+Shift+Right writes it. The result is read again: every
+    /// heading at its new level with its words, and every other line as it read.
+    /// </summary>
+    private static MarkdownChange SectionDepth(string text, int caret, MarkdownSections.Lines lines, IReadOnlyList<BlockLine> read, List<MarkdownSections.HeadingLine> headings, MarkdownSections.HeadingLine top, bool deeper)
+    {
+        var (_, start, end) = MarkdownSections.SectionOf(headings, lines.Count, top.Line);
+        var section = headings.Where(heading => heading.Line >= start && heading.Line < end).ToList();
+        if (deeper && section.Any(heading => heading.Level >= MarkdownEdit.DeepestHeading))
+        {
+            return Nothing(caret, DeepestHeadingEdge);
+        }
+
+        if (!deeper && top.Level <= 1)
+        {
+            return Nothing(caret, HeadingOneEdge);
+        }
+
+        var step = deeper ? 1 : -1;
+        var contents = new List<string>(lines.Contents);
+        var breaks = new List<string>(lines.Breaks);
+        var origin = Order(lines.Count);
+        var collapsed = new HashSet<int>();
+        // From the last heading up, so that the lines a collapsed heading takes away leave the indexes above it as they were.
+        for (var i = section.Count - 1; i >= 0; i--)
+        {
+            var heading = section[i];
+            var level = heading.Level + step;
+            if (heading.Last == heading.Line)
+            {
+                var own = contents[heading.Line];
+                var lead = own.Length - own.TrimStart(' ').Length;
+                var signs = own.Length - lead - own[lead..].TrimStart('#').Length;
+                contents[heading.Line] = own[..lead] + new string('#', level) + own[(lead + signs)..];
+            }
+            else if (level <= 2)
+            {
+                contents[heading.Last] = contents[heading.Last].Replace(level == 1 ? '-' : '=', level == 1 ? '=' : '-');
+            }
+            else
+            {
+                // Written with number signs: its words on its first line, the underline's line break kept at its end.
+                contents[heading.Line] = new string('#', level) + " " + Escaped(heading.Text);
+                breaks[heading.Line] = breaks[heading.Last];
+                var count = heading.Last - heading.Line;
+                contents.RemoveRange(heading.Line + 1, count);
+                breaks.RemoveRange(heading.Line + 1, count);
+                origin.RemoveRange(heading.Line + 1, count);
+                collapsed.Add(heading.Line);
+            }
+        }
+
+        var after = Joined(contents, breaks);
+        if (SectionRefusal(read, headings, section, MarkdownBlocks.Read(after), origin, step, collapsed) is { } refused)
+        {
+            return Nothing(caret, $"{refused}: nothing changed");
+        }
+
+        // The caret in the heading's words where it was; past the number signs on a line of them, at the words' start
+        // from a line of an underlined heading written with number signs.
+        var line = lines.IndexOf(caret);
+        var column = caret - lines.Starts[line];
+        var newLine = origin.IndexOf(top.Line) + (collapsed.Contains(top.Line) ? 0 : line - top.Line);
+        int newColumn;
+        if (collapsed.Contains(top.Line))
+        {
+            var prefix = top.Level + 2;
+            var lead = LeadEnd(lines.Contents[top.Line]);
+            newColumn = line == top.Line ? Math.Min(prefix + Math.Max(0, column - lead), contents[newLine].Length) : prefix;
+        }
+        else if (top.Last == top.Line)
+        {
+            var lead = lines.Contents[top.Line].Length - lines.Contents[top.Line].TrimStart(' ').Length;
+            newColumn = column <= lead ? column : Math.Max(lead, column + step);
+        }
+        else
+        {
+            newColumn = column;
+        }
+
+        var place = 0;
+        for (var i = 0; i < newLine; i++)
+        {
+            place += contents[i].Length + breaks[i].Length;
+        }
+
+        return Changed(text, after, place + Math.Min(newColumn, contents[newLine].Length), SectionAt(top.Level + step));
+    }
+
+    /// <summary>
+    /// Why a section's new levels would mean something else, in words before "nothing changed"; null when the text
+    /// <paramref name="now"/> reads as promised: the same headings in order, each of the section at its level moved by
+    /// <paramref name="step"/> with its words (an underlined heading written with number signs may have its last number
+    /// signs escaped), and every other line, <paramref name="origin"/> giving the old line of each, as it read.
+    /// </summary>
+    private static string? SectionRefusal(IReadOnlyList<BlockLine> old, List<MarkdownSections.HeadingLine> oldHeadings, List<MarkdownSections.HeadingLine> section, IReadOnlyList<BlockLine> now, List<int> origin, int step, HashSet<int> collapsed)
+    {
+        var newHeadings = MarkdownSections.Headings(now);
+        if (now.Count != origin.Count || newHeadings.Count != oldHeadings.Count)
+        {
+            return "The headings would not be the same";
+        }
+
+        var headingLines = new HashSet<int>();
+        for (var i = 0; i < oldHeadings.Count; i++)
+        {
+            var was = oldHeadings[i];
+            var made = newHeadings[i];
+            var level = section.Contains(was) ? was.Level + step : was.Level;
+            var words = made.Text == was.Text || (collapsed.Contains(was.Line) && made.Text == Escaped(was.Text));
+            if (origin[made.Line] != was.Line || made.Level != level || !words)
+            {
+                var name = MarkdownMoveCheck.HeadingName(was.Text);
+                return $"{char.ToUpperInvariant(name[0])}{name[1..]} would change";
+            }
+
+            for (var line = made.Line; line <= made.Last; line++)
+            {
+                headingLines.Add(line);
+            }
+        }
+
+        for (var i = 0; i < now.Count; i++)
+        {
+            var was = old[origin[i]];
+            if (headingLines.Contains(i))
+            {
+                continue;
+            }
+
+            if (was.Code != now[i].Code || was.Hidden != now[i].Hidden || was.Setext != now[i].Setext
+                || (was.Item is null) != (now[i].Item is null) || !now[i].Items.Select(item => origin[item]).SequenceEqual(was.Items))
+            {
+                return $"Line {origin[i] + 1} would read otherwise";
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Alt+Left on a list item of the first level: its marker and the blanks after it taken away, so that its words are
+    /// a plain line where the marker stood, and every line under it (its continuation lines, its own items with theirs)
+    /// out by as many columns, its items one level shallower, as Alt+Left takes the lines under an item (an ordered item
+    /// right under its words is numbered 1 already: only 1 starts a list there). The items after it at its level stay as they are, a list of their own after it. Read again: refused when any line would read
+    /// otherwise ("Line 2 would read as the words above it": "2." right after a paragraph). Said "Plain line".
+    /// </summary>
+    private static MarkdownChange ItemToPlain(string text, int caret, MarkdownSections.Lines lines, IReadOnlyList<BlockLine> read, int line)
+    {
+        var item = read[line].Item!;
+        var contents = new List<string>(lines.Contents);
+        var own = contents[line];
+        var lead = LeadEnd(own);
+        var words = WordsIndex(own, lead + item.Marker.Length);
+        contents[line] = own[..lead] + own[words..];
+        var end = SubtreeEnd(read, line);
+        var delta = item.Indent - item.Content;
+        for (var i = line + 1; i < end; i++)
+        {
+            if (contents[i].Length > 0 && (!read[i].Blank || read[i].Code != LineCode.None))
+            {
+                contents[i] = Shift(contents[i], read[i], item.Content, delta);
+            }
+        }
+
+        var after = lines.Join(contents);
+        if (MarkdownMoveCheck.Refusal(read, after, Order(lines.Count), line, line) is { } refused)
+        {
+            return Nothing(caret, $"{refused}: nothing changed");
+        }
+
+        var now = MarkdownBlocks.Read(after);
+        if (now[line].Item is null && now[line].Items.Count > 0)
+        {
+            return Nothing(caret, JoinsItemAboveEdge);
+        }
+
+        if (now[line].Item is not null || now[line].Code != read[line].Code || now[line].Setext > 0
+            || MarkdownSections.Headings(now).Any(heading => heading.Line == line))
+        {
+            return Nothing(caret, "It would not read as a plain line: nothing changed");
+        }
+
+        for (var i = 0; i < now.Count; i++)
+        {
+            if (i == line || (read[i].Blank && read[i].Code == LineCode.None))
+            {
+                continue;
+            }
+
+            var promised = i > line && i < end && read[i].Items.Count > 0 && read[i].Items[0] == line ? read[i].Items.Skip(1) : read[i].Items;
+            if (!now[i].Items.SequenceEqual(promised))
+            {
+                return Nothing(caret, $"Line {i + 1} would go under another item: nothing changed");
+            }
+        }
+
+        // The caret keeps its place in the words; from the marker or the blanks after it, at the words' start.
+        var column = caret - lines.Starts[line];
+        var newColumn = column <= lead ? column : column < words ? lead : column - (words - lead);
+        return Changed(text, after, lines.StartIn(contents, line) + newColumn, PlainLineMade);
+    }
+
+    /// <summary>
+    /// Alt+Right on a plain line or a blank one: a list item of the first level. Its marker is that of the item of the
+    /// first level the nearest line with text above it is in, when it is in one: the same bullet, an ordered list's
+    /// next number, an unchecked box after it for a task; else "- ". The line's own blanks in front give way to the
+    /// marker, at that item's indentation. The caret keeps its place in the words, or stands after the marker on a blank
+    /// line. Read again: refused when it would not read as an item ("2." after a paragraph's line, an empty item there)
+    /// or any other line would read otherwise; the lines of its paragraph after it come into it as its words. Said
+    /// "List item".
+    /// </summary>
+    private static MarkdownChange PlainToItem(string text, int caret, MarkdownSections.Lines lines, IReadOnlyList<BlockLine> read, int line)
+    {
+        var indent = string.Empty;
+        var marker = "-";
+        var box = string.Empty;
+        var above = line - 1;
+        while (above >= 0 && read[above].Blank)
+        {
+            above--;
+        }
+
+        if (above >= 0 && read[above].Items.Count > 0)
+        {
+            var first = read[read[above].Items[0]];
+            var item = first.Item!;
+            var itemLead = LeadEnd(first.Text);
+            indent = first.Text[..itemLead];
+            var number = item.Marker.Length > 1 && int.TryParse(item.Marker.AsSpan(0, item.Marker.Length - 1), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var found) ? found : -1;
+            marker = number < 0 ? item.Marker : (number + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + item.Marker[^1];
+            var words = first.Text[WordsIndex(first.Text, itemLead + item.Marker.Length)..];
+            if (words.Length >= 3 && words[0] == '[' && words[1] is ' ' or 'x' or 'X' && words[2] == ']' && (words.Length == 3 || words[3] is ' ' or '\t'))
+            {
+                box = "[ ] ";
+            }
+        }
+
+        var contents = new List<string>(lines.Contents);
+        var content = contents[line];
+        var lead = LeadEnd(content);
+        var prefix = indent + marker + " " + box;
+        contents[line] = prefix + content[lead..];
+        var after = lines.Join(contents);
+        if (MarkdownMoveCheck.Refusal(read, after, Order(lines.Count), line, line) is { } refused)
+        {
+            return Nothing(caret, $"{refused}: nothing changed");
+        }
+
+        var now = MarkdownBlocks.Read(after);
+        if (now[line].Item is null || now[line].Items.Count != 1)
+        {
+            return Nothing(caret, "It would not read as a list item: nothing changed");
+        }
+
+        // Every other line keeps its items; the lines of the paragraph right after it, which it now opens, are its words.
+        var paragraph = lead < content.Length;
+        for (var i = 0; i < now.Count; i++)
+        {
+            if (i == line || (read[i].Blank && read[i].Code == LineCode.None))
+            {
+                paragraph &= i <= line;
+                continue;
+            }
+
+            if (i > line && paragraph && read[i].Items.Count == 0 && !read[i].Raw && now[i].Items.Count == 1 && now[i].Items[0] == line)
+            {
+                continue;
+            }
+
+            paragraph &= i < line;
+            if (!now[i].Items.SequenceEqual(read[i].Items))
+            {
+                return Nothing(caret, $"Line {i + 1} would go under another item: nothing changed");
+            }
+        }
+
+        var column = caret - lines.Starts[line];
+        return Changed(text, after, lines.StartIn(contents, line) + prefix.Length + Math.Max(0, column - lead), ListItemMade);
+    }
+
+    /// <summary>The text from its lines and their line breaks.</summary>
+    private static string Joined(List<string> contents, List<string> breaks)
+    {
+        var text = new System.Text.StringBuilder();
+        for (var i = 0; i < contents.Count; i++)
+        {
+            text.Append(contents[i]).Append(breaks[i]);
+        }
+
+        return text.ToString();
+    }
+
+    /// <summary>
+    /// Words to be written after number signs with their last run of number signs escaped ("Title \#"), where that run
+    /// would read as the heading's closing marks and be dropped (CommonMark 4.2); <c>MarkdownEdit</c>'s rule.
+    /// </summary>
+    private static string Escaped(string words)
+    {
+        var trimmed = words.TrimEnd(' ', '\t');
+        var at = trimmed.TrimEnd('#').Length;
+        return at < trimmed.Length && (at == 0 || trimmed[at - 1] is ' ' or '\t') ? words[..at] + "\\" + words[at..] : words;
+    }
+
     // ---- the list item's depth, Alt+Right and Alt+Left ----
 
     /// <summary>
@@ -327,10 +740,12 @@ public static class MarkdownMove
     /// content column moves by the move's columns, and every character of a code block under the item from where its
     /// code starts stays as it was.
     /// </summary>
-    public static MarkdownChange ListDepth(string text, int caret, bool deeper)
+    public static MarkdownChange ListDepth(string text, int caret, bool deeper) =>
+        ListDepth(text, caret, deeper, MarkdownSections.Lines.Of(text), MarkdownBlocks.Read(text));
+
+    /// <summary><see cref="ListDepth(string, int, bool)"/> on a text already cut into lines and read, so that <see cref="Depth"/> reads it once.</summary>
+    private static MarkdownChange ListDepth(string text, int caret, bool deeper, MarkdownSections.Lines lines, IReadOnlyList<BlockLine> read)
     {
-        var lines = MarkdownSections.Lines.Of(text);
-        var read = MarkdownBlocks.Read(text);
         var line = lines.IndexOf(caret);
         if (read[line].Item is not { } item)
         {

@@ -55,8 +55,8 @@ public static class AxDownApp
 
     /// <summary>
     /// Actions, Move (SPEC.md AD-12.7): each item one function of <see cref="MarkdownMove"/>, Alt with an
-    /// arrow on the unit (the line, the list item), Alt+Shift on its parent (the heading section), Alt with Page Up or
-    /// Page Down to the parent's edge.
+    /// arrow on the unit (the line; for Right and Left a plain line, a list item or a heading with its section), Alt+Shift
+    /// on its parent (the heading section), Alt with Page Up or Page Down to the parent's edge.
     /// </summary>
     private static IReadOnlyList<EditorChange> MoveCommands() =>
     [
@@ -68,8 +68,9 @@ public static class AxDownApp
         new("S&ection down", AxDownKeys.SectionDown, (text, start, _) => Edit(MarkdownMove.Section(text, start, 1))),
         new("Section &first among its level", AxDownKeys.SectionFirst, (text, start, _) => Edit(MarkdownMove.SectionToEdge(text, start, toEnd: false))),
         new("Section &last among its level", AxDownKeys.SectionLast, (text, start, _) => Edit(MarkdownMove.SectionToEdge(text, start, toEnd: true))),
-        new("List item dee&per", AxDownKeys.ListItemDeeper, (text, start, _) => Edit(MarkdownMove.ListDepth(text, start, deeper: true))),
-        new("List item s&hallower", AxDownKeys.ListItemShallower, (text, start, _) => Edit(MarkdownMove.ListDepth(text, start, deeper: false))),
+        // One command each for every unit, chosen by the line (2026-12-30): a plain line, a list item, a heading with its section.
+        new("List item dee&per", AxDownKeys.UnitDeeper, (text, start, _) => Edit(MarkdownMove.Depth(text, start, deeper: true))),
+        new("List item s&hallower", AxDownKeys.UnitShallower, (text, start, _) => Edit(MarkdownMove.Depth(text, start, deeper: false))),
     ];
 
     /// <summary>

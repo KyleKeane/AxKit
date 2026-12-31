@@ -55,11 +55,11 @@ Each menu with its commands and their keys, as the window lists them:
 
 ## Settings
 
-Everything you change is kept in `%APPDATA%\AxKit\axPreview.json`: the recent files, the font and text size, Say line numbers, the update check. Options, Developer, Open settings file opens it in axJSON. Word wrap is in the theme file instead (`%APPDATA%\AxKit\theme.json`), the same for every editor of axKit.
+Everything you change is kept in `%APPDATA%\AxKit\axPreview.json`: the recent files, the font and text size, Say line numbers. Whether axKit checks for updates when it starts is one setting for every app, kept in `%APPDATA%\AxKit\bundle.json`. Options, Developer, Open settings file opens it in axJSON. Word wrap is in the theme file instead (`%APPDATA%\AxKit\theme.json`), the same for every editor of axKit.
 
 ## Updates
 
-axPreview checks for a newer axKit when it starts and offers it in a notice; the Help menu has Check for updates at any time. One update brings every app of axKit up to date.
+One update brings every app of axKit up to date. axPreview asks for a newer axKit when it starts, unless Options, Check for updates at start is off (one switch for every app; the Microsoft Store's copy has none, since the Store updates it), and offers it in a notice where Enter and Escape keep the version you have; Help, Check for updates asks at any time.
 
 ## If something goes wrong
 
@@ -67,8 +67,8 @@ axPreview's log is `%LOCALAPPDATA%\AxKit\logs\axPreview.log`; Help, Diagnostics,
 
 ## About axPreview
 
-axPreview is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), GNU AGPL 3 licence. The Help menu's About names the version and the licence.
+axPreview is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), free software under the GNU AGPL 3. Help, About names the version, and its Licence has the terms (`NOTICE.md`).
 
 ## Disclaimer
 
-axPreview reads your files and never writes them.
+axPreview comes with no warranty of any kind, and you use it at your own risk; the full disclaimer is in `NOTICE.md` (Help, About, Licence). axPreview reads your files and never writes them.
