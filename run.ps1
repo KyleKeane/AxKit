@@ -60,13 +60,27 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 
+# A PowerShell started for this script alone (Explorer's Run with PowerShell, the Run dialog) closes its window when the
+# script ends, and the reason of a failure with it: there, a failure waits for Enter. In a shell that stays, and with
+# no keyboard to answer (input redirected), nothing waits.
+function Stop-Run([int]$Code) {
+    if ([Environment]::CommandLine -match 'run\.ps1' -and -not [Console]::IsInputRedirected) {
+        Read-Host 'axKit did not start; the reason is above. Press Enter to close' | Out-Null
+    }
+    exit $Code
+}
+trap {
+    Write-Host ($_ | Out-String)
+    Stop-Run 1
+}
+
 # The apps, off Dispatch.Apps without a build. A verb is matched without case, as AxKit.exe matches it.
 . (Join-Path $root 'tools\apps.ps1')
 $apps = @(Get-AxKitApps $root)
 $chosen = $apps | Where-Object { $_.Verb -eq $App } | Select-Object -First 1
 if (-not $chosen) {
     Write-Host "There is no app '$App'. -App takes one of: $(($apps | ForEach-Object Verb) -join ', ')."
-    exit 1
+    Stop-Run 1
 }
 $App = $chosen.Verb
 
@@ -86,10 +100,15 @@ if (-not $NoBuild) {
     # window has closed, and hold the folder the build writes into: each is ended before the build and started again,
     # hidden, from the new one after, so that the hotkey runs the new code (asked 2026-10-23). axOpen keeps no unsaved
     # state; axClipboard's history is in memory unless it is kept, and starts empty again; axHelp keeps
-    # its settings in its file.
+    # its settings in its file. Any app started as "AxKit.exe <verb> --hidden" is one of them, whatever its verb: one
+    # started before a rename still runs under the verb it had then. axTemplate's launcher has its own lines below.
+    $backgroundLine = 'AxKit\.exe"?\s+(?:(open|clipboard|help)(?:\s|$)|(?!template\s)(\w+)\s+--hidden(?:\s|$))'
     $background = @(Get-CimInstance Win32_Process -Filter "Name = 'AxKit.exe'" |
-        Where-Object { $_.ExecutablePath -eq $exe -and $_.CommandLine -match '\s(open|clipboard|help)(\s|$)' } |
-        ForEach-Object { [pscustomobject]@{ Id = $_.ProcessId; Verb = [regex]::Match($_.CommandLine, '\s(open|clipboard|help)(\s|$)').Groups[1].Value } })
+        Where-Object { $_.ExecutablePath -eq $exe -and $_.CommandLine -match $backgroundLine } |
+        ForEach-Object {
+            $line = [regex]::Match($_.CommandLine, $backgroundLine)
+            [pscustomobject]@{ Id = $_.ProcessId; Verb = $line.Groups[1].Value + $line.Groups[2].Value }
+        })
     foreach ($process in $background) {
         Write-Host "Ending axKit $($process.Verb) (process $($process.Id)), which holds the build folder; the background apps start again after the build."
         Stop-Process -Id $process.Id -Force
@@ -156,7 +175,7 @@ if (-not $NoBuild) {
         if ($templateLauncher.Count -gt 0) {
             Start-Process -FilePath $exe -ArgumentList 'template', '--hidden' -WindowStyle Hidden
         }
-        exit 1
+        Stop-Run 1
     }
 
     Write-Host "Building axKit..."
@@ -168,7 +187,7 @@ if (-not $NoBuild) {
 }
 if (-not (Test-Path $exe)) {
     Write-Host "AxKit.exe was not found at $exe. Run without -NoBuild first."
-    exit 1
+    Stop-Run 1
 }
 
 # The background apps, axOpen, axClipboard and axHelp, run after every start from here, whether they ran before or not
@@ -194,7 +213,7 @@ if (-not $NoBuild -and $templateLauncher.Count -gt 0 -and $App -ne 'template') {
 
 if (-not $NoBuild -and $built -ne 0) {
     Write-Host "Build failed."
-    exit $built
+    Stop-Run $built
 }
 
 $chatCloud = ($apps | Where-Object { $_.Constant -eq 'AxChatCloud' } | Select-Object -First 1).Verb

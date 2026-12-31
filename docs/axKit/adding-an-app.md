@@ -160,7 +160,7 @@ script writes, and what it says of the base holds for every type.
   of standalone apps hold four each (2026-12-30), so a fifth needs the maintainer's decision on the groups.
 - `run.ps1` **(automatic)**: `-App` takes any verb of `Dispatch.Apps`, read off `Dispatch.cs` by `tools/apps.ps1`,
   and leaves the path out for an app that opens nothing. `tests/scripts/axThing/01-start.txt` **(script)** is a first `tools/AxAutomate` script. By hand: the
-  examples in `run.ps1`'s help, and its restart of a background app (`start|clip`).
+  examples in `run.ps1`'s help, and its list of the background apps it starts (`open`, `clipboard`, `help`).
 
 ## 6. Installer and release
 
