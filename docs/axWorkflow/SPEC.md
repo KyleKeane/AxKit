@@ -50,10 +50,15 @@ section (the maintainer, 2027-01-01), all off at first, but that axHelp may run 
 maintainer, 2026-12-31). *Shown in axHelp's list*: its workflows are rows there, and nobody else can run them by that.
 *Offered to axHelp*: axHelp runs a workflow by its name. *Offered to AI*: its workflows are rows of the MCP, which axAI
 can then give to an AI. *Run without asking*. To change what a workflow may do, the user moves it to another database,
-and hears what that one allows as they move it (the assistant's). The names in a database that is shown in axHelp's list
-are kept unencrypted and show while it is locked; the steps stay encrypted, and the switch says so as it is turned on.
-Running one asks for the master password first. The user's own save is the consent to what they changed, so the switches
+and hears what that one allows as they move it (the assistant's). A database can be shown in axHelp's list only while it is
+discoverable (the assistant's). The user's own save is the consent to what they changed, so the switches
 stay as they are.
+
+**Discoverable or hidden**, set for each database, as in axVault (the maintainer, 2027-01-01). Discoverable: the names of its
+workflows are kept unencrypted and show in the search of Ctrl+Shift+Comma while it is locked. Hidden: only the database's
+own title shows until it is unlocked. In both the steps are encrypted, and running one asks for the master password first.
+A new database starts hidden, and making it discoverable says first that other programs can read the names on the disk
+(the assistant's). The user's own workflows stay out of axOpen either way.
 
 **Drafts.** An AI never changes a workflow: it hands in a draft. A shared workflow arrives as a draft too. A draft waits in
 a section of its own, an AI's marked as an AI's, covered by no switch of any database and run by nothing, until the user has read what
