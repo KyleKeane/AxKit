@@ -67,7 +67,7 @@ public static class PieceTable
         new(PieceId.HotkeyWindow, "Hotkey window", PieceLayer.Window,
             [new(PieceId.Menu), new(PieceId.FieldWithList, Starts: true), new(PieceId.StatusBar)],
             TabLands.OnItsPieces, FocusStart.InAPieceItHolds, FocusReturn.TheProgramBefore,
-            PieceKey.ItsPieces, PieceKey.TheApps, PieceKey.Hides, Window: WindowType.Hotkey),
+            PieceKey.ItsPieces, PieceKey.ItsPieces, PieceKey.Hides, Window: WindowType.Hotkey),
 
         // Not in pieces.md: its one part is the dialog, by the words of WindowType.Form.
         new(PieceId.FormWindow, "Form", PieceLayer.Window,

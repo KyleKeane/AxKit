@@ -750,8 +750,23 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
     file that changes is told, on at first; off, there is no sound and there are no words (the maintainer, 2027-01-01).
     axFile has two: what a row of its list says, as names with commas from name, state, kind, size and date, the name
     always first and at first "name, state, kind"; and where it starts, the list at first or the address field (the
-    maintainer, 2027-01-01).
+    maintainer, 2027-01-01). Others the maintainer chose on the same day: what a process says in axSettings, at first
+    "name, memory, processor use, number"; time stamps in axAI and in axTerminal, off at first; and in axVault what a row of
+    its search over another program says, at first "title, database, kind", the title always first and never a password,
+    and which database is the default, where a new entry goes when none is open. axUtilities has no setting.
   - What is set for one list of axList is kept in that list and is none of these settings (the maintainer, 2027-01-01).
+  - The pages of axSettings are forms, of check boxes and lists of options (the maintainer, 2027-01-01). What was
+    changed counts when the form is saved, all of it at once: Ctrl+Enter saves, and Escape leaves, with a question first
+    where something changed. On an app's own page a setting that follows axKit's offers As axKit with axKit's value, then
+    its own values: On and Off for one that is on or off.
+  - What is set for one database of axVault is kept in that database (the maintainer, 2027-01-01). Every field there has a
+    switch each for: copied; said in a row; searched; put into another program; read by an AI or a program; shown in a
+    picture. Password, user name and template are only what the switches start on. A user name and a template start with
+    the first four on and the last two off. A password starts with one on, put into another program. **Its switch for the
+    clipboard is locked off: it is there, says why, and cannot be turned on**; its switches for a row and for an AI or a
+    program are locked off too (the assistant's). A field that was a password gets none of them by a change of its kind: its
+    value is emptied first, which the user is told before, and a change of kind turns no switch on (the assistant's). No switch opens axVault to a program or to its picture, and none offers
+    a database of it to an AI or a program (AX-11.25).
   - The permissions alone go down to the window (AX-11.18). "i do not think we should do window level settings except
     permissions unless i am forgetting some other importat window only thing": any other found while this is built is
     brought to them.
@@ -793,7 +808,9 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   (in a list that arrived by itself the second Enter, below), Escape cancels. An app that needs to ask uses these and does not draw its own dialog.
   **Decided 2026-12-31, not built**: one dialog for information, a question and a form, and one queue for what arrives
   (`docs/axKit/pieces.md`, "The dialog" and "The queue"). What arrives never moves the focus. F12 goes to it, one Enter
-  answers, and Escape leaves it in the queue. A form opens only by the user's own action. The points below tell what is
+  answers, and Escape leaves it in the queue. A send while something waits for an answer is refused with the reason, the
+  next send opens what waits, and after the last answer the user is back in the field with their text, nothing sent by
+  itself (the maintainer, 2027-01-01). A form opens only by the user's own action. The points below tell what is
   built today: the list that can take the focus, the second Enter and the second Escape. Of them the grave alert's
   gesture (AX-11.20) and the hold of a question that comes under the user's keys (security record SR-38) go on.
   - **A list that arrives by itself is named by its kind, after the user's word** (the maintainer's words of
@@ -1237,7 +1254,8 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   Decided 2026-12-31 and 2027-01-01, not built: F12 goes to what waits for an answer, Shift+F12 opens the list of
   notifications (AX-8.18 rule 5), and Ctrl+Tab and Ctrl+Shift+Tab alone move
   between the parts of a window; F11 is the full editor (AX-8.18 rule 5); Ctrl+F1 is the list of the apps, Alt+F1 lets
-  programs ask this window or stops them, and Alt+Shift+F1 ends every permission given for a session (AX-8.18 rule 6). Shift+F1 goes with AI help (canon rule 5).
+  programs ask this window or stops them, and Alt+Shift+F1 ends every permission given for a session (AX-8.18 rule 6). Shift+F1 loses AI help (canon rule 5)
+  and opens the window's own axHelp, once that is built (AX-8.11).
 - AX-8.3 Window-specific keys are defined once per window, in one table (`<Project>Keys` in the app's window project, `AxDownKeys` and `AxChatCloudKeys`; one for every app of `Dispatch.Apps`, which `InventoryTests` and `KeyTests` hold), as constants
   with names that say what the key does. Changing a key is a change to that one line: the menu item and the key
   handler read the table, and the F1 text's list of every key is made from the window's commands (AX-7.2a). Single-letter quick keys
@@ -1427,7 +1445,7 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
      closes.
   15. **Ctrl+Down and Ctrl+Up move to the next and the previous field of any form** (the maintainer, 2026-11-23), from any of its controls, the edge sound past the first or
      the last; in a form a box of several lines gives up its line keys, which are the same keys, and keeps its
-     paragraph keys on Ctrl+Shift with the arrows (`FormControls.ProcessCmdKey`; AX-8.19: the field is a form's unit). Every form has it, since every form is `FormControls`.
+     paragraph keys on Ctrl+Shift with the arrows (`FormControls.ProcessCmdKey`; AX-8.19: the field is a form's unit). Every form has it, since every form is `FormControls`. Release 6 keeps these two keys (the maintainer, 2027-01-01).
   16. **Every field of a form has a key, its name and its number**, by which it is focused, its text selected, or the
      form started in it (`FormControls.Key`, `Focus`, `StartIn`; the maintainer, 2026-11-23). axKit Tools, a find by a field's name and a navigation mode in a form build on
      these keys (their item in the priorities list).
@@ -1513,11 +1531,47 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
 
   **Decided and not built** (the maintainer's answers of 2026-12-31). One process with no window holds every key that
   works from anywhere and opens the app's window; one app's key is silenced by a switch for each app in axSettings
-  (`docs/axKit/plan.md`, phase 3, layer c). And two pathways for help and AI (`docs/axKit/local-help.md`, D1): axHelp
-  keeps taking the current selection and a screenshot, handled on this computer; axAI, the app the two chat apps
-  become, has a key from anywhere that opens a list of its conversations, like axOpen's, where typing a chat's name
-  resumes it, and a different key that sends the selection or a screenshot to a chat of axAI. The keys of axAI are not
-  chosen.
+  (`docs/axKit/plan.md`, phase 3, layer c). What follows is the maintainer's of 2027-01-01, where nothing else is said.
+  - That process starts by itself after an update and after the computer started, so that the keys work. Of the windows
+    axNetwork alone opens by itself, after an update and no other time, and says the new version.
+  - The keys, which take the place of the table above: **Ctrl+Shift+Space** axOpen; **Ctrl+Shift+Comma** a search over the
+    user's own workflows, axKit's among them; **Ctrl+Shift+Period** the search over axList's lists, which starts on the
+    list used last and names it as it opens; **Ctrl+Shift+Slash** axVault's search; **Ctrl+Shift+Semicolon** axHelp;
+    **Ctrl+Shift+Apostrophe** axAI's conversations, with a field to type a name in; **Ctrl+Shift+Left bracket** axInbox;
+    **Ctrl+Shift+Right bracket** axClipboard. Backslash, Minus, Equals and the grave accent have no use. axList's form for
+    one item, axHelp's picture, axVault's new template and axVault's replace at once have no key of their own from any
+    program.
+  - **axHelp's key opens a field with a list under it.** What is typed is the question, and the first row is Ask. Then
+    come a picture of the window the user came from, one of the whole screen, and the workflows of each database the user
+    shows there (AX-11.27). That the picture and the workflows are rows there is the maintainer's; the order, and that the rows under
+    Ask narrow by what is typed, are the assistant's. A template has no row: it is made in axVault's search alone. The
+    selected text goes with the question into axHelp's conversation, and is forgotten at every other row (the assistant's).
+  - **Shift+F1 opens a window's own axHelp**, in every window, once that is built (canon rule 4; `docs/axKit/plan.md`, step 7).
+  - No key sends something to axAI from another program.
+  - The picture is for axHelp alone, taken as its row is chosen. It is handled on this computer, in memory. No picture reaches axAI, a program or a workflow,
+    and axAI has no command for one (AX-11.14). In a picture of the whole screen every axKit window has its private parts
+    covered as in a picture of its own, and a protected one is left out. The process that reads the text in it gets it in
+    memory, never as a path on the disk; whether Windows' reader takes it so is not tried (these two the assistant's).
+  - **Every search opened from another program has the same keys**: Enter does the normal thing, Shift+Enter the special
+    one with the selected text, Ctrl+N makes something new from the selected text, and Ctrl+C only copies, never a
+    password. Where nothing fits, the window says so.
+    - axList's lists: Shift+Enter adds the text to the list as an item, and Ctrl+N opens the form of a new item with it.
+    - axAI's conversations: Shift+Enter quotes it in the message field of that conversation and Ctrl+N puts it in that of a
+      new one; the user sends it.
+    - axVault's search: Shift+Enter puts the template around it, and Ctrl+N makes a template from it. Ctrl+C copies a
+      template or a user name. Ctrl+Enter does nothing, and in axVault's own window these last two keys are the same.
+    - Workflows: Shift+Enter runs the workflow with the text as the word it asks for. Nothing new is made.
+    - In axVault's search and the workflows', a locked database shows what AX-11.25 says.
+    - axOpen and the folders have nothing special and nothing new. Nor has axClipboard, where Ctrl+C copies without a paste.
+    - Each such window says what selection it brought, and brings none from a password field or from a window of a
+      protected app. axClipboard takes none at all (the assistant's).
+  - **Tab in axOpen's search goes on to the next search, and Shift+Tab to the one before**: Programs, Folders (axFile's
+    bookmarks), Lists (axList's), Conversations (axAI's), Workflows (axKit's own alone), and round. What is typed goes
+    along, and the text selected as the first search opened (the latter the assistant's). Each is its own app's window in its own process, and no row of one is shown in another. They show only what
+    is known without a password and make nothing new: an encrypted conversation is not there, and no row stands for it, and the
+    user's own workflows are not there, from a discoverable database or not. axVault and axClipboard are not in the round.
+  - The key of axVault's search works over axKit's own windows too, and is the way to a template from any field: no
+    Insert template command stands in the menus of another app.
 - AX-8.11a **A system-wide key starts its app with the selection** (the maintainer's words of 2026-12-21: "if a user
   wants to do something they can always type over the selection when an app opens with the selection of the
   prebious app placed. this could unify the launch code into some modular chunks like launch app by name grab
@@ -2049,7 +2103,14 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
     (AX-8.12).
 - AX-8.20 **Deleting, one rule for every app** (the maintainer's answer of 2026-12-31: "Yes, one rule for all"; decided,
   not built). Until it is built each app deletes as its own specification says.
+  - **Ctrl+Delete deletes as Delete does, in every list whose rows can be deleted** (the maintainer, 2027-01-01), and in
+    a field with a list under it too, where Delete deletes a letter. Clear filter has no key.
   - Delete never asks where the thing can be brought back, and Ctrl+Z brings it back.
+  - **Ask for the master password before deleting for good** is a mark the user can set on one thing: a database or an
+    entry of axVault, a list, a workflow, a conversation kept in axAI (the maintainer, 2027-01-01). It is off at first,
+    and always on for axVault's database of old master passwords. A database of axWorkflow can carry it too, and deleting a
+    thing asks also where anything inside it is marked (both the assistant's). It asks also while the thing is unlocked, and never for
+    a move to the archive. axFile asks too where such a file is deleted there; another program cannot be stopped.
   - A file goes to the Recycle Bin. An item of a list or a vault goes to the archive of that list or vault.
   - A question comes first only where nothing can bring the thing back, and it starts on No: ending a program, clearing
     a history, and a file on a drive with no Recycle Bin or one the bin may not take.
@@ -2324,7 +2385,8 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   should use the exact names we are using if they fir"). "Closed" takes the place of "none", in the title and in the
   core schema ("i really like closed instead of none and that could change in our core schema"), so that today's none,
   read, and read and control become closed, read, and the schema's own name for the third. It comes with the forms of
-  AX-11.18, in layer d; until then the words above stand. Changing the title says nothing. Every reader of a title
+  AX-11.18, in layer d; until then the words above stand. Every title of release 6 keeps the full path and has these
+  words (the maintainer, 2027-01-01); a protected app's says closed. Changing the title says nothing. Every reader of a title
   sees the title the app gave: inside the process `AxKitForm.Title` (the answers of axKit Tools, the automation channel's
   `title`, a report's window line, AI help's context), outside it the words taken off once by
   `McpAccess.TitleWithoutDoor` (`BundleWindows`, for the Window menu, Close all windows and a second start's search,
@@ -2468,6 +2530,8 @@ keys' help as well, palette and help in one (the maintainer, 2026-11-26).
   letters (AX-8.6), and the palette stays the one list of what a window can do. What a window offers by name
   through the palette it offers as a command, in a menu: the templates of an editor are such commands. The lines of
   the F1 text with nothing typed (AX-10.2) are the bundle's help, the same in every window, and no window's entries.
+  In release 6 too (the maintainer, 2027-01-01): axKit's built-in workflows are found in axOpen's round (AX-8.11) and by
+  axHelp, never in the palette.
 - AX-10.6 The palette is the window base's (`AxKitForm`, AX-6.5) with the matching in `AxKit.Core` (unit tested); no app
   writes code for it. Every window's F1 text names F1 and Ctrl+Comma (`BundleHelp.PaletteLine`).
 
@@ -2840,7 +2904,10 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   and axChatLocal's window alone says otherwise; every other app's window stays in the pictures. No setting turns it
   on or off (`PrivateWindowsTests`). Decided and not built: it
   is one rule for the kind, and the window of every protected app is left out, axAI's among them (canon rule 11;
-  AX-11.25); axTemplate's are left out from its join into axVault. Like every protection here it is not one against code running as the user
+  AX-11.25); axTemplate's are left out from its join into axVault. And for the picture axHelp takes (AX-8.11) a window of
+  axKit's makes its own, with what it holds as private covered before axHelp gets it, and a protected app gives none (the
+  maintainer, 2027-01-01). A window of another program cannot do that: axHelp takes it as it is, and it stays on this
+  computer. Like every protection here it is not one against code running as the user
   (AX-11.13), which reads the windows through accessibility as NVDA does.
 - AX-11.14a **Left out of a crash report** (security rules SR-85 and SR-124; the data audit of 2026-12-25, finding
   D-5). Every app that holds a secret in memory asks Windows to leave its memory out of a crash report (`WerSetFlags`
@@ -3470,7 +3537,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     the grave alert on such a change.
   - **axInbox** (74a; the maintainer's answers of 2026-12-25 on the inbox, and of 2026-12-31 on its first form in 6).
     Its first form is one list: every request of a program that waits for
-    the user in any axKit window. The gate's side is built in layer b, the window in layer c after the run key. A
+    the user in any axKit window, the oldest first, each with the name of the program that asks and its file (the
+    maintainer, 2027-01-01). Ctrl+Shift+Left bracket opens it from any program (AX-8.11). It holds only what waits. The gate's side is built in layer b, the window in layer c after the run key. A
     program's own question is listed and answered there; a grave alert is answered
     there, to allow and to deny, by the same special gesture as in its window; axInbox carries the answer as a
     third proved role of the handshake, shipped all at once (AX-11.17, AX-11.21); and it lists the answers that stand
@@ -3526,6 +3594,7 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   built as a sensitive app of MC-4.6, whose door closes for good with the gate of layer a. The protected apps that
   are decided and not built: axHelp, axWorkflow, axAI, axInbox and axSettings. They and axVault, which axPass and
   axTemplate become at layer e, are the list of canon rule 11 (the maintainer's answers of 2026-12-24 to 2026-12-31).
+  axNetwork joined that list on 2027-01-01, decided by the maintainer and not built; it has no row in the table yet.
   An app is protected exactly when its data class is secret, one fact (the maintainer's answer of the night of 2026-12-25),
   with one exception: axChatLocal, whose class is secret, stays closed as a sensitive app, as it is today, until it joins
   axAI (the assistant's, 2026-12-31, the maintainer's to change). Each app gets the class secret in the change that makes
@@ -3633,8 +3702,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     (`docs/axKit/pieces.md`, "Unlocking"). A request of axHelp's or axWorkflow's names the
     type it asks for, and his password grants it (the assistant's reading, his to change: such a request is
     raised in that program's own window, after his own key there, so that no password question arrives by
-    itself). There is no hidden idle clock: a timed unlock is a choice he makes, and a KeePass database keeps
-    its ten minutes. The key stays in that program's memory for as long as the unlock's type says. Until axHelp
+    itself). There is no hidden idle clock: a timed unlock is a choice he makes (a KeePass database, after 6, keeps
+    its ten minutes). The key stays in that program's memory for as long as the unlock's type says. Until axHelp
     is local it is Claude Code, a program, and reads nothing encrypted; it
     reads no KeePass database until axKit handles that format itself, after 6; and axClipboard keeps no database, so
     nothing of it is read (the assistant's reading, his to refuse).
@@ -3653,9 +3722,9 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     protected app that keeps something; axClipboard keeps no history on the drive, sealed or not (CP-D5 stands). It is
     built in layer d, with its unlock, beside the settings store, and not after phase 4. Its format is axKit's own
     sealed format, not the KeePass format: one sealed file for each database, so that a locked store tells no
-    names and no count; inside, the items are today's JSON item format; and an export to plain JSON, by the
+    names and no count, but for the titles of a database the user made discoverable (below); inside, the items are today's JSON item format; and an export to plain JSON, by the
     user's hands alone, into a folder he picks, keeps him from being locked in. There is one master password for
-    all of axKit, axPass's own, which the store itself checks; a KeePass database keeps its own password.
+    all of axKit, axPass's own, which the store itself checks; a KeePass database, after 6, keeps its own password.
     **Its shape, its place and its commands** (his answers of the night of 2026-12-25, decided and not built;
     `docs/axKit/plan.md`, "The sittings before layer a, held 2026-12-25"). A database is one
     file, plain or encrypted (the maintainer's yes of 2026-12-31, in place of the plain folder of JSON files of
@@ -3678,10 +3747,20 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     axPass's model that he asked for, his words: "a database can be encrypted or not ... we just lock or unlock
     the database"). A database is a set of items in one file. It is encrypted or it is not, and an encrypted one is
     locked or unlocked. Nothing else has a state: no folder, no item and no third state; finer control is another
-    database. A database that is not encrypted is a plain file that any program with file tools reads, and changes
+    database (the switches of a field of axVault, AX-5.13, shut single operations and open nothing). A database that is not encrypted is a plain file that any program with file tools reads, and changes
     while no window holds it (AX-11.24). Locked, nothing reads an encrypted one. Unlocked, it is read and changed as the entry above says.
     This holds in axPass and in every app that keeps a database. A field of the type password inside a database stays (axPass
-    PW-6.2). The unlock is the one
+    PW-6.2). In release 6 axVault holds databases and nothing beside them, one of them the default, and opens no KeePass
+    file. **A database of axVault may be unencrypted only while it holds templates alone**: as soon as a password or a user
+    name is to go in, it is encrypted (the maintainer, 2027-01-01), before that is written, and Remove encryption is refused
+    with the reason while it holds one (both the assistant's). **No password is ever put on the clipboard**: at the user's own key it is set straight into the password field
+    they came from, and where that fails, this is said and nothing else is tried (the maintainer, 2027-01-01).
+    **An encrypted database of axVault or of axWorkflow is hidden or discoverable**, set for each (the maintainer,
+    2027-01-01). Locked, a hidden one shows its own title alone. Of a discoverable one the titles in it show too, in the
+    search of its app, and so they are kept unencrypted, where any program can read them; everything else in it is
+    encrypted, and using anything in it asks for the master password. A new one starts hidden, and what discoverable means
+    is said before it is turned on (both the assistant's). Every database takes part in the search its app's key opens; no
+    switch leaves one out (the maintainer, 2027-01-01). The unlock is the one
     a workflow's lock stands on (AX-11.27): a workflow may still be a plain JSON file, which runs unlocked and
     acts only in the windows its own run started, and only a workflow that rests in axWorkflow's encrypted
     database is locked. The
@@ -3691,7 +3770,10 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     anything that grants rests where no program can write, so that the Permissions form of AX-11.18 is built
     after the store in layer d. While
     that record is locked, a kept command line asks the user for that one start and a lasting grant counts as not
-    given: the window asks or refuses. What axNetwork keeps of the opened connections is encrypted too: after a restart the
+    given: the window asks or refuses. A permission counts only on the computer where it was given: on another one, or
+    from a backup, everything starts with none (the maintainer, 2027-01-01). The five switches of a database of workflows
+    (AX-11.27) rest in that record too, by database, never in the database itself: a copied one starts with all of them off
+    (the maintainer, the same day). What axNetwork keeps of the opened connections is encrypted too: after a restart the
     master password is asked before a connection can be used (the maintainer, 2027-01-01). Designed before it is built, for the maintainer's review: the key
     never crosses a pipe, a window message or the hand-over and is never written unwrapped; what seals a file,
     from what .NET gives with no package; which process holds the key; and what the store defends against, said
@@ -3735,6 +3817,26 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     arrives as a draft in the same way. axKit's own workflows are read-only, and a copy of one is the user's. A
     workflow offered to axHelp is run by its name there; one offered to AI is a row of axWorkflow's MCP, which axAI
     can give to an AI: run by name, one at a time, its steps never read or changed that way.
+  - **What workflows may do is set for a whole database of them** (the maintainer, 2027-01-01; decided, not built).
+    There can be several databases, and a workflow is moved to another to change what it may do; none has a switch of its
+    own, and no section has. The switches are five, all off at first, kept on this computer alone (AX-11.25). They stand in
+    two groups, which are told apart: a run started from axHelp counts as the user's own, and a run an AI starts has a
+    switch of its own (the maintainer, 2027-01-01; the words are the assistant's).
+    - **When you run them yourself**:
+      - "Show these workflows in axHelp's list" (AX-8.11): the user chooses the row. It can be on only while the database
+        is discoverable, and goes off as that is hidden again (AX-11.25; the assistant's). The names then stand in that list
+        while the database is locked, and nothing of the steps does; to run one, the master password is asked first.
+      - "Let axHelp suggest these workflows when they fit your question": axHelp runs one by its name.
+      - "When you start one, from any search or axHelp, run it without asking".
+    - **When an AI runs them**:
+      - "Let an AI see these workflows and ask you to run them": each is a row of axWorkflow's MCP.
+      - "Let an AI run these workflows without asking you": it can be on only while the one before it is, and goes off with
+        it. The caution of `AiCaution` is heard before it is turned on.
+    - The switch for the user's own runs never counts for a run an AI starts, and the AI's never for the user's. Without
+      asking is a run in windows of its own, while the database is unlocked. What a window of the user's, a command line, a
+      grave alert or a script kept elsewhere asks is asked as before (the assistant's reading).
+    - axKit's own workflows are in no database: axHelp suggests them from the start, and the other four are off. A key of
+      its own for a workflow is not in release 6.
   - **Commands run in axTerminal** (the maintainer's answers of 2026-12-31; decided, not built, from release 6 on).
     Commands, scripts and the actions of axList that run a program are axWorkflow's alone. Each goes through one
     function that hands the command to axTerminal, where it is flagged, asked about and stopped by the two switches
@@ -3808,8 +3910,9 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     the checkboxes, never a stored name), and it is that window's own record of what it said, as `axkit_window_said`
     reads it, never the screen reader's capture, which hears every window and stays with the run's own desktop and
     the pass; a protected app's never. A protected app's window that a run started itself stays closed to the run.
-  - A run is started by the user's hands in axWorkflow's window; by axHelp, by name, for a workflow offered to it; and
-    by an AI through axWorkflow's MCP, one at a time, for one offered to AI (above; the last two decided 2026-12-31,
+  - A run is started by the user's hands, in axWorkflow's window, in the search of workflows its key opens or at a row of
+    axHelp's list (the last two 2027-01-01, AX-8.11); by axHelp, by name, for a workflow offered to it, which counts as the user's own; and
+    by an AI through axWorkflow's MCP, one at a time, for one offered to AI (above; these two decided 2026-12-31,
     not built). By nothing else: no trigger while the user is
     away, no other program, no API or command line, and no workflow. Whoever starts it, it stays inside the
     permissions of the windows it acts in.

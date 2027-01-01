@@ -19,14 +19,18 @@ untouched. A row changes only at the maintainer's yes.
 
 - `AppTable`: the fifteen apps. `AppTable.LaterNames` holds the ten apps after release 6, by name alone, so that no letter
   is given twice. Which programs an app starts is said by the connections, which name the app.
-- `WindowTable`: the eighteen windows, each with its app and its type. The parts of a window are a screen's;
-  `WindowRow.AddressField` is axFile's alone.
+- `WindowTable`: the twenty-two windows, each with its app and its type. The parts of a window are a screen's;
+  `WindowRow.AddressField` is axFile's alone. `WindowTable.SearchPlaces` is the five search windows Tab goes through, in
+  order, each with what it shows there; each stays its own app's window in its own process. `WindowTable.HelpRows` is the
+  list axHelp's key opens, and `WindowTable.HelpRowsWithTheSelection` the rows that take the selected text along.
 - `KeyTable`: the keys. One row is one meaning and holds every chord that has it; it is two rows where the user may change
   one chord and not the other (`KeyId.CommandsList` and `KeyId.CommandsListSecond`).
   - `KeyScope` says where a key is heard: any program, every window, a piece, the windows of a type, or windows by name.
     The last two can be narrowed to the piece with the focus, and then a small box or a dialog over the window
-    does not have the key (`KeyScope.IsHeardAt`).
+    does not have the key (`KeyScope.IsHeardAt`). `KeyScope.NotIn` leaves out the dialog the queue brings up.
   - `KeyState` says in which state. `KeyState.WhereNothingElse` is the general Enter, Control+Enter and Escape.
+  - `KeyStateTable` says which of two states wins where both hold, or that they never do. A pair that shares a chord in
+    one place and has no row there is a collision, so a new state is weighed against the others.
   - `KeyRow.InPlaceOf` names the row whose meaning this one takes over. Without it the two collide.
   - `KeyRow.UserMayChange` is true for every key of a command but those of `KeyTable.NeverTheUsers`.
   - `KeyRow.Command` is text until the commands are rows.
@@ -46,24 +50,41 @@ untouched. A row changes only at the maintainer's yes.
 
 In these four an undecided cell is null or `NotDecided`, and their tests list each of them by name.
 
-- `ConnectionTable`: the fifty-eight ways axKit reaches outside a window: requests, program starts, pipes, messages, the
+- `ConnectionTable`: the sixty-five ways axKit reaches outside a window: requests, program starts, pipes, messages, the
   clipboard, other programs' windows, the screen reader. What is not in it is not made. `ConnectionRow.AtStart` is shut
   for everything that can go off this computer; `ConnectionRow.StoppedBy` names the switch that stops it. A file is no
   connection. Each end is a `ConnectionEnd`: windows by their rows, or something outside axKit in words.
+  `ConnectionRow.Carries` marks the rows that carry a password, a picture or a selection, and
+  `PicturesPasswordsAndSelectionsTests` holds which those are: one that is to carry one more joins its list there.
   A start of a program is on one of the two lists of `ProgramsThatReachTheNetworkStartShutTests`, whatever its row says.
-- `PermissionTable`: the forty permissions: who asks, what (`Act`), how it stands at first and what is never given.
+- `PermissionTable`: the forty-one permissions: who asks, what (`Act`), how it stands at first and what is never given.
   `PermissionRow.Stands` is how long it stands once turned on ahead, `PermissionRow.Answer` how long the yes to one
   request lasts. `PermissionTable.Read` reads one row for one act: refused, asked, or that it goes; refused is its answer
   to everything else. It reads that row alone: who asks, the window's Ask and the other rows are read beside it. An act with no row is the user's hands' alone, and `PermissionTable.NoProgramDoes` lists what
   no one else does. An exception to that list is a row, and the test names each exception.
   - `PermissionTable.Lengths` says which length is written down and which ends as the computer is left.
   - `PermissionRow.LetsIn` says what judges the request a row lets in; of axHelp's it is not decided.
+  - `PermissionRow.RunsOf` names whose runs of a workflow a row is about, the user's (axHelp's for them among these) or an
+    AI's; for a run of the other, or one of which that is not said, the row refuses.
   - `PermissionRow.Decided` false: the row is closed, and nothing is built on it before the maintainer's yes.
-- `SettingTable`: the fifty-six settings, each with the apps it is of, whose value it has (`Inherits`), its kind, the
+- `SettingTable`: the fifty-nine settings, each with the apps it is of, whose value it has (`Inherits`), its kind, the
   value it starts on and what a program may do with it. The two switches are the rows with `Inherits.Switch`.
   `SettingRow.HelpAsksUnder` names the permission under which axHelp asks for a change; null, and it may not.
 - `FileTable`: the twenty-nine places axKit keeps something, each with one owner, one form, one ending and one data
-  class. An ending an app has in `AppTable` is taken from there.
+  class. An ending an app has in `AppTable` is taken from there. What the user granted is kept on this computer alone.
+- `FieldSwitchTable`: the six switches of a field in axVault, and what they start on in the three kinds of field. They are
+  kept in the database, so they are no settings. `SwitchAt.LockedOff` is a switch that is there and says why it stays off.
+  `FieldSwitchTable.Change` is a change of a field's kind: a password's value goes first, and no switch is turned on by it.
+- `DeleteMarkTable`: the seven things that can ask for the master password before they are deleted for good. The mark is
+  kept with the thing itself, and a delete asks where anything that goes by it is marked.
+- `UtilityTable`: the one utility of release 6, Calculate, and the three marks every utility can carry, each with the app
+  where it is managed.
+- `DatabaseTable`: axVault and axWorkflow, whose databases are each hidden or discoverable (`DatabaseShows`), and the files
+  of the database and of the titles that are then kept unencrypted. axVault has no switch that offers one to a program.
+  `DatabaseTable.MayBeUnencrypted`: one of axVault only while it holds templates alone.
+- `WorkflowSwitchTable`: the five switches of a database of workflows in their two groups (`RunStartedBy`), with their words,
+  the permission each gives and what each needs; `WorkflowSwitchTable.StayOn` turns off what misses its need. They are kept
+  in the record of the permissions, on this computer alone, never in the database; a workflow has none of its own.
 - `PieceTable`: the nineteen pieces of `docs/axKit/pieces.md` in three layers: ten primitives, four components, five
   windows. That page says what a piece does; a row has what it holds, where the focus starts and returns, what Enter,
   Control+Enter and Escape do, and the event of its landing sound.

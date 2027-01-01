@@ -15,11 +15,11 @@ public sealed class FileRowsHaveOneOwnerTests
         "bundle.settings bundle.remembered bundle.keys bundle.theme bundle.sounds bundle.logs bundle.reports bundle.user-files "
         + "bundle.temporary bundle.upkeep bundle.flows ai.store ai.cloud-conversations ai.model-preset file.places "
         + "help.question-log list.index list.places list.approval-key network.connections network.downloads "
-        + "settings.permissions vault.databases vault.templates vault.backups vault.places workflow.store workflow.shared utilities.shared";
+        + "settings.permissions vault.databases vault.places vault.titles workflow.store workflow.titles workflow.shared utilities.shared";
 
     private static readonly string[] EndingWords = [FileTable.TheirOwn, FileTable.NoFile, FileTable.NotDecided];
 
-    /// <summary>The forms a secret may be in. A KeePass copy keeps its own seal; Claude Code's conversations are not axKit's to seal, and axAI says so.</summary>
+    /// <summary>The forms a secret may be in. Claude Code's conversations are not axKit's to seal, and axAI says so.</summary>
     private static readonly KeptAs[] MayHoldASecret = [KeptAs.SealedZip, KeptAs.ZipPlainOrSealed, KeptAs.SealedKey, KeptAs.ItsMakers];
 
     /// <summary>The names of today's apps that release 6 does not have.</summary>
@@ -30,7 +30,7 @@ public sealed class FileRowsHaveOneOwnerTests
     {
         Assert.Equal(Enum.GetValues<FileId>(), FileTable.Rows.Select(row => row.Id));
         Assert.Equal(Approved.Split(' '), FileTable.Rows.Select(row => row.Name));
-        Assert.Equal(29,FileTable.Rows.Select(row => row.Name).Distinct().Count());
+        Assert.Equal(29, FileTable.Rows.Select(row => row.Name).Distinct().Count());
         Assert.Empty(FileTable.LaterNames.Intersect(FileTable.Rows.Select(row => row.Name)));
     }
 
@@ -100,7 +100,7 @@ public sealed class FileRowsHaveOneOwnerTests
     {
         Assert.Equal([FileId.AiStore], FileTable.Rows.Where(row => row.Place == FilePlace.NotDecided).Select(row => row.Id));
         Assert.DoesNotContain(FileTable.Rows, row => row.KeptAs == KeptAs.NotDecided);
-        Assert.Equal([FileId.Reports, FileId.NetworkConnections],FileTable.Rows.Where(row => row.Ending == FileTable.NotDecided).Select(row => row.Id));
+        Assert.Equal([FileId.Reports, FileId.NetworkConnections], FileTable.Rows.Where(row => row.Ending == FileTable.NotDecided).Select(row => row.Id));
     }
 
     [Fact]
@@ -152,6 +152,33 @@ public sealed class FileRowsHaveOneOwnerTests
     private static List<string> SecretProblems(IEnumerable<FileRow> rows) =>
         [.. rows.Where(row => (row.Class == DataClass.Secret || Grants.Contains(row.Id))
             && (row.Program != ProgramWay.None || !MayHoldASecret.Contains(row.KeptAs))).Select(row => row.Name)];
+
+    /// <summary>The maintainer's answer of 2027-01-01: what was granted counts on the computer where it was granted, and no copy carries it to another.</summary>
+    [Fact]
+    public void What_was_granted_is_kept_on_this_computer_alone()
+    {
+        Assert.Empty(GrantsElsewhere(FileTable.Rows));
+        Assert.Equal([FileId.Permissions], GrantsElsewhere([Row(FileId.Permissions) with { Place = FilePlace.Settings }]));
+        Assert.Equal([FileId.NetworkConnections], GrantsElsewhere([Row(FileId.NetworkConnections) with { Place = FilePlace.Documents }]));
+
+        // The switches of a database of workflows grant too: in that record, and no part of the database, which can be copied.
+        Assert.Contains(WorkflowSwitchTable.KeptIn, Grants);
+        Assert.Equal([FileId.Permissions], HoldsSwitches(FileTable.Rows));
+        Assert.Equal([FileId.Workflows], HoldsSwitches([Row(FileId.Workflows) with { Holds = "one database of workflows: its workflows, its drafts, its switches" }]));
+    }
+
+    private static List<FileId> HoldsSwitches(IEnumerable<FileRow> rows) =>
+        [.. rows.Where(row => row.Holds.Contains("switches", StringComparison.Ordinal)).Select(row => row.Id)];
+
+    private static List<FileId> GrantsElsewhere(IEnumerable<FileRow> rows) =>
+        [.. rows.Where(row => Grants.Contains(row.Id) && row.Place != FilePlace.ThisComputer).Select(row => row.Id)];
+
+    /// <summary>The maintainer's walk of axVault, 2027-01-01: databases, and beside them only where they are and the titles of the discoverable ones.</summary>
+    [Fact]
+    public void AxVault_keeps_its_databases_where_they_are_and_the_titles_that_may_show()
+    {
+        Assert.Equal([FileId.VaultDatabases, FileId.VaultPlaces, FileId.VaultTitles], FileTable.Rows.Where(row => row.Owner == AppId.Vault).Select(row => row.Id));
+    }
 
     /// <summary>A report is sealed for the maintainer as it is written, so that its writer cannot read it again (2027-01-01).</summary>
     [Fact]

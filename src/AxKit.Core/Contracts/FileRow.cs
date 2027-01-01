@@ -29,10 +29,10 @@ public enum FileId
     NetworkDownloads,
     Permissions,
     VaultDatabases,
-    VaultTemplates,
-    VaultBackups,
     VaultPlaces,
+    VaultTitles,
     Workflows,
+    WorkflowTitles,
     SharedWorkflow,
     SharedUtility,
 }
@@ -134,9 +134,6 @@ public enum KeptFor
 
     /// <summary>As the setting for it says (<see cref="SettingId.AiKeepFor"/>).</summary>
     AsASettingSays,
-
-    /// <summary>The newest few; an older one goes by itself.</summary>
-    NewestFew,
 
     /// <summary>Until it is full, and then the older half once more.</summary>
     Rolls,

@@ -317,6 +317,6 @@ name was found. What is still to be done:
 | privacy statement | `PRIVACY.md` | write anew: no requests of its own, Claude Code's own terms |
 | not affiliated with Anthropic, NV Access or Microsoft | `NOTICE.md` 171, 217; `user-guide.md` 208; BundleAbout 69 | keep |
 
-Names it may not use: axKit, axChatCloud, the other ax names (as above). "Claude" and "Claude Code" are Anthropic's: say only what it works with, not in the program's name (the app left the name axClaude; CHANGELOG 421). "Axit" is another maker's product name (`docs/axKit/SPEC.md` B-16).
+Names it may not use: axKit, axChatCloud, the other ax names (as above). "Claude" and "Claude Code" are Anthropic's: say only what it works with, not in the program's name (the app left its first name for that reason; CHANGELOG 421). "Axit" is another maker's product name (`docs/axKit/SPEC.md` B-16).
 
 There are no third-party runtime packages. Sounds are synthesised in WaveTone; the one recorded voice, `automation-soon.wav`, is axOpen's and stays behind.

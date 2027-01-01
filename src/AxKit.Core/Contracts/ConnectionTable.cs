@@ -51,9 +51,11 @@ public static class ConnectionTable
         new(ConnectionId.Firewall, "prog.firewall", ConnectionKind.Program, In(WindowId.AiChat), Outside("Windows PowerShell, as administrator"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.EachTime,
             "one rule that blocks the model's server from the network", Nothing),
+        // KeePassXC is not among the programs it installs: release 6 opens no KeePass file.
         new(ConnectionId.Installer, "prog.installer", ConnectionKind.Program, In(WindowId.NetworkMain), Outside("winget, or Claude Code's install script"),
             Reaches.Internet, AtStart.ShutEachTime, StartedBy.User, StoppedBy.Network, ConnectionAsks.EachTime,
             "the name of the package", "the installed program"),
+        // Afterwards the background process starts by itself, and of the windows axNetwork alone opens, with the new version.
         new(ConnectionId.UpdateRun, "prog.update-run", ConnectionKind.Program, In(WindowId.NetworkMain), Outside("the release's install script, then the new AxKit.exe"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.EachTime,
             "the release that was downloaded and checked", "whether it ended well"),
@@ -61,9 +63,6 @@ public static class ConnectionTable
         new(ConnectionId.Shell, "prog.shell", ConnectionKind.Program, In(WindowId.TerminalMain), Outside("the user's shell"),
             Reaches.Anywhere, AtStart.Shut, StartedBy.User, StoppedBy.Neither, ConnectionAsks.OnceForEachLine,
             "the keys and the lines", "its output"),
-        new(ConnectionId.Keepass, "prog.keepass", ConnectionKind.Program, In(WindowId.VaultMain), Outside("KeePassXC's command line tool"),
-            Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.Once,
-            "the master password on a pipe, the command", "the entries"),
         // An address goes to the browser: Windows' request, never the app's.
         new(ConnectionId.WindowsOpens, "prog.windows", ConnectionKind.Program, EveryWindow,
             Outside("Windows: the browser, a file's program, Explorer, Open with, Properties, the shell menu, the Store, Windows' settings"),
@@ -72,10 +71,11 @@ public static class ConnectionTable
         new(ConnectionId.UsersProgram, "prog.user-program", ConnectionKind.Program, In(WindowId.FileFolder, WindowId.OpenSearch), Outside("a program the user picked"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
             "the paths", Nothing),
-        // The background process starts it for a picture axHelp took: axHelp itself starts no program.
+        // The background process starts it for a picture axHelp took: axHelp itself starts no program. Such a picture is to
+        // stay in memory. The reader takes a path today, and the way without a file is not tried.
         new(ConnectionId.TextReader, "prog.ocr", ConnectionKind.Program, InAndBackground(WindowId.ReadViewer), Outside("Windows' text reader, through Windows PowerShell"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
-            "a picture's path", "the text in it"),
+            "axHelp's picture, from memory and never as a path (untried); of a picture that is a file in axRead, its path", "the text in it", Carries: Carried.Picture),
         new(ConnectionId.Service, "prog.service", ConnectionKind.Program, In(WindowId.SettingsMain), Outside("a service of Windows"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
             "the start", "whether it runs"),
@@ -100,27 +100,38 @@ public static class ConnectionTable
         new(ConnectionId.HelpToWindow, "conn.axhelp-window", ConnectionKind.Pipe, In(WindowId.HelpAsk), EveryWindow,
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.ByPermission,
             "a command, the answers to its own question, the request to be let in", "an outcome"),
-        // One way.
+        // A window of axKit's makes its own picture for axHelp; one of a protected app makes none.
+        new(ConnectionId.OwnPicture, "conn.own-picture", ConnectionKind.Pipe, In(WindowId.HelpPick), EveryWindow,
+            Reaches.ThisComputer, AtStart.NoEntry, StartedBy.PartOfAnother, StoppedBy.Neither, ConnectionAsks.No,
+            "that a picture of it is wanted", "its picture, with what it holds as private covered; of a protected app's window, none", Carries: Carried.Picture),
+        // One way, and it stands in the message field: the user sends it. A picture never goes.
         new(ConnectionId.HelpToAi, "conn.axhelp-ai", ConnectionKind.Pipe, In(WindowId.HelpAsk), In(WindowId.AiChat),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Ai, ConnectionAsks.EachTime,
-            "the request, the selection, a screenshot", Nothing),
-        new(ConnectionId.KeyToAi, "conn.key-ai", ConnectionKind.Pipe, Background, In(WindowId.AiPick, WindowId.AiChat),
+            "the request, the selected text", Nothing, Carries: Carried.Selection),
+        // At Shift+Enter, as a quote in the message field, or at Control+N in that of a new one: the user sends it. No key sends from another program.
+        new(ConnectionId.KeyToAi, "conn.key-ai", ConnectionKind.Pipe, In(WindowId.AiPick), In(WindowId.AiChat),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Ai, ConnectionAsks.EachTime,
-            "the selection or a screenshot", Nothing),
+            "the selected text", Nothing, Carries: Carried.Selection),
         new(ConnectionId.FlowToWindow, "conn.flow-window", ConnectionKind.Pipe, In(WindowId.WorkflowMain), Outside("an ordinary window the user has open"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.WorkflowRun, StoppedBy.AiWhereAnAiStartedIt, ConnectionAsks.ByPermission,
             "commands by their names", "an outcome; what that window said only where every permission of it is on"),
-        // Asked once for the whole run, each command named whole; a script kept elsewhere at every run.
+        // Asked once for the whole run, each command named whole; a script kept elsewhere at every run. Where a step puts the
+        // word the workflow asks for into the line, the question shows the line with it in, whole.
         new(ConnectionId.FlowToTerminal, "conn.flow-terminal", ConnectionKind.Pipe, In(WindowId.WorkflowMain), In(WindowId.TerminalMain),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.WorkflowRun, StoppedBy.NetworkAndAiWhereAnAiStartedIt, ConnectionAsks.ByPermission,
-            "a command line, by one function", "its output"),
+            "a command line, by one function, shown whole in the question with the selected text in it", "its output", Carries: Carried.Selection),
         // A built-in one is run by the shared runner, never through axWorkflow's window.
         new(ConnectionId.HelpToFlow, "conn.axhelp-flow", ConnectionKind.Pipe, In(WindowId.HelpAsk), In(WindowId.WorkflowMain),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.ByPermission,
             "the name of a workflow offered to axHelp", "an outcome"),
+        // The user's own hands on a row of axHelp's list; while its database is locked, the master password is asked first.
+        new(ConnectionId.HelpRowToFlow, "conn.axhelp-row", ConnectionKind.Pipe, In(WindowId.HelpPick), In(WindowId.WorkflowMain),
+            Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
+            "the name of a workflow shown in axHelp's list", "an outcome"),
         new(ConnectionId.AiToFlow, "conn.ai-flow", ConnectionKind.Pipe, In(WindowId.AiChat), In(WindowId.WorkflowMain),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.AskingProgram, StoppedBy.Ai, ConnectionAsks.ByPermission,
             "the name of a workflow offered to AI, its values", "an outcome, never its steps"),
+        // Only a utility whose mark for AI the user turned on (UtilityTable).
         new(ConnectionId.AiToUtility, "conn.ai-util", ConnectionKind.Pipe, In(WindowId.AiChat), In(WindowId.UtilitiesMain),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.AskingProgram, StoppedBy.Ai, ConnectionAsks.ByPermission,
             "a value", "a value"),
@@ -141,6 +152,7 @@ public static class ConnectionTable
         new(ConnectionId.ReportHand, "conn.report-hand", ConnectionKind.Pipe, EveryWindow, In(WindowId.NetworkMain),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.EachTime,
             "the sealed report", "sent, or why it waits"),
+        // The process starts by itself after an update and after the computer starts, so that the keys work.
         new(ConnectionId.Background, "conn.background", ConnectionKind.Pipe, ConnectionEnd.Background, EveryWindow,
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.UserOrSignIn, StoppedBy.Neither, ConnectionAsks.No,
             "the key pressed; the run key, to what it starts", Nothing),
@@ -151,6 +163,26 @@ public static class ConnectionTable
         new(ConnectionId.ToolsToFlow, "conn.tools-flow", ConnectionKind.Pipe, AskingProgram, In(WindowId.WorkflowMain),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.AskingProgram, StoppedBy.Ai, ConnectionAsks.ByPermission,
             "the name of an offered built-in workflow, its values", "an outcome, never its steps"),
+        // Tab from one search window to the next (WindowTable.SearchRound). No row of one is ever shown in another.
+        new(ConnectionId.SearchRound, "conn.search-round", ConnectionKind.Pipe, In([.. WindowTable.SearchRound]), In([.. WindowTable.SearchRound]),
+            Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
+            "the words in the field, and the selected text taken as the first search opened", Nothing, Carries: Carried.Selection),
+        // At Shift+Enter the selected text is the word the workflow asks for; at Enter nothing of it goes.
+        new(ConnectionId.SearchToFlow, "conn.search-flow", ConnectionKind.Pipe, In(WindowId.WorkflowSearch), In(WindowId.WorkflowMain),
+            Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.ByPermission,
+            "the name of a workflow, the selected text as the word it asks for", "an outcome", Carries: Carried.Selection),
+        // At Shift+Enter an item of the list, at Control+N the form of a new one, which the user sends.
+        new(ConnectionId.PickToList, "conn.pick-list", ConnectionKind.Pipe, In(WindowId.ListPick), In(WindowId.ListLists, WindowId.ListQuickAdd),
+            Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
+            "the list, the selected text", "whether it was added", Carries: Carried.Selection),
+        // At the row Ask alone (WindowTable.HelpRowsWithTheSelection); at any other the selected text is forgotten.
+        new(ConnectionId.PickToHelp, "conn.pick-axhelp", ConnectionKind.Pipe, In(WindowId.HelpPick), In(WindowId.HelpAsk),
+            Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
+            "what was typed, the selected text; at the other rows, the text that was read", Nothing, Carries: Carried.Selection),
+        // To the background process, which starts the reader (TextReader). Whether the reader takes it from memory is untried.
+        new(ConnectionId.PictureToReader, "conn.axhelp-reader", ConnectionKind.Pipe, In(WindowId.HelpPick), ConnectionEnd.Background,
+            Reaches.ThisComputer, AtStart.NoEntry, StartedBy.PartOfAnother, StoppedBy.Neither, ConnectionAsks.No,
+            "axHelp's picture, in memory and never as a path on the disk", "the text in it", Carries: Carried.Picture),
 
         // ---- Window messages. None carries who asks, and nothing is allowed on one's word. ----
         new(ConnectionId.HandOver, "msg.hand-over", ConnectionKind.Message, Outside("a second start of an app"), EveryWindow,
@@ -163,7 +195,7 @@ public static class ConnectionTable
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
             "read your permissions again, or your settings", Nothing),
 
-        // ---- The clipboard ----
+        // ---- The clipboard; no password is ever put on it ----
         new(ConnectionId.ClipboardHistory, "clip.history", ConnectionKind.Clipboard, In(WindowId.ClipboardSearch), Outside("Windows' clipboard"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.Itself, StoppedBy.Neither, ConnectionAsks.No,
             Nothing, "every copied text, kept in memory alone"),
@@ -172,7 +204,7 @@ public static class ConnectionTable
             "text or files", Nothing),
         new(ConnectionId.ClipboardSecret, "clip.secret", ConnectionKind.Clipboard, In(WindowId.VaultMain, WindowId.VaultPut), Outside("Windows' clipboard, marked private and cleared again"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
-            "a password or a template", Nothing),
+            "a template or a user name", Nothing),
         new(ConnectionId.ClipboardProgram, "clip.program", ConnectionKind.Clipboard, AskingProgram, Outside("Windows' clipboard"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.AskingProgram, StoppedBy.Ai, ConnectionAsks.ByPermission,
             "the program's text", "the clipboard's text, for a paste"),
@@ -180,14 +212,23 @@ public static class ConnectionTable
         // ---- Other programs' windows, and Windows ----
         new(ConnectionId.Paste, "win.paste", ConnectionKind.Windows, In(WindowId.ClipboardSearch, WindowId.VaultPut), Outside("the program the user came from"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
-            "the keys of a paste", Nothing),
+            "the keys of a paste; from axVault's search, of a user name, or of a template with the selected text in it", Nothing, Carries: Carried.Selection),
+        // Where it fails, that is said, and nothing else is tried.
+        new(ConnectionId.PasswordSet, "win.password", ConnectionKind.Windows, In(WindowId.VaultPut), Outside("the password field the user came from"),
+            Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
+            "one password, set straight into the field", "whether it was set", Carries: Carried.Password),
+        // None from a password field, and none from a window of a protected app. The window says what it brought.
         new(ConnectionId.Selection, "win.selection", ConnectionKind.Windows,
-            In(WindowId.HelpAsk, WindowId.OpenSearch, WindowId.VaultPut, WindowId.AiPick, WindowId.ListQuickAdd), Outside("the program in front"),
+            In(WindowId.HelpPick, WindowId.OpenSearch, WindowId.VaultPut, WindowId.AiPick, WindowId.ListPick, WindowId.WorkflowSearch), Outside("the program in front"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
-            "a question to its window, or the keys of a copy", "the selected text"),
-        new(ConnectionId.Screenshot, "win.screenshot", ConnectionKind.Windows, In(WindowId.HelpAsk), Outside("the screen"),
+            "a question to its window, or the keys of a copy", "the selected text", Carries: Carried.Selection),
+        // As the user chooses its row in axHelp's list. A window of axKit's gives its own (OwnPicture), and of the whole
+        // screen every one on it covers what it would cover there.
+        new(ConnectionId.Screenshot, "win.screenshot", ConnectionKind.Windows, In(WindowId.HelpPick), Outside("the screen"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
-            Nothing, "a picture"),
+            Nothing,
+            "a picture of the window the user came from, or of the whole screen where the user chose it, in memory alone; on the whole screen every axKit window has what it holds as private covered, as in its own picture, and a protected one is left out",
+            Carries: Carried.Picture),
         // Which keys: the rows of KeyTable heard in any program.
         new(ConnectionId.GlobalKeys, "win.hotkeys", ConnectionKind.Windows, ConnectionEnd.Background, Outside("Windows: the keys it holds"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.UserOrSignIn, StoppedBy.Neither, ConnectionAsks.No,
@@ -223,7 +264,7 @@ public static class ConnectionTable
     /// <summary>The table as a page of Markdown.</summary>
     public static string Page() => TablePage.Of(
         "The connections of release 6",
-        ["Connection", "Kind", "From", "To", "Reaches", "At the start", "Started by", "Stopped by", "Asks", "Sent", "Comes back", "Over"],
+        ["Connection", "Kind", "From", "To", "Reaches", "At the start", "Started by", "Stopped by", "Asks", "Sent", "Comes back", "Over", "Carries"],
         Rows.Select(row => (IReadOnlyList<string>)
         [
             row.Name,
@@ -238,5 +279,6 @@ public static class ConnectionTable
             row.Sent,
             row.ComesBack,
             TablePage.Words(row.Over),
+            TablePage.Words(row.Carries),
         ])) + "\nAfter release 6, by name alone: " + string.Join(", ", LaterNames) + ".\n";
 }

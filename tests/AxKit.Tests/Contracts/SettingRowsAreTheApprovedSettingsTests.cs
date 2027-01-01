@@ -17,9 +17,9 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
         + "bundle.unlock-choice bundle.start-with-windows bundle.app-key-on bundle.chimes bundle.working-music bundle.line-ticks "
         + "bundle.behind-alert bundle.status-words ai.speak-replies ai.speak-tool-calls ai.speak-while-reading ai.silent-words "
         + "ai.allowed-unasked-words ai.background-sound ai.background-chords ai.say-background ai.show-thinking "
-        + "ai.keep-conversations ai.keep-for ai.default-chat clipboard.record file.show-hidden file.say-each-file file.row-says file.start-in "
-        + "help.question-log help.run-built-in list.new-list list.folder list.quick-add-list read.tell-changes terminal.shell "
-        + "terminal.speak-output terminal.say-when-asks vault.give-back vault.keepass-program vault.keepass-lock";
+        + "ai.keep-conversations ai.keep-for ai.default-chat ai.time-stamps clipboard.record file.show-hidden file.say-each-file file.row-says file.start-in "
+        + "help.question-log help.run-built-in list.new-list list.folder list.quick-add-list read.tell-changes settings.process-says terminal.shell "
+        + "terminal.speak-output terminal.say-when-asks terminal.time-stamps vault.give-back vault.search-says vault.default-database";
 
     private static readonly SettingId[] Switches = [SettingId.AiSwitch, SettingId.NetworkSwitch];
 
@@ -47,7 +47,7 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
     {
         Assert.Equal(Enum.GetValues<SettingId>(), SettingTable.Rows.Select(row => row.Id));
         Assert.Equal(Approved.Split(' '), SettingTable.Rows.Select(row => row.Name));
-        Assert.Equal(56, SettingTable.Rows.Select(row => row.Name).Distinct().Count());
+        Assert.Equal(59, SettingTable.Rows.Select(row => row.Name).Distinct().Count());
         Assert.Empty(SettingTable.LaterNames.Intersect(SettingTable.Rows.Select(row => row.Name)));
     }
 
@@ -121,6 +121,31 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
 
         Assert.Equal(StartValue.Option("list"), Row(SettingId.FileStartIn).First);
         Assert.Equal((ProgramMay.Nothing, ProgramMay.Nothing), (says.Program, Row(SettingId.FileStartIn).Program));
+    }
+
+    /// <summary>The maintainer's walks of axSettings and axVault, 2027-01-01: what a row says starts with what names it, and no row of axVault's search says a password.</summary>
+    [Fact]
+    public void A_process_starts_with_its_name_and_an_entry_with_its_title_and_never_with_a_password()
+    {
+        var process = Row(SettingId.SettingsProcessSays);
+        Assert.Equal(StartValue.Text("name, memory, processor use, number"), process.First);
+        Assert.True(SaysItsNameFirst(process));
+
+        var entry = Row(SettingId.VaultSearchSays);
+        Assert.Equal(StartValue.Text("title, database, kind"), entry.First);
+        Assert.True(SaysItsNameFirst(entry, "title"));
+        Assert.False(SaysItsNameFirst(entry with { First = StartValue.Text("database, title") }, "title"));
+        Assert.Empty(SaysAPassword(SettingTable.Rows));
+        Assert.Single(SaysAPassword([entry with { Options = ["title", "password"] }]));
+    }
+
+    /// <summary>The same walks: the times of messages and of output are not said until the user turns them on, and no database is the default until one is chosen.</summary>
+    [Fact]
+    public void The_time_stamps_start_off_and_no_database_is_the_default_at_first()
+    {
+        Assert.Equal(StartValue.Off, Row(SettingId.AiTimeStamps).First);
+        Assert.Equal(StartValue.Off, Row(SettingId.TerminalTimeStamps).First);
+        Assert.Equal(StartValue.None, Row(SettingId.VaultDefaultDatabase).First);
     }
 
     /// <summary>
@@ -207,10 +232,13 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
     private static bool Starts(SettingRow row, StartValue first) =>
         first.Fits(row.Kind) && (first.Sort != StartsAs.Option || row.Options.Contains(first.Value!));
 
-    private static bool SaysItsNameFirst(SettingRow row)
+    private static List<string> SaysAPassword(IEnumerable<SettingRow> rows) =>
+        [.. rows.Where(row => row.Options.Contains("password")).Select(row => row.Name)];
+
+    private static bool SaysItsNameFirst(SettingRow row, string name = "name")
     {
         var names = row.First.Value!.Split(", ");
-        return names[0] == "name" && names.Distinct().Count() == names.Length && !names.Except(row.Options).Any();
+        return names[0] == name && names.Distinct().Count() == names.Length && !names.Except(row.Options).Any();
     }
 
     private static List<string> AppProblems(IEnumerable<SettingRow> rows) =>

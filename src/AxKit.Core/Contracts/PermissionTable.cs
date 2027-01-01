@@ -24,6 +24,7 @@ public static class PermissionTable
     [
         Act.ChangeAPermission, Act.AnswerAQuestion, Act.AnswerTheProgramsQuestion, Act.ReadASecret, Act.WriteASecret,
         Act.ReachAProtectedApp, Act.ReachAxKitsOwnFiles, Act.ReachAHiddenPlace, Act.SilenceWhatTellsOfAProgram, Act.SendAReport,
+        Act.TakeAPicture,
     ];
 
     public static readonly IReadOnlyList<PermissionRow> Rows =
@@ -82,10 +83,11 @@ public static class PermissionTable
         new(PermissionId.AiServerTool, "p.server-tool", [Asker.Ai], [Act.UseAServersTool], AtFirst.Closed,
             [YesLasts.UntilTakenBack], [YesLasts.Once, YesLasts.Conversation, YesLasts.UntilTakenBack], [],
             SetIn.AxAi, Refusal.AskerClosed, [AlertKind.AiTool], Levels: [AiLevel.Closed, AiLevel.Ask, AiLevel.Allowed]),
-        // Off again when its file changes.
+        // Off until the user turns it on for that utility (UtilityTable.Marks), and off again when its file changes.
         new(PermissionId.AiUtility, "p.util", [Asker.Ai], [Act.RunAFunction], AtFirst.Closed, [YesLasts.UntilTakenBack], [], [Act.TouchAnythingOutside],
             SetIn.AxAi, Refusal.AskerClosed),
-        // By name, one at a time; the workflow's switch and the AI's own entry both.
+        // By name, one at a time; the switch of its database (WorkflowSwitchId.SeenByAi) and the AI's own entry both. The
+        // run it starts is then asked about (FlowOwnWindowsAi).
         new(PermissionId.AiFlow, "p.ai-flow", [Asker.Ai], [Act.RunAWorkflow], AtFirst.Closed, [YesLasts.UntilTakenBack], [],
             [Act.ReadAWorkflowsSteps, Act.ChangeAWorkflow, Act.GoPastAWindowsPermissions], SetIn.AxWorkflow, Refusal.AskerClosed),
         // What it may do is leave a draft as an ordinary file, which the user opens.
@@ -120,7 +122,8 @@ public static class PermissionTable
             [Act.ChangeAnAccessSetting], SetIn.WhereItAsks, Refusal.UsersHandsAlone, EachTime: [Act.ChangeStartWithWindows], MasterPassword: true),
         new(PermissionId.HelpToAi, "p.axhelp-ai", [Asker.Help], [Act.PutARequestToAxAi], AtFirst.ByTheUsersAct, [], [YesLasts.Once],
             [Act.TakeTheAnswerBack], SetIn.Nowhere, Refusal.AiOff),
-        // The built-in ones alone are offered from the start (SettingId.HelpRunsBuiltIn).
+        // The built-in ones alone are offered from the start (SettingId.HelpRunsBuiltIn); of the user's own, those of a
+        // database whose switch is on (WorkflowSwitchId.SuggestedByHelp). Its run counts as the user's own (RunStartedBy).
         new(PermissionId.HelpFlow, "p.axhelp-flow", [Asker.Help], [Act.RunAWorkflow], AtFirst.Closed, [YesLasts.UntilTakenBack], [],
             [Act.ChangeAWorkflow, Act.GoPastAWindowsPermissions], SetIn.AxWorkflow, Refusal.AskerClosed),
 
@@ -128,9 +131,15 @@ public static class PermissionTable
         // Both consents at every run.
         new(PermissionId.FlowOwnWindows, "p.flow-own", [Asker.OwnWorkflow], [Act.ActInItsOwnWindows], AtFirst.Asks, [], [YesLasts.Run],
             [Act.ActInTheUsersWindow, Act.ReachAProtectedApp], SetIn.AxWorkflow, Refusal.UsersHandsAlone, [AlertKind.Run]),
-        // As long as the unlock of axWorkflow's file lasts.
-        new(PermissionId.FlowOwnWindowsLocked, "p.flow-own-locked", [Asker.LockedWorkflow], [Act.ActInItsOwnWindows], AtFirst.Asks, [],
-            [YesLasts.Run, YesLasts.Time, YesLasts.Session], [Act.ReachAProtectedApp], SetIn.AxWorkflow, Refusal.UsersHandsAlone, [AlertKind.Run]),
+        // The runs the user starts, axHelp's for them among these. A yes lasts as long as the unlock of its database; with
+        // the switch of the database (WorkflowSwitchId.UsersRunsUnasked) it stands, and counts while that is unlocked.
+        new(PermissionId.FlowOwnWindowsLocked, "p.flow-own-locked", [Asker.LockedWorkflow], [Act.ActInItsOwnWindows], AtFirst.Asks, [YesLasts.UntilTakenBack],
+            [YesLasts.Run, YesLasts.Time, YesLasts.Session], [Act.ReachAProtectedApp], SetIn.AxWorkflow, Refusal.UsersHandsAlone, [AlertKind.Run],
+            RunsOf: RunStartedBy.TheUser),
+        // The runs an AI starts, by a switch of their own (WorkflowSwitchId.AisRunsUnasked). A yes is for the one run.
+        new(PermissionId.FlowOwnWindowsAi, "p.flow-own-ai", [Asker.LockedWorkflow], [Act.ActInItsOwnWindows], AtFirst.Asks, [YesLasts.UntilTakenBack],
+            [YesLasts.Run], [Act.ReachAProtectedApp], SetIn.AxWorkflow, Refusal.UsersHandsAlone, [AlertKind.Run],
+            RunsOf: RunStartedBy.AnAi),
         // For the workflow as it stood; a changed one asks again.
         new(PermissionId.FlowOpenWindows, "p.flow-open", [Asker.LockedWorkflow], [Act.ActInTheUsersWindow], AtFirst.Asks, [], [YesLasts.Session],
             [Act.GoPastAWindowsPermissions, Act.SendKeysToTheUsersWindow, Act.AskThatAskBeTurnedOn, Act.ReachAProtectedApp],
@@ -168,7 +177,7 @@ public static class PermissionTable
             SetIn.Nowhere, Refusal.UsersHandsAlone, Decided: false),
     ];
 
-    /// <summary>The lengths. What was given for a session or a time is held in memory alone and ends as the computer is left; what was given for good stays.</summary>
+    /// <summary>The lengths. What was given for a session or a time is held in memory alone and ends as the computer is left; what was given for good stays, on the computer where it was given and on no other (<see cref="FileId.Permissions"/>).</summary>
     public static readonly IReadOnlyList<YesRow> Lengths =
     [
         new(YesLasts.Once, false, EveryLeaving),
@@ -194,7 +203,7 @@ public static class PermissionTable
     /// </summary>
     public static Verdict Read(PermissionRow row, Act act, PermissionNow now)
     {
-        if (!row.Decided || !row.Asks.Contains(act) || row.Never.Contains(act))
+        if (!row.Decided || !row.Asks.Contains(act) || row.Never.Contains(act) || (row.RunsOf is { } by && now.Run != by))
         {
             return Verdict.Refused;
         }
@@ -259,7 +268,7 @@ public static class PermissionTable
         "The permissions of release 6",
         [
             "Permission", "Who asks", "What is asked", "At first", "It may stand", "One answer lasts", "Asked though it stands", "Its box covers",
-            "The box may stand", "Asked every time", "Never given", "Levels", "Set in", "A program is told", "Answered with", "What it lets in is judged", "Decided",
+            "The box may stand", "Asked every time", "Never given", "Levels", "Set in", "A program is told", "Answered with", "What it lets in is judged", "The runs of", "Decided",
         ],
         Rows.Select(row => (IReadOnlyList<string>)
         [
@@ -279,6 +288,7 @@ public static class PermissionTable
             row.Refused is { } refused ? TablePage.Words(refused) : "-",
             row.MasterPassword ? "the master password" : List(row.Alerts),
             row.LetsIn == LetsIn.Nothing ? "-" : TablePage.Words(row.LetsIn),
+            row.RunsOf is { } by ? TablePage.Words(by) : "-",
             row.Decided ? "yes" : "not decided",
         ])) + "\n" + TablePage.Of(
         "How long each length is",

@@ -47,6 +47,7 @@ public enum SettingId
     AiKeepConversations,
     AiKeepFor,
     AiDefaultChat,
+    AiTimeStamps,
     ClipboardRecord,
     FileShowHidden,
     FileSayEachFile,
@@ -58,12 +59,14 @@ public enum SettingId
     ListFolder,
     ListQuickAddList,
     ReadTellChanges,
+    SettingsProcessSays,
     TerminalShell,
     TerminalSpeakOutput,
     TerminalSayWhenAsks,
+    TerminalTimeStamps,
     VaultGiveBack,
-    VaultKeepassProgram,
-    VaultKeepassLock,
+    VaultSearchSays,
+    VaultDefaultDatabase,
 }
 
 /// <summary>Whose value a setting has.</summary>
@@ -75,7 +78,10 @@ public enum Inherits
     /// <summary>One value for all of axKit, which no app replaces.</summary>
     OneForAll,
 
-    /// <summary>axKit's value, and an app may have its own in its place.</summary>
+    /// <summary>
+    /// axKit's value, and an app may have its own in its place. On the app's page in axSettings the first choice is "as
+    /// axKit", with axKit's value, and the values come after it: for a yes or no, On and Off.
+    /// </summary>
     AppMayReplace,
 
     /// <summary>One app's own, or one of each app named; axKit has no value for it.</summary>
@@ -114,9 +120,6 @@ public enum StartsAs
 
     /// <summary>As Windows has it.</summary>
     AsWindows,
-
-    /// <summary>axKit finds it by itself.</summary>
-    Found,
 }
 
 /// <summary>The value a setting starts on: its sort, and the value as text where the sort alone does not say it.</summary>
@@ -131,8 +134,6 @@ public sealed record StartValue
     public static readonly StartValue None = new(StartsAs.None, null);
 
     public static readonly StartValue AsWindows = new(StartsAs.AsWindows, null);
-
-    public static readonly StartValue Found = new(StartsAs.Found, null);
 
     private StartValue(StartsAs sort, string? value)
     {
@@ -165,7 +166,7 @@ public sealed record StartValue
         ValueKind.Number => Sort is StartsAs.Number or StartsAs.AsWindows,
         ValueKind.Text => Sort is StartsAs.Text,
         ValueKind.Words => Sort is StartsAs.None,
-        ValueKind.Path => Sort is StartsAs.Folder or StartsAs.Found,
+        ValueKind.Path => Sort is StartsAs.Folder,
         ValueKind.Look => Sort is StartsAs.AsWindows,
         _ => false,
     };

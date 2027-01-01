@@ -11,22 +11,25 @@ public static class KeyTable
 {
     public static readonly IReadOnlyList<KeyRow> Rows =
     [
-        // ---- Any program ----
+        // ---- Any program: eight (the maintainer, 2027-01-01). Backslash, Minus, Equals and the grave accent have no use. ----
         new(KeyId.OpenShow, [ControlShift(Space)], KeyScope.AnyProgram(WindowId.OpenSearch), KeyEffect.Acts, "open.show", true),
-        new(KeyId.ClipboardShow, [ControlShift(Comma)], KeyScope.AnyProgram(WindowId.ClipboardSearch), KeyEffect.Acts, "clipboard.show", true),
-        new(KeyId.QuickAddShow, [ControlShift(Period)], KeyScope.AnyProgram(WindowId.ListQuickAdd), KeyEffect.Acts, "list.quick-add", true),
-        new(KeyId.HelpShow, [ControlShift(Semicolon)], KeyScope.AnyProgram(WindowId.HelpAsk), KeyEffect.Acts, "help.show", true),
-        new(KeyId.HelpScreenshot, [ControlShift(Apostrophe)], KeyScope.AnyProgram(WindowId.HelpAsk), KeyEffect.Acts, "help.screenshot", true),
-        new(KeyId.VaultPutShow, [ControlShift(RightBracket)], KeyScope.AnyProgram(WindowId.VaultPut), KeyEffect.Acts, "vault.put-show", true),
-        new(KeyId.VaultPutReplace, [ControlShift(LeftBracket)], KeyScope.AnyProgram(WindowId.VaultPut), KeyEffect.Acts, "vault.put-replace", true),
-        new(KeyId.VaultPutNew, [ControlShift(Backslash)], KeyScope.AnyProgram(WindowId.VaultPut), KeyEffect.Acts, "vault.put-new", true),
-        new(KeyId.AiPickOpen, [Chord.NotDecided], KeyScope.AnyProgram(WindowId.AiPick), KeyEffect.Acts, "ai.pick-open", true),
-        new(KeyId.AiPickSend, [Chord.NotDecided], KeyScope.AnyProgram(WindowId.AiPick), KeyEffect.Acts, "ai.pick-send", true),
-        new(KeyId.InboxShow, [Chord.NotDecided], KeyScope.AnyProgram(WindowId.InboxList), KeyEffect.Acts, "inbox.show", true),
+        // The user's own workflows, and axKit's in the same list. Of a locked database it shows what DatabaseShows says, as
+        // axVault's search does, and to run one asks for the master password.
+        new(KeyId.WorkflowSearchShow, [ControlShift(Comma)], KeyScope.AnyProgram(WindowId.WorkflowSearch), KeyEffect.Acts, "workflow.search-show", true),
+        // It starts on the list used last, which is named as it opens.
+        new(KeyId.ListPickShow, [ControlShift(Period)], KeyScope.AnyProgram(WindowId.ListPick), KeyEffect.Acts, "list.pick-show", true),
+        new(KeyId.VaultPutShow, [ControlShift(Slash)], KeyScope.AnyProgram(WindowId.VaultPut), KeyEffect.Acts, "vault.put-show", true),
+        // A picture is a row of the list it opens (WindowTable.HelpRows), and has no key.
+        new(KeyId.HelpShow, [ControlShift(Semicolon)], KeyScope.AnyProgram(WindowId.HelpPick), KeyEffect.Acts, "help.show", true),
+        new(KeyId.AiPickOpen, [ControlShift(Apostrophe)], KeyScope.AnyProgram(WindowId.AiPick), KeyEffect.Acts, "ai.pick-open", true),
+        new(KeyId.InboxShow, [ControlShift(LeftBracket)], KeyScope.AnyProgram(WindowId.InboxList), KeyEffect.Acts, "inbox.show", true),
+        new(KeyId.ClipboardShow, [ControlShift(RightBracket)], KeyScope.AnyProgram(WindowId.ClipboardSearch), KeyEffect.Acts, "clipboard.show", true),
 
         // ---- Every window ----
         new(KeyId.CommandsList, [Plain(F1)], KeyScope.EveryWindow, KeyEffect.Acts, "all.commands-list"),
         new(KeyId.CommandsListSecond, [Control(Comma)], KeyScope.EveryWindow, KeyEffect.Acts, "all.commands-list", true),
+        // The window's own axHelp, once that is built (docs/axKit/plan.md, step 7); until then the key has no use.
+        new(KeyId.OwnHelp, [Shift(F1)], KeyScope.EveryWindow, KeyEffect.Acts, "all.own-help", true),
         new(KeyId.SendReport, [Plain(F4)], KeyScope.EveryWindow, KeyEffect.Acts, "all.send-report", true),
         new(KeyId.GoWaiting, [Plain(F12)], KeyScope.EveryWindow, KeyEffect.Moves, "all.go-waiting"),
         // What waits is reached without it, so the user may change it.
@@ -163,6 +166,10 @@ public static class KeyTable
         new(KeyId.DialogFormValue, [Plain(Enter)], KeyScope.Of(PieceId.Dialog), KeyEffect.Nothing, State: KeyState.OnFormValue),
         new(KeyId.DialogSend, [Control(Enter)], KeyScope.Of(PieceId.Dialog), KeyEffect.Acts),
         new(KeyId.DialogValueMissing, [Control(Enter)], KeyScope.Of(PieceId.Dialog), KeyEffect.Moves, State: KeyState.ValueMissing),
+        // Refused with the reason, then what waits opens. The dialog the queue brings up is what waits, so it sends.
+        new(KeyId.DialogSendRefused, [Control(Enter)], KeyScope.OfBut(PieceId.Dialog, PieceId.Queue), KeyEffect.Reads, State: KeyState.AnAnswerWaits),
+        new(KeyId.DialogSendOpensWaiting, [Control(Enter)], KeyScope.OfBut(PieceId.Dialog, PieceId.Queue), KeyEffect.Moves, "all.go-waiting", State: KeyState.SendWasRefused),
+        new(KeyId.DialogByField, [Control(Up), Control(Down)], KeyScope.Of(PieceId.Dialog), KeyEffect.Moves, State: KeyState.InAForm),
         new(KeyId.DialogBack, [Plain(Escape)], KeyScope.Of(PieceId.Dialog), KeyEffect.Moves),
         new(KeyId.DialogBackToAnswers, [Plain(Escape)], KeyScope.Of(PieceId.Dialog), KeyEffect.Moves, State: KeyState.OwnWords),
         new(KeyId.DialogCancelWork, [Plain(Escape)], KeyScope.Of(PieceId.Dialog), KeyEffect.Acts, State: KeyState.LongWork),
@@ -180,6 +187,8 @@ public static class KeyTable
         new(KeyId.FinderTake, [Plain(Enter)], KeyScope.Of(PieceId.FieldWithList), KeyEffect.Acts),
         new(KeyId.FinderClose, [Plain(Escape)], KeyScope.Of(PieceId.FieldWithList), KeyEffect.Moves),
         new(KeyId.FinderNothingFound, [Plain(Enter)], KeyScope.Of(PieceId.FieldWithList), KeyEffect.Reads, State: KeyState.NothingFound),
+        // The row the list is on, where it can be deleted at all; Delete alone deletes a letter in the field.
+        new(KeyId.FinderDelete, [Control(Delete)], KeyScope.Of(PieceId.FieldWithList), KeyEffect.Acts, "nav.archive", true),
 
         // ---- Navigators; what acts on a row is heard in the list, never in axFile's address field ----
         // Opening a file of sound or video in axFile plays it, then the rest of its folder: no key of its own.
@@ -198,10 +207,9 @@ public static class KeyTable
         new(KeyId.NavigatorSectionDown, [AltShift(Down)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.section-down", true),
         new(KeyId.NavigatorSectionFirst, [AltShift(PageUp)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.section-first", true),
         new(KeyId.NavigatorSectionLast, [AltShift(PageDown)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.section-last", true),
-        new(KeyId.NavigatorFilterClear, [Control(Delete)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.filter-clear", true),
         new(KeyId.NavigatorRename, [Plain(F2)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.rename", true),
         new(KeyId.NavigatorRefresh, [Plain(F5)], KeyScope.Of(WindowType.Navigator), KeyEffect.Reads, "nav.refresh", true),
-        new(KeyId.NavigatorDelete, [Plain(Delete)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.archive", true),
+        new(KeyId.NavigatorDelete, [Plain(Delete), Control(Delete)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.archive", true),
         new(KeyId.NavigatorUndo, [Control(Z)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.undo", true),
         new(KeyId.NavigatorDetails, [Plain(F8)], KeyScope.Of(WindowType.Navigator), KeyEffect.Reads, "all.details", true),
 
@@ -212,6 +220,9 @@ public static class KeyTable
 
         // ---- Conversations ----
         new(KeyId.ConversationSend, [Plain(Enter)], KeyScope.Of(WindowType.Conversation, PieceId.SeveralLines), KeyEffect.Acts, "conv.send", InPlaceOf: KeyId.LinesNewLine),
+        // Refused with the reason, then what waits opens; after the last answer the text stands as it was, and nothing is sent.
+        new(KeyId.ConversationSendRefused, [Plain(Enter)], KeyScope.Of(WindowType.Conversation, PieceId.SeveralLines), KeyEffect.Reads, State: KeyState.AnAnswerWaits),
+        new(KeyId.ConversationSendOpensWaiting, [Plain(Enter)], KeyScope.Of(WindowType.Conversation, PieceId.SeveralLines), KeyEffect.Moves, "all.go-waiting", State: KeyState.SendWasRefused),
         new(KeyId.ConversationNewLine, [Shift(Enter)], KeyScope.Of(WindowType.Conversation, PieceId.SeveralLines), KeyEffect.Acts, "conv.new-line", true),
         new(KeyId.ConversationFieldEscape, [Plain(Escape)], KeyScope.Of(WindowType.Conversation, PieceId.SeveralLines), KeyEffect.Nothing),
         new(KeyId.ConversationToField, [Plain(Escape)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.go-field"),
@@ -235,24 +246,38 @@ public static class KeyTable
         new(KeyId.ConversationPreviousQuestion, [Shift(A)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-question", true),
         new(KeyId.ConversationNextMark, [Plain(B)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-bookmark", true),
         new(KeyId.ConversationPreviousMark, [Shift(B)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-bookmark", true),
+        new(KeyId.ConversationNextSystemLine, [Plain(S)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-system", true),
+        new(KeyId.ConversationPreviousSystemLine, [Shift(S)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-system", true),
         new(KeyId.ConversationJumpBack, [Plain(Backspace)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-back", true),
+        // The line, or what is selected, into the message as a quote.
+        new(KeyId.ConversationQuote, [Plain(V)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Acts, "conv.quote", true),
+        // Then the letter of a kind: all of that kind is read to the end, and the place in the text stays.
+        new(KeyId.ConversationReadKind, [Plain(U)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Reads, "conv.read-kind", true),
 
         // ---- axAI, axTerminal and axHelp ----
         new(KeyId.ProgramInterrupt, [Control(I)], KeyScope.OfWindows(WindowId.AiChat, WindowId.TerminalMain), KeyEffect.Acts, "conv.interrupt", true),
+        // In axAI a new conversation: the AI and the folder are chosen.
         new(KeyId.ProgramNew, [Control(N)], KeyScope.OfWindows(WindowId.AiChat, WindowId.TerminalMain), KeyEffect.Acts, "conv.new", true),
         new(KeyId.ProgramRestart, [ControlShift(R)], KeyScope.OfWindows(WindowId.AiChat, WindowId.TerminalMain), KeyEffect.Acts, "conv.restart", true),
         new(KeyId.ProgramMusic, [Control(M)], KeyScope.OfWindows(WindowId.AiChat, WindowId.TerminalMain), KeyEffect.Acts, "bundle.working-music", true),
-        new(KeyId.WindowDetails, [Plain(F8)], KeyScope.OfWindows(WindowId.AiChat, WindowId.TerminalMain, WindowId.ReadViewer, WindowId.OpenSearch), KeyEffect.Reads, "all.details", true),
+        // Every window but the navigators, which have it above, and the form.
+        new(KeyId.WindowDetails, [Plain(F8)],
+            KeyScope.OfWindows(
+                WindowId.AiChat, WindowId.TerminalMain, WindowId.HelpAsk, WindowId.EditEditor, WindowId.ReadViewer,
+                WindowId.AiPick, WindowId.ClipboardSearch, WindowId.FilePick, WindowId.HelpPick, WindowId.ListPick, WindowId.OpenSearch, WindowId.VaultPut, WindowId.WorkflowSearch),
+            KeyEffect.Reads, "all.details", true),
         new(KeyId.AiNextMode, [Control(P)], KeyScope.Of(WindowId.AiChat), KeyEffect.Acts, "ai.mode-next", true),
 
-        // Control+Alt with the letter today, which Magnifier, NVDA and AltGr take.
-        new(KeyId.AiReadKindToEnd, [Chord.NotDecided], KeyScope.Of(WindowId.AiChat), KeyEffect.Reads, "ai.read-kind", true),
+        // A line is refused and stays in the field; an answer to a program that asks goes through.
+        new(KeyId.TerminalStillRunning, [Plain(Enter)], KeyScope.Of(WindowId.TerminalMain, PieceId.SeveralLines), KeyEffect.Reads, State: KeyState.CommandRuns),
         new(KeyId.TerminalRecent, [Alt(Down)], KeyScope.Of(WindowId.TerminalMain, PieceId.SeveralLines), KeyEffect.Acts, "terminal.recent", true),
         new(KeyId.TerminalOlder, [Control(Up)], KeyScope.Of(WindowId.TerminalMain, PieceId.SeveralLines), KeyEffect.Acts, "terminal.older", true, InPlaceOf: KeyId.TextByLine),
         new(KeyId.TerminalNewer, [Control(Down)], KeyScope.Of(WindowId.TerminalMain, PieceId.SeveralLines), KeyEffect.Acts, "terminal.newer", true, InPlaceOf: KeyId.TextByLine),
         new(KeyId.TerminalSendEscape, [Shift(Escape)], KeyScope.Of(WindowId.TerminalMain), KeyEffect.Acts, "terminal.send-escape", true),
         new(KeyId.TerminalClear, [ControlShift(Delete)], KeyScope.Of(WindowId.TerminalMain), KeyEffect.Acts, "terminal.clear", true),
         new(KeyId.HelpHide, [Plain(Escape)], KeyScope.Of(WindowId.HelpAsk, PieceId.SeveralLines), KeyEffect.Acts, "hot.hide", InPlaceOf: KeyId.ConversationFieldEscape),
+        // The page of axKit's guides the answer comes from.
+        new(KeyId.HelpOpenPage, [Control(O)], KeyScope.Of(WindowId.HelpAsk), KeyEffect.Acts, "help.open-page", true),
 
         // ---- axEdit and axRead ----
         new(KeyId.EditNextObject, [Control(J)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Moves, "edit.jump-object", true),
@@ -271,6 +296,8 @@ public static class KeyTable
         new(KeyId.EditParentDown, [AltShift(Down)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.parent-down", true),
         new(KeyId.EditParentIn, [AltShift(Right)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.parent-in", true),
         new(KeyId.EditParentOut, [AltShift(Left)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.parent-out", true),
+        new(KeyId.EditParentFirst, [AltShift(PageUp)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.parent-first", true),
+        new(KeyId.EditParentLast, [AltShift(PageDown)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.parent-last", true),
         new(KeyId.EditSave, [Control(S)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.save", true),
         new(KeyId.EditSaveAs, [ControlShift(S)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.save-as", true),
         // A file of the type in hand; with a text file, or none, Markdown.
@@ -307,7 +334,7 @@ public static class KeyTable
         new(KeyId.FileBookmark, [Control(Space)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.bookmark", true),
         // The bookmark of the place the field's text names, never of the row the list is on.
         new(KeyId.FileAddressBookmark, [Control(Space)], KeyScope.Of(WindowId.FileFolder, PieceId.OneLineField), KeyEffect.Acts, "file.bookmark-address", true),
-        new(KeyId.FileDelete, [Plain(Delete)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.delete", true, InPlaceOf: KeyId.NavigatorDelete),
+        new(KeyId.FileDelete, [Plain(Delete), Control(Delete)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.delete", true, InPlaceOf: KeyId.NavigatorDelete),
         new(KeyId.FilePlayPause, [Control(P)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.play-pause", true),
         // Forward and back by fifteen seconds.
         new(KeyId.FilePlayForward, [Control(Right)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.play-forward", true),
@@ -317,14 +344,17 @@ public static class KeyTable
         new(KeyId.FilePlayFaster, [Control(U)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.play-faster", true),
         new(KeyId.FilePlaySlower, [ControlShift(U)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.play-slower", true),
 
-        // ---- axList, and what it shares with axFile, axOpen, axVault and axSettings ----
-        new(KeyId.DatabaseNew, [ControlShift(N)], KeyScope.OfWindows(WindowId.ListLists, WindowId.VaultMain), KeyEffect.Acts, "db.new", true),
+        // ---- axList, and what it shares with other apps ----
+        // Where the user is: a list among the lists, a section in a list; a database among the databases, a group in one.
+        // axFile's folder has the same key.
+        new(KeyId.ContainerNew, [ControlShift(N)], KeyScope.OfWindows(WindowId.ListLists, WindowId.VaultMain), KeyEffect.Acts, "nav.new-container", true),
 
-        // Control+L is proposed for these four; axVault's alone is approved.
-        new(KeyId.DatabaseLockElsewhere, [Chord.NotDecided], KeyScope.OfWindows(WindowId.AiChat, WindowId.ListLists, WindowId.SettingsMain, WindowId.WorkflowMain), KeyEffect.Acts, "db.lock", true),
+        // axVault's is the maintainer's; the same key in the other four is the assistant's. It wins over the jump to a
+        // list, in the full editor too.
+        new(KeyId.DatabaseLock, [Control(L)], KeyScope.OfWindows(WindowId.AiChat, WindowId.ListLists, WindowId.SettingsMain, WindowId.VaultMain, WindowId.WorkflowMain), KeyEffect.Acts, "db.lock", true, InPlaceOf: KeyId.EditorNextList),
         // To another section; in axFile to a folder, chosen in the folder picker.
         new(KeyId.RowsMoveTo, [Control(M)], KeyScope.OfWindows([WindowId.FileFolder, WindowId.ListLists, WindowId.VaultMain], PieceId.List), KeyEffect.Acts, "nav.move-to", true),
-        new(KeyId.RowShowInAxFile, [Control(E)], KeyScope.OfWindows(WindowId.ListLists, WindowId.OpenSearch, WindowId.SettingsMain), KeyEffect.Acts, "all.show-in-axfile", true),
+        new(KeyId.RowShowInAxFile, [Control(E)], KeyScope.OfWindows(WindowId.ListLists, WindowId.OpenSearch, WindowId.SettingsMain, WindowId.VaultMain), KeyEffect.Acts, "all.show-in-axfile", true),
         new(KeyId.ListMoveToOther, [ControlShift(M)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "nav.move-to-other", true),
         new(KeyId.ListNewItem, [Control(N)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "list.new-item", true),
         new(KeyId.ListNewFromTemplate, [ControlShift(T)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "db.new", true),
@@ -338,39 +368,68 @@ public static class KeyTable
         new(KeyId.ListReviewDue, [Control(D)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "list.review-due", true),
         new(KeyId.ListHideDone, [Control(H)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "list.hide-done", true),
         new(KeyId.ListAllTasks, [Alt(Digit0)], KeyScope.Of(WindowId.ListLists), KeyEffect.Moves, "list.all-tasks", true),
-        new(KeyId.ListFindInAll, [ControlShift(F)], KeyScope.Of(WindowId.ListLists), KeyEffect.Moves, "nav.find-in-all", true),
+        new(KeyId.FindInAll, [ControlShift(F)], KeyScope.OfWindows(WindowId.ListLists, WindowId.VaultMain), KeyEffect.Moves, "nav.find-in-all", true),
 
-        // ---- axOpen and axClipboard ----
+        // ---- The search windows, axOpen and axClipboard. In each of them Enter does the normal thing, Shift+Enter the
+        // special one with the selected text, Control+N makes something new from it and Control+C only copies; where
+        // nothing fits, the window says so. ----
+        new(KeyId.SearchNextPlace, [Plain(Tab)], KeyScope.OfWindows([.. WindowTable.SearchRound]), KeyEffect.Moves, InPlaceOf: KeyId.NextPiece),
+        new(KeyId.SearchPreviousPlace, [Shift(Tab)], KeyScope.OfWindows([.. WindowTable.SearchRound]), KeyEffect.Moves, InPlaceOf: KeyId.PreviousPiece),
+        // What the row the list is on says; axVault's and axClipboard's have their own.
+        new(KeyId.SearchCopy, [Control(C)], KeyScope.OfWindows([.. WindowTable.SearchRound]), KeyEffect.Acts, "search.copy", true, InPlaceOf: KeyId.FieldEditing),
+        new(KeyId.SearchNothingToPass, [Shift(Enter)], KeyScope.OfWindows(WindowId.OpenSearch, WindowId.FilePick, WindowId.ClipboardSearch), KeyEffect.Reads),
+        new(KeyId.SearchNothingNew, [Control(N)], KeyScope.OfWindows(WindowId.OpenSearch, WindowId.FilePick, WindowId.ClipboardSearch, WindowId.WorkflowSearch), KeyEffect.Reads),
+        // By Tab from axOpen nothing new is made in the three either, and that is said.
+        new(KeyId.SearchNothingNewInTheRound, [Control(N)], KeyScope.OfWindows(WindowId.ListPick, WindowId.AiPick, WindowId.WorkflowSearch), KeyEffect.Reads, State: KeyState.InTheRound),
+        // The selected text becomes an item of the list.
+        new(KeyId.ListPickAdd, [Shift(Enter)], KeyScope.Of(WindowId.ListPick), KeyEffect.Acts, "list.pick-add", true),
+        // The form of a new item, the selected text in it (WindowId.ListQuickAdd).
+        new(KeyId.ListPickNew, [Control(N)], KeyScope.Of(WindowId.ListPick), KeyEffect.Acts, "list.quick-add", true),
+        // Opens the conversation with the selected text quoted in its message field; nothing is sent.
+        new(KeyId.AiPickPassOn, [Shift(Enter)], KeyScope.Of(WindowId.AiPick), KeyEffect.Acts, "ai.pick-pass-on", true),
+        // A new conversation, the selected text in its message field; nothing is sent.
+        new(KeyId.AiPickNew, [Control(N)], KeyScope.Of(WindowId.AiPick), KeyEffect.Acts, "ai.pick-new", true),
         new(KeyId.OpenStart, [Plain(Enter)], KeyScope.Of(WindowId.OpenSearch), KeyEffect.Acts, "open.start", InPlaceOf: KeyId.FinderTake),
         new(KeyId.OpenAsAdministrator, [ControlShift(Enter)], KeyScope.Of(WindowId.OpenSearch), KeyEffect.Acts, "open.as-admin", true),
         new(KeyId.OpenRefresh, [Plain(F5)], KeyScope.Of(WindowId.OpenSearch), KeyEffect.Reads, "open.refresh", true),
         new(KeyId.ClipboardPaste, [Plain(Enter)], KeyScope.Of(WindowId.ClipboardSearch), KeyEffect.Acts, "clipboard.paste", InPlaceOf: KeyId.FinderTake),
-        new(KeyId.ClipboardCopy, [Shift(Enter)], KeyScope.Of(WindowId.ClipboardSearch), KeyEffect.Acts, "clipboard.copy", true),
-        new(KeyId.ClipboardRemove, [Plain(Delete)], KeyScope.Of(WindowId.ClipboardSearch), KeyEffect.Acts, "clipboard.remove", true),
+        new(KeyId.ClipboardCopy, [Control(C)], KeyScope.Of(WindowId.ClipboardSearch), KeyEffect.Acts, "clipboard.copy", true, InPlaceOf: KeyId.FieldEditing),
+        new(KeyId.ClipboardRemove, [Control(Delete)], KeyScope.Of(WindowId.ClipboardSearch), KeyEffect.Acts, "clipboard.remove", true, InPlaceOf: KeyId.FinderDelete),
         new(KeyId.ClipboardClear, [ControlShift(Delete)], KeyScope.Of(WindowId.ClipboardSearch), KeyEffect.Acts, "clipboard.clear", true),
         new(KeyId.ClipboardPause, [Control(P)], KeyScope.Of(WindowId.ClipboardSearch), KeyEffect.Acts, "clipboard.pause", true),
         new(KeyId.ClipboardUndo, [Control(Z)], KeyScope.Of(WindowId.ClipboardSearch), KeyEffect.Acts, "nav.undo", true, InPlaceOf: KeyId.FieldEditing),
 
-        // ---- axVault; the lock wins over the jump to a list, in the full editor too ----
-        new(KeyId.VaultLock, [Control(L)], KeyScope.Of(WindowId.VaultMain), KeyEffect.Acts, "db.lock", true, InPlaceOf: KeyId.EditorNextList),
+        // ---- axVault; no key and no command of it puts a password on the clipboard ----
         new(KeyId.VaultNewEntry, [Control(N)], KeyScope.Of(WindowId.VaultMain), KeyEffect.Acts, "vault.new-entry", true),
-        new(KeyId.VaultCopyMain, [Control(Enter)], KeyScope.Of(WindowId.VaultMain), KeyEffect.Acts, "vault.copy-main"),
-        new(KeyId.VaultCopyMainSecond, [Control(C)], KeyScope.Of(WindowId.VaultMain), KeyEffect.Acts, "vault.copy-main", true),
-        new(KeyId.VaultCopySecond, [Control(B)], KeyScope.Of(WindowId.VaultMain), KeyEffect.Acts, "vault.copy-second", true),
+        // A template's text, or an entry's user name.
+        new(KeyId.VaultCopy, [Control(C)], KeyScope.Of(WindowId.VaultMain), KeyEffect.Acts, "vault.copy", true),
+        new(KeyId.VaultCopyUserName, [Control(B)], KeyScope.Of(WindowId.VaultMain), KeyEffect.Acts, "vault.copy-user-name", true),
         new(KeyId.VaultOpenAddress, [Control(U)], KeyScope.Of(WindowId.VaultMain), KeyEffect.Acts, "vault.open-url", true),
         new(KeyId.VaultOpenDatabase, [Control(O)], KeyScope.Of(WindowId.VaultMain), KeyEffect.Acts, "db.add-elsewhere", true),
         new(KeyId.VaultPutIn, [Plain(Enter)], KeyScope.Of(WindowId.VaultPut), KeyEffect.Acts, "vault.put-in", InPlaceOf: KeyId.FinderTake),
-        new(KeyId.VaultPutCopy, [Shift(Enter)], KeyScope.Of(WindowId.VaultPut), KeyEffect.Acts, "vault.put-copy", true),
-        new(KeyId.VaultPutAround, [Control(Enter)], KeyScope.Of(WindowId.VaultPut), KeyEffect.Acts, "vault.put-around"),
+        // A template or a user name; on a login it is never the password.
+        new(KeyId.VaultPutCopy, [Control(C)], KeyScope.Of(WindowId.VaultPut), KeyEffect.Acts, "vault.put-copy", true, InPlaceOf: KeyId.FieldEditing),
+        // The template around the selected text, which is passed on to it.
+        new(KeyId.VaultPutAround, [Shift(Enter)], KeyScope.Of(WindowId.VaultPut), KeyEffect.Acts, "vault.put-around", true),
+        // A new template from the selected text, made here alone: axHelp's list has no row for it.
+        new(KeyId.VaultPutNew, [Control(N)], KeyScope.Of(WindowId.VaultPut), KeyEffect.Acts, "vault.put-new", true),
+        // Set straight into the password field the user came from; where that fails it is said, and nothing else is tried.
         new(KeyId.VaultPutPassword, [ControlShift(Enter)], KeyScope.Of(WindowId.VaultPut), KeyEffect.Acts, "vault.put-password", true),
 
-        // ---- axWorkflow and axSettings ----
+        // ---- axWorkflow, axSettings, axInbox and axUtilities ----
         new(KeyId.WorkflowNew, [Control(N)], KeyScope.Of(WindowId.WorkflowMain), KeyEffect.Acts, "workflow.new", true),
         new(KeyId.WorkflowRun, [Control(R)], KeyScope.Of(WindowId.WorkflowMain), KeyEffect.Acts, "workflow.run", true),
         new(KeyId.WorkflowRunSecond, [Control(Enter)], KeyScope.Of(WindowId.WorkflowMain), KeyEffect.Acts, "workflow.run"),
-        new(KeyId.SettingsEndProcess, [Plain(Delete)], KeyScope.Of(WindowId.SettingsMain), KeyEffect.Acts, "settings.end-process", true, InPlaceOf: KeyId.NavigatorDelete),
+        // It says what the workflow does, then runs it.
+        new(KeyId.WorkflowSearchRun, [Plain(Enter)], KeyScope.Of(WindowId.WorkflowSearch), KeyEffect.Acts, "workflow.run", InPlaceOf: KeyId.FinderTake),
+        // The same, with the selected text as the word it asks for.
+        new(KeyId.WorkflowSearchRunWith, [Shift(Enter)], KeyScope.Of(WindowId.WorkflowSearch), KeyEffect.Acts, "workflow.run-with", true),
+        new(KeyId.SettingsEndProcess, [Plain(Delete), Control(Delete)], KeyScope.Of(WindowId.SettingsMain), KeyEffect.Acts, "settings.end-process", true, InPlaceOf: KeyId.NavigatorDelete),
         new(KeyId.SettingsEndProcessSecond, [Control(Enter)], KeyScope.Of(WindowId.SettingsMain), KeyEffect.Acts, "settings.end-process"),
         new(KeyId.SettingsCopyLine, [Control(C)], KeyScope.Of(WindowId.SettingsMain), KeyEffect.Acts, "settings.copy-line", true),
+        // No at once, and the row says so.
+        new(KeyId.InboxDeny, [Plain(Delete), Control(Delete)], KeyScope.Of(WindowId.InboxList, PieceId.List), KeyEffect.Acts, "inbox.deny", true, InPlaceOf: KeyId.NavigatorDelete),
+        new(KeyId.UtilitiesCopyAnswer, [Control(C)], KeyScope.Of(WindowId.UtilitiesMain, PieceId.List), KeyEffect.Acts, "utilities.copy-answer", true),
     ];
 
     /// <summary>

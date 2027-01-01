@@ -369,7 +369,8 @@ built with its step of `plan.md`; until then everything above stands as built.
    (SPEC AX-9.1).
 4. **A list gone out of date stays still and says so** with one short sound, the double tick (the maintainer's
    choice of 2026-12-30); F5 updates it and keeps his row. Since 2026-12-31 this is only for a window that reads: one that edits holds its file
-   from opening to closing, so its list cannot go out of date (SPEC AX-11.24; rule 6 of `apps-of-7.md`).
+   from opening to closing, so its list cannot go out of date (SPEC AX-11.24; rule 6 of `apps-of-7.md`). axFile's list of
+   a folder is no such list: it follows its folder by itself (the maintainer, 2026-12-18 and again 2027-01-01).
 5. **Of two axKit windows on the same thing the second is read-only**, and offers to go to the first (step 6). It
    shows the copy it read and says that copy's time (2026-12-31).
 6. Taken back on 2026-12-30: there is no main app. The inbox's window is axInbox's, on one list (step 6), and the
@@ -381,11 +382,16 @@ The four window types stay. What each becomes in release 6 is `pieces.md`, "Wind
 by the maintainer with the table of apps and windows. What changes from sections 3 and 4:
 
 1. **The conversation window** (FW-4.1): Enter in the text does nothing, and no longer takes a line into the field. What
-   waits for an answer waits in the queue, and F12 goes to it (the maintainer, 2027-01-01).
+   waits for an answer waits in the queue, and F12 goes to it; Enter in the field is then refused with the reason, and the
+   next Enter opens what waits. In the text V puts the line or the selection into the message as a quote, S goes to the
+   next system line, and U with a kind's letter reads everything of that kind to the end (the maintainer, 2027-01-01).
 2. **The editor** (FW-4.3): the text alone. axRead has no list of details under it; F8 shows them as information.
 3. **The navigator** (FW-4.5, FW-4.7 points 2 and 8, FW-4.8): one list and nothing beside it, in every app but axFile. F8
    reads a row's details, Enter opens the row. axFile keeps its address field above the list, always there (the
    maintainer, 2027-01-01).
-4. **The hotkey window** (FW-4.11): axOpen and axClipboard. axHelp is a conversation window (decision 8).
+4. **The hotkey window** (FW-4.11): axOpen and axClipboard, axVault's search over another program, axAI's list of
+   conversations, the search of workflows, axHelp's field with its list, and axFile's bookmarks and axList's lists in the
+   round Tab makes from axOpen's search (SPEC AX-8.11; the maintainer, 2027-01-01). The conversation that axHelp's Ask
+   opens is a conversation window (decision 8).
 5. **The launch sequence** (FW-6.5) stays. In axHelp the line goes into the message field of its own window, with no
    hand-over to axChatCloud's (the assistant's reading of decision 8).

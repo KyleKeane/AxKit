@@ -24,7 +24,6 @@ public sealed class ProgramsThatReachTheNetworkStartShutTests
         [ConnectionId.Llama] = "the model's server on this computer, which answers with the network off, as the maintainer decided; the rule of prog.firewall keeps it from the network only where the user added that rule, and without it nothing of axKit's does",
         [ConnectionId.Firewall] = "Windows PowerShell with axKit's own line, which adds one rule",
         [ConnectionId.UpdateRun] = "the release that net.update-get brought and checked",
-        [ConnectionId.Keepass] = "KeePassXC's command line tool, which works on a file",
         [ConnectionId.WindowsOpens] = "Windows opens what the user's own key named; a browser's request is the browser's",
         [ConnectionId.UsersProgram] = "a program the user picked and started, which is theirs",
         [ConnectionId.TextReader] = "Windows' text reader on one picture",

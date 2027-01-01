@@ -45,7 +45,7 @@ public sealed class KeyRowsNeverCollideTests
     // A window's key against every window's, its type's, the text it holds, the text that fills it, and its own.
     [Theory]
     [InlineData(KeyId.FileBookmarks, KeyName.F, KeyId.Find)]
-    [InlineData(KeyId.ListReviewDue, KeyName.Delete, KeyId.NavigatorFilterClear)]
+    [InlineData(KeyId.ListReviewDue, KeyName.Delete, KeyId.NavigatorDelete)]
     [InlineData(KeyId.AiNextMode, KeyName.A, KeyId.TextSelectAll)]
     [InlineData(KeyId.EditBold, KeyName.H, KeyId.EditorNextHeading)]
     [InlineData(KeyId.ListHideDone, KeyName.D, KeyId.ListReviewDue)]
@@ -105,7 +105,7 @@ public sealed class KeyRowsNeverCollideTests
     {
         var row = Assert.Single(KeyTable.Rows, row => row.Command == "all.show-in-axfile");
         Assert.Equal([Chord.Control(KeyName.E)], row.Chords);
-        Assert.Equal([WindowId.ListLists, WindowId.OpenSearch, WindowId.SettingsMain], row.Scope.Windows);
+        Assert.Equal([WindowId.ListLists, WindowId.OpenSearch, WindowId.SettingsMain, WindowId.VaultMain], row.Scope.Windows);
     }
 
     /// <summary>The maintainer's walk of axFile, 2027-01-01: what acts on a row or on what plays is not heard in the address field, which keeps its own keys.</summary>
@@ -173,14 +173,14 @@ public sealed class KeyRowsNeverCollideTests
     }
 
     /// <summary>
-    /// With no row in place of another, the keys that meet are the pairs the table names and no other. axVault's lock is
-    /// the one that is named and does not meet: its text is in a dialog, over its window.
+    /// With no row in place of another, the keys that meet are the pairs the table names and no other. The lock is the one
+    /// that is named and does not meet: the full editor stands over its window.
     /// </summary>
     [Fact]
     public void Each_row_in_place_of_another_would_collide_with_it_and_no_other_would()
     {
         var bare = KeyTable.Rows.Select(row => row with { InPlaceOf = null }).ToList();
-        var named = KeyTable.Rows.Where(row => row.InPlaceOf is not null && row.Id != KeyId.VaultLock).ToList();
+        var named = KeyTable.Rows.Where(row => row.InPlaceOf is not null && row.Id != KeyId.DatabaseLock).ToList();
         var found = KeyCollisions.Of(bare);
         Assert.All(named, row => Assert.Contains(found, line => Names(line, row.Id) && Names(line, row.InPlaceOf!.Value)));
         Assert.Equal(named.Count, found.Count);

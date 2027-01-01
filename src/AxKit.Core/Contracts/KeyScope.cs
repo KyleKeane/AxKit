@@ -37,6 +37,9 @@ public sealed record KeyScope
     /// <summary>The windows by name; for a key of any program, the window it opens.</summary>
     public IReadOnlyList<WindowId> Windows { get; }
 
+    /// <summary>The piece in whose own copy of the piece named the key is not heard, null where there is none.</summary>
+    public PieceId? NotIn { get; private init; }
+
     /// <summary>The scope in words, for a page.</summary>
     public string Words
     {
@@ -48,7 +51,7 @@ public sealed record KeyScope
             {
                 KeyReach.AnyProgram => "any program, for " + windows,
                 KeyReach.EveryWindow => "every window",
-                KeyReach.Piece => "piece: " + pieces,
+                KeyReach.Piece => "piece: " + pieces + (NotIn is { } but ? ", not in the one of " + TablePage.Words(but) : ""),
                 KeyReach.WindowType => "window type: " + TablePage.Words(Type!.Value),
                 _ => "window: " + windows,
             };
@@ -61,6 +64,9 @@ public sealed record KeyScope
 
     /// <summary>A key of a piece, or of several that share it.</summary>
     public static KeyScope Of(params PieceId[] pieces) => new(KeyReach.Piece, pieces, null, []);
+
+    /// <summary>A key of a piece, but not of the one another piece brings up: of a dialog, but not of the queue's.</summary>
+    public static KeyScope OfBut(PieceId piece, PieceId notIn) => new(KeyReach.Piece, [piece], null, []) { NotIn = notIn };
 
     /// <summary>A key of every window of a type, where the piece named has the focus.</summary>
     public static KeyScope Of(WindowType type, params PieceId[] pieces) => new(KeyReach.WindowType, pieces, type, []);
@@ -82,7 +88,7 @@ public sealed record KeyScope
     public bool IsHeardAt(WindowRow window, PieceId focus, PieceId? over = null) => Reach switch
     {
         KeyReach.AnyProgram => true,
-        KeyReach.Piece => Pieces.Contains(focus) || (over is { } piece && Pieces.Contains(piece)),
+        KeyReach.Piece => (NotIn is null || over != NotIn) && (Pieces.Contains(focus) || (over is { } piece && Pieces.Contains(piece))),
         _ => IsHeardIn(window) && (Pieces.Count == 0 || (over is null && Pieces.Contains(focus))),
     };
 

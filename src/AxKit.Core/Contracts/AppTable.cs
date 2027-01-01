@@ -53,9 +53,6 @@ public enum FileKind
     SoundOrVideo,
     Zip,
 
-    /// <summary>A KeePass database.</summary>
-    Keepass,
-
     /// <summary>Every file of no other kind.</summary>
     AnyOther,
 }
@@ -67,7 +64,6 @@ public enum StartsOn
     File,
     Folder,
     FileOrFolder,
-    Picture,
     NotDecided,
 }
 
@@ -136,20 +132,21 @@ public static class AppTable
     public static readonly IReadOnlyList<AppRow> Rows =
     [
         new(AppId.Ai, "axAI", AppNetwork.Connected, AppAccess.Protected, ".axai", [],
-            StartsOn.Folder, SecondStart.NotDecided, AtSignIn.Nothing, TakenAtItsKey.SelectionOrPicture),
+            StartsOn.Folder, SecondStart.NotDecided, AtSignIn.ItsKey, TakenAtItsKey.Selection),
         new(AppId.Clipboard, "axClipboard", AppNetwork.Local, AppAccess.Protected, null, [],
-            StartsOn.Nothing, SecondStart.TheWindowThere, AtSignIn.TheApp, TakenAtItsKey.Selection),
+            StartsOn.Nothing, SecondStart.TheWindowThere, AtSignIn.TheApp, TakenAtItsKey.Nothing),
         new(AppId.Edit, "axEdit", AppNetwork.Local, AppAccess.Ordinary, null, [FileKind.Text, FileKind.Json, FileKind.AnyOther],
             StartsOn.File, SecondStart.NewWindow, AtSignIn.Nothing, TakenAtItsKey.Nothing),
         new(AppId.File, "axFile", AppNetwork.Local, AppAccess.Ordinary, null, [FileKind.Folder, FileKind.SoundOrVideo, FileKind.Zip],
             StartsOn.FileOrFolder, SecondStart.NotDecided, AtSignIn.Nothing, TakenAtItsKey.Nothing),
+        // The one app that takes a picture: at a row of the list its key opens (WindowTable.HelpRows), not at the key itself.
         new(AppId.Help, "axHelp", AppNetwork.Local, AppAccess.Protected, null, [],
-            StartsOn.Picture, SecondStart.TheWindowThere, AtSignIn.NotDecided, TakenAtItsKey.SelectionOrPicture),
+            StartsOn.Nothing, SecondStart.TheWindowThere, AtSignIn.ItsKey, TakenAtItsKey.SelectionOrPicture),
         new(AppId.Inbox, "axInbox", AppNetwork.Local, AppAccess.Protected, null, [],
-            StartsOn.NotDecided, SecondStart.NotDecided, AtSignIn.NotDecided, TakenAtItsKey.NotDecided),
+            StartsOn.Nothing, SecondStart.NotDecided, AtSignIn.ItsKey, TakenAtItsKey.Nothing),
         new(AppId.List, "axList", AppNetwork.Local, AppAccess.Ordinary, ".axlist", [],
             StartsOn.File, SecondStart.NewWindow, AtSignIn.ItsKey, TakenAtItsKey.Selection),
-        new(AppId.Network, "axNetwork", AppNetwork.Connected, AppAccess.Ordinary, null, [],
+        new(AppId.Network, "axNetwork", AppNetwork.Connected, AppAccess.Protected, null, [],
             StartsOn.NotDecided, SecondStart.NotDecided, AtSignIn.NotDecided, TakenAtItsKey.Nothing),
         new(AppId.Open, "axOpen", AppNetwork.Local, AppAccess.Ordinary, null, [],
             StartsOn.Nothing, SecondStart.TheWindowThere, AtSignIn.TheApp, TakenAtItsKey.Selection),
@@ -161,10 +158,10 @@ public static class AppTable
             StartsOn.Folder, SecondStart.NewWindow, AtSignIn.Nothing, TakenAtItsKey.Nothing),
         new(AppId.Utilities, "axUtilities", AppNetwork.Local, AppAccess.Ordinary, ".axutility", [],
             StartsOn.NotDecided, SecondStart.NotDecided, AtSignIn.NotDecided, TakenAtItsKey.Nothing),
-        new(AppId.Vault, "axVault", AppNetwork.Local, AppAccess.Protected, ".axvault", [FileKind.Keepass],
+        new(AppId.Vault, "axVault", AppNetwork.Local, AppAccess.Protected, ".axvault", [],
             StartsOn.File, SecondStart.TheWindowThere, AtSignIn.ItsKey, TakenAtItsKey.Selection),
         new(AppId.Workflow, "axWorkflow", AppNetwork.Local, AppAccess.Protected, ".axworkflow", [],
-            StartsOn.File, SecondStart.NotDecided, AtSignIn.Nothing, TakenAtItsKey.Nothing),
+            StartsOn.File, SecondStart.NotDecided, AtSignIn.ItsKey, TakenAtItsKey.Selection),
     ];
 
     /// <summary>The apps after release 6, by name alone: their letters are kept for them.</summary>

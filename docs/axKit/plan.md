@@ -155,7 +155,9 @@ that are just like commands").
 - **One table of rows, held by axWorkflow.** Each step names a command, so that the key it tells comes from the table of
   keys.
 - **Every window lists them**, as it lists its commands and its keys: a page to read, and a list to search. That page and
-  that list are built once, with the bench. An app's own rows come in its loop.
+  that list are built once, with the bench. An app's own rows come in its loop. That list is not the list of commands on
+  F1, which holds its window's commands alone; those of every app are searched in the round of axOpen (the maintainer,
+  2027-01-01). Which there are is in each app's entry of `apps-of-7.md`.
 - **They are not tested again as workflows.** Each step is already proven by a piece's or an app's test. One check holds
   that every step names a command that exists and is proven.
 - **They keep the promises about permissions, AI and the network.** A check refuses a row with a step no program may take:
@@ -446,7 +448,8 @@ a menu ("The loop of an app", 2):
 - The order within a menu: Enter's command, the main action, Windows' order where Windows has one, then the groups open,
   read, change in place, clipboard, move and order, remove, hand to another app or to Windows, select. Exit is always the
   last item of its menu.
-- Names are a verb and its object in everyday words, Windows' words where it has them, without articles.
+- Names are a verb and its object in everyday words, Windows' words where it has them, without articles ("Choose model").
+  Every window of release 6 keeps to it (the maintainer, 2027-01-01).
 - A setting lives only in Options or in a program's own menu. The settings of all of axKit are one submenu, "All of
   axKit", at the end of Options, and one item that opens axSettings once that app stands (step 6).
 - F7 and F8 stand in Context when they read the row and in Actions when they read the window.
@@ -456,7 +459,7 @@ a menu ("The loop of an app", 2):
   navigator its shared commands, the conversation window the console type's places (Alt+1 to Alt+3) and the field's Send
   and guard.
 - **Insert template** stands in axVault's own windows alone. A template is put in through its launcher and its keys (the
-  maintainer's yes of 2026-12-25).
+  maintainer's yes of 2026-12-25; for the fields and forms of axKit's own windows too: "The key is enough", 2027-01-01).
 - **Session is the window and its access, and the bar gains no menu**: SPEC AX-9.1.
 
 **The keys.** One table (rule 5 of the root notes). The list of `HandKeyTests` ends empty, since no source types a key by
@@ -595,29 +598,35 @@ What each keeps and drops is its entry in `apps-of-7.md`. What the plan adds:
 - **axFile, axTerminal**: each asks axSettings, over the proved connection, whether a kept command line is approved
   (statement 48a). axTerminal brings the one function that a workflow's commands go through; with the network off it
   refuses.
-- **axVault**: built once, on the protected store, without the KeePass format. Its rules are in "The decisions of
-  2026-12-25", below.
+- **axVault**: built once, on the protected store, without the KeePass format: it holds databases and nothing beside them,
+  one the default, and no KeePass file is opened or read in (the maintainer, 2027-01-01). Its rules are in "The decisions of
+  2026-12-25", below, and SPEC AX-5.13 and AX-11.25. The sounds that read a typed password come first (`pieces.md`, "Field
+  of one line").
 - **axNetwork's first form**: the updates, the installers, the sending of reports, the model's download and the list of
-  connections ("What moves by rule 1" of `apps-of-7.md`). F4 stays in every window and writes the sealed report,
+  connections ("What moves by rule 1" of `apps-of-7.md`, and its entry there). After an update it is the one window that
+  opens by itself (the maintainer, 2027-01-01). F4 stays in every window and writes the sealed report,
   which its writer cannot read again. The
   documents of root rule 8 change with it.
-- **axInbox's first form**: one list of the requests of programs that wait for the user, opened by one global key, which
-  the walk of its screen decides. Every answer it may carry ships at once, the grave ones included (statement 74a).
-- **axAI**: axChatCloud, axChatLocal and axMCP in one window, with Add axKit to Claude Code, its two global keys (neither
-  chosen yet, SPEC AX-8.11) and the one page that sets up a local model (`docs/axChatLocal/SPEC.md` section 8; the
+- **axInbox's first form**: one list of the requests of programs that wait for the user, the oldest first (the maintainer,
+  2027-01-01), opened from any program by Ctrl+Shift+Left bracket (SPEC AX-8.11). Every answer it may carry ships at once, the grave ones included (statement 74a).
+- **axAI**: axChatCloud, axChatLocal and axMCP in one window, with Add axKit to Claude Code, its one global key
+  (Ctrl+Shift+Apostrophe, its conversations; the maintainer, 2027-01-01, SPEC AX-8.11) and the one page that sets up a local model (`docs/axChatLocal/SPEC.md` section 8; the
   download and the installer of llama.cpp are axNetwork's, and the page points there). The notice that /clear gives while
   background work runs comes for /compact and New session too, with Cancel first.
-- **axWorkflow**: its encrypted file of workflows, once, on the protected store; every command through axTerminal; the
-  actions axList had; its MCP, its sections and its two switches after axAI stands. Every kind of step is mapped to its
+- **axWorkflow**: its encrypted databases of workflows, built once, on the protected store, each hidden or discoverable, with
+  the five switches set for a whole database, those for the user's runs apart from those for an AI's (the maintainer, 2027-01-01; SPEC AX-11.25, AX-11.27); every command through
+  axTerminal; the actions axList had; its sections; its MCP, and what the switches for axHelp and AI open, after axAI stands. Every kind of step is mapped to its
   permission.
-- **axUtilities' first form**: helper functions, a value in and a value out, first those axCalc has today.
+- **axUtilities' first form**: helper functions, a value in and a value out. Release 6 has one, Calculate:
+  plus, minus, times, divided, brackets and percent, and nothing more of axCalc's (the maintainer, 2027-01-01).
 
 ### axHelp (step 6) and the proofs (step 7)
 
 - axHelp is stages 0 to 5 of `local-help.md` and no more; its engine, which is pure code, may be written earlier. What it
   rests on is there by then: the list of goals, commands run by name, the form, and a setting changed by its name. Handing
   a request to axAI comes with axAI, after it.
-- When the specification of a window's own axHelp is built is not decided (rule 4 of `apps-of-7.md`).
+- When the specification of a window's own axHelp is built is not decided (rule 4 of `apps-of-7.md`). Its key is Shift+F1
+  (the maintainer, 2027-01-01).
 - The security record finished: every rule tied to the code and the tests both ways. The rules a step touches are written
   into the record in that step; this is the rest. Then the Store's text and every document, read once.
 
@@ -631,7 +640,8 @@ any.
 1. axKit's own handling of the KeePass format in place of KeePassXC's program, with its sizing (his words: "push
    keepass into the after 6 category of things to consider then").
 2. The query language by which a proved axHelp alone would ask axVault for a password's value. The
-   join does not need it, and the clipboard serves until then.
+   join does not need it: the user puts a password in with axVault's own key, never by the clipboard (the maintainer,
+   2027-01-01).
 3. A secret named in an MCP server's starting line, filled from the store: the same mechanism. A token in an
    environment variable serves until then.
 4. The keys of Markdown editing as the keys of structure in every app. The table of keys leaves those keys
@@ -775,7 +785,8 @@ of his statements and answers it rests on; a statement it does not carry in full
     his answers of 2026-12-25).
 13. Only a locked workflow acts in a window he already has open: SPEC AX-11.27 (S21; Q17: "As decided,
     corrected", his choice against the recommendation; R4: "Unlocked acts in none").
-14. Who starts a run, and no step reaches a protected app: his hands, axHelp by name for a workflow offered to it, and
+14. Who starts a run, and no step reaches a protected app: his hands (in axWorkflow's window, in the search of workflows
+    or at a row of axHelp's list; 2027-01-01), axHelp by name for a workflow offered to it, which counts as his own, and
     an AI through axWorkflow's MCP, one at a time, for one offered to AI; nothing else (the last two decided
     2026-12-31, not built): SPEC AX-11.27 and AX-11.25 (S28, S31, Q14).
 15. The statement of a workflow takes the place of axWorkflow's rule of consent: SPEC AX-11.27 (S22).
@@ -1008,7 +1019,7 @@ of his statements and answers it rests on; a statement it does not carry in full
     The one list of the protected apps, each with its state, is the table of trust (`docs/axKit/trust.json`, its
     page `trust.md`), which `TrustTests` holds this statement, SPEC AX-11.25 and the code to; no other document
     keeps a list of its own. The protected apps (rule 11 of `apps-of-7.md`, the maintainer, 2026-12-31): axAI,
-    axClipboard, axHelp, axInbox, axSettings, axVault (axPass today, and the templates of axTemplate once it joins)
+    axClipboard, axHelp, axInbox, axNetwork (2027-01-01), axSettings, axVault (axPass today, and the templates of axTemplate once it joins)
     and axWorkflow. axPass and axClipboard are built as the sensitive apps of
     today. (axHome, protected by an answer of 2026-12-25, is gone: axInbox and axSettings hold what it held.) An app
     is protected exactly when its
@@ -1107,7 +1118,7 @@ of his statements and answers it rests on; a statement it does not carry in full
     his to change: such a request is raised in that program's own window, after his own key there, so that no
     password question arrives by itself). The timed choices are a setting of axKit and of each app; defaults
     for each level of asker are his idea for later. There is no hidden idle clock: a timed unlock is a choice
-    he makes, and a KeePass database keeps its ten minutes. The key stays in that program's memory for as long
+    he makes (a KeePass database, after 6, keeps its ten minutes). The key stays in that program's memory for as long
     as the unlock's type says. It takes the place of what the analysis proposed, an unlock for the session
     alone with no "allow once"; his thought of that morning named both answers.
     What this is, in the threat model's terms: "only axHelp reads" is a rule of axKit's code and
@@ -1129,14 +1140,16 @@ of his statements and answers it rests on; a statement it does not carry in full
     the drive, sealed or not (axClipboard CP-D5 stands). His answers on it. It is built at the start of step 6, with its unlock,
     before every app that rests on it. Its format is axKit's own sealed format, not the KeePass
     format (which takes back his earlier wish that the stores be in the KeePass format; the export keeps him from
-    being locked in): one sealed file for each database, so that a locked store tells no names and no count; inside,
+    being locked in): one sealed file for each database, so that a locked store tells no names and no count, but for
+    the titles of a database he made discoverable (2027-01-01; SPEC AX-11.25); inside,
     the items are today's JSON item format; and an export to plain JSON, by his hands alone, into a folder he
     picks. There is one master password for all of axKit, axPass's own, which the store itself checks; a KeePass
-    database keeps its own password.
+    database, after 6, keeps its own password.
     *Its shape, place and list* (his answers of the night of 2026-12-25, at the sitting on the store; decided,
     not built; in full under "The sittings before layer a, held 2026-12-25", below). A database is one
     file, plain or sealed (his yes of 2026-12-31; SPEC AX-11.25). Cryptomator's vault, which he asked to have
-    weighed, is sized after 6 beside KeePass. A New database opens a form that asks its place every time; a
+    weighed, is sized after 6 beside KeePass. One of axVault is plain only while it holds templates alone (his answer of
+    2027-01-01). A New database opens a form that asks its place every time; a
     database anywhere is in the app's list by its place, and one that is not found is said as missing and
     never removed by itself. A window with an unlocked encrypted database is in use (statement 75).
     *The database is the one unit* (his answers of the evening of 2026-12-25 to the analysis of axPass's model,
@@ -1375,22 +1388,24 @@ plan or reading is his to change.
   question.
 - **axTemplate and axPass become axVault** (decided 2026-12-25 as a fold into axPass; its name of 2026-12-30, and
   its place in step 6, 2026-12-31). One app of
-  databases: a database for each schema, as axList has lists; a KeePass database one kind among them; each
-  database opted in to the insert and replace keys by his hands, off at first; the template keys shared. It is
+  databases: a database for each schema, as axList has lists; a KeePass database one kind among them, after 6; every
+  database found by axVault's search from any program, a hidden one by its title alone until it is unlocked. It is
   built once, on the protected store, before the KeePass format and without it (KeePass handling with its sizing is
   after 6), and its design comes first. Until
   then axTemplate is an ordinary app of its own and its templates are plain files (statement 75). After the
   join, by the model of the same evening (statement 79): a database of templates that is not encrypted works
-  from sign-in with no password, his everyday texts, and an encrypted one he opted in gives no rows until it
-  is unlocked. One correction
+  from sign-in with no password, his everyday texts; as soon as it holds a password or a user name it is encrypted (the
+  maintainer, 2027-01-01). One correction
   to the analysis the design starts from: that paper took KeePassXC's tool as the lasting engine of a KeePass
   database, and by statement 79 axKit's own handling of the format takes that program's place, after 6; until
-  then a KeePass database stays on KeePassXC's tool inside the one app (the assistant's reading), and
+  then axVault opens no KeePass file, and the user types the passwords in again (the maintainer, 2027-01-01), and
   its rule that nothing of axKit's goes into a `.kdbx` file stays, as a rule of the format. Its other questions he
   answered on the night of 2026-12-25, yes to all three: Replace at once never pastes a field of the type
   password; a password goes in only by a key of its own, and only into a field that says it is a password
   field; and each database has two opt-ins, one for the search key and one for Replace at once, both off at
-  first. Where his earlier answer said that a secret named in a template is filled in at his own Enter: the
+  first. Both opt-ins are gone since 2027-01-01. The one for the search key he dropped, since a database is now hidden or
+  discoverable (SPEC AX-11.25), and that says what of it shows before it is unlocked. The one for Replace at once goes
+  with Replace at once itself, which has no key from any program any more (SPEC AX-8.11). Where his earlier answer said that a secret named in a template is filled in at his own Enter: the
   password goes in by its own key only, and Enter pastes the rest.
 - **The route to an outside engine moves after 6** (his answer to the review of the architecture). The bus, the
   router, axKit's own handler and the sorting of every place stay in 6: the first piece of step 4,
@@ -1521,7 +1536,7 @@ change.
 
 **There is no main app** (2026-12-30; his word, "axhome is gone indeed"). The inbox is axInbox, the list of the apps
 axOpen, axKit's settings, permissions and background apps axSettings (`apps-of-7.md`). The global key of axInbox is
-decided at the walk of its screen, from the table of SPEC AX-8.11.
+Ctrl+Shift+Left bracket (the maintainer, 2027-01-01; SPEC AX-8.11).
 
 **One editor at a time**, for data that changes under his fingers. His direction stood: one actor changes a
 thing at a time, through the window that holds it.
@@ -2023,7 +2038,7 @@ infrastructure, then the build.
   (axKit's and Windows', the programs running), axTerminal, axUtilities (helper functions alone, a value in and a
   value out; step 6),
   axVault (axPass and axTemplate), axWorkflow (with the user's own scripts and commands); X and Z with ideas (axXray, a look inside a window
-  NVDA cannot read; axZip, archives), Y free; axCalc retires in step 6, once axUtilities has its functions.
+  NVDA cannot read; axZip, archives), Y free; axCalc retires in step 6, once axUtilities has Calculate.
 - **axNetwork, the gate for every network connection** (his idea of 2026-12-30; its first form in 6, step 6,
   the gate for 7, designed with him before
   anything is built): every connection axKit makes goes through it. Only a connected app has one (rule 1 of

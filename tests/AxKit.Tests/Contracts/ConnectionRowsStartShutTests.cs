@@ -14,21 +14,23 @@ public sealed class ConnectionRowsStartShutTests
     private const string Approved =
         "net.update-check net.update-get net.blocklist net.report net.model-get net.chat "
         + "prog.claude prog.claude-auth prog.claude-add prog.mcp-server prog.llama prog.firewall prog.installer prog.update-run "
-        + "prog.shell prog.keepass prog.windows prog.user-program prog.ocr prog.service prog.axkit "
-        + "conn.tools conn.api conn.auto conn.broker-flow conn.axhelp-window conn.axhelp-ai conn.key-ai conn.flow-window "
-        + "conn.flow-terminal conn.axhelp-flow conn.ai-flow conn.ai-util conn.ai-draft conn.inbox conn.approved-line "
-        + "conn.net-state conn.report-hand conn.background conn.flow-shared conn.tools-flow "
+        + "prog.shell prog.windows prog.user-program prog.ocr prog.service prog.axkit "
+        + "conn.tools conn.api conn.auto conn.broker-flow conn.axhelp-window conn.own-picture conn.axhelp-ai conn.key-ai conn.flow-window "
+        + "conn.flow-terminal conn.axhelp-flow conn.axhelp-row conn.ai-flow conn.ai-util conn.ai-draft conn.inbox conn.approved-line "
+        + "conn.net-state conn.report-hand conn.background conn.flow-shared conn.tools-flow conn.search-round conn.search-flow conn.pick-list conn.pick-axhelp conn.axhelp-reader "
         + "msg.hand-over msg.said msg.door clip.history clip.copy clip.secret clip.program "
-        + "win.paste win.selection win.screenshot win.hotkeys win.signin nvda.say nvda.read nvda.end win.hidden win.crash";
+        + "win.paste win.password win.selection win.screenshot win.hotkeys win.signin nvda.say nvda.read nvda.end win.hidden win.crash";
 
     /// <summary>What reaches off this computer with the switch for the network off: the user's own shell, and axKit says so.</summary>
     private static readonly ConnectionId[] GoesOnWithNetworkOff = [ConnectionId.Shell];
 
     /// <summary>
     /// What stands at axAI and no AI takes part in: the rule that shuts a server off from the network, the question
-    /// whether a connection is open, and the selection, which every app with a key of its own takes.
+    /// whether a connection is open, the words that go from one search window to the next, and the selection, which every
+    /// search window takes.
     /// </summary>
-    private static readonly ConnectionId[] GoesOnWithAiOff = [ConnectionId.Firewall, ConnectionId.NetworkState, ConnectionId.Selection];
+    private static readonly ConnectionId[] GoesOnWithAiOff =
+        [ConnectionId.Firewall, ConnectionId.NetworkState, ConnectionId.SearchRound, ConnectionId.Selection];
 
     private static readonly StoppedBy[] ByAi = [StoppedBy.Ai, StoppedBy.Either, StoppedBy.AiAndNetworkBeyondThisComputer];
 
@@ -40,7 +42,7 @@ public sealed class ConnectionRowsStartShutTests
     {
         Assert.Equal(Enum.GetValues<ConnectionId>(), ConnectionTable.Rows.Select(row => row.Id));
         Assert.Equal(Approved.Split(' '), ConnectionTable.Rows.Select(row => row.Name));
-        Assert.Equal(58, ConnectionTable.Rows.Select(row => row.Name).Distinct().Count());
+        Assert.Equal(65, ConnectionTable.Rows.Select(row => row.Name).Distinct().Count());
         Assert.Empty(ConnectionTable.LaterNames.Intersect(ConnectionTable.Rows.Select(row => row.Name)));
     }
 

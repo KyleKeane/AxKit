@@ -17,7 +17,16 @@ public sealed class PermissionsAskUntilTheBoxIsOnTests
         (PermissionId.Edit, Act.ChangeWhatTheWindowHolds),
         (PermissionId.Focus, Act.MoveTheUser),
         (PermissionId.Send, Act.HandToAnotherWindow),
+        (PermissionId.FlowOwnWindowsLocked, Act.ActInItsOwnWindows),
+        (PermissionId.FlowOwnWindowsAi, Act.ActInItsOwnWindows),
     ];
+
+    /// <summary>The rows about the runs one of the two starts: for a run of the other, or one of which that is not said, refused.</summary>
+    private static readonly Dictionary<PermissionId, RunStartedBy> RunsOf = new()
+    {
+        [PermissionId.FlowOwnWindowsLocked] = RunStartedBy.TheUser,
+        [PermissionId.FlowOwnWindowsAi] = RunStartedBy.AnAi,
+    };
 
     /// <summary>Asked, unless the permission and the box that names the act are both on.</summary>
     private static readonly (PermissionId Row, Act Act)[] UnlessItsBox =
@@ -45,7 +54,6 @@ public sealed class PermissionsAskUntilTheBoxIsOnTests
         (PermissionId.HelpSetting, Act.ChangeASetting),
         (PermissionId.HelpStartWithWindows, Act.ChangeStartWithWindows),
         (PermissionId.FlowOwnWindows, Act.ActInItsOwnWindows),
-        (PermissionId.FlowOwnWindowsLocked, Act.ActInItsOwnWindows),
         (PermissionId.FlowOpenWindows, Act.ActInTheUsersWindow),
         (PermissionId.FlowEndsReader, Act.EndTheScreenReaderOrAxKit),
         (PermissionId.FlowLateTarget, Act.ActOnALateTarget),
@@ -172,6 +180,11 @@ public sealed class PermissionsAskUntilTheBoxIsOnTests
     /// <summary>The rule. What it does not name is refused.</summary>
     private static Verdict Expected(PermissionId row, Act act, PermissionNow now)
     {
+        if (RunsOf.TryGetValue(row, out var by) && now.Run != by)
+        {
+            return Verdict.Refused;
+        }
+
         if (GoesWhileItStands.Contains((row, act)))
         {
             return now.Stands ? Verdict.Goes : Verdict.Asked;
@@ -226,13 +239,15 @@ public sealed class PermissionsAskUntilTheBoxIsOnTests
     {
         bool[] either = [false, true];
         AiLevel?[] levels = [null, .. Enum.GetValues<AiLevel>()];
+        RunStartedBy?[] runs = [null, .. Enum.GetValues<RunStartedBy>()];
         return
         [
             .. from stands in either
                from box in either
                from act in either
                from level in levels
-               select new PermissionNow(stands, box, act, level),
+               from run in runs
+               select new PermissionNow(stands, box, act, level, run),
         ];
     }
 

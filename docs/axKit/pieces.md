@@ -74,7 +74,8 @@ For: move through rows and choose one, or several.
    said.
 8. Empty: one row that says why.
 9. The row shown, the row spoken and the row acted on are one row, after every key (a known fault).
-10. What Enter, Delete and Context do is the window's or the component's.
+10. What Enter, Delete and Context do is the window's or the component's. Where Delete deletes a row, Ctrl+Delete does the
+    same (the maintainer, 2027-01-01).
 
 ### List with settings
 
@@ -96,7 +97,9 @@ a question are all this.
    6 a heading of that level, k a link, l a list, i a list item, t a table, q a quote, p a paragraph. None there: a sound
    and "No next heading". A conversation adds its own to these and changes none: y the user's messages, r each reply, c
    each piece of a reply, e errors, w what the AI did with a tool, a the questions it asked, m marks the line, b the next
-   mark, Backspace back to the line before the jump. Where a line's number was on l, it is
+   mark, Backspace back to the line before the jump; s the next system line, v puts the line or the selection into the
+   message field as a quote, and u and then a kind's letter reads everything of that kind from there to the end, the line
+   staying where it was (the maintainer, 2027-01-01). Where a line's number was on l, it is
    Ctrl+Shift+G alone, and Ctrl+G goes to a line (the maintainer, 2027-01-01).
 5. Every other typed character plays the wooden bonk and does nothing more, in every read-only text. F7 reads it whole.
 6. Selecting and finding as in every text. **Ctrl+C with nothing selected copies the whole line the caret is on**,
@@ -119,7 +122,11 @@ For: type or correct one short thing.
 4. A pasted text of several lines goes in as one line, and that is said (the assistant's; what Windows does by itself is
    to be measured).
 5. Nothing is refused in silence. The one exception is a key that counts as held (button 2).
-6. Hidden, for a password: the same field with one switch. What is in it is never read, copied or logged.
+6. Hidden, for a password: the same field with one switch. What is in it is never read, copied or logged, but for one
+   command of the user's own in the field, which says first that the password will be heard aloud and then plays it letter
+   by letter (the maintainer, 2027-01-01). The letters are sounds axKit holds in memory, played as one and wiped; no
+   speech engine, NVDA, file or other program gets the text. The command's key is not chosen. **The master password is typed twice**, when it is made and when it is changed, with that
+   command in both fields; every other password is typed once.
 7. What is wrong with it is said when the user goes on, never while they type; the focus comes back to it with the text
    still there.
 
@@ -203,7 +210,7 @@ One component for information, for a question and for a form. In place of what t
 3. **Enter**: on a text the bonk; on a button presses it; in a text of several lines a new line; on an answer gives that
    answer; in a field of one line, and in a list that is one of a form's values, the edge sound.
 4. **Ctrl+Enter**, from anywhere in it: sends the form, gives the answer the list is on, is done with the information.
-5. **Escape** goes back, without a question. What the user opened is closed and nothing is kept. What arrived stays in
+5. **Escape** goes back, without a question but the one of 12. What the user opened is closed and nothing is kept. What arrived stays in
    the queue.
 6. Closed, the user is back where they were.
 7. Something missing in a form: said, and the cursor is in that field, all the rest as it was.
@@ -211,6 +218,10 @@ One component for information, for a question and for a form. In place of what t
    place: Ctrl+Enter sends, Escape goes back to the answers, what was typed kept.
 9. Several answers allowed: the list is a list with settings, and Ctrl+Enter sends.
 10. While something long runs it shows how far it is; Escape cancels it and says so.
+11. In a form Ctrl+Down and Ctrl+Up go to the next and the previous field, with the edge sound past the last and the
+    first (the maintainer, 2026-11-23 and 2027-01-01).
+12. A page of settings is a form too (the maintainer, 2027-01-01): what was changed counts when it is saved, and there alone
+    Escape asks first, where something changed.
 
 A dialog opened from a dialog takes its place, and Escape goes back one step (the assistant's). An item's checks in a form
 are one list with settings; there is no check box by itself.
@@ -232,7 +243,9 @@ what needs a form arrives as a question whose answer opens it.
 2. What an action waits for comes first, then the rest, each in the order it came.
 3. The action that asked stands still until the answer. Everything else in the window goes on. Nothing is checked over
    and over, and nothing runs out of time.
-4. An action that is held up says so when the user tries it: what it waits for, and F12.
+4. An action that is held up says so when the user tries it: what it waits for, and F12. **A send is the same in every
+   window** (the maintainer, 2027-01-01): the first is refused with the reason, the next opens what waits, and after the
+   last answer the user is back in the field, the text and the caret as they were; nothing is sent by itself.
 5. Answered, the next one opens at once, with how many are left; after the last the user is back where they were.
 6. Escape leaves the queue and takes nothing out of it. The same one is first the next time.
 7. The next one opens under the user's keys with the cursor on an answer, so for its first second it takes no Enter and
@@ -274,6 +287,10 @@ to the maintainer only by its name so far.
 6. The order of what is found is one rule, the same in every such list.
 7. Choosing a file or a folder is this piece as well: Enter on a folder goes into it (the assistant's; the place picker of
    `plan.md`).
+8. Where a row can be deleted Ctrl+Delete deletes it; Delete deletes a letter in the field (the maintainer, 2027-01-01).
+9. Opened from another program with something selected there, it says what it brought. In every such search Shift+Enter does
+   the special thing with the selected text, Ctrl+N makes something new from it, and Ctrl+C only copies, never a password;
+   where nothing fits, it says so (the maintainer, 2027-01-01; SPEC AX-8.11).
 
 ## Windows
 
@@ -283,8 +300,8 @@ it was left.
 F12 goes to what waits, Shift+F12 opens the list of notifications, F9 says the status, F1 lists the commands. A window adds nothing inside its parts.
 
 - **Conversation** (axAI, axTerminal, axHelp): the read-only text that grows, and the field under it, where it starts. Enter
-  sends, Shift+Enter makes a new line, Escape in the text goes to the field. axHelp's is opened by its key from any
-  program, and Escape in its field hides it, the user back where they were; when it needs a choice it asks with a question.
+  sends, Shift+Enter makes a new line, Escape in the text goes to the field. axHelp's is opened by Ask in
+  the field with a list that its key brings up from any program, and Escape in its field hides it, the user back where they were; when it needs a choice it asks with a question.
   In axTerminal the terminal's screen takes the place of both while a program has the whole screen.
 - **Editor** (axEdit; axRead, read-only): one text, where it starts. A file always opens on its first line, and no line in
   a file is remembered (the maintainer, 2027-01-01).
@@ -295,8 +312,11 @@ F12 goes to what waits, Shift+F12 opens the list of notifications, F9 says the s
   the field, and Enter on a full path goes into that folder, on its first item. The keys of a row and of what plays are
   heard in the list alone. Ctrl+Space stays: in the list it adds or removes the bookmark of the row, in the address field
   that of the place its text names. A list has no modes.
-- **Hotkey window** (axOpen, axClipboard): its one part is the field with a list under it. Escape hides it, and the user is
-  back in the program they came from. Listening for the key is a service beside it.
+- **Hotkey window** (axOpen, axClipboard, axVault's search over another program, axAI's conversations, the search of
+  workflows, the field axHelp's key opens; axFile's bookmarks and axList's lists): its one part is the field with a list under it. Escape hides it, and the user is
+  back in the program they came from. Listening for the key is a service beside it. In five of them Tab goes on to the next
+  search and Shift+Tab to the one before, what is typed and the selected text going along: Programs, Folders, Lists, Conversations, Workflows
+  (the maintainer, 2027-01-01; SPEC AX-8.11).
 
 ## Under the pieces
 
@@ -325,12 +345,14 @@ For: what is the same in every window, written once.
 For: the keys that work in every program.
 
 1. One process with no window holds every such key and opens the app's window (the maintainer, 2026-12-31). Each app's key
-   has a switch in axSettings.
+   has a switch in axSettings. It starts by itself after an update and after the computer started (the maintainer,
+   2027-01-01).
 2. It takes the keys first of all as it starts, and keeps them until it ends. A key pressed before the app is ready is kept
    and answered.
 3. A key that Windows does not give, since another program has it, is said once, with its name.
 4. When a key takes the selection or a picture of the program in front, that is read before any window of axKit shows. The
-   same key pressed meanwhile is passed over.
+   same key pressed meanwhile is passed over. A picture is axHelp's alone; a window of axKit's gives its own, with what is
+   private in it covered, and one of a protected app gives none (the maintainer, 2027-01-01).
 5. The window is shown, then brought to the front, and then has the focus, in that order: otherwise NVDA says nothing. If
    the front did not come, it is asked for once more.
 6. As the window hides, the program the user came from has the front again, and what is typed goes there.
@@ -427,7 +449,7 @@ Then, beside every line above, on a bare control:
 | AX-7.11 | a button has no sound, a form's controls are silent between them | each has its sound |
 | AX-8.6 | a field of one line has no edge | Up and Down play the edge sound |
 | AX-8.10, the two modes | navigation mode in every field of several lines but a message field | in axEdit and the full editor (F11) alone |
-| axChatCloud's FR-5, the conversation's letters | i, t, q, k, l, o, s of its own | the standard letters, and y, r, c, e, w, a, m, b |
+| axChatCloud's FR-5, the conversation's letters | i, t, q, k, l, o, s of its own | the standard letters, and y, r, c, e, w, a, m, b, s, v, u |
 | the item window | a second part beside the list | one list, and in axFile the address field above it |
 | AX-8.18, F11 | word wrap in the editors | the full editor; word wrap is in the menu, with no key |
 | AX-8.18, F12 and F6 | F12 goes to a line or a folder, F6 to the next pane | F12 goes to what waits, Shift+F12 opens the list of notifications, Ctrl+G goes to a line, F6 and Shift+F6 say when a file was saved and opened |

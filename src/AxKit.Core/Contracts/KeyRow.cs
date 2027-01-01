@@ -5,20 +5,18 @@ public enum KeyId
 {
     // Any program.
     OpenShow,
-    ClipboardShow,
-    QuickAddShow,
-    HelpShow,
-    HelpScreenshot,
+    WorkflowSearchShow,
+    ListPickShow,
     VaultPutShow,
-    VaultPutReplace,
-    VaultPutNew,
+    HelpShow,
     AiPickOpen,
-    AiPickSend,
     InboxShow,
+    ClipboardShow,
 
     // Every window.
     CommandsList,
     CommandsListSecond,
+    OwnHelp,
     SendReport,
     GoWaiting,
     NotificationsList,
@@ -153,6 +151,9 @@ public enum KeyId
     DialogFormValue,
     DialogSend,
     DialogValueMissing,
+    DialogSendRefused,
+    DialogSendOpensWaiting,
+    DialogByField,
     DialogBack,
     DialogBackToAnswers,
     DialogCancelWork,
@@ -170,6 +171,7 @@ public enum KeyId
     FinderTake,
     FinderClose,
     FinderNothingFound,
+    FinderDelete,
 
     // The windows of one type.
     NavigatorOpen,
@@ -187,7 +189,6 @@ public enum KeyId
     NavigatorSectionDown,
     NavigatorSectionFirst,
     NavigatorSectionLast,
-    NavigatorFilterClear,
     NavigatorRename,
     NavigatorRefresh,
     NavigatorDelete,
@@ -197,6 +198,8 @@ public enum KeyId
     EditorTab,
     EditorFullAlready,
     ConversationSend,
+    ConversationSendRefused,
+    ConversationSendOpensWaiting,
     ConversationNewLine,
     ConversationFieldEscape,
     ConversationToField,
@@ -220,7 +223,11 @@ public enum KeyId
     ConversationPreviousQuestion,
     ConversationNextMark,
     ConversationPreviousMark,
+    ConversationNextSystemLine,
+    ConversationPreviousSystemLine,
     ConversationJumpBack,
+    ConversationQuote,
+    ConversationReadKind,
 
     // axAI, axTerminal and axHelp.
     ProgramInterrupt,
@@ -229,13 +236,14 @@ public enum KeyId
     ProgramMusic,
     WindowDetails,
     AiNextMode,
-    AiReadKindToEnd,
+    TerminalStillRunning,
     TerminalRecent,
     TerminalOlder,
     TerminalNewer,
     TerminalSendEscape,
     TerminalClear,
     HelpHide,
+    HelpOpenPage,
 
     // axEdit and axRead.
     EditNextObject,
@@ -254,6 +262,8 @@ public enum KeyId
     EditParentDown,
     EditParentIn,
     EditParentOut,
+    EditParentFirst,
+    EditParentLast,
     EditSave,
     EditSaveAs,
     EditNew,
@@ -293,9 +303,9 @@ public enum KeyId
     FilePlayFaster,
     FilePlaySlower,
 
-    // axList, and what it shares with axFile, axOpen, axVault and axSettings.
-    DatabaseNew,
-    DatabaseLockElsewhere,
+    // axList, and what it shares with other apps.
+    ContainerNew,
+    DatabaseLock,
     RowsMoveTo,
     RowShowInAxFile,
     ListMoveToOther,
@@ -306,9 +316,19 @@ public enum KeyId
     ListReviewDue,
     ListHideDone,
     ListAllTasks,
-    ListFindInAll,
+    FindInAll,
 
-    // axOpen and axClipboard.
+    // The search windows, axOpen and axClipboard.
+    SearchNextPlace,
+    SearchPreviousPlace,
+    SearchCopy,
+    SearchNothingToPass,
+    SearchNothingNew,
+    SearchNothingNewInTheRound,
+    ListPickAdd,
+    ListPickNew,
+    AiPickPassOn,
+    AiPickNew,
     OpenStart,
     OpenAsAdministrator,
     OpenRefresh,
@@ -320,25 +340,28 @@ public enum KeyId
     ClipboardUndo,
 
     // axVault.
-    VaultLock,
     VaultNewEntry,
-    VaultCopyMain,
-    VaultCopyMainSecond,
-    VaultCopySecond,
+    VaultCopy,
+    VaultCopyUserName,
     VaultOpenAddress,
     VaultOpenDatabase,
     VaultPutIn,
     VaultPutCopy,
     VaultPutAround,
+    VaultPutNew,
     VaultPutPassword,
 
-    // axWorkflow and axSettings.
+    // axWorkflow, axSettings, axInbox and axUtilities.
     WorkflowNew,
     WorkflowRun,
     WorkflowRunSecond,
+    WorkflowSearchRun,
+    WorkflowSearchRunWith,
     SettingsEndProcess,
     SettingsEndProcessSecond,
     SettingsCopyLine,
+    InboxDeny,
+    UtilitiesCopyAnswer,
 }
 
 /// <summary>What a key does.</summary>
@@ -410,6 +433,21 @@ public enum KeyState
 
     /// <summary>A field with a list, of which nothing was found.</summary>
     NothingFound,
+
+    /// <summary>A dialog that is a form: its fields come before the lines of the text in one of them.</summary>
+    InAForm,
+
+    /// <summary>A question holds something up, and the user has not been told of it at a send yet.</summary>
+    AnAnswerWaits,
+
+    /// <summary>The same, once a send was refused for it.</summary>
+    SendWasRefused,
+
+    /// <summary>A command runs in the terminal, and its program asks nothing.</summary>
+    CommandRuns,
+
+    /// <summary>A search window reached by Tab from axOpen's (<see cref="WindowTable.SearchPlaces"/>), not by its own key.</summary>
+    InTheRound,
 }
 
 /// <summary>

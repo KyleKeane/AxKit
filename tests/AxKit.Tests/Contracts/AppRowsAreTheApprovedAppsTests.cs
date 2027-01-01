@@ -18,7 +18,7 @@ public sealed class AppRowsAreTheApprovedAppsTests
 
     private static readonly string[] Connected = ["axAI", "axNetwork", "axTerminal"];
 
-    private static readonly string[] Protected = ["axAI", "axClipboard", "axHelp", "axInbox", "axSettings", "axVault", "axWorkflow"];
+    private static readonly string[] Protected = ["axAI", "axClipboard", "axHelp", "axInbox", "axNetwork", "axSettings", "axVault", "axWorkflow"];
 
     [Fact]
     public void Every_app_has_one_row()

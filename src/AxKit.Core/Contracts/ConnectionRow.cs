@@ -21,7 +21,6 @@ public enum ConnectionId
     Installer,
     UpdateRun,
     Shell,
-    Keepass,
     WindowsOpens,
     UsersProgram,
     TextReader,
@@ -34,11 +33,13 @@ public enum ConnectionId
     Automation,
     FlowBroker,
     HelpToWindow,
+    OwnPicture,
     HelpToAi,
     KeyToAi,
     FlowToWindow,
     FlowToTerminal,
     HelpToFlow,
+    HelpRowToFlow,
     AiToFlow,
     AiToUtility,
     AiDraft,
@@ -49,6 +50,11 @@ public enum ConnectionId
     Background,
     SharedRunner,
     ToolsToFlow,
+    SearchRound,
+    SearchToFlow,
+    PickToList,
+    PickToHelp,
+    PictureToReader,
 
     // Window messages.
     HandOver,
@@ -63,6 +69,7 @@ public enum ConnectionId
 
     // Other programs' windows, and Windows.
     Paste,
+    PasswordSet,
     Selection,
     Screenshot,
     GlobalKeys,
@@ -256,10 +263,24 @@ public enum ConnectionAsks
     ByPermission,
 }
 
+/// <summary>The three things whose every way is a row of its own, so that no other row can have one.</summary>
+public enum Carried
+{
+    NoneOfThese,
+
+    /// <summary>The text selected in the program in front, as a key of axKit's took it.</summary>
+    Selection,
+
+    /// <summary>A picture of a window or of the screen.</summary>
+    Picture,
+
+    Password,
+}
+
 /// <summary>
 /// One connection. <paramref name="Name"/> is its id as text, for a page, a log and axNetwork's list;
 /// <paramref name="Sent"/> and <paramref name="ComesBack"/> what crosses, in words for a reader and never for the ear,
-/// "nothing" where nothing does. A file read or written is no connection: it is a row of <see cref="FileTable"/>.
+/// "nothing" where nothing does; <paramref name="Carries"/> whether it is a way of one of the three. A file read or written is no connection: it is a row of <see cref="FileTable"/>.
 /// </summary>
 public sealed record ConnectionRow(
     ConnectionId Id,
@@ -274,4 +295,5 @@ public sealed record ConnectionRow(
     ConnectionAsks Asks,
     string Sent,
     string ComesBack,
-    Over Over = Over.NoRequest);
+    Over Over = Over.NoRequest,
+    Carried Carries = Carried.NoneOfThese);

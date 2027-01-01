@@ -10,11 +10,11 @@ namespace AxKit.Tests.Contracts;
 [Trait("Holds", "tools-door")]
 public sealed class PermissionRowsGiveNothingAwayTests
 {
-    /// <summary>The ids of the approved table, p.axhelp-set and p.flow-own each in its two parts, with p.flow-late-target of SPEC AX-11.27.</summary>
+    /// <summary>The ids of the approved table, p.axhelp-set in its two parts and p.flow-own in its three, with p.flow-late-target of SPEC AX-11.27.</summary>
     private const string Approved =
         "p.hands p.never p.off p.read p.edit p.save p.focus p.send p.run p.setting p.grave p.clip p.report "
         + "p.tools-ai p.server-tool p.util p.ai-flow p.ai-write p.ai-off p.whelp p.axhelp-ask p.axhelp-pre p.axhelp-db "
-        + "p.axhelp-set p.axhelp-start p.axhelp-ai p.axhelp-flow p.flow-own p.flow-own-locked p.flow-open p.flow-end "
+        + "p.axhelp-set p.axhelp-start p.axhelp-ai p.axhelp-flow p.flow-own p.flow-own-locked p.flow-own-ai p.flow-open p.flow-end "
         + "p.flow-late-target p.flow-cmd p.flow-clip p.flow-secret p.draft p.built-in-run p.program-flow p.server-start p.server-ask";
 
     /// <summary>
@@ -83,7 +83,7 @@ public sealed class PermissionRowsGiveNothingAwayTests
     {
         Assert.Equal(Enum.GetValues<PermissionId>(), PermissionTable.Rows.Select(row => row.Id));
         Assert.Equal(Approved.Split(' '), PermissionTable.Rows.Select(row => row.Name));
-        Assert.Equal(40, PermissionTable.Rows.Select(row => row.Name).Distinct().Count());
+        Assert.Equal(41, PermissionTable.Rows.Select(row => row.Name).Distinct().Count());
     }
 
     [Fact]

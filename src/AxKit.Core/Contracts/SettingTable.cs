@@ -2,7 +2,9 @@ namespace AxKit.Core.Contracts;
 
 /// <summary>
 /// The contract table of the settings (src/AxKit.Core/notes/contracts.md). What an app only remembers is no setting,
-/// what is of one list of axList is kept in that list, and what a program may do is <see cref="PermissionTable"/>'s. A row changes only at the maintainer's yes.
+/// what is of one list of axList or one database of axVault is kept in it (<see cref="FieldSwitchTable"/>,
+/// <see cref="DeleteMarkTable"/>), and what a program may do is <see cref="PermissionTable"/>'s. In axSettings they are
+/// forms, and what was changed counts once the form is saved, all of it at once. A row changes only at the maintainer's yes.
 /// </summary>
 public static class SettingTable
 {
@@ -46,7 +48,7 @@ public static class SettingTable
         new(SettingId.StartWithWindows, "bundle.start-with-windows", EveryApp, Inherits.OneForAll, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, false,
             HelpAsksUnder: PermissionId.HelpStartWithWindows),
         // Each key heard in any program, on or off: its options are those rows of KeyTable.
-        new(SettingId.AppKeys, "bundle.app-key-on", [AppId.Ai, AppId.Clipboard, AppId.Help, AppId.Inbox, AppId.List, AppId.Open, AppId.Vault],
+        new(SettingId.AppKeys, "bundle.app-key-on", [AppId.Ai, AppId.Clipboard, AppId.Help, AppId.Inbox, AppId.List, AppId.Open, AppId.Vault, AppId.Workflow],
             Inherits.AppsOwn, ValueKind.Choices, StartValue.All, ProgramMay.Nothing, false),
         new(SettingId.Chimes, "bundle.chimes", Conversations, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, false),
         new(SettingId.WorkingMusic, "bundle.working-music", Conversations, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.Off, ProgramMay.AskToChange, false,
@@ -72,8 +74,9 @@ public static class SettingTable
         new(SettingId.AiKeepFor, "ai.keep-for", [AppId.Ai], Inherits.AppsOwn, ValueKind.Choice, StartValue.Option("month"), ProgramMay.Nothing, true,
             ["week", "month", "three-months", "year", "until-deleted"]),
         new(SettingId.AiDefaultChat, "ai.default-chat", [AppId.Ai], Inherits.AppsOwn, ValueKind.Choice, StartValue.None, ProgramMay.Nothing, true),
+        new(SettingId.AiTimeStamps, "ai.time-stamps", [AppId.Ai], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, true),
 
-        // ---- The other apps ----
+        // ---- The other apps; axUtilities has none ----
         new(SettingId.ClipboardRecord, "clipboard.record", [AppId.Clipboard], Inherits.AppsOwn, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, true),
         new(SettingId.FileShowHidden, "file.show-hidden", [AppId.File], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
         new(SettingId.FileSayEachFile, "file.say-each-file", [AppId.File], Inherits.AppsOwn, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
@@ -89,20 +92,29 @@ public static class SettingTable
         new(SettingId.ListNewList, "list.new-list", [AppId.List], Inherits.AppsOwn, ValueKind.Choice, StartValue.Option("plain"), ProgramMay.Nothing, true,
             ["plain", "sealed"]),
         new(SettingId.ListFolder, "list.folder", [AppId.List], Inherits.AppsOwn, ValueKind.Path, StartValue.Folder(@"axKit\Lists"), ProgramMay.Nothing, true),
+        // The list used last, kept by axList itself: the search over the lists starts on it.
         new(SettingId.ListQuickAddList, "list.quick-add-list", [AppId.List], Inherits.AppsOwn, ValueKind.Choice, StartValue.None, ProgramMay.Nothing, false),
         // Off: no sound and no words, and the status still says that the file changed.
         new(SettingId.ReadTellChanges, "read.tell-changes", [AppId.Read], Inherits.AppsOwn, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, false),
+        // As axFile's row: names with commas, in the order they are said, and "name" first.
+        new(SettingId.SettingsProcessSays, "settings.process-says", [AppId.Settings], Inherits.AppsOwn, ValueKind.Text, StartValue.Text("name, memory, processor use, number"), ProgramMay.Nothing, true,
+            ["name", "memory", "processor use", "number"]),
         // Where PowerShell 7 is not there, Windows PowerShell.
         new(SettingId.TerminalShell, "terminal.shell", [AppId.Terminal], Inherits.AppsOwn, ValueKind.Choice, StartValue.Option("powershell-7"), ProgramMay.Nothing, true,
             ["powershell-7", "windows-powershell", "command-prompt", "git-bash", "own"]),
         new(SettingId.TerminalSpeakOutput, "terminal.speak-output", [AppId.Terminal], Inherits.AppsOwn, ValueKind.Choice, StartValue.Option("all"), ProgramMay.AskToChange, false,
             ["nothing", "all"], HelpAsksUnder: PermissionId.HelpSetting),
         new(SettingId.TerminalSayWhenAsks, "terminal.say-when-asks", [AppId.Terminal], Inherits.AppsOwn, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, false),
+        new(SettingId.TerminalTimeStamps, "terminal.time-stamps", [AppId.Terminal], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, false),
+        // After a paste of a template or a user name, when the clipboard has its own text again.
         new(SettingId.VaultGiveBack, "vault.give-back", [AppId.Vault], Inherits.AppsOwn, ValueKind.Duration, StartValue.Option("0.6-seconds"), ProgramMay.Nothing, true,
             ["0.3-seconds", "0.6-seconds", "1-second", "2-seconds", "4-seconds"]),
-        new(SettingId.VaultKeepassProgram, "vault.keepass-program", [AppId.Vault], Inherits.AppsOwn, ValueKind.Path, StartValue.Found, ProgramMay.Nothing, true),
-        // In minutes, 1 to 1440.
-        new(SettingId.VaultKeepassLock, "vault.keepass-lock", [AppId.Vault], Inherits.AppsOwn, ValueKind.Number, StartValue.Number(10), ProgramMay.Nothing, true),
+        // What a row of the search over another program says: the title first, and a password is no name it knows. "extra" is
+        // a word each database sets for itself. What a row in axVault says is kept in its database.
+        new(SettingId.VaultSearchSays, "vault.search-says", [AppId.Vault], Inherits.AppsOwn, ValueKind.Text, StartValue.Text("title, database, kind"), ProgramMay.Nothing, true,
+            ["title", "database", "kind", "extra"]),
+        // Where a new entry goes when none is open. The options are the user's databases.
+        new(SettingId.VaultDefaultDatabase, "vault.default-database", [AppId.Vault], Inherits.AppsOwn, ValueKind.Choice, StartValue.None, ProgramMay.Nothing, true),
     ];
 
     /// <summary>The settings approved for after release 6, by name alone.</summary>

@@ -37,10 +37,10 @@ public static class FileTable
             Held.WhileOpen, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the user's reports, sent or waiting, and the install id"),
         new(FileId.UserFiles, "bundle.user-files", null, FilePlace.WhereTheUserChooses, null, KeptAs.SharedFormat, TheirOwn, DataClass.Personal,
             Held.WhileOpen, ProgramWay.AsAnyFile, KeptFor.UntilTheUserDeletes, "the user's documents, exports and recordings"),
-        // A picture of a window that axHelp took among them, deleted once it is read.
+        // A picture of a window that axHelp took is never one of them: it stays in memory (ConnectionId.TextReader).
         new(FileId.Temporary, "bundle.temporary", null, FilePlace.Elsewhere, null, KeptAs.Passing, TheirOwn, DataClass.Personal,
             Held.No, ProgramWay.None, KeptFor.AMoment,
-            "a run's folder, a failed run's log, a picture to read text from, the files a program is started with, the lines for a project's own list of what Git leaves out"),
+            "a run's folder, a failed run's log, the clipboard's picture that axRead reads text from, the files a program is started with, the lines for a project's own list of what Git leaves out"),
         new(FileId.Upkeep, "bundle.upkeep", null, FilePlace.BesideItsFile, null, KeptAs.Passing, TheirOwn, DataClass.Personal,
             Held.No, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the copy of a file that would not read, the mark of a first start, the program's older files, the one entry at sign-in"),
         new(FileId.BuiltInFlows, "bundle.flows", null, FilePlace.InTheProgram, null, KeptAs.Rows, NoFile, DataClass.NothingPersonal,
@@ -72,18 +72,23 @@ public static class FileTable
             "which connections are open, ten uses of each, the number of the words agreed to, the newest version known and when it was asked"),
         new(FileId.NetworkDownloads, "network.downloads", AppId.Network, FilePlace.ThisComputer, null, KeptAs.ItsMakers, TheirOwn, DataClass.NothingPersonal,
             Held.WhileOpen, ProgramWay.None, KeptFor.UntilTheNext, "an update that was downloaded; the local model, in Documents, until the user deletes it"),
-        new(FileId.Permissions, "settings.permissions", AppId.Settings, FilePlace.Settings, null, KeptAs.SealedZip, EndingOf(AppId.Settings), DataClass.Personal,
-            Held.WhileOpen, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the permissions that last, the agreements, the yes to each kept command line"),
+        // On this computer alone: on another, or from a backup, everything starts with none.
+        new(FileId.Permissions, "settings.permissions", AppId.Settings, FilePlace.ThisComputer, null, KeptAs.SealedZip, EndingOf(AppId.Settings), DataClass.Personal,
+            Held.WhileOpen, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the permissions that last, the agreements, the yes to each kept command line, the switches of each database of workflows"),
+        // Unencrypted only while templates are all it holds (DatabaseTable.MayBeUnencrypted).
         new(FileId.VaultDatabases, "vault.databases", AppId.Vault, FilePlace.WhereTheUserChooses, null, KeptAs.ZipPlainOrSealed, EndingOf(AppId.Vault), DataClass.Secret,
-            Held.WhileOpen, ProgramWay.None, KeptFor.UntilTheUserDeletes, "passwords and secrets, sealed folders; a KeePass database stays KeePass's own file"),
-        new(FileId.VaultTemplates, "vault.templates", AppId.Vault, FilePlace.WhereTheUserChooses, null, KeptAs.ZipPlainOrSealed, EndingOf(AppId.Vault), DataClass.UserContent,
-            Held.WhileOpen, ProgramWay.None, KeptFor.UntilTheUserDeletes, "templates"),
-        new(FileId.VaultBackups, "vault.backups", AppId.Vault, FilePlace.BesideItsFile, null, KeptAs.ItsMakers, ".kdbx", DataClass.Secret,
-            Held.No, ProgramWay.None, KeptFor.NewestFew, "a KeePass database as it was before a change, in its own sealed form"),
+            Held.WhileOpen, ProgramWay.None, KeptFor.UntilTheUserDeletes, "one database: its logins, user names and templates, its groups and its settings; nothing of axVault's is kept outside one"),
         new(FileId.VaultPlaces, "vault.places", AppId.Vault, FilePlace.Documents, null, KeptAs.PlainJson, ".json", DataClass.Personal,
-            Held.No, ProgramWay.None, KeptFor.UntilTheUserDeletes, "where each database is, its kind, its two settings"),
+            Held.No, ProgramWay.None, KeptFor.UntilTheUserDeletes, "where each database is, its title and its kind"),
+        // Unencrypted at the user's own choice for each database (DatabaseShows.Discoverable); as one is hidden again, its titles go.
+        new(FileId.VaultTitles, "vault.titles", AppId.Vault, FilePlace.ThisComputer, null, KeptAs.PlainJson, ".json", DataClass.Personal,
+            Held.No, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the titles of the entries in the databases the user made discoverable, and nothing else of them"),
+        // Always encrypted. What the user switched on for one is no part of it (WorkflowSwitchTable.KeptIn).
         new(FileId.Workflows, "workflow.store", AppId.Workflow, FilePlace.Documents, null, KeptAs.SealedZip, EndingOf(AppId.Workflow), DataClass.UserContent,
-            Held.WhileOpen, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the workflows, the drafts, what each is offered to"),
+            Held.WhileOpen, ProgramWay.None, KeptFor.UntilTheUserDeletes, "one database of workflows: its workflows and its drafts; there can be several"),
+        // As VaultTitles: for the search and for axHelp's list while the database is locked.
+        new(FileId.WorkflowTitles, "workflow.titles", AppId.Workflow, FilePlace.ThisComputer, null, KeptAs.PlainJson, ".json", DataClass.UserContent,
+            Held.No, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the names of the workflows in the databases the user made discoverable, and nothing else of them"),
         // It comes back in as a draft.
         new(FileId.SharedWorkflow, "workflow.shared", AppId.Workflow, FilePlace.WhereTheUserChooses, null, KeptAs.PlainZip, EndingOf(AppId.Workflow), DataClass.UserContent,
             Held.No, ProgramWay.AsAnyFile, KeptFor.UntilTheUserDeletes, "one workflow, for another person"),

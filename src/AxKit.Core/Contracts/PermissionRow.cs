@@ -40,6 +40,7 @@ public enum PermissionId
     // A workflow's.
     FlowOwnWindows,
     FlowOwnWindowsLocked,
+    FlowOwnWindowsAi,
     FlowOpenWindows,
     FlowEndsReader,
     FlowLateTarget,
@@ -165,6 +166,9 @@ public enum Act
     SilenceWhatTellsOfAProgram,
     SendAReport,
 
+    /// <summary>A picture of a window or of the screen: the user's own key takes one, for axHelp, and nothing else does.</summary>
+    TakeAPicture,
+
     /// <summary>Get back what axAI answered to what was put to it.</summary>
     TakeTheAnswerBack,
 
@@ -278,7 +282,7 @@ public enum SetIn
     /// <summary>The AI's entry in axAI.</summary>
     AxAi,
 
-    /// <summary>The switches of a workflow, or of its section, in axWorkflow.</summary>
+    /// <summary>In axWorkflow; what stands there is a switch of a whole database (<see cref="WorkflowSwitchTable"/>).</summary>
     AxWorkflow,
 
     /// <summary>The question, as it is asked.</summary>
@@ -341,9 +345,10 @@ public enum Verdict
 /// and for a row that is only a box, the permission the box is under. <paramref name="Box"/>: the row's box is on.
 /// <paramref name="UsersAct"/>: the user made the act that is the yes
 /// (<see cref="AtFirst.ByTheUsersAct"/>), or that the question needs (<see cref="AtFirst.AsksOnTheUsersAct"/>).
-/// <paramref name="Level"/>: the level the AI's entry has.
+/// <paramref name="Level"/>: the level the AI's entry has. <paramref name="Run"/>: who started the run of a workflow that
+/// asks; where it is not said, a row about the runs of one of the two refuses.
 /// </summary>
-public sealed record PermissionNow(bool Stands = false, bool Box = false, bool UsersAct = false, AiLevel? Level = null);
+public sealed record PermissionNow(bool Stands = false, bool Box = false, bool UsersAct = false, AiLevel? Level = null, RunStartedBy? Run = null);
 
 /// <summary>
 /// One permission. <paramref name="Name"/> is its id as text; <paramref name="Asks"/> what may be asked under it.
@@ -355,7 +360,8 @@ public sealed record PermissionNow(bool Stands = false, bool Box = false, bool U
 /// <paramref name="Never"/> is what nothing can allow under it; <paramref name="Refused"/> the reason a program is told
 /// where it is closed or asks for what is never given, null where no program is told one;
 /// <paramref name="MasterPassword"/> whether the answer is the master password, typed by the user, in place of an
-/// alert; <paramref name="LetsIn"/> what judges the request it lets in. <paramref name="Decided"/> false: the row is closed and nothing is built on it before the maintainer's yes.
+/// alert; <paramref name="LetsIn"/> what judges the request it lets in; <paramref name="RunsOf"/> whose runs of a workflow
+/// it is about, null where that is no matter. <paramref name="Decided"/> false: the row is closed and nothing is built on it before the maintainer's yes.
 /// </summary>
 public sealed record PermissionRow(
     PermissionId Id,
@@ -376,7 +382,8 @@ public sealed record PermissionRow(
     IReadOnlyList<AiLevel>? Levels = null,
     bool MasterPassword = false,
     LetsIn LetsIn = LetsIn.Nothing,
-    bool Decided = true)
+    bool Decided = true,
+    RunStartedBy? RunsOf = null)
 {
     /// <summary>The kinds of question it is asked with; empty where no alert asks.</summary>
     public IReadOnlyList<AlertKind> Alerts { get; init; } = Alerts ?? [];

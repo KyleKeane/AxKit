@@ -7,14 +7,17 @@ namespace AxKit.Core.Contracts;
 public static class KeyCollisions
 {
     /// <summary>Every pair of rows that collide, in words.</summary>
-    public static IReadOnlyList<string> Of(IReadOnlyList<KeyRow> rows)
+    public static IReadOnlyList<string> Of(IReadOnlyList<KeyRow> rows) => Of(rows, KeyStateTable.Rows);
+
+    /// <summary>The same, with the pairs of states that are weighed.</summary>
+    public static IReadOnlyList<string> Of(IReadOnlyList<KeyRow> rows, IReadOnlyList<StatePair> weighed)
     {
         var found = new List<string>();
         for (var i = 0; i < rows.Count; i++)
         {
             for (var j = i + 1; j < rows.Count; j++)
             {
-                if (Collide(rows[i], rows[j]))
+                if (Collide(rows[i], rows[j], weighed))
                 {
                     var chord = rows[i].Chords.First(rows[j].Chords.Contains);
                     found.Add($"{chord}: {rows[i].Id} ({rows[i].Scope.Words}) and {rows[j].Id} ({rows[j].Scope.Words})");
@@ -25,7 +28,9 @@ public static class KeyCollisions
         return found;
     }
 
-    public static bool Collide(KeyRow one, KeyRow other)
+    public static bool Collide(KeyRow one, KeyRow other) => Collide(one, other, KeyStateTable.Rows);
+
+    private static bool Collide(KeyRow one, KeyRow other, IReadOnlyList<StatePair> weighed)
     {
         if (one.InPlaceOf == other.Id || other.InPlaceOf == one.Id)
         {
@@ -34,14 +39,15 @@ public static class KeyCollisions
 
         return one.Chords.Any(chord => chord != Chord.NotDecided && other.Chords.Contains(chord))
             && SamePlace(one.Scope, other.Scope)
-            && SameState(one, other);
+            && SameState(one, other, weighed);
     }
 
     /// <summary>
     /// Two rows of one state meet, and a row of no state meets the states that last (a text that fills its window, a list
-    /// of which several rows may be selected). The other states are moments, and their key wins while they last.
+    /// of which several rows may be selected). The other states are moments, and their key wins while they last; two of
+    /// them meet unless <see cref="KeyStateTable"/> says which wins, or that they never hold at once.
     /// </summary>
-    private static bool SameState(KeyRow one, KeyRow other)
+    private static bool SameState(KeyRow one, KeyRow other, IReadOnlyList<StatePair> weighed)
     {
         if (one.State == other.State)
         {
@@ -50,7 +56,8 @@ public static class KeyCollisions
 
         if (one.State != KeyState.Any && other.State != KeyState.Any)
         {
-            return false;
+            return one.State != KeyState.WhereNothingElse && other.State != KeyState.WhereNothingElse
+                && KeyStateTable.Of(weighed, one.State, other.State) is null;
         }
 
         var (stateful, plain) = one.State == KeyState.Any ? (other, one) : (one, other);
@@ -75,6 +82,11 @@ public static class KeyCollisions
 
         if (one.Reach == KeyReach.Piece && other.Reach == KeyReach.Piece)
         {
+            if (LeavesOut(one, other) || LeavesOut(other, one))
+            {
+                return false;
+            }
+
             return one.Pieces.Any(piece => other.Pieces.Any(another => piece == another
                 || PieceTable.FocusIn(piece).Contains(another) || PieceTable.FocusIn(another).Contains(piece)));
         }
@@ -89,4 +101,7 @@ public static class KeyCollisions
         return WindowTable.Rows.Any(window => one.IsHeardIn(window) && other.IsHeardIn(window))
             && (one.Pieces.Count == 0 || other.Pieces.Count == 0 || one.Pieces.Any(other.Pieces.Contains));
     }
+
+    /// <summary>Whether the other is a key of the very piece the first is not heard in.</summary>
+    private static bool LeavesOut(KeyScope one, KeyScope other) => one.NotIn is { } piece && other.Pieces.All(another => another == piece);
 }
