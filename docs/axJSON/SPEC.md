@@ -22,20 +22,29 @@ otherwise. Native fields mean NVDA reads them by itself, and the caret cannot le
 
 Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 
-- **Becomes**: a part of axEdit, with axDown, at layer e of phase 3, in release 6: one editor for Markdown, plain text
-  and JSON. The file decides: a key keeps one idea in every file, and the file's type says what the unit is. Format and
-  its repairs go with it.
+- **Becomes**: a part of axEdit, with axDown, at layer e of phase 3, in release 6: one editor for Markdown, JSON and the
+  text files that exist (the maintainer, 2027-01-01). The file decides: a key keeps one idea in every file, and the
+  file's type says what the unit is. Format and its repairs go with it. The whole window, as the maintainer walked
+  through it on 2027-01-01, is in `docs/axDown/SPEC.md`, "In 7"; here is what is JSON's alone.
 - **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
 - **Protected or ordinary** (rule 11): ordinary.
 - **Keeps** (rule 7): no database. A JSON file stays the file it is.
 - **Leaves it**: nothing but the file the user saves, and a page of the Help menu they open in the browser.
 - **The hold** (rule 6): the open file is held from opening to closing. Another program changes a passage only by the
-  window's own commands, each heard.
+  window's own commands, each heard. axKit's own files of settings and keys are not held: for them the save asks (the
+  assistant's).
 - **Its keys** (entry E): Ctrl+H the next key name and Ctrl+1 to Ctrl+6 the next at that depth, Ctrl+Enter another of what
   the caret is in (the next value of an array, or a member chosen from those the object can have), and Ctrl+S alone
   saves. Ctrl+D opens the values to choose from; the keys that stepped through them, and Ctrl+M, go. A key whose kind the
   file has none of says so in a few words, and the caret stays. Ctrl+G goes to a line (the maintainer, 2027-01-01), and
   Ctrl+Shift+G says the line number (the assistant's).
+- **Mistakes and order**: Ctrl+E goes to the next mistake, and Ctrl+R makes the file tidy (the maintainer, 2027-01-01).
+- **A new JSON file** (the maintainer, 2027-01-01): Ctrl+N in a JSON file makes a JSON file. From anywhere else New JSON
+  file is a menu command with no key, in axEdit and in axFile.
+- **The title** says "Permissions: <mode>", as every window's does (the maintainer, 2026-12-31; bundle AX-9.6).
+- **What goes** (the maintainer, 2027-01-01): stepping through the values one by one, and New window.
+- **Built-in workflows** that are JSON's, two of axEdit's seven (the maintainer, 2027-01-01): Mend a JSON file and make it
+  tidy. Change axKit's settings as a file.
 
 ## 2. Goals and non-goals
 

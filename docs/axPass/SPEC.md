@@ -25,13 +25,60 @@ Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit
 
 - **Becomes**: axVault, joined with axTemplate at layer e of phase 3, in release 6 (`docs/axTemplate/SPEC.md`, section 9).
 - **No KeePass file in release 6** (the maintainer, 2027-01-01): axVault opens no `.kdbx`. So in release 6 it neither runs
-  nor installs KeePassXC (the assistant's reading).
+  nor installs KeePassXC (the assistant's reading). Nothing is brought over: the user types every password in again, and
+  the KeePass file stays as it is (the maintainer, 2027-01-01).
 - **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
 - **Protected or ordinary** (rule 11): protected as a whole, closed to every program for good.
 - **Keeps** (rule 7): each database in one file, plain or encrypted, with an extension of axVault's own.
 - **Leaves it**: a value the user copies, to the clipboard; one they put in, to the field they are in; an entry's
   address, to the browser, at the user's own key (the assistant's recommendation, theirs to change).
 - **The hold** (rule 6): the open database is held by its window from opening to closing, and no program changes it.
+
+**The window of release 6.** The maintainer's walk through axVault of 2027-01-01, approved and not built; it is heard once
+more on the bench before the build. It is written here for axPass and axTemplate both. The sections below tell what is
+built today; where they say otherwise, this list is what is built next.
+
+- **The whole of it** (the maintainer, 2027-01-01): axVault holds the passwords and the templates. It starts on the
+  databases. Right goes into one; a locked one asks for the master password, and for how long. Enter opens an entry, and
+  F8 reads the rest. Ctrl+L locks, and so does Windows when it locks.
+- **No password ever touches the clipboard** (the maintainer, 2027-01-01): a password goes by a path of its own, written
+  straight into the password field the user came from. What is said where a field cannot be written is not decided yet.
+- **A password is never spoken** (the maintainer, 2027-01-01), but for the one command below, in the field where it is
+  typed.
+- **From any program** (the maintainer, 2027-01-01): Ctrl+Shift+Right bracket opens a search. Enter puts in the template or
+  the user name, and Ctrl+Shift+Enter the password. Ctrl+Shift+Left bracket replaces a short name by its template.
+- **What a row says** is set in each database (the maintainer, 2027-01-01): names with commas, from title, user name,
+  address, group and date of change. The title always comes first, and a password is never allowed. As planned at first,
+  an entry says its title and user name, and a template its title and how many lines it has.
+- **What a row of the search says** (the maintainer, 2027-01-01): the entry's title, its database, the kind of database,
+  then an extra word that is set in each database. A setting of axVault says what is spoken and in which order, by names
+  with commas. The title stays first, and a password is never allowed (the assistant's).
+- **Typing a password**: the password of an entry is typed once. The master password is typed twice, when it is made and
+  when it is changed (the maintainer, 2027-01-01).
+- **The command to hear it** (the maintainer, 2027-01-01) is in every field where a password is typed. It reads what was
+  typed letter by letter, from sounds kept in memory (the maintainer's idea), so that no speech program gets the words,
+  and only when its key is pressed. It says first that it will be heard aloud. Both fields of the master password have it.
+- **Ctrl+Shift+N** makes a new container where the user is: a database in the list of databases, a group inside a
+  database. It says what it is making (the maintainer, 2027-01-01).
+- **Ctrl+M** moves an entry to another section (the maintainer, 2027-01-01).
+- **Deleting**: Delete archives, and Ctrl+Z brings back (bundle AX-8.20). Ctrl+Delete deletes as Delete does, and Clear
+  filter is a menu command with no key (the maintainer, 2027-01-01).
+- **F9** says, in this order: the database's short name; locked, or the minutes until it locks; the rows, and how many are
+  selected; the filter and the order; and the full path of its file last (the assistant's).
+- **The title** says "Permissions: <mode>", as every window's does (the maintainer, 2026-12-31; bundle AX-9.6).
+- **The list of notifications** (Shift+F12) never holds a title or a user name (the assistant's).
+- **The menus** keep the strict order of the groups, with Exit always last (the maintainer, 2027-01-01). In the search
+  window Hide is last (the assistant's reading).
+- **Built-in workflows**, all nine (the maintainer, 2027-01-01):
+  1. Find a login, use it, and lock.
+  2. Keep your first password.
+  3. Change an entry and take the change back.
+  4. Delete something and get it back.
+  5. Write a template with a place for the caret.
+  6. Put a template into what you are writing.
+  7. Have a short name replaced by a whole text.
+  8. Encrypt a database and keep a copy elsewhere.
+  9. Log in to a web page.
 
 ## 2. Goals and non-goals
 

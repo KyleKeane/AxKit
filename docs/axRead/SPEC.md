@@ -54,6 +54,11 @@ to 9 tell what is built today; where they say otherwise, this list is what is bu
   then the kind of text, how many words, and whether programs may ask this window (the assistant's). After F5 the time is
   the new copy's (the assistant's). It says no line and no column, since the line number has its own key. When the file
   changed since this copy was read, F9 says so; where in the sentence is not settled.
+- **The times have keys of their own** (the maintainer, 2027-01-01): F6 says when the file was last saved, and Shift+F6 when
+  this copy was read. F9 keeps its time. With no file open both keys play the edge sound. After F5, Shift+F6 says the
+  time of the new copy (the assistant's).
+- **The title** ends in the file's full path, as the maintainer asked on 2026-11-26, and says "Permissions: <mode>", as
+  every window's does (the maintainer, 2026-12-31; bundle AX-9.6).
 - **When the file changes**, a sound is heard at every change, never over speech. The words are said once, and not again
   until F5 has read the file again. The setting "Tell me when the file changes", on at first, turns off the sound and
   the words; F9 still says it (the maintainer, 2027-01-01).

@@ -38,8 +38,14 @@ Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit
   on the first item (the maintainer, 2027-01-01). What else AF-3.3 says of the field stays (the assistant's). Start in
   (AF-2.1a) stays (the maintainer, 2027-01-01). Ctrl+Space stays the bookmark.
 - **A new file** (the maintainer, 2027-01-01): Ctrl+T makes a new Markdown file. There is no command for a new text file.
-  New JSON file stands in the menu with no key, and a text file that exists is shown and opened as before (both the
-  assistant's).
+  New JSON file stands in the menu with no key. A text file that exists is shown and opened as before (the assistant's).
+  Ctrl+Shift+N makes a folder and says what it is making (the maintainer, 2027-01-01).
+- **The list follows its folder** by itself (the maintainer, 2026-12-18 and again 2027-01-01): what another program adds or
+  removes appears without F5, the row the user is on is kept, and one short line says it, such as "Folder changed, 2 new",
+  as the watch of AF-3.4 does today.
+- **The title** says "Permissions: <mode>", as every window's does (the maintainer, 2026-12-31; bundle AX-9.6).
+- **Context** keeps its two axKit submenus, Open with axKit apps and Open with axKit access layers (the maintainer,
+  2026-11-23 and 2026-12-24), and has Send to (the maintainer, 2026-12-24).
 - **Ctrl+M** moves the entry, or the selected ones, to a folder chosen in a folder picker: the key means Move in every list
   whose rows can be moved (the maintainer, 2027-01-01). Ctrl+X and Ctrl+V stay.
 - **The playing keys** (the maintainer's walk, 2027-01-01): Enter plays the file and then the rest of the folder, Ctrl+P
@@ -62,7 +68,8 @@ Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit
 - **Deleting** (bundle AX-8.20): Delete no longer asks where the Recycle Bin takes the entry; Ctrl+Z brings it back. It
   asks, starting on No, where the entry would be deleted for good or may be (AF-4.3's other three answers), and so does
   an undo that would delete for good (AF-4.14). A bookmark removed comes back with Ctrl+Z
-  too (the assistant's reading of the rule).
+  too (the assistant's reading of the rule). Ctrl+Delete deletes as Delete does, by the same rules, and Clear filter is a
+  menu command beside Filter, with no key (the maintainer, 2027-01-01).
 - **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
 - **Protected or ordinary** (rule 11): ordinary.
 - **Keeps** (rule 7): no database; its bookmarks and its Open with programs are in its settings.

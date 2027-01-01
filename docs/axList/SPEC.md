@@ -53,13 +53,22 @@ sections below tell what is built today; where they say otherwise, this list is 
 - **The headings above the lists** are Your lists, Gathered and Archived lists, in this order at first. The user changes
   the order in the moment (the maintainer, 2027-01-01): Alt+Shift+Up and Alt+Shift+Down move these headings as they move
   a section. axList remembers the order, Archived lists stays last, and there is no setting for it (the assistant's).
+- **The title** ends in the list's full path, as the maintainer asked on 2026-11-26, and says "Permissions: <mode>", as
+  every window's does (the maintainer, 2026-12-31; bundle AX-9.6).
 - **Ctrl+N** types a new item in place. **Ctrl+Enter** marks one done. **Space** selects.
-- **Delete archives** without a question, and Ctrl+Z takes it back (bundle AX-8.20). An archived item stands in the
-  section Archived of its own list, the last one, shown only while it holds something. There is no Archive folder.
+- **Where a new item lands** is a setting of each list, at the top or at the bottom, both as today and the bottom at first
+  (the maintainer's ask; TK-4.10).
+- **Ctrl+Shift+N** makes a new container where the user is: a list among the lists, a section inside a list. It says what
+  it is making (the maintainer, 2027-01-01).
+- **A new simple list** keeps its dates, as today: Done, Start, Due and Estimate (the maintainer, 2026-12-03; TK-4.1).
+- **Delete archives** without a question, and Ctrl+Z takes it back (bundle AX-8.20). Ctrl+Delete deletes as Delete does,
+  and Clear filter is a menu command beside Filter, with no key (the maintainer, 2027-01-01). An archived item stands in
+  the section Archived of its own list, the last one, shown only while it holds something. There is no Archive folder.
 - **Ctrl+M** moves an item to a section and **Ctrl+Shift+M** to another list. **Alt+Up and Alt+Down** move the item,
   and with Shift the whole section.
 - **The menus** keep the strict order of the groups, with Exit always last (the maintainer, 2027-01-01). In Actions, New
-  item is the first row. Context on an item has Open first and Done second, as its main action.
+  item is the first row. Context on an item has Open first and Done second, as its main action, and it has Move, Read and
+  Edit as submenus (the maintainer, 2026-12-24).
 - **The review of due items** (Ctrl+D) has four answers and starts on the first: Leave it, Mark it done, Move its date,
   Raise its priority to High. Mark it done is the maintainer's, 2027-01-01; the order is the assistant's.
 - **Context on a list** holds its settings and Fields and actions: a list of them, with a small form for a field and

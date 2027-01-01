@@ -21,15 +21,25 @@ answer to a key.
 
 ## In 7
 
-Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 
-- **Becomes**: axVault, joined with axPass at layer e of phase 3, in release 6 (section 9).
+- **Becomes**: axVault, joined with axPass at layer e of phase 3, in release 6 (section 9). The whole window, as the
+  maintainer walked through it on 2027-01-01, is in `docs/axPass/SPEC.md`, "In 7"; here is what is the templates' alone.
 - **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
 - **Protected or ordinary** (rule 11): ordinary until it joins; then protected, closed to every program for good.
 - **Keeps** (rule 7): the templates, in databases of one file each, plain or encrypted, in place of today's folder of
   items.
 - **Leaves it**: the template the user puts in, to the program that was in front.
 - **The hold** (rule 6): the open database is held by its window from opening to closing.
+- **From any program** (the maintainer, 2027-01-01): Ctrl+Shift+Right bracket opens the search, which shows templates and
+  passwords in one list, and Enter puts the template in. Ctrl+Shift+Left bracket replaces a short name by its template.
+- **What a row says** is set in each database (the maintainer, 2027-01-01). As planned at first, a template says its title
+  and how many lines it has.
+- **In axEdit** the commands that insert a link, a table, a code block or a template go; axVault's templates take their
+  place (the maintainer, 2027-01-01).
+- **The title** says "Permissions: <mode>", as every window's does (the maintainer, 2026-12-31; bundle AX-9.6).
+- **Built-in workflows** that are the templates', three of axVault's nine (the maintainer, 2027-01-01): Write a template
+  with a place for the caret. Put a template into what you are writing. Have a short name replaced by a whole text.
 
 ## 2. Goals and non-goals
 
