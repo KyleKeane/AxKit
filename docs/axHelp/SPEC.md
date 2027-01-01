@@ -52,6 +52,9 @@ what is built next.
   - They have no key of their own: the next rows of that list read the text in a picture of the window the user came from,
     or of the whole screen, and save the picture (the maintainer, 2027-01-01). The picture is taken as its row is chosen,
     with axHelp out of the way, so a menu that was open is gone from it.
+- **Workflows in the list** (the maintainer, 2027-01-01): those of a database that is set to be shown here
+  (`docs/axWorkflow/SPEC.md`, "In 7"). The rows under Ask narrow by the words that are typed (the assistant's). A template is
+  made from the selected text in axVault alone.
   - axHelp reads the text in the picture on this computer, and cannot tell what the picture shows. Pictures are not kept
     (the maintainer, 2027-01-01).
   - Each window of axKit covers what it holds as private before axHelp gets its picture (the maintainer, 2027-01-01). A

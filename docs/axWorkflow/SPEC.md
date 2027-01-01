@@ -31,7 +31,8 @@ Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit
   switch off it is refused. Its update and report requests move to axNetwork (rule 1's table).
 - **Protected or ordinary** (rules 4 and 11): protected. Whoever starts it, a run stays inside the permissions of the
   windows it acts in. The lock of a stored workflow saves only repeated questions about what they already allow.
-- **Keeps** (rule 7): the workflows, in one encrypted file whose seal is the signature. axKit's own workflows are
+- **Keeps** (rule 7): the workflows, in databases, each one encrypted file whose seal is the signature. There can be
+  several (the maintainer, 2027-01-01). axKit's own workflows are
   read-only, and a copy of one is the user's. A step that runs a script kept elsewhere asks at every run.
 - **Leaves it**: a command, to axTerminal; a step, to the window it acts in; to axHelp and through the MCP, what is
   offered there (below); the built-in workflows, to axOpen's search, and never the user's own (the maintainer,
@@ -44,15 +45,18 @@ a time. Its steps are never read or changed that way.
 **Its sections.** Sections and filters are the shared list's, as axList has them, so that the user groups and orders the
 workflows.
 
-**Who it is offered to**: two switches, both off at first, but that axHelp may run axKit's own workflows from the start
-(the maintainer, 2026-12-31). *Offered to axHelp*: axHelp runs the workflow by its name. *Offered to AI*: the
-workflow is a row of the MCP, which axAI can then give to an AI. Each workflow has both, and so has each section, for
-everything in it. A workflow's own value wins, and an inherited one says which section it is from. Putting a workflow
-into a section that offers says so. The user's own save is the consent to what they changed, so the switches stay as
-they are.
+**What a database of workflows allows.** Four switches, set for the whole database and never for one workflow or one
+section (the maintainer, 2027-01-01), all off at first, but that axHelp may run axKit's own workflows from the start (the
+maintainer, 2026-12-31). *Shown in axHelp's list*: its workflows are rows there, and nobody else can run them by that.
+*Offered to axHelp*: axHelp runs a workflow by its name. *Offered to AI*: its workflows are rows of the MCP, which axAI
+can then give to an AI. *Run without asking*. To change what a workflow may do, the user moves it to another database,
+and hears what that one allows as they move it (the assistant's). The names in a database that is shown in axHelp's list
+are kept unencrypted and show while it is locked; the steps stay encrypted, and the switch says so as it is turned on.
+Running one asks for the master password first. The user's own save is the consent to what they changed, so the switches
+stay as they are.
 
 **Drafts.** An AI never changes a workflow: it hands in a draft. A shared workflow arrives as a draft too. A draft waits in
-a section of its own, an AI's marked as an AI's, covered by no switch and run by nothing, until the user has read what
+a section of its own, an AI's marked as an AI's, covered by no switch of any database and run by nothing, until the user has read what
 differs and accepts it. Accepting counts as their own save.
 
 **The window of release 6.** The maintainer's walk through axWorkflow of 2027-01-01, approved and not built; it is heard
@@ -74,7 +78,8 @@ is what is built next.
 - **A command line** runs in axTerminal, and can be read there (the maintainer, 2027-01-01). Each run has a new terminal (the
   assistant's).
 - **It can ask** for a word or a file as it runs (the maintainer, 2027-01-01).
-- **Run without asking** is a switch of each workflow, off at first (the maintainer, 2027-01-01).
+- **Run without asking** is a switch of a database of workflows, off at first (the maintainer, 2027-01-01). A key of its own
+  for a workflow comes after release 6.
 - **It never gets a password**, and never acts in axAI, axVault, axSettings, axNetwork or axInbox. Where the user must do
   something there, it stops and says so (the maintainer, 2027-01-01).
 - **Deleting**: the mark "Ask for the master password before deleting" can be turned on for a workflow (the maintainer,

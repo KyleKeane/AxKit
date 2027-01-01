@@ -44,6 +44,11 @@ built today; where they say otherwise, this list is what is built next.
   F8 reads the rest. Ctrl+L locks, and so does Windows when it locks.
 - **Databases alone** (the maintainer, 2027-01-01): every login, user name and template is an entry in a database. One
   database can be the default, where a new entry goes when none is open.
+- **Discoverable or hidden**, set for each database (the maintainer, 2027-01-01). Discoverable: the titles of its entries are
+  kept unencrypted and show while it is locked. Hidden: only the database's own title shows, and the titles of its entries
+  not until it is unlocked. In both, everything else of an entry is encrypted, and using one asks for the master password.
+  A new database starts hidden, and making it discoverable says first that other programs can read the titles on the disk
+  (the assistant's). No database here is ever offered to an AI or another program.
 - **No password ever touches the clipboard** (the maintainer, 2027-01-01): a password goes by a path of its own, written
   straight into the password field the user came from. Where the field cannot be written,
   axVault says so and offers to read the password aloud, and nothing else is tried.
