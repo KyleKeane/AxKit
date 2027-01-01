@@ -12,7 +12,8 @@ untouched. A row changes only at the maintainer's yes.
 - A row is named by a value of an enum, so that a wrong name does not compile. The rows stand in the enum's order.
 - A column says only what no other row says. What follows from a column is computed (`AppRow.Letter`, `AppRow.Word`).
 - What is not decided is a value of its own, `NotDecided`, never a guess or an empty cell. The page prints "not decided".
-- A spoken sentence, a title or a label is not written here: the words are a table of their own, later.
+- A spoken sentence, a title or a label is not written here: the words are tables of their own. `PieceWords` is the
+  first; the words every app shares and each app's own come later.
 
 ## The tables
 
@@ -29,7 +30,7 @@ untouched. A row changes only at the maintainer's yes.
   - `KeyRow.Command` is text until the commands are rows.
 - `TakenKeys`: the chords that Windows, NVDA and Magnifier take, and those kept free for the user.
 - `KeyCollisions`: the one rule of when two rows meet. The user's own file of keys is to be read through it too. Which
-  pieces a type of window holds is written there until the pieces are a table.
+  pieces can have the focus in a window or a component it asks `PieceTable.FocusIn`.
 - `EventTable`: the fifty-six kinds of event, each with its sound, whether it is spoken, whether it waits in the queue and
   the most a program may hear of it (`EventTable.HeardByProgram`: of a protected app, nothing). Named `EventId`, since
   `EventKind` is today's list, which stays until step 3.
@@ -57,6 +58,16 @@ In these four an undecided cell is null or `NotDecided`, and their tests list ea
   `SettingRow.HelpAsksUnder` names the permission under which axHelp asks for a change; null, and it may not.
 - `FileTable`: the twenty-nine places axKit keeps something, each with one owner, one form, one ending and one data
   class. An ending an app has in `AppTable` is taken from there.
+- `PieceTable`: the nineteen pieces of `docs/axKit/pieces.md` in three layers: ten primitives, four components, five
+  windows. That page says what a piece does; a row has what it holds, where the focus starts and returns, what Enter,
+  Control+Enter and Escape do, and the event of its landing sound.
+  - `PieceRow.Holds` is what it is made of, in order. `HeldPiece.TabStop` false is the list under a field: no Tab stop
+    there, and its keys are not heard. `HeldPiece.In` tells the editor that writes from the one that only reads.
+  - `PieceRow.Shows` is the dialog a queue brings up. A component holds no component, so it is not in `Holds`.
+  - `PieceTable.Dialogs`: the three kinds of the one dialog, each with its event.
+  - `PieceId.FormWindow` is a type of `WindowTable` that `pieces.md` does not describe.
+- `PieceWords`: the thirty things a piece says or shows in fixed words, ten of them with the words `pieces.md` quotes and
+  twenty not decided. A hole that is named and not in the text is said after it.
 
 ## The tests
 

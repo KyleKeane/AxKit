@@ -45,6 +45,38 @@ public sealed class KeyRowsNeverCollideTests
         Assert.Contains(KeyCollisions.Of(rows), found => Names(found, planted) && Names(found, meets));
     }
 
+    /// <summary>
+    /// With no row in place of another, the keys that meet are the pairs the table names and no other. axVault's lock is
+    /// the one that is named and does not meet: its text is in a dialog, over its window.
+    /// </summary>
+    [Fact]
+    public void Each_row_in_place_of_another_would_collide_with_it_and_no_other_would()
+    {
+        var bare = KeyTable.Rows.Select(row => row with { InPlaceOf = null }).ToList();
+        var named = KeyTable.Rows.Where(row => row.InPlaceOf is not null && row.Id != KeyId.VaultLock).ToList();
+        var found = KeyCollisions.Of(bare);
+        Assert.All(named, row => Assert.Contains(found, line => Names(line, row.Id) && Names(line, row.InPlaceOf!.Value)));
+        Assert.Equal(named.Count, found.Count);
+    }
+
+    [Fact]
+    public void The_keys_of_a_piece_meet_those_of_the_windows_whose_parts_hold_it_and_no_others()
+    {
+        var find = KeyTable.Of(KeyId.Find);
+        bool Meet(KeyScope one, KeyScope other) => KeyCollisions.Collide(find with { Scope = one }, find with { Scope = other });
+
+        Assert.True(Meet(KeyScope.Of(PieceId.OneLineField), KeyScope.Of(WindowType.Hotkey)));
+        Assert.True(Meet(KeyScope.Of(PieceId.SeveralLines), KeyScope.Of(WindowId.EditEditor)));
+        Assert.False(Meet(KeyScope.Of(PieceId.SeveralLines), KeyScope.Of(WindowId.ReadViewer)));
+        Assert.True(Meet(KeyScope.Of(PieceId.Queue), KeyScope.Of(PieceId.Button)));
+        Assert.True(Meet(KeyScope.Of(PieceId.Dialog), KeyScope.Of(WindowId.ListQuickAdd)));
+
+        // The cursor stays in the field, and the menu and the dialog stand in place of the parts.
+        Assert.False(Meet(KeyScope.Of(PieceId.List), KeyScope.Of(WindowType.Hotkey)));
+        Assert.False(Meet(KeyScope.Of(PieceId.Menu), KeyScope.Of(WindowType.Navigator)));
+        Assert.False(Meet(KeyScope.Of(PieceId.Dialog), KeyScope.Of(WindowType.Navigator)));
+    }
+
     [Fact]
     public void A_key_of_any_program_meets_every_other()
     {

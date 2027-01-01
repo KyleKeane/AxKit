@@ -75,40 +75,18 @@ public static class KeyCollisions
 
         if (one.Reach == KeyReach.Piece && other.Reach == KeyReach.Piece)
         {
-            return one.Pieces.Any(piece => other.Pieces.Any(another => piece == another || Holds(piece).Contains(another) || Holds(another).Contains(piece)));
+            return one.Pieces.Any(piece => other.Pieces.Any(another => piece == another
+                || PieceTable.FocusIn(piece).Contains(another) || PieceTable.FocusIn(another).Contains(piece)));
         }
 
         if (one.Reach == KeyReach.Piece || other.Reach == KeyReach.Piece)
         {
             var (pieces, windows) = one.Reach == KeyReach.Piece ? (one.Pieces, other) : (other.Pieces, one);
             return WindowTable.Rows.Any(window => windows.IsHeardIn(window)
-                && pieces.Any(piece => PiecesOf(window).Contains(piece) && (windows.Pieces.Count == 0 || windows.Pieces.Contains(piece))));
+                && pieces.Any(piece => PieceTable.FocusIn(window).Contains(piece) && (windows.Pieces.Count == 0 || windows.Pieces.Contains(piece))));
         }
 
         return WindowTable.Rows.Any(window => one.IsHeardIn(window) && other.IsHeardIn(window))
             && (one.Pieces.Count == 0 || other.Pieces.Count == 0 || one.Pieces.Any(other.Pieces.Contains));
     }
-
-    /// <summary>
-    /// The pieces the parts of a window are made of. A dialog, a small box, the queue, an open menu and the terminal's
-    /// screen take the place of the parts, so the window's own keys do not meet theirs.
-    /// </summary>
-    private static IReadOnlyList<PieceId> PiecesOf(WindowRow window) => window.Type switch
-    {
-        WindowType.Conversation => [PieceId.ReadOnlyText, PieceId.SeveralLines],
-        WindowType.Editor => window.ReadsOnly ? [PieceId.ReadOnlyText] : [PieceId.SeveralLines],
-        WindowType.Navigator => [PieceId.List],
-        WindowType.Hotkey => [PieceId.FieldWithList, PieceId.OneLineField],
-        _ => [PieceId.OneLineField, PieceId.List, PieceId.Button],
-    };
-
-    /// <summary>The pieces a component can hold with the focus on them.</summary>
-    private static IReadOnlyList<PieceId> Holds(PieceId component) => component switch
-    {
-        PieceId.Dialog => [PieceId.Button, PieceId.List, PieceId.ListWithSettings, PieceId.ReadOnlyText, PieceId.OneLineField, PieceId.SeveralLines],
-        PieceId.SmallBox => [PieceId.OneLineField],
-        PieceId.Queue => [PieceId.Dialog, .. Holds(PieceId.Dialog)],
-        PieceId.FieldWithList => [PieceId.OneLineField],
-        _ => [],
-    };
 }

@@ -3,8 +3,8 @@ using AxKit.Core.Contracts;
 namespace AxKit.Tests.Contracts;
 
 /// <summary>
-/// The pages of the events, the alerts, the refusals and the kinds of value have a line for every row, every line with
-/// a cell for every column. The reading is tried on a page with a cell too few and on one with a line too few.
+/// The pages of the events, the alerts, the refusals, the kinds of value and the pieces with their words have a line for
+/// every row, every line with a cell for every column. The reading is tried on a page with a cell too few and on one with a line too few.
 /// </summary>
 [Trait("Holds", "contracts")]
 public sealed class ContractPagesTests
@@ -16,6 +16,9 @@ public sealed class ContractPagesTests
         Assert.True(Whole(AlertTable.Page(), AlertTable.Rows.Count));
         Assert.True(Whole(RefusalTable.Page(), RefusalTable.Rows.Count));
         Assert.True(Whole(ValueTable.Page(), ValueTable.Rows.Count));
+        Assert.True(Whole(PieceTable.Page(), PieceTable.Rows.Count));
+        Assert.True(Whole(PieceTable.DialogsPage(), PieceTable.Dialogs.Count));
+        Assert.True(Whole(PieceWords.Page(), PieceWords.Rows.Count));
 
         Assert.True(Whole(TablePage.Of("Planted", ["One", "Two"], [["a", "b"], ["c", "d"]]), 2));
         Assert.False(Whole(TablePage.Of("Planted", ["One", "Two"], [["a", "b"], ["c"]]), 2));

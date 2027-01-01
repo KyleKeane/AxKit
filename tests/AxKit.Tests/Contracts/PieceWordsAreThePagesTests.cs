@@ -1,0 +1,113 @@
+using System.Text.RegularExpressions;
+using AxKit.Core;
+using AxKit.Core.Contracts;
+
+namespace AxKit.Tests.Contracts;
+
+/// <summary>
+/// The fixed words of the pieces are those docs/axKit/pieces.md quotes, letter for letter and both ways, each once, with
+/// every hole named. Each reading is tried on planted rows.
+/// </summary>
+[Trait("Holds", "contracts")]
+public sealed partial class PieceWordsAreThePagesTests
+{
+    /// <summary>What the page fills the holes with in its own examples.</summary>
+    private static readonly (string Hole, string Value)[] PageExamples = [("program", "edit")];
+
+    /// <summary>What the page quotes under the primitives and the components and axKit does not say: names never given, an app's name for a field, a heading, the maintainer's words.</summary>
+    private static readonly string[] QuotedAndNotSaid =
+    [
+        "OK", "Yes", "not selected", "The sounds", "Type the master password to unlock mine", "i stumble out of menus sometimes by accident",
+    ];
+
+    private static string Specification { get; } =
+        File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "docs", "axKit", "pieces.md")).ReplaceLineEndings("\n");
+
+    [Fact]
+    public void Every_one_has_one_row_in_the_order_of_the_list()
+    {
+        Assert.Equal(Enum.GetValues<PieceWordId>(), PieceWords.Rows.Select(row => row.Id));
+        Assert.All(Enum.GetValues<PieceWordId>(), id => Assert.Equal(id, PieceWords.Of(id).Id));
+        Assert.All(PieceWords.Rows, row => Assert.Contains(PieceTable.Rows, piece => piece.Id == row.Piece));
+    }
+
+    [Fact]
+    public void The_words_are_those_the_page_quotes_and_no_others()
+    {
+        Assert.Empty(PageProblems(PieceWords.Rows, Specification));
+
+        Assert.Single(PageProblems(Planted(PieceWordId.LinesNewLine, row => row with { Text = null }), Specification));
+        Assert.Single(PageProblems([.. PieceWords.Rows, new(PieceWordId.ListEmpty, PieceId.List, "Nothing here", [])], Specification));
+        Assert.Single(PageProblems(PieceWords.Rows, Specification.Replace("### Menu\n", "### Menu\n\nIt says \"Menu closed\".\n", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void Each_text_is_given_once_and_its_holes_are_named()
+    {
+        Assert.Empty(TextProblems(PieceWords.Rows));
+
+        Assert.Single(TextProblems(Planted(PieceWordId.LinesNewLine, row => row with { Text = "Copied" })));
+        Assert.Single(TextProblems(Planted(PieceWordId.ScreenName, row => row with { Holes = [] })));
+        Assert.Single(TextProblems(Planted(PieceWordId.ScreenName, row => row with { Holes = ["program", ""] })));
+        Assert.Single(TextProblems(Planted(PieceWordId.ScreenName, row => row with { Holes = ["program", "program"] })));
+        Assert.Single(TextProblems(Planted(PieceWordId.LinesNewLine, row => row with { Text = "" })));
+    }
+
+    /// <summary>What the page has axKit say and gives no words for, each by name.</summary>
+    [Fact]
+    public void What_is_not_decided_is_this_and_no_more()
+    {
+        Assert.Equal(
+            [
+                PieceWordId.ButtonWhyNot, PieceWordId.RowSelected, PieceWordId.RowDeselected, PieceWordId.RowWhyNot, PieceWordId.ListEmpty,
+                PieceWordId.TextNoOther, PieceWordId.TextEmpty, PieceWordId.FieldPastedAsOne, PieceWordId.FieldWrong, PieceWordId.MenuWhyNot,
+                PieceWordId.MenuEmptySubmenu, PieceWordId.ScreenOtherPlaces, PieceWordId.DialogMissing, PieceWordId.DialogCancelled,
+                PieceWordId.QueueArrived, PieceWordId.QueueHeldUp, PieceWordId.QueueLeft, PieceWordId.QueueTakenBack, PieceWordId.QueueClosed,
+                PieceWordId.FinderFound,
+            ],
+            PieceWords.Rows.Where(row => row.Text is null).Select(row => row.Id));
+    }
+
+    private static List<PieceWordRow> Planted(PieceWordId id, Func<PieceWordRow, PieceWordRow> change) =>
+        [.. PieceWords.Rows.Select(row => row.Id == id ? change(row) : row)];
+
+    private static List<string> PageProblems(IEnumerable<PieceWordRow> rows, string page)
+    {
+        var from = page.IndexOf("\n## Primitives\n", StringComparison.Ordinal);
+        var to = page.IndexOf("\n## Windows\n", StringComparison.Ordinal);
+        Assert.True(from >= 0 && to > from, "pieces.md has no Primitives, or no Windows after them");
+
+        // A quotation may run over the end of a line.
+        var quoted = Quotation().Matches(page[from..to]).Select(found => Spaces().Replace(found.Groups["words"].Value, " ")).Distinct().ToList();
+        var said = rows.Where(row => row.Text is not null).Select(row => TextHoles.Fill(row.Text!, PageExamples)).ToList();
+        return
+        [
+            .. said.Except(quoted).Select(text => $"not on the page: {text}"),
+            .. quoted.Except(said).Except(QuotedAndNotSaid).Select(text => $"on the page alone: {text}"),
+        ];
+    }
+
+    private static List<string> TextProblems(IReadOnlyList<PieceWordRow> rows)
+    {
+        var problems = rows.Where(row => row.Text is not null).GroupBy(row => row.Text).Where(group => group.Count() > 1).Select(group => $"twice: {group.Key}").ToList();
+        foreach (var row in rows)
+        {
+            var inText = Hole().Matches(row.Text ?? "").Select(hole => hole.Groups["name"].Value);
+            if (row.Text is "" || inText.Except(row.Holes).Any() || row.Holes.Any(string.IsNullOrWhiteSpace) || row.Holes.Distinct().Count() != row.Holes.Count)
+            {
+                problems.Add($"{row.Id}: no text, or a hole with no name");
+            }
+        }
+
+        return problems;
+    }
+
+    [GeneratedRegex("\"(?<words>[^\"]+)\"")]
+    private static partial Regex Quotation();
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex Spaces();
+
+    [GeneratedRegex(@"\{(?<name>[^}]*)\}")]
+    private static partial Regex Hole();
+}

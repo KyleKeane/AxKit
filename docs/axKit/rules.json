@@ -624,15 +624,15 @@
     },
     {
       "id": "pieces", "value": "modularity", "kind": "structure", "stated": "docs/axKit/pieces.md, The rules of the layers; docs/axKit/plan.md, The rules of all seven, 4 to 6; the maintainer, 2026-12-31",
-      "layers": { "tables": [ "docs/axKit/components.json" ], "code": [ "src/AxKit.Forms" ], "checks": "none: the pieces of release 6 are specified in pieces.md and written in step 4", "tooling": "none: the bench is built in step 4" },
+      "layers": { "tables": [ "docs/axKit/components.json", "src/AxKit.Core/Contracts/PieceTable.cs" ], "code": [ "src/AxKit.Forms" ], "tooling": "none: the bench is built in step 4" },
       "release6": {
         "contract": { "pieces": "every piece: its layer, its states, its keys, where the focus goes, when it was heard" },
         "next": [
-          { "step": 4, "check": "the check of the closed list, the check that a higher layer adds no key, sound or speech of its own, and the bench, which proves a piece again whenever it changes" }
+          { "step": 4, "check": "the check that the code has the pieces of the table and no other, the check that a higher layer adds no key, sound or speech of its own, and the bench, which proves a piece again whenever it changes" }
         ],
         "enforced": [ "compiler", "test", "guard" ],
         "unheld": [
-          { "when": "now to step 4", "what": "the whole rule; ComponentsTests, under modularity, holds the windows to the components of today", "item": "axKit: the component library: a closed list of components, each with its contract and its own tests" }
+          { "when": "now to step 4", "what": "the rule in the code of a piece: PieceRowsAreThePagesPiecesTests holds the closed list and what each layer holds, in the table alone; ComponentsTests, under modularity, holds the windows to the components of today", "item": "axKit: the component library: a closed list of components, each with its contract and its own tests" }
         ]
       },
       "rule": "The list of pieces is closed: a piece is added only when a screen cannot be made from what is there and the maintainer says yes. A higher layer says only which pieces it holds, in what order, where the focus starts and returns, and what Enter and Escape do; it adds no key, sound or speech inside a piece. A fault of a piece is mended in the piece, never worked around. Each piece and each sound is heard once by the maintainer, approved and then locked.",
@@ -649,7 +649,7 @@
         ],
         "enforced": [ "compiler", "test", "guard" ],
         "unheld": [
-          { "when": "now to step 2", "what": "the tables not yet written as rows (commands, screens, pieces, words), and that a row changes only at the maintainer's yes", "item": "axKit: the core contracts as data tables that the code is generated from" },
+          { "when": "now to step 2", "what": "the tables not yet written as rows (commands, screens, the words every app shares and each app's own), and that a row changes only at the maintainer's yes", "item": "axKit: the core contracts as data tables that the code is generated from" },
           { "when": "now to step 4", "what": "that every sentence the user hears is a row of a table of words", "item": "axKit: the core contracts as data tables that the code is generated from" }
         ]
       },

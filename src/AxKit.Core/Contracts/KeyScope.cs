@@ -1,40 +1,5 @@
 namespace AxKit.Core.Contracts;
 
-/// <summary>
-/// The pieces a key can belong to, from the closed list of docs/axKit/pieces.md. The row of a list is not here: it
-/// takes no key.
-/// </summary>
-public enum PieceId
-{
-    Button,
-    List,
-
-    /// <summary>It has the keys of the list that only move, and its own in place of selecting.</summary>
-    ListWithSettings,
-
-    ReadOnlyText,
-    OneLineField,
-    SeveralLines,
-    Menu,
-
-    /// <summary>It takes no key of its own: F9 says it from anywhere.</summary>
-    StatusBar,
-
-    TerminalScreen,
-
-    /// <summary>A component: information, a question or a form.</summary>
-    Dialog,
-
-    /// <summary>A component: one field of one line over the text or on the row.</summary>
-    SmallBox,
-
-    /// <summary>A component: the dialogs that arrived and wait.</summary>
-    Queue,
-
-    /// <summary>A component: the cursor stays in the field, and the list follows it.</summary>
-    FieldWithList,
-}
-
 /// <summary>How far a key is heard.</summary>
 public enum KeyReach
 {
