@@ -28,7 +28,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
 
 ## In 7
 
-Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 
 - **Becomes**: itself, axTerminal, and the one place where a command runs, from release 6 on. Every command of a workflow
   comes here through one function, where it is flagged, asked and stopped by the switches (`docs/axWorkflow/SPEC.md`,
@@ -37,8 +37,9 @@ Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
   terms. With the network switch off, a command from a workflow is refused; a program the user runs here can still
   reach the network, and axKit says so as the switch is turned off. Its update and report requests move to axNetwork
   (rule 1's table).
-- **A key it keeps back**: F6 goes to a request that waits for an answer, in every window, and here over a full-screen
-  program too, which no longer gets it (the maintainer, 2026-12-31).
+- **The keys it keeps back**: F12 opens what waits for an answer, in every window, and here over a full-screen program too,
+  which no longer gets it (the maintainer, 2026-12-31; the key, 2027-01-01). Shift+F12, the list of notifications, is
+  kept back with it (the assistant's).
 - **Protected or ordinary** (rule 11): ordinary.
 - **Keeps** (rule 7): no database; its settings alone.
 - **Leaves it**: the command, to the shell; what the command sends is that program's own.

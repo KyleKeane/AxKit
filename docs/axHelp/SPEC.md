@@ -19,7 +19,7 @@ agreement (AX-11.4) asked the first time.
 
 ## In 7
 
-Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 
 - **Becomes**: itself, axHelp, rebuilt local in phase 4 with no AI in it (`docs/axKit/local-help.md`). Its Claude Code
   part goes, and a conversation with Claude is axAI's.
@@ -30,6 +30,9 @@ Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 - **Local or connected** (rules 1 and 4): local. Its update and report requests move to axNetwork (rule 1's table).
 - **Protected or ordinary** (rules 4 and 11): protected. No axKit Tools, no MCP and no API ever reads or controls it. The
   axHelp app alone holds more than a window's permissions; a window's own axHelp, a later design, never does.
+- **A window closed to it**: axHelp may raise a request there that the user can allow, a grave alert answered by its own
+  gesture (the maintainer, 2027-01-01; bundle AX-11.20). It reaches no protected app (`docs/axKit/local-help.md`, LH-6.2).
+- **A locked list**: axHelp does not read one until it answers about lists (the maintainer, 2027-01-01).
 - **Keeps** (rule 7): nothing past its window; a log of questions is a switch, off at first.
 - **Leaves it**: a request the user sends to axAI, one way, with nothing back; the name of a workflow offered to it, to
   axWorkflow, which runs it.

@@ -21,14 +21,14 @@ forgets the master password and shows only the notice that asks for it.
 
 ## In 7
 
-Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 
 - **Becomes**: axVault, joined with axTemplate at layer e of phase 3, in release 6 (`docs/axTemplate/SPEC.md`, section 9).
-- **Local or connected** (rule 1): local. It runs KeePassXC's tool, which reaches nothing. Its update and report requests
-  and the installing of KeePassXC move to axNetwork (rule 1's table).
+- **No KeePass file in release 6** (the maintainer, 2027-01-01): axVault opens no `.kdbx`. So in release 6 it neither runs
+  nor installs KeePassXC (the assistant's reading).
+- **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
 - **Protected or ordinary** (rule 11): protected as a whole, closed to every program for good.
-- **Keeps** (rule 7): each database in one file, plain or encrypted, with an extension of axVault's own. A `.kdbx` stays
-  in its own format.
+- **Keeps** (rule 7): each database in one file, plain or encrypted, with an extension of axVault's own.
 - **Leaves it**: a value the user copies, to the clipboard; one they put in, to the field they are in; an entry's
   address, to the browser, at the user's own key (the assistant's recommendation, theirs to change).
 - **The hold** (rule 6): the open database is held by its window from opening to closing, and no program changes it.

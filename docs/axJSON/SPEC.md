@@ -20,7 +20,7 @@ otherwise. Native fields mean NVDA reads them by itself, and the caret cannot le
 
 ## In 7
 
-Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 
 - **Becomes**: a part of axEdit, with axDown, at layer e of phase 3, in release 6: one editor for Markdown, plain text
   and JSON. The file decides: a key keeps one idea in every file, and the file's type says what the unit is. Format and
@@ -34,7 +34,8 @@ Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 - **Its keys** (entry E): Ctrl+H the next key name and Ctrl+1 to Ctrl+6 the next at that depth, Ctrl+Enter another of what
   the caret is in (the next value of an array, or a member chosen from those the object can have), and Ctrl+S alone
   saves. Ctrl+D opens the values to choose from; the keys that stepped through them, and Ctrl+M, go. A key whose kind the
-  file has none of says so in a few words, and the caret stays.
+  file has none of says so in a few words, and the caret stays. Ctrl+G goes to a line (the maintainer, 2027-01-01), and
+  Ctrl+Shift+G says the line number (the assistant's).
 
 ## 2. Goals and non-goals
 

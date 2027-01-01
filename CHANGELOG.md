@@ -22,6 +22,7 @@
 - For developers: the plan says how axKit will one day work without NVDA, with a voice of its own, and the permissions, trust and security pages agree with the decisions on the apps of 7.
 - For developers: the plan of release 6 is seven steps, in place of phases and layers: contracts first, then each interface piece specified, built and heard alone, then the apps made from them.
 - For developers: the plan of release 6 opens with a clean start, axKit rebuilt from scratch and the development tools kept, with one loop for every piece and one for every app.
+- For developers: the specifications of eight apps say what was decided for release 6 on 2027-01-01, axRead, axList and axFile walked through in words.
 - For developers: every file is claimed as new, kept or going for release 6, and a check holds it.
 - For developers: every rule of axKit names the table, the check and the enforcement that will hold it in release 6, and says where nothing holds it yet.
 - For developers: the shared window code declares each Windows function once.

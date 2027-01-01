@@ -19,7 +19,7 @@ selected ones (TK-4.4, TK-4.7).
 
 ## In 7
 
-Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`; the detail is at the end of section 8.
+Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`; the detail is at the end of section 8.
 
 - **Becomes**: itself, axList, with sections inside a list. Its actions that run a program or fill in a command move to
   axWorkflow: an action names a workflow and holds no command of its own.
@@ -32,19 +32,36 @@ Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`;
 - **The hold** (rule 6): the whole list is held from opening to closing. The item the user is on changes only by the
   window's commands; any other at once, under the window's permission.
 
-**The window of release 6.** The maintainer's walk through axList of 2026-12-31, approved and not built; it is walked
-once more on the bench before the build. The pieces' own keys are `docs/axKit/pieces.md`'s, "List" and "Navigator". The
+**The window of release 6.** The maintainer's walks through axList of 2026-12-31 and 2027-01-01, approved and not built;
+it is heard once more on the bench before the build. The pieces' own keys are `docs/axKit/pieces.md`'s, "List" and "Navigator". The
 sections below tell what is built today; where they say otherwise, this list is what is built next.
 
 - **The list is all there is.** There is no detail pane. F8 reads an item's details as information, and Enter opens its
   form, where Ctrl+Enter saves and Escape drops the changes. Ctrl+Tab plays the edge sound.
 - **The start** is the list used last, on the row that was left. Left goes to the lists, in sections of the user's own
   of one level, and Right goes into a list.
+- **What a row says** is set in each list (the maintainer, 2027-01-01): the field "Type what a row says" in Settings of
+  this list. It holds names of fields with commas, at first "title, state, due". Any field of the list can be named, in
+  the order it is heard, but the title always comes first. A value that is empty is left out. A name that is no field of
+  the list is refused at the save, and the message names it. The row shows the same words as are spoken. F8 on the list
+  reads which names it has.
+- **What is said as a list opens** is set in each list too (the maintainer, 2027-01-01): one line, after the row, when
+  something is due. The form of the setting is the assistant's: the field "Type what is said as the list opens" in
+  Settings of this list, names with commas, at first "overdue, today". It also takes "next 7 days", and "late" in a list
+  with estimates. Left empty, nothing is said. A name that is not known is refused at the save, and the message names
+  it. What counts nothing is left out.
+- **The headings above the lists** are Your lists, Gathered and Archived lists, in this order at first. The user changes
+  the order in the moment (the maintainer, 2027-01-01): Alt+Shift+Up and Alt+Shift+Down move these headings as they move
+  a section. axList remembers the order, Archived lists stays last, and there is no setting for it (the assistant's).
 - **Ctrl+N** types a new item in place. **Ctrl+Enter** marks one done. **Space** selects.
 - **Delete archives** without a question, and Ctrl+Z takes it back (bundle AX-8.20). An archived item stands in the
   section Archived of its own list, the last one, shown only while it holds something. There is no Archive folder.
 - **Ctrl+M** moves an item to a section and **Ctrl+Shift+M** to another list. **Alt+Up and Alt+Down** move the item,
   and with Shift the whole section.
+- **The menus** keep the strict order of the groups, with Exit always last (the maintainer, 2027-01-01). In Actions, New
+  item is the first row. Context on an item has Open first and Done second, as its main action.
+- **The review of due items** (Ctrl+D) has four answers and starts on the first: Leave it, Mark it done, Move its date,
+  Raise its priority to High. Mark it done is the maintainer's, 2027-01-01; the order is the assistant's.
 - **Context on a list** holds its settings and Fields and actions: a list of them, with a small form for a field and
   one for an action. A list is no longer opened as JSON.
 - **A saved search** takes the smart list's place. The user runs a query or a search, and Save as a list in Context
@@ -56,6 +73,22 @@ sections below tell what is built today; where they say otherwise, this list is 
   level jumps Ctrl+1 to Ctrl+3 in the list of lists.
 - **What stays**: Find in every list, queries, filter, sort, the review of due items, the action keys, export, the
   approval of outside reports, and Ctrl+Shift+Period, which adds a task from any program.
+- **Built-in workflows**, all fifteen (the maintainer, 2027-01-01):
+  1. Make your first list.
+  2. Work in a list day by day.
+  3. Catch a task before you forget it.
+  4. Put your lists and items in order.
+  5. Go through what is due.
+  6. Make a list that says when you will finish.
+  7. Know whether you will finish in time.
+  8. Change many items at once.
+  9. Keep a search as a list.
+  10. Find things by name, field and word.
+  11. Give a list one key for a daily step.
+  12. Get back what you deleted, and see what changed.
+  13. Work on a list together with an AI. It comes with axAI.
+  14. Copy a list to another disk.
+  15. Keep a list only you can read. It comes with the encryption.
 - **Everything starts fresh** (bundle AX-5.14): no older list or folder is read or converted, and none is deleted. The
   development list alone moves, by the tools.
 

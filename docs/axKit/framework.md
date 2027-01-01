@@ -381,10 +381,11 @@ The four window types stay. What each becomes in release 6 is `pieces.md`, "Wind
 by the maintainer with the table of apps and windows. What changes from sections 3 and 4:
 
 1. **The conversation window** (FW-4.1): Enter in the text does nothing, and no longer takes a line into the field. What
-   waits for an answer waits in the queue, and F6 goes to it.
+   waits for an answer waits in the queue, and F12 goes to it (the maintainer, 2027-01-01).
 2. **The editor** (FW-4.3): the text alone. axRead has no list of details under it; F8 shows them as information.
-3. **The navigator** (FW-4.5, FW-4.7 points 2 and 8, FW-4.8): one list and nothing beside it, in every app. F8 reads a
-   row's details, Enter opens the row. axFile's address field is a small box opened by its key.
+3. **The navigator** (FW-4.5, FW-4.7 points 2 and 8, FW-4.8): one list and nothing beside it, in every app but axFile. F8
+   reads a row's details, Enter opens the row. axFile keeps its address field above the list, always there (the
+   maintainer, 2027-01-01).
 4. **The hotkey window** (FW-4.11): axOpen and axClipboard. axHelp is a conversation window (decision 8).
 5. **The launch sequence** (FW-6.5) stays. In axHelp the line goes into the message field of its own window, with no
    hand-over to axChatCloud's (the assistant's reading of decision 8).

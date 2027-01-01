@@ -25,17 +25,40 @@ folder of the file or project in hand, and sends back. It works entirely offline
 
 ## In 7
 
-Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 
 - **Becomes**: itself, axFile, with axMedia's player at layer e of phase 3, in release 6. The folder list itself plays: a
   play key on the file in focus, the folder plays on as its playlist, play keys only where none of axFile's are, and a
   short status of what plays. In 7, zip and unzip (AF-4.12) move to axZip.
 - **What opens here**: a folder opened with axKit and no app named, and a sound or video file (the maintainer's answer of
   2026-12-31; bundle AX-1.2).
-- **Its window**: the folder list and nothing beside it. The address field is a small box opened by its key, no stop of
-  its own, and Ctrl+Tab plays the edge sound (`docs/axKit/pieces.md`, "Navigator"); it takes the place of AF-2.1's two
-  stops. Ctrl+Space stays the bookmark. What Start in (AF-2.1a) becomes, and the playing keys, are settled at axFile's
-  walk.
+- **Its window**: the address field above and the folder list, both always there, as AF-2.1 says (the maintainer,
+  2027-01-01: "i want to keep the address bar always visible"; 2026-12-20 the same, AF-D1). Ctrl+Tab goes between them.
+  Alt+D and Ctrl+O go to the field. Enter on a folder's full path does as Enter on that folder in the list: it goes in,
+  on the first item (the maintainer, 2027-01-01). What else AF-3.3 says of the field stays (the assistant's). Start in
+  (AF-2.1a) stays (the maintainer, 2027-01-01). Ctrl+Space stays the bookmark.
+- **A new file** (the maintainer, 2027-01-01): Ctrl+T makes a new Markdown file. There is no command for a new text file.
+  New JSON file stands in the menu with no key, and a text file that exists is shown and opened as before (both the
+  assistant's).
+- **Ctrl+M** moves the entry, or the selected ones, to a folder chosen in a folder picker: the key means Move in every list
+  whose rows can be moved (the maintainer, 2027-01-01). Ctrl+X and Ctrl+V stay.
+- **The playing keys** (the maintainer's walk, 2027-01-01): Enter plays the file and then the rest of the folder, Ctrl+P
+  pauses and goes on, Ctrl+Right and Ctrl+Left skip 15 seconds, Ctrl+Shift+Right and Ctrl+Shift+Left go to the next and
+  the previous file, Ctrl+U is faster and Ctrl+Shift+U slower. In the address field the arrows with Ctrl stay the
+  field's own.
+- **What a row says** is one setting for all of axFile (the maintainer, 2027-01-01): names with commas, from name, state,
+  kind, size and date, at first "name, state, kind". The name always comes first.
+- **Built-in workflows**, all ten (the maintainer, 2027-01-01):
+  1. Find your way through your folders.
+  2. Go straight to a folder and keep it as a bookmark.
+  3. Find one file among many.
+  4. Put files into a new folder.
+  5. Delete and bring back.
+  6. Pack into a zip and unpack it.
+  7. Listen to a folder.
+  8. Open files in a program of your own.
+  9. Copy files to a stick and take it out.
+  10. Read a file, then change it.
 - **Deleting** (bundle AX-8.20): Delete no longer asks where the Recycle Bin takes the entry; Ctrl+Z brings it back. It
   asks, starting on No, where the entry would be deleted for good or may be (AF-4.3's other three answers), and so does
   an undo that would delete for good (AF-4.14). A bookmark removed comes back with Ctrl+Z
@@ -1163,7 +1186,7 @@ and b, and "The sittings before layer a, held 2026-12-25"). Nothing above change
 2. The address field and the folder list (AF-2.1, AF-3.3) become one shared component of
    `AxKit.Forms`, the place picker (his idea and his yes of the night of 2026-12-25), which is the field with a list
    under it of `docs/axKit/pieces.md`: used in every New form, and in every Open and Save as. In this window the
-   address is a small box ("In 7"). It takes the place of Windows' folder and file
+   address field stays above the list ("In 7"). It takes the place of Windows' folder and file
    pickers in every window, at his word when it is built.
 3. A program added to Open with (AF-4.11) is a kept command line (bundle SPEC.md AX-11.21): changed only by his
    own hands, its first start his hands' alone, the yes kept in axSettings' encrypted record of agreements.
