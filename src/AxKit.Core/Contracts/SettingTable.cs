@@ -1,0 +1,126 @@
+namespace AxKit.Core.Contracts;
+
+/// <summary>
+/// The contract table of the settings (src/AxKit.Core/notes/contracts.md). What an app only remembers is no setting,
+/// and what a program may do is <see cref="PermissionTable"/>'s. A row changes only at the maintainer's yes.
+/// </summary>
+public static class SettingTable
+{
+    private static readonly AppId[] EveryApp = [];
+
+    /// <summary>The two windows over a program that answers.</summary>
+    private static readonly AppId[] Conversations = [AppId.Ai, AppId.Terminal];
+
+    public static readonly IReadOnlyList<SettingRow> Rows =
+    [
+        // ---- All of axKit ----
+        // On lets nothing through by itself: every permission and every connection starts closed under it. Off in every
+        // window's menu, on again in axSettings alone.
+        new(SettingId.AiSwitch, "bundle.ai", EveryApp, Inherits.Switch, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, true),
+        new(SettingId.NetworkSwitch, "bundle.network", EveryApp, Inherits.Switch, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, true),
+        new(SettingId.QuestionWord, "bundle.question-word", EveryApp, Inherits.OneForAll, ValueKind.Text, StartValue.Text("Attention"), ProgramMay.Nothing, false),
+        new(SettingId.FontFamily, "bundle.font-family", EveryApp, Inherits.AppMayReplace, ValueKind.Look, StartValue.AsWindows, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
+        // In points, 6 to 72.
+        new(SettingId.FontSize, "bundle.font-size", EveryApp, Inherits.AppMayReplace, ValueKind.Number, StartValue.AsWindows, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
+        new(SettingId.FontBold, "bundle.font-bold", EveryApp, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.Off, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
+        // It does nothing until a theme file is there.
+        new(SettingId.ThemeOn, "bundle.theme", EveryApp, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
+        // The colours themselves are FileId.Theme's.
+        new(SettingId.Colours, "bundle.colours", EveryApp, Inherits.OneForAll, ValueKind.Look, StartValue.AsWindows, ProgramMay.Read, false),
+        new(SettingId.WordWrap, "bundle.word-wrap", [AppId.Edit, AppId.Read], Inherits.AppMayReplace, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
+        new(SettingId.SayNewLine, "bundle.say-new-line", EveryApp, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
+        new(SettingId.SayLineNumbers, "bundle.say-line-numbers", EveryApp, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.Off, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
+        new(SettingId.HeadingSound, "bundle.heading-sound", EveryApp, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
+        new(SettingId.EntrySounds, "bundle.entry-sounds", EveryApp, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
+        // Heard before there is a window to have a value of its own.
+        new(SettingId.WindowSound, "bundle.window-sound", EveryApp, Inherits.OneForAll, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
+        new(SettingId.SayWhyRefused, "bundle.say-why-refused", EveryApp, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
+        new(SettingId.EventLog, "bundle.event-log", EveryApp, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, false),
+        new(SettingId.DetailedLog, "bundle.detailed-log", EveryApp, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, true),
+        new(SettingId.KeepRecent, "bundle.keep-recent", EveryApp, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, false),
+        // Each ends as well when the computer is left (PermissionTable.Lengths).
+        new(SettingId.SessionEnd, "bundle.session-end", EveryApp, Inherits.AppMayReplace, ValueKind.Choice, StartValue.Option("window-closes"), ProgramMay.Nothing, true,
+            ["window-closes", "apps-last-window-closes", "sign-out", "5-minutes", "15-minutes", "60-minutes"]),
+        new(SettingId.UnlockChoice, "bundle.unlock-choice", [AppId.Vault, AppId.Ai, AppId.Workflow, AppId.List], Inherits.AppMayReplace, ValueKind.Choice,
+            StartValue.Option("this-once"), ProgramMay.Nothing, true, ["this-once", "5-minutes", "15-minutes", "60-minutes", "app-closes"]),
+        new(SettingId.StartWithWindows, "bundle.start-with-windows", EveryApp, Inherits.OneForAll, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, false,
+            HelpAsksUnder: PermissionId.HelpStartWithWindows),
+        // Each key heard in any program, on or off: its options are those rows of KeyTable.
+        new(SettingId.AppKeys, "bundle.app-key-on", [AppId.Ai, AppId.Clipboard, AppId.Help, AppId.Inbox, AppId.List, AppId.Open, AppId.Vault],
+            Inherits.AppsOwn, ValueKind.Choices, StartValue.All, ProgramMay.Nothing, false),
+        new(SettingId.Chimes, "bundle.chimes", Conversations, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, false),
+        new(SettingId.WorkingMusic, "bundle.working-music", Conversations, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.Off, ProgramMay.AskToChange, false,
+            FirstIn: [new(AppId.Ai, StartValue.On)], HelpAsksUnder: PermissionId.HelpSetting),
+        new(SettingId.LineTicks, "bundle.line-ticks", Conversations, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
+        new(SettingId.BehindAlert, "bundle.behind-alert", Conversations, Inherits.AppMayReplace, ValueKind.Choice, StartValue.Option("flash"), ProgramMay.Nothing, false,
+            ["nothing", "flash", "flash-and-call"], [new(AppId.Ai, StartValue.Option("flash-and-call"))]),
+        new(SettingId.StatusWords, "bundle.status-words", Conversations, Inherits.AppMayReplace, ValueKind.Choices, StartValue.All, ProgramMay.Nothing, false,
+            ["ready", "sent", "queued", "responding", "done", "question-closed", "programs-notes", "goes-on-by-itself"]),
+
+        // ---- axAI ----
+        new(SettingId.AiSpeakReplies, "ai.speak-replies", [AppId.Ai], Inherits.AppsOwn, ValueKind.Choice, StartValue.Option("all"), ProgramMay.Nothing, true,
+            ["nothing", "first-line", "all"]),
+        new(SettingId.AiSpeakToolCalls, "ai.speak-tool-calls", [AppId.Ai], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, true),
+        new(SettingId.AiSpeakWhileReading, "ai.speak-while-reading", [AppId.Ai], Inherits.AppsOwn, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, true),
+        new(SettingId.AiSilentWords, "ai.silent-words", [AppId.Ai], Inherits.AppsOwn, ValueKind.Words, StartValue.None, ProgramMay.Nothing, true),
+        new(SettingId.AiAllowedUnaskedWords, "ai.allowed-unasked-words", [AppId.Ai], Inherits.AppsOwn, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, true),
+        new(SettingId.AiBackgroundSound, "ai.background-sound", [AppId.Ai], Inherits.AppsOwn, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, true),
+        new(SettingId.AiBackgroundChords, "ai.background-chords", [AppId.Ai], Inherits.AppsOwn, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, true),
+        new(SettingId.AiSayBackground, "ai.say-background", [AppId.Ai], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, true),
+        new(SettingId.AiShowThinking, "ai.show-thinking", [AppId.Ai], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, true),
+        new(SettingId.AiKeepConversations, "ai.keep-conversations", [AppId.Ai], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, true),
+        new(SettingId.AiKeepFor, "ai.keep-for", [AppId.Ai], Inherits.AppsOwn, ValueKind.Choice, StartValue.Option("month"), ProgramMay.Nothing, true,
+            ["week", "month", "three-months", "year", "until-deleted"]),
+        new(SettingId.AiDefaultChat, "ai.default-chat", [AppId.Ai], Inherits.AppsOwn, ValueKind.Choice, StartValue.None, ProgramMay.Nothing, true),
+
+        // ---- The other apps ----
+        new(SettingId.ClipboardRecord, "clipboard.record", [AppId.Clipboard], Inherits.AppsOwn, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, true),
+        new(SettingId.FileShowHidden, "file.show-hidden", [AppId.File], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
+        new(SettingId.FileSayEachFile, "file.say-each-file", [AppId.File], Inherits.AppsOwn, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
+        new(SettingId.HelpQuestionLog, "help.question-log", [AppId.Help], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, true),
+        // axKit's own workflows alone, and the window still decides (PermissionId.AskOff).
+        new(SettingId.HelpRunsBuiltIn, "help.run-built-in", [AppId.Help], Inherits.AppsOwn, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, true),
+        new(SettingId.ListNewList, "list.new-list", [AppId.List], Inherits.AppsOwn, ValueKind.Choice, StartValue.Option("plain"), ProgramMay.Nothing, true,
+            ["plain", "sealed"]),
+        new(SettingId.ListFolder, "list.folder", [AppId.List], Inherits.AppsOwn, ValueKind.Path, StartValue.Folder(@"axKit\Lists"), ProgramMay.Nothing, true),
+        new(SettingId.ListQuickAddList, "list.quick-add-list", [AppId.List], Inherits.AppsOwn, ValueKind.Choice, StartValue.None, ProgramMay.Nothing, false),
+        // Where PowerShell 7 is not there, Windows PowerShell.
+        new(SettingId.TerminalShell, "terminal.shell", [AppId.Terminal], Inherits.AppsOwn, ValueKind.Choice, StartValue.Option("powershell-7"), ProgramMay.Nothing, true,
+            ["powershell-7", "windows-powershell", "command-prompt", "git-bash", "own"]),
+        new(SettingId.TerminalSpeakOutput, "terminal.speak-output", [AppId.Terminal], Inherits.AppsOwn, ValueKind.Choice, StartValue.Option("all"), ProgramMay.AskToChange, false,
+            ["nothing", "all"], HelpAsksUnder: PermissionId.HelpSetting),
+        new(SettingId.TerminalSayWhenAsks, "terminal.say-when-asks", [AppId.Terminal], Inherits.AppsOwn, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, false),
+        new(SettingId.VaultGiveBack, "vault.give-back", [AppId.Vault], Inherits.AppsOwn, ValueKind.Duration, StartValue.Option("0.6-seconds"), ProgramMay.Nothing, true,
+            ["0.3-seconds", "0.6-seconds", "1-second", "2-seconds", "4-seconds"]),
+        new(SettingId.VaultKeepassProgram, "vault.keepass-program", [AppId.Vault], Inherits.AppsOwn, ValueKind.Path, StartValue.Found, ProgramMay.Nothing, true),
+        // In minutes, 1 to 1440.
+        new(SettingId.VaultKeepassLock, "vault.keepass-lock", [AppId.Vault], Inherits.AppsOwn, ValueKind.Number, StartValue.Number(10), ProgramMay.Nothing, true),
+    ];
+
+    /// <summary>The settings approved for after release 6, by name alone.</summary>
+    public static readonly IReadOnlyList<string> LaterNames = ["bundle.how-axkit-speaks", "bundle.protected-text-kept", "network.route-ends"];
+
+    /// <summary>The row of a setting.</summary>
+    public static SettingRow Of(SettingId id) => Rows[(int)id];
+
+    /// <summary>The value a setting starts on in an app.</summary>
+    public static StartValue FirstIn(SettingId id, AppId app) =>
+        Of(id).FirstIn.SingleOrDefault(one => one.App == app)?.First ?? Of(id).First;
+
+    /// <summary>The table as a page of Markdown.</summary>
+    public static string Page() => TablePage.Of(
+        "The settings of release 6",
+        ["Setting", "Of", "Whose value", "Kind", "Starts on", "Options", "A program may", "The user's hands alone", "axHelp asks under"],
+        Rows.Select(row => (IReadOnlyList<string>)
+        [
+            row.Name,
+            row.Apps.Count == 0 ? "all of axKit" : string.Join(", ", row.Apps.Select(app => AppTable.Of(app).Name)),
+            TablePage.Words(row.Inherits),
+            TablePage.Words(row.Kind),
+            string.Join("; ", row.FirstIn.Select(one => $"{one.First.Words} in {AppTable.Of(one.App).Name}").Prepend(row.First.Words)),
+            row.Options.Count == 0 ? "-" : string.Join(", ", row.Options),
+            TablePage.Words(row.Program),
+            row.HandsAlone ? "yes" : "no",
+            row.HelpAsksUnder is { } under ? PermissionTable.Of(under).Name : "never",
+        ])) + "\nAfter release 6, by name alone: " + string.Join(", ", LaterNames) + ".\n";
+}

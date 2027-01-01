@@ -1,0 +1,147 @@
+using AxKit.Core;
+using AxKit.Core.Contracts;
+
+namespace AxKit.Tests.Contracts;
+
+/// <summary>
+/// The table of the files: every approved place once, each with one owner, one form, one ending and one data class; none
+/// is named after an app that is gone; what holds a secret is sealed and no program's. Each reading is tried on planted
+/// rows as well.
+/// </summary>
+[Trait("Holds", "data-classes")]
+public sealed class FileRowsHaveOneOwnerTests
+{
+    private const string Approved =
+        "bundle.settings bundle.remembered bundle.keys bundle.theme bundle.sounds bundle.logs bundle.reports bundle.user-files "
+        + "bundle.temporary bundle.upkeep bundle.flows ai.store ai.cloud-conversations ai.model-preset file.places "
+        + "help.question-log list.index list.places list.approval-key network.connections network.downloads "
+        + "settings.permissions vault.databases vault.templates vault.backups vault.places workflow.store workflow.shared utilities.shared";
+
+    private static readonly string[] EndingWords = [FileTable.TheirOwn, FileTable.NoFile, FileTable.NotDecided];
+
+    /// <summary>The forms a secret may be in. A KeePass copy keeps its own seal; Claude Code's conversations are not axKit's to seal, and axAI says so.</summary>
+    private static readonly KeptAs[] MayHoldASecret = [KeptAs.SealedZip, KeptAs.ZipPlainOrSealed, KeptAs.SealedKey, KeptAs.ItsMakers];
+
+    /// <summary>The names of today's apps that release 6 does not have.</summary>
+    private static readonly List<string> FormerApps = [.. Dispatch.Apps.Select(app => app.Name).Except(AppTable.Rows.Select(row => row.Name))];
+
+    [Fact]
+    public void Every_approved_file_has_one_row()
+    {
+        Assert.Equal(Enum.GetValues<FileId>(), FileTable.Rows.Select(row => row.Id));
+        Assert.Equal(Approved.Split(' '), FileTable.Rows.Select(row => row.Name));
+        Assert.Equal(29,FileTable.Rows.Select(row => row.Name).Distinct().Count());
+        Assert.Empty(FileTable.LaterNames.Intersect(FileTable.Rows.Select(row => row.Name)));
+    }
+
+    [Fact]
+    public void Every_file_has_one_owner_one_form_one_ending_and_one_class()
+    {
+        Assert.Empty(Problems(FileTable.Rows));
+
+        Assert.Single(Problems([Row(FileId.FilePlaces) with { Owner = AppId.Edit }]));
+        Assert.Single(Problems([Row(FileId.FilePlaces) with { Owner = null }]));
+        Assert.Single(Problems([Row(FileId.Theme) with { KeptAs = (KeptAs)99 }]));
+        Assert.Single(Problems([Row(FileId.Theme) with { Class = (DataClass)99 }]));
+        Assert.Single(Problems([Row(FileId.Theme) with { Ending = "" }]));
+        Assert.Single(Problems([Row(FileId.Theme) with { Ending = ".json, .txt" }]));
+        Assert.Single(Problems([Row(FileId.Theme) with { Ending = ".axlist" }]));
+    }
+
+    [Fact]
+    public void No_file_is_a_former_apps()
+    {
+        Assert.Contains("axPass", FormerApps);
+        Assert.Empty(OfAFormerApp(FileTable.Rows));
+
+        Assert.Single(OfAFormerApp([Row(FileId.AiModelPreset) with { Path = "axChatLocal-models" }]));
+        Assert.Single(OfAFormerApp([Row(FileId.Theme) with { Name = "pass.theme" }]));
+    }
+
+    [Fact]
+    public void What_holds_a_secret_is_sealed_and_no_programs()
+    {
+        Assert.Empty(SecretProblems(FileTable.Rows));
+
+        Assert.Single(SecretProblems([Row(FileId.VaultDatabases) with { Program = ProgramWay.WindowOrFile }]));
+        Assert.Single(SecretProblems([Row(FileId.AiStore) with { KeptAs = KeptAs.PlainJson }]));
+        Assert.Single(SecretProblems([Row(FileId.Permissions) with { Program = ProgramWay.BySetting }]));
+        Assert.Single(SecretProblems([Row(FileId.Permissions) with { KeptAs = KeptAs.PlainJson }]));
+        Assert.Single(SecretProblems([Row(FileId.NetworkConnections) with { KeptAs = KeptAs.PlainJson }]));
+        Assert.Single(SecretProblems([Row(FileId.NetworkConnections) with { Program = ProgramWay.AsAnyFile }]));
+    }
+
+    [Fact]
+    public void A_workflow_and_a_utility_someone_shares_each_have_the_ending_of_their_app()
+    {
+        Assert.Equal(".axworkflow", Row(FileId.SharedWorkflow).Ending);
+        Assert.Equal(".axutility", Row(FileId.SharedUtility).Ending);
+    }
+
+    [Fact]
+    public void A_program_reaches_five_places_and_no_other()
+    {
+        Assert.Equal(
+            [FileId.Settings, FileId.UserFiles, FileId.Lists, FileId.SharedWorkflow, FileId.SharedUtility],
+            FileTable.Rows.Where(row => row.Program != ProgramWay.None).Select(row => row.Id));
+    }
+
+    /// <summary>What is not decided is exactly this; a cell leaves the list with the maintainer's yes, and none joins it unseen.</summary>
+    [Fact]
+    public void One_place_one_form_and_two_endings_are_not_decided()
+    {
+        Assert.Equal([FileId.AiStore], FileTable.Rows.Where(row => row.Place == FilePlace.NotDecided).Select(row => row.Id));
+        Assert.Equal([FileId.NetworkConnections], FileTable.Rows.Where(row => row.KeptAs == KeptAs.NotDecided).Select(row => row.Id));
+        Assert.Equal([FileId.Reports, FileId.NetworkConnections],FileTable.Rows.Where(row => row.Ending == FileTable.NotDecided).Select(row => row.Id));
+    }
+
+    [Fact]
+    public void The_page_has_a_line_for_every_file()
+    {
+        var page = FileTable.Page();
+        Assert.All(FileTable.Rows, row => Assert.Contains($"\n| {row.Name} |", page, StringComparison.Ordinal));
+    }
+
+    private static FileRow Row(FileId id) => FileTable.Of(id);
+
+    private static List<string> Problems(IEnumerable<FileRow> rows)
+    {
+        var problems = new List<string>();
+        foreach (var row in rows)
+        {
+            var word = row.Name.Split('.')[0];
+            if (word != "bundle" && (row.Owner is not { } owner || AppTable.Of(owner).Word != word))
+            {
+                problems.Add($"{row.Name} is not owned by the app its name says");
+            }
+
+            if (!Enum.IsDefined(row.KeptAs) || !Enum.IsDefined(row.Class))
+            {
+                problems.Add($"{row.Name} has no form or no class");
+            }
+
+            var ending = row.Ending.StartsWith('.') ? row.Ending[1..] : "";
+            if (!EndingWords.Contains(row.Ending) && (ending.Length == 0 || !ending.All(char.IsAsciiLetterOrDigit)))
+            {
+                problems.Add($"{row.Name} has not one ending");
+            }
+            else if (AppTable.Rows.Any(app => app.Ending == row.Ending && app.Id != row.Owner))
+            {
+                problems.Add($"{row.Name} has the ending of another app");
+            }
+        }
+
+        return problems;
+    }
+
+    private static List<string> OfAFormerApp(IEnumerable<FileRow> rows) =>
+        [.. rows.Where(row => FormerApps.Any(name => (row.Path ?? "").Contains(name, StringComparison.OrdinalIgnoreCase)
+            || row.Name.StartsWith(name[2..] + ".", StringComparison.OrdinalIgnoreCase))).Select(row => row.Name)];
+
+    /// <summary>The records of what the user granted: sealed as a secret is, or not decided and then not written.</summary>
+    private static readonly FileId[] Grants = [FileId.Permissions, FileId.NetworkConnections];
+
+    private static List<string> SecretProblems(IEnumerable<FileRow> rows) =>
+        [.. rows.Where(row => (row.Class == DataClass.Secret || Grants.Contains(row.Id))
+            && (row.Program != ProgramWay.None || !(MayHoldASecret.Contains(row.KeptAs) || row.KeptAs == KeptAs.NotDecided))).Select(row => row.Name)];
+}

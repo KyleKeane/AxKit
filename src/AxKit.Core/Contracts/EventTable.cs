@@ -82,4 +82,20 @@ public static class EventTable
     /// <summary>The most a program may hear of a kind raised in an app: of a protected app nothing at all, not even that it happened.</summary>
     public static ProgramHears HeardByProgram(EventId id, bool protectedApp) =>
         protectedApp ? ProgramHears.Nothing : Of(id).Program;
+
+    /// <summary>The table as a page of Markdown.</summary>
+    public static string Page() => TablePage.Of(
+        "The events of release 6",
+        ["Event", "Group", "Sound", "Spoken", "In the queue", "A program hears", "Moves the user", "May come by itself"],
+        Rows.Select(row => (IReadOnlyList<string>)
+        [
+            TablePage.Words(row.Id),
+            TablePage.Words(row.Group),
+            TablePage.Words(row.Sound),
+            TablePage.Words(row.Spoken),
+            TablePage.Words(row.Queue),
+            TablePage.Words(row.Program),
+            row.Moves ? "yes" : "no",
+            row.ByItself ? "yes" : "no",
+        ]));
 }

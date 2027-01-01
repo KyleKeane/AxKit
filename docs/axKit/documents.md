@@ -277,7 +277,8 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
 - `pieces.md`: the specification of every primitive and component for the rebuild of release 6, what each key does in
   it and what is heard; decided with the maintainer on 2026-12-31 and not built.
 - `src/AxKit.Core/Contracts` (code, not a page): the contract tables of release 6, its apps, windows, keys,
-  events, alerts, refusals and kinds of value as rows, printed as pages by their own `Page`; the notes are `src/AxKit.Core/notes/contracts.md`.
+  events, alerts, refusals, kinds of value, connections, permissions, settings and files as rows, printed as pages by
+  their own `Page`; the notes are `src/AxKit.Core/notes/contracts.md`.
 - `pieces-measured.md`: what Windows, WinForms and NVDA were found to do under each piece, how it was found, what the
   new piece must do, how the bench proves it, and the source at commit 4dc32b25.
 - `apps-of-7.md`: the apps of release 7 by letter, the architectural canon the maintainer confirmed on 2026-12-30,

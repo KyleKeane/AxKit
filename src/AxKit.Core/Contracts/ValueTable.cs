@@ -174,4 +174,18 @@ public static class ValueTable
 
     /// <summary>The row of a kind.</summary>
     public static ValueRow Of(ValueKind id) => Rows[(int)id];
+
+    /// <summary>The table as a page of Markdown.</summary>
+    public static string Page() => TablePage.Of(
+        "The kinds of value of release 6",
+        ["Kind", "How it is said", "With no value", "Checked", "Changed in", "Decided"],
+        Rows.Select(row => (IReadOnlyList<string>)
+        [
+            TablePage.Words(row.Id),
+            TablePage.Words(row.Said),
+            TablePage.Words(row.Empty),
+            TablePage.Words(row.Check),
+            TablePage.Words(row.Editor),
+            row.Decided ? "yes" : "not decided",
+        ]));
 }

@@ -1,0 +1,367 @@
+namespace AxKit.Core.Contracts;
+
+/// <summary>Every permission of release 6, each one row of <see cref="PermissionTable"/>, in its order.</summary>
+public enum PermissionId
+{
+    Hands,
+    NoProgram,
+
+    // A window's own.
+    AskOff,
+    Read,
+    Edit,
+    Save,
+    Focus,
+    Send,
+    Run,
+    Setting,
+    Grave,
+    Clipboard,
+    Report,
+
+    // An AI's, over the window's: the stricter of the two holds.
+    AiTools,
+    AiServerTool,
+    AiUtility,
+    AiFlow,
+    AiWritesFlow,
+    AiOff,
+
+    // axHelp's.
+    WindowHelp,
+    HelpAsksForAsk,
+    HelpAnswersAhead,
+    HelpReadsDatabase,
+    HelpSetting,
+    HelpStartWithWindows,
+    HelpToAi,
+    HelpFlow,
+
+    // A workflow's.
+    FlowOwnWindows,
+    FlowOwnWindowsLocked,
+    FlowOpenWindows,
+    FlowEndsReader,
+    FlowLateTarget,
+    FlowCommand,
+    FlowClipboard,
+    FlowSecret,
+    Draft,
+    BuiltInRun,
+    ProgramFlow,
+
+    // An MCP server's.
+    ServerStart,
+    ServerAsks,
+}
+
+/// <summary>
+/// Who asks, known by the door the request came through and by its proof, never by a name it gives. One with no row for
+/// an act does not have it.
+/// </summary>
+public enum Asker
+{
+    /// <summary>The user's own keys and forms.</summary>
+    Hands,
+
+    /// <summary>Anything that comes through axKit Tools, the API or the command line: a script and an AI alike.</summary>
+    Program,
+
+    /// <summary>An AI of axAI. It needs axAI's yes and the window's.</summary>
+    Ai,
+
+    /// <summary>A window's own axHelp, which has the permissions of that window alone. A seat, not built in release 6.</summary>
+    WindowHelp,
+
+    /// <summary>The axHelp app, proved.</summary>
+    Help,
+
+    /// <summary>One of axKit's own workflows, as the user presses Run on it.</summary>
+    BuiltInWorkflow,
+
+    /// <summary>A workflow of the user's that is not locked.</summary>
+    OwnWorkflow,
+
+    /// <summary>A workflow of the user's that rests, trusted, in the unlocked sealed file, its run proved.</summary>
+    LockedWorkflow,
+
+    /// <summary>A workflow or a utility of someone else's, or an AI's: a draft.</summary>
+    OutsideWorkflow,
+
+    /// <summary>An MCP server made by others.</summary>
+    McpServer,
+}
+
+/// <summary>What may be asked, and what is never given: the closed list of both.</summary>
+public enum Act
+{
+    Anything,
+
+    // In the window.
+    ReadTheWindow,
+    ChangeWhatTheWindowHolds,
+    SaveTheWindowsFile,
+    MoveTheUser,
+
+    // Beyond it.
+    HandToAnotherWindow,
+    WriteAnotherFile,
+    OpenAnApp,
+    SendTextToTheWindowsProgram,
+    StartAProgram,
+    OpenAnAddress,
+    ChangeASetting,
+    CopyToTheClipboard,
+    CutOrPaste,
+    DraftAReport,
+    DeleteForGood,
+
+    /// <summary>A program the window did not start.</summary>
+    EndAProgram,
+    ChangeWhatRunsLater,
+
+    /// <summary>A command line that is stored and started again.</summary>
+    ChangeAKeptCommandLine,
+
+    // What an AI, axHelp and a workflow ask beside.
+    UseAxKitTools,
+    UseAServersTool,
+    RunAFunction,
+    RunAWorkflow,
+    ActInItsOwnWindows,
+    ActInTheUsersWindow,
+    RunACommandLine,
+    EndTheScreenReaderOrAxKit,
+
+    /// <summary>An act of a workflow whose target is known only at the run.</summary>
+    ActOnALateTarget,
+    PutARequestToAxAi,
+    AnswerACommandAhead,
+    AskThatAskBeTurnedOn,
+    StartAServer,
+    ChangeStartWithWindows,
+    ReadAnUnlockedDatabase,
+
+    // What is never given, but where a row of PermissionTable says so.
+    ChangeAPermission,
+
+    /// <summary>Reach, answer or move into an alert, a confirmation, a consent, a password question or a form of permissions.</summary>
+    AnswerAQuestion,
+
+    /// <summary>Answer what the program under a window asks the user.</summary>
+    AnswerTheProgramsQuestion,
+    ReadASecret,
+    WriteASecret,
+    ReachAProtectedApp,
+    ReachAxKitsOwnFiles,
+
+    /// <summary>A network path, a device's path, a hidden stream.</summary>
+    ReachAHiddenPlace,
+    SilenceWhatTellsOfAProgram,
+    SendAReport,
+
+    /// <summary>Get back what axAI answered to what was put to it.</summary>
+    TakeTheAnswerBack,
+
+    /// <summary>A setting of consent, access, trust, a server, an address, a path or a command line.</summary>
+    ChangeAnAccessSetting,
+    ReadAnAccessSetting,
+
+    /// <summary>A command line the user typed, a list of folders.</summary>
+    ReadATypedCommandLine,
+    WriteUnderTheUsersEdit,
+
+    /// <summary>Type into a field whose Enter sends.</summary>
+    ComposeWhereEnterSends,
+    PasteAPrivateClip,
+    GoPastAWindowsPermissions,
+
+    /// <summary>Touch a file, a window, a program, the network or an AI.</summary>
+    TouchAnythingOutside,
+    ReadAWorkflowsSteps,
+    ChangeAWorkflow,
+    ChangeADatabase,
+    SendKeysToTheUsersWindow,
+    RunTheUsersOwnWorkflow,
+    RunWithTheNetworkOff,
+}
+
+/// <summary>How a permission stands before the user gave anything.</summary>
+public enum AtFirst
+{
+    /// <summary>Refused, and no question reaches the user.</summary>
+    Closed,
+
+    /// <summary>Each is asked; of a window, only while its Ask is on.</summary>
+    Asks,
+
+    /// <summary>
+    /// The user's own act of that moment is the yes, and there is none without it: their pick, their Run, their
+    /// request to axHelp.
+    /// </summary>
+    ByTheUsersAct,
+
+    /// <summary>It goes without a question. The user's hands alone.</summary>
+    Given,
+}
+
+/// <summary>How long a permission stands, a box stands, or the yes to one request lasts. Each length has its row in <see cref="PermissionTable.Lengths"/>.</summary>
+public enum YesLasts
+{
+    /// <summary>For this one, and the next is asked again.</summary>
+    Once,
+
+    /// <summary>Until the run of the workflow ends.</summary>
+    Run,
+
+    /// <summary>Until the conversation with the AI ends.</summary>
+    Conversation,
+
+    /// <summary>5, 15 or 60 minutes.</summary>
+    Time,
+
+    /// <summary>Until the window's session ends (<see cref="SettingId.SessionEnd"/>).</summary>
+    Session,
+
+    /// <summary>For good, in every window of one app.</summary>
+    App,
+
+    /// <summary>For good, in all of axKit.</summary>
+    AllOfAxKit,
+
+    /// <summary>For good, for this one entry, until the user takes it back or what it was given for changes.</summary>
+    UntilTakenBack,
+}
+
+/// <summary>The moments at which the computer is left.</summary>
+public enum Leaving
+{
+    WindowsLocks,
+    Sleep,
+    UserSwitched,
+    SignOut,
+    RemoteSessionEnds,
+}
+
+/// <summary>A length: whether it is written down, in axSettings' sealed record, and the moments that end it beside its own end.</summary>
+public sealed record YesRow(YesLasts Id, bool Kept, IReadOnlyList<Leaving> EndsAt);
+
+/// <summary>The seven permissions of a window (docs/axKit/SPEC.md AX-11.18). None turns another on.</summary>
+public enum WindowPermission
+{
+    Ask,
+    Read,
+    EditHere,
+    MoveMyFocus,
+    SendToMyApps,
+    RunCommands,
+    ChangeSettings,
+}
+
+/// <summary>Where the user's own hands, and nothing else, change it.</summary>
+public enum SetIn
+{
+    /// <summary>Nowhere: there is nothing to set.</summary>
+    Nowhere,
+
+    /// <summary>The Permissions form, in its three places; Ask by its key as well.</summary>
+    PermissionsForm,
+
+    /// <summary>The AI's entry in axAI.</summary>
+    AxAi,
+
+    /// <summary>The switches of a workflow, or of its section, in axWorkflow.</summary>
+    AxWorkflow,
+
+    /// <summary>The question, as it is asked.</summary>
+    WhereItAsks,
+
+    /// <summary>The switch for AI.</summary>
+    AiSwitch,
+}
+
+/// <summary>
+/// A consent the user gives ahead, a box under a permission of the window: while that permission and the box are both
+/// on, the acts it covers go without their question.
+/// </summary>
+public sealed record PermissionBox(WindowPermission Under, IReadOnlyList<Act> Covers, IReadOnlyList<YesLasts> Stands);
+
+/// <summary>How far an AI of axAI may go with a set of tools, as its entry says. The first a row names is the one a new entry has.</summary>
+public enum AiLevel
+{
+    /// <summary>Refused, and no question reaches the user.</summary>
+    Closed,
+
+    /// <summary>Each use is asked.</summary>
+    Ask,
+
+    /// <summary>What only reads goes, the rest is asked.</summary>
+    Read,
+    ReadAndControl,
+
+    /// <summary>Every use goes: a tool of a server made by others.</summary>
+    Allowed,
+}
+
+/// <summary>What one row says of one act at one moment. Refused stands first: it is the answer to everything that is not plainly another.</summary>
+public enum Verdict
+{
+    Refused,
+
+    /// <summary>The user is asked.</summary>
+    Asked,
+
+    /// <summary>It goes without a question, as far as this row is concerned.</summary>
+    Goes,
+}
+
+/// <summary>
+/// How things are as a row is read, everything off unless it is said. <paramref name="Stands"/>: the permission is on,
+/// and for a row that is only a box, the permission the box is under. <paramref name="Box"/>: the row's box is on.
+/// <paramref name="UsersAct"/>: the user made the act that is the yes (<see cref="AtFirst.ByTheUsersAct"/>).
+/// <paramref name="Level"/>: the level the AI's entry has.
+/// </summary>
+public sealed record PermissionNow(bool Stands = false, bool Box = false, bool UsersAct = false, AiLevel? Level = null);
+
+/// <summary>
+/// One permission. <paramref name="Name"/> is its id as text; <paramref name="Asks"/> what may be asked under it.
+/// <paramref name="Stands"/> is how long it may stand once the user turned it on ahead of any request, empty where it
+/// cannot be; <paramref name="Answer"/> how long the yes to one request may last, for what that request named alone,
+/// empty where no request reaches the user. <paramref name="StillAsks"/> is what is asked though the permission stands,
+/// unless its <paramref name="Box"/> covers the act; <paramref name="EachTime"/> what is asked every time, which no box
+/// covers and no yes outlasts. <see cref="PermissionTable.Read"/> reads the row.
+/// <paramref name="Never"/> is what nothing can allow under it; <paramref name="Refused"/> the reason a program is told
+/// where it is closed or asks for what is never given, null where no program is told one;
+/// <paramref name="MasterPassword"/> whether the answer is the master password, typed by the user, in place of an
+/// alert. <paramref name="Decided"/> false: the row is closed and nothing is built on it before the maintainer's yes.
+/// </summary>
+public sealed record PermissionRow(
+    PermissionId Id,
+    string Name,
+    IReadOnlyList<Asker> Askers,
+    IReadOnlyList<Act> Asks,
+    AtFirst AtFirst,
+    IReadOnlyList<YesLasts> Stands,
+    IReadOnlyList<YesLasts> Answer,
+    IReadOnlyList<Act> Never,
+    SetIn SetIn,
+    Refusal? Refused = null,
+    IReadOnlyList<AlertKind>? Alerts = null,
+    WindowPermission? Window = null,
+    IReadOnlyList<Act>? StillAsks = null,
+    PermissionBox? Box = null,
+    IReadOnlyList<Act>? EachTime = null,
+    IReadOnlyList<AiLevel>? Levels = null,
+    bool MasterPassword = false,
+    bool Decided = true)
+{
+    /// <summary>The kinds of question it is asked with; empty where no alert asks.</summary>
+    public IReadOnlyList<AlertKind> Alerts { get; init; } = Alerts ?? [];
+
+    public IReadOnlyList<Act> StillAsks { get; init; } = StillAsks ?? [];
+
+    public IReadOnlyList<Act> EachTime { get; init; } = EachTime ?? [];
+
+    /// <summary>The levels an AI's entry can have; empty where the row is no AI's tools.</summary>
+    public IReadOnlyList<AiLevel> Levels { get; init; } = Levels ?? [];
+}

@@ -14,7 +14,7 @@ The notes of each piece are in `src/AxKit.Core/notes`, one file per kind (one fi
 - `notes/axkit-tools.md`, axKit Tools: ToolScope, ToolDoor and ToolPaths (the lock-down, docs/axKit/mcp.md MC-7.0), McpAccess, McpPipeName, McpProtocol, ClaudeCodeProgram, McpClaudeCode, McpTools, CommandNames, CommandGate, McpRun, RequestWait (a request that waits behind the message being typed).
 - `notes/background-apps.md`, background apps: SignInStart, StartupTaskState, Hotkey, HotkeyWindow.
 - `notes/text-and-editors.md`, text and the editors: TypedLineBreak, CopySaid, TextUnits, RowCaret, NoWrapView, TextLines, MarkdownOutline, MarkdownSections, MarkdownMove, MarkdownMoveCheck, MarkdownEdit, TextTemplate, TextHoles (a sentence with named holes), TextDocument, EditorSettings, EditHistory, the item format, JsonText, FieldStep, Changes, TemplateStore, ItemFiles, Reports, AxKitHttp, MediaFiles.
-- `notes/contracts.md`, the contract tables of release 6 (`src/AxKit.Core/Contracts`): the apps, their windows, every key, the events, the alerts, the refusals and the kinds of value as rows, the form every further table takes, and what the tests hold. Its rows change only at the maintainer's yes.
+- `notes/contracts.md`, the contract tables of release 6 (`src/AxKit.Core/Contracts`): the apps, their windows, every key, the events, the alerts, the refusals, the kinds of value, the connections, the permissions, the settings and the files as rows, the form every further table takes, and what the tests hold. Its rows change only at the maintainer's yes.
 - `notes/console-and-transcript.md`, the console and the transcript: PtyHost, VtParser, Screen, Line, LineStore, TranscriptMirror, Utterance, CaretKeep (the view's caret while it has not the focus), UnvisitedQuestion.
 
 ## Tests

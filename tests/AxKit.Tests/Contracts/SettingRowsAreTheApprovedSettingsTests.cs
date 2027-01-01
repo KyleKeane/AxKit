@@ -1,0 +1,206 @@
+using AxKit.Core.Contracts;
+
+namespace AxKit.Tests.Contracts;
+
+/// <summary>
+/// The table of the settings: every approved one once, each of an app or of all of axKit, with a kind of value and a
+/// start value of that kind; the two switches alone stand over every value; what grants something is the user's hands'
+/// alone. Each reading is tried on planted rows as well.
+/// </summary>
+[Trait("Holds", "settings")]
+public sealed class SettingRowsAreTheApprovedSettingsTests
+{
+    private const string Approved =
+        "bundle.ai bundle.network bundle.question-word bundle.font-family bundle.font-size bundle.font-bold bundle.theme "
+        + "bundle.colours bundle.word-wrap bundle.say-new-line bundle.say-line-numbers bundle.heading-sound bundle.entry-sounds "
+        + "bundle.window-sound bundle.say-why-refused bundle.event-log bundle.detailed-log bundle.keep-recent bundle.session-end "
+        + "bundle.unlock-choice bundle.start-with-windows bundle.app-key-on bundle.chimes bundle.working-music bundle.line-ticks "
+        + "bundle.behind-alert bundle.status-words ai.speak-replies ai.speak-tool-calls ai.speak-while-reading ai.silent-words "
+        + "ai.allowed-unasked-words ai.background-sound ai.background-chords ai.say-background ai.show-thinking "
+        + "ai.keep-conversations ai.keep-for ai.default-chat clipboard.record file.show-hidden file.say-each-file "
+        + "help.question-log help.run-built-in list.new-list list.folder list.quick-add-list terminal.shell "
+        + "terminal.speak-output terminal.say-when-asks vault.give-back vault.keepass-program vault.keepass-lock";
+
+    private static readonly SettingId[] Switches = [SettingId.AiSwitch, SettingId.NetworkSwitch];
+
+    /// <summary>What lets a yes or an unlock last, or keeps more of what the user did, with the most closed value it has.</summary>
+    private static readonly Dictionary<SettingId, StartValue> Closed = new()
+    {
+        [SettingId.EventLog] = StartValue.Off,
+        [SettingId.DetailedLog] = StartValue.Off,
+        [SettingId.KeepRecent] = StartValue.Off,
+        [SettingId.SessionEnd] = StartValue.Option("window-closes"),
+        [SettingId.UnlockChoice] = StartValue.Option("this-once"),
+        [SettingId.AiKeepConversations] = StartValue.Off,
+        [SettingId.HelpQuestionLog] = StartValue.Off,
+    };
+
+    /// <summary>What tells the user of a program, or keeps what it did: none of it is a program's to change.</summary>
+    private static readonly SettingId[] TellsOfAProgram =
+        [SettingId.QuestionWord, SettingId.EventLog, SettingId.Chimes, SettingId.BehindAlert, SettingId.StatusWords, SettingId.TerminalSayWhenAsks];
+
+    [Fact]
+    public void Every_approved_setting_has_one_row()
+    {
+        Assert.Equal(Enum.GetValues<SettingId>(), SettingTable.Rows.Select(row => row.Id));
+        Assert.Equal(Approved.Split(' '), SettingTable.Rows.Select(row => row.Name));
+        Assert.Equal(53, SettingTable.Rows.Select(row => row.Name).Distinct().Count());
+        Assert.Empty(SettingTable.LaterNames.Intersect(SettingTable.Rows.Select(row => row.Name)));
+    }
+
+    [Fact]
+    public void Every_setting_starts_on_a_value_of_its_kind()
+    {
+        Assert.Empty(ValueProblems(SettingTable.Rows));
+
+        Assert.Single(ValueProblems([Row(SettingId.FontBold) with { First = StartValue.Number(1) }]));
+        Assert.Single(ValueProblems([Row(SettingId.FontBold) with { Kind = ValueKind.Date }]));
+        Assert.Single(ValueProblems([Row(SettingId.SessionEnd) with { First = StartValue.Option("never") }]));
+        Assert.Single(ValueProblems([Row(SettingId.SessionEnd) with { Options = [] }]));
+        Assert.Single(ValueProblems([Row(SettingId.ListNewList) with { Options = ["plain", "plain"] }]));
+        Assert.Single(ValueProblems([Row(SettingId.WorkingMusic) with { FirstIn = [new(AppId.Ai, StartValue.None)] }]));
+        Assert.Single(ValueProblems([Row(SettingId.WorkingMusic) with { FirstIn = [new(AppId.File, StartValue.On)] }]));
+    }
+
+    [Fact]
+    public void A_start_value_in_one_app_stands_over_the_general_one()
+    {
+        Assert.Equal(StartValue.On, SettingTable.FirstIn(SettingId.WorkingMusic, AppId.Ai));
+        Assert.Equal(StartValue.Off, SettingTable.FirstIn(SettingId.WorkingMusic, AppId.Terminal));
+    }
+
+    [Fact]
+    public void Every_setting_is_of_the_app_its_name_says()
+    {
+        Assert.Empty(AppProblems(SettingTable.Rows));
+
+        Assert.Single(AppProblems([Row(SettingId.FileShowHidden) with { Apps = [AppId.Edit] }]));
+        Assert.Single(AppProblems([Row(SettingId.FileShowHidden) with { Apps = [] }]));
+        Assert.Single(AppProblems([Row(SettingId.FileShowHidden) with { Inherits = Inherits.AppMayReplace }]));
+        Assert.Single(AppProblems([Row(SettingId.WordWrap) with { Apps = [(AppId)99] }]));
+    }
+
+    [Fact]
+    public void The_two_switches_alone_stand_over_every_value()
+    {
+        Assert.Empty(SwitchProblems(SettingTable.Rows));
+
+        Assert.Single(SwitchProblems(Planted(SettingId.NetworkSwitch, row => row with { Inherits = Inherits.AppMayReplace })));
+        Assert.Single(SwitchProblems(Planted(SettingId.Chimes, row => row with { Inherits = Inherits.Switch })));
+        Assert.Single(SwitchProblems(Planted(SettingId.AiSwitch, row => row with { Apps = [AppId.Ai] })));
+        Assert.Single(SwitchProblems(Planted(SettingId.AiSwitch, row => row with { HandsAlone = false })));
+    }
+
+    [Fact]
+    public void A_setting_that_lets_a_yes_last_or_keeps_more_starts_closed()
+    {
+        Assert.All(Closed, one => Assert.Equal(one.Value, Row(one.Key).First));
+    }
+
+    /// <summary>
+    /// The settings that let something happen or be kept and start on it, as approved, each with the value it starts on.
+    /// The two switches grant nothing by themselves; help.run-built-in lets axHelp run axKit's own workflows; Start with
+    /// Windows starts axKit at sign-in; clipboard.record keeps what is copied, in memory alone; ai.keep-for counts only
+    /// once conversations are kept. No program reads or changes one, and the user's hands alone do, Start with Windows
+    /// apart, which axHelp may ask for.
+    /// </summary>
+    [Fact]
+    public void The_settings_that_grant_or_keep_something_from_the_start_are_these_and_no_programs()
+    {
+        var open = new Dictionary<SettingId, StartValue>
+        {
+            [SettingId.AiSwitch] = StartValue.On,
+            [SettingId.NetworkSwitch] = StartValue.On,
+            [SettingId.StartWithWindows] = StartValue.On,
+            [SettingId.AiKeepFor] = StartValue.Option("month"),
+            [SettingId.ClipboardRecord] = StartValue.On,
+            [SettingId.HelpRunsBuiltIn] = StartValue.On,
+        };
+        Assert.DoesNotContain(open.Keys, Closed.ContainsKey);
+        Assert.All(open, one =>
+        {
+            Assert.Equal(one.Value, Row(one.Key).First);
+            Assert.Equal(ProgramMay.Nothing, Row(one.Key).Program);
+            Assert.Equal(one.Key != SettingId.StartWithWindows, Row(one.Key).HandsAlone);
+        });
+    }
+
+    /// <summary>The settings beside the permissions: axHelp asks for what a program may ask for, and beside that for Start with Windows alone.</summary>
+    [Fact]
+    public void AxHelp_asks_for_no_setting_a_program_may_not_ask_for_but_Start_with_Windows()
+    {
+        Assert.Empty(HelpProblems(SettingTable.Rows));
+
+        // Opened where a program may not ask, each such row; and shut, or under another row, where it may.
+        Assert.All(SettingTable.Rows.Where(row => row.Program != ProgramMay.AskToChange), row =>
+            Assert.Single(HelpProblems([row with { HelpAsksUnder = PermissionId.HelpSetting }])));
+        Assert.All(SettingTable.Rows.Where(row => row.Id != SettingId.StartWithWindows), row =>
+            Assert.Single(HelpProblems([row with { HelpAsksUnder = PermissionId.HelpStartWithWindows }])));
+        Assert.Single(HelpProblems([Row(SettingId.FontBold) with { HelpAsksUnder = null }]));
+        Assert.Single(HelpProblems([Row(SettingId.FontBold) with { Program = ProgramMay.Read }]));
+        Assert.Single(HelpProblems([Row(SettingId.StartWithWindows) with { HelpAsksUnder = null }]));
+        Assert.Single(HelpProblems([Row(SettingId.StartWithWindows) with { HandsAlone = true }]));
+
+        // Start with Windows: the master password, and no alert that one Enter answers.
+        var start = PermissionTable.Of(Row(SettingId.StartWithWindows).HelpAsksUnder!.Value);
+        Assert.Equal([Act.ChangeStartWithWindows], start.Asks);
+        Assert.True(start.MasterPassword);
+        Assert.Empty(start.Alerts);
+        Assert.Contains(Act.ChangeStartWithWindows, PermissionTable.Of(PermissionId.HelpSetting).Never);
+        Assert.Contains(Act.ChangeStartWithWindows, PermissionTable.Of(PermissionId.Setting).Never);
+    }
+
+    [Fact]
+    public void A_program_changes_nothing_that_is_the_users_hands_alone_or_a_protected_apps()
+    {
+        Assert.Empty(ProgramProblems(SettingTable.Rows));
+
+        Assert.Single(ProgramProblems([Row(SettingId.SessionEnd) with { Program = ProgramMay.AskToChange }]));
+        Assert.Single(ProgramProblems([Row(SettingId.AiSpeakReplies) with { Program = ProgramMay.Read, HandsAlone = false }]));
+        Assert.Single(ProgramProblems([Row(SettingId.Chimes) with { Program = ProgramMay.AskToChange }]));
+    }
+
+    [Fact]
+    public void The_page_has_a_line_for_every_setting()
+    {
+        var page = SettingTable.Page();
+        Assert.All(SettingTable.Rows, row => Assert.Contains($"\n| {row.Name} |", page, StringComparison.Ordinal));
+    }
+
+    private static SettingRow Row(SettingId id) => SettingTable.Of(id);
+
+    private static List<SettingRow> Planted(SettingId id, Func<SettingRow, SettingRow> change) =>
+        [.. SettingTable.Rows.Select(row => row.Id == id ? change(row) : row)];
+
+    private static List<string> ValueProblems(IEnumerable<SettingRow> rows) =>
+        [.. rows.Where(row => !Starts(row, row.First)
+            || row.FirstIn.Any(one => !Starts(row, one.First) || (row.Apps.Count > 0 && !row.Apps.Contains(one.App)))
+            || row.Options.Distinct().Count() != row.Options.Count).Select(row => row.Name)];
+
+    private static bool Starts(SettingRow row, StartValue first) =>
+        first.Fits(row.Kind) && (first.Sort != StartsAs.Option || row.Options.Contains(first.Value!));
+
+    private static List<string> AppProblems(IEnumerable<SettingRow> rows) =>
+        [.. rows.Where(row => row.Apps.Any(app => !Enum.IsDefined(app))
+            || (!row.Name.StartsWith("bundle.", StringComparison.Ordinal)
+                && (row.Apps.Count != 1
+                    || row.Inherits != Inherits.AppsOwn
+                    || !row.Name.StartsWith(AppTable.Of(row.Apps[0]).Word + ".", StringComparison.Ordinal)))).Select(row => row.Name)];
+
+    private static List<string> SwitchProblems(IEnumerable<SettingRow> rows) =>
+        [.. rows.Where(row => (row.Inherits == Inherits.Switch) != Switches.Contains(row.Id)
+            || (Switches.Contains(row.Id) && (row.Apps.Count > 0 || row.Kind != ValueKind.YesNo || !row.HandsAlone))).Select(row => row.Name)];
+
+    /// <summary>The rows off the rule: p.axhelp-start for Start with Windows, p.axhelp-set where a program may ask for the change, none for every other; and none that is the hands' alone.</summary>
+    private static List<string> HelpProblems(IEnumerable<SettingRow> rows) =>
+        [.. rows.Where(row => row.HelpAsksUnder != (row.Id == SettingId.StartWithWindows ? PermissionId.HelpStartWithWindows
+                : row.Program == ProgramMay.AskToChange ? PermissionId.HelpSetting
+                : null)
+            || (row.HandsAlone && row.HelpAsksUnder is not null)).Select(row => row.Name)];
+
+    private static List<string> ProgramProblems(IEnumerable<SettingRow> rows) =>
+        [.. rows.Where(row => row.Program != ProgramMay.Nothing
+            && (row.HandsAlone
+                || TellsOfAProgram.Contains(row.Id)
+                || (row.Apps.Count > 0 && row.Apps.All(app => AppTable.Of(app).Access == AppAccess.Protected)))).Select(row => row.Name)];
+}

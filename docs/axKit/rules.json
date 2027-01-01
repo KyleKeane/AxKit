@@ -649,7 +649,7 @@
         ],
         "enforced": [ "compiler", "test", "guard" ],
         "unheld": [
-          { "when": "now to step 2", "what": "the tables not yet written as rows (permissions, settings, files, connections, commands, screens, pieces, words), and that a row changes only at the maintainer's yes", "item": "axKit: the core contracts as data tables that the code is generated from" },
+          { "when": "now to step 2", "what": "the tables not yet written as rows (commands, screens, pieces, words), and that a row changes only at the maintainer's yes", "item": "axKit: the core contracts as data tables that the code is generated from" },
           { "when": "now to step 4", "what": "that every sentence the user hears is a row of a table of words", "item": "axKit: the core contracts as data tables that the code is generated from" }
         ]
       },
@@ -658,7 +658,7 @@
     },
     {
       "id": "settings", "value": "user-control", "kind": "product", "stated": "docs/axKit/SPEC.md AX-5.13; docs/axKit/apps-of-7.md rule 8; the maintainer, 2026-12-31",
-      "layers": { "tables": "none: the table of settings is approved and not yet written as rows (step 2)", "code": [ "src/AxKit.Core/SettingsFile.cs" ], "checks": "none: SettingsFileTests holds the file of today under user-data; nothing is inherited yet", "tooling": "none: held by its tests alone, once they are there" },
+      "layers": { "tables": [ "src/AxKit.Core/Contracts/SettingTable.cs" ], "code": [ "src/AxKit.Core/SettingsFile.cs" ], "tooling": "none: held by its tests alone" },
       "release6": {
         "contract": { "settings": "every row: its value for all of axKit, whether an app may set its own, the switch over it" },
         "next": [
@@ -666,7 +666,7 @@
         ],
         "enforced": [ "compiler", "test" ],
         "unheld": [
-          { "when": "now to step 5", "what": "the whole rule", "item": "axKit: settings as one simple store with a small API" }
+          { "when": "now to step 5", "what": "that an app inherits a value, that the two switches stop what stands under them, and that an inherited value says from where: the rows alone are held, and no window reads them yet", "item": "axKit: settings as one simple store with a small API" }
         ]
       },
       "rule": "Every setting has a value for all of axKit, and any app may have its own in its place; only what is about the bundle itself has no value of an app's. An inherited value says so and from where. Two switches of all of axKit, one for AI and one for the network, stand above every value. Permissions alone go down to a window.",
@@ -674,7 +674,7 @@
     },
     {
       "id": "closed", "value": "security", "kind": "security", "stated": "docs/axKit/SPEC.md AX-11.16, AX-11.25 and AX-11.29; the maintainer, 2026-12-31",
-      "layers": { "tables": [ "docs/axKit/security.json" ], "code": "none: the gate is built in step 5 and the protected store in step 6", "checks": "none: written with the gate and the store; the tests of security rule SR-4 hold a sensitive window's door under tools-door", "tooling": "none: held by its tests alone, once they are there" },
+      "layers": { "tables": [ "docs/axKit/security.json", "src/AxKit.Core/Contracts/PermissionTable.cs" ], "code": "none: the gate is built in step 5 and the protected store in step 6", "tooling": "none: held by its tests alone" },
       "release6": {
         "contract": { "permissions": "how long each lasts", "files": "how long an unlock lasts", "keys": "the one key that ends what was given" },
         "next": [
@@ -683,7 +683,7 @@
         ],
         "enforced": [ "test" ],
         "unheld": [
-          { "when": "now to step 5", "what": "what was allowed for a session or a time; today only a sensitive window's own door closes at these moments (security rule SR-4, under tools-door)", "item": "axKit: Alt+Shift+F1 ends every permission given for a session" },
+          { "when": "now to step 5", "what": "that what was allowed for a session or a time does end: the rows alone are held; today only a sensitive window's own door closes at these moments (security rule SR-4, under tools-door)", "item": "axKit: Alt+Shift+F1 ends every permission given for a session" },
           { "when": "now to step 6", "what": "what was unlocked; today axPass alone locks its database", "item": "Protected store: built in layer d with its unlock" }
         ]
       },

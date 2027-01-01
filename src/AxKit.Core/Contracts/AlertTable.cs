@@ -122,4 +122,18 @@ public static class AlertTable
 
     /// <summary>The row of a kind.</summary>
     public static AlertRow Of(AlertKind id) => Rows[(int)id];
+
+    /// <summary>The table as a page of Markdown.</summary>
+    public static string Page() => TablePage.Of(
+        "The kinds of alert of release 6",
+        ["Alert", "Starts on", "Gesture", "The answer with the grave gesture", "The widest yes", "Raises"],
+        Rows.Select(row => (IReadOnlyList<string>)
+        [
+            TablePage.Words(row.Id),
+            TablePage.Words(row.StartsOn),
+            TablePage.Words(row.Gesture),
+            TablePage.Words(row.GraveAnswer),
+            TablePage.Words(row.WidestYes),
+            row.Raises is { } raised ? TablePage.Words(raised) : "not decided",
+        ]));
 }

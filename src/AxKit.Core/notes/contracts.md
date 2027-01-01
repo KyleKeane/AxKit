@@ -38,7 +38,25 @@ untouched. A row changes only at the maintainer's yes.
 - `RefusalTable`: the seventeen reasons a program's request does not run, each with what the program is told.
 - `ValueTable`: the fifteen kinds of value a row, a form or a setting shows, and how each is said.
 
-In these four an undecided cell is null or `NotDecided`, and their tests list each of them by name. They have no `Page` yet.
+In these four an undecided cell is null or `NotDecided`, and their tests list each of them by name.
+
+- `ConnectionTable`: the fifty-eight ways axKit reaches outside a window: requests, program starts, pipes, messages, the
+  clipboard, other programs' windows, the screen reader. What is not in it is not made. `ConnectionRow.AtStart` is shut
+  for everything that can go off this computer; `ConnectionRow.StoppedBy` names the switch that stops it. A file is no
+  connection. Each end is a `ConnectionEnd`: windows by their rows, or something outside axKit in words.
+  A start of a program is on one of the two lists of `ProgramsThatReachTheNetworkStartShutTests`, whatever its row says.
+- `PermissionTable`: the forty permissions: who asks, what (`Act`), how it stands at first and what is never given.
+  `PermissionRow.Stands` is how long it stands once turned on ahead, `PermissionRow.Answer` how long the yes to one
+  request lasts. `PermissionTable.Read` reads one row for one act: refused, asked, or that it goes; refused is its answer
+  to everything else. It reads that row alone: who asks, the window's Ask and the other rows are read beside it. An act with no row is the user's hands' alone, and `PermissionTable.NoProgramDoes` lists what
+  no one else does. An exception to that list is a row, and the test names each exception.
+  - `PermissionTable.Lengths` says which length is written down and which ends as the computer is left.
+  - `PermissionRow.Decided` false: the row is closed, and nothing is built on it before the maintainer's yes.
+- `SettingTable`: the fifty-three settings, each with the apps it is of, whose value it has (`Inherits`), its kind, the
+  value it starts on and what a program may do with it. The two switches are the rows with `Inherits.Switch`.
+  `SettingRow.HelpAsksUnder` names the permission under which axHelp asks for a change; null, and it may not.
+- `FileTable`: the twenty-nine places axKit keeps something, each with one owner, one form, one ending and one data
+  class. An ending an app has in `AppTable` is taken from there.
 
 ## The tests
 

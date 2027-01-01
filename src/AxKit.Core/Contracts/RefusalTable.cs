@@ -133,4 +133,17 @@ public static class RefusalTable
 
     /// <summary>The row of a reason.</summary>
     public static RefusalRow Of(Refusal id) => Rows[(int)id];
+
+    /// <summary>The table as a page of Markdown.</summary>
+    public static string Page() => TablePage.Of(
+        "The reasons of a refusal in release 6",
+        ["Reason", "The request", "The program is told", "The user hears", "It may ask again"],
+        Rows.Select(row => (IReadOnlyList<string>)
+        [
+            TablePage.Words(row.Id),
+            TablePage.Words(row.Outcome),
+            row.Told.Length == 0 ? "nothing" : row.Told,
+            TablePage.Words(row.Heard),
+            TablePage.Words(row.TryAgain),
+        ]));
 }

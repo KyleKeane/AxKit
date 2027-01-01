@@ -1,0 +1,121 @@
+namespace AxKit.Core.Contracts;
+
+/// <summary>
+/// The contract table of the files (src/AxKit.Core/notes/contracts.md): everything axKit keeps, once. Release 6 starts
+/// fresh: no file of an earlier axKit is read, moved or deleted. A row changes only at the maintainer's yes.
+/// </summary>
+public static class FileTable
+{
+    /// <summary>The ending of a row whose files each keep the one they have.</summary>
+    public const string TheirOwn = "their own";
+
+    /// <summary>The ending of what is no file.</summary>
+    public const string NoFile = "no file";
+
+    public const string NotDecided = "not decided";
+
+    public static readonly IReadOnlyList<FileRow> Rows =
+    [
+        // ---- All of axKit's ----
+        new(FileId.Settings, "bundle.settings", null, FilePlace.Settings, "settings", KeptAs.PlainJson, ".json", DataClass.Personal,
+            Held.No, ProgramWay.BySetting, KeptFor.UntilTheUserDeletes, "every setting of SettingTable"),
+        new(FileId.Remembered, "bundle.remembered", null, FilePlace.ThisComputer, "remembered", KeptAs.PlainJson, ".json", DataClass.Personal,
+            Held.No, ProgramWay.None, KeptFor.UntilCleared,
+            "the windows' places, the recent lists, the views, done hidden, the line left on in a file, axOpen's counts of starts, axVault's order of plain entries"),
+        // No program, AI or workflow writes it.
+        new(FileId.Keys, "bundle.keys", null, FilePlace.Settings, "keys", KeptAs.PlainJson, ".json", DataClass.Settings,
+            Held.No, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the keys the user changed, and no other"),
+        new(FileId.Theme, "bundle.theme", null, FilePlace.Settings, "theme", KeptAs.PlainJson, ".json", DataClass.Settings,
+            Held.No, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the colours"),
+        new(FileId.Sounds, "bundle.sounds", null, FilePlace.Settings, "sounds", KeptAs.SharedFormat, ".wav", DataClass.NothingPersonal,
+            Held.No, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the user's own sounds, beside the list of the names"),
+        // One older file is kept beside each.
+        new(FileId.Logs, "bundle.logs", null, FilePlace.ThisComputer, "logs", KeptAs.PlainText, ".log", DataClass.Personal,
+            Held.No, ProgramWay.None, KeptFor.Rolls, "each app's log, the log of events, the log of axKit Tools"),
+        // Sealed as it is written. The plain record beside them holds the kind, the time, the number and why one waits.
+        new(FileId.Reports, "bundle.reports", AppId.Network, FilePlace.Settings, "reports", KeptAs.SealedForAnother, NotDecided, DataClass.Personal,
+            Held.WhileOpen, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the user's reports, sent or waiting, and the install id"),
+        new(FileId.UserFiles, "bundle.user-files", null, FilePlace.WhereTheUserChooses, null, KeptAs.SharedFormat, TheirOwn, DataClass.Personal,
+            Held.WhileOpen, ProgramWay.AsAnyFile, KeptFor.UntilTheUserDeletes, "the user's documents, exports and recordings"),
+        // A picture of a window that axHelp took among them, deleted once it is read.
+        new(FileId.Temporary, "bundle.temporary", null, FilePlace.Elsewhere, null, KeptAs.Passing, TheirOwn, DataClass.Personal,
+            Held.No, ProgramWay.None, KeptFor.AMoment,
+            "a run's folder, a failed run's log, a picture to read text from, the files a program is started with, the lines for a project's own list of what Git leaves out"),
+        new(FileId.Upkeep, "bundle.upkeep", null, FilePlace.BesideItsFile, null, KeptAs.Passing, TheirOwn, DataClass.Personal,
+            Held.No, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the copy of a file that would not read, the mark of a first start, the program's older files, the one entry at sign-in"),
+        new(FileId.BuiltInFlows, "bundle.flows", null, FilePlace.InTheProgram, null, KeptAs.Rows, NoFile, DataClass.NothingPersonal,
+            Held.No, ProgramWay.None, KeptFor.WithTheProgram, "axKit's own workflows"),
+
+        // ---- One app's ----
+        new(FileId.AiStore, "ai.store", AppId.Ai, FilePlace.NotDecided, null, KeptAs.SealedZip, EndingOf(AppId.Ai), DataClass.Secret,
+            Held.WhileOpen, ProgramWay.None, KeptFor.AsASettingSays, "the AIs, the servers made by others, the local conversations, the servers' keys"),
+        // axKit cannot seal it, and axAI says so.
+        new(FileId.AiCloudConversations, "ai.cloud-conversations", AppId.Ai, FilePlace.Elsewhere, null, KeptAs.ItsMakers, TheirOwn, DataClass.Secret,
+            Held.ByItsMaker, ProgramWay.None, KeptFor.ItsMakersChoice, "the conversations with Claude Code, in its own folder"),
+        // Its name of today is a former app's, so none is given.
+        new(FileId.AiModelPreset, "ai.model-preset", AppId.Ai, FilePlace.Settings, null, KeptAs.PlainText, ".ini", DataClass.NothingPersonal,
+            Held.No, ProgramWay.None, KeptFor.UntilTheNext, "the options of the model's server on this computer"),
+        new(FileId.FilePlaces, "file.places", AppId.File, FilePlace.Documents, "places", KeptAs.PlainJson, ".json", DataClass.Personal,
+            Held.No, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the bookmarks, the names and paths of Open with"),
+        new(FileId.HelpQuestionLog, "help.question-log", AppId.Help, FilePlace.ThisComputer, null, KeptAs.PlainText, ".log", DataClass.Personal,
+            Held.No, ProgramWay.None, KeptFor.UntilCleared, "what the user asked axHelp, only while the setting is on"),
+        new(FileId.Lists, "list.index", AppId.List, FilePlace.Documents, "Lists", KeptAs.ZipPlainOrSealed, EndingOf(AppId.List), DataClass.UserContent,
+            Held.WhileOpen, ProgramWay.WindowOrFile, KeptFor.UntilTheUserDeletes, "one list: its items, sections, fields and settings, its history where that is on"),
+        new(FileId.ListPlaces, "list.places", AppId.List, FilePlace.Documents, @"Lists\places", KeptAs.PlainJson, ".json", DataClass.Personal,
+            Held.No, ProgramWay.None, KeptFor.UntilTheUserDeletes, "where each list is, the sections of the lists, the saved searches"),
+        new(FileId.ListApprovalKey, "list.approval-key", AppId.List, FilePlace.BesideItsFile, null, KeptAs.SealedKey, TheirOwn, DataClass.Secret,
+            Held.No, ProgramWay.None, KeptFor.UntilTheNext, "the maintainer's key for approving outside reports, its private half sealed"),
+        // On this computer alone, so that another one starts with every connection shut. One that does not read: all shut.
+        // What was opened and agreed to is a grant: whether it is sealed as the other grants are is the maintainer's to
+        // say, and nothing writes it before.
+        new(FileId.NetworkConnections, "network.connections", AppId.Network, FilePlace.ThisComputer, "connections", KeptAs.NotDecided, NotDecided, DataClass.Personal,
+            Held.WhileOpen, ProgramWay.None, KeptFor.UntilCleared,
+            "which connections are open, ten uses of each, the number of the words agreed to, the newest version known and when it was asked"),
+        new(FileId.NetworkDownloads, "network.downloads", AppId.Network, FilePlace.ThisComputer, null, KeptAs.ItsMakers, TheirOwn, DataClass.NothingPersonal,
+            Held.WhileOpen, ProgramWay.None, KeptFor.UntilTheNext, "an update that was downloaded; the local model, in Documents, until the user deletes it"),
+        new(FileId.Permissions, "settings.permissions", AppId.Settings, FilePlace.Settings, null, KeptAs.SealedZip, EndingOf(AppId.Settings), DataClass.Personal,
+            Held.WhileOpen, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the permissions that last, the agreements, the yes to each kept command line"),
+        new(FileId.VaultDatabases, "vault.databases", AppId.Vault, FilePlace.WhereTheUserChooses, null, KeptAs.ZipPlainOrSealed, EndingOf(AppId.Vault), DataClass.Secret,
+            Held.WhileOpen, ProgramWay.None, KeptFor.UntilTheUserDeletes, "passwords and secrets, sealed folders; a KeePass database stays KeePass's own file"),
+        new(FileId.VaultTemplates, "vault.templates", AppId.Vault, FilePlace.WhereTheUserChooses, null, KeptAs.ZipPlainOrSealed, EndingOf(AppId.Vault), DataClass.UserContent,
+            Held.WhileOpen, ProgramWay.None, KeptFor.UntilTheUserDeletes, "templates"),
+        new(FileId.VaultBackups, "vault.backups", AppId.Vault, FilePlace.BesideItsFile, null, KeptAs.ItsMakers, ".kdbx", DataClass.Secret,
+            Held.No, ProgramWay.None, KeptFor.NewestFew, "a KeePass database as it was before a change, in its own sealed form"),
+        new(FileId.VaultPlaces, "vault.places", AppId.Vault, FilePlace.Documents, null, KeptAs.PlainJson, ".json", DataClass.Personal,
+            Held.No, ProgramWay.None, KeptFor.UntilTheUserDeletes, "where each database is, its kind, its two settings"),
+        new(FileId.Workflows, "workflow.store", AppId.Workflow, FilePlace.Documents, null, KeptAs.SealedZip, EndingOf(AppId.Workflow), DataClass.UserContent,
+            Held.WhileOpen, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the workflows, the drafts, what each is offered to"),
+        // It comes back in as a draft.
+        new(FileId.SharedWorkflow, "workflow.shared", AppId.Workflow, FilePlace.WhereTheUserChooses, null, KeptAs.PlainZip, EndingOf(AppId.Workflow), DataClass.UserContent,
+            Held.No, ProgramWay.AsAnyFile, KeptFor.UntilTheUserDeletes, "one workflow, for another person"),
+        new(FileId.SharedUtility, "utilities.shared", AppId.Utilities, FilePlace.WhereTheUserChooses, null, KeptAs.PlainZip, EndingOf(AppId.Utilities), DataClass.UserContent,
+            Held.No, ProgramWay.AsAnyFile, KeptFor.UntilTheUserDeletes, "one utility, for another person"),
+    ];
+
+    /// <summary>The files approved for after release 6, by name alone.</summary>
+    public static readonly IReadOnlyList<string> LaterNames = ["network.routes", "utilities.own", "help.rules"];
+
+    /// <summary>The row of a place.</summary>
+    public static FileRow Of(FileId id) => Rows[(int)id];
+
+    /// <summary>The table as a page of Markdown.</summary>
+    public static string Page() => TablePage.Of(
+        "The files of release 6",
+        ["File", "Owner", "Place", "Called", "Form", "Ending", "Class", "Held", "A program", "Kept", "Holds"],
+        Rows.Select(row => (IReadOnlyList<string>)
+        [
+            row.Name,
+            row.Owner is { } owner ? AppTable.Of(owner).Name : "axKit",
+            TablePage.Words(row.Place),
+            row.Path ?? "-",
+            TablePage.Words(row.KeptAs),
+            row.Ending,
+            TablePage.Words(row.Class),
+            TablePage.Words(row.Held),
+            TablePage.Words(row.Program),
+            TablePage.Words(row.KeptFor),
+            row.Holds,
+        ])) + "\nAfter release 6, by name alone: " + string.Join(", ", LaterNames) + ".\n";
+
+    private static string EndingOf(AppId app) => AppTable.Of(app).Ending!;
+}
