@@ -31,7 +31,11 @@ is what is built next.
 
 - **The whole of it** (the maintainer, 2027-01-01): Ctrl+Shift+Comma, from any program, lists the texts that were copied,
   the newest first. Typing narrows the list, and the arrows move in it. Enter pastes the text where the user was, and
-  Shift+Enter only copies it. It keeps 200 texts, no pictures and no files, and no password copied in axVault.
+  Shift+Enter only copies it. It keeps 200 texts, no pictures and no files. No password of axVault comes here, since none
+  ever goes to the clipboard (`docs/axPass/SPEC.md`, "In 7").
+- **No place of axOpen's Tab**: the history opens on its own key alone (the assistant's, told to the maintainer on
+  2027-01-01), since axOpen shows only what is known from things that are not encrypted (the maintainer, 2027-01-01;
+  `docs/axOpen/SPEC.md`, "In 7").
 - **Deleting**: Ctrl+Delete deletes the text the user is on. It is the same key in every list (the maintainer,
   2027-01-01). Plain Delete deletes letters in the field, and Ctrl+Shift+Delete clears the whole history after a question
   (the maintainer, 2027-01-01). Ctrl+Z brings a deleted text back until the window hides, from memory alone (the

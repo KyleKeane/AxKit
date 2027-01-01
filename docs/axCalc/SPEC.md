@@ -44,6 +44,9 @@ what is built next.
   2027-01-01).
 - **Answers**, below Calculate, lists each sum with its answer, the newest first. Enter puts one back in the box, and
   Ctrl+C copies an answer (the maintainer, 2027-01-01).
+- **The marks of a utility** (the maintainer, 2027-01-01): each utility is marked with how it can be reached, which is the
+  API, the MCP or a hotkey. Every utility with a mark is listed in one managed place by itself. Where that place is, and
+  which marks Calculate has, is not settled. A hotkey of the user's own for a utility is not in release 6.
 - **F9** says the last answer, how many answers there are, and whether programs may ask this window (the assistant's).
 - **The title** says "Permissions: <mode>", as every window's does (the maintainer, 2026-12-31; bundle AX-9.6).
 - **The menus** keep the strict order of the groups, with Exit always last (the maintainer, 2027-01-01). The app has no

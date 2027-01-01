@@ -20,15 +20,64 @@ off and on again there as Task Manager does it (PR-5.4). Nothing refreshes by it
 
 ## In 7
 
-Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 
 - **Becomes**: a part of axSettings, at layer e of phase 3, in release 6: the programs running, the services and the
-  programs that start at sign-in.
+  programs that start at sign-in. axSettings has no specification yet, so its whole window is written here.
 - **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
 - **Protected or ordinary** (rule 11): ordinary until it joins; then protected, the programs running included.
-- **Keeps** (rule 7): no database; its settings alone.
+- **Keeps** (rule 7): axProcess has no database, its settings alone. axSettings keeps the settings, and, encrypted, the
+  permissions and the agreements. A permission counts only on the computer where it was given; on another computer, or
+  from a backup, everything starts with none (the maintainer, 2027-01-01).
 - **Leaves it**: what the user ends, starts, stops or turns off, to Windows.
-- **The hold** (rule 6): nothing to hold. It shows the list it read, until F5 (PR-D2).
+- **The hold** (rule 6): nothing to hold in the lists of this computer. They show what was read, until F5 (PR-D2).
+
+**The window of axSettings in release 6.** The maintainer's walk through axSettings of 2027-01-01, approved and not built;
+it is heard once more on the bench before the build. The sections below tell what is built today; where they say
+otherwise, this list is what is built next.
+
+- **The whole of it** (the maintainer, 2027-01-01): axSettings starts on one list: All of axKit, then each app, then
+  Permissions, Agreements, Processes, Services and Startup programs. Right goes in, and Left goes back. F8 explains a
+  setting. AI and the network are turned on again only here.
+- **Settings are forms** (the maintainer, 2027-01-01): the list leads to a page, and the page is a form. A setting that is
+  on or off is a check box. One whose two values are not just on and off is a list of radio buttons.
+- **On an app's own page** each setting that can follow axKit is a list of radio buttons: As axKit, with axKit's value; On;
+  Off (the maintainer, 2027-01-01). So Delete no longer gives axKit's value back.
+- **Saving** (the maintainer, 2027-01-01): changes count when the page is saved. Ctrl+Enter saves. Escape leaves, and asks
+  first if something changed.
+- **Options** in each app stays, and shows that app's part (the maintainer, 2027-01-01).
+- **Permissions and agreements** (the maintainer, 2027-01-01): every permission is in one place, and so are the command
+  lines the user agreed to. The user takes them away there.
+- **Keys** (the maintainer, 2027-01-01) are changed in one file of the user's own, which is opened from here. Each key that
+  works from any program can be switched off here.
+- **The master password** (the maintainer, 2027-01-01) is made and changed here, and typed twice each time. Both fields have
+  the command to hear it (`docs/axPass/SPEC.md`, "In 7"). When it is changed, axSettings changes it on the encrypted files
+  and lists any that still have the earlier one. Earlier ones have a database of their own in axVault, Old master
+  passwords.
+- **Processes** (the maintainer, 2027-01-01): what a row says is typed by the user, names with commas. It starts as today:
+  the name, the memory, the processor use and the number. Delete ends a program after a question that starts on Leave it,
+  and Ctrl+Delete does the same.
+- **Services** (the maintainer, 2027-01-01): a service is started and stopped. Restart service goes: the user stops it, then
+  starts it.
+- **Startup programs** (the maintainer, 2027-01-01): turning one on or off is one line to check, in place of two commands.
+  Removing one no longer asks, and Ctrl+Z brings it back.
+- **Details** are text, with no buttons (the maintainer, 2027-01-01).
+- **F9** has the summary of the computer that F7 had (the maintainer, 2027-01-01).
+- **The title** says "Permissions: <mode>", as every window's does (the maintainer, 2026-12-31; bundle AX-9.6). No program
+  reads or controls axSettings (the maintainer, 2026-12-31).
+- **What goes** (the maintainer, 2027-01-01): axProcess as an app of its own, and starting in the processes. Alt+1, Alt+2 and
+  Alt+3 for the three lists. The Hotkey settings inside the apps. The setting to look for updates at the start: axNetwork
+  looks when the user asks. The settings of KeePass. The settings start fresh.
+- **Ctrl+L** locks axSettings, as it locks axVault (the maintainer, 2027-01-01).
+- **Built-in workflows**, all eight (the maintainer, 2027-01-01):
+  1. Find out what slows the computer, and end it.
+  2. See whether a service runs, and start it.
+  3. Keep a program from starting with Windows.
+  4. Make axKit as you like it, everywhere or in one app.
+  5. Change a key, and test it.
+  6. Stop AI or the network for all of axKit, and start it again.
+  7. Let programs into one app for good, and close it again.
+  8. Make your master password, unlock and lock.
 
 ## 2. Goals and non-goals
 

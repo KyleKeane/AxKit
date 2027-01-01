@@ -21,10 +21,12 @@ axCalc stand on, so what the user hears and presses is what they know.
 
 ## In 7
 
-Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 
-- **Becomes**: a part of axAI, with axChatCloud and axMCP, at layer e of phase 3, in release 6 (section 8). The
-  model's download and the installing of llama.cpp move to axNetwork (rule 1's table).
+- **Becomes**: axAI, joined with axChatCloud and axMCP at layer e of phase 3, in release 6 (section 8). The whole window,
+  as the maintainer walked through it on 2027-01-01, is in `docs/axChatCloud/SPEC.md`, "In 7"; here is what is the
+  servers' and the local models' alone. The model's download and the installing of llama.cpp move to axNetwork (rule 1's
+  table).
 - **Local or connected** (rules 1 and 3): connected, always. axAI connects to any endpoint the user names, and promises
   of no conversation that it stays on this computer, a local model's included. A chat says which AI gets the words.
 - **Protected or ordinary** (rule 11): protected, closed to every program for good. Only a request comes in, from axHelp
@@ -34,6 +36,16 @@ Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 - **Leaves it**: the words of a conversation, to the endpoint the user chose; a tool's arguments, to the MCP server the
   user gave that model.
 - **The hold** (rule 6): the database of conversations is held by its window while it is open.
+- **A server** may be at any address, where today it must be on this computer or the local network, and axAI says where the
+  words go (the maintainer, 2027-01-01). A server is an AI's entry in the one list of AIs, no list of its own (the
+  maintainer, 2026-12-31).
+- **A model on this computer**: opening a conversation with it starts its server (the maintainer, 2027-01-01). It may use
+  tools when the user allows it, and at first it may use none (the maintainer, 2027-01-01).
+- **Conversations that are kept** (the maintainer, 2027-01-01): one with a model on this computer, or on a server the user
+  names, is encrypted if the user keeps it. Those kept today are not brought over. For a kept one the user can turn on the
+  mark "Ask for the master password before deleting" (`docs/axPass/SPEC.md`, "In 7").
+- **Built-in workflows** that are the local models', two of axAI's ten (the maintainer, 2027-01-01): Talk with a model on
+  your own computer. Keep your local conversations, locked.
 
 ## 2. Goals and non-goals
 

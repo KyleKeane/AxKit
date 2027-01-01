@@ -32,7 +32,14 @@ Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit
 - **Leaves it**: the template the user puts in, to the program that was in front.
 - **The hold** (rule 6): the open database is held by its window from opening to closing.
 - **From any program** (the maintainer, 2027-01-01): Ctrl+Shift+Right bracket opens the search, which shows templates and
-  passwords in one list, and Enter puts the template in. Ctrl+Shift+Left bracket replaces a short name by its template.
+  passwords in one list, and Enter puts the template in. Shift+Enter puts the template around the text that was selected,
+  Ctrl+C copies the template, and Ctrl+Enter does nothing. Ctrl+Shift+Left bracket replaces a short name by its template.
+- **No Insert template in other windows** (the maintainer, 2027-01-01): Ctrl+Shift+Right bracket alone takes the
+  command's place, in axKit's own windows too. No other window has an Insert template command in its menus.
+- **A template is an entry in a database** (the maintainer, 2027-01-01), and nothing stands beside the databases. The
+  database that is the default takes a new one when none is open.
+- **Template is a ready-made kind** of the switches that every field in axVault has (the maintainer, 2027-01-01). It differs
+  from a password in what is allowed: a template may be copied.
 - **What a row says** is set in each database (the maintainer, 2027-01-01). As planned at first, a template says its title
   and how many lines it has.
 - **In axEdit** the commands that insert a link, a table, a code block or a template go; axVault's templates take their
@@ -660,8 +667,8 @@ statement 75 and "The decisions of 2026-12-25"; `docs/axKit/trust.json`). Nothin
    axVault, by his yes of the evening of 2026-12-25: the windows left out of pictures of the screen, and no program
    changing a template.
 4. Not decided: how a secret reaches a template. A query language of axPass is proposed, never decided, and
-   moved out of 6 on 2026-12-25 (the table of trust, PR-1): the join does not need it, and the clipboard serves
-   until then. Three questions on the one app's rules for a password he answered on the night of 2026-12-25,
+   moved out of 6 on 2026-12-25 (the table of trust, PR-1): the join does not need it. In axVault the clipboard does not
+   serve for a password in the meantime (the maintainer, 2027-01-01; `docs/axPass/SPEC.md`, "In 7"). Three questions on the one app's rules for a password he answered on the night of 2026-12-25,
    yes to each (the table of trust, axPass): Replace at once never pastes a field of the type password; a
    password goes in only by a key of its own, and only into a field that says it is a password field; and each
    database has two opt-ins, one for the search key and one for Replace at once, both off at first.

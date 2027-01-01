@@ -38,6 +38,43 @@ Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit
   axWorkflow, which runs it.
 - **The hold** (rule 6): nothing to hold; it opens no file to edit.
 
+**The window of release 6.** The maintainer's walk through axHelp of 2027-01-01, approved and not built; it is heard once
+more on the bench before the build. The sections below tell what is built today; where they say otherwise, this list is
+what is built next.
+
+- **The whole of it** (the maintainer, 2027-01-01): axHelp tells how to do things in axKit. Ctrl+Shift+Semicolon opens it
+  from any program, with the selected text already in the field. The user asks in their own words and presses Enter. The
+  answer comes from axKit's own guides, with the keys as the user has them. axHelp can also do the thing in the window the
+  user came from, and asks first. Where it understood wrong, the user chooses Try another way.
+- **Conversations**: one general conversation, and one for each app (the maintainer, 2026-12-20, and again 2027-01-01).
+- **Screenshots are axHelp's alone** (the maintainer, 2027-01-01). Nothing takes one to axAI.
+  - Ctrl+Shift+Apostrophe opens a short list about the window in use: read the text, save the picture, or take the whole screen
+    instead (the maintainer, 2027-01-01).
+  - axHelp reads the text in the picture on this computer, and cannot tell what the picture shows. Pictures are not kept
+    (the maintainer, 2027-01-01).
+  - Each window of axKit covers what it holds as private before axHelp gets its picture (the maintainer, 2027-01-01). A
+    protected app gives none.
+  - Another program's window cannot do that, so axHelp takes it as it is, and it stays on this computer (the assistant's
+    reading).
+- **New** (the maintainer, 2027-01-01): it finds axKit's built-in workflows, and reads them out or runs them. It changes a
+  setting after one question for each. F8 says why it gave this answer, and Ctrl+O opens the page the answer comes from.
+- **Where it finds nothing** it offers to put the question into axAI, and the user sends it there (the maintainer,
+  2027-01-01). The offer is left out until axAI is built (the assistant's).
+- **It is the one that matches what the user means**: the search of workflows in axOpen goes by their words alone (the
+  maintainer, 2027-01-01; `docs/axOpen/SPEC.md`, "In 7").
+- **Enter while something waits for an answer** is refused first and opens it next, as in every app (the maintainer,
+  2027-01-01; `docs/axChatCloud/SPEC.md`, "In 7").
+- **What goes** (the maintainer, 2027-01-01): the talk with Claude, general questions, and work on the user's files or
+  computer. Choosing the model, keeping it ready in the background, the working folder, the guides folder, ending Claude,
+  the working music and Interrupt. The last twenty pictures, and opening the last one in axRead. The Quit command; the
+  key can be switched off in axSettings. Shift+F1 in every window.
+- **Built-in workflows**, all five (the maintainer, 2027-01-01):
+  1. Ask axHelp how to do something.
+  2. Ask about the window you are in.
+  3. Let axHelp do it for you.
+  4. Try again when axHelp got it wrong.
+  5. Find a workflow, read it, or have it run.
+
 ## 2. Goals and non-goals
 
 - G1. One key from anywhere, and the conversation is there, in the state the user left it.
@@ -511,7 +548,8 @@ until it is built.
 5. Its two global keys come from the one background process of layer c, which has no window, as every key that works
    in any program does; a switch for each app in axSettings silences one app's key (his answer of 2026-12-31).
 6. His answers of 2026-12-31, in full in `docs/axKit/local-help.md` section 8: axHelp keeps taking the selection and a
-   screenshot, handled on this computer, and a different key sends them to a chat of axAI (D1); it tries all its
+   screenshot, handled on this computer, and a different key sends the selection, never a screenshot, to a chat of axAI
+   (D1, as the answers of 2027-01-01 in "In 7" changed it); it tries all its
    methods, and when none fits or the chosen one was wrong it says so and offers a list of handlers to try again with,
    axAI among them (D3); it may change a setting, each asked (D4); it keeps nothing past the window, with a log of
    questions as a switch, off at first (D7).

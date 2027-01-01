@@ -21,7 +21,7 @@ axJSON, as in axList.
 
 ## In 7
 
-Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
+Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 
 - **Becomes**: itself, axWorkflow, and the one home of commands, scripts and axList's actions that run a program: such an
   action names a workflow. axUtilities works something out, and axWorkflow does something. A workflow may call a
@@ -34,7 +34,8 @@ Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 - **Keeps** (rule 7): the workflows, in one encrypted file whose seal is the signature. axKit's own workflows are
   read-only, and a copy of one is the user's. A step that runs a script kept elsewhere asks at every run.
 - **Leaves it**: a command, to axTerminal; a step, to the window it acts in; to axHelp and through the MCP, what is
-  offered there (below). A workflow is shared as one file.
+  offered there (below); the built-in workflows, to axOpen's search, and never the user's own (the maintainer,
+  2027-01-01). A workflow is shared as one file.
 - **The hold** (rule 6): the file is held by its window while it is open, and no program ever changes a workflow in it.
 
 **Its MCP.** One row a workflow: its name, what it does and what it takes (rule 9). A workflow is run by its name, one at
@@ -43,7 +44,8 @@ a time. Its steps are never read or changed that way.
 **Its sections.** Sections and filters are the shared list's, as axList has them, so that the user groups and orders the
 workflows.
 
-**Its two switches**, both off at first. *Offered to axHelp*: axHelp runs the workflow by its name. *Offered to AI*: the
+**Who it is offered to**: two switches, both off at first, but that axHelp may run axKit's own workflows from the start
+(the maintainer, 2026-12-31). *Offered to axHelp*: axHelp runs the workflow by its name. *Offered to AI*: the
 workflow is a row of the MCP, which axAI can then give to an AI. Each workflow has both, and so has each section, for
 everything in it. A workflow's own value wins, and an inherited one says which section it is from. Putting a workflow
 into a section that offers says so. The user's own save is the consent to what they changed, so the switches stay as
@@ -52,6 +54,43 @@ they are.
 **Drafts.** An AI never changes a workflow: it hands in a draft. A shared workflow arrives as a draft too. A draft waits in
 a section of its own, an AI's marked as an AI's, covered by no switch and run by nothing, until the user has read what
 differs and accepts it. Accepting counts as their own save.
+
+**The window of release 6.** The maintainer's walk through axWorkflow of 2027-01-01, approved and not built; it is heard
+once more on the bench before the build. The sections below tell what is built today; where they say otherwise, this list
+is what is built next.
+
+- **The whole of it** (the maintainer, 2027-01-01): the list has the user's own workflows, Drafts, those built into axKit,
+  and Archived. Right shows the steps. Ctrl+N makes a workflow. Each step is a form, where the app and the command are
+  chosen from lists. Ctrl+R runs it: the user first hears what it will do, and starts on Do not run. Escape stops it, and
+  F8 tells how it went. The user's own are encrypted, so they unlock first; the built-in ones can be read without that.
+- **Ctrl+Shift+Slash**, from any program, opens a search over the user's own workflows, with the built-in ones in it too
+  (the maintainer, 2027-01-01). Enter says what the workflow does, then runs it; it asks first, as Ctrl+R does,
+  unless Run without asking is on (the assistant's reading). While axWorkflow is locked, the master
+  password is asked first.
+- **Where it runs** (the maintainer, 2027-01-01): in the user's real windows, behind them. Windows that a workflow opened
+  stay open.
+- **Eight kinds of step** (the maintainer, 2027-01-01): Open an app. Do a command. Check what was said. Wait. Run a command
+  line. Close a window. Start the screen reader again. Note. A workflow goes straight on, or stops.
+- **A command line** runs in axTerminal, and can be read there (the maintainer, 2027-01-01). Each run has a new terminal (the
+  assistant's).
+- **It can ask** for a word or a file as it runs (the maintainer, 2027-01-01).
+- **Run without asking** is a switch of each workflow, off at first (the maintainer, 2027-01-01).
+- **It never gets a password**, and never acts in axAI, axVault, axSettings, axNetwork or axInbox. Where the user must do
+  something there, it stops and says so (the maintainer, 2027-01-01).
+- **Deleting**: the mark "Ask for the master password before deleting" can be turned on for a workflow (the maintainer,
+  2027-01-01; `docs/axPass/SPEC.md`, "In 7").
+- **The title** says "Permissions: <mode>", as every window's does (the maintainer, 2026-12-31; bundle AX-9.6).
+- **What goes** (the maintainer, 2027-01-01): workflow files in folders, and old ones are not brought over. Open the folder,
+  refresh, open in axJSON, and the script in axDown. axKit's own test scripts in the list. Steps that press keys, type
+  text, choose in a menu, or branch. The report as a file: F8 has it until the window closes.
+- **Built-in workflows**, all seven (the maintainer, 2027-01-01):
+  1. Find and use a workflow of axKit's.
+  2. Make your first workflow.
+  3. Put a command line into a workflow.
+  4. Take a workflow from somebody, and give one away.
+  5. Find out why a workflow stopped.
+  6. Let a workflow run without asking.
+  7. Let axHelp or an AI run a workflow by its name.
 
 ## 2. Goals and non-goals
 
@@ -615,7 +654,8 @@ keys in place of its words on a line:
    as instructions rests inside the file, and a step that points at a file outside it asks at each run. Only the
    user's hands change a stored workflow, in this window.
 3. A plain JSON workflow file still runs as today: unlocked, acting only in the windows its own run started, so
-   the window scripts of the repository keep running as they do.
+   the window scripts of the repository keep running as they do. In axWorkflow's window of release 6 such files in folders
+   go (the maintainer, 2027-01-01; "In 7").
 4. No workflow reads another encrypted database, unlocked or not (the maintainer, 2026-12-31, "No, stop and ask me",
    in place of the answer of 2026-12-25). A step that needs a secret value stops, and the user puts it in with axVault's
    own key; no stored workflow answers a secret question beforehand. AU-6b.10 stands: no step reaches a protected app's

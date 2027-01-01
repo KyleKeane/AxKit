@@ -29,8 +29,9 @@ Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit
   the KeePass file stays as it is (the maintainer, 2027-01-01).
 - **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
 - **Protected or ordinary** (rule 11): protected as a whole, closed to every program for good.
-- **Keeps** (rule 7): each database in one file, plain or encrypted, with an extension of axVault's own.
-- **Leaves it**: a value the user copies, to the clipboard; one they put in, to the field they are in; an entry's
+- **Keeps** (rule 7): each database in one file, plain or encrypted, with an extension of axVault's own. axVault holds
+  databases and nothing beside them (the maintainer, 2027-01-01).
+- **Leaves it**: a value the user copies, to the clipboard, and never a password; one they put in, to the field they are in; an entry's
   address, to the browser, at the user's own key (the assistant's recommendation, theirs to change).
 - **The hold** (rule 6): the open database is held by its window from opening to closing, and no program changes it.
 
@@ -41,12 +42,26 @@ built today; where they say otherwise, this list is what is built next.
 - **The whole of it** (the maintainer, 2027-01-01): axVault holds the passwords and the templates. It starts on the
   databases. Right goes into one; a locked one asks for the master password, and for how long. Enter opens an entry, and
   F8 reads the rest. Ctrl+L locks, and so does Windows when it locks.
+- **Databases alone** (the maintainer, 2027-01-01): every login, user name and template is an entry in a database. One
+  database can be the default, where a new entry goes when none is open.
 - **No password ever touches the clipboard** (the maintainer, 2027-01-01): a password goes by a path of its own, written
-  straight into the password field the user came from. What is said where a field cannot be written is not decided yet.
+  straight into the password field the user came from. Where the field cannot be written,
+  axVault says so and offers to read the password aloud, and nothing else is tried.
+- **On an entry** in axVault's own window Ctrl+C copies the user name, and on a template the template. Ctrl+Enter does
+  nothing, as in the search over another program (the maintainer, 2027-01-01).
 - **A password is never spoken** (the maintainer, 2027-01-01), but for the one command below, in the field where it is
   typed.
 - **From any program** (the maintainer, 2027-01-01): Ctrl+Shift+Right bracket opens a search. Enter puts in the template or
-  the user name, and Ctrl+Shift+Enter the password. Ctrl+Shift+Left bracket replaces a short name by its template.
+  the user name, and Ctrl+Shift+Enter the password. Shift+Enter puts the template around the text that was selected.
+  Ctrl+C copies a template or a user name, and never a password. Ctrl+Enter does nothing there. Ctrl+Shift+Left bracket
+  replaces a short name by its template.
+- **The switches of a field** (the maintainer, 2027-01-01): every field of a database has switches for what may be done with
+  it: copied, said in a row, searched, put into another program, read by AI and programs, shown in a picture. They are
+  set in the database's configuration. The kinds password, user name and template are ready-made starts of these
+  switches. axList has none of this.
+  - For a password the switch for copying is locked off. It is there, and says why it cannot be turned on (the maintainer,
+    2027-01-01). No row says a password either, as the two points below say.
+  - The switch for AI and programs does not open a protected app, which axVault is (the assistant's reading).
 - **What a row says** is set in each database (the maintainer, 2027-01-01): names with commas, from title, user name,
   address, group and date of change. The title always comes first, and a password is never allowed. As planned at first,
   an entry says its title and user name, and a template its title and how many lines it has.
@@ -63,6 +78,12 @@ built today; where they say otherwise, this list is what is built next.
 - **Ctrl+M** moves an entry to another section (the maintainer, 2027-01-01).
 - **Deleting**: Delete archives, and Ctrl+Z brings back (bundle AX-8.20). Ctrl+Delete deletes as Delete does, and Clear
   filter is a menu command with no key (the maintainer, 2027-01-01).
+- **The mark "Ask for the master password before deleting"** (the maintainer, 2027-01-01) can be turned on for one thing: a
+  database or a single entry here, a list in axList, a workflow, a conversation kept in axAI. It is off until it is turned
+  on. The master password is asked when the thing is deleted for good, also while it is unlocked, and never for a move to
+  Archived. axFile asks too where such a file is deleted there. Other programs cannot be stopped.
+- **Old master passwords** (the maintainer, 2027-01-01) is a database of its own in axVault, with an entry for each earlier
+  master password. It always has the mark above.
 - **F9** says, in this order: the database's short name; locked, or the minutes until it locks; the rows, and how many are
   selected; the filter and the order; and the full path of its file last (the assistant's).
 - **The title** says "Permissions: <mode>", as every window's does (the maintainer, 2026-12-31; bundle AX-9.6).
@@ -481,6 +502,7 @@ each is built; each is designed first, for his review.
    and axHelp would ask axPass for a password's value (the table of trust, PR-1).
 8. This takes back the rule of 2026-12-02 that axKit does not encrypt its own data (`docs/axKit/road-to-6.md`,
    section 4, decision 8).
-9. One meaning per key for every entry of axVault (2026-12-31): Enter opens it, Ctrl+Enter copies its main value, Ctrl+N
-   makes one, and Delete archives it. A second value, the user name, has its own key. A template's browser is opened
+9. One meaning per key for every entry of axVault (2026-12-31): Enter opens it, Ctrl+N makes one, and Delete archives it.
+   Ctrl+Enter was to copy its main value; since a password never goes to the clipboard, it does nothing, and Ctrl+C copies
+   the user name or the template (the maintainer, 2027-01-01; "In 7"). A template's browser is opened
    from the menu.

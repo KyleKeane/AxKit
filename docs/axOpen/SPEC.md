@@ -20,13 +20,13 @@ taskbar. It works entirely offline (bundle G6).
 
 Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`.
 
-- **Becomes**: itself, axOpen. Two more lists come after release 6 (the maintainer, 2027-01-01): the recent files and the
-  recent folders, each its own list on its own key, never one search filtered. A bare `AxKit.exe` opens
-  axOpen (the assistant's recommendation, the maintainer's to change).
+- **Becomes**: itself, axOpen. The recent files and the recent folders come after release 6 (the maintainer, 2027-01-01),
+  each its own list. A bare `AxKit.exe` opens axOpen (the assistant's recommendation, the maintainer's to change).
 - **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
 - **Protected or ordinary** (rule 11): ordinary.
 - **Keeps** (rule 7): no database; its keys are in its settings.
-- **Leaves it**: the program, file or folder the user picks, handed to Windows to open.
+- **Leaves it**: the program, file or folder the user picks, handed to Windows to open; a list, a conversation or a
+  built-in workflow, to the app it belongs to.
 - **The hold** (rule 6): nothing to hold; it opens no file to edit.
 
 **The window of release 6.** The maintainer's walk through axOpen of 2027-01-01, approved and not built; it is heard once
@@ -38,6 +38,25 @@ what is built next.
   the programs started most come first. The arrows move through them while the focus stays in the field. Enter opens the
   program, and Ctrl+Shift+Enter opens it as administrator. F8 says what a program is and where its file is, F5 reads the
   list of programs again, and Escape goes back to where the user was. axKit's apps are in the same list and say so.
+- **Tab in the search field** goes from one search to the next, and round (the maintainer, 2027-01-01):
+  1. Programs, where it starts.
+  2. Folders, which are axFile's bookmarks.
+  3. Lists, the names of axList's lists.
+  4. Conversations, those of all AIs in one search.
+  5. Workflows, those built into axKit alone, found by their words. The user's own never show here.
+- **What may be a place of Tab** (the maintainer, 2027-01-01): only what is known from things that are not encrypted. More
+  places may come where they fit.
+- **What stays out of Tab**: axVault and axClipboard, which have their own keys from any program (the assistant's, told to
+  the maintainer on 2027-01-01). The user's own workflows are on Ctrl+Shift+Slash, which is axWorkflow's (the maintainer,
+  2027-01-01; `docs/axWorkflow/SPEC.md`, "In 7").
+- **Nothing new is made here** (the maintainer, 2027-01-01): no row among the existing things makes one. axOpen opens the
+  app, and the user goes on there; or a workflow does it, as for a new conversation.
+- **What was typed comes along** with Tab to the next place (the maintainer, 2027-01-01).
+- **Encrypted conversations do not appear** here, and no row stands for them (the maintainer, 2027-01-01).
+- **Each place is the window of its own app**, in a process of its own, shown where the last one was (the assistant's, told
+  to the maintainer on 2027-01-01): axOpen never holds a title of a conversation, since axAI is a protected app and axOpen
+  is not. That the change is quick, and that NVDA reads nothing extra, is tried on the bench first.
+- **Not settled**: whether an encrypted list's name can be known without the password. Until it is, such a list stays out.
 - **Show in axFile** is Ctrl+E, as in axList and axSettings. Ctrl+O has no use here any more (the maintainer, 2027-01-01).
 - **Two programs with the same name**: the row says the name, then the folder, only when two are alike (the maintainer,
   2027-01-01). Any other row is the name alone, but that an app of axKit says it is one.
@@ -457,5 +476,6 @@ apps and the shell's own ids), the wiring and the installer. What every NVDA pas
 Nothing above changes until it is built. In layer c one small background process holds every key that works in
 any program and is the one Startup entry: axOpen's window comes up from it, as axClipboard's, axHelp's and
 axTemplate's launcher do, the launch sequence (AS-4.5) its contract. That process has no window (2026-12-31).
-Running an automation from any program (AS-4.4, Ctrl+Shift+Slash) stays not built and is no part of 6. The recent
+Running an automation from any program (AS-4.4, Ctrl+Shift+Slash) is axWorkflow's, in release 6 (the maintainer,
+2027-01-01; `docs/axWorkflow/SPEC.md`, "In 7"). The recent
 files and the recent folders, of 2026-12-31, are "In 7" above.
