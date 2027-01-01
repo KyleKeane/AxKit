@@ -20,6 +20,8 @@
 - For developers: the hotkey window writes its four notice hooks once; axOpen, axClipboard and axTemplate's launcher no longer repeat them.
 - For developers: the plan says how axKit will one day work without NVDA, with a voice of its own, and the permissions, trust and security pages agree with the decisions on the apps of 7.
 - For developers: the plan of release 6 is seven steps, in place of phases and layers: contracts first, then each interface piece specified, built and heard alone, then the apps made from them.
+- For developers: the plan of release 6 opens with a clean start, axKit rebuilt from scratch and the development tools kept, with one loop for every piece and one for every app.
+- For developers: every rule of axKit names the table, the check and the enforcement that will hold it in release 6, and says where nothing holds it yet.
 - For developers: the shared window code declares each Windows function once.
 - For developers: axList's sentences said in two places are written once, in AxTask.Core/TaskWords.
 - For developers: the two-writers lock test waits for the first writer's lock and the second's waiting line instead of a fixed four seconds, so it no longer fails when the computer is busy.

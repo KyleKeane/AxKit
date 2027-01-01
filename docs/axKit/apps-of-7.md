@@ -85,7 +85,7 @@ agreed by the maintainer the same day ("i think you got all the right decisions"
 
 | Feature | From | To |
 |---|---|---|
-| Update check, once a day | every window | axNetwork |
+| Update check, only when the user asks for one: axKit never looks by itself (the maintainer, 2026-12-31) | every window | axNetwork |
 | Update download, Install it now | every window | axNetwork |
 | Sending a report (F4 stays and writes the sealed report) | every window | axNetwork |
 | Add axKit to Claude Code | every window | axAI |
@@ -240,7 +240,7 @@ clipboard asks every time, and no box ends that question.
     (`TextEditorForm`), joined at layer e.
 - **F, axFile**: files and folders, and playing them
   - Core features: one folder as a plain list; open, rename, delete, cut, copy, paste, new folder; play the folder in
-    view, audio and video, as an album or an audiobook. Played in the folder list itself (2026-12-31): a play key on
+    view, audio and the sound of a video, with no picture (the maintainer, 2026-12-31), as an album or an audiobook. Played in the folder list itself (2026-12-31): a play key on
     the file you are on, the folder plays on as its playlist, play keys only where none of axFile's are, a short status
     of what plays; no list of the player's own. A folder opened with axKit and no app named opens here (the
     maintainer, 2026-12-31).
@@ -323,7 +323,10 @@ clipboard asks every time, and no box ends that question.
 - **V, axVault**: passwords, secrets and templates
   - Core features: passwords and secrets kept encrypted; templates put in where the caret is; a folder of the user's files sealed as one file. One
     meaning per key for every entry (2026-12-31): Enter opens it, Ctrl+Enter copies its main value, Ctrl+N makes one,
-    Delete archives it; a second value has its own key. Protected as a whole.
+    Delete archives it; a second value has its own key. In the window that comes up over another program, Enter puts in
+    the user name and Ctrl+Shift+Enter the password, that one in a password field alone. A forgotten master password
+    means what it sealed is lost: there is no second way in. The editor's link, table and code block are templates here
+    (the maintainer, 2026-12-31). Protected as a whole.
   - From the codebase: axPass (`src/AxPass`) and axTemplate (`src/AxTemplate`), joined (item "axPass: axTemplate
     folds into axPass"), renamed.
 - **W, axWorkflow**: workflows
@@ -340,7 +343,13 @@ clipboard asks every time, and no box ends that question.
     an ordinary file, which the user opens in axWorkflow with their own hands. It is a draft, which waits in a section of its own, marked with who it is from, that no switch covers and nothing runs, until the
     user has read what differs, and every window and command it uses, and accepts it; the workflows rest in one encrypted file, whose seal is the signature;
     axKit's own are read-only, and a copy of one is the user's.
-  - Whoever starts it, a run stays inside the permissions of the windows it acts in (rule 4). Protected.
+  - axKit's own workflows are listed in every window, as its commands are. The switch *offered to axHelp* is on from the
+    start for them alone; *offered to AI* is off for all (the maintainer, 2026-12-31).
+  - The user writes a workflow of their own in a form for each step, the app and the command chosen from lists (the
+    maintainer, 2026-12-31).
+  - Whoever starts it, a run stays inside the permissions of the windows it acts in (rule 4), with one exception: when the
+    user presses Run on one of axKit's own, that is enough for that run in that window, and what would ask by hand still
+    asks (the maintainer, 2026-12-31). Protected.
   - From the codebase: axWorkflow (`src/AxWorkflow`), renamed from axAutomate.
 - **X, axXray**: look inside a window NVDA cannot read
   - Core features: a window's objects and what UI Automation sees of each; later, the screen parser that finds an

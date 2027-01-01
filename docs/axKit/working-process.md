@@ -242,10 +242,10 @@ ask first, putting it through the form) is words only.
 
 | Responsibility | The one source |
 | --- | --- |
-| The rules of the bundle | root `CLAUDE.md` |
+| The rules of the bundle, as every session reads them | root `CLAUDE.md` |
 | The order of the work | `plan.md`, "The seven steps" |
 | When each test, check and pass runs | `process.json` (`tools/process.ps1`) |
-| Which check holds which rule | `rules.json` and the test classes' own lines (`tools/rules.ps1`) |
+| The statement of each rule (section 13), and what holds it | `rules.json` and the test classes' own lines (`tools/rules.ps1`) |
 | How a session and a batch run | this file |
 | Each piece of work | the priorities list (`..\axkit-management\priorities`) |
 | A step only the maintainer takes | the asks list (`..\axkit-management\asks`, section 4) |
@@ -738,6 +738,13 @@ in this order:
 4. **The tooling of enforcement, stable before the code**: the scripts and hooks that run those checks at the
    moment of the change, as the window scripts hold the workflows.
 5. **The code, built inside it** and checked at every stage.
+
+**What each rule names.** `rules.json` is the one statement of a rule; every other page cites it by its id. Beside the
+five layers that hold it today, each rule there names, for release 6: the contract table that will hold it, or why none
+can; the check that takes the place of today's, with its step of `plan.md`, or that today's stays; and what enforces it.
+Where nothing holds a rule or a part of it, now or from one step to another, it says "unheld" with its open item: care is
+never a holder. `tools\rules.ps1 -Gaps` prints what is missing and what is unheld, and `RulesTreeTests` fails on a rule
+that lacks one.
 
 New work names the values it touches and their tables first. A value missing a layer is open work. An inventory comes
 before a contract: what exists is listed, then judged, then decided (the security record, the permissions and the

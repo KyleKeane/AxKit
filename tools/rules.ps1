@@ -22,12 +22,20 @@ rows of the guard, files of the build and workflows of GitHub that hold it; (5) 
 the code are written in the file as paths; the checks and the tooling come from the holders above. A layer that has
 nothing is written as "none: <why or what is missing>".
 
+Beside its layers, which say what holds a rule today, every rule says what holds it in release 6 (its "release6"; the
+maintainer, 2026-12-31): the contract tables that will hold it (the file's closed list), or why none can; the check
+that takes the place of today's, with its step of docs\axKit\plan.md, or that today's stays, and why; what enforces it,
+from the file's closed list; and where nothing holds the rule or a part of it, now or from one step to another, that it
+is unheld, with the open item that builds its holder. Care is never a holder.
+
 The page: short at the top, one line for each value with its rules; then each value with each of its rules and their
 five layers, every holder with when it runs; then the rules held by one check alone (that check is never pruned) and
 the rules held by care alone (candidates for a check).
 
   -Value <id>      one value alone, with its rules
-  -Gaps            every layer written as "none", by rule, and the count of each layer
+  -Gaps            every layer written as "none", by rule, and the count of each layer; then, for release 6, every
+                   rule that no table can hold, with why, every rule with no next check, every rule that care
+                   alone enforces, and what is unheld, now and during the rebuild
   -Rule <id>       one rule alone
   -Kind <kind>     the rules of one kind (security, privacy, product, structure, documents, procedure)
   -Holder <words>  the question before a prune: every check whose name holds the words, the rules it holds, and
@@ -46,15 +54,18 @@ planted faults is held to this map and to nothing of its own.
     (a class whose file the assistant's guard keeps to the maintainer's approval is named in the file instead, as a
     holder of the kind "test");
   - a script that takes -Check, a git hook or a row of the guard's table is named under no rule;
-  - a rule has no holder at all;
+  - a rule has no holder at all, or care alone, and does not say that it is unheld now;
   - a value lacks its id, statement, principle or documents, a document is not in the repository, two values share
     an id, or a value has no rule;
   - a rule names no value of the list, or lacks its tables or its code (a list of paths that exist, or one text
     "none: <why>"), or a path of either is not in the repository;
   - a rule that no test class holds lacks "checks": "none: <why>" in its layers, a rule that no script, hook, row of
     the guard, file of the build or workflow of GitHub holds lacks "tooling": "none: <why>", or either is written
-    as none while something holds it.
-RulesTreeTests holds the tree as well, among the tests. tools\pages.ps1 runs -Check among the quick checks. Nothing is written to disk. The script stays ASCII.
+    as none while something holds it;
+  - a rule has no "release6", or in it no table of the closed list and no "none: <why>", no next check with its step
+    and no "stays: <why>" or "none: <why>", nothing of the closed list that enforces it, or an "unheld" without its
+    when, its what or its item.
+RulesTreeTests holds the tree as well, among the tests, and that an "unheld" names an open item. tools\pages.ps1 runs -Check among the quick checks. Nothing is written to disk. The script stays ASCII.
 
 .EXAMPLE
   .\tools\rules.ps1                      the whole map
@@ -128,6 +139,45 @@ foreach ($entry in @($data.rules)) {
         $problem = Get-LayerProblem "$($entry.id)" $layerName $entry.layers.$layerName
         if ($problem) { $problems.Add($problem) }
     }
+}
+
+# ---- what holds each rule in release 6 ----
+$contractIds = @(@($data.contracts) | ForEach-Object { "$($_.id)" })
+$enforcerIds = @(@($data.enforcers) | ForEach-Object { "$($_.id)" })
+function Get-Unheld($Entry) { return @(@($Entry.release6.unheld) | Where-Object { $null -ne $_ }) }
+function Test-UnheldNow($Entry) { return @(Get-Unheld $Entry | Where-Object { "$($_.when)" -like 'now*' }).Count -gt 0 }
+foreach ($entry in @($data.rules)) {
+    $label = "The rule '$($entry.id)'"
+    $next6 = $entry.release6
+    if ($null -eq $next6) { $problems.Add("$label has no release6: its contract tables, its next check and what enforces it."); continue }
+    if ($next6.contract -is [string] -or $null -eq $next6.contract) {
+        if ("$($next6.contract)" -notmatch '^none: \S') { $problems.Add("$label names no contract table of release 6 and no reason: ""none: <why no table can hold it>"".") }
+    }
+    else {
+        $held = @($next6.contract.PSObject.Properties)
+        if ($held.Count -eq 0) { $problems.Add("$label names no contract table of release 6 and no reason: ""none: <why no table can hold it>"".") }
+        foreach ($one in $held) {
+            if ($contractIds -notcontains $one.Name) { $problems.Add("$label names the contract table '$($one.Name)', which is not one of the file's contracts.") }
+            if (-not "$($one.Value)".Trim()) { $problems.Add("$label does not say what of it stands in the contract table '$($one.Name)'.") }
+        }
+    }
+    if ($next6.next -is [string] -or $null -eq $next6.next) {
+        if ("$($next6.next)" -notmatch '^(stays|none): \S') { $problems.Add("$label names no next check: each with its step, or ""stays: <which and why>"", or ""none: <why>"".") }
+    }
+    else {
+        if (@($next6.next).Count -eq 0) { $problems.Add("$label names no next check: each with its step, or ""stays: <which and why>"", or ""none: <why>"".") }
+        foreach ($one in @($next6.next)) {
+            if ("$($one.step)" -notmatch '^[1-7]$' -or -not "$($one.check)".Trim()) { $problems.Add("$label has a next check without its words or its step of plan.md, 1 to 7 ('$($one.check)').") }
+        }
+    }
+    if (@($next6.enforced).Count -eq 0 -or $null -eq $next6.enforced) { $problems.Add("$label does not say what enforces it.") }
+    foreach ($one in @($next6.enforced)) {
+        if ($null -ne $one -and $enforcerIds -notcontains "$one") { $problems.Add("$label is enforced by '$one', which is not one of the file's enforcers.") }
+    }
+    foreach ($one in @(Get-Unheld $entry)) {
+        if ("$($one.when)" -notmatch '^(now( to step [1-7])?|from step [1-7] to step [1-7])$' -or -not "$($one.what)".Trim() -or -not "$($one.item)".Trim()) { $problems.Add("$label has an unheld part without its when (now, now to step 5, from step 3 to step 4), its what or its item ('$($one.when)').") }
+    }
+    if ((@($next6.enforced) -join ' ') -eq 'care' -and -not (Test-UnheldNow $entry)) { $problems.Add("$label is enforced by care alone and does not say it is unheld now: care is never a holder.") }
 }
 
 # ---- what holds a rule: one line of the map each ----
@@ -218,12 +268,10 @@ foreach ($row in $guardRows) {
 
 # A rule nothing holds.
 $byRule = @{}
-foreach ($one in $holders) {
-    if (-not $byRule.ContainsKey($one.Id)) { $byRule[$one.Id] = New-Object System.Collections.Generic.List[object] }
-    $byRule[$one.Id].Add($one)
-}
+foreach ($entry in @($data.rules)) { $byRule["$($entry.id)"] = New-Object System.Collections.Generic.List[object] }
+foreach ($one in $holders) { $byRule[$one.Id].Add($one) }
 foreach ($entry in @($data.rules)) {
-    if (-not $byRule.ContainsKey("$($entry.id)")) { $problems.Add("The rule '$($entry.id)' has no holder: name the check that holds it, or care with the document that asks for it.") }
+    if (@($byRule["$($entry.id)"] | Where-Object { -not $_.Care }).Count -eq 0 -and -not (Test-UnheldNow $entry)) { $problems.Add("The rule '$($entry.id)' has no holder: name the check that holds it, or say in its release6 that it is unheld now, with its open item (care is never a holder).") }
 }
 
 # The layers that come from the holders: the checks (the test classes) and the tooling (every other holder but care).
@@ -231,7 +279,6 @@ foreach ($entry in @($data.rules)) {
 $toolingKinds = @('hook', 'script', 'guard', 'file', 'github')
 function Get-Layered([string]$RuleId, [string]$LayerName) {
     $kinds = if ($LayerName -eq 'checks') { @('test') } else { $toolingKinds }
-    if (-not $byRule.ContainsKey($RuleId)) { return @() }
     return @($byRule[$RuleId] | Where-Object { $kinds -contains $_.Kind })
 }
 foreach ($entry in @($data.rules)) {
@@ -257,9 +304,11 @@ if ($List) {
 
 $alone = @(@($data.rules) | Where-Object { @($byRule["$($_.id)"] | Where-Object { -not $_.Care }).Count -eq 1 })
 $careOnly = @(@($data.rules) | Where-Object { @($byRule["$($_.id)"] | Where-Object { -not $_.Care }).Count -eq 0 })
+$unheldNow = @(@($data.rules) | Where-Object { Test-UnheldNow $_ })
+$unheldLater = @(@($data.rules) | Where-Object { @(Get-Unheld $_ | Where-Object { "$($_.when)" -like 'from*' }).Count -gt 0 })
 if ($Check) {
     $others = @($holders | Where-Object { $_.Sort -gt 0 }).Count
-    Write-Host "docs/axKit/rules.json holds: $(@($data.rules).Count) rules, held by $testCount test classes and $others other checks; $($alone.Count) held by one check alone, $($careOnly.Count) by care alone; under $($valueIds.Count) values, $gapCount rule(s) with a layer of none (-Gaps)."
+    Write-Host "docs/axKit/rules.json holds: $(@($data.rules).Count) rules, held by $testCount test classes and $others other checks; $($alone.Count) held by one check alone, $($careOnly.Count) by care alone or by nothing; $($unheldNow.Count) unheld now, whole or in part, $($unheldLater.Count) during the rebuild; under $($valueIds.Count) values, $gapCount rule(s) with a layer of none (-Gaps)."
     exit 0
 }
 
@@ -300,6 +349,7 @@ if ($Value -ne '' -and -not $valueIds.ContainsKey($Value)) {
 $shownValues = @(@($data.values) | Where-Object { $Value -eq '' -or $_.id -eq $Value })
 function Get-RulesOf($One) { return @(@($data.rules) | Where-Object { "$($_.value)" -eq "$($One.id)" }) }
 function Format-Layer($Layer) { if ($Layer -is [string]) { return $Layer } return (@($Layer) -join ', ') }
+function Format-Unheld($One) { return "$($One.when): $($One.what). Item: $($One.item)" }
 
 # ---- the gaps: every layer written as none ----
 if ($Gaps) {
@@ -320,10 +370,24 @@ if ($Gaps) {
     if ($withGap -eq 0) { 'None.' }
     ''
     "$withGap rule(s) with a layer of none: tables $($counts.tables), checks $($counts.checks), tooling $($counts.tooling), code $($counts.code)."
+    $shown = @($shownValues | ForEach-Object { Get-RulesOf $_ })
+    $parts = @(
+        @{ Title = 'Release 6: no table can hold it, and why'; Lines = @($shown | Where-Object { $_.release6.contract -is [string] } | ForEach-Object { "- $($_.id): $($_.release6.contract)" }) }
+        @{ Title = 'Release 6: no next check'; Lines = @($shown | Where-Object { "$($_.release6.next)" -like 'none: *' } | ForEach-Object { "- $($_.id): $($_.release6.next)" }) }
+        @{ Title = 'Release 6: enforced by care alone'; Lines = @($shown | Where-Object { (@($_.release6.enforced) -join ' ') -eq 'care' } | ForEach-Object { "- $($_.id)" }) }
+        @{ Title = 'Unheld now, whole or in part'; Lines = @($shown | ForEach-Object { $id = $_.id; Get-Unheld $_ | Where-Object { "$($_.when)" -like 'now*' } | ForEach-Object { "- $id, $(Format-Unheld $_)" } }) }
+        @{ Title = 'Unheld during the rebuild'; Lines = @($shown | ForEach-Object { $id = $_.id; Get-Unheld $_ | Where-Object { "$($_.when)" -like 'from*' } | ForEach-Object { "- $id, $(Format-Unheld $_)" } }) }
+    )
+    foreach ($part in $parts) {
+        ''
+        "## $($part.Title)"
+        ''
+        if ($part.Lines.Count -eq 0) { 'None.' } else { $part.Lines }
+    }
     exit 0
 }
 
-# One rule with its five layers.
+# One rule with its five layers, then what holds it in release 6.
 function Write-Rule($Entry) {
     $ofRule = @(Get-Ordered $byRule["$($Entry.id)"])
     $checks = @($ofRule | Where-Object { $_.Kind -eq 'test' })
@@ -342,12 +406,20 @@ function Write-Rule($Entry) {
     else { "4. Tooling ($($tooling.Count)):"; $tooling | ForEach-Object { '   ' + (Format-Holder $_) } }
     $care | ForEach-Object { '   ' + (Format-Holder $_) }
     "5. Code: $(Format-Layer $Entry.layers.code)"
+    ''
+    'In release 6:'
+    if ($Entry.release6.contract -is [string]) { "- Table: $($Entry.release6.contract)" }
+    else { $Entry.release6.contract.PSObject.Properties | ForEach-Object { "- Table $($_.Name): $($_.Value)" } }
+    if ($Entry.release6.next -is [string]) { "- Next check: $($Entry.release6.next)" }
+    else { @($Entry.release6.next) | ForEach-Object { "- Next check, step $($_.step): $($_.check)" } }
+    "- Enforced by: $(@($Entry.release6.enforced) -join ', ')"
+    Get-Unheld $Entry | ForEach-Object { "- Unheld $(Format-Unheld $_)" }
 }
 
 # ---- the page ----
 '# The rules of axKit, under the values they serve'
 ''
-'Each value, then each rule under it with its five layers: 1 principle, 2 tables, 3 checks, 4 tooling, 5 code. docs\axKit\rules.json says the form; -Gaps lists the layers that have nothing.'
+'Each value, then each rule under it with its five layers: 1 principle, 2 tables, 3 checks, 4 tooling, 5 code. Then what holds it in release 6. docs\axKit\rules.json says the form; -Gaps lists the layers that have nothing and what is unheld.'
 if ($Value -eq '' -and $Kind -eq '' -and $Rule -eq '') {
     ''
     '## The values'
@@ -373,7 +445,7 @@ if ($Rule -eq '' -and $Kind -eq '' -and $Value -eq '') {
     if ($alone.Count -eq 0) { 'None.' }
     foreach ($entry in $alone) { "- $($entry.id): $(@($byRule["$($entry.id)"] | Where-Object { -not $_.Care })[0].Name)" }
     ''
-    '## Held by care alone: candidates for a check'
+    '## Held by care alone, or by nothing: candidates for a check'
     ''
     if ($careOnly.Count -eq 0) { 'None.' }
     foreach ($entry in $careOnly) { "- $($entry.id): $($entry.rule)" }

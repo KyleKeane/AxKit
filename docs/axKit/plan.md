@@ -73,8 +73,8 @@ release is made between the steps, and a release is made at the maintainer's wor
 | 3 | The clean start: every file is new, kept or going, and what is going goes | no file is unclaimed, and nothing that goes is left |
 | 4 | The bench, then every piece, each through the loop of a piece | every piece is locked |
 | 5 | Two proving apps, axRead and then axList, each through the loop of an app | both are locked, and the tables are put right by what they taught |
-| 6 | The other apps, each through the same loop | every app of 6 is locked but axHelp, and the copy of axChatCloud is gone |
-| 7 | Finish: axHelp, the proofs, the passes, the release | the maintainer says the word |
+| 6 | The other apps, each through the same loop, axAI last | every app of 6 is locked, and the copy of axChatCloud is gone |
+| 7 | Finish: the proofs, the passes, the release | the maintainer says the word |
 
 A step may begin while the one before it ends, where it needs nothing that is still open there.
 
@@ -117,7 +117,7 @@ Every primitive, component and window goes through it, in step 4.
 
 ### The loop of an app
 
-Every app goes through it, in steps 5 to 7, once its rows are whole (step 2).
+Every app goes through it, in steps 5 and 6, once its rows are whole (step 2).
 
 1. **The prototype and the question** (the assistant): what the app's rows name of the prototype is read, and the question
    of the fresh start is asked of the app as a whole and of each of its goals. The answer stands with the app's rows.
@@ -162,8 +162,9 @@ that are just like commands").
   a permission changed, a question answered, a secret, a connection opened, anything handed to an AI.
 - **axHelp, the app and a window's own, reaches them through axWorkflow**, and so do axAI and other programs, through
   axWorkflow's MCP. That way comes with axWorkflow (step 6).
-- *Open, for axWorkflow's walk*: whether its two switches, offered to axHelp and offered to AI, both off at first
-  (`apps-of-7.md`), hold for the built-in workflows too. They do until the maintainer says otherwise.
+- **Who runs them** (the maintainer, 2026-12-31). The user, by pressing Run: that is enough for that run in that window,
+  the one exception to the rule that a workflow stays inside a window's permissions; what would ask by hand still asks.
+  axHelp from the start, inside each window's permissions. An AI or another program only when the user turns it on.
 
 ### What locks a thing, and what may change it
 
@@ -196,8 +197,8 @@ that are just like commands").
 
 *Left*, in this order:
 
-1. **The principles in their table**, in the approved words, before the first code of release 6. The table is
-   `rules.json`, which still has the older words.
+1. *Done*: **the principles in their table**, `rules.json`, in the approved words, each rule with its table, its check and
+   what enforces it, or the word "unheld".
 2. **The approved tables as rows in C#**, which code must use ("The contract tables", below), apps and windows first,
    since every other table names one. With them what was found missing (the assistant's): columns of apps, files and
    keys; the reasons of a refusal and the kinds of alert; the kinds of value. There is no tenth table: what else is found
@@ -205,7 +206,7 @@ that are just like commands").
 3. **The pieces as rows**, a closed list in three layers: primitives, components, windows; and with them the words of the
    pieces and the words every app shares.
 4. **The commands and the screens as rows**, those of axRead and axList first. Those of the other thirteen apps of 6 are
-   being drafted: axAI, axClipboard, axEdit, axFile, axHelp, axInbox, axNetwork, axOpen, axSettings, axTerminal,
+   drafted, and being made whole: axAI, axClipboard, axEdit, axFile, axHelp, axInbox, axNetwork, axOpen, axSettings, axTerminal,
    axUtilities, axVault, axWorkflow. A screen's row is one window, form, notice or alert: its window type, its pieces in
    Tab order, what each holds, what opens it, where Escape goes. A screen the closed list cannot make is a named gap, with
    the simplest way to make it from what exists put first.
@@ -239,8 +240,8 @@ In this order:
 *Closes it*: no file is unclaimed, a search for each thing that went finds nothing, and GitHub's build passes.
 
 From here an app of 7 is absent until its loop has built it. Where an older entry below says what an app of today does
-until it joins another, it speaks of code that this step removes. Until step 7 no window answers a question about itself;
-the maintainer accepted that on 2026-12-31.
+until it joins another, it speaks of code that this step removes. Until axHelp stands no window answers a question about
+itself; the maintainer accepted that on 2026-12-31.
 
 ### Step 4, the bench and the pieces
 
@@ -255,8 +256,8 @@ In this order, by what rests on what, each layer locked before the next:
    heard whole, in that order. It is the riskiest line of `pieces.md`. If the order cannot be held, the maintainer is
    asked, with the choices.
 4. **The primitives**: the read-only text, the row and the two lists, the fields with the full editor; then the button,
-   the menu and the status bar; then the terminal's screen and the surface a video is drawn on (these two placed here by
-   the assistant).
+   the menu and the status bar; then the terminal's screen (placed here by the assistant). There is no surface for a
+   video: axFile plays its sound and shows no picture (the maintainer, 2026-12-31).
 5. **The components**: the dialog, first of information, then of a question, then of a form; then the queue, and the field
    with a list under it.
 6. **The windows**: the hotkey window, the navigator, the editor, the conversation window.
@@ -289,15 +290,17 @@ an app. The groups, in this order:
    **axSettings**, with the list of running programs that axProcess has today.
 2. **axEdit, axFile with the player, axOpen, axClipboard, axTerminal.** axList's sealed lists are added here.
 3. **axVault, axNetwork, axInbox.**
-4. **axAI, axWorkflow, axUtilities.** axAI before axWorkflow's MCP.
+4. **axWorkflow, axUtilities, then axHelp**, local (`local-help.md`), which reaches the workflows through axWorkflow.
+5. **axAI, last**, and with it what waits for it: axWorkflow's MCP, and the way by which axHelp and the user's key hand a
+   request to axAI. The maintainer, 2026-12-31: "you can get axhelp working before axai", "there is norush to get axai
+   working"; they work in the copy of axChatCloud until then.
 
-*Closes it*: every app of the four groups is locked, nothing in a window is built by hand, and the copy of axChatCloud is
+*Closes it*: every app of the five groups is locked, nothing in a window is built by hand, and the copy of axChatCloud is
 removed at the maintainer's word, once axAI stands.
 
 ### Step 7, finish
 
-- *What is done*: axHelp, local (`local-help.md`), through the loop of an app; then the specification of a window's own
-  axHelp; the security proofs; every document read once; the window scripts of every app and the pass with NVDA.
+- *What is done*: the specification of a window's own axHelp; the security proofs; every document read once; the window scripts of every app and the pass with NVDA.
 - *Closes it*: the checks of a release (`process.json`, the moment "release") and the maintainer's word.
 
 ### What each step rests on
@@ -316,6 +319,7 @@ built, and before what.
 | Protected store, unlock | step 6, first | axSettings, axVault, axAI, axWorkflow, axHelp | what a protected app keeps rests in it |
 | axSettings, the grants | step 6, first | axFile, axTerminal | each asks it whether a kept command line is approved |
 | axNetwork, the door | step 6, third group | axAI | axAI's requests and the model's download go through it |
+| axWorkflow | step 6, fourth group | axHelp | axHelp finds and runs the workflows through it |
 | The one function that hands a command to axTerminal | with axTerminal | axWorkflow | every command of a workflow goes through it |
 
 ### Where each stage of the priorities list falls
@@ -343,7 +347,8 @@ says the step.
 | 3.z | the close of phase 3 | `adding-an-app.md` | 5 |
 | 3.z | | the rest of the clarity work, the prune of tests | 3 |
 | 4 | phase 4 | the page that sets up a local model in axAI | 6 |
-| 4 | | the local axHelp; the specification of a window's own | 7 |
+| 4 | | the local axHelp | 6 |
+| 4 | | the specification of a window's own axHelp | 7 |
 | 4.z | the close of phase 4 | its passes and its sweep | 7 |
 | 5 | phase 5 | proofs, documents, the release | 7 |
 
@@ -484,8 +489,7 @@ list, shown to the maintainer, and their yes. Naming a piece of today more finel
 
 **The list and what each piece does are `pieces.md`**, worked out with the maintainer on 2026-12-31: primitives, components
 and windows, their keys, their sounds, and what each changes in SPEC.md. This page keeps no list of its own. The
-terminal's screen and the surface a video is drawn on are primitives too (the assistant's). The surface has no
-specification yet. `components.json` describes the pieces of today, and is written anew from the rows.
+terminal's screen is a primitive too (the assistant's). `components.json` describes the pieces of today, and is written anew from the rows.
 
 **What `pieces.md` does not say, decided already.**
 
@@ -605,11 +609,11 @@ What each keeps and drops is its entry in `apps-of-7.md`. What the plan adds:
   permission.
 - **axUtilities' first form**: helper functions, a value in and a value out, first those axCalc has today.
 
-### axHelp and the proofs (step 7)
+### axHelp (step 6) and the proofs (step 7)
 
 - axHelp is stages 0 to 5 of `local-help.md` and no more; its engine, which is pure code, may be written earlier. What it
-  rests on is there by then: the list of goals, commands run by name, the form, a setting changed by its name, and axAI
-  to hand a request to.
+  rests on is there by then: the list of goals, commands run by name, the form, and a setting changed by its name. Handing
+  a request to axAI comes with axAI, after it.
 - When the specification of a window's own axHelp is built is not decided (rule 4 of `apps-of-7.md`).
 - The security record finished: every rule tied to the code and the tests both ways. The rules a step touches are written
   into the record in that step; this is the rest. Then the Store's text and every document, read once.
