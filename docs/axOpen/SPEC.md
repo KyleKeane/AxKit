@@ -47,7 +47,7 @@ what is built next.
 - **What may be a place of Tab** (the maintainer, 2027-01-01): only what is known from things that are not encrypted. More
   places may come where they fit.
 - **What stays out of Tab**: axVault and axClipboard, which have their own keys from any program (the assistant's, told to
-  the maintainer on 2027-01-01). The user's own workflows are on Ctrl+Shift+Slash, which is axWorkflow's (the maintainer,
+  the maintainer on 2027-01-01). The user's own workflows are on Ctrl+Shift+Comma, which is axWorkflow's (the maintainer,
   2027-01-01; `docs/axWorkflow/SPEC.md`, "In 7").
 - **Nothing new is made here** (the maintainer, 2027-01-01): no row among the existing things makes one. axOpen opens the
   app, and the user goes on there; or a workflow does it, as for a new conversation.

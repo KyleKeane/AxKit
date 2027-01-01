@@ -51,10 +51,11 @@ built today; where they say otherwise, this list is what is built next.
   nothing, as in the search over another program (the maintainer, 2027-01-01).
 - **A password is never spoken** (the maintainer, 2027-01-01), but for the one command below, in the field where it is
   typed.
-- **From any program** (the maintainer, 2027-01-01): Ctrl+Shift+Right bracket opens a search. Enter puts in the template or
+- **From any program** (the maintainer, 2027-01-01): Ctrl+Shift+Slash opens a search. Enter puts in the template or
   the user name, and Ctrl+Shift+Enter the password. Shift+Enter puts the template around the text that was selected.
-  Ctrl+C copies a template or a user name, and never a password. Ctrl+Enter does nothing there. Ctrl+Shift+Left bracket
-  replaces a short name by its template.
+  Ctrl+C copies a template or a user name, and never a password. Ctrl+Enter does nothing there. Ctrl+N makes a
+  new template from the selected text. Replacing a short name at once goes, since Enter puts the template over what is
+  selected.
 - **The switches of a field** (the maintainer, 2027-01-01): every field of a database has switches for what may be done with
   it: copied, said in a row, searched, put into another program, read by AI and programs, shown in a picture. They are
   set in the database's configuration. The kinds password, user name and template are ready-made starts of these

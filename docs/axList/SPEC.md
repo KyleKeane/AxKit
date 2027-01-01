@@ -80,8 +80,11 @@ sections below tell what is built today; where they say otherwise, this list is 
   folders (TK-4.5a).
 - **What goes besides**: project folders (section 7b, but for Find in every list), the Tags headings (TK-5.5) and the
   level jumps Ctrl+1 to Ctrl+3 in the list of lists.
-- **What stays**: Find in every list, queries, filter, sort, the review of due items, the action keys, export, the
-  approval of outside reports, and Ctrl+Shift+Period, which adds a task from any program.
+- **What stays**: Find in every list, queries, filter, sort, the review of due items, the action keys, export, and the
+  approval of outside reports.
+- **Ctrl+Shift+Period**, from any program, opens a search over the lists, and starts on the one used last (the maintainer,
+  2027-01-01). Enter opens the list. Shift+Enter adds the selected text to it as an item, and the user stays where they
+  were. Ctrl+N opens the form for a new item.
 - **Built-in workflows**, all fifteen (the maintainer, 2027-01-01):
   1. Make your first list.
   2. Work in a list day by day.

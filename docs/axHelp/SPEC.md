@@ -43,13 +43,15 @@ more on the bench before the build. The sections below tell what is built today;
 what is built next.
 
 - **The whole of it** (the maintainer, 2027-01-01): axHelp tells how to do things in axKit. Ctrl+Shift+Semicolon opens it
-  from any program, with the selected text already in the field. The user asks in their own words and presses Enter. The
+  from any program, as a field with a list under it. What the user types is the question, and the first row is Ask, so that
+  Enter asks at once (the assistant's form of the maintainer's idea). Shift+Enter asks with the selected text. The
   answer comes from axKit's own guides, with the keys as the user has them. axHelp can also do the thing in the window the
   user came from, and asks first. Where it understood wrong, the user chooses Try another way.
 - **Conversations**: one general conversation, and one for each app (the maintainer, 2026-12-20, and again 2027-01-01).
 - **Screenshots are axHelp's alone** (the maintainer, 2027-01-01). Nothing takes one to axAI.
-  - Ctrl+Shift+Apostrophe opens a short list about the window in use: read the text, save the picture, or take the whole screen
-    instead (the maintainer, 2027-01-01).
+  - They have no key of their own: the next rows of that list read the text in a picture of the window the user came from,
+    or of the whole screen, and save the picture (the maintainer, 2027-01-01). The picture is taken as its row is chosen,
+    with axHelp out of the way, so a menu that was open is gone from it.
   - axHelp reads the text in the picture on this computer, and cannot tell what the picture shows. Pictures are not kept
     (the maintainer, 2027-01-01).
   - Each window of axKit covers what it holds as private before axHelp gets its picture (the maintainer, 2027-01-01). A
@@ -67,7 +69,9 @@ what is built next.
 - **What goes** (the maintainer, 2027-01-01): the talk with Claude, general questions, and work on the user's files or
   computer. Choosing the model, keeping it ready in the background, the working folder, the guides folder, ending Claude,
   the working music and Interrupt. The last twenty pictures, and opening the last one in axRead. The Quit command; the
-  key can be switched off in axSettings. Shift+F1 in every window.
+  key can be switched off in axSettings. Claude's answers on Shift+F1 in every window.
+- **A window's own axHelp** comes after this app, a form that acts in that window alone, under its permissions. Its key is
+  Shift+F1 (the maintainer, 2027-01-01).
 - **Built-in workflows**, all five (the maintainer, 2027-01-01):
   1. Ask axHelp how to do something.
   2. Ask about the window you are in.

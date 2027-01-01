@@ -63,10 +63,10 @@ is what is built next.
   and Archived. Right shows the steps. Ctrl+N makes a workflow. Each step is a form, where the app and the command are
   chosen from lists. Ctrl+R runs it: the user first hears what it will do, and starts on Do not run. Escape stops it, and
   F8 tells how it went. The user's own are encrypted, so they unlock first; the built-in ones can be read without that.
-- **Ctrl+Shift+Slash**, from any program, opens a search over the user's own workflows, with the built-in ones in it too
+- **Ctrl+Shift+Comma**, from any program, opens a search over the user's own workflows, with the built-in ones in it too
   (the maintainer, 2027-01-01). Enter says what the workflow does, then runs it; it asks first, as Ctrl+R does,
   unless Run without asking is on (the assistant's reading). While axWorkflow is locked, the master
-  password is asked first.
+  password is asked first. Shift+Enter gives the workflow the selected text, where it asks for a word.
 - **Where it runs** (the maintainer, 2027-01-01): in the user's real windows, behind them. Windows that a workflow opened
   stay open.
 - **Eight kinds of step** (the maintainer, 2027-01-01): Open an app. Do a command. Check what was said. Wait. Run a command

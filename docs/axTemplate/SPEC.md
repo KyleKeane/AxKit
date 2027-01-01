@@ -31,10 +31,11 @@ Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit
   items.
 - **Leaves it**: the template the user puts in, to the program that was in front.
 - **The hold** (rule 6): the open database is held by its window from opening to closing.
-- **From any program** (the maintainer, 2027-01-01): Ctrl+Shift+Right bracket opens the search, which shows templates and
+- **From any program** (the maintainer, 2027-01-01): Ctrl+Shift+Slash opens the search, which shows templates and
   passwords in one list, and Enter puts the template in. Shift+Enter puts the template around the text that was selected,
-  Ctrl+C copies the template, and Ctrl+Enter does nothing. Ctrl+Shift+Left bracket replaces a short name by its template.
-- **No Insert template in other windows** (the maintainer, 2027-01-01): Ctrl+Shift+Right bracket alone takes the
+  Ctrl+C copies the template, and Ctrl+Enter does nothing. Ctrl+N makes a new template from the selected text.
+  Replacing a short name at once goes, and with it the use of the two brackets and Backslash for templates.
+- **No Insert template in other windows** (the maintainer, 2027-01-01): Ctrl+Shift+Slash alone takes the
   command's place, in axKit's own windows too. No other window has an Insert template command in its menus.
 - **A template is an entry in a database** (the maintainer, 2027-01-01), and nothing stands beside the databases. The
   database that is the default takes a new one when none is open.

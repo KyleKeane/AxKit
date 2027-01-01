@@ -66,10 +66,10 @@ below tell what is built today; where they say otherwise, this list is what is b
   is. Claude Code's conversations show only from folders that were opened in axAI (the assistant's). axAI opens with the
   folder's last conversation (the assistant's).
 - **Clearing**: no program reaches in. The user presses Ctrl+N when Claude says it is time (the maintainer, 2027-01-01).
-- **From any program** (the maintainer, 2027-01-01): Ctrl+Shift+Minus opens the list of conversations. Enter opens one.
+- **From any program** (the maintainer, 2027-01-01): Ctrl+Shift+Apostrophe opens a search over the conversations of all AIs. Enter opens one.
   Shift+Enter opens it and passes on the text that was selected, as in the other lists opened from another program. The
-  text stands in the message field as a quote, and the user sends it (the assistant's). There is no key that
-  sends by itself. The key is tried with NVDA before it is fixed.
+  text stands in the message field as a quote, and the user sends it (the assistant's). Ctrl+N
+  starts a new conversation with it. The encrypted ones show once they are unlocked.
 - **No pictures** (the maintainer, 2027-01-01): no key, command or action takes a screenshot to axAI, and axAI has no
   screenshot command. Screenshots are axHelp's alone (`docs/axHelp/SPEC.md`, "In 7").
 - **The AIs** (the maintainer, 2027-01-01): each has an entry with a name, where it runs, its model and what it may use. At

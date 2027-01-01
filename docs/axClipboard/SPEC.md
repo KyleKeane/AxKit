@@ -29,9 +29,9 @@ Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit
 once more on the bench before the build. The sections below tell what is built today; where they say otherwise, this list
 is what is built next.
 
-- **The whole of it** (the maintainer, 2027-01-01): Ctrl+Shift+Comma, from any program, lists the texts that were copied,
+- **The whole of it** (the maintainer, 2027-01-01): Ctrl+Shift+Right bracket, from any program, lists the texts that were copied,
   the newest first. Typing narrows the list, and the arrows move in it. Enter pastes the text where the user was, and
-  Shift+Enter only copies it. It keeps 200 texts, no pictures and no files. No password of axVault comes here, since none
+  Ctrl+C only copies it. It keeps 200 texts, no pictures and no files. No password of axVault comes here, since none
   ever goes to the clipboard (`docs/axPass/SPEC.md`, "In 7").
 - **No place of axOpen's Tab**: the history opens on its own key alone (the assistant's, told to the maintainer on
   2027-01-01), since axOpen shows only what is known from things that are not encrypted (the maintainer, 2027-01-01;
