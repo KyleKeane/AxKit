@@ -16,43 +16,7 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
 
 ## In 7
 
-Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`.
-
-- **Becomes**: itself, axClipboard. Its global key moves to the one background process of layer c (section 8).
-- **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
-- **Protected or ordinary** (rule 11): protected, closed to every program for good.
-- **Keeps** (rule 7): no file but its settings. The history is in memory alone (CP-D5).
-- **Leaves it**: the text the user pastes, to the program that was in front, at their own Enter.
-- **The hold** (rule 6): nothing to hold; it opens no file.
-
-**The window of release 6.** The maintainer's walk through axClipboard of 2027-01-01, approved and not built; it is heard
-once more on the bench before the build. The sections below tell what is built today; where they say otherwise, this list
-is what is built next.
-
-- **The whole of it** (the maintainer, 2027-01-01): Ctrl+Shift+Right bracket, from any program, lists the texts that were copied,
-  the newest first. Typing narrows the list, and the arrows move in it. Enter pastes the text where the user was, and
-  Ctrl+C only copies it. It keeps 200 texts, no pictures and no files. No password of axVault comes here, since none
-  ever goes to the clipboard (`docs/axPass/SPEC.md`, "In 7").
-- **No place of axOpen's Tab**: the history opens on its own key alone (the assistant's, told to the maintainer on
-  2027-01-01), since axOpen shows only what is known from things that are not encrypted (the maintainer, 2027-01-01;
-  `docs/axOpen/SPEC.md`, "In 7").
-- **Deleting**: Ctrl+Delete deletes the text the user is on. It is the same key in every list (the maintainer,
-  2027-01-01). Plain Delete deletes letters in the field, and Ctrl+Shift+Delete clears the whole history after a question
-  (the maintainer, 2027-01-01). Ctrl+Z brings a deleted text back until the window hides, from memory alone (the
-  maintainer, 2026-12-31; bundle AX-8.20), and says "Restored most recently deleted item" (the maintainer, 2027-01-01).
-- **The word is history**, never recording, in every command and every sentence (the maintainer, 2027-01-01). Ctrl+P
-  pauses the history until the next start, and Options turns it off for good. While it is paused, "History is paused" is
-  said after the first row each time the window opens (the maintainer, 2027-01-01).
-- **When a text was copied**: F8 says it, above the whole text. F7 reads the text alone (the maintainer, 2027-01-01).
-- **F9** says how many texts there are, and whether the history is on, paused or off (the assistant's).
-- **The title** says "Permissions: <mode>", as every window's does (the maintainer, 2026-12-31; bundle AX-9.6).
-- **The list of notifications** (Shift+F12) never holds a word of a copied text (the assistant's).
-- **The menus** keep the strict order of the groups (the maintainer, 2027-01-01). This window has Hide in place of Exit, so
-  Hide is the last line of Session (the assistant's reading).
-- **What goes** (the maintainer, 2027-01-01): the Quit command, and changing the hotkey here, which is done in axSettings.
-- **Built-in workflows**, both (the maintainer, 2027-01-01):
-  1. Paste something you copied earlier.
-  2. Keep something out of the clipboard history.
+What was decided for release 6 is in `docs/axKit/apps-of-6/axClipboard.md`.
 
 ## 2. Goals and non-goals
 

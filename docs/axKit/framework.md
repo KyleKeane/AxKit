@@ -364,7 +364,7 @@ built with its step of `plan.md`; until then everything above stands as built.
    stands is SPEC AX-7.2, "Decided and not built".
 2. **Every New of a thing with properties opens a form** (his words: "every app that creates a new thing that
    has any properties that can be set should open a form"), as a new chat's does. A new item of axList is typed in
-   place since 2026-12-31 (`docs/axList/SPEC.md`, "In 7").
+   place since 2026-12-31 (`docs/axKit/apps-of-6/axList.md`).
 3. **Session is the window and its access; the contents commands are in Actions.** No menu is added to the bar
    (SPEC AX-9.1).
 4. **A list gone out of date stays still and says so** with one short sound, the double tick (the maintainer's

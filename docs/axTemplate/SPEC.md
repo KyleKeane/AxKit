@@ -21,33 +21,7 @@ answer to a key.
 
 ## In 7
 
-Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`.
-
-- **Becomes**: axVault, joined with axPass at layer e of phase 3, in release 6 (section 9). The whole window, as the
-  maintainer walked through it on 2027-01-01, is in `docs/axPass/SPEC.md`, "In 7"; here is what is the templates' alone.
-- **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
-- **Protected or ordinary** (rule 11): ordinary until it joins; then protected, closed to every program for good.
-- **Keeps** (rule 7): the templates, in databases of one file each, plain or encrypted, in place of today's folder of
-  items.
-- **Leaves it**: the template the user puts in, to the program that was in front.
-- **The hold** (rule 6): the open database is held by its window from opening to closing.
-- **From any program** (the maintainer, 2027-01-01): Ctrl+Shift+Slash opens the search, which shows templates and
-  passwords in one list, and Enter puts the template in. Shift+Enter puts the template around the text that was selected,
-  Ctrl+C copies the template, and Ctrl+Enter does nothing. Ctrl+N makes a new template from the selected text.
-  Replacing a short name at once goes, and with it the use of the two brackets and Backslash for templates.
-- **No Insert template in other windows** (the maintainer, 2027-01-01): Ctrl+Shift+Slash alone takes the
-  command's place, in axKit's own windows too. No other window has an Insert template command in its menus.
-- **A template is an entry in a database** (the maintainer, 2027-01-01), and nothing stands beside the databases. The
-  database that is the default takes a new one when none is open.
-- **Template is a ready-made kind** of the switches that every field in axVault has (the maintainer, 2027-01-01). It differs
-  from a password in what is allowed: a template may be copied.
-- **What a row says** is set in each database (the maintainer, 2027-01-01). As planned at first, a template says its title
-  and how many lines it has.
-- **In axEdit** the commands that insert a link, a table, a code block or a template go; axVault's templates take their
-  place (the maintainer, 2027-01-01).
-- **The title** says "Permissions: <mode>", as every window's does (the maintainer, 2026-12-31; bundle AX-9.6).
-- **Built-in workflows** that are the templates', three of axVault's nine (the maintainer, 2027-01-01): Write a template
-  with a place for the caret. Put a template into what you are writing. Have a short name replaced by a whole text.
+What was decided for release 6 is in `docs/axKit/apps-of-6/axVault.md`.
 
 ## 2. Goals and non-goals
 

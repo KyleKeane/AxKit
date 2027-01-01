@@ -18,59 +18,7 @@ taskbar. It works entirely offline (bundle G6).
 
 ## In 7
 
-Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`.
-
-- **Becomes**: itself, axOpen. The recent files and the recent folders come after release 6 (the maintainer, 2027-01-01),
-  each its own list. A bare `AxKit.exe` opens axOpen (the assistant's recommendation, the maintainer's to change).
-- **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
-- **Protected or ordinary** (rule 11): ordinary.
-- **Keeps** (rule 7): no database; its keys are in its settings.
-- **Leaves it**: the program, file or folder the user picks, handed to Windows to open; a list, a conversation or a
-  built-in workflow, to the app it belongs to.
-- **The hold** (rule 6): nothing to hold; it opens no file to edit.
-
-**The window of release 6.** The maintainer's walk through axOpen of 2027-01-01, approved and not built; it is heard once
-more on the bench before the build. The sections below tell what is built today; where they say otherwise, this list is
-what is built next.
-
-- **The whole of it** (the maintainer, 2027-01-01): Ctrl+Shift+Space, from any program, opens a search over all the
-  programs, with a line that was selected already in the field. Typing says the best match and how many there are, and
-  the programs started most come first. The arrows move through them while the focus stays in the field. Enter opens the
-  program, and Ctrl+Shift+Enter opens it as administrator. F8 says what a program is and where its file is, F5 reads the
-  list of programs again, and Escape goes back to where the user was. axKit's apps are in the same list and say so.
-- **Tab in the search field** goes from one search to the next, and round (the maintainer, 2027-01-01):
-  1. Programs, where it starts.
-  2. Folders, which are axFile's bookmarks.
-  3. Lists, the names of axList's lists.
-  4. Conversations, those of all AIs in one search.
-  5. Workflows, those built into axKit alone, found by their words. The user's own never show here.
-- **What may be a place of Tab** (the maintainer, 2027-01-01): only what is known from things that are not encrypted. More
-  places may come where they fit.
-- **What stays out of Tab**: axVault and axClipboard, which have their own keys from any program (the assistant's, told to
-  the maintainer on 2027-01-01). The user's own workflows are on Ctrl+Shift+Comma, which is axWorkflow's (the maintainer,
-  2027-01-01; `docs/axWorkflow/SPEC.md`, "In 7").
-- **Nothing new is made here** (the maintainer, 2027-01-01): no row among the existing things makes one. axOpen opens the
-  app, and the user goes on there; or a workflow does it, as for a new conversation.
-- **What was typed comes along** with Tab to the next place (the maintainer, 2027-01-01).
-- **Encrypted conversations do not appear** here, and no row stands for them (the maintainer, 2027-01-01).
-- **Each place is the window of its own app**, in a process of its own, shown where the last one was (the assistant's, told
-  to the maintainer on 2027-01-01): axOpen never holds a title of a conversation, since axAI is a protected app and axOpen
-  is not. That the change is quick, and that NVDA reads nothing extra, is tried on the bench first.
-- **Not settled**: whether an encrypted list's name can be known without the password. Until it is, such a list stays out.
-- **Show in axFile** is Ctrl+E, as in axList and axSettings. Ctrl+O has no use here any more (the maintainer, 2027-01-01).
-- **Two programs with the same name**: the row says the name, then the folder, only when two are alike (the maintainer,
-  2027-01-01). Any other row is the name alone, but that an app of axKit says it is one.
-- **F9** says how many programs there are or how many were found, when the list was read, and whether programs may ask
-  this window (the assistant's).
-- **The title** says "Permissions: <mode>", as every window's does (the maintainer, 2026-12-31; bundle AX-9.6).
-- **The menus** keep the strict order of the groups (the maintainer, 2027-01-01). This window has Hide in place of Exit, so
-  Hide is the last line of Session (the assistant's reading).
-- **What goes** (the maintainer, 2027-01-01): the setting that turns off the spoken first match; changing the hotkey here,
-  which is done in axSettings; and the spoken warning of an automation key, which is axWorkflow's.
-- **Built-in workflows**, all three (the maintainer, 2027-01-01):
-  1. Open any program from anywhere.
-  2. Go to another app of axKit.
-  3. Show where a program is on the disk.
+What was decided for release 6 is in `docs/axKit/apps-of-6/axOpen.md`.
 
 ## 2. Goals and non-goals
 

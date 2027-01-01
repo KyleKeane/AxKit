@@ -23,30 +23,7 @@ with Enter; a prompt is filled and fetched like a tool.
 
 ## In 7
 
-Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`. The whole window of axAI,
-as the maintainer walked through it on 2027-01-01, is in `docs/axChatCloud/SPEC.md`, "In 7"; here is what is the MCP
-servers' alone.
-
-- **Becomes**: two one-page forms of axAI, with axChatCloud and axChatLocal, at layer e of phase 3, in release 6. One form
-  installs the MCP servers, turns them on and off and removes them; one form for each AI, a named entry, gives it Closed,
-  Ask, Read or Read and control over axKit's own tools, and Closed, Ask or Allowed over each server made by others. A
-  question about a tool starts on No, then this once, this conversation, always. It is redesigned from the ground, with
-  no MCP editor and no form nested in a form.
-- **Local or connected** (rules 1 and 3): connected, as all of axAI is. A server is an outside program that acts on its
-  own terms.
-- **Protected or ordinary** (rule 11): protected, closed to every program for good.
-- **Keeps** (rules 7 and 9): the list of servers, inside axAI's own encrypted file, the shared list with axList's keys,
-  sections and filters. It is not a list of axList's, where a program the user allows may change an item: a server's
-  entry holds the command that starts it (the maintainer, 2026-12-31). Every MCP tool is one row of the same shape.
-- **Leaves it**: a tool's arguments, to the server the user or a model calls.
-- **The hold** (rule 6): the list of servers is held by axAI's window, and no program changes it.
-- **What stays** (the maintainer, 2027-01-01): the user adds a server, and tries its tools by hand.
-- **What goes** (the maintainer, 2027-01-01): this window; a server's resources and its prompts; the raw text; and the list
-  of the servers Claude Code already has.
-- **At first nothing is allowed** (the maintainer, 2027-01-01): an AI gets no server and none of axKit's own tools until the
-  user gives them in that AI's entry.
-- **Built-in workflows** that are the servers' and the tools', two of axAI's ten (the maintainer, 2027-01-01): Add an MCP
-  server and try one of its tools. Choose what each AI may use.
+What was decided for release 6 is in `docs/axKit/apps-of-6/axAI.md`.
 
 ## 2. Goals and non-goals
 

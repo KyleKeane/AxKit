@@ -28,60 +28,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
 
 ## In 7
 
-Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`.
-
-- **Becomes**: itself, axTerminal, and the one place where a command runs, from release 6 on. Every command of a workflow
-  comes here through one function, where it is flagged, asked and stopped by the switches (`docs/axWorkflow/SPEC.md`,
-  "In 7").
-- **Local or connected** (rules 1, 2 and 8): connected, since the shell's commands reach what they reach, on their own
-  terms. With the network switch off, a command from a workflow is refused; a program the user runs here can still
-  reach the network, and axKit says so as the switch is turned off. Its update and report requests move to axNetwork
-  (rule 1's table).
-- **The keys it keeps back**: F12 opens what waits for an answer, in every window, and here over a full-screen program too,
-  which no longer gets it (the maintainer, 2026-12-31; the key, 2027-01-01). Shift+F12, the list of notifications, is
-  kept back with it (the assistant's). F6 goes to the full-screen program again (the assistant's reading).
-- **Protected or ordinary** (rule 11): ordinary.
-- **Keeps** (rule 7): no database; its settings alone.
-- **Leaves it**: the command, to the shell; what the command sends is that program's own.
-- **The hold** (rule 6): nothing to hold; it opens no file.
-
-**The window of release 6.** The maintainer's walk through axTerminal of 2027-01-01, approved and not built; it is heard
-once more on the bench before the build. The sections below tell what is built today; where they say otherwise, this list
-is what is built next.
-
-- **The whole of it** (the maintainer, 2027-01-01): the window opens in the command field, in the folder used last. Enter
-  sends the command. In the text, Y goes to the commands and R to their output, and Escape goes back to the field.
-  Ctrl+Up brings back the command before, and Alt+Down lists them all. Ctrl+I interrupts. A program that fills the screen
-  gets the keys; Ctrl+Space lets the user read it, and the same key gives the keys back. F8 tells the folder, the shell
-  and what runs. Ctrl+Shift+Delete clears, and Ctrl+Z brings back what was cleared.
-- **A line sent while a command runs** is refused (the maintainer, 2027-01-01): "Still running" is said, and the text stays
-  in the field. An answer to a program that asks goes through. A menu command sends the line to the running program, for
-  one that wants input without asking (the assistant's).
-- **Done or Failed** comes before the output, with a switch for the word (the maintainer, 2026-11-22; kept).
-- **A program that asks** is told with its question, and Say when a program asks turns that off (kept).
-- **The first start of each shell** is asked about (kept).
-- **A command that ends while the user is elsewhere** stands in the list of notifications, every one, with the command,
-  Done or Failed, and the time (the maintainer, 2027-01-01). A line sent without being recorded, and an answer typed into
-  a program, never stand there: the row then says "A command", with its end and its time (the assistant's).
-- **The time of a command** (the maintainer, 2027-01-01): Time stamps stays as an option, off at first. F8 says when the
-  last command began and how long it took.
-- **Lines**: Ctrl+G goes to a line and Ctrl+Shift+G says the line number, in the text and in the field. While a program
-  fills the screen these keys are the program's (the assistant's).
-- **F9** says, in this order: the folder's short name; whether the shell is ready, works or asks, with the command; the
-  last exit code when it is not 0; how many wait; the shell; whether programs may ask this window; and the folder's full
-  path last (the assistant's).
-- **The title** ends in the current folder's full path, as the maintainer asked on 2026-11-26, with only the shell's name
-  after it, as AT-2.3 says. It also says "Permissions: <mode>", as every window's does (the maintainer, 2026-12-31;
-  bundle AX-9.6).
-- **The menus** keep the strict order of the groups, in Shell too, with Exit always last (the maintainer, 2027-01-01).
-- **What goes** (the maintainer, 2027-01-01): Enter on a line of the text no longer puts it into the command field, and
-  Ctrl+Space does nothing in the command field.
-- **Built-in workflows**, all five (the maintainer, 2027-01-01):
-  1. Run a command and read what it said.
-  2. Use an earlier command again.
-  3. Answer a program, stop it, or keep a line out of the record.
-  4. Work in another shell.
-  5. Use a program that fills the screen.
+What was decided for release 6 is in `docs/axKit/apps-of-6/axTerminal.md`.
 
 ## 2. Goals and non-goals
 

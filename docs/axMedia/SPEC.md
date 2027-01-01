@@ -22,15 +22,7 @@ top of the window. It works entirely offline (bundle G6).
 
 ## In 7
 
-Decided 2026-12-31, not built. The rules are those of `docs/axKit/apps-of-7.md`.
-
-- **Becomes**: the player inside axFile, at layer e of phase 3, in release 6. The folder list plays, and the folder is the
-  playlist (`docs/axFile/SPEC.md`, "In 7"). axMedia's own list, its queue and its window go.
-- **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
-- **Protected or ordinary** (rule 11): ordinary.
-- **Keeps** (rule 7): nothing but settings.
-- **Leaves it**: nothing.
-- **The hold** (rule 6): it reads a file to play it and holds none.
+What was decided for release 6 is in `docs/axKit/apps-of-6/axFile.md`.
 
 ## 2. Goals and non-goals
 

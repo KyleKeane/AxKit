@@ -1,0 +1,145 @@
+# axList
+
+What was decided for axList, the app of release 6 for lists. Decided 2026-12-31 and 2027-01-01, not built. A line without
+a name is the maintainer's decision of 2026-12-31; any other says whose it is or its day. "(As today's axList does)" marks
+what stays as it is, written out here. The rules are those of `docs/axKit/apps-of-7.md`, and the keys of the pieces are
+`docs/axKit/pieces.md`'s, "List" and "Navigator". The window was walked through in words on both days, and is heard once
+more on the bench before the build.
+
+## What it is
+
+- **Takes the place of** today's axList, with sections inside a list. An action that runs a program, or puts a command into
+  axTerminal, names a workflow of axWorkflow and holds no command of its own. The actions that set a field, move the item
+  or open something stay in the list.
+- **Local or connected** (rule 1): local. The update and report requests are axNetwork's.
+- **Protected or ordinary** (rule 11): ordinary. A window with an encrypted list unlocked is closed to programs whole.
+- **Keeps** (rule 7): each list in one file, a zip of its items, plain or encrypted, with an extension of axList's own, kept
+  in the folder the user chose, its archived items in it. A list is never a folder.
+- **Leaves it**: the name of a workflow and the item's values, to axWorkflow; a link in an item, to the browser, at the
+  user's own key (the assistant's recommendation, the maintainer's to change).
+- **The hold** (rule 6): the whole list is held from opening to closing. The item the user is on changes only by the
+  window's own commands, each heard. While it has unsaved edits a program's change of it is refused, so that the program
+  may try again after the save. Any other item changes at once, under the window's permission: said, logged and taken back
+  by Ctrl+Z. Of two axList windows on the same list the second is read-only and offers to go to the first.
+- **Everything starts fresh** (bundle AX-5.14): no older list or folder is read or converted, and none is deleted. The
+  development list alone moves, by the tools.
+
+## Encrypted lists
+
+- **A list is encrypted or it is not**, and an encrypted one is locked or unlocked. No item has a state of its own: an item
+  that needs the password is moved to an encrypted list (the maintainer, 2026-12-25).
+- **Programs** have the full API on the plain lists. An encrypted list is invisible to them: no name, no count. While one is
+  unlocked in a window, that window is closed to programs whole, and a second window on plain lists keeps answering (the
+  maintainer, 2026-12-25).
+- **The master password** is asked only after the user's own key, in the bundle's one form (`docs/axKit/pieces.md`,
+  "Unlocking"). A window with an unlocked list is said to be in use (the maintainer, 2026-12-25).
+- **A new list** is plain at first. A setting of axList changes that, and the form for a new list shows the choice.
+- **The commands** New, Add from elsewhere, Remove from the list, Encrypt, Remove encryption, Lock and Export a copy stand
+  in Actions, under the names every app uses (the maintainer, 2026-12-25).
+
+## The window
+
+- **The list is all there is.** There is no detail pane. F8 reads an item's details as information, and Enter opens its
+  form, where Ctrl+Enter saves and Escape drops the changes. Ctrl+Tab plays the edge sound.
+- **The start** is the list used last, on the row that was left. Left goes to the lists, in sections of the user's own of
+  one level, and Right goes into a list.
+- **Sections** have one level, inside a list and among the lists. Typing jumps by name. Ctrl+Shift+Up and Ctrl+Shift+Down
+  go to the section before or after.
+- **The headings above the lists** are Your lists, Gathered and Archived lists, in this order at first. The user changes the
+  order in the moment (the maintainer, 2027-01-01): Alt+Shift+Up and Alt+Shift+Down move these headings as they move a
+  section. axList remembers the order, Archived lists stays last, and there is no setting for it (the assistant's).
+- **The title** ends in the list's full path (the maintainer, 2026-11-26), and says "Permissions: <mode>", as every
+  window's does (bundle AX-9.6).
+- **The menus** keep the strict order of the groups, with Exit always last (the maintainer, 2027-01-01). In Actions, New
+  item is the first row. Context on an item has Open first and Done second, as its main action, and it has Move, Read and
+  Edit as submenus (the maintainer, 2026-12-24).
+
+## What is said
+
+- **What a row says** is set in each list (the maintainer, 2027-01-01): the field "Type what a row says" in Settings of this
+  list. It holds names of fields with commas, at first "title, state, due". Any field of the list can be named, in the
+  order it is heard, but the title always comes first. A value that is empty is left out. A name that is no field of the
+  list is refused at the save, and the message names it. The row shows the same words as are spoken. F8 on the list reads
+  which names it has.
+- **What is said as a list opens** is set in each list too (the maintainer, 2027-01-01): one line, after the row, when
+  something is due. The form of the setting is the assistant's: the field "Type what is said as the list opens" in
+  Settings of this list, names with commas, at first "overdue, today". It also takes "next 7 days", and "late" in a list
+  with estimates. Left empty, nothing is said. A name that is not known is refused at the save, and the message names it.
+  What counts nothing is left out.
+
+## Making, moving and deleting
+
+- **Ctrl+N** types a new item in place. **Ctrl+Enter** marks one done. **Space** selects.
+- **Where a new item lands** is a setting of each list, at the top or at the bottom, and the bottom at first (the
+  maintainer's ask; as today's axList does).
+- **Ctrl+Shift+N** makes a new container where the user is: a list among the lists, a section inside a list. It says what it
+  is making (the maintainer, 2027-01-01).
+- **A new simple list** keeps its fields: Done, Start, Due and Estimate, which is the hours of work (the maintainer,
+  2026-12-03; as today's axList does).
+- **Delete archives** without a question, and Ctrl+Z takes it back (bundle AX-8.20). Ctrl+Delete deletes as Delete does, and
+  Clear filter is a menu command beside Filter, with no key (the maintainer, 2027-01-01). An archived item stands in the
+  section Archived of its own list, the last one, shown only while it holds something. There is no Archive folder.
+- **The mark "Ask for the master password before deleting"** can be turned on for a list (the maintainer, 2027-01-01;
+  `axVault.md`).
+- **Ctrl+M** moves an item to a section and **Ctrl+Shift+M** to another list. **Alt+Up and Alt+Down** move the item
+  within its section, and with Shift the whole section.
+- **The review of due items** (Ctrl+D) has four answers and starts on the first: Leave it, Mark it done, Move its date,
+  Raise its priority to High. Mark it done is the maintainer's, 2027-01-01; the order is the assistant's.
+
+## Settings, searches and places
+
+- **Context on a list** holds its settings and Fields and actions: a list of them, with a small form for a field and one for
+  an action. A list is no longer opened as JSON.
+- **A saved search** takes the smart list's place. The user runs a query or a search, and Save as a list in Context keeps
+  it. Delete removes it. To change one, it is run again and saved under the same name. It is never a file to edit, and
+  saved searches are not grouped by their first word: the user puts them into sections with Ctrl+M.
+- **Add a list from elsewhere** takes a list from any folder and remembers it. It takes the place of Top folder, which
+  chose the one folder of lists, and of Recent top folders.
+- **No field is blocked from single operations** here: that is axVault's alone (the maintainer, 2027-01-01).
+
+## From any program
+
+Ctrl+Shift+Period opens a search over the lists, and starts on the one used last (the maintainer, 2027-01-01). Enter opens
+the list. Shift+Enter adds the selected text to it as an item, and the user stays where they were. Ctrl+N opens the form
+for a new item. Ctrl+C only copies.
+
+## What stays
+
+Each of these stays, as today's axList does it, where nothing above says otherwise:
+
+- **Find in every list** (Ctrl+Shift+F): words are typed, and the items that hold all of them are the result.
+- **Queries**: one line of conditions on the fields of the list the user is in (`docs/axKit/item-query.md`).
+- **Filter** shows only the rows whose name holds a text. **Sort** is by the list's own order, by name, by due date, or by
+  order of work.
+- **The review of due items**, above.
+- **The action keys**: Ctrl with 1 to 9, and Ctrl+Shift with 1 to 9, run the action that the list's settings give the key.
+  Ctrl with a number is the action keys alone.
+- **Export**, which is Export a copy, above.
+- **The approval of outside reports**: Approve and Decline on an entry that waits, with a passphrase of its own, and never
+  for a program (`docs/axKit/outside-reports.md`).
+
+## What goes
+
+- Project folders: the folders elsewhere on the disk that are searched for lists. Find in every list stays.
+- The Tags headings, which gather the items by words that start with a symbol, such as # or @.
+- The level jumps Ctrl+1 to Ctrl+3, and with Shift, in the list of lists.
+
+## Built-in workflows
+
+All fifteen (the maintainer, 2027-01-01):
+
+1. Make your first list.
+2. Work in a list day by day.
+3. Catch a task before you forget it.
+4. Put your lists and items in order.
+5. Go through what is due.
+6. Make a list that says when you will finish.
+7. Know whether you will finish in time.
+8. Change many items at once.
+9. Keep a search as a list.
+10. Find things by name, field and word.
+11. Give a list one key for a daily step.
+12. Get back what you deleted, and see what changed.
+13. Work on a list together with an AI. It comes with axAI.
+14. Copy a list to another disk.
+15. Keep a list only you can read. It comes with the encryption.

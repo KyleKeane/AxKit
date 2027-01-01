@@ -194,8 +194,8 @@ that are just like commands").
 - Approved by the maintainer, not yet rows: the nine principles, and seven of the nine tables: apps and windows, keys,
   events, connections, permissions, settings, files.
 - The pieces, the eighth table, have their specification: `pieces.md`.
-- The commands, the ninth, and the screens are approved in words for axRead and axList: "In 7" of
-  `docs/axRead/SPEC.md` and of `docs/axList/SPEC.md`.
+- The commands, the ninth, and the screens are approved in words for axRead and axList: `docs/axKit/apps-of-6/axRead.md`
+  and `docs/axKit/apps-of-6/axList.md`.
 
 *Left*, in this order:
 
@@ -610,7 +610,7 @@ What each keeps and drops is its entry in `apps-of-7.md`. What the plan adds:
 - **axInbox's first form**: one list of the requests of programs that wait for the user, the oldest first (the maintainer,
   2027-01-01), opened from any program by Ctrl+Shift+Left bracket (SPEC AX-8.11). Every answer it may carry ships at once, the grave ones included (statement 74a).
 - **axAI**: axChatCloud, axChatLocal and axMCP in one window, with Add axKit to Claude Code, its one global key
-  (Ctrl+Shift+Apostrophe, its conversations; the maintainer, 2027-01-01, SPEC AX-8.11) and the one page that sets up a local model (`docs/axChatLocal/SPEC.md` section 8; the
+  (Ctrl+Shift+Apostrophe, its conversations; the maintainer, 2027-01-01, SPEC AX-8.11) and the one page that sets up a local model (`docs/axKit/apps-of-6/axAI.md`, "The AIs, and what each may use"; the
   download and the installer of llama.cpp are axNetwork's, and the page points there). The notice that /clear gives while
   background work runs comes for /compact and New session too, with Cancel first.
 - **axWorkflow**: its encrypted databases of workflows, built once, on the protected store, each hidden or discoverable, with
@@ -1104,7 +1104,7 @@ of his statements and answers it rests on; a statement it does not carry in full
     does not change: only his own hands change a database, in its own app's window, while it is unlocked. Nothing
     else reaches it, ever: no tool of axKit Tools, no other app of axKit and no outside program. A field of the
     type password stays hidden from axHelp's text; that is the field's type inside the database, built already
-    (`docs/axPass/SPEC.md` PW-6.2), and no mark he sets.
+    (`docs/axKit/apps-of-6/axVault.md`, "Passwords"), and no mark he sets.
     The password is asked on demand: only after his own key, in the app he is in, at the moment he opens
     something encrypted, and never at an app's start, so every app starts and works without it. No program's
     request brings the question up: a password question that arrives by itself is not axKit's. *Every unlock has a type* (his words of the night of 2026-12-25, decided and not built: "these should be
@@ -1163,7 +1163,7 @@ of his statements and answers it rests on; a statement it does not carry in full
     changed by his hands alone. This is so in axPass and in every app that keeps a database, an ordinary app
     among them (statement 75). The words plain, locked and private as three states of an item, and "public",
     "secret" and a mark on an item or an operation, name nothing; a field of the type password inside a
-    database stays (`docs/axPass/SPEC.md` PW-6.2). What the model gives up, said by the analysis and accepted
+    database stays (`docs/axKit/apps-of-6/axVault.md`, "Passwords"). What the model gives up, said by the analysis and accepted
     with it: a thing every program may read and none may change (for Claude Code to read a stored workflow he
     exports a copy), anything checked while locked, and a key held only briefly.
     A workflow may still be a plain JSON file: such a file runs unlocked and acts only in the windows
@@ -1574,7 +1574,7 @@ from his answers of the evening (statements 76a and 79).
 3. *A New database asks its place every time*, in a form like a new chat's (his words: "ask every time and we
    can use a form like we do for new chats. so every app that creates a new thing that has any properties
    that can be set should open a form"). The general rule is his: every New of a thing with properties opens
-   a form. A new item of a list is typed in place since 2026-12-31 (`docs/axList/SPEC.md`, "In 7"). A database
+   a form. A new item of a list is typed in place since 2026-12-31 (`docs/axKit/apps-of-6/axList.md`). A database
    anywhere is in the app's list by its place; one that is not found is said as missing and is never removed by itself. The assistant's reading, his to change: the form offers the app's own
    folder under Documents\axKit first.
 4. *The shape*: a database is one file, a zip of JSON files, and an encrypted one is that zip sealed whole (the
@@ -1814,7 +1814,7 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   own, axRecent; since 2026-12-30 a list of axOpen that a key of its own opens, `apps-of-7.md`; for 7.0): what was
   opened lately in
   axKit's windows, files and workspaces, found by typing and opened again with Enter. axOpen's search stays a simple
-  list of apps (`docs/axOpen/SPEC.md` AS-D7). To settle in its specification: its
+  list of apps (`docs/axKit/apps-of-6/axOpen.md`). To settle in its specification: its
   key; what a workspace is (a folder of axAI, axTerminal or axFile); whether the list is what was opened
   or what was closed, and how long; that nothing of a protected app is in it. Item: "axRecent: a hotkey window of the recently opened files and workspaces".
 

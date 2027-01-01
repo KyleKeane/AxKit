@@ -19,68 +19,7 @@ agreement (AX-11.4) asked the first time.
 
 ## In 7
 
-Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`.
-
-- **Becomes**: itself, axHelp, rebuilt local in phase 4 with no AI in it (`docs/axKit/local-help.md`). Its Claude Code
-  part goes, and a conversation with Claude is axAI's.
-- **Its window**: a conversation (the maintainer's answer of 2026-12-31): a text that grows with a field under it, where it
-  starts, opened by its key from any program. Escape in the field hides it, and the user is back where they were. When
-  it needs a choice it asks with a question (`docs/axKit/pieces.md`, "Windows"). The window of HE-2.2, a text that names
-  the two hotkeys, goes.
-- **Local or connected** (rules 1 and 4): local. Its update and report requests move to axNetwork (rule 1's table).
-- **Protected or ordinary** (rules 4 and 11): protected. No axKit Tools, no MCP and no API ever reads or controls it. The
-  axHelp app alone holds more than a window's permissions; a window's own axHelp, a later design, never does.
-- **A window closed to it**: axHelp may raise a request there that the user can allow, a grave alert answered by its own
-  gesture (the maintainer, 2027-01-01; bundle AX-11.20). It reaches no protected app (`docs/axKit/local-help.md`, LH-6.2).
-- **A locked list**: axHelp does not read one until it answers about lists (the maintainer, 2027-01-01).
-- **Keeps** (rule 7): nothing past its window; a log of questions is a switch, off at first.
-- **Leaves it**: a request the user sends to axAI, one way, with nothing back; the name of a workflow offered to it, to
-  axWorkflow, which runs it.
-- **The hold** (rule 6): nothing to hold; it opens no file to edit.
-
-**The window of release 6.** The maintainer's walk through axHelp of 2027-01-01, approved and not built; it is heard once
-more on the bench before the build. The sections below tell what is built today; where they say otherwise, this list is
-what is built next.
-
-- **The whole of it** (the maintainer, 2027-01-01): axHelp tells how to do things in axKit. Ctrl+Shift+Semicolon opens it
-  from any program, as a field with a list under it. What the user types is the question, and the first row is Ask, so that
-  Enter asks at once (the assistant's form of the maintainer's idea). Shift+Enter asks with the selected text. The
-  answer comes from axKit's own guides, with the keys as the user has them. axHelp can also do the thing in the window the
-  user came from, and asks first. Where it understood wrong, the user chooses Try another way.
-- **Conversations**: one general conversation, and one for each app (the maintainer, 2026-12-20, and again 2027-01-01).
-- **Screenshots are axHelp's alone** (the maintainer, 2027-01-01). Nothing takes one to axAI.
-  - They have no key of their own: the next rows of that list read the text in a picture of the window the user came from,
-    or of the whole screen, and save the picture (the maintainer, 2027-01-01). The picture is taken as its row is chosen,
-    with axHelp out of the way, so a menu that was open is gone from it.
-- **Workflows in the list** (the maintainer, 2027-01-01): those of a database that is set to be shown here
-  (`docs/axWorkflow/SPEC.md`, "In 7"). The rows under Ask narrow by the words that are typed (the assistant's). A template is
-  made from the selected text in axVault alone.
-  - axHelp reads the text in the picture on this computer, and cannot tell what the picture shows. Pictures are not kept
-    (the maintainer, 2027-01-01).
-  - Each window of axKit covers what it holds as private before axHelp gets its picture (the maintainer, 2027-01-01). A
-    protected app gives none.
-  - Another program's window cannot do that, so axHelp takes it as it is, and it stays on this computer (the assistant's
-    reading).
-- **New** (the maintainer, 2027-01-01): it finds axKit's built-in workflows, and reads them out or runs them. It changes a
-  setting after one question for each. F8 says why it gave this answer, and Ctrl+O opens the page the answer comes from.
-- **Where it finds nothing** it offers to put the question into axAI, and the user sends it there (the maintainer,
-  2027-01-01). The offer is left out until axAI is built (the assistant's).
-- **It is the one that matches what the user means**: the search of workflows in axOpen goes by their words alone (the
-  maintainer, 2027-01-01; `docs/axOpen/SPEC.md`, "In 7").
-- **Enter while something waits for an answer** is refused first and opens it next, as in every app (the maintainer,
-  2027-01-01; `docs/axChatCloud/SPEC.md`, "In 7").
-- **What goes** (the maintainer, 2027-01-01): the talk with Claude, general questions, and work on the user's files or
-  computer. Choosing the model, keeping it ready in the background, the working folder, the guides folder, ending Claude,
-  the working music and Interrupt. The last twenty pictures, and opening the last one in axRead. The Quit command; the
-  key can be switched off in axSettings. Claude's answers on Shift+F1 in every window.
-- **A window's own axHelp** comes after this app, a form that acts in that window alone, under its permissions. Its key is
-  Shift+F1 (the maintainer, 2027-01-01).
-- **Built-in workflows**, all five (the maintainer, 2027-01-01):
-  1. Ask axHelp how to do something.
-  2. Ask about the window you are in.
-  3. Let axHelp do it for you.
-  4. Try again when axHelp got it wrong.
-  5. Find a workflow, read it, or have it run.
+What was decided for release 6 is in `docs/axKit/apps-of-6/axHelp.md`.
 
 ## 2. Goals and non-goals
 

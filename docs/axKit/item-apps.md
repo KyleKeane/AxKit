@@ -15,7 +15,7 @@ axVault with axTemplate, in step 6. No older list is converted: everything start
 
 **The window of release 6, decided the same day, not built**: one list and nothing beside it. The detail pane goes: F8
 reads a row's details, and Enter on an item opens its form, where Ctrl+Enter saves and Escape drops the changes. Its
-keys are `docs/axKit/pieces.md`, "Windows", Navigator; axList's are "In 7" of `docs/axList/SPEC.md`. What sections 1, 2,
+keys are `docs/axKit/pieces.md`, "Windows", Navigator; axList's are in `docs/axKit/apps-of-6/axList.md`. What sections 1, 2,
 3 and 5 say of a detail pane is today's window. Deleting is one rule for every app (SPEC AX-8.20).
 
 ## 1. Summary
@@ -276,7 +276,7 @@ both apps in the same commit.
   2026-10-24: "delete could just remove them and add them into an archive"). The Recycle Bin was the first draft;
   the archive is a list like the others, read by ear and by axFile, with no shell call behind it. Decided 2026-12-31,
   not built: a deleted item goes to the section Archived, the last of its own list, and there is no Archive list
-  (`docs/axList/SPEC.md`, "In 7"; SPEC AX-8.20).
+  (`docs/axKit/apps-of-6/axList.md`; SPEC AX-8.20).
 - **IA-D5 Built once, shared on the second use** (bundle rule 4). axList is built first with the window and the format
   in its own projects. When axPass is built, the window, the field editors and the format move unchanged to
   `AxKit.Core` and `AxKit.Forms`, one piece per commit, and the two apps keep only what section 6 lists.

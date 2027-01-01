@@ -18,13 +18,14 @@ session, builder, writer and reader works from these, and never from memory or a
 1. `src/AxKit.Core/Contracts`: the tables, as rows in code. Code names a row and never repeats it.
 2. `pieces.md`: what each piece does, each key in it and what is heard.
 3. `apps-of-7.md`: the apps, and the rules every app keeps.
-4. The section "In 7" of each app's `SPEC.md`: what was decided for that app.
+4. `apps-of-6/<app>.md`, one page for each app of release 6: what was decided for that app. An app that takes the place
+   of several of today's has all of theirs in its one page.
 5. `SPEC.md` of the bundle, where it says "decided, not built", and `framework.md`.
 6. `plan.md`, "The seven steps": the order of the work.
 
 How they are read:
 
-- The rest of an app's `SPEC.md`, its user guide and its notes tell what is built today. Where they say otherwise than
+- An app's `SPEC.md`, its user guide and its notes tell what is built today. Where they say otherwise than
   the canon, they are right about today's app and the canon is right about what is built next.
 - Where two places of the canon disagree, nobody picks one: a builder takes the stricter, says so in its report, and the
   coordinator asks the maintainer. The later answer of the maintainer wins, and every place is then brought to it.

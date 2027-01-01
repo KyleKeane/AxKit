@@ -16,42 +16,7 @@ of the lines `1920*1080*4 = 8294400`, read as the conversation in axChatCloud an
 
 ## In 7
 
-Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`.
-
-- **Becomes**: no app of its own. axCalc is retired at layer e of phase 3, in release 6, once axUtilities has Calculate,
-  its one helper in release 6 (the maintainer, 2027-01-01). Calculate is simple arithmetic and nothing more; the other
-  functions of axCalc go with axCalc. A utility is a value in and a value out, touching no file, window, program, network
-  or AI. A utility of the user's own is a recipe of building blocks that axKit provides, data and never code. A workflow
-  or an AI that calls a utility gains no power by it.
-- **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
-- **Protected or ordinary** (rule 11): ordinary.
-- **Keeps** (rule 7): nothing. The answers are always forgotten when the window closes, and the switch that keeps them goes
-  (the maintainer, 2027-01-01). Until axCalc is retired it keeps what AC-9.1 says.
-- **Leaves it**: an answer the user copies, to the clipboard.
-- **The hold** (rule 6): nothing to hold; it opens no file.
-
-**Calculate in axUtilities, release 6.** The maintainer's walk through axUtilities of 2027-01-01, approved and not built;
-it is heard once more on the bench before the build. Calculate is a simple placeholder, something to test the tooling
-with (the maintainer, 2027-01-01). The sections below tell what is built today; where they say otherwise, this list is
-what is built next.
-
-- **Where it opens**: in the list of helpers, on Calculate, not in the field (the maintainer, 2027-01-01). Enter opens the
-  box.
-- **What it works out**: plus, minus, times, divided, brackets and percent (the maintainer, 2027-01-01). There are no
-  names, no functions, no angles, no powers and no hexadecimal, binary or octal.
-- **The answer** is said and stands in the field, selected: a number starts anew, and a sign goes on from it. The box
-  stays open, and Escape closes it. A mistake is said in words, and what was typed is still there (the maintainer,
-  2027-01-01).
-- **Answers**, below Calculate, lists each sum with its answer, the newest first. Enter puts one back in the box, and
-  Ctrl+C copies an answer (the maintainer, 2027-01-01).
-- **The marks of a utility** (the maintainer, 2027-01-01): each utility is marked with how it can be reached, which is the
-  API, the MCP or a hotkey. Every utility with a mark is listed in one managed place by itself. Where that place is, and
-  which marks Calculate has, is not settled. A hotkey of the user's own for a utility is not in release 6.
-- **F9** says the last answer, how many answers there are, and whether programs may ask this window (the assistant's).
-- **The title** says "Permissions: <mode>", as every window's does (the maintainer, 2026-12-31; bundle AX-9.6).
-- **The menus** keep the strict order of the groups, with Exit always last (the maintainer, 2027-01-01). The app has no
-  setting of its own.
-- **Built-in workflow**, one (the maintainer, 2027-01-01): Work something out.
+What was decided for release 6 is in `docs/axKit/apps-of-6/axUtilities.md`.
 
 ## 2. Goals and non-goals
 

@@ -322,7 +322,7 @@ are for reading: the user does the steps.
     archived item in the section Archived of its own list.
   - Ctrl+Shift+Period from any program opens a search over the lists, on the list used last: Shift+Enter adds the selected
     text to a list as an item, and Ctrl+N opens the form of a new item with it (the maintainer, 2027-01-01).
-  - Built-in workflows: fifteen, by name in `docs/axList/SPEC.md`, "In 7".
+  - Built-in workflows: fifteen, by name in `docs/axKit/apps-of-6/axList.md`.
   - From the codebase: axList (`src/AxList`, the item window), renamed from axTask.
 - **M, axMail**: mail and messages from people
   - Core features: mail read and written; later messaging services, as each allows a client of one's own; every
@@ -362,7 +362,7 @@ are for reading: the user does the steps.
   - Core features: the text of a file and nothing beside it, read-only, with the jump letters of every text,
     over a copy whose time it says (rule 6), a change of the file told unless a setting turns that off; the text taken out of a zip, a PDF, a Word document or a picture (the
     extraction tool).
-  - Built-in workflows: six, by name in `docs/axRead/SPEC.md`, "In 7".
+  - Built-in workflows: six, by name in `docs/axKit/apps-of-6/axRead.md`.
   - From the codebase: axRead (`src/AxRead`, the text editor shell), renamed from axPreview.
 - **S, axSettings**: every setting in one place
   - Its first form, in 6: the forms of Settings and Permissions, and the encrypted record of the permissions and the

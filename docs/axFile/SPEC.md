@@ -25,58 +25,7 @@ folder of the file or project in hand, and sends back. It works entirely offline
 
 ## In 7
 
-Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`.
-
-- **Becomes**: itself, axFile, with axMedia's player at layer e of phase 3, in release 6. The folder list itself plays: a
-  play key on the file in focus, the folder plays on as its playlist, play keys only where none of axFile's are, and a
-  short status of what plays. In 7, zip and unzip (AF-4.12) move to axZip.
-- **What opens here**: a folder opened with axKit and no app named, and a sound or video file (the maintainer's answer of
-  2026-12-31; bundle AX-1.2).
-- **Its window**: the address field above and the folder list, both always there, as AF-2.1 says (the maintainer,
-  2027-01-01: "i want to keep the address bar always visible"; 2026-12-20 the same, AF-D1). Ctrl+Tab goes between them.
-  Alt+D and Ctrl+O go to the field. Enter on a folder's full path does as Enter on that folder in the list: it goes in,
-  on the first item (the maintainer, 2027-01-01). What else AF-3.3 says of the field stays (the assistant's). Start in
-  (AF-2.1a) stays (the maintainer, 2027-01-01). Ctrl+Space stays the bookmark.
-- **A new file** (the maintainer, 2027-01-01): Ctrl+T makes a new Markdown file. There is no command for a new text file.
-  New JSON file stands in the menu with no key. A text file that exists is shown and opened as before (the assistant's).
-  Ctrl+Shift+N makes a folder and says what it is making (the maintainer, 2027-01-01).
-- **The list follows its folder** by itself (the maintainer, 2026-12-18 and again 2027-01-01): what another program adds or
-  removes appears without F5, the row the user is on is kept, and one short line says it, such as "Folder changed, 2 new",
-  as the watch of AF-3.4 does today.
-- **The title** says "Permissions: <mode>", as every window's does (the maintainer, 2026-12-31; bundle AX-9.6).
-- **Context** keeps its two axKit submenus, Open with axKit apps and Open with axKit access layers (the maintainer,
-  2026-11-23 and 2026-12-24), and has Send to (the maintainer, 2026-12-24).
-- **Ctrl+M** moves the entry, or the selected ones, to a folder chosen in a folder picker: the key means Move in every list
-  whose rows can be moved (the maintainer, 2027-01-01). Ctrl+X and Ctrl+V stay.
-- **The playing keys** (the maintainer's walk, 2027-01-01): Enter plays the file and then the rest of the folder, Ctrl+P
-  pauses and goes on, Ctrl+Right and Ctrl+Left skip 15 seconds, Ctrl+Shift+Right and Ctrl+Shift+Left go to the next and
-  the previous file, Ctrl+U is faster and Ctrl+Shift+U slower. In the address field the arrows with Ctrl stay the
-  field's own.
-- **What a row says** is one setting for all of axFile (the maintainer, 2027-01-01): names with commas, from name, state,
-  kind, size and date, at first "name, state, kind". The name always comes first.
-- **Built-in workflows**, all ten (the maintainer, 2027-01-01):
-  1. Find your way through your folders.
-  2. Go straight to a folder and keep it as a bookmark.
-  3. Find one file among many.
-  4. Put files into a new folder.
-  5. Delete and bring back.
-  6. Pack into a zip and unpack it.
-  7. Listen to a folder.
-  8. Open files in a program of your own.
-  9. Copy files to a stick and take it out.
-  10. Read a file, then change it.
-- **Deleting** (bundle AX-8.20): Delete no longer asks where the Recycle Bin takes the entry; Ctrl+Z brings it back. It
-  asks, starting on No, where the entry would be deleted for good or may be (AF-4.3's other three answers), and so does
-  an undo that would delete for good (AF-4.14). A bookmark removed comes back with Ctrl+Z
-  too (the assistant's reading of the rule). Ctrl+Delete deletes as Delete does, by the same rules, and Clear filter is a
-  menu command beside Filter, with no key (the maintainer, 2027-01-01).
-- **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
-- **Protected or ordinary** (rule 11): ordinary.
-- **Keeps** (rule 7): no database; its bookmarks and its Open with programs are in its settings.
-- **Leaves it**: a file the user opens, handed to Windows or to another app; a page of the Help menu, to the browser. A
-  script of the user's own among the Open with programs (AF-4.11) becomes a workflow that takes the file, since axWorkflow
-  alone runs scripts.
-- **The hold** (rule 6): it opens no file to edit and holds none. A file that another window holds is that window's.
+What was decided for release 6 is in `docs/axKit/apps-of-6/axFile.md`.
 
 ## 2. Goals and non-goals
 

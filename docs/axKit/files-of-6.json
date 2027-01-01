@@ -10,7 +10,7 @@
   ],
   "lines": [
 
-    { "part": "axKit", "fate": "new", "paths": ["docs/axKit/pieces.md", "docs/axKit/pieces-measured.md", "docs/axKit/apps-of-7.md"] },
+    { "part": "axKit", "fate": "new", "paths": ["docs/axKit/pieces.md", "docs/axKit/pieces-measured.md", "docs/axKit/apps-of-7.md", "docs/axKit/apps-of-6/"] },
     { "part": "development", "fate": "new", "paths": ["docs/axKit/boilerplate-repository.md", "docs/axKit/standalone-axchatcloud.md"],
       "then": "step 7: each goes once what it describes is made" },
     { "part": "axKit", "fate": "new", "paths": ["src/AxKit.Core/Contracts/", "tests/AxKit.Tests/Contracts/"] },
@@ -113,7 +113,7 @@
       "then": "step 3: Reference.cs loses its two lines on the AI help; step 4: its steps are typed by piece; step 5: it reads commands, keys and apps from their rows",
       "paths": ["src/AxWorkflow.Core/", "src/AxKit.Core/AutomationEnvironment.cs", "tests/AxKit.Tests/AutomationEnvironmentTests.cs"] },
 
-    { "part": "axKit", "fate": "going", "step": 3, "next": "axWorkflow, over the settings store and the rows of files", "source": ["axWorkflow"],
+    { "part": "axKit", "fate": "going", "step": 3, "next": "axWorkflow, over the settings store and the rows of files; what was decided for it stands in docs/axKit/apps-of-6/axWorkflow.md", "source": ["axWorkflow"],
       "paths": ["src/AxWorkflow/", "src/AxWorkflow.Core/AutomateSettings.cs", "src/AxWorkflow.Core/QuestionWait.cs", "src/AxWorkflow.Core/RunSentences.cs", "src/AxWorkflow.Core/WorkflowFolder.cs", "docs/axWorkflow/", "tests/AxWorkflow.Tests/WorkflowSettingsQuestionTests.cs"] },
     { "part": "axKit", "fate": "going", "step": 3, "next": "axWorkflow's goals and its built-in workflows", "source": ["axWorkflow"], "paths": ["tests/scripts/axWorkflow/"] },
 
@@ -182,49 +182,49 @@
     { "part": "axKit", "fate": "going", "step": 3, "next": "the same pages, which tools/workflows.ps1 and tools/capabilities.ps1 write for each app again as it is built",
       "paths": ["docs/axKit/capabilities/", "docs/axKit/workflows/"] },
 
-    { "part": "axKit", "fate": "going", "step": 3, "next": "axHelp, without Claude; what its specification says under In 7 is moved into the plan first", "source": ["axHelp"],
+    { "part": "axKit", "fate": "going", "step": 3, "next": "axHelp, without Claude; what was decided for it stands in docs/axKit/apps-of-6/axHelp.md", "source": ["axHelp"],
       "paths": ["src/AxHelp/", "src/AxHelp.Core/", "src/AxKit.Core/KeptFiles.cs", "src/AxKit.Core/SeenWindow.cs", "docs/axHelp/", "tests/AxHelp.Tests/", "tests/AxKit.Tests/KeptFilesTests.cs"] },
     { "part": "axKit", "fate": "going", "step": 3, "next": "axHelp's goals and its built-in workflows", "source": ["axHelp", "axWorkflow"], "paths": ["tests/scripts/axHelp/", "tests/nvda-scripts/axHelp-*.txt"] },
     { "part": "axKit", "fate": "going", "step": 7, "next": "axHelp's own specification", "source": ["axHelp"],
       "why": "it is the plan of the new axHelp and no text of the old one, and tools/coverage.ps1 measures the goals by it",
       "paths": ["docs/axKit/local-help.md"] },
 
-    { "part": "axKit", "fate": "going", "step": 3, "next": "axRead; its screens, under In 7 in its specification, are moved into the plan first", "source": ["axRead"],
+    { "part": "axKit", "fate": "going", "step": 3, "next": "axRead; what was decided for it stands in docs/axKit/apps-of-6/axRead.md", "source": ["axRead"],
       "paths": ["src/AxRead/", "src/AxRead.Core/", "src/AxKit.Core/MarkdownPlain.cs", "docs/axRead/", "manual_tests/axRead/", "tests/AxRead.Tests/", "tests/AxKit.Tests/MarkdownPlainTests.cs"] },
     { "part": "axKit", "fate": "going", "step": 3, "next": "axRead's goals and its built-in workflows", "source": ["axRead", "axWorkflow"], "paths": ["tests/scripts/axRead/"] },
 
-    { "part": "axKit", "fate": "going", "step": 3, "next": "axList; its screens, under In 7 in its specification, are moved into the plan first", "source": ["axList"],
+    { "part": "axKit", "fate": "going", "step": 3, "next": "axList; what was decided for it stands in docs/axKit/apps-of-6/axList.md", "source": ["axList"],
       "paths": ["src/AxList/", "src/AxList.Core/", "docs/axList/", "manual_tests/axList/", "tests/AxList.Tests/"] },
     { "part": "axKit", "fate": "going", "step": 3, "next": "axList's goals and its built-in workflows", "source": ["axList", "axWorkflow"], "paths": ["tests/scripts/axList/", "tests/nvda-scripts/axList-*.txt"] },
 
-    { "part": "axKit", "fate": "going", "step": 3, "next": "axEdit; what the two specifications say under In 7 is moved into the plan first", "source": ["axEdit", "Text of several lines"],
+    { "part": "axKit", "fate": "going", "step": 3, "next": "axEdit; what was decided for it stands in docs/axKit/apps-of-6/axEdit.md", "source": ["axEdit", "Text of several lines"],
       "paths": ["src/AxDown/", "src/AxJSON/", "src/AxJSON.Core/", "src/AxKit.Core/MarkdownContinue.cs", "src/AxKit.Core/MarkdownEdit.cs", "src/AxKit.Core/MarkdownMove.cs", "src/AxKit.Core/MarkdownMoveCheck.cs", "docs/axDown/", "docs/axJSON/", "manual_tests/axDown/", "manual_tests/axJSON/", "tests/AxJSON.Tests/",
         "tests/AxKit.Tests/MarkdownContinueTests.cs", "tests/AxKit.Tests/MarkdownEditTests.cs", "tests/AxKit.Tests/MarkdownMoveCheckTests.cs", "tests/AxKit.Tests/MarkdownMoveTests.cs"] },
     { "part": "axKit", "fate": "going", "step": 3, "next": "axEdit's goals and its built-in workflows", "source": ["axEdit", "axWorkflow"], "paths": ["tests/scripts/axDown/", "tests/scripts/axJSON/", "tests/nvda-scripts/axDown-*.txt"] },
 
-    { "part": "axKit", "fate": "going", "step": 3, "next": "axFile, which plays a video's sound alone and draws no picture; what the two specifications say under In 7 is moved into the plan first", "source": ["axFile"],
+    { "part": "axKit", "fate": "going", "step": 3, "next": "axFile, which plays a video's sound alone and draws no picture; what was decided for it stands in docs/axKit/apps-of-6/axFile.md", "source": ["axFile"],
       "paths": ["src/AxFile/", "src/AxFile.Core/", "src/AxMedia/", "src/AxMedia.Core/", "src/AxKit.Core/DangerousFiles.cs", "src/AxKit.Core/FileSize.cs", "docs/axFile/", "docs/axMedia/", "manual_tests/axFile/", "manual_tests/axMedia/", "tests/AxFile.Tests/", "tests/AxMedia.Tests/",
         "tests/AxKit.Tests/DangerousFilesTests.cs", "tests/AxKit.Tests/FileSizeTests.cs"] },
     { "part": "axKit", "fate": "going", "step": 3, "next": "axFile's goals and its built-in workflows", "source": ["axFile", "axWorkflow"], "paths": ["tests/scripts/axFile/", "tests/scripts/axMedia/", "tests/nvda-scripts/axFile-*.txt"] },
 
-    { "part": "axKit", "fate": "going", "step": 3, "next": "axOpen; what its specification says under In 7 is moved into the plan first", "source": ["axOpen"], "paths": ["src/AxOpen/", "src/AxOpen.Core/", "docs/axOpen/", "tests/AxOpen.Tests/"] },
+    { "part": "axKit", "fate": "going", "step": 3, "next": "axOpen; what was decided for it stands in docs/axKit/apps-of-6/axOpen.md", "source": ["axOpen"], "paths": ["src/AxOpen/", "src/AxOpen.Core/", "docs/axOpen/", "tests/AxOpen.Tests/"] },
     { "part": "axKit", "fate": "going", "step": 3, "next": "axOpen's goals and its built-in workflows", "source": ["axOpen", "axWorkflow"], "paths": ["tests/scripts/axOpen/", "tests/nvda-scripts/axOpen-*.txt"] },
 
-    { "part": "axKit", "fate": "going", "step": 3, "next": "axClipboard; what its specification says under In 7 is moved into the plan first", "source": ["axClipboard"], "paths": ["src/AxClipboard/", "src/AxClipboard.Core/", "docs/axClipboard/", "tests/AxClipboard.Tests/"] },
+    { "part": "axKit", "fate": "going", "step": 3, "next": "axClipboard; what was decided for it stands in docs/axKit/apps-of-6/axClipboard.md", "source": ["axClipboard"], "paths": ["src/AxClipboard/", "src/AxClipboard.Core/", "docs/axClipboard/", "tests/AxClipboard.Tests/"] },
     { "part": "axKit", "fate": "going", "step": 3, "next": "axClipboard's goals and its built-in workflows", "source": ["axClipboard", "axWorkflow"], "paths": ["tests/scripts/axClipboard/", "tests/nvda-scripts/axClipboard-*.txt"] },
 
-    { "part": "axKit", "fate": "going", "step": 3, "next": "axTerminal, and the piece of the terminal's screen in step 4; what its specification says under In 7 is moved into the plan first", "source": ["axTerminal", "The terminal's screen"],
+    { "part": "axKit", "fate": "going", "step": 3, "next": "axTerminal, and the piece of the terminal's screen in step 4; what was decided for it stands in docs/axKit/apps-of-6/axTerminal.md", "source": ["axTerminal", "The terminal's screen"],
       "paths": ["src/AxTerminal/", "src/AxTerminal.Core/", "docs/axTerminal/", "manual_tests/axTerminal/", "tests/AxTerminal.Tests/"] },
     { "part": "axKit", "fate": "going", "step": 3, "next": "axTerminal's goals and its built-in workflows", "source": ["axTerminal", "axWorkflow"], "paths": ["tests/scripts/axTerminal/", "tests/nvda-scripts/axTerminal-*.txt"] },
 
-    { "part": "axKit", "fate": "going", "step": 3, "next": "axVault; what the two specifications say under In 7 is moved into the plan first", "source": ["axVault"],
+    { "part": "axKit", "fate": "going", "step": 3, "next": "axVault; what was decided for it stands in docs/axKit/apps-of-6/axVault.md", "source": ["axVault"],
       "paths": ["src/AxPass/", "src/AxPass.Core/", "src/AxTemplate/", "src/AxTemplate.Core/", "src/AxKit.Core/PasteTarget.cs", "src/AxKit.Core/TextInHand.cs", "docs/axPass/", "docs/axTemplate/", "manual_tests/axPass/", "tests/AxPass.Tests/", "tests/AxTemplate.Tests/",
         "tests/AxKit.Tests/PasteTargetTests.cs", "tests/AxKit.Tests/TextInHandTests.cs"] },
     { "part": "axKit", "fate": "kept", "paths": ["docs/axPass/kdbx-notes.md"],
       "why": "what is known of KeePass's file format, a fact about an outside program that no table of 6 holds and a later import needs" },
     { "part": "axKit", "fate": "going", "step": 3, "next": "axVault's goals and its built-in workflows", "source": ["axVault", "axWorkflow"], "paths": ["tests/scripts/axPass/", "tests/scripts/axTemplate/", "tests/nvda-scripts/axTemplate-*.txt"] },
 
-    { "part": "axKit", "fate": "going", "step": 3, "next": "axAI, with the adapters to Claude Code, to a local server and to the MCP servers; until it stands the maintainer uses the copy of axChatCloud that was set aside; what the three specifications say under In 7 is moved into the plan first", "source": ["axAI"],
+    { "part": "axKit", "fate": "going", "step": 3, "next": "axAI, with the adapters to Claude Code, to a local server and to the MCP servers; until it stands the maintainer uses the copy of axChatCloud that was set aside; what was decided for it stands in docs/axKit/apps-of-6/axAI.md", "source": ["axAI"],
       "paths": ["src/AxChatCloud/", "src/AxChatCloud.Core/", "src/AxChatLocal/", "src/AxChatLocal.Core/", "src/AxMCP/", "src/AxMCP.Core/", "src/AxKit.Core/Audio/AmbientSounds.cs", "src/AxKit.Core/ClosingWords.cs", "src/AxKit.Core/FullPermission.cs", "src/AxKit.Core/Transcript/ReplySpeechMode.cs",
         "src/AxKit.Forms/AxKitToolsSetup.cs", "docs/axChatCloud/", "docs/axChatLocal/", "docs/axMCP/", "manual_tests/axChatCloud/", "tests/AxChatCloud.Tests/", "tests/AxChatLocal.Tests/", "tests/AxMCP.Tests/",
         "tests/AxKit.Tests/AmbientSoundsTests.cs", "tests/AxKit.Tests/ChatCloudQuickKeyTests.cs", "tests/AxKit.Tests/ClaudeCodeStartTests.cs", "tests/AxKit.Tests/FullPermissionTests.cs"] },
@@ -234,10 +234,10 @@
     { "part": "axKit", "fate": "going", "step": 3, "next": "axAI's goals and its built-in workflows, none of which may break a promise about AI or the network", "source": ["axAI", "axWorkflow"],
       "paths": ["tests/scripts/axChatCloud/", "tests/scripts/axChatLocal/", "tests/scripts/axMCP/", "tests/nvda-scripts/axChatCloud-*.txt", "tests/nvda-scripts/axChatLocal-*.txt", "tests/nvda-scripts/axMCP-*.txt"] },
 
-    { "part": "axKit", "fate": "going", "step": 3, "next": "axUtilities; what the specification says under In 7 is moved into the plan first", "source": ["axUtilities"], "paths": ["src/AxCalc/", "src/AxCalc.Core/", "docs/axCalc/", "tests/AxCalc.Tests/"] },
+    { "part": "axKit", "fate": "going", "step": 3, "next": "axUtilities; what was decided for it stands in docs/axKit/apps-of-6/axUtilities.md", "source": ["axUtilities"], "paths": ["src/AxCalc/", "src/AxCalc.Core/", "docs/axCalc/", "tests/AxCalc.Tests/"] },
     { "part": "axKit", "fate": "going", "step": 3, "next": "axUtilities' goals and its built-in workflows", "source": ["axUtilities", "axWorkflow"], "paths": ["tests/scripts/axCalc/", "tests/nvda-scripts/axCalc-*.txt"] },
 
-    { "part": "axKit", "fate": "going", "step": 3, "next": "axSettings, with the processes in it; what the specification says under In 7 is moved into the plan first", "source": ["axSettings"], "paths": ["src/AxProcess/", "src/AxProcess.Core/", "docs/axProcess/", "tests/AxProcess.Tests/"] },
+    { "part": "axKit", "fate": "going", "step": 3, "next": "axSettings, with the processes in it; what was decided for it stands in docs/axKit/apps-of-6/axSettings.md", "source": ["axSettings"], "paths": ["src/AxProcess/", "src/AxProcess.Core/", "docs/axProcess/", "tests/AxProcess.Tests/"] },
     { "part": "axKit", "fate": "going", "step": 3, "next": "axSettings' goals and its built-in workflows", "source": ["axSettings", "axWorkflow"], "paths": ["tests/scripts/axProcess/"] },
 
     { "part": "development", "fate": "kept", "paths": ["tests/AxWorkflow.Tests/"],

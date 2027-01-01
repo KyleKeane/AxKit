@@ -18,57 +18,7 @@ deliberately absent: those are other apps of the bundle or not wanted.
 
 ## In 7
 
-Decided 2026-12-31 and 2027-01-01, not built. The rules are those of `docs/axKit/apps-of-7.md`.
-
-- **Becomes**: a part of axEdit, with axJSON, at layer e of phase 3, in release 6: one editor for Markdown, JSON and the
-  text files that exist (the maintainer, 2027-01-01). The file decides: a key keeps one idea in every file, and the
-  file's type says what the unit is.
-- **Local or connected** (rule 1): local. Its update and report requests move to axNetwork (rule 1's table).
-- **Protected or ordinary** (rule 11): ordinary.
-- **Keeps** (rule 7): no database. A text file stays the file it is.
-- **Leaves it**: nothing but the file the user saves, and a page of the Help menu they open in the browser.
-- **The hold** (rule 6): the open file is held from opening to closing. Another program changes a passage only by the
-  window's own commands, each heard. AD-3.6, the question about a change from outside, goes with it. axKit's own files of
-  settings and keys are not held: for them the save asks (the assistant's).
-- **Its keys** (entry E): Ctrl+H the next heading, Ctrl+1 to Ctrl+6 the next at that depth, Ctrl+K a link and nothing
-  else, Ctrl+P a paragraph and nothing else, Ctrl+Enter another of what the caret is in. Alt+Shift+Right and Left move the
-  whole section the caret is in a level deeper or shallower; one heading line's own level is in the Format menu. A key
-  whose kind the file has none of says so in a few words, and the caret stays. Ctrl+G goes to a line (the maintainer,
-  2027-01-01), and Ctrl+Shift+G says the line number (the assistant's).
-
-**The window of release 6.** The maintainer's walk through axEdit of 2027-01-01, approved and not built; it is heard once
-more on the bench before the build. It is written here for axDown and axJSON both. The sections below tell what is built
-today; where they say otherwise, this list is what is built next.
-
-- **The whole of it** (the maintainer, 2027-01-01): Ctrl+O opens a file, Ctrl+S saves and says "Saved". Alt with the
-  arrows moves the line or the item the caret is on, and with Shift the whole section. Ctrl+Space lets single letters
-  jump, and the same key goes back to typing. What is JSON's alone is in `docs/axJSON/SPEC.md`, "In 7".
-- **Where a file opens**: always on its first line. No place in a file is remembered (the maintainer, 2027-01-01).
-- **A new file**: Ctrl+N makes one of the type the user is working in, JSON in a JSON file and Markdown in a Markdown
-  file (the maintainer, 2027-01-01). In a text file, and with no file open, it makes Markdown (the assistant's). New JSON
-  file is a menu command with no key (the maintainer, 2027-01-01), and so is New Markdown file (the assistant's).
-- **Unsaved changes**: the question has three answers, Save, Go on without saving, Stay (the maintainer, 2027-01-01).
-- **The times**: F6 says when the file was last saved, and Shift+F6 when it was opened. With no file open both play the
-  edge sound (the maintainer, 2027-01-01). Before the first save F6 says "Not saved yet" (the assistant's).
-- **F9** says, in this order: the file's short name, "unsaved changes" when there are some, when it was opened, when it
-  was last saved, what else is settled, and the full path last (the maintainer, 2027-01-01). What else is settled is
-  "Navigation mode" and "Read only" while they hold, and whether programs may ask this window. No line, no column, no
-  encoding and no line ending are in it: the line has its own key, and F8 has the rest (the assistant's).
-- **The title** says "Permissions: <mode>", as every window's does (the maintainer, 2026-12-31; bundle AX-9.6).
-- **The menus** keep the strict order of the groups, with Exit always last (the maintainer, 2027-01-01). So in Actions,
-  Save comes before New and Open (the assistant's reading).
-- **Word wrap** is a menu command with no key. F11 is the full editor's key and plays the edge sound here (bundle AX-8.18
-  rule 5).
-- **What goes** (the maintainer, 2027-01-01): the commands that insert a link, a table, a code block or a template, whose
-  place is taken by axVault's templates; New window; and stepping through JSON's values one by one.
-- **Built-in workflows**, all seven (the maintainer, 2027-01-01):
-  1. Write a text and save it.
-  2. Find your way in a long text.
-  3. Shape a text with headings, lists and bold.
-  4. Put a text in another order.
-  5. Mend a JSON file and make it tidy.
-  6. Read a text with single letters.
-  7. Change axKit's settings as a file.
+What was decided for release 6 is in `docs/axKit/apps-of-6/axEdit.md`.
 
 ## 2. Goals and non-goals
 

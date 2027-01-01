@@ -1,0 +1,192 @@
+# axAI
+
+What was decided for axAI, the app of release 6 for every talk with an AI. Decided 2026-12-31 and 2027-01-01, not built.
+A line without a name is the maintainer's decision of 2027-01-01; any other says whose it is or its day. "(As today's
+axChatCloud does)" marks what stays as it is, written out here. The rules are those of `docs/axKit/apps-of-7.md`. The
+window was walked through in words, and is heard once more on the bench before the build.
+
+## What it is
+
+- **Takes the place of** axChatCloud, axChatLocal and axMCP, in one window (the maintainer, 2026-12-31). Add axKit to
+  Claude Code moves here from every window. axAI is built last in release 6, and the maintainer keeps their copy of
+  axChatCloud until they say axAI is enough.
+- **Local or connected** (rules 1 and 3): connected, always. A chat says which AI gets the words. No conversation is
+  promised to stay on this computer, a local model's included. With the AI switch or the network switch off, Claude Code
+  does not start.
+- **Protected or ordinary** (rule 11): protected, closed to every program for good. Only a request comes in, from axHelp
+  or by the user's own key, and nothing goes back.
+- **Keeps** (rules 7, 9 and 11): no conversation with Claude Code. Claude Code keeps those in its own files, which axKit
+  cannot encrypt, and axAI says so. The conversations with other AIs that the user keeps are in an encrypted database of
+  one file, never in plain files. The list of MCP servers is inside axAI's own encrypted file.
+- **Leaves it**: the words of a conversation, to the AI the user chose, and through Claude Code to Anthropic; a tool's
+  arguments, to the MCP server the user or a model calls.
+- **The hold** (rule 6): axAI's window holds its database of conversations and its list of servers while it is open, and
+  no program changes them. axAI opens no file to edit. Claude Code changes a file that an axKit window holds only
+  through that window.
+- **What moves to axNetwork** (rule 1's table): the update and report requests, installing and updating Claude Code, the
+  model's download and the installing of llama.cpp.
+
+## The window
+
+- **The whole of it**: one window for every talk with an AI, which is Claude Code, a server the user names, or a model on
+  this computer. It starts in the message field and says which AI reads the words. Enter sends. The user hears Sent, then
+  Done, then the reply. Alt+2 goes to the text. The conversations, the AIs and the MCP servers are lists in the same
+  window.
+- **Everything starts fresh**: the settings, the trusted folders, every lasting yes, the full permissions, the saved
+  servers and their keys, and the local conversations that were kept. Claude Code's own conversations stay, since they
+  are its files.
+- **A question from an AI** never takes the place of the message field and never moves the user. A sound is heard, and one
+  line that ends in F12. F12 goes to the question, which starts on No. One Enter answers, and Escape leaves it waiting.
+  After an answer the next question opens. "Yes, always" needs a harder gesture; it is then written in that AI's entry,
+  where the user can take it away.
+- **Enter in the field while something waits for an answer**, the same in every app: the first Enter is refused, with the
+  reason. The next Enter opens what waits. After the last answer the user is back in the field, with the text still in
+  place. Nothing is sent by itself. The caret is where it was (the assistant's).
+- **The letters in the text** (the maintainer, 2026-12-31), with Shift back: Y your messages, R replies, C the pieces of a
+  reply, code among them, E errors, W tools, A questions, B bookmarks, and those of every read-only text
+  (`docs/axKit/pieces.md`, "Read-only text").
+- **Three more keys in the text**, the same in every conversation window where they mean something: S goes to the next
+  system line. V puts the line or the selection into the message as a quote. U and then a kind's letter reads everything
+  of that kind until the end, and the place in the text does not move.
+- **Lines**: Ctrl+Shift+G says the line number, and Ctrl+G goes to a line. Ctrl+C copies the line. Enter on a line no
+  longer quotes it; V does.
+- **F8** tells everything about the conversation: the AI, the model, what runs in the background, how much is used, and
+  whether it is kept. It takes the place of What runs, Information and Safety. It also says that Claude Code may use
+  servers of its own, which axAI does not list (the assistant's).
+- **Options**: the switches for what is spoken become one list, What axAI says and plays.
+- **The title** says what is open, the app, the full path, and "Permissions: closed".
+- **No pictures**: no key, command or action takes a screenshot to axAI, and axAI has no screenshot command. Screenshots
+  are axHelp's alone (`axHelp.md`).
+
+## Conversations
+
+- **New conversation**, on Ctrl+N, takes the place of New session, Clear conversation and Connect. The user chooses the AI
+  and the folder there; Open folder and the recent folders are part of it. It warns where something would be lost. A typed
+  /clear still works.
+- **The list of conversations** is how the user goes back to an earlier one, by typing its name. The AIs are its rows, with
+  their conversations inside, one level deep, and it is moved through as every navigator is. Claude Code's conversations
+  show only from folders that were opened in axAI (the assistant's). axAI opens with the folder's last conversation (the
+  assistant's).
+- **A conversation never moves** from one AI to another (the maintainer, 2026-12-31).
+- **Clearing**: no program reaches in. The user presses Ctrl+N when Claude says it is time.
+- **Conversations that are kept**: one with a model on this computer, or on a server the user names, is encrypted if the
+  user keeps it. Those kept today are not brought over. For a kept one the user can turn on the mark "Ask for the master
+  password before deleting" (`axVault.md`).
+
+## From any program
+
+Ctrl+Shift+Apostrophe opens a search over the conversations of all AIs. Enter opens one. Shift+Enter opens it and passes
+on the text that was selected, as in the other lists opened from another program. The text stands in the message field as
+a quote, and the user sends it (the assistant's). Ctrl+N starts a new conversation with it. Ctrl+C only copies. The
+encrypted ones show once they are unlocked.
+
+## The AIs, and what each may use
+
+- **Each AI has an entry** with a name, where it runs, its model and what it may use. At first it may use nothing: no MCP
+  server and none of axKit's own tools, until the user gives them in that entry. So Claude gets axKit Tools only after the
+  user gives them there.
+- **Two forms of one page each** (the maintainer, 2026-12-31). One installs the MCP servers, turns them on and off and
+  removes them. One, for each AI, gives it Closed, Ask, Read or Read and control over axKit's own tools, and Closed, Ask
+  or Allowed over each server made by others. There is no MCP editor, and no form inside a form.
+- **A question about a tool** starts on No, then this once, this conversation, always (the maintainer, 2026-12-31).
+- **A server of language models** may be at any address, where today it must be on this computer or the local network, and
+  axAI says where the words go. A server is an AI's entry in the one list of AIs, no list of its own (the maintainer,
+  2026-12-31).
+- **A model on this computer**: opening a conversation with it starts its server. It may use tools when the user allows it,
+  and at first it may use none. The program of its server is a kept command line: only the user's own hands change it
+  (the maintainer, 2026-12-25; bundle AX-11.21).
+- **Setting up a model on this computer** is one page (the maintainer, 2026-12-31). It looks for llama.cpp at the first
+  start. A small model is offered as a second one. Import copies the model's file. Enter after a download starts the
+  chat. The form's last row says the current values, such as "Model settings: context 4096, system prompt none", so that
+  they are always heard; Enter on it opens a second page with those two fields alone. Nothing is hidden below a form.
+
+- **Two backends** (the maintainer, 2026-12-25): Claude Code and the chat servers are two projects that never reference each
+  other, and the one for the chat servers alone holds an HTTP client.
+- **No AI is trusted**, and a model on this computer least of all. The password of the encrypted conversations is asked only
+  after the user's own key (the maintainer, 2026-12-25).
+
+## The MCP servers
+
+- **The line that starts a server** is a kept command line: only the user's own hands change it, and the first start is
+  theirs alone (the maintainer, 2026-12-25; bundle AX-11.21). A line that a program proposed says so in its row for good.
+- **The question before a server starts** says where the server's definition came from, a folder's own file among them. An
+  agreement counts for one AI alone, so that another AI given that server asks again (the maintainer, 2026-12-25 and
+  2026-12-31). The values of the server's environment variables are never read out, since they may be tokens (as
+  today's axMCP does).
+- **The list of servers** is the shared list, with axList's keys, sections and filters. It is not a list of axList's,
+  where a program the user allows may change an item: a server's entry holds the command that starts it (the maintainer,
+  2026-12-31). Every MCP tool is one row of the same shape (rule 9). A server is an outside program that acts on its own
+  terms.
+- **What stays**: the user adds a server, and tries its tools by hand.
+
+## What stays as it is
+
+That each of these stays is the maintainer's decision. What each one is, is written as today's axChatCloud does it, where
+nothing above says otherwise.
+
+- **The Claude Code menu**: a menu of its own for the commands and settings the window has only because the program
+  behind it is Claude Code.
+- **Done before the reply**: the word is said with its sound first, and then the reply.
+- **The working music** plays while the AI works; Ctrl+M turns it on and off. **The chords** are slow and soft, and sound
+  while something runs in the background; each further thing that runs adds a tone.
+- **The two bells**: two small rising bells for each piece of a reply that comes while the user types a message.
+- **Speak replies**: all lines, only the first lines, or none; all at first.
+- **The words that stay silent**: a list of the user's. A line of a reply that holds one of them stays in the text and is
+  not spoken.
+- **The louder alert**: a longer and louder call when the AI is done or asks and the window is not in front.
+- **Messages queued while Claude works**: Enter sends at any time. "Queued" is said in place of "Sent", and the message
+  goes into the conversation when Claude takes it, with "Message taken".
+- **"No, and tell why"**: an answer to a permission question that takes the user's own words and gives them to Claude
+  with the No.
+- **The word for the user's attention**: one word of the user's own, "Attention" at first, said before a question.
+- **"Claude goes on by itself"** is said when a turn starts that the user did not send.
+- **Full permission in a folder**, off at first. It is given after an extra sensitive question that starts on No. Claude
+  Code's permission questions there are then answered yes without asking, and a line in the text says so each time. What
+  names a place in axKit's own folders is still asked, and so are plans and Claude's own questions.
+- **Yes for this session**: remembered in memory alone, for that tool, until Claude Code ends or the user has it forgotten.
+  Each question it answers leaves a line in the text. What names a place in axKit's own folders is still asked.
+- **Trust of a folder**: asked once before Claude Code first starts in it, and remembered. Taking it back takes full
+  permission there back with it.
+- **Choose model** and **Choose effort**: lists of what Claude Code offers, only while Claude is idle.
+- **The next mode** on Ctrl+P: Claude Code's next permission mode, which is then said.
+- **Bookmarks**: M marks the line in the text, and Ctrl+K from anywhere; on a marked line the mark is taken away.
+- **Interrupt**, on Ctrl+I.
+- **The time at each message**, if it is turned on: hour and minute beside each message and each reply.
+- **Saving the conversation as text**, on Ctrl+S: the text as it is shown, in a file the user names.
+- **The question before the window closes** with words not sent: it says that they are lost if the window closes now.
+
+## What goes
+
+- The settings Questions wait while I type, and Go to a question as it arrives while I read.
+- Continue and resume in the start form, its ready-made starts, and arguments of the user's own for Claude Code.
+- The pause between two chords, the longest text kept, and joining wrapped lines.
+- The setting Keep exports out of Git: it is always on.
+- Record raw stream, and Say event sources.
+- Claude's answers on Shift+F1, as in every app.
+- axMCP's own window; a server's resources and its prompts; the raw text; and the list of the servers Claude Code already
+  has.
+
+## Built-in workflows
+
+All ten. They are for reading, and the user does the steps, since nothing may act in axAI:
+
+1. Talk with Claude about a folder.
+2. Read a long reply at your own pace, and take a line from it.
+3. Decide what Claude may do.
+4. Let Claude plan first, then approve.
+5. Go back to an earlier conversation.
+6. Talk with a model on your own computer.
+7. Keep your local conversations, locked.
+8. Add an MCP server and try one of its tools.
+9. Choose what each AI may use.
+10. Ask an AI about something in another program.
+
+## After release 6
+
+A secret named in a server's starting line and filled from an encrypted database (the maintainer, 2026-12-25). Until then a
+token stands in an environment variable.
+
+## Not settled
+
+- Which small model is offered.
+- What a second start of axAI does while its window is there.
