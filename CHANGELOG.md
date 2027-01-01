@@ -25,6 +25,7 @@
 - For developers: the specifications say what was decided for release 6 on 2027-01-01, every app walked through in words, and the page of the documents names the canon of release 6 and which text wins.
 - For developers: the apps, windows, keys, events, permissions, settings, files and pieces of release 6 stand as rows in code, with the answers of 2027-01-01 in them: F12 goes to what waits and Shift+F12 opens the list of notifications.
 - For developers: every file is claimed as new, kept or going for release 6, and a check holds it.
+- For developers: tools/files-of-6.ps1 says which kept files are still to be read against release 6, records each reading, and closes the clean start only when all are read.
 - For developers: every rule of axKit names the table, the check and the enforcement that will hold it in release 6, and says where nothing holds it yet.
 - For developers: the shared window code declares each Windows function once.
 - For developers: axList's sentences said in two places are written once, in AxTask.Core/TaskWords.

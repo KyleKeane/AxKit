@@ -309,7 +309,8 @@ How they are read:
 - `files-of-6.json`: every tracked file claimed for release 6 as new, kept with its reason, going with the step it is
   deleted in (3, or a later one with the kept tool that runs on it) and what takes its place, or open with its
   question; `tools\files-of-6.ps1` prints it and holds it. A new file under `src/AxKit.Core` needs its line there, in
-  the change that adds it.
+  the change that adds it. Kept makes a file a candidate alone: `files-read.json` holds the reading of each kept file
+  against the canon, written by the same script, and step 3 closes only when every one is read.
 - `benchmark.json` (by hand: the three numbers of the time estimate, the six levels, the rules of a run, axKit's path
   of goals for a task of `taxonomy.json` it reaches in whole or in part, the runs of a person; `parametersConfirmed`
   and `levelsConfirmed` say whether the maintainer has confirmed them) and `docs/why/benchmark.json` with

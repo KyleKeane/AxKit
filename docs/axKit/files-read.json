@@ -1,0 +1,5 @@
+{
+  "about": "The kept files of docs/axKit/files-of-6.json that were read line by line against the canon of release 6 (docs/axKit/documents.md, The canon of release 6), one entry a file, sorted by path. Written by tools/files-of-6.ps1 -Read, never by hand; an entry whose file is no longer kept is taken out by hand. path: the file. blob: git's hash of the content that was read; a file whose content changed since is unread again until step 3 is done. outcome: holds (no line is old), mended (old lines were taken out or changed, the hash is the content after it) or until (the lines under 'old' stay until a later step, each with its words, the step and why). unit: who read it. note: what was found; for a page a script writes, which script.",
+  "files": [
+  ]
+}

@@ -1,8 +1,9 @@
 <#
 .SYNOPSIS
 Prints docs\axKit\files-of-6.json, the list that claims every tracked file as new, kept or going for release 6: the
-counts of each part, then a line for each claim; or the old files one app or piece reads as a source (-For); or holds
-the list to the files (-Check).
+counts of each part, then a line for each claim; or the old files one app or piece reads as a source (-For); or the
+kept files not yet read against the canon (-Unread), records a reading (-Read) and marks step 3 done once all are read
+(-Close); or holds the list and the readings to the files (-Check).
 
 .DESCRIPTION
 The maintainer's decision of 2026-12-31, a clean start in this project: every file is claimed as new, kept or going,
@@ -29,10 +30,38 @@ An open line passes, and the check says how many there are. A file git does not 
 and does not fail: it fails once it is added. The files are read with one git ls-files, so the check takes about a
 second. tools\pages.ps1 runs it with the other quick checks. The script stays ASCII.
 
+The readings (the maintainer, 2027-01-01: each file is read line by line as it moves over and compared with the new
+specification). A kept file is a candidate, and counts as moved over only when its present content was read against the
+canon of release 6 (docs\axKit\documents.md). docs\axKit\files-read.json holds one entry a file read, with git's hash of
+the content, so that a file changed after its reading is unread again.
+
+-Unread [<path or part>] prints how many kept files are unread and their lines, then each of them under the line that
+claims it: all, those whose path starts with the words given, or those of part axKit or development.
+
+-Read <paths> -Outcome <holds, mended or until> -Unit <who read> -Note <what was found> records a reading of each file
+named, as it is on the disk. It takes files alone, never a folder or a pattern, and records none when it refuses one.
+until names the lines that stay old: -Old <words of the file> -Until <step> -Why <reason>, as many of each, and the
+step is later than the first. The note of a page that a script writes names that script; an old line there is mended
+in the script. A file that should go is not read here: its line in files-of-6.json says going.
+
+-Close alone marks the first step done, and refuses while a kept file is unread, a file going in that step is still
+there or the list does not hold. It writes beside done the commit the change stands on (closedOn).
+
+-Check says how many kept files are unread, and exits with 1 also when
+  - an entry names a file that is not kept or not there, stands twice, or lacks something;
+  - an until names a step that is done;
+  - the first step is done without -Close, or a kept file has no entry once it is done;
+  - the first step is done here and not yet in git's last commit, and a kept file changed since it was read: so the
+    change that closes it holds every file as it was read. In later commits a changed file passes.
+
 .EXAMPLE
   .\tools\files-of-6.ps1                 the counts and every line
   .\tools\files-of-6.ps1 -For axEdit     the old files to read when axEdit is written
-  .\tools\files-of-6.ps1 -Check          whether every file is claimed
+  .\tools\files-of-6.ps1 -Unread tools/  the kept files of a folder still to be read
+  .\tools\files-of-6.ps1 -Read tools/ordinal.ps1 -Outcome holds -Unit u130 -Note 'Names no app and no window.'
+  .\tools\files-of-6.ps1 -Read tools/apps.ps1 -Outcome until -Unit u130 -Note 'Reads Dispatch.' -Old 'Dispatch.cs' -Until 5 -Why 'the rows of apps come then'
+  .\tools\files-of-6.ps1 -Close          mark step 3 done, once nothing is unread
+  .\tools\files-of-6.ps1 -Check          whether every file is claimed, and how many are unread
 
 .ROLE
   Group: check
@@ -40,19 +69,27 @@ second. tools\pages.ps1 runs it with the other quick checks. The script stays AS
   Example: .\tools\files-of-6.ps1 -For axEdit
 #>
 [CmdletBinding()]
-param([string]$For, [switch]$Check)
+param([string]$For, [switch]$Check, [switch]$Unread, [Parameter(Position = 0)][string]$Which,
+    [string[]]$Read, [string]$Outcome, [string]$Unit, [string]$Note, [string[]]$Old, [int[]]$Until, [string[]]$Why,
+    [switch]$Close)
 
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $root = Split-Path -Parent $here
 . (Join-Path $here 'ordinal.ps1')
 $listName = 'docs/axKit/files-of-6.json'
-$text = [IO.File]::ReadAllText((Join-Path $root $listName), [Text.Encoding]::UTF8)
+$recordName = 'docs/axKit/files-read.json'
+$reading = $PSBoundParameters.ContainsKey('Read')
+if ($Which -and -not $Unread) { "$Which goes with -Unread. To record a reading: -Read <paths> -Outcome, -Unit, -Note."; exit 1 }
+if (-not $reading -and ($Outcome -or $Unit -or $Note -or $Old -or $Until -or $Why)) { 'Nothing recorded: name the files with -Read.'; exit 1 }
+
 # The parser's own message prints the whole file, so only its first words are said.
-try { $data = $text | ConvertFrom-Json } catch {
-    "$listName is not JSON: $($_.Exception.Message.Substring(0, [Math]::Min(80, $_.Exception.Message.Length)))"
-    exit 1
+function Read-Json([string]$name) {
+    try { [IO.File]::ReadAllText((Join-Path $root $name), [Text.Encoding]::UTF8) | ConvertFrom-Json } catch {
+        throw "$name is not JSON: $($_.Exception.Message.Substring(0, [Math]::Min(80, $_.Exception.Message.Length)))"
+    }
 }
+try { $data = Read-Json $listName; $record = Read-Json $recordName } catch { $_.Exception.Message; exit 1 }
 
 $problems = New-Object System.Collections.Generic.List[string]
 $partNames = 'axKit', 'development'
@@ -134,7 +171,12 @@ function Read-Files([string[]]$which) {
     return $names
 }
 
-foreach ($file in (Read-Files @('--cached'))) {
+# The kept files, each with the line that claims it and the hash git holds of it: that of the index, which is the
+# content on the disk unless git names the file as modified (below).
+$kept = New-Object 'System.Collections.Generic.Dictionary[string,object]' ([StringComparer]::Ordinal)
+foreach ($tracked in (Read-Files @('--stage'))) {
+    $tab = $tracked.IndexOf("`t")
+    $file = $tracked.Substring($tab + 1)
     # A file deleted in the working tree and not yet in git's index is gone.
     if (-not [IO.File]::Exists((Join-Path $root $file))) { continue }
     $found = @(Find-Claims $standing $file)
@@ -149,10 +191,162 @@ foreach ($file in (Read-Files @('--cached'))) {
     }
     $first.Entry.Files++
     if ($first.Entry.Gone) { $problems.Add("$file is still there, though its line is gone or its step $($first.Entry.Step) is done.") }
+    if ($first.Entry.Fate -ceq 'kept') { $kept[$file] = [pscustomobject]@{ Path = $file; Entry = $first.Entry; Blob = $tracked.Split(' ')[1]; State = '' } }
+}
+$modified = @(Read-Files @('--modified') | Where-Object { $kept.ContainsKey($_) } | Select-Object -Unique)
+if ($modified.Count -gt 0) {
+    $hashes = @($modified | & git -C $root hash-object --stdin-paths)
+    if ($LASTEXITCODE -ne 0 -or $hashes.Count -ne $modified.Count) { throw 'git hash-object did not answer, so what was read is not known.' }
+    for ($n = 0; $n -lt $modified.Count; $n++) { $kept[$modified[$n]].Blob = $hashes[$n] }
 }
 
 foreach ($claim in $claims) {
     if ($claim.Files -eq 0 -and -not $claim.Entry.Gone -and $claim.Entry.Fate -ne 'new') { $problems.Add("$($claim.Path) claims no file: correct the path, take it out, or say the line is gone.") }
+}
+
+# The readings: each entry of the record held to its form, its file and the steps.
+$outcomes = 'holds', 'mended', 'until'
+$readings = New-Object 'System.Collections.Generic.Dictionary[string,object]' ([StringComparer]::Ordinal)
+foreach ($entry in @($record.files | Where-Object { $null -ne $_ })) {
+    $path = "$($entry.path)"
+    $name = "The reading of $path in $recordName"
+    if (-not $path) { $problems.Add("An entry of $recordName names no path."); continue }
+    if ($readings.ContainsKey($path)) { $problems.Add("${name} stands twice: read the file again with -Read, which leaves one.") }
+    $readings[$path] = $entry
+    if (-not $kept.ContainsKey($path)) { $problems.Add("$name is of a file that is not kept or not there: take the entry out."); continue }
+    if ("$($entry.blob)" -cnotmatch '^[0-9a-f]{40}$') { $problems.Add("$name has no hash of git's in 'blob'.") }
+    if ($outcomes -cnotcontains "$($entry.outcome)") { $problems.Add("$name has no outcome of the list: $($entry.outcome). An outcome is $($outcomes -join ', ').") }
+    foreach ($field in 'unit', 'note') { if ([string]::IsNullOrWhiteSpace("$($entry.$field)")) { $problems.Add("$name says no '$field'.") } }
+    $oldLines = @($entry.old | Where-Object { $null -ne $_ })
+    if (($entry.outcome -ceq 'until') -ne ($oldLines.Count -gt 0)) { $problems.Add("$name is $($entry.outcome) with $($oldLines.Count) old lines: until names them under 'old', and no other outcome has any.") }
+    foreach ($line in $oldLines) {
+        foreach ($field in 'words', 'step', 'why') { if ([string]::IsNullOrWhiteSpace("$($line.$field)")) { $problems.Add("$name has an old line that says no '$field'.") } }
+        if (-not $stepDone.ContainsKey("$($line.step)") -or [int]$line.step -le $firstStep) { $problems.Add("$name leaves an old line until step $($line.step), which is no step of the list after step $firstStep.") }
+        elseif ($stepDone["$($line.step)"]) { $problems.Add("$name leaves '$($line.words)' until step $($line.step), which is done: mend the line and read the file again.") }
+    }
+}
+
+$unreadFiles = New-Object System.Collections.Generic.List[object]
+foreach ($file in @(Sort-Ordinal @($kept.Values) { $_.Path })) {
+    if (-not $readings.ContainsKey($file.Path)) { $file.State = 'never read' }
+    elseif ($readings[$file.Path].blob -cne $file.Blob) { $file.State = 'changed since it was read' }
+    if ($file.State) { $unreadFiles.Add($file) }
+}
+$changedCount = @($unreadFiles | Where-Object { $_.State -ne 'never read' }).Count
+
+# Once the first step is done every kept file has its reading. The change that marks it done, the one git's last commit
+# does not hold yet, has each file as it was read; after it a changed file passes.
+if ($stepDone["$firstStep"]) {
+    $firstLine = @($data.steps | Where-Object { [int]$_.step -eq $firstStep })[0]
+    if ("$($firstLine.closedOn)" -cnotmatch '^[0-9a-f]{40}$') { $problems.Add("Step $firstStep is marked done by hand: set done to false and run .\tools\files-of-6.ps1 -Close, which alone marks it.") }
+    $before = (@(& git -C $root show "HEAD:$listName") -join "`n")
+    $closedBefore = $LASTEXITCODE -eq 0 -and @(($before | ConvertFrom-Json).steps | Where-Object { [int]$_.step -eq $firstStep -and $_.done }).Count -gt 0
+    foreach ($file in $unreadFiles) {
+        if ($file.State -eq 'never read' -or -not $closedBefore) { $problems.Add("$($file.Path) is kept and $($file.State), and step $firstStep is marked done: read it against the canon and record it with -Read.") }
+    }
+}
+
+function Get-Number([int]$count, [string]$one) { if ($count -eq 1) { "1 $one" } else { "$count ${one}s" } }
+
+function Get-UnreadText {
+    $more = if ($changedCount) { " $changedCount of them changed since being read." }
+    "Kept files not read against the canon in their present content: $($unreadFiles.Count) of $($kept.Count).$more"
+}
+
+if ($reading) {
+    $refused = New-Object System.Collections.Generic.List[string]
+    $paths = @($Read | ForEach-Object { "$_".Replace('\', '/') -creplace '^\./', '' } | Select-Object -Unique)
+    if (@($paths | Where-Object { $_ }).Count -eq 0) { $refused.Add('-Read names no file.') }
+    if ($outcomes -cnotcontains $Outcome) { $refused.Add("-Outcome is $($outcomes -join ', ')$(if ($Outcome) { ", not $Outcome" }).") }
+    if ([string]::IsNullOrWhiteSpace($Unit)) { $refused.Add('-Unit says who read it, and is empty.') }
+    if ([string]::IsNullOrWhiteSpace($Note)) { $refused.Add('-Note says what was found, and is empty.') }
+    $counts = @(@($Old).Count, @($Until).Count, @($Why).Count)
+    if ($Outcome -ceq 'until') {
+        if (-not $Old -or -not $Until -or -not $Why -or $counts[0] -ne $counts[1] -or $counts[0] -ne $counts[2]) { $refused.Add('until needs -Old, -Until and -Why, as many of each: the words that stay, the step they go in, and why.') }
+        if (@(@($Old) + @($Why) | Where-Object { [string]::IsNullOrWhiteSpace($_) }).Count -gt 0) { $refused.Add('-Old and -Why each say something for every line.') }
+        foreach ($number in @($Until | Where-Object { $null -ne $_ })) {
+            if (-not $stepDone.ContainsKey("$number") -or $number -le $firstStep -or $stepDone["$number"]) { $refused.Add("Step $number is no step after step $firstStep that is still to come.") }
+        }
+    } elseif ($Old -or $Until -or $Why) { $refused.Add('-Old, -Until and -Why go with the outcome until alone.') }
+
+    $pagesScript = Join-Path $here 'pages.ps1'
+    $pagePatterns = if ([IO.File]::Exists($pagesScript)) { @(& $pagesScript -Written | ForEach-Object { '^' + [regex]::Escape($_).Replace('\*', '[^/]*') + '$' }) }
+    foreach ($path in @($paths | Where-Object { $_ })) {
+        if ($path.Contains('*') -or $path.Contains('?') -or [IO.Directory]::Exists((Join-Path $root $path))) { $refused.Add("$path is a folder or a pattern: name each file that was read."); continue }
+        if (-not $kept.ContainsKey($path)) { $refused.Add("$path is no kept file that git tracks: nothing to read, or its path is written otherwise."); continue }
+        if (@($pagePatterns | Where-Object { $_ -and $path -cmatch $_ }).Count -gt 0 -and $Note -notmatch '[\w-]+\.ps1') { $refused.Add("$path is written by a script: the note names it, as in tools/apps-page.ps1.") }
+        if ($Outcome -ceq 'until') {
+            $content = [IO.File]::ReadAllText((Join-Path $root $path))
+            foreach ($words in @($Old | Where-Object { $_ })) { if (-not $content.Contains($words)) { $refused.Add("$path does not hold the words '$words': -Old gives them as they stand in one line of the file.") } }
+        }
+    }
+    if ($refused.Count -gt 0) { "Nothing recorded, $(Get-Number $refused.Count 'reason'):"; $refused; exit 1 }
+
+    foreach ($path in $paths) {
+        $entry = [ordered]@{ path = $path; blob = $kept[$path].Blob; outcome = $Outcome; unit = $Unit.Trim(); note = $Note.Trim() }
+        if ($Outcome -ceq 'until') { $entry.old = @(for ($n = 0; $n -lt $Old.Count; $n++) { [ordered]@{ words = $Old[$n]; step = $Until[$n]; why = $Why[$n].Trim() } }) }
+        $readings[$path] = [pscustomobject]$entry
+        if ($kept[$path].State) { [void]$unreadFiles.Remove($kept[$path]); if ($kept[$path].State -ne 'never read') { $changedCount-- } }
+    }
+    # One entry a line. ConvertTo-Json of Windows PowerShell writes ' < > & as escapes; they are put back as they are read.
+    $lines = @(Sort-Ordinal @($readings.Values) { $_.path } | ForEach-Object {
+            '    ' + [regex]::Replace((ConvertTo-Json -InputObject $_ -Depth 5 -Compress), '\\\\|\\u(0027|003c|003e|0026)', {
+                    param($found) if ($found.Groups[1].Success) { [string][char][Convert]::ToInt32($found.Groups[1].Value, 16) } else { $found.Value } })
+        })
+    $recordPath = Join-Path $root $recordName
+    $end = if ([IO.File]::ReadAllText($recordPath).Contains("`r`n")) { "`r`n" } else { "`n" }
+    $about = [regex]::Replace((ConvertTo-Json -InputObject "$($record.about)"), '\\u0027', "'")
+    $newText = "{$end  ""about"": $about,$end  ""files"": [$end" + ($lines -join ",$end") + "$end  ]$end}$end"
+    [IO.File]::WriteAllText($recordPath, $newText, (New-Object System.Text.UTF8Encoding($false)))
+    "Recorded: $(Get-Number $paths.Count 'file'), $Outcome."
+    Get-UnreadText
+    exit 0
+}
+
+if ($Unread) {
+    $wanted = $Which.Replace('\', '/') -creplace '^\./', ''
+    $chosen = @($unreadFiles | Where-Object { -not $wanted -or $_.Entry.Part -ceq $wanted -or $_.Path.StartsWith($wanted, [StringComparison]::OrdinalIgnoreCase) })
+    if ($wanted -and @($kept.Values | Where-Object { $_.Entry.Part -ceq $wanted -or $_.Path.StartsWith($wanted, [StringComparison]::OrdinalIgnoreCase) }).Count -eq 0) {
+        "No kept file's path starts with $Which, and it is no part: $($partNames -join ', ')."
+        exit 1
+    }
+    # git counts the lines of every file in one call and leaves out what it holds to be no text.
+    $lineCounts = New-Object 'System.Collections.Generic.Dictionary[string,int]' ([StringComparer]::Ordinal)
+    foreach ($counted in @(& git -C $root -c core.quotepath=off -c grep.lineNumber=false grep --no-color -c -I -e '^')) {
+        $cut = $counted.LastIndexOf(':')
+        $lineCounts[$counted.Substring(0, $cut)] = [int]$counted.Substring($cut + 1)
+    }
+    function Get-LineSum($files) { $sum = 0; foreach ($one in $files) { if ($lineCounts.ContainsKey($one.Path)) { $sum += $lineCounts[$one.Path] } }; $sum }
+    Get-UnreadText
+    "$(if ($wanted) { "Of ${wanted}" } else { 'In all' }): $(Get-Number $chosen.Count 'file'), $(Get-Number (Get-LineSum $chosen) 'line')."
+    foreach ($entry in $entries) {
+        $mine = @($chosen | Where-Object { [object]::ReferenceEquals($_.Entry, $entry) })
+        if ($mine.Count -eq 0) { continue }
+        ''
+        "$(Get-Number $mine.Count 'file'), $(Get-Number (Get-LineSum $mine) 'line'), kept by the line of $($entry.Paths[0]), part $($entry.Part). Why: $($entry.Line.why).$(if ($entry.Line.then) { " Then, $($entry.Line.then)." })"
+        foreach ($file in $mine) {
+            $size = if ($lineCounts.ContainsKey($file.Path)) { Get-Number $lineCounts[$file.Path] 'line' } else { 'no lines' }
+            "  $($file.Path), $size$(if ($file.State -ne 'never read') { ", $($file.State)" })"
+        }
+    }
+    exit 0
+}
+
+if ($Close) {
+    if ($stepDone["$firstStep"]) { "Step $firstStep is marked done already; .\tools\files-of-6.ps1 -Check holds it."; exit 1 }
+    $left = [int](($entries | Where-Object { $_.Fate -ceq 'going' -and $_.Step -eq "$firstStep" } | Measure-Object -Property Files -Sum).Sum)
+    if ($unreadFiles.Count -gt 0) { $problems.Add((Get-UnreadText) + ' .\tools\files-of-6.ps1 -Unread names them.') }
+    if ($left -gt 0) { $problems.Add("Still there and going in step ${firstStep}: $(Get-Number $left 'file').") }
+    $commit = "$(& git -C $root rev-parse HEAD)"
+    if ($LASTEXITCODE -ne 0) { $problems.Add('git names no commit that the change stands on.') }
+    $listPath = Join-Path $root $listName
+    $listText = [IO.File]::ReadAllText($listPath, [Text.Encoding]::UTF8)
+    $mark = [regex]('("step":\s*' + $firstStep + '\s*,\s*"words":[^{}]*"done":\s*)false')
+    if ($mark.Matches($listText).Count -ne 1) { $problems.Add("$listName does not say step $firstStep once as step, words and done.") }
+    if ($problems.Count -gt 0) { "Step $firstStep is not done, $(Get-Number $problems.Count 'reason'):"; $problems; exit 1 }
+    [IO.File]::WriteAllText($listPath, $mark.Replace($listText, "`${1}true, ""closedOn"": ""$commit"""), (New-Object System.Text.UTF8Encoding($false)))
+    "Step $firstStep is marked done: $(Get-Number $kept.Count 'kept file'), each read in its present content. Commit this before any kept file changes."
+    exit 0
 }
 
 function Get-Counts {
@@ -188,13 +382,13 @@ function Get-EntryText($entry) {
 }
 
 if ($For) {
-    $read = @($entries | Where-Object { @($_.Line.source) -contains $For })
-    if ($read.Count -eq 0) {
+    $sources = @($entries | Where-Object { @($_.Line.source) -contains $For })
+    if ($sources.Count -eq 0) {
         "No line names $For as a reader. The readers: $(@(Sort-Ordinal @($entries | ForEach-Object { $_.Line.source } | Where-Object { $_ } | Select-Object -Unique)) -join ', ')."
         exit 1
     }
-    "What $For reads as a source, in $($read.Count) lines. Once a file is deleted: git show $($data.prototype):<path>"
-    foreach ($entry in $read) { ''; Get-EntryText $entry }
+    "What $For reads as a source, in $($sources.Count) lines. Once a file is deleted: git show $($data.prototype):<path>"
+    foreach ($entry in $sources) { ''; Get-EntryText $entry }
     exit 0
 }
 
@@ -217,8 +411,10 @@ Get-Counts
 $openLines = @($entries | Where-Object { $_.Fate -ceq 'open' }).Count
 if ($problems.Count -gt 0) {
     $problems
-    "files-of-6: $($problems.Count) problem(s); correct $listName, or delete what is still there."
+    "files-of-6: $($problems.Count) problem(s); correct $listName or $recordName, or delete what is still there."
     exit 1
 }
+if ($stepDone["$firstStep"]) { "Kept files: $($kept.Count), each read against the canon before step $firstStep was done." }
+else { "$(Get-UnreadText) Step $firstStep is not done while one is unread." }
 "files-of-6: every tracked file is claimed; $openLines open line(s)."
 exit 0
