@@ -746,7 +746,12 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
     these: keeping recent lists, the event log and the detailed log, and saying why something was refused.
   - Only what is about the bundle itself stands apart, and no app replaces it: checking for updates, which is
     axNetwork's, and the question word.
-  - A setting that only one app has is set in that app and has no value for all of axKit.
+  - A setting that only one app has is set in that app and has no value for all of axKit. axRead gains one: whether a
+    file that changes is told, on at first; off, there is no sound and there are no words (the maintainer, 2027-01-01).
+    axFile has two: what a row of its list says, as names with commas from name, state, kind, size and date, the name
+    always first and at first "name, state, kind"; and where it starts, the list at first or the address field (the
+    maintainer, 2027-01-01).
+  - What is set for one list of axList is kept in that list and is none of these settings (the maintainer, 2027-01-01).
   - The permissions alone go down to the window (AX-11.18). "i do not think we should do window level settings except
     permissions unless i am forgetting some other importat window only thing": any other found while this is built is
     brought to them.
@@ -787,7 +792,7 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   the chime; a question in the message field's place is a list or a field named with the question, Enter answers
   (in a list that arrived by itself the second Enter, below), Escape cancels. An app that needs to ask uses these and does not draw its own dialog.
   **Decided 2026-12-31, not built**: one dialog for information, a question and a form, and one queue for what arrives
-  (`docs/axKit/pieces.md`, "The dialog" and "The queue"). What arrives never moves the focus. F6 goes to it, one Enter
+  (`docs/axKit/pieces.md`, "The dialog" and "The queue"). What arrives never moves the focus. F12 goes to it, one Enter
   answers, and Escape leaves it in the queue. A form opens only by the user's own action. The points below tell what is
   built today: the list that can take the focus, the second Enter and the second Escape. Of them the grave alert's
   gesture (AX-11.20) and the hold of a question that comes under the user's keys (security record SR-38) go on.
@@ -1096,7 +1101,7 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
     maintainer on 2026-12-21 (`docs/axKit/plan.md`, layer b): notices stay standard forms, and for what an AI or a
     program asks, No stays where the answers start (root rule 11, SR-41). The update notice starts on Later
     (AX-3.1), and a form of a first start never starts on yes (`docs/axKit/plan.md`, phase 2, 11). Decided and not
-    built: a program's alert starts on a deny (2026-12-24), and one Enter answers it once F6 has gone to it
+    built: a program's alert starts on a deny (2026-12-24), and one Enter answers it once F12 has gone to it
     (2026-12-31). The alert of the most dangerous class of acts, the grave alert, is the one exception to where the answers start and to how
     a list that arrived is answered: it starts on allow, and an allow is given only by a
     gesture of its own, Shift held and two Enters or four Enters; a plain Enter, Ctrl+Enter, one Shift+Enter and a
@@ -1229,7 +1234,8 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   line, Ctrl+Shift+Up and Ctrl+Shift+Down the start of the previous and next paragraph, Ctrl+Page Up and Ctrl+Page
   Down the start and the end of the paragraph, Alt+Enter a new line after the paragraph and Alt+Shift+Enter one at
   the end of the field (AX-8.19); F4 a report to axKit's maintainer (docs/axKit/reports.md RP-2.1); F9 the status bar said by axKit itself, in a notice too (`BundleKeys.SayStatus`, AX-7.10); F7 read in full what you are on, in a notice its text (`BundleKeys.ReadInFull`, AX-8.18 rule 5); Ctrl+Space edit mode or navigation mode in an editable text of several lines (`BundleKeys.ToggleMode`, AX-8.13); Ctrl+Enter the main action of where the focus is (`BundleKeys.MainAction`, AX-8.10 rule 3); Shift+F1 a question to Claude about this window, Windows' own key for help about the thing in front (`docs/axKit/ai-help.md` AH-6), and Ctrl+Slash a further key of the same command (`BundleKeys.AskClaudeAlso`, AX-8.15); Ctrl+Period the context menu where the focus is, as Shift+F10 and the Applications key open it (`BundleKeys.ContextMenu`, AX-8.15); Alt+F4 exit; Alt and F10 the menu. Everything else is window-specific.
-  Decided 2026-12-31, not built: F6 goes to what waits for an answer, and Ctrl+Tab and Ctrl+Shift+Tab alone move
+  Decided 2026-12-31 and 2027-01-01, not built: F12 goes to what waits for an answer, Shift+F12 opens the list of
+  notifications (AX-8.18 rule 5), and Ctrl+Tab and Ctrl+Shift+Tab alone move
   between the parts of a window; F11 is the full editor (AX-8.18 rule 5); Ctrl+F1 is the list of the apps, Alt+F1 lets
   programs ask this window or stops them, and Alt+Shift+F1 ends every permission given for a session (AX-8.18 rule 6). Shift+F1 goes with AI help (canon rule 5).
 - AX-8.3 Window-specific keys are defined once per window, in one table (`<Project>Keys` in the app's window project, `AxDownKeys` and `AxChatCloudKeys`; one for every app of `Dispatch.Apps`, which `InventoryTests` and `KeyTests` hold), as constants
@@ -1873,9 +1879,13 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
      wrap is a menu command with no key, `docs/axKit/pieces.md`, "Text of several lines" 8);
      **F12** goes to: the go-to field (Go to line in the editors, Go to folder in axFile, Go to time in axMedia).
      The keys Windows taught stay as listed exceptions: F2 rename, F3 find
-     next, F4 the report, F5 refresh and reload, F6 the next pane. Decided by the maintainer on 2026-12-31, not
-     built: **F6 goes to a request that waits for an answer**, in every window, and over a full-screen program in
-     axTerminal too, which no longer gets it; Ctrl+Tab and Ctrl+Shift+Tab alone then move between the panes.
+     next, F4 the report, F5 refresh and reload, F6 the next pane. Decided by the maintainer on 2027-01-01, not
+     built: **F12 goes to what waits for an answer, and Shift+F12 opens the list of notifications** (`docs/axKit/pieces.md`,
+     "The queue"), in every window, and over a full-screen program in axTerminal too, which no longer gets the two and gets
+     F6 again; Ctrl+Tab and Ctrl+Shift+Tab alone then move between the panes, and F6 says when
+     the file was last saved and Shift+F6 when it was opened, in axEdit and axRead, and elsewhere both play the edge
+     sound. Go to a line is then
+     Ctrl+G and Say the line number Ctrl+Shift+G, in every text, and axFile's Go to keeps Alt+D and Ctrl+O.
   6. Ctrl with a function key: open a standalone app; Ctrl+Shift with a function key: open an access layer, so that
      the key says which kind of app it opens. Each group of apps (AX-9.2) takes one block of four function keys, as
      the keyboard groups them, F1 to F4, F5 to F8, F9 to F12, the groups in the bundle's order and the apps within a
@@ -2203,7 +2213,9 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   needed (his words: "actions is not the same across apps so you can add a few submenus in there to keep it from
   getting too deep"). A menu of their own, named Data and then File, was drafted and dropped: no File menu, and
   axFile's Alt+D stays. Once axSettings has its forms (layer d, AX-11.24), the settings of all of axKit at the end of
-  Options become one item that opens them.
+  Options become one item that opens them. Inside every menu of every app the items stand in the strict order of the
+  groups (`docs/axKit/plan.md`, "The command rows, the menus and the keys"), and Exit is always the last item of its menu
+  (the maintainer, 2027-01-01).
 - AX-9.2 **Apps ▸** (A) **and Access layers ▸** (L), in the axKit menu (AX-9.1): one item per app of the bundle (`Dispatch.Apps`), the standalone
   apps under Apps and the access layers under Access layers (the maintainer, 2026-11-23), each item with the letter after ax as the mnemonic and
   its key (AX-8.18 rule 6, which also says what Ctrl+F1 is to be). It starts `AxKit.exe <verb>` with no arguments: a new process and a new window (B-2), the
@@ -3119,13 +3131,20 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   - **Ask**, "Programs may ask" (22 to 27): requests from every asker but the user's hands reach this window at all:
     axHelp, a locked workflow, and an outside program through the API and axKit Tools; Ask is the door, and the six
     others say what a request let in may do. While Ask is off, every such request to the window is refused, with no
-    alert, whatever else is on, but one: a proved axHelp's request that the user turn Ask on
-    there. It does not turn Ask on by itself: after the handshake proved who it is (AX-11.17), it may ask the user
-    to turn Ask on in that window; the request is a grave alert there (AX-11.20) which names who asks, and the
-    user answers it. A workflow never asks for it (canon rule 4). Ask allowed at such a request is turned on for that window's session, never for the app
-    or as axKit's default (the maintainer's answer of 2026-12-31). The request does not reach a protected app
-    (AX-11.25); how axHelp asks is still
-    to design, with AX-11.21's. The refused program is told only that the window takes no requests (so that axHelp
+    alert, whatever else is on, but one: a proved axHelp's request to be let in there.
+    It does not turn Ask on: after the handshake proved who it is (AX-11.17), it may ask the user
+    to let one request of its own into that window; the request is a grave alert there (AX-11.20) which names who asks, and the
+    user answers it. A workflow never asks for it (canon rule 4). axHelp may make the request only when the user asked it
+    about that window (the maintainer's answer of 2027-01-01); without that it is refused, and no question reaches the
+    user. Nothing is given before the alert's gesture. The yes gives the one request it names, and Ask stays off; the
+    next is asked again (its row in `PermissionTable`, the assistant's). The maintainer's earlier answer, of 2026-12-31,
+    turned Ask on for that window's session; it is not in the row, and the change is put to them. Which permissions
+    judge the request that was let in is not decided, and until it is nothing goes by it. The request reaches neither a
+    protected app nor a window in use, in which something encrypted is unlocked (both AX-11.25). Of a window in use it is
+    refused at once, and for one whose Ask is off the alert is raised, so axHelp can tell the two apart; that is
+    accepted, since axHelp is axKit's own, local and protected, and learns only that the window is not to be asked now
+    (the assistant's). How the request travels is still to
+    design, with AX-11.21's. The refused program is told only that the window takes no requests (so that axHelp
     can tell
     the user how to open it), and the window is not listed by the tools that name no window. The axKit menu and the
     Session form are never hidden from the user's hands or blocked to them: no notice, alert or program's request
@@ -3242,7 +3261,7 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   Run commands; "Deny for this session" ends the asking for that command in that window; after a deny, the minute in
   which the window asks nothing again stays (SR-13), but not after Shift+Escape in a grave alert (AX-11.20). An
   alert in a window that is not in front makes its sound once, takes no focus and waits, and is said once more as that
-  window comes to the front (the coordinator's). No alert ever moves the user: it waits in its window's queue, F6 goes
+  window comes to the front (the coordinator's). No alert ever moves the user: it waits in its window's queue, F12 goes
   to it, and one Enter answers an ordinary one (the maintainer's answer of 2026-12-31, in place of the Enter pressed
   twice; AX-6.4, `docs/axKit/pieces.md`, "The queue"). A held or repeated Enter never counts, and an alert that opens
   under the user's keys, as the next of a queue does, takes no answer in its first second (SR-38). In a grave alert no
@@ -3362,10 +3381,11 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     window. One exception, a row of AX-11.17 that works only with its
     proof: a proved axHelp may request a change of the user. It changes no permission itself;
     every such request is raised as a grave alert (AX-11.20) in the window whose permission changes, which
-    names who asks, and the user answers it, the request to turn Ask on among them (AX-11.18). It does not reach a
-    protected app. A workflow requests none, locked or not (canon rule 4). How a
-    proved axHelp asks is still to design; until the maintainer has reviewed
-    it, its row is not written.
+    names who asks, and the user answers it, its request to be let into a window whose Ask is off among them: the yes
+    gives the one request it names, and Ask stays off (AX-11.18). It reaches neither a protected app nor a window in
+    use. A workflow requests none, locked or not (canon rule 4). How a
+    proved axHelp's request travels is still to design, and the maintainer reviews it before it is built. The request to
+    be let in has its row (AX-11.18); a change of any other permission has none.
   - **No program answers what the program under a window asks the user** (50; in axChatCloud, Claude Code's
     permission requests, plans and questions): MC-7.0's *A program's question is the user's* stands (SR-22, SR-103).
     What lets an agent work while the user is away is his own yes for the session and a folder's full permission,
@@ -3671,7 +3691,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     anything that grants rests where no program can write, so that the Permissions form of AX-11.18 is built
     after the store in layer d. While
     that record is locked, a kept command line asks the user for that one start and a lasting grant counts as not
-    given: the window asks or refuses. Designed before it is built, for the maintainer's review: the key
+    given: the window asks or refuses. What axNetwork keeps of the opened connections is encrypted too: after a restart the
+    master password is asked before a connection can be used (the maintainer, 2027-01-01). Designed before it is built, for the maintainer's review: the key
     never crosses a pipe, a window message or the hand-over and is never written unwrapped; what seals a file,
     from what .NET gives with no package; which process holds the key; and what the store defends against, said
     in AX-11.13's terms: the drive, a backup, a sync and any program that reads or writes files while the store
@@ -3918,7 +3939,8 @@ The design is `docs/axKit/reports.md` (RP-n); this section fixes what the bundle
   title is the first line of the words. Send, or Ctrl+Enter in any control, sends; Escape cancels the form and keeps
   nothing (RP-D13). Your reports opens the
   Reports list in axList. Decided 2026-12-31, not built: F4 stays in every window and writes the sealed report, and
-  axNetwork sends it (the canon, "What moves by rule 1").
+  axNetwork sends it (the canon, "What moves by rule 1"). The report is sealed at once, so that its writer cannot read it
+  again (the maintainer, 2027-01-01).
 - AX-12.2 **Saved first, sent second.** Send writes the report as an item of the axList list `%APPDATA%\AxKit\reports`
   (RP-5), then sends it and every unsent one, oldest first, as an issue of the reports repository `KyleKeane/AxKit-reports`
   over GitHub's REST API (RP-6). Nothing is sent at a window's start; the unsent go with the next report and when Your
@@ -3938,7 +3960,7 @@ The design is `docs/axKit/reports.md` (RP-n); this section fixes what the bundle
   be encrypted is not sent. The issue's title is the kind and the version; its body is one JSON object, the envelope
   (RP-6.1a): in the clear the format, the reporter id, the version, the kind, a fingerprint of the key and the
   method; sealed, the report. Only the private key, on the maintainer's computer, with a passphrase-encrypted backup
-  beside its passphrase in his private repository on GitHub (`tools/ReportKey`, `reports-setup.md` section 5), opens it. The report saved in Your reports stays as the user wrote it.
+  beside its passphrase in his private repository on GitHub (`tools/ReportKey`, `reports-setup.md` section 5), opens it. The report saved in Your reports stays as the user wrote it, until release 6 (AX-12.1).
 - AX-12.4 **Consent once** (AX-11.4's shape): before the first report goes, a notice says that the report is
   encrypted on the user's computer, stored as an issue in a private repository on GitHub whose issues the token
   inside every copy that posts reports can also read and change, so that the encryption keeps it private and only

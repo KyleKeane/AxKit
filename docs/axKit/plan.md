@@ -123,8 +123,8 @@ Every app goes through it, in steps 5 and 6, once its rows are whole (step 2).
    of the fresh start is asked of the app as a whole and of each of its goals. The answer stands with the app's rows.
 2. **The commands and the menus.** The menus are made from the command rows, in the order already decided: which menus
    there are and in what order (SPEC AX-9.1), and the order of the groups in one ("The command rows, the menus and the
-   keys", below). The assistant proposes each menu by it. What is left is the order inside each menu, and **it is
-   settled here, with the maintainer**. It is written into the rows.
+   keys", below). The order inside each menu is **the strict order of the groups, with Exit always the last item
+   of its menu**, in every app (the maintainer, 2027-01-01). It is written into the rows and judged by ear on the bench.
 3. **The keys, in three layers**, each settled in its own table: the keys of every window, settled once for the bundle;
    the keys of the window type, settled with that type; the app's own, **settled here, with the maintainer**. A test
    refuses two keys that collide where both are heard. An app adds a key only to the third layer.
@@ -437,14 +437,15 @@ the API** (his answer of 2026-12-25, D32): a command by name, through the gate. 
 of commands or sends a key for a program, and a check holds it. A program running as the user that sends keys at the
 operating system level is the threat model's line (AX-11.13).
 
-**The menus, settled at the sitting of 2026-12-24** and written as rows in step 2. An app's own order inside each menu is
-settled in its loop ("The loop of an app", 2):
+**The menus, settled at the sitting of 2026-12-24** and written as rows in step 2. No app has an order of its own inside
+a menu ("The loop of an app", 2):
 
 - No fixed length: each long menu is decided by ear. Every command has a menu item.
 - The keys that only move or select are gathered in a submenu "Move and select" at the end of Navigation, so the
   selection pair leaves Context. Find and Up one level join the navigators' menus.
 - The order within a menu: Enter's command, the main action, Windows' order where Windows has one, then the groups open,
-  read, change in place, clipboard, move and order, remove, hand to another app or to Windows, select.
+  read, change in place, clipboard, move and order, remove, hand to another app or to Windows, select. Exit is always the
+  last item of its menu.
 - Names are a verb and its object in everyday words, Windows' words where it has them, without articles.
 - A setting lives only in Options or in a program's own menu. The settings of all of axKit are one submenu, "All of
   axKit", at the end of Options, and one item that opens axSettings once that app stands (step 6).
@@ -459,8 +460,8 @@ settled in its loop ("The loop of an app", 2):
 - **Session is the window and its access, and the bar gains no menu**: SPEC AX-9.1.
 
 **The keys.** One table (rule 5 of the root notes). The list of `HandKeyTests` ends empty, since no source types a key by
-hand. Alt+F1 turns Ask on and off (SPEC AX-11.18), Alt+Shift+F1 ends every permission given for a session, F6 goes to a
-request that waits, Ctrl+F1 opens the short list of the apps (`apps-of-7.md`, "The apps"), and Alt+F2 to Alt+F12, but for
+hand. Alt+F1 turns Ask on and off (SPEC AX-11.18), Alt+Shift+F1 ends every permission given for a session, F12 goes to
+what waits and Shift+F12 opens the list of notifications (the maintainer, 2027-01-01), Ctrl+F1 opens the short list of the apps (`apps-of-7.md`, "The apps"), and Alt+F2 to Alt+F12, but for
 Alt+F4, stay without a use (SPEC AX-11.29). The keys of the read-only text are in `pieces.md`. The table is the default:
 the user may change a key in a file of their own (`pieces.md`, "The keys can be changed by the user").
 
@@ -516,7 +517,8 @@ terminal's screen is a primitive too (the assistant's). `components.json` descri
 spoken over and over, and the window goes blank for a moment.
 
 **Security rule SR-38 stands**: a question that opens under the user's keys takes no Enter and no Ctrl+Enter for its first
-second. The first of the queue, reached by F6, needs no such second (`pieces.md`, "The queue", 7).
+second. The first of the queue, reached by F12, needs no such second; one opened from the list of
+notifications does (`pieces.md`, "The queue").
 
 **Checked by composition** (from step 4 on). Every step of a window script is typed by the piece it acts on, and a check
 without a window holds the step to that piece's contract: the key is one the piece takes in that state, and what is
@@ -596,7 +598,8 @@ What each keeps and drops is its entry in `apps-of-7.md`. What the plan adds:
 - **axVault**: built once, on the protected store, without the KeePass format. Its rules are in "The decisions of
   2026-12-25", below.
 - **axNetwork's first form**: the updates, the installers, the sending of reports, the model's download and the list of
-  connections ("What moves by rule 1" of `apps-of-7.md`). F4 stays in every window and writes the sealed report. The
+  connections ("What moves by rule 1" of `apps-of-7.md`). F4 stays in every window and writes the sealed report,
+  which its writer cannot read again. The
   documents of root rule 8 change with it.
 - **axInbox's first form**: one list of the requests of programs that wait for the user, opened by one global key, which
   the walk of its screen decides. Every answer it may carry ships at once, the grave ones included (statement 74a).
@@ -1215,7 +1218,7 @@ Still open, and what each waits for from him:
 
 - On the alerts, nothing: the maintainer answered it on 2026-12-31 (SPEC AX-11.18 to AX-11.20, AX-11.27), and security
   rule SR-38 stands ("The component library", above). Alt+Shift+F1 ends every permission given for a
-  session, in every axKit window at once, and F6 goes to a request that waits. The assistant settled the last point, theirs to change: a grave alert that offers two allows starts on allow
+  session, in every axKit window at once, and F12 goes to a request that waits. The assistant settled the last point, theirs to change: a grave alert that offers two allows starts on allow
   once, the smaller, and an act that a rule asks each time offers no allow for this session.
 - His ear, on the bench (step 4): the charging sound of the grave alert, and whether its gesture (Shift held and two
   Enters, or four Enters) is right in the hand. The mark of the charge for the eye waits for later.
@@ -1225,7 +1228,8 @@ Still open, and what each waits for from him:
 - His ear, at the walk of the Permissions form: the words under each box that say its implications.
 - His review of two designs that are the assistant's to write first, none built before it (the handshake's
   protocol he reviewed and decided on 2026-12-25: statement 10a): how a proved axHelp, and no other asker, asks for a
-  change of a permission and requests that he turn Ask on (statements 23 and 45a); and the
+  change of a permission and requests that he turn Ask on (statements 23 and 45a; that it may make the second request he
+  answered on 2027-01-01, and its row stands: SPEC AX-11.18); and the
   protected store and its unlock (statements 76a and 79), before step 6 builds it. Two designs left what is
   owed on the evening of 2026-12-25: the signed lock of a workflow, since nothing is signed (statement 12), and
   the consent between axPass, axClipboard and axHelp, since the password typed in axHelp is that consent (statement

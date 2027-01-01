@@ -37,6 +37,11 @@ public sealed class AlertTableTests
                 problems.Add($"{row.Id} is grave and offers a lasting yes");
             }
 
+            if (row.Id is AlertKind.EveryTime or AlertKind.TurnOnAsk && row.WidestYes != WidestYes.Once)
+            {
+                problems.Add($"{row.Id} is asked every time and offers a yes that lasts");
+            }
+
             if (row.Raises is { } raised && EventTable.Of(raised).Queue is not (InQueue.Waits or InQueue.WaitsIfItArrived))
             {
                 problems.Add($"{row.Id} raises {raised}, which does not wait in the queue");
@@ -64,6 +69,7 @@ public sealed class AlertTableTests
         Assert.NotEmpty(Problems(Planted(AlertKind.Request, row => row with { StartsOn = FirstAnswer.Allow })));
         Assert.NotEmpty(Problems(Planted(AlertKind.Confirm, row => row with { Gesture = Gesture.OneEnter, StartsOn = FirstAnswer.Refusal })));
         Assert.NotEmpty(Problems(Planted(AlertKind.EveryTime, row => row with { WidestYes = WidestYes.Always })));
+        Assert.NotEmpty(Problems(Planted(AlertKind.TurnOnAsk, row => row with { WidestYes = WidestYes.Session })));
         Assert.NotEmpty(Problems(Planted(AlertKind.Command, row => row with { Raises = EventId.Done })));
     }
 

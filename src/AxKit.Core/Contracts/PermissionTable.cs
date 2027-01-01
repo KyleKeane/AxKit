@@ -36,7 +36,7 @@ public static class PermissionTable
         // window of the user's for anything.
         new(PermissionId.AskOff, "p.off", [Asker.Program, Asker.Ai, Asker.WindowHelp, Asker.Help, Asker.LockedWorkflow],
             [Act.Anything], AtFirst.Closed, [YesLasts.Time, YesLasts.Session, YesLasts.App, YesLasts.AllOfAxKit], [], [Act.ReachAProtectedApp],
-            SetIn.PermissionsForm, Refusal.Off, Window: WindowPermission.Ask),
+            SetIn.PermissionsForm, Refusal.Off, Window: WindowPermission.Ask, LetsIn: LetsIn.ByTheAskersRows),
         new(PermissionId.Read, "p.read", Programs, [Act.ReadTheWindow], AtFirst.Asks,
             [YesLasts.Time, YesLasts.Session, YesLasts.App, YesLasts.AllOfAxKit], [YesLasts.Once, YesLasts.Session],
             [Act.ReadASecret, Act.ReadAnAccessSetting, Act.ReadATypedCommandLine],
@@ -97,8 +97,14 @@ public static class PermissionTable
         // ---- axHelp's ----
         new(PermissionId.WindowHelp, "p.whelp", [Asker.WindowHelp], [Act.ActInItsOwnWindows], AtFirst.Closed, [], [], [Act.GoPastAWindowsPermissions],
             SetIn.PermissionsForm, Refusal.Off, Decided: false),
-        new(PermissionId.HelpAsksForAsk, "p.axhelp-ask", [Asker.Help], [Act.AskThatAskBeTurnedOn], AtFirst.Closed, [], [],
-            [Act.ChangeAPermission, Act.ReachAProtectedApp], SetIn.WhereItAsks, Refusal.Off, Decided: false),
+        // The one request that reaches a window whose Ask is off; the user's act is that they asked axHelp about that
+        // window. The yes gives the one request it names, and Ask stays off. A window in use is refused at once, where one
+        // that is off raises the alert, so axHelp can tell the two apart. That is accepted: it is axKit's own, local and
+        // protected, and learns only that the window is not to be asked now. The maintainer's earlier answer, of 2026-12-31,
+        // gave the session of that window; it is not in the row.
+        new(PermissionId.HelpAsksForAsk, "p.axhelp-ask", [Asker.Help], [Act.AskThatAskBeTurnedOn], AtFirst.AsksOnTheUsersAct, [], [YesLasts.Once],
+            [Act.ChangeAPermission, Act.ReachAProtectedApp, Act.ReachAWindowInUse, Act.AnswerAQuestion, Act.GoPastAWindowsPermissions], SetIn.WhereItAsks, Refusal.Off,
+            [AlertKind.TurnOnAsk], EachTime: [Act.AskThatAskBeTurnedOn], LetsIn: LetsIn.NotDecided),
         // Where the window allows the command.
         new(PermissionId.HelpAnswersAhead, "p.axhelp-pre", [Asker.Help], [Act.AnswerACommandAhead], AtFirst.ByTheUsersAct, [], [YesLasts.Once],
             [Act.ReadASecret, Act.AnswerAQuestion, Act.GoPastAWindowsPermissions], SetIn.Nowhere, Refusal.UsersHandsAlone),
@@ -202,6 +208,7 @@ public static class PermissionTable
         {
             AtFirst.Given => Verdict.Goes,
             AtFirst.ByTheUsersAct => now.UsersAct ? Verdict.Goes : Verdict.Refused,
+            AtFirst.AsksOnTheUsersAct => now.UsersAct ? Ask(row) : Verdict.Refused,
             AtFirst.Asks => CanStand(row) && now.Stands ? ReadStanding(row, act, now) : Ask(row),
             AtFirst.Closed => CanStand(row) && now.Stands ? ReadStanding(row, act, now) : Verdict.Refused,
             _ => Verdict.Refused,
@@ -252,7 +259,7 @@ public static class PermissionTable
         "The permissions of release 6",
         [
             "Permission", "Who asks", "What is asked", "At first", "It may stand", "One answer lasts", "Asked though it stands", "Its box covers",
-            "The box may stand", "Asked every time", "Never given", "Levels", "Set in", "A program is told", "Answered with", "Decided",
+            "The box may stand", "Asked every time", "Never given", "Levels", "Set in", "A program is told", "Answered with", "What it lets in is judged", "Decided",
         ],
         Rows.Select(row => (IReadOnlyList<string>)
         [
@@ -271,6 +278,7 @@ public static class PermissionTable
             TablePage.Words(row.SetIn),
             row.Refused is { } refused ? TablePage.Words(refused) : "-",
             row.MasterPassword ? "the master password" : List(row.Alerts),
+            row.LetsIn == LetsIn.Nothing ? "-" : TablePage.Words(row.LetsIn),
             row.Decided ? "yes" : "not decided",
         ])) + "\n" + TablePage.Of(
         "How long each length is",

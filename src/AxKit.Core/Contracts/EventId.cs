@@ -19,7 +19,7 @@ public enum EventId
     LandedOnHeading,
 
     /// <summary>The move reached a bookmarked row.</summary>
-    LandedOnFavorite,
+    LandedOnBookmark,
 
     /// <summary>The move reached a selected row.</summary>
     LandedOnSelected,
@@ -40,10 +40,10 @@ public enum EventId
     Said,
 
     /// <summary>The user's command made a bookmark.</summary>
-    FavoriteAdded,
+    BookmarkAdded,
 
     /// <summary>The user's command removed a bookmark.</summary>
-    FavoriteRemoved,
+    BookmarkRemoved,
 
     /// <summary>The user's command selected rows.</summary>
     RowSelected,

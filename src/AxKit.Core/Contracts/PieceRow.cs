@@ -69,6 +69,9 @@ public enum StandsIn
 
     /// <summary>Where the window only reads (<see cref="WindowRow.ReadsOnly"/>).</summary>
     WhatOnlyReads,
+
+    /// <summary>Where the window has an address field (<see cref="WindowRow.AddressField"/>).</summary>
+    WithAnAddress,
 }
 
 /// <summary>Where the focus is as a piece is entered or opens.</summary>

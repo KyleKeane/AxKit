@@ -78,6 +78,17 @@ public sealed partial class PieceRowsAreThePagesPiecesTests
         Assert.Single(PartProblems(Planted(PieceId.NavigatorWindow, row => row with { Holds = [new(PieceId.Menu), new(PieceId.StatusBar)] })));
     }
 
+    /// <summary>The maintainer's word of 2027-01-01: the address field always stands above axFile's list. No other navigator was spoken of.</summary>
+    [Fact]
+    public void The_address_field_stands_above_the_list_in_axFile_alone()
+    {
+        Assert.Equal([WindowId.FileFolder], WindowTable.Rows.Where(window => window.AddressField).Select(window => window.Id));
+        Assert.Equal([PieceId.OneLineField, PieceId.List], PieceTable.FocusIn(WindowTable.Of(WindowId.FileFolder)));
+        Assert.All(WindowTable.Rows.Where(window => window.Type == WindowType.Navigator && !window.AddressField), window =>
+            Assert.Equal([PieceId.List], PieceTable.FocusIn(window)));
+        Assert.Equal([PieceId.List], PieceTable.FocusIn(WindowTable.Of(WindowId.FileFolder) with { AddressField = false }));
+    }
+
     [Fact]
     public void The_focus_starts_on_one_piece_that_Tab_lands_on()
     {
@@ -115,6 +126,9 @@ public sealed partial class PieceRowsAreThePagesPiecesTests
     public void A_kind_of_dialog_asks_only_what_the_dialog_holds()
     {
         Assert.Empty(DialogProblems(PieceTable.Dialogs));
+
+        // The list of notifications is information with a list, and no information has a field.
+        Assert.Equal([PieceId.List], PieceTable.Dialogs[(int)DialogKind.Information].Asks);
         Assert.Single(DialogProblems([PieceTable.Dialogs[0] with { Asks = [PieceId.Menu] }]));
     }
 

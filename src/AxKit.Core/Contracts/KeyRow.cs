@@ -21,8 +21,10 @@ public enum KeyId
     CommandsListSecond,
     SendReport,
     GoWaiting,
+    NotificationsList,
     ReadInFull,
     SayStatus,
+    NoDocument,
     AskToggle,
     EndPermissions,
     AppsList,
@@ -80,6 +82,7 @@ public enum KeyId
     TextSelectAll,
     TextCopy,
     TextSayLine,
+    TextGoToLine,
     TextEnter,
     TextOtherCharacter,
     TextNextHeading,
@@ -258,7 +261,8 @@ public enum KeyId
     EditRedoSecond,
     EditBold,
     EditFormatJson,
-    DocumentGoToLine,
+    DocumentSaved,
+    DocumentOpened,
     ReadEdit,
     ReadOpen,
     ReadReload,
@@ -273,13 +277,14 @@ public enum KeyId
     FilePaste,
     FileCopyPath,
     FileNewFolder,
-    FileNewFile,
+    FileNewMarkdown,
     FileNewWindow,
     FileGoTo,
+    FileAddressOpen,
     FileBookmarks,
     FileBookmark,
+    FileAddressBookmark,
     FileDelete,
-    FilePlay,
     FilePlayPause,
     FilePlayForward,
     FilePlayBack,
@@ -288,7 +293,7 @@ public enum KeyId
     FilePlayFaster,
     FilePlaySlower,
 
-    // axList, and what it shares with axVault and axSettings.
+    // axList, and what it shares with axFile, axOpen, axVault and axSettings.
     DatabaseNew,
     DatabaseLockElsewhere,
     RowsMoveTo,
@@ -306,7 +311,6 @@ public enum KeyId
     // axOpen and axClipboard.
     OpenStart,
     OpenAsAdministrator,
-    OpenShowLocation,
     OpenRefresh,
     ClipboardPaste,
     ClipboardCopy,
@@ -383,7 +387,7 @@ public enum KeyState
     /// <summary>The menu bar, with no menu open.</summary>
     NoMenuOpen,
 
-    /// <summary>A dialog, on one of its answers.</summary>
+    /// <summary>A dialog, on one of its answers, or on a row of the list of notifications.</summary>
     OnAnswer,
 
     /// <summary>A dialog, in a field of one line or in a list that is one of the form's values.</summary>
@@ -398,7 +402,7 @@ public enum KeyState
     /// <summary>A dialog, while something long runs.</summary>
     LongWork,
 
-    /// <summary>The first second of a dialog that opened after another was answered.</summary>
+    /// <summary>The first second of a dialog that opened after another was answered, or by Enter on a row of the list of notifications.</summary>
     FirstSecond,
 
     /// <summary>A grave alert.</summary>

@@ -96,7 +96,8 @@ a question are all this.
    6 a heading of that level, k a link, l a list, i a list item, t a table, q a quote, p a paragraph. None there: a sound
    and "No next heading". A conversation adds its own to these and changes none: y the user's messages, r each reply, c
    each piece of a reply, e errors, w what the AI did with a tool, a the questions it asked, m marks the line, b the next
-   mark, Backspace back to the line before the jump. Where a line's number was on l, it is Shift+F12 alone.
+   mark, Backspace back to the line before the jump. Where a line's number was on l, it is
+   Ctrl+Shift+G alone, and Ctrl+G goes to a line (the maintainer, 2027-01-01).
 5. Every other typed character plays the wooden bonk and does nothing more, in every read-only text. F7 reads it whole.
 6. Selecting and finding as in every text. **Ctrl+C with nothing selected copies the whole line the caret is on**,
    however word wrap shows it; with a selection it copies that. Either way "Copied" and how it begins is said. Enter does
@@ -162,6 +163,9 @@ For: find any command of the window, with its key.
 ### Status bar
 
 For: say how the window stands, when asked. F9 says it, in every window. It is no Tab stop and never speaks by itself.
+F9 keeps its times in every app: axEdit says when the file was opened and when it was last saved, axRead when this copy
+was read. In these two F6 says alone when the file was last saved and Shift+F6 when it was opened; in a window with no
+file both play the edge sound (the maintainer, 2027-01-01).
 The most needed thing first, always in the same order. A change that matters is an event of its own as well.
 
 ### The terminal's screen
@@ -173,8 +177,8 @@ alone has it, and it does what it does now (`docs/axTerminal/SPEC.md`, AT-9) and
    the program leaves the whole screen or ends, and the focus is back where it was.
 2. One read-only text, a line for each row, with no word wrap, every character as the program drew it. Its name says the
    program, "Screen of edit", and never which way the keys go.
-3. **Keys to the program**, as it opens: every key goes to the program but Ctrl+Space, F1 and Alt+F4; Alt alone opens the
-   menu bar. The caret stands where the program's cursor is, and NVDA reads its line.
+3. **Keys to the program**, as it opens: every key goes to the program but Ctrl+Space, F1, Alt+F4 and, from release 6, F12
+   and Shift+F12, while F6 goes to it again (the maintainer, 2027-01-01); Alt alone opens the menu bar. The caret stands where the program's cursor is, and NVDA reads its line.
 4. **Reading the screen**, by Ctrl+Space and back by the same key: the arrows read, the window's commands work, find
    searches the screen, and nothing reaches the program. The change is said: "Reading the screen", "Keys to edit".
 5. Nothing is said when the program draws again. What it marks, the entry of an open menu or a button, is said once as the
@@ -222,21 +226,39 @@ what needs a form arrives as a question whose answer opens it.
 
 1. What arrives never moves the user, whether they type or not. Its sound and one short line, heard once; never said again
    by itself (a known fault). NVDA says nothing from a window that is behind another, so there the line is said as the
-   window comes to the front. **F6** goes to the first that waits.
+   window comes to the front. **F12** goes to the first that waits, and the line ends with that key, read from the table of
+   keys (the maintainer, 2027-01-01). When nothing waits F12 says "Nothing waits. Shift+F12 opens the past notifications"
+   (the words are the assistant's).
 2. What an action waits for comes first, then the rest, each in the order it came.
 3. The action that asked stands still until the answer. Everything else in the window goes on. Nothing is checked over
    and over, and nothing runs out of time.
-4. An action that is held up says so when the user tries it: what it waits for, and F6.
+4. An action that is held up says so when the user tries it: what it waits for, and F12.
 5. Answered, the next one opens at once, with how many are left; after the last the user is back where they were.
 6. Escape leaves the queue and takes nothing out of it. The same one is first the next time.
 7. The next one opens under the user's keys with the cursor on an answer, so for its first second it takes no Enter and
-   no Ctrl+Enter (security record SR-38, which stands). The first, reached by F6, needs no such second.
+   no Ctrl+Enter (security record SR-38, which stands). The first, reached by F12, needs no such second.
 8. What a program or an AI asks starts on a refusal, and its caution is in its text. The grave alert keeps its own
    gesture (`SPEC.md` AX-11.20).
 9. A question taken back leaves the queue, and that is said if the user is in it.
 10. A window closed with questions waiting says how many, and closing answers them no (the assistant's). The words come
     first, and the window goes once they had their time.
 11. An alert that comes while a form is open leaves the form as it is; the user comes back to the same field.
+
+The list of notifications is opened by **Shift+F12**, in every window and at any time (the maintainer, 2027-01-01): what arrived
+in this window, what waits and what is past. It is a dialog of information that holds the list above, where the cursor is.
+
+1. Newest first. A row is the notification's words, its state, then its time.
+2. Its state is one at a time: "waiting", it still needs an answer, read or not; "unread"; "read"; "resolved", answered or
+   done; "outdated", it no longer applies.
+3. Enter on a row that waits opens it. The same key could answer it, so for its first second it takes no Enter and no
+   Ctrl+Enter, as in 7 above. Enter on any other row plays the edge sound, and Ctrl+Enter closes the list (the
+   assistant's).
+4. It is kept in the window's memory alone, written to no file, and gone as the window closes.
+5. In a protected app a row holds no words of an item: a fixed sentence says what kind of thing arrived. The same holds in
+   a window while something encrypted is unlocked in it. Which of the two a row has is settled as it arrives: words that
+   may not be shown are never kept, so the row stays as it is after the lock. That something locked itself has its fixed
+   sentence always (the assistant's).
+6. A short answer to the user's own key is no notification. Which kinds of event are kept is in the table of events.
 
 ### The field with a list under it
 
@@ -258,17 +280,21 @@ to the maintainer only by its name so far.
 Every window, the hotkey window too: a menu bar, one part or two, a status bar; a dialog takes the place of the parts
 while it is open. Ctrl+Tab goes to the next part, and Tab does too but in an editor's text. A window come back to is where
 it was left.
-F6 goes to what waits, F9 says the status, F1 lists the commands. A window adds nothing inside its parts.
+F12 goes to what waits, Shift+F12 opens the list of notifications, F9 says the status, F1 lists the commands. A window adds nothing inside its parts.
 
 - **Conversation** (axAI, axTerminal, axHelp): the read-only text that grows, and the field under it, where it starts. Enter
   sends, Shift+Enter makes a new line, Escape in the text goes to the field. axHelp's is opened by its key from any
   program, and Escape in its field hides it, the user back where they were; when it needs a choice it asks with a question.
   In axTerminal the terminal's screen takes the place of both while a program has the whole screen.
-- **Editor** (axEdit; axRead, read-only): one text, where it starts.
-- **Navigator** (axFile, axList, axVault, axSettings and others): a list in levels and nothing beside it, in every app.
+- **Editor** (axEdit; axRead, read-only): one text, where it starts. A file always opens on its first line, and no line in
+  a file is remembered (the maintainer, 2027-01-01).
+- **Navigator** (axFile, axList, axVault, axSettings and others): a list in levels, and nothing beside it but in axFile.
   Right goes in, Left and Backspace go out, Enter opens the row, F8 reads its details as information. At the top Left
-  plays the edge sound, and Ctrl+Tab does everywhere in it. axFile's address field is a small box opened by its key, and
-  its Ctrl+Space, which adds a bookmark, stays: a list has no modes.
+  plays the edge sound, and where the list is the one part Ctrl+Tab does too. In axFile the address field always stands
+  above the list, a stop of its own (the maintainer, 2027-01-01): Ctrl+Tab goes between the two, Alt+D and Ctrl+O go to
+  the field, and Enter on a full path goes into that folder, on its first item. The keys of a row and of what plays are
+  heard in the list alone. Ctrl+Space stays: in the list it adds or removes the bookmark of the row, in the address field
+  that of the place its text names. A list has no modes.
 - **Hotkey window** (axOpen, axClipboard): its one part is the field with a list under it. Escape hides it, and the user is
   back in the program they came from. Listening for the key is a service beside it.
 
@@ -326,6 +352,8 @@ For: the one way to a sound and to the screen reader. The events are in `events.
 6. What a held Enter cut off is said again once the key is let go.
 7. Words that still wait are dropped when what they are about is gone.
 8. It never moves the focus or the caret.
+9. The table says of each kind whether it is kept in the list of notifications, and whether its words end with the key that
+   opens what waits ("The queue").
 
 ## Unlocking
 
@@ -344,8 +372,8 @@ assistant's).
 1. A line that cannot be read, names no command, or gives a key that is taken where both are heard changes nothing: the
    default stands, and the app says once which line and why.
 2. F1, the menus and the guides' own lists of keys show the keys as they are, never the defaults.
-3. Not changeable, since safety or finding the way out rests on them: Enter, Ctrl+Enter, Escape, Tab, F1, F6, Alt+F1,
-   Alt+Shift+F1, Alt+F4, and the gesture of a grave alert.
+3. Not changeable, since safety or finding the way out rests on them: Enter, Ctrl+Enter, Escape, Tab, F1, F12, Alt+F1,
+   Alt+Shift+F1, Alt+F4, and the gesture of a grave alert. Shift+F12 can be changed: what waits is reached without it.
 4. No program, AI or workflow writes the file through axKit.
 
 ## The sounds
@@ -394,13 +422,14 @@ Then, beside every line above, on a bare control:
 
 | Rule | Today | Next |
 | --- | --- | --- |
-| AX-6.4 | Enter twice answers a question that arrived; its list can take the focus | F6 goes to it, one Enter answers |
+| AX-6.4 | Enter twice answers a question that arrived; its list can take the focus | F12 goes to it, one Enter answers |
 | AX-7.4, AX-8.10 rule 5 | Enter presses the default button from most controls | Enter acts on the control alone |
 | AX-7.11 | a button has no sound, a form's controls are silent between them | each has its sound |
 | AX-8.6 | a field of one line has no edge | Up and Down play the edge sound |
 | AX-8.10, the two modes | navigation mode in every field of several lines but a message field | in axEdit and the full editor (F11) alone |
 | axChatCloud's FR-5, the conversation's letters | i, t, q, k, l, o, s of its own | the standard letters, and y, r, c, e, w, a, m, b |
-| the item window | a second part beside the list | one list |
+| the item window | a second part beside the list | one list, and in axFile the address field above it |
 | AX-8.18, F11 | word wrap in the editors | the full editor; word wrap is in the menu, with no key |
+| AX-8.18, F12 and F6 | F12 goes to a line or a folder, F6 to the next pane | F12 goes to what waits, Shift+F12 opens the list of notifications, Ctrl+G goes to a line, F6 and Shift+F6 say when a file was saved and opened |
 | AX-8.16 | ", selected" ends the row | name, state, details |
 | AX-9, AX-10.2 | an unavailable command is passed over and left out | it is there and says why |

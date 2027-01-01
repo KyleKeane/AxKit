@@ -32,7 +32,7 @@ public enum WindowType
     /// <summary>One text.</summary>
     Editor,
 
-    /// <summary>One list in levels.</summary>
+    /// <summary>One list in levels; in axFile the address field stands above it (<see cref="WindowRow.AddressField"/>).</summary>
     Navigator,
 
     /// <summary>A field with a list under it, over the program in front.</summary>
@@ -44,10 +44,11 @@ public enum WindowType
 
 /// <summary>
 /// A window of release 6. <paramref name="Name"/> is its id as text, for a page, a log and a settings file;
-/// <paramref name="ReadsOnly"/> whether it shows what it holds and never changes it. Its title is a word and its parts
+/// <paramref name="ReadsOnly"/> whether it shows what it holds and never changes it, and
+/// <paramref name="AddressField"/> whether the address field always stands above its list. Its title is a word and its parts
 /// are a screen's, so neither is here.
 /// </summary>
-public sealed record WindowRow(WindowId Id, string Name, AppId App, WindowType Type, bool ReadsOnly = false);
+public sealed record WindowRow(WindowId Id, string Name, AppId App, WindowType Type, bool ReadsOnly = false, bool AddressField = false);
 
 /// <summary>The contract table of the windows (src/AxKit.Core/notes/contracts.md). A row changes only at the maintainer's yes.</summary>
 public static class WindowTable
@@ -58,7 +59,7 @@ public static class WindowTable
         new(WindowId.AiPick, "ai.pick", AppId.Ai, WindowType.Hotkey),
         new(WindowId.ClipboardSearch, "clipboard.search", AppId.Clipboard, WindowType.Hotkey),
         new(WindowId.EditEditor, "edit.editor", AppId.Edit, WindowType.Editor),
-        new(WindowId.FileFolder, "file.folder", AppId.File, WindowType.Navigator),
+        new(WindowId.FileFolder, "file.folder", AppId.File, WindowType.Navigator, AddressField: true),
         new(WindowId.HelpAsk, "help.ask", AppId.Help, WindowType.Conversation),
         new(WindowId.InboxList, "inbox.list", AppId.Inbox, WindowType.Navigator),
         new(WindowId.ListLists, "list.lists", AppId.List, WindowType.Navigator),
@@ -80,6 +81,6 @@ public static class WindowTable
     /// <summary>The table as a page of Markdown.</summary>
     public static string Page() => TablePage.Of(
         "The windows of release 6",
-        ["Window", "App", "Type", "Reads only"],
-        Rows.Select(row => (IReadOnlyList<string>)[row.Name, AppTable.Of(row.App).Name, TablePage.Words(row.Type), row.ReadsOnly ? "yes" : "no"]));
+        ["Window", "App", "Type", "Reads only", "Address field"],
+        Rows.Select(row => (IReadOnlyList<string>)[row.Name, AppTable.Of(row.App).Name, TablePage.Words(row.Type), row.ReadsOnly ? "yes" : "no", row.AddressField ? "yes" : "no"]));
 }

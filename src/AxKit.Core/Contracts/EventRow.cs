@@ -3,6 +3,7 @@ namespace AxKit.Core.Contracts;
 /// <summary>
 /// One kind of event, in full. <paramref name="Moves"/>: the event is that the user's place moved, by their own key.
 /// <paramref name="ByItself"/>: it may come with no key of the user's just before it; such a kind never moves them.
+/// <paramref name="List"/>: whether it is kept in the window's list of notifications.
 /// </summary>
 public sealed record EventRow(
     EventId Id,
@@ -12,7 +13,12 @@ public sealed record EventRow(
     InQueue Queue,
     ProgramHears Program,
     bool Moves = false,
-    bool ByItself = false);
+    bool ByItself = false,
+    InList List = InList.No)
+{
+    /// <summary>The key its announcement ends with as it waits for the user, read from <see cref="KeyTable"/>; null where it never waits.</summary>
+    public KeyId? EndsWith => ByItself && Queue is InQueue.Waits or InQueue.WaitsIfItArrived ? KeyId.GoWaiting : null;
+}
 
 /// <summary>The four groups of the approved table.</summary>
 public enum EventGroup
@@ -72,6 +78,60 @@ public enum InQueue
 }
 
 /// <summary>
+/// Whether a kind is kept in the window's list of notifications (docs/axKit/pieces.md, "The queue"). A kind that a
+/// setting keeps from being told is not kept either.
+/// </summary>
+public enum InList
+{
+    /// <summary>It answers the user's own key, or the window shows it in its own place.</summary>
+    No,
+
+    /// <summary>Always.</summary>
+    Kept,
+
+    /// <summary>When it came by itself, and not as the answer to the user's own key.</summary>
+    KeptIfItArrived,
+
+    /// <summary>Always, and never with the words that were announced: it comes as something encrypted locks.</summary>
+    KeptInFixedWords,
+}
+
+/// <summary>What a row of the list of notifications has for its words.</summary>
+public enum ListedAs
+{
+    /// <summary>There is no row.</summary>
+    Nothing,
+
+    /// <summary>The words that were announced.</summary>
+    ItsWords,
+
+    /// <summary>A fixed sentence of the kind, with nothing of an item.</summary>
+    FixedWords,
+}
+
+/// <summary>
+/// A row of the list of notifications as it is kept. What it has for words is settled as the notification arrives
+/// (<see cref="EventTable.Listed"/>) and never again: announced words that may not be shown are not in it, so that
+/// nothing after it, the lock neither, can show them.
+/// </summary>
+public sealed record ListedRow
+{
+    internal ListedRow(EventId id, ListedAs shows, string announced)
+    {
+        Id = id;
+        Shows = shows;
+        Announced = shows == ListedAs.ItsWords ? announced : null;
+    }
+
+    public EventId Id { get; }
+
+    public ListedAs Shows { get; }
+
+    /// <summary>The words that were announced; null where the row has the fixed sentence of its kind.</summary>
+    public string? Announced { get; }
+}
+
+/// <summary>
 /// The most an outside program may ever hear of a kind. In release 6 nothing leaves; the places are kept for after it.
 /// For a protected app it is <see cref="Nothing"/> whatever the row says (<see cref="EventTable.HeardByProgram"/>).
 /// </summary>
@@ -106,15 +166,15 @@ public enum Sound
     NotChosen,
 
     Heading,
-    Favorite,
+    Bookmark,
     OnSelected,
     NavKey,
     Edge,
 
     /// <summary>The wooden bonk.</summary>
     Unassigned,
-    FavoriteAdded,
-    FavoriteRemoved,
+    BookmarkAdded,
+    BookmarkRemoved,
     Selected,
     Deselected,
     Success,

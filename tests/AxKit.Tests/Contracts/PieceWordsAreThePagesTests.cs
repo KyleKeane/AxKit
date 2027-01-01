@@ -12,7 +12,8 @@ namespace AxKit.Tests.Contracts;
 public sealed partial class PieceWordsAreThePagesTests
 {
     /// <summary>What the page fills the holes with in its own examples.</summary>
-    private static readonly (string Hole, string Value)[] PageExamples = [("program", "edit")];
+    private static readonly (string Hole, string Value)[] PageExamples =
+        [("program", "edit"), ("key", KeyTable.Of(KeyId.NotificationsList).Chords[0].Words)];
 
     /// <summary>What the page quotes under the primitives and the components and axKit does not say: names never given, an app's name for a field, a heading, the maintainer's words.</summary>
     private static readonly string[] QuotedAndNotSaid =
@@ -51,6 +52,17 @@ public sealed partial class PieceWordsAreThePagesTests
         Assert.Single(TextProblems(Planted(PieceWordId.ScreenName, row => row with { Holes = ["program", ""] })));
         Assert.Single(TextProblems(Planted(PieceWordId.ScreenName, row => row with { Holes = ["program", "program"] })));
         Assert.Single(TextProblems(Planted(PieceWordId.LinesNewLine, row => row with { Text = "" })));
+    }
+
+    /// <summary>A key is said as it stands in the table of keys, where the user may have changed it, and never typed into a text.</summary>
+    [Fact]
+    public void A_key_in_the_words_is_a_hole()
+    {
+        Assert.Empty(KeyProblems(PieceWords.Rows));
+
+        Assert.Single(KeyProblems(Planted(PieceWordId.QueueNothingWaits, row => row with { Text = "Nothing waits. Shift+F12 opens the past notifications" })));
+        Assert.Single(KeyProblems(Planted(PieceWordId.QueueArrived, row => row with { Holes = ["what"] })));
+        Assert.Single(KeyProblems(Planted(PieceWordId.LinesNewLine, row => row with { Text = "new line, F9" })));
     }
 
     /// <summary>What the page has axKit say and gives no words for, each by name.</summary>
@@ -101,6 +113,14 @@ public sealed partial class PieceWordsAreThePagesTests
 
         return problems;
     }
+
+    /// <summary>The words that say a key, and the rows that say one without the hole for it or with the key typed.</summary>
+    private static List<PieceWordId> KeyProblems(IEnumerable<PieceWordRow> rows) =>
+        [.. rows.Where(row => TypedKey().IsMatch(row.Text ?? "")
+            || (row.Id is PieceWordId.QueueArrived or PieceWordId.QueueNothingWaits or PieceWordId.QueueHeldUp && !row.Holes.Contains("key"))).Select(row => row.Id)];
+
+    [GeneratedRegex(@"\bF\d+\b|\b(Control|Ctrl|Alt|Shift)\+")]
+    private static partial Regex TypedKey();
 
     [GeneratedRegex("\"(?<words>[^\"]+)\"")]
     private static partial Regex Quotation();

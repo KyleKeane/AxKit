@@ -71,6 +71,9 @@ public sealed class PermissionsAskUntilTheBoxIsOnTests
         (PermissionId.BuiltInRun, Act.ActInTheUsersWindow),
     ];
 
+    /// <summary>Asked on the user's own act of that moment, and refused without it.</summary>
+    private static readonly (PermissionId Row, Act Act)[] AskedOnTheUsersAct = [(PermissionId.HelpAsksForAsk, Act.AskThatAskBeTurnedOn)];
+
     [Fact]
     public void Each_row_answers_each_act_in_each_state_as_the_rule_says()
     {
@@ -192,6 +195,11 @@ public sealed class PermissionsAskUntilTheBoxIsOnTests
         if (OnTheUsersAct.Contains((row, act)))
         {
             return now.UsersAct ? Verdict.Goes : Verdict.Refused;
+        }
+
+        if (AskedOnTheUsersAct.Contains((row, act)))
+        {
+            return now.UsersAct ? Verdict.Asked : Verdict.Refused;
         }
 
         return (row, act) switch

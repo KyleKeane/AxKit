@@ -48,6 +48,13 @@ public sealed class FileRowsHaveOneOwnerTests
         Assert.Single(Problems([Row(FileId.Theme) with { Ending = ".axlist" }]));
     }
 
+    /// <summary>The maintainer's walk of axEdit, 2027-01-01: a file always opens on its first line.</summary>
+    [Fact]
+    public void No_line_in_a_file_is_remembered()
+    {
+        Assert.DoesNotContain("line", Row(FileId.Remembered).Holds, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void No_file_is_a_former_apps()
     {
@@ -68,6 +75,7 @@ public sealed class FileRowsHaveOneOwnerTests
         Assert.Single(SecretProblems([Row(FileId.Permissions) with { Program = ProgramWay.BySetting }]));
         Assert.Single(SecretProblems([Row(FileId.Permissions) with { KeptAs = KeptAs.PlainJson }]));
         Assert.Single(SecretProblems([Row(FileId.NetworkConnections) with { KeptAs = KeptAs.PlainJson }]));
+        Assert.Single(SecretProblems([Row(FileId.NetworkConnections) with { KeptAs = KeptAs.NotDecided }]));
         Assert.Single(SecretProblems([Row(FileId.NetworkConnections) with { Program = ProgramWay.AsAnyFile }]));
     }
 
@@ -88,10 +96,10 @@ public sealed class FileRowsHaveOneOwnerTests
 
     /// <summary>What is not decided is exactly this; a cell leaves the list with the maintainer's yes, and none joins it unseen.</summary>
     [Fact]
-    public void One_place_one_form_and_two_endings_are_not_decided()
+    public void One_place_and_two_endings_are_not_decided()
     {
         Assert.Equal([FileId.AiStore], FileTable.Rows.Where(row => row.Place == FilePlace.NotDecided).Select(row => row.Id));
-        Assert.Equal([FileId.NetworkConnections], FileTable.Rows.Where(row => row.KeptAs == KeptAs.NotDecided).Select(row => row.Id));
+        Assert.DoesNotContain(FileTable.Rows, row => row.KeptAs == KeptAs.NotDecided);
         Assert.Equal([FileId.Reports, FileId.NetworkConnections],FileTable.Rows.Where(row => row.Ending == FileTable.NotDecided).Select(row => row.Id));
     }
 
@@ -138,10 +146,21 @@ public sealed class FileRowsHaveOneOwnerTests
         [.. rows.Where(row => FormerApps.Any(name => (row.Path ?? "").Contains(name, StringComparison.OrdinalIgnoreCase)
             || row.Name.StartsWith(name[2..] + ".", StringComparison.OrdinalIgnoreCase))).Select(row => row.Name)];
 
-    /// <summary>The records of what the user granted: sealed as a secret is, or not decided and then not written.</summary>
+    /// <summary>The records of what the user granted: sealed as a secret is.</summary>
     private static readonly FileId[] Grants = [FileId.Permissions, FileId.NetworkConnections];
 
     private static List<string> SecretProblems(IEnumerable<FileRow> rows) =>
         [.. rows.Where(row => (row.Class == DataClass.Secret || Grants.Contains(row.Id))
-            && (row.Program != ProgramWay.None || !(MayHoldASecret.Contains(row.KeptAs) || row.KeptAs == KeptAs.NotDecided))).Select(row => row.Name)];
+            && (row.Program != ProgramWay.None || !MayHoldASecret.Contains(row.KeptAs))).Select(row => row.Name)];
+
+    /// <summary>A report is sealed for the maintainer as it is written, so that its writer cannot read it again (2027-01-01).</summary>
+    [Fact]
+    public void A_report_is_sealed_for_another_and_no_other_file_is()
+    {
+        Assert.Equal([FileId.Reports], SealedForAnother(FileTable.Rows));
+        Assert.Empty(SealedForAnother([Row(FileId.Reports) with { KeptAs = KeptAs.SealedZip }]));
+    }
+
+    private static List<FileId> SealedForAnother(IEnumerable<FileRow> rows) =>
+        [.. rows.Where(row => row.KeptAs == KeptAs.SealedForAnother).Select(row => row.Id)];
 }

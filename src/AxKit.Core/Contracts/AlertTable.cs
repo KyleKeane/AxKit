@@ -33,7 +33,7 @@ public enum AlertKind
     /// <summary>Grave, and asked every time: a kept command line, a locked workflow that ends the screen reader.</summary>
     EveryTime,
 
-    /// <summary>Grave: axHelp asks that the user turn Ask on. How it asks is not designed yet.</summary>
+    /// <summary>Grave, and asked every time: axHelp asks to be let into a window whose Ask is off. The yes gives the one request it names, and Ask stays off. How the request travels is not designed yet.</summary>
     TurnOnAsk,
 }
 
@@ -117,7 +117,7 @@ public static class AlertTable
         new(AlertKind.Confirm, FirstAnswer.Allow, Gesture.Grave, GraveAnswer.None, WidestYes.Once, null),
         new(AlertKind.Grave, FirstAnswer.Allow, Gesture.Grave, GraveAnswer.None, WidestYes.Session, null),
         new(AlertKind.EveryTime, FirstAnswer.Allow, Gesture.Grave, GraveAnswer.None, WidestYes.Once, null),
-        new(AlertKind.TurnOnAsk, FirstAnswer.Allow, Gesture.Grave, GraveAnswer.None, WidestYes.Session, null),
+        new(AlertKind.TurnOnAsk, FirstAnswer.Allow, Gesture.Grave, GraveAnswer.None, WidestYes.Once, null),
     ];
 
     /// <summary>The row of a kind.</summary>

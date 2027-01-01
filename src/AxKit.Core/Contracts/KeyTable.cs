@@ -28,9 +28,13 @@ public static class KeyTable
         new(KeyId.CommandsList, [Plain(F1)], KeyScope.EveryWindow, KeyEffect.Acts, "all.commands-list"),
         new(KeyId.CommandsListSecond, [Control(Comma)], KeyScope.EveryWindow, KeyEffect.Acts, "all.commands-list", true),
         new(KeyId.SendReport, [Plain(F4)], KeyScope.EveryWindow, KeyEffect.Acts, "all.send-report", true),
-        new(KeyId.GoWaiting, [Plain(F6)], KeyScope.EveryWindow, KeyEffect.Moves, "all.go-waiting"),
+        new(KeyId.GoWaiting, [Plain(F12)], KeyScope.EveryWindow, KeyEffect.Moves, "all.go-waiting"),
+        // What waits is reached without it, so the user may change it.
+        new(KeyId.NotificationsList, [Shift(F12)], KeyScope.EveryWindow, KeyEffect.Acts, "all.notifications", true),
         new(KeyId.ReadInFull, [Plain(F7)], KeyScope.EveryWindow, KeyEffect.Reads, "all.read-full", true),
         new(KeyId.SayStatus, [Plain(F9)], KeyScope.EveryWindow, KeyEffect.Reads, "all.status", true),
+        // The times of a file, in a window that has none.
+        new(KeyId.NoDocument, [Plain(F6), Shift(F6)], KeyScope.EveryWindow, KeyEffect.Nothing),
         new(KeyId.AskToggle, [Alt(F1)], KeyScope.EveryWindow, KeyEffect.Acts, "all.ask-toggle"),
         new(KeyId.EndPermissions, [AltShift(F1)], KeyScope.EveryWindow, KeyEffect.Acts, "all.end-permissions"),
         new(KeyId.AppsList, [Control(F1)], KeyScope.EveryWindow, KeyEffect.Acts, "all.apps", true),
@@ -87,7 +91,8 @@ public static class KeyTable
         new(KeyId.TextSelectMoving, [Shift(Up), Shift(Down), Shift(Left), Shift(Right), Shift(Home), Shift(End), Shift(PageUp), Shift(PageDown)], KeyScope.Of(PieceId.ReadOnlyText, PieceId.SeveralLines), KeyEffect.Moves),
         new(KeyId.TextSelectAll, [Control(A)], KeyScope.Of(PieceId.ReadOnlyText, PieceId.SeveralLines), KeyEffect.Moves, "text.select-all", true),
         new(KeyId.TextCopy, [Control(C)], KeyScope.Of(PieceId.ReadOnlyText, PieceId.SeveralLines), KeyEffect.Acts, "text.copy", true),
-        new(KeyId.TextSayLine, [Shift(F12)], KeyScope.Of(PieceId.ReadOnlyText, PieceId.SeveralLines), KeyEffect.Reads, "text.say-line", true),
+        new(KeyId.TextSayLine, [ControlShift(G)], KeyScope.Of(PieceId.ReadOnlyText, PieceId.SeveralLines), KeyEffect.Reads, "text.say-line", true),
+        new(KeyId.TextGoToLine, [Control(G)], KeyScope.Of(PieceId.ReadOnlyText, PieceId.SeveralLines), KeyEffect.Moves, "text.go-line", true),
         new(KeyId.TextEnter, [Plain(Enter)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Nothing),
         new(KeyId.TextOtherCharacter, [Plain(AnyCharacter)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Nothing),
         new(KeyId.TextNextHeading, [Plain(H)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Moves, "text.jump-heading", true),
@@ -149,7 +154,7 @@ public static class KeyTable
         new(KeyId.MenuAlongTheBar, [Plain(Left), Plain(Right)], KeyScope.Of(PieceId.Menu), KeyEffect.Moves, State: KeyState.NoMenuOpen),
         new(KeyId.MenuUnavailable, [Plain(Enter)], KeyScope.Of(PieceId.Menu), KeyEffect.Reads, State: KeyState.CannotBeUsed),
 
-        // ---- The terminal's screen; every other key but F1 and Alt+F4 is the program's ----
+        // ---- The terminal's screen; every other key but F1, F12, Shift+F12 and Alt+F4 is the program's ----
         new(KeyId.TerminalScreenMode, [Control(Space)], KeyScope.Of(PieceId.TerminalScreen), KeyEffect.Acts, "terminal.screen-read", true),
 
         // ---- Dialog and small box ----
@@ -176,27 +181,28 @@ public static class KeyTable
         new(KeyId.FinderClose, [Plain(Escape)], KeyScope.Of(PieceId.FieldWithList), KeyEffect.Moves),
         new(KeyId.FinderNothingFound, [Plain(Enter)], KeyScope.Of(PieceId.FieldWithList), KeyEffect.Reads, State: KeyState.NothingFound),
 
-        // ---- Navigators ----
-        new(KeyId.NavigatorOpen, [Plain(Enter)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.open"),
-        new(KeyId.NavigatorInto, [Plain(Right)], KeyScope.Of(WindowType.Navigator), KeyEffect.Moves, "nav.into", true, InPlaceOf: KeyId.ListAcross),
-        new(KeyId.NavigatorUp, [Plain(Left), Plain(Backspace)], KeyScope.Of(WindowType.Navigator), KeyEffect.Moves, "nav.up", true, InPlaceOf: KeyId.ListAcross),
-        new(KeyId.NavigatorNextSection, [ControlShift(Down)], KeyScope.Of(WindowType.Navigator), KeyEffect.Moves, "nav.next-section", true),
-        new(KeyId.NavigatorPreviousSection, [ControlShift(Up)], KeyScope.Of(WindowType.Navigator), KeyEffect.Moves, "nav.prev-section", true),
-        new(KeyId.NavigatorSectionStart, [Control(PageUp)], KeyScope.Of(WindowType.Navigator), KeyEffect.Moves, "nav.section-start", true),
-        new(KeyId.NavigatorSectionEnd, [Control(PageDown)], KeyScope.Of(WindowType.Navigator), KeyEffect.Moves, "nav.section-end", true),
-        new(KeyId.NavigatorMoveUp, [Alt(Up)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.move-up", true),
-        new(KeyId.NavigatorMoveDown, [Alt(Down)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.move-down", true),
-        new(KeyId.NavigatorMoveTop, [Alt(PageUp)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.move-top", true),
-        new(KeyId.NavigatorMoveBottom, [Alt(PageDown)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.move-bottom", true),
-        new(KeyId.NavigatorSectionUp, [AltShift(Up)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.section-up", true),
-        new(KeyId.NavigatorSectionDown, [AltShift(Down)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.section-down", true),
-        new(KeyId.NavigatorSectionFirst, [AltShift(PageUp)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.section-first", true),
-        new(KeyId.NavigatorSectionLast, [AltShift(PageDown)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.section-last", true),
-        new(KeyId.NavigatorFilterClear, [Control(Delete)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.filter-clear", true),
-        new(KeyId.NavigatorRename, [Plain(F2)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.rename", true),
+        // ---- Navigators; what acts on a row is heard in the list, never in axFile's address field ----
+        // Opening a file of sound or video in axFile plays it, then the rest of its folder: no key of its own.
+        new(KeyId.NavigatorOpen, [Plain(Enter)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.open"),
+        new(KeyId.NavigatorInto, [Plain(Right)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Moves, "nav.into", true, InPlaceOf: KeyId.ListAcross),
+        new(KeyId.NavigatorUp, [Plain(Left), Plain(Backspace)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Moves, "nav.up", true, InPlaceOf: KeyId.ListAcross),
+        new(KeyId.NavigatorNextSection, [ControlShift(Down)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Moves, "nav.next-section", true),
+        new(KeyId.NavigatorPreviousSection, [ControlShift(Up)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Moves, "nav.prev-section", true),
+        new(KeyId.NavigatorSectionStart, [Control(PageUp)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Moves, "nav.section-start", true),
+        new(KeyId.NavigatorSectionEnd, [Control(PageDown)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Moves, "nav.section-end", true),
+        new(KeyId.NavigatorMoveUp, [Alt(Up)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.move-up", true),
+        new(KeyId.NavigatorMoveDown, [Alt(Down)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.move-down", true),
+        new(KeyId.NavigatorMoveTop, [Alt(PageUp)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.move-top", true),
+        new(KeyId.NavigatorMoveBottom, [Alt(PageDown)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.move-bottom", true),
+        new(KeyId.NavigatorSectionUp, [AltShift(Up)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.section-up", true),
+        new(KeyId.NavigatorSectionDown, [AltShift(Down)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.section-down", true),
+        new(KeyId.NavigatorSectionFirst, [AltShift(PageUp)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.section-first", true),
+        new(KeyId.NavigatorSectionLast, [AltShift(PageDown)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.section-last", true),
+        new(KeyId.NavigatorFilterClear, [Control(Delete)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.filter-clear", true),
+        new(KeyId.NavigatorRename, [Plain(F2)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.rename", true),
         new(KeyId.NavigatorRefresh, [Plain(F5)], KeyScope.Of(WindowType.Navigator), KeyEffect.Reads, "nav.refresh", true),
-        new(KeyId.NavigatorDelete, [Plain(Delete)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.archive", true),
-        new(KeyId.NavigatorUndo, [Control(Z)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.undo", true),
+        new(KeyId.NavigatorDelete, [Plain(Delete)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.archive", true),
+        new(KeyId.NavigatorUndo, [Control(Z)], KeyScope.Of(WindowType.Navigator, PieceId.List), KeyEffect.Acts, "nav.undo", true),
         new(KeyId.NavigatorDetails, [Plain(F8)], KeyScope.Of(WindowType.Navigator), KeyEffect.Reads, "all.details", true),
 
         // ---- Hotkey windows and editors ----
@@ -267,48 +273,58 @@ public static class KeyTable
         new(KeyId.EditParentOut, [AltShift(Left)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.parent-out", true),
         new(KeyId.EditSave, [Control(S)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.save", true),
         new(KeyId.EditSaveAs, [ControlShift(S)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.save-as", true),
+        // A file of the type in hand; with a text file, or none, Markdown.
         new(KeyId.EditNew, [Control(N)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.new", true),
         new(KeyId.EditOpen, [Control(O)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.open", true),
         new(KeyId.EditRedoSecond, [ControlShift(Z)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "text.redo", true),
         new(KeyId.EditBold, [Control(B)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.bold", true),
         new(KeyId.EditFormatJson, [Control(R)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.format-json", true),
-        new(KeyId.DocumentGoToLine, [Plain(F12)], KeyScope.OfWindows(WindowId.EditEditor, WindowId.ReadViewer), KeyEffect.Moves, "text.go-line", true),
+        // When the file was last saved, and when it was opened; in axRead, when this copy of it was read.
+        new(KeyId.DocumentSaved, [Plain(F6)], KeyScope.OfWindows(WindowId.EditEditor, WindowId.ReadViewer), KeyEffect.Reads, "text.when-saved", true, InPlaceOf: KeyId.NoDocument),
+        new(KeyId.DocumentOpened, [Shift(F6)], KeyScope.OfWindows(WindowId.EditEditor, WindowId.ReadViewer), KeyEffect.Reads, "text.when-opened", true, InPlaceOf: KeyId.NoDocument),
         new(KeyId.ReadEdit, [Control(E)], KeyScope.Of(WindowId.ReadViewer), KeyEffect.Acts, "read.edit", true),
         new(KeyId.ReadOpen, [Control(O)], KeyScope.Of(WindowId.ReadViewer), KeyEffect.Acts, "read.open", true),
         new(KeyId.ReadReload, [Plain(F5)], KeyScope.Of(WindowId.ReadViewer), KeyEffect.Reads, "read.reload", true),
         new(KeyId.ReadClipboardPicture, [ControlShift(V)], KeyScope.Of(WindowId.ReadViewer), KeyEffect.Acts, "read.clipboard-picture", true),
 
-        // ---- axFile; the playing keys are chosen at its walk ----
-        new(KeyId.FileRead, [Shift(Enter)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.read", true),
-        new(KeyId.FileReadSecond, [Control(Enter)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.read"),
-        new(KeyId.FileProperties, [Alt(Enter)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.properties", true),
-        new(KeyId.FileCopy, [Control(C)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.copy", true),
-        new(KeyId.FileCut, [Control(X)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.cut", true),
-        new(KeyId.FilePaste, [Control(V)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.paste", true),
-        new(KeyId.FileCopyPath, [ControlShift(C)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.copy-path", true),
+        // ---- axFile; the keys of a row and of what plays are the list's, and the address field keeps Windows' own ----
+        new(KeyId.FileRead, [Shift(Enter)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.read", true),
+        new(KeyId.FileReadSecond, [Control(Enter)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.read"),
+        new(KeyId.FileProperties, [Alt(Enter)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.properties", true),
+        new(KeyId.FileCopy, [Control(C)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.copy", true),
+        new(KeyId.FileCut, [Control(X)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.cut", true),
+        new(KeyId.FilePaste, [Control(V)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.paste", true),
+        new(KeyId.FileCopyPath, [ControlShift(C)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.copy-path", true),
         new(KeyId.FileNewFolder, [ControlShift(N)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.new-folder", true),
-        new(KeyId.FileNewFile, [Control(T)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.new-file", true),
+        // No command makes a text file, and the one that makes a JSON file has no key.
+        new(KeyId.FileNewMarkdown, [Control(T)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.new-markdown", true),
         new(KeyId.FileNewWindow, [Control(N)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.new-window", true),
-        new(KeyId.FileGoTo, [Alt(D), Plain(F12), Control(O)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Moves, "file.go-to", true),
+        new(KeyId.FileGoTo, [Alt(D), Control(O)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Moves, "file.go-to", true),
+        // Into the folder of the path in it, on its first item, as Enter on that folder in the list. In a small box over
+        // the window, Find or a new name, the box's own Enter is heard and this one is not (KeyScope.IsHeardAt).
+        new(KeyId.FileAddressOpen, [Plain(Enter)], KeyScope.Of(WindowId.FileFolder, PieceId.OneLineField), KeyEffect.Acts, "nav.open"),
         new(KeyId.FileBookmarks, [Control(B)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Moves, "file.bookmarks", true),
-        new(KeyId.FileBookmark, [Control(Space)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.bookmark", true),
-        new(KeyId.FileDelete, [Plain(Delete)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.delete", true, InPlaceOf: KeyId.NavigatorDelete),
-        new(KeyId.FilePlay, [Chord.NotDecided], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.play", true),
-        new(KeyId.FilePlayPause, [Chord.NotDecided], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.play-pause", true),
-        new(KeyId.FilePlayForward, [Chord.NotDecided], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.play-forward", true),
-        new(KeyId.FilePlayBack, [Chord.NotDecided], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.play-back", true),
-        new(KeyId.FilePlayNext, [Chord.NotDecided], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.play-next", true),
-        new(KeyId.FilePlayPrevious, [Chord.NotDecided], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.play-previous", true),
-        new(KeyId.FilePlayFaster, [Chord.NotDecided], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.play-faster", true),
-        new(KeyId.FilePlaySlower, [Chord.NotDecided], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.play-slower", true),
+        new(KeyId.FileBookmark, [Control(Space)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.bookmark", true),
+        // The bookmark of the place the field's text names, never of the row the list is on.
+        new(KeyId.FileAddressBookmark, [Control(Space)], KeyScope.Of(WindowId.FileFolder, PieceId.OneLineField), KeyEffect.Acts, "file.bookmark-address", true),
+        new(KeyId.FileDelete, [Plain(Delete)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.delete", true, InPlaceOf: KeyId.NavigatorDelete),
+        new(KeyId.FilePlayPause, [Control(P)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.play-pause", true),
+        // Forward and back by fifteen seconds.
+        new(KeyId.FilePlayForward, [Control(Right)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.play-forward", true),
+        new(KeyId.FilePlayBack, [Control(Left)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.play-back", true),
+        new(KeyId.FilePlayNext, [ControlShift(Right)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.play-next", true),
+        new(KeyId.FilePlayPrevious, [ControlShift(Left)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.play-previous", true),
+        new(KeyId.FilePlayFaster, [Control(U)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.play-faster", true),
+        new(KeyId.FilePlaySlower, [ControlShift(U)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.play-slower", true),
 
-        // ---- axList, and what it shares with axVault and axSettings ----
+        // ---- axList, and what it shares with axFile, axOpen, axVault and axSettings ----
         new(KeyId.DatabaseNew, [ControlShift(N)], KeyScope.OfWindows(WindowId.ListLists, WindowId.VaultMain), KeyEffect.Acts, "db.new", true),
 
         // Control+L is proposed for these four; axVault's alone is approved.
         new(KeyId.DatabaseLockElsewhere, [Chord.NotDecided], KeyScope.OfWindows(WindowId.AiChat, WindowId.ListLists, WindowId.SettingsMain, WindowId.WorkflowMain), KeyEffect.Acts, "db.lock", true),
-        new(KeyId.RowsMoveTo, [Control(M)], KeyScope.OfWindows(WindowId.ListLists, WindowId.VaultMain), KeyEffect.Acts, "nav.move-to", true),
-        new(KeyId.RowShowInAxFile, [Control(E)], KeyScope.OfWindows(WindowId.ListLists, WindowId.SettingsMain), KeyEffect.Acts, "all.show-in-axfile", true),
+        // To another section; in axFile to a folder, chosen in the folder picker.
+        new(KeyId.RowsMoveTo, [Control(M)], KeyScope.OfWindows([WindowId.FileFolder, WindowId.ListLists, WindowId.VaultMain], PieceId.List), KeyEffect.Acts, "nav.move-to", true),
+        new(KeyId.RowShowInAxFile, [Control(E)], KeyScope.OfWindows(WindowId.ListLists, WindowId.OpenSearch, WindowId.SettingsMain), KeyEffect.Acts, "all.show-in-axfile", true),
         new(KeyId.ListMoveToOther, [ControlShift(M)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "nav.move-to-other", true),
         new(KeyId.ListNewItem, [Control(N)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "list.new-item", true),
         new(KeyId.ListNewFromTemplate, [ControlShift(T)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "db.new", true),
@@ -327,7 +343,6 @@ public static class KeyTable
         // ---- axOpen and axClipboard ----
         new(KeyId.OpenStart, [Plain(Enter)], KeyScope.Of(WindowId.OpenSearch), KeyEffect.Acts, "open.start", InPlaceOf: KeyId.FinderTake),
         new(KeyId.OpenAsAdministrator, [ControlShift(Enter)], KeyScope.Of(WindowId.OpenSearch), KeyEffect.Acts, "open.as-admin", true),
-        new(KeyId.OpenShowLocation, [Control(O)], KeyScope.Of(WindowId.OpenSearch), KeyEffect.Acts, "all.show-in-axfile", true),
         new(KeyId.OpenRefresh, [Plain(F5)], KeyScope.Of(WindowId.OpenSearch), KeyEffect.Reads, "open.refresh", true),
         new(KeyId.ClipboardPaste, [Plain(Enter)], KeyScope.Of(WindowId.ClipboardSearch), KeyEffect.Acts, "clipboard.paste", InPlaceOf: KeyId.FinderTake),
         new(KeyId.ClipboardCopy, [Shift(Enter)], KeyScope.Of(WindowId.ClipboardSearch), KeyEffect.Acts, "clipboard.copy", true),
@@ -365,7 +380,7 @@ public static class KeyTable
     /// </summary>
     public static readonly IReadOnlyList<Chord> NeverTheUsers =
     [
-        Plain(Enter), Control(Enter), Plain(Escape), Plain(Tab), Plain(F1), Plain(F6), Alt(F1), AltShift(F1), Alt(F4),
+        Plain(Enter), Control(Enter), Plain(Escape), Plain(Tab), Plain(F1), Plain(F12), Alt(F1), AltShift(F1), Alt(F4),
     ];
 
     /// <summary>The row of a key.</summary>

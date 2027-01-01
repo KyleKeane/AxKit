@@ -21,7 +21,7 @@ public static class FileTable
             Held.No, ProgramWay.BySetting, KeptFor.UntilTheUserDeletes, "every setting of SettingTable"),
         new(FileId.Remembered, "bundle.remembered", null, FilePlace.ThisComputer, "remembered", KeptAs.PlainJson, ".json", DataClass.Personal,
             Held.No, ProgramWay.None, KeptFor.UntilCleared,
-            "the windows' places, the recent lists, the views, done hidden, the line left on in a file, axOpen's counts of starts, axVault's order of plain entries"),
+            "the windows' places, the recent lists, the views, done hidden, axOpen's counts of starts, axVault's order of plain entries"),
         // No program, AI or workflow writes it.
         new(FileId.Keys, "bundle.keys", null, FilePlace.Settings, "keys", KeptAs.PlainJson, ".json", DataClass.Settings,
             Held.No, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the keys the user changed, and no other"),
@@ -32,7 +32,7 @@ public static class FileTable
         // One older file is kept beside each.
         new(FileId.Logs, "bundle.logs", null, FilePlace.ThisComputer, "logs", KeptAs.PlainText, ".log", DataClass.Personal,
             Held.No, ProgramWay.None, KeptFor.Rolls, "each app's log, the log of events, the log of axKit Tools"),
-        // Sealed as it is written. The plain record beside them holds the kind, the time, the number and why one waits.
+        // Sealed as it is written: its writer cannot read it again. The plain record beside them holds the kind, the time, the number and why one waits.
         new(FileId.Reports, "bundle.reports", AppId.Network, FilePlace.Settings, "reports", KeptAs.SealedForAnother, NotDecided, DataClass.Personal,
             Held.WhileOpen, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the user's reports, sent or waiting, and the install id"),
         new(FileId.UserFiles, "bundle.user-files", null, FilePlace.WhereTheUserChooses, null, KeptAs.SharedFormat, TheirOwn, DataClass.Personal,
@@ -66,9 +66,8 @@ public static class FileTable
         new(FileId.ListApprovalKey, "list.approval-key", AppId.List, FilePlace.BesideItsFile, null, KeptAs.SealedKey, TheirOwn, DataClass.Secret,
             Held.No, ProgramWay.None, KeptFor.UntilTheNext, "the maintainer's key for approving outside reports, its private half sealed"),
         // On this computer alone, so that another one starts with every connection shut. One that does not read: all shut.
-        // What was opened and agreed to is a grant: whether it is sealed as the other grants are is the maintainer's to
-        // say, and nothing writes it before.
-        new(FileId.NetworkConnections, "network.connections", AppId.Network, FilePlace.ThisComputer, "connections", KeptAs.NotDecided, NotDecided, DataClass.Personal,
+        // After a restart the master password is asked before a connection can be used: until then, all shut.
+        new(FileId.NetworkConnections, "network.connections", AppId.Network, FilePlace.ThisComputer, "connections", KeptAs.SealedZip, NotDecided, DataClass.Personal,
             Held.WhileOpen, ProgramWay.None, KeptFor.UntilCleared,
             "which connections are open, ten uses of each, the number of the words agreed to, the newest version known and when it was asked"),
         new(FileId.NetworkDownloads, "network.downloads", AppId.Network, FilePlace.ThisComputer, null, KeptAs.ItsMakers, TheirOwn, DataClass.NothingPersonal,

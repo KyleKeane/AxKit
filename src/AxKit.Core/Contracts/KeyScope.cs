@@ -71,6 +71,21 @@ public sealed record KeyScope
     /// <summary>A key of a few windows that share it.</summary>
     public static KeyScope OfWindows(params WindowId[] windows) => new(KeyReach.Window, [], null, windows);
 
+    /// <summary>A key of a few windows that share it, where the piece named has the focus.</summary>
+    public static KeyScope OfWindows(IReadOnlyList<WindowId> windows, params PieceId[] pieces) => new(KeyReach.Window, pieces, null, windows);
+
+    /// <summary>
+    /// Whether the key is heard where the focus is. <paramref name="over"/> is the small box, the dialog or the queue that
+    /// stands in place of the window's parts, null where none does: a key a window narrows to a piece is of its own part,
+    /// so the same piece in what stands over the window has the keys of that and not the window's.
+    /// </summary>
+    public bool IsHeardAt(WindowRow window, PieceId focus, PieceId? over = null) => Reach switch
+    {
+        KeyReach.AnyProgram => true,
+        KeyReach.Piece => Pieces.Contains(focus) || (over is { } piece && Pieces.Contains(piece)),
+        _ => IsHeardIn(window) && (Pieces.Count == 0 || (over is null && Pieces.Contains(focus))),
+    };
+
     /// <summary>Whether the key is heard in a window: every window's, its type's or its own.</summary>
     public bool IsHeardIn(WindowRow window) => Reach switch
     {

@@ -13,7 +13,7 @@ public sealed class KeysOfSafetyStayFixedTests
     public void The_keys_of_safety_are_the_approved_ones()
     {
         Assert.Equal(
-            ["Enter", "Control+Enter", "Escape", "Tab", "F1", "F6", "Alt+F1", "Alt+Shift+F1", "Alt+F4"],
+            ["Enter", "Control+Enter", "Escape", "Tab", "F1", "F12", "Alt+F1", "Alt+Shift+F1", "Alt+F4"],
             KeyTable.NeverTheUsers.Select(chord => chord.Words));
         Assert.All(KeyTable.NeverTheUsers, chord => Assert.Contains(KeyTable.Rows, row => row.Chords.Contains(chord)));
     }
@@ -26,6 +26,7 @@ public sealed class KeysOfSafetyStayFixedTests
         Assert.Single(Problems([KeyTable.Of(KeyId.GoWaiting) with { UserMayChange = true }]));
         Assert.Single(Problems([KeyTable.Of(KeyId.ListMove) with { UserMayChange = true }]));
         Assert.Single(Problems([KeyTable.Of(KeyId.Find) with { UserMayChange = false }]));
+        Assert.Single(Problems([KeyTable.Of(KeyId.NotificationsList) with { UserMayChange = false }]));
     }
 
     [Fact]

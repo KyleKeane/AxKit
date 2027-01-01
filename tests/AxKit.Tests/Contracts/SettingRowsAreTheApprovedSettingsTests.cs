@@ -17,8 +17,8 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
         + "bundle.unlock-choice bundle.start-with-windows bundle.app-key-on bundle.chimes bundle.working-music bundle.line-ticks "
         + "bundle.behind-alert bundle.status-words ai.speak-replies ai.speak-tool-calls ai.speak-while-reading ai.silent-words "
         + "ai.allowed-unasked-words ai.background-sound ai.background-chords ai.say-background ai.show-thinking "
-        + "ai.keep-conversations ai.keep-for ai.default-chat clipboard.record file.show-hidden file.say-each-file "
-        + "help.question-log help.run-built-in list.new-list list.folder list.quick-add-list terminal.shell "
+        + "ai.keep-conversations ai.keep-for ai.default-chat clipboard.record file.show-hidden file.say-each-file file.row-says file.start-in "
+        + "help.question-log help.run-built-in list.new-list list.folder list.quick-add-list read.tell-changes terminal.shell "
         + "terminal.speak-output terminal.say-when-asks vault.give-back vault.keepass-program vault.keepass-lock";
 
     private static readonly SettingId[] Switches = [SettingId.AiSwitch, SettingId.NetworkSwitch];
@@ -35,16 +35,19 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
         [SettingId.HelpQuestionLog] = StartValue.Off,
     };
 
-    /// <summary>What tells the user of a program, or keeps what it did: none of it is a program's to change.</summary>
+    /// <summary>What tells the user of a program, or keeps what it did, a file it changed too: none of it is a program's to change.</summary>
     private static readonly SettingId[] TellsOfAProgram =
-        [SettingId.QuestionWord, SettingId.EventLog, SettingId.Chimes, SettingId.BehindAlert, SettingId.StatusWords, SettingId.TerminalSayWhenAsks];
+    [
+        SettingId.QuestionWord, SettingId.EventLog, SettingId.Chimes, SettingId.BehindAlert, SettingId.StatusWords, SettingId.TerminalSayWhenAsks,
+        SettingId.ReadTellChanges,
+    ];
 
     [Fact]
     public void Every_approved_setting_has_one_row()
     {
         Assert.Equal(Enum.GetValues<SettingId>(), SettingTable.Rows.Select(row => row.Id));
         Assert.Equal(Approved.Split(' '), SettingTable.Rows.Select(row => row.Name));
-        Assert.Equal(53, SettingTable.Rows.Select(row => row.Name).Distinct().Count());
+        Assert.Equal(56, SettingTable.Rows.Select(row => row.Name).Distinct().Count());
         Assert.Empty(SettingTable.LaterNames.Intersect(SettingTable.Rows.Select(row => row.Name)));
     }
 
@@ -95,6 +98,29 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
     public void A_setting_that_lets_a_yes_last_or_keeps_more_starts_closed()
     {
         Assert.All(Closed, one => Assert.Equal(one.Value, Row(one.Key).First));
+    }
+
+    /// <summary>The maintainer's answer of 2027-01-01: a file that changes is told from the start, and the setting turns the words off.</summary>
+    [Fact]
+    public void A_file_that_changes_is_told_until_the_user_turns_it_off()
+    {
+        Assert.Equal(StartValue.On, Row(SettingId.ReadTellChanges).First);
+        Assert.Equal(Spoken.BySetting, EventTable.Of(EventId.ChangedOnDisk).Spoken);
+    }
+
+    /// <summary>The maintainer's walk of axFile, 2027-01-01: names with commas, the row's name always first; and the list is where it starts.</summary>
+    [Fact]
+    public void A_row_of_axFile_starts_with_its_name_and_axFile_in_its_list()
+    {
+        var says = Row(SettingId.FileRowSays);
+        Assert.Equal(StartValue.Text("name, state, kind"), says.First);
+        Assert.True(SaysItsNameFirst(says));
+        Assert.False(SaysItsNameFirst(says with { First = StartValue.Text("state, name") }));
+        Assert.False(SaysItsNameFirst(says with { First = StartValue.Text("name, owner") }));
+        Assert.False(SaysItsNameFirst(says with { First = StartValue.Text("name, name") }));
+
+        Assert.Equal(StartValue.Option("list"), Row(SettingId.FileStartIn).First);
+        Assert.Equal((ProgramMay.Nothing, ProgramMay.Nothing), (says.Program, Row(SettingId.FileStartIn).Program));
     }
 
     /// <summary>
@@ -158,6 +184,7 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
         Assert.Single(ProgramProblems([Row(SettingId.SessionEnd) with { Program = ProgramMay.AskToChange }]));
         Assert.Single(ProgramProblems([Row(SettingId.AiSpeakReplies) with { Program = ProgramMay.Read, HandsAlone = false }]));
         Assert.Single(ProgramProblems([Row(SettingId.Chimes) with { Program = ProgramMay.AskToChange }]));
+        Assert.Single(ProgramProblems([Row(SettingId.ReadTellChanges) with { Program = ProgramMay.AskToChange }]));
     }
 
     [Fact]
@@ -179,6 +206,12 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
 
     private static bool Starts(SettingRow row, StartValue first) =>
         first.Fits(row.Kind) && (first.Sort != StartsAs.Option || row.Options.Contains(first.Value!));
+
+    private static bool SaysItsNameFirst(SettingRow row)
+    {
+        var names = row.First.Value!.Split(", ");
+        return names[0] == "name" && names.Distinct().Count() == names.Length && !names.Except(row.Options).Any();
+    }
 
     private static List<string> AppProblems(IEnumerable<SettingRow> rows) =>
         [.. rows.Where(row => row.Apps.Any(app => !Enum.IsDefined(app))

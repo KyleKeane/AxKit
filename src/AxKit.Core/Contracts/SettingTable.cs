@@ -2,7 +2,7 @@ namespace AxKit.Core.Contracts;
 
 /// <summary>
 /// The contract table of the settings (src/AxKit.Core/notes/contracts.md). What an app only remembers is no setting,
-/// and what a program may do is <see cref="PermissionTable"/>'s. A row changes only at the maintainer's yes.
+/// what is of one list of axList is kept in that list, and what a program may do is <see cref="PermissionTable"/>'s. A row changes only at the maintainer's yes.
 /// </summary>
 public static class SettingTable
 {
@@ -77,6 +77,12 @@ public static class SettingTable
         new(SettingId.ClipboardRecord, "clipboard.record", [AppId.Clipboard], Inherits.AppsOwn, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, true),
         new(SettingId.FileShowHidden, "file.show-hidden", [AppId.File], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
         new(SettingId.FileSayEachFile, "file.say-each-file", [AppId.File], Inherits.AppsOwn, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
+        // The options are the names the text may have, with commas between them, in the order they are said; "name" always
+        // stands first. What a list of axList says in its rows is kept in that list.
+        new(SettingId.FileRowSays, "file.row-says", [AppId.File], Inherits.AppsOwn, ValueKind.Text, StartValue.Text("name, state, kind"), ProgramMay.Nothing, false,
+            ["name", "state", "kind", "size", "date"]),
+        new(SettingId.FileStartIn, "file.start-in", [AppId.File], Inherits.AppsOwn, ValueKind.Choice, StartValue.Option("list"), ProgramMay.Nothing, false,
+            ["list", "address"]),
         new(SettingId.HelpQuestionLog, "help.question-log", [AppId.Help], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, true),
         // axKit's own workflows alone, and the window still decides (PermissionId.AskOff).
         new(SettingId.HelpRunsBuiltIn, "help.run-built-in", [AppId.Help], Inherits.AppsOwn, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, true),
@@ -84,6 +90,8 @@ public static class SettingTable
             ["plain", "sealed"]),
         new(SettingId.ListFolder, "list.folder", [AppId.List], Inherits.AppsOwn, ValueKind.Path, StartValue.Folder(@"axKit\Lists"), ProgramMay.Nothing, true),
         new(SettingId.ListQuickAddList, "list.quick-add-list", [AppId.List], Inherits.AppsOwn, ValueKind.Choice, StartValue.None, ProgramMay.Nothing, false),
+        // Off: no sound and no words, and the status still says that the file changed.
+        new(SettingId.ReadTellChanges, "read.tell-changes", [AppId.Read], Inherits.AppsOwn, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, false),
         // Where PowerShell 7 is not there, Windows PowerShell.
         new(SettingId.TerminalShell, "terminal.shell", [AppId.Terminal], Inherits.AppsOwn, ValueKind.Choice, StartValue.Option("powershell-7"), ProgramMay.Nothing, true,
             ["powershell-7", "windows-powershell", "command-prompt", "git-bash", "own"]),

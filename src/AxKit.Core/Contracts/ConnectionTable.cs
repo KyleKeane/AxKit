@@ -99,7 +99,7 @@ public static class ConnectionTable
             "the run's own secret, the calls", "the answers"),
         new(ConnectionId.HelpToWindow, "conn.axhelp-window", ConnectionKind.Pipe, In(WindowId.HelpAsk), EveryWindow,
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.ByPermission,
-            "a command, the answers to its own question", "an outcome"),
+            "a command, the answers to its own question, the request to be let in", "an outcome"),
         // One way.
         new(ConnectionId.HelpToAi, "conn.axhelp-ai", ConnectionKind.Pipe, In(WindowId.HelpAsk), In(WindowId.AiChat),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Ai, ConnectionAsks.EachTime,

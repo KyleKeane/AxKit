@@ -59,8 +59,9 @@ public static class PieceTable
             [new(PieceId.Menu), new(PieceId.SeveralLines, Starts: true, In: StandsIn.WhatWrites), new(PieceId.ReadOnlyText, Starts: true, In: StandsIn.WhatOnlyReads), new(PieceId.StatusBar)],
             TabLands.OnItsPieces, FocusStart.InAPieceItHolds, FocusReturn.WhereItWasLeft,
             PieceKey.ItsPieces, PieceKey.TheApps, PieceKey.NotDecided, Window: WindowType.Editor),
+        // In axFile the focus starts in the address field where the user set it so (SettingId.FileStartIn).
         new(PieceId.NavigatorWindow, "Navigator", PieceLayer.Window,
-            [new(PieceId.Menu), new(PieceId.List, Starts: true), new(PieceId.StatusBar)],
+            [new(PieceId.Menu), new(PieceId.OneLineField, In: StandsIn.WithAnAddress), new(PieceId.List, Starts: true), new(PieceId.StatusBar)],
             TabLands.OnItsPieces, FocusStart.InAPieceItHolds, FocusReturn.WhereItWasLeft,
             PieceKey.OpensTheRow, PieceKey.TheApps, PieceKey.NotDecided, Window: WindowType.Navigator),
         new(PieceId.HotkeyWindow, "Hotkey window", PieceLayer.Window,
@@ -78,7 +79,8 @@ public static class PieceTable
     /// <summary>The kinds of dialog, in the order of <see cref="DialogKind"/>.</summary>
     public static IReadOnlyList<DialogKindRow> Dialogs { get; } =
     [
-        new(DialogKind.Information, "A dialog of information", [], DialogMain.IsDoneWithIt, EventId.InformationOpened),
+        // It asks nothing, but for the one that holds a list: the list of notifications.
+        new(DialogKind.Information, "A dialog of information", [PieceId.List], DialogMain.IsDoneWithIt, EventId.InformationOpened),
 
         // The list is one with settings where several answers are allowed.
         new(DialogKind.Question, "A question", [PieceId.List, PieceId.ListWithSettings], DialogMain.GivesTheAnswer, EventId.QuestionOpened),
@@ -96,18 +98,24 @@ public static class PieceTable
     /// terminal's screen take the place of the parts, so they are not among them.
     /// </summary>
     public static IReadOnlyList<PieceId> FocusIn(WindowRow window) =>
-        FocusIn(Of(window.Type), window.ReadsOnly ? StandsIn.WhatOnlyReads : StandsIn.WhatWrites);
+        FocusIn(Of(window.Type), part => part switch
+        {
+            StandsIn.Every => true,
+            StandsIn.WhatOnlyReads => window.ReadsOnly,
+            StandsIn.WhatWrites => !window.ReadsOnly,
+            StandsIn.WithAnAddress => window.AddressField,
+            _ => false,
+        });
 
     /// <summary>The pieces that can have the focus in a component, those of what it shows too.</summary>
-    public static IReadOnlyList<PieceId> FocusIn(PieceId piece) => FocusIn(Of(piece), StandsIn.Every);
+    public static IReadOnlyList<PieceId> FocusIn(PieceId piece) => FocusIn(Of(piece), _ => true);
 
-    private static List<PieceId> FocusIn(PieceRow row, StandsIn where)
+    private static List<PieceId> FocusIn(PieceRow row, Func<StandsIn, bool> stands)
     {
         var found = new List<PieceId>();
         foreach (var held in row.Holds)
         {
-            var stands = held.In == StandsIn.Every || where == StandsIn.Every || held.In == where;
-            if (stands && held.TabStop && Of(held.Piece).Tab != TabLands.No)
+            if (stands(held.In) && held.TabStop && Of(held.Piece).Tab != TabLands.No)
             {
                 found.Add(held.Piece);
                 found.AddRange(FocusIn(held.Piece));

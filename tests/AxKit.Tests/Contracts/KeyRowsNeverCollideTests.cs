@@ -9,6 +9,16 @@ namespace AxKit.Tests.Contracts;
 [Trait("Holds", "keys")]
 public sealed class KeyRowsNeverCollideTests
 {
+    /// <summary>Every navigator's key but Refresh and the details, and axFile's of a row and of what plays.</summary>
+    private static readonly KeyId[] OnARow =
+    [
+        .. Enum.GetValues<KeyId>().Where(id => id is >= KeyId.NavigatorOpen and <= KeyId.NavigatorUndo and not KeyId.NavigatorRefresh),
+        KeyId.FileRead, KeyId.FileReadSecond, KeyId.FileProperties, KeyId.FileCopy, KeyId.FileCut, KeyId.FilePaste, KeyId.FileCopyPath, KeyId.FileDelete,
+        KeyId.FileBookmark,
+        .. Enum.GetValues<KeyId>().Where(id => id is >= KeyId.FilePlayPause and <= KeyId.FilePlaySlower),
+        KeyId.RowsMoveTo,
+    ];
+
     [Fact]
     public void Every_key_has_one_row_in_the_order_of_the_list()
     {
@@ -45,6 +55,123 @@ public sealed class KeyRowsNeverCollideTests
         Assert.Contains(KeyCollisions.Of(rows), found => Names(found, planted) && Names(found, meets));
     }
 
+    /// <summary>The maintainer's answer of 2027-01-01: the two keys of what arrived in every window, the two of the line, and F6 for the times of a file alone.</summary>
+    [Fact]
+    public void The_keys_of_notifications_are_every_windows_and_F6_has_the_times_of_a_file_alone()
+    {
+        Assert.Empty(ArrivedProblems(KeyTable.Rows));
+
+        // Back on F6, in one window alone, and the old key of the line beside the list's.
+        Assert.NotEmpty(ArrivedProblems(Changed(KeyId.GoWaiting, row => row with { Chords = [Chord.Plain(KeyName.F6)] })));
+        Assert.NotEmpty(ArrivedProblems(Changed(KeyId.NotificationsList, row => row with { Scope = KeyScope.Of(WindowId.FileFolder) })));
+        Assert.NotEmpty(ArrivedProblems(Changed(KeyId.FileGoTo, row => row with { Chords = [Chord.Shift(KeyName.F6)] })));
+        Assert.Contains(
+            KeyCollisions.Of(Changed(KeyId.TextSayLine, row => row with { Chords = [Chord.Shift(KeyName.F12)] })),
+            found => Names(found, KeyId.TextSayLine) && Names(found, KeyId.NotificationsList));
+
+        Assert.Equal([Chord.Control(KeyName.G)], KeyTable.Of(KeyId.TextGoToLine).Chords);
+        Assert.Equal([Chord.ControlShift(KeyName.G)], KeyTable.Of(KeyId.TextSayLine).Chords);
+        Assert.Equal([Chord.Alt(KeyName.D), Chord.Control(KeyName.O)], KeyTable.Of(KeyId.FileGoTo).Chords);
+
+        // Both keys of the line are of every text.
+        Assert.All(new[] { KeyId.TextGoToLine, KeyId.TextSayLine }, id =>
+        {
+            Assert.Equal(KeyReach.Piece, KeyTable.Of(id).Scope.Reach);
+            Assert.Equal([PieceId.ReadOnlyText, PieceId.SeveralLines], KeyTable.Of(id).Scope.Pieces);
+        });
+    }
+
+    /// <summary>The maintainer's walk of axEdit, 2027-01-01: when the file was saved and when it was opened, where a file is open, and the edge sound elsewhere.</summary>
+    [Fact]
+    public void F6_says_when_a_file_was_saved_and_Shift_F6_when_it_was_opened()
+    {
+        WindowId[] withAFile = [WindowId.EditEditor, WindowId.ReadViewer];
+        Assert.Equal([Chord.Plain(KeyName.F6)], KeyTable.Of(KeyId.DocumentSaved).Chords);
+        Assert.Equal([Chord.Shift(KeyName.F6)], KeyTable.Of(KeyId.DocumentOpened).Chords);
+        Assert.All(new[] { KeyId.DocumentSaved, KeyId.DocumentOpened }, id =>
+        {
+            Assert.Equal(withAFile, KeyTable.Of(id).Scope.Windows);
+            Assert.Equal(KeyEffect.Reads, KeyTable.Of(id).Effect);
+            Assert.Equal(KeyId.NoDocument, KeyTable.Of(id).InPlaceOf);
+        });
+
+        var elsewhere = KeyTable.Of(KeyId.NoDocument);
+        Assert.Equal((KeyScope.EveryWindow, KeyEffect.Nothing), (elsewhere.Scope, elsewhere.Effect));
+    }
+
+    /// <summary>The maintainer's walk of axOpen, 2027-01-01: one command, one row, one key in every window that has it.</summary>
+    [Fact]
+    public void Show_in_axFile_has_one_key()
+    {
+        var row = Assert.Single(KeyTable.Rows, row => row.Command == "all.show-in-axfile");
+        Assert.Equal([Chord.Control(KeyName.E)], row.Chords);
+        Assert.Equal([WindowId.ListLists, WindowId.OpenSearch, WindowId.SettingsMain], row.Scope.Windows);
+    }
+
+    /// <summary>The maintainer's walk of axFile, 2027-01-01: what acts on a row or on what plays is not heard in the address field, which keeps its own keys.</summary>
+    [Fact]
+    public void The_keys_of_a_row_are_never_heard_in_axFiles_address_field()
+    {
+        Assert.Empty(HeardOutsideTheList(KeyTable.Rows));
+
+        Assert.Equal([KeyId.FilePlayForward], HeardOutsideTheList(Changed(KeyId.FilePlayForward, row => row with { Scope = KeyScope.Of(WindowId.FileFolder) })));
+        Assert.Equal([KeyId.NavigatorOpen], HeardOutsideTheList(Changed(KeyId.NavigatorOpen, row => row with { Scope = KeyScope.Of(WindowType.Navigator) })));
+        Assert.Contains(
+            KeyCollisions.Of(Changed(KeyId.FileCut, row => row with { Scope = KeyScope.Of(WindowId.FileFolder) })),
+            found => Names(found, KeyId.FileCut) && Names(found, KeyId.FieldEditing));
+    }
+
+    /// <summary>
+    /// The address field is a field of one line, and so is a small box over the window (Find, a new name): each has its own
+    /// Enter, and Ctrl+Space acts on the place the field names only in the field itself (the maintainer, 2026-12-20).
+    /// </summary>
+    [Fact]
+    public void A_small_box_over_axFile_has_its_own_keys_and_not_the_address_fields()
+    {
+        var enter = Chord.Plain(KeyName.Enter);
+        var bookmark = Chord.Control(KeyName.Space);
+        Assert.Equal([KeyId.NavigatorOpen], HeardInAxFile(KeyTable.Rows, enter, PieceId.List));
+        Assert.Equal([KeyId.FileAddressOpen], HeardInAxFile(KeyTable.Rows, enter, PieceId.OneLineField));
+        Assert.Equal([KeyId.SmallBoxDo], HeardInAxFile(KeyTable.Rows, enter, PieceId.OneLineField, PieceId.SmallBox));
+        Assert.Equal([KeyId.FileBookmark], HeardInAxFile(KeyTable.Rows, bookmark, PieceId.List));
+        Assert.Equal([KeyId.FileAddressBookmark], HeardInAxFile(KeyTable.Rows, bookmark, PieceId.OneLineField));
+        Assert.Empty(HeardInAxFile(KeyTable.Rows, bookmark, PieceId.OneLineField, PieceId.SmallBox));
+
+        // Not narrowed to the field, its Enter would be heard in the box as well.
+        var wide = Changed(KeyId.FileAddressOpen, row => row with { Scope = KeyScope.Of(WindowId.FileFolder) });
+        Assert.Contains(KeyId.FileAddressOpen, HeardInAxFile(wide, enter, PieceId.OneLineField, PieceId.SmallBox));
+    }
+
+    /// <summary>The same walk: the keys as chosen, one command for Enter, playing among what it does, and no command for a text file.</summary>
+    [Fact]
+    public void AxFile_has_the_keys_of_its_walk()
+    {
+        (KeyId Id, Chord Chord)[] chosen =
+        [
+            (KeyId.FileNewMarkdown, Chord.Control(KeyName.T)), (KeyId.RowsMoveTo, Chord.Control(KeyName.M)), (KeyId.FilePlayPause, Chord.Control(KeyName.P)),
+            (KeyId.FilePlayForward, Chord.Control(KeyName.Right)), (KeyId.FilePlayBack, Chord.Control(KeyName.Left)),
+            (KeyId.FilePlayNext, Chord.ControlShift(KeyName.Right)), (KeyId.FilePlayPrevious, Chord.ControlShift(KeyName.Left)),
+            (KeyId.FilePlayFaster, Chord.Control(KeyName.U)), (KeyId.FilePlaySlower, Chord.ControlShift(KeyName.U)),
+        ];
+        Assert.All(chosen, one =>
+        {
+            Assert.Equal([one.Chord], KeyTable.Of(one.Id).Chords);
+            Assert.Contains(WindowId.FileFolder, KeyTable.Of(one.Id).Scope.Windows);
+        });
+
+        // Enter in the list is the navigators' own row alone, and in the address field it is the same command.
+        var folder = WindowTable.Of(WindowId.FileFolder);
+        Assert.Equal(
+            [KeyId.NavigatorOpen, KeyId.FileAddressOpen],
+            KeyTable.Rows.Where(row => row.State == KeyState.Any && row.Scope.IsHeardIn(folder) && row.Chords.Contains(Chord.Plain(KeyName.Enter))).Select(row => row.Id));
+        Assert.Equal(KeyTable.Of(KeyId.NavigatorOpen).Command, KeyTable.Of(KeyId.FileAddressOpen).Command);
+
+        // Of the commands that make something in axFile, these have a key.
+        Assert.Equal(
+            ["file.new-folder", "file.new-markdown", "file.new-window"],
+            KeyTable.Rows.Select(row => row.Command).Where(command => command?.StartsWith("file.new-", StringComparison.Ordinal) == true));
+    }
+
     /// <summary>
     /// With no row in place of another, the keys that meet are the pairs the table names and no other. axVault's lock is
     /// the one that is named and does not meet: its text is in a dialog, over its window.
@@ -66,6 +193,8 @@ public sealed class KeyRowsNeverCollideTests
         bool Meet(KeyScope one, KeyScope other) => KeyCollisions.Collide(find with { Scope = one }, find with { Scope = other });
 
         Assert.True(Meet(KeyScope.Of(PieceId.OneLineField), KeyScope.Of(WindowType.Hotkey)));
+        Assert.True(Meet(KeyScope.Of(PieceId.OneLineField), KeyScope.Of(WindowId.FileFolder)));
+        Assert.False(Meet(KeyScope.Of(PieceId.OneLineField), KeyScope.Of(WindowId.ListLists)));
         Assert.True(Meet(KeyScope.Of(PieceId.SeveralLines), KeyScope.Of(WindowId.EditEditor)));
         Assert.False(Meet(KeyScope.Of(PieceId.SeveralLines), KeyScope.Of(WindowId.ReadViewer)));
         Assert.True(Meet(KeyScope.Of(PieceId.Queue), KeyScope.Of(PieceId.Button)));
@@ -145,6 +274,19 @@ public sealed class KeyRowsNeverCollideTests
     }
 
     private static bool Names(string found, KeyId id) => found.Contains($" {id} (", StringComparison.Ordinal);
+
+    private static List<KeyRow> Changed(KeyId id, Func<KeyRow, KeyRow> change) => [.. KeyTable.Rows.Select(row => row.Id == id ? change(row) : row)];
+
+    private static List<KeyId> ArrivedProblems(IReadOnlyList<KeyRow> rows) =>
+        [.. rows.Where(row => row.Chords.Any(chord => chord.Key == KeyName.F6) != row.Id is (KeyId.DocumentSaved or KeyId.DocumentOpened or KeyId.NoDocument)
+            || (row.Id == KeyId.GoWaiting && !(row.Scope == KeyScope.EveryWindow && row.Chords.SequenceEqual([Chord.Plain(KeyName.F12)])))
+            || (row.Id == KeyId.NotificationsList && !(row.Scope == KeyScope.EveryWindow && row.Chords.SequenceEqual([Chord.Shift(KeyName.F12)])))).Select(row => row.Id)];
+
+    private static List<KeyId> HeardInAxFile(IReadOnlyList<KeyRow> rows, Chord chord, PieceId focus, PieceId? over = null) =>
+        [.. rows.Where(row => row.State == KeyState.Any && row.Chords.Contains(chord) && row.Scope.IsHeardAt(WindowTable.Of(WindowId.FileFolder), focus, over)).Select(row => row.Id)];
+
+    private static List<KeyId> HeardOutsideTheList(IReadOnlyList<KeyRow> rows) =>
+        [.. rows.Where(row => OnARow.Contains(row.Id) && !row.Scope.Pieces.SequenceEqual([PieceId.List])).Select(row => row.Id)];
 
     private static List<KeyId> ChordProblems(IEnumerable<KeyRow> rows) =>
         [.. rows.Where(row => row.Chords.Count == 0

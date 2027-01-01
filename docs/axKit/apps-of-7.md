@@ -106,7 +106,8 @@ through axai".
 
 - **axNetwork is the one door to the network.**
   - Every connection axKit makes is an entry of axNetwork's list: what it reaches, which app asked, whether it is
-    open, what has crossed. Shut until the user opens it; closing it disconnects at once.
+    open, what has crossed. Shut until the user opens it; closing it disconnects at once. What it keeps of the
+    opened connections is encrypted (SPEC AX-11.25).
   - Only the connected apps make requests, each from its own process through the door; axKit's own are made by axNetwork.
     They pass through it in code: the update check and download, the report sender, a chat server on
     the network, the model's download, and later axBrowse, axMail and GitHub. Today each is
@@ -149,8 +150,8 @@ none if at all possible and i do like the routing through the single app for sma
   - Hugging Face: axChatLocal's one download of the model, on the user's press.
 - **Programs that reach the network themselves**, started by an access layer, outside the door: Claude Code
   (axChatCloud, axHelp), the shell and every command typed in it (axTerminal), MCP servers (axMCP; remote ones are
-  never started today), the installers of Install it now, and what Windows opens for a file or a link. axNetwork
-  holds these by whether they start at all (their entry opened first) and, a question for the design, by a Windows
+  never started today), and the installers of Install it now. What Windows opens for a file or a link the user picks
+  is no request of the app's and has no entry (rule 1). axNetwork holds the programs above by whether they start at all (their entry opened first) and, a question for the design, by a Windows
   Firewall rule per program (axKit writes one today, an outbound block for axChatLocal's server, with the user's
   administrator yes).
 - **What each app of 7 needs**:
@@ -168,8 +169,9 @@ none if at all possible and i do like the routing through the single app for sma
 From one app to another (2026-12-31): Ctrl+F1 in every window opens a short list of the apps, and an app's letter
 below opens it; the Ctrl and Ctrl+Shift function keys of today's Apps menu go.
 
-Three more keys are the same in every window (the maintainer, 2026-12-31): F6 goes to a request that waits for an
-answer, over a full-screen program in axTerminal too, while Ctrl+Tab alone moves between the parts of a window;
+More keys are the same in every window (the maintainer, 2026-12-31 and 2027-01-01): F12 goes to what waits for an
+answer and Shift+F12 opens the list of notifications, over a full-screen program in axTerminal too, while Ctrl+Tab alone
+moves between the parts of a window;
 Alt+Shift+F1 ends every permission given for a session, in every axKit window at once, and says what it ended; Alt+F2 to
 Alt+F12, but for Alt+F4, stay without a use until the maintainer asks for one. A program's or an AI's text on the
 clipboard asks every time, and no box ends that question.
@@ -233,6 +235,8 @@ clipboard asks every time, and no box ends that question.
       nothing else; Ctrl+L a list or an array, Ctrl+I its item; Ctrl+P a paragraph and nothing else. Shift with each goes
       back.
     - Ctrl+Enter adds another of what the caret is in, in every file; Ctrl+S alone saves.
+    - Ctrl+N makes a file of the type in hand, F6 says when the file was last saved and Shift+F6 when it was opened (the
+      maintainer, 2027-01-01).
     - Ctrl+D, in JSON, opens the values to choose from; the keys that stepped through them, and Ctrl+M, go.
     - A key whose kind this sort of file has none of says so in a few words ("No tables in a JSON file"), and the caret
       stays. No key does something else because the file is another.
@@ -240,9 +244,10 @@ clipboard asks every time, and no box ends that question.
     (`TextEditorForm`), joined at layer e.
 - **F, axFile**: files and folders, and playing them
   - Core features: one folder as a plain list; open, rename, delete, cut, copy, paste, new folder; play the folder in
-    view, audio and the sound of a video, with no picture (the maintainer, 2026-12-31), as an album or an audiobook. Played in the folder list itself (2026-12-31): a play key on
-    the file you are on, the folder plays on as its playlist, play keys only where none of axFile's are, a short status
-    of what plays; no list of the player's own. A folder opened with axKit and no app named opens here (the
+    view, audio and the sound of a video, with no picture (the maintainer, 2026-12-31), as an album or an audiobook. Played in the folder list itself (2026-12-31): Enter
+    plays the file you are on, then the rest of the folder as its playlist, and Ctrl+P pauses and goes on (the
+    maintainer, 2027-01-01); a short status of what plays; no list of the player's own. The address field always stands
+    above the list, and Ctrl+T makes a new Markdown file (the maintainer, 2027-01-01). A folder opened with axKit and no app named opens here (the
     maintainer, 2026-12-31).
   - From the codebase: axFile (`src/AxFile`); the player from axMedia (`src/AxMedia`), joining it (item "axFile plays
     a folder of audio and video").
@@ -294,7 +299,7 @@ clipboard asks every time, and no box ends that question.
   - From the codebase: New (the practice app of 2026-12-20); the item window.
 - **R, axRead**: read a file without changing it
   - Core features: the text of a file and nothing beside it, read-only, with the jump letters of every text,
-    over a copy whose time it says (rule 6); the text taken out of a zip, a PDF, a Word document or a picture (the
+    over a copy whose time it says (rule 6), a change of the file told unless a setting turns that off; the text taken out of a zip, a PDF, a Word document or a picture (the
     extraction tool).
   - From the codebase: axRead (`src/AxRead`, the text editor shell), renamed from axPreview.
 - **S, axSettings**: every setting in one place

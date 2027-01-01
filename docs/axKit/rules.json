@@ -137,7 +137,7 @@
       "id": "events", "value": "stability", "kind": "product", "stated": "CLAUDE.md rule 13; docs/axKit/events.md; docs/axKit/pieces.md, The event door",
       "layers": { "tables": [ "src/AxKit.Core/Events/EventKind.cs", "src/AxKit.Core/Events/EventPresenter.cs", "docs/axKit/families.json" ], "code": [ "src/AxKit.Forms/EventDoor.cs", "src/AxKit.Forms/Sounds.cs" ] },
       "release6": {
-        "contract": { "events": "every kind, its sound and whether its words cut or wait" },
+        "contract": { "events": "every kind, its sound, whether its words cut or wait, and whether it is kept in the list of notifications" },
         "next": [
           { "step": 4, "check": "the tests of the bus, its router and the handler, first of the step; EventDoorTests and EventKindTests hold today's door until then" }
         ],

@@ -137,6 +137,8 @@ public enum Act
     ActOnALateTarget,
     PutARequestToAxAi,
     AnswerACommandAhead,
+
+    /// <summary>axHelp's request to a window whose Ask is off. The yes gives the one request it names, and Ask stays off.</summary>
     AskThatAskBeTurnedOn,
     StartAServer,
     ChangeStartWithWindows,
@@ -153,6 +155,9 @@ public enum Act
     ReadASecret,
     WriteASecret,
     ReachAProtectedApp,
+
+    /// <summary>Reach an ordinary window while something encrypted is unlocked in it.</summary>
+    ReachAWindowInUse,
     ReachAxKitsOwnFiles,
 
     /// <summary>A network path, a device's path, a hidden stream.</summary>
@@ -194,6 +199,9 @@ public enum AtFirst
 
     /// <summary>Each is asked; of a window, only while its Ask is on.</summary>
     Asks,
+
+    /// <summary>Each is asked, and only on the user's own act of that moment; without it refused, and no question reaches them.</summary>
+    AsksOnTheUsersAct,
 
     /// <summary>
     /// The user's own act of that moment is the yes, and there is none without it: their pick, their Run, their
@@ -303,6 +311,19 @@ public enum AiLevel
     Allowed,
 }
 
+/// <summary>Whether a row lets a request in, and what then judges it.</summary>
+public enum LetsIn
+{
+    /// <summary>It lets nothing in: the row is about the act itself.</summary>
+    Nothing,
+
+    /// <summary>A request, judged by the rows that name who asks.</summary>
+    ByTheAskersRows,
+
+    /// <summary>A request, and which rows judge it is not decided; until it is, nothing goes by it.</summary>
+    NotDecided,
+}
+
 /// <summary>What one row says of one act at one moment. Refused stands first: it is the answer to everything that is not plainly another.</summary>
 public enum Verdict
 {
@@ -318,7 +339,8 @@ public enum Verdict
 /// <summary>
 /// How things are as a row is read, everything off unless it is said. <paramref name="Stands"/>: the permission is on,
 /// and for a row that is only a box, the permission the box is under. <paramref name="Box"/>: the row's box is on.
-/// <paramref name="UsersAct"/>: the user made the act that is the yes (<see cref="AtFirst.ByTheUsersAct"/>).
+/// <paramref name="UsersAct"/>: the user made the act that is the yes
+/// (<see cref="AtFirst.ByTheUsersAct"/>), or that the question needs (<see cref="AtFirst.AsksOnTheUsersAct"/>).
 /// <paramref name="Level"/>: the level the AI's entry has.
 /// </summary>
 public sealed record PermissionNow(bool Stands = false, bool Box = false, bool UsersAct = false, AiLevel? Level = null);
@@ -333,7 +355,7 @@ public sealed record PermissionNow(bool Stands = false, bool Box = false, bool U
 /// <paramref name="Never"/> is what nothing can allow under it; <paramref name="Refused"/> the reason a program is told
 /// where it is closed or asks for what is never given, null where no program is told one;
 /// <paramref name="MasterPassword"/> whether the answer is the master password, typed by the user, in place of an
-/// alert. <paramref name="Decided"/> false: the row is closed and nothing is built on it before the maintainer's yes.
+/// alert; <paramref name="LetsIn"/> what judges the request it lets in. <paramref name="Decided"/> false: the row is closed and nothing is built on it before the maintainer's yes.
 /// </summary>
 public sealed record PermissionRow(
     PermissionId Id,
@@ -353,6 +375,7 @@ public sealed record PermissionRow(
     IReadOnlyList<Act>? EachTime = null,
     IReadOnlyList<AiLevel>? Levels = null,
     bool MasterPassword = false,
+    LetsIn LetsIn = LetsIn.Nothing,
     bool Decided = true)
 {
     /// <summary>The kinds of question it is asked with; empty where no alert asks.</summary>

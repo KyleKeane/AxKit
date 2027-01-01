@@ -12,8 +12,8 @@ public sealed class EventTableTests
 {
     /// <summary>The ids of the approved table, in its order.</summary>
     private const string Approved =
-        "typed landed landed-on-heading landed-on-favorite landed-on-selected taken edge no-command refused said "
-        + "favorite-added favorite-removed row-selected row-deselected done succeeded sent answer-charged charge-lost "
+        "typed landed landed-on-heading landed-on-bookmark landed-on-selected taken edge no-command refused said "
+        + "bookmark-added bookmark-removed row-selected row-deselected done succeeded sent answer-charged charge-lost "
         + "charged-answer-sent recalled form-entered list-entered list-with-settings-entered field-entered "
         + "long-text-entered text-entered button-entered information-opened question-opened busy failed cancelled "
         + "line tool-call reply-spoken reply-while-typing changed-on-disk handed-over ready responding working turn-done "
@@ -50,6 +50,21 @@ public sealed class EventTableTests
             if (row.Queue is InQueue.Waits && !row.ByItself)
             {
                 problems.Add($"{row.Id} waits in the queue and does not come by itself");
+            }
+
+            if (row.EndsWith is not null && row.List == InList.No)
+            {
+                problems.Add($"{row.Id} waits for the user and is not in the list of notifications");
+            }
+
+            if (row.List != InList.No && (!row.ByItself || row.Spoken is Spoken.No))
+            {
+                problems.Add($"{row.Id} is in the list of notifications and never comes by itself, or has no words");
+            }
+
+            if (row.List != InList.No && (row.List == InList.KeptIfItArrived) != (row.Group == EventGroup.OwnCommand))
+            {
+                problems.Add($"{row.Id} is in the list as the answer to the user's own key, or only sometimes though it always arrives");
             }
         }
 
@@ -103,6 +118,72 @@ public sealed class EventTableTests
         Assert.NotEmpty(Problems(Planted(EventId.ProgramAsks, row => row with { ByItself = false })));
         Assert.Contains("the sound Heading stands for LandedOnHeading, Busy", Problems(Planted(EventId.Busy, row => row with { Sound = Sound.Heading })));
         Assert.NotEmpty(Problems(Planted(EventId.Busy, row => row with { Sound = Sound.Edge })));
+        Assert.Contains("ProgramAsks waits for the user and is not in the list of notifications", Problems(Planted(EventId.ProgramAsks, row => row with { List = InList.No })));
+        Assert.NotEmpty(Problems(Planted(EventId.Cancelled, row => row with { List = InList.KeptIfItArrived })));
+        Assert.NotEmpty(Problems(Planted(EventId.Line, row => row with { List = InList.Kept })));
+        Assert.NotEmpty(Problems(Planted(EventId.Done, row => row with { List = InList.Kept })));
+    }
+
+    /// <summary>The choice of the kinds is the assistant's (2027-01-01); a kind joins or leaves the list here alone.</summary>
+    [Fact]
+    public void The_list_of_notifications_keeps_these_kinds()
+    {
+        Assert.Equal(
+            [
+                EventId.Done, EventId.Failed, EventId.ChangedOnDisk, EventId.HandedOver, EventId.ProgramEnded, EventId.ProgramAsks, EventId.AiAsksToRun,
+                EventId.NoticeByItself, EventId.AiRan, EventId.LockedItself,
+            ],
+            EventTable.Rows.Where(row => row.List != InList.No).Select(row => row.Id));
+    }
+
+    [Fact]
+    public void What_waits_for_the_user_ends_with_the_key_that_opens_it()
+    {
+        static IEnumerable<EventId> Ending(IEnumerable<EventRow> rows) => rows.Where(row => row.EndsWith == KeyId.GoWaiting).Select(row => row.Id);
+
+        Assert.Equal([EventId.Failed, EventId.ProgramAsks, EventId.AiAsksToRun, EventId.NoticeByItself], Ending(EventTable.Rows));
+        Assert.All(EventTable.Rows, row => Assert.True(row.EndsWith is null or KeyId.GoWaiting));
+
+        Assert.DoesNotContain(EventId.ProgramAsks, Ending(Planted(EventId.ProgramAsks, row => row with { Queue = InQueue.No })));
+        Assert.Contains(EventId.AiRan, Ending(Planted(EventId.AiRan, row => row with { Queue = InQueue.Waits })));
+
+        // The question the user's own key opened does not tell them the key.
+        Assert.Null(EventTable.Of(EventId.QuestionOpened).EndsWith);
+    }
+
+    [Fact]
+    public void The_list_of_a_protected_app_never_has_the_words_that_were_announced()
+    {
+        Assert.All(EventTable.Rows, row =>
+        {
+            Assert.Equal(row.List == InList.No ? ListedAs.Nothing : ListedAs.FixedWords, EventTable.InListOf(row.Id, protectedOrUnlocked: true));
+            Assert.Equal(
+                row.List == InList.No ? ListedAs.Nothing : row.Id == EventId.LockedItself ? ListedAs.FixedWords : ListedAs.ItsWords,
+                EventTable.InListOf(row.Id, protectedOrUnlocked: false));
+        });
+    }
+
+    /// <summary>What arrives while something is unlocked is kept without its words, so that the lock after it cannot bring them back.</summary>
+    [Fact]
+    public void The_words_of_a_notification_are_settled_as_it_arrives_and_stay_so_after_the_lock()
+    {
+        const string announced = "The entry of the bank is changed";
+        Assert.All(EventTable.Rows.Where(row => row.List != InList.No), row =>
+        {
+            var kept = EventTable.Listed(row.Id, protectedOrUnlocked: true, announced)!;
+            Assert.Equal(ListedAs.FixedWords, kept.Shows);
+            Assert.Null(kept.Announced);
+        });
+
+        // One before the lock and one after it: the first stays as it came, the second has its words.
+        List<ListedRow> list = [EventTable.Listed(EventId.Failed, protectedOrUnlocked: true, announced)!];
+        list.Add(EventTable.Listed(EventId.Failed, protectedOrUnlocked: false, announced)!);
+        Assert.Equal([(ListedAs.FixedWords, null), (ListedAs.ItsWords, announced)], list.Select(row => (row.Shows, row.Announced)));
+        Assert.All(typeof(ListedRow).GetProperties(), property => Assert.False(property.CanWrite));
+
+        // The lock itself comes as nothing is unlocked any more.
+        Assert.Null(EventTable.Listed(EventId.LockedItself, protectedOrUnlocked: false, announced)!.Announced);
+        Assert.Null(EventTable.Listed(EventId.Line, protectedOrUnlocked: false, announced));
     }
 
     [Fact]

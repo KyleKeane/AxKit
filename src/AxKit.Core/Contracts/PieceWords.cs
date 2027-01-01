@@ -55,10 +55,13 @@ public enum PieceWordId
     /// <summary>Long work was cancelled.</summary>
     DialogCancelled,
 
-    /// <summary>The one short line of what arrived.</summary>
+    /// <summary>The one short line of what arrived, and the key that opens it.</summary>
     QueueArrived,
 
-    /// <summary>What an action that is held up waits for, and F6.</summary>
+    /// <summary>Nothing waits, and the key of the list of notifications.</summary>
+    QueueNothingWaits,
+
+    /// <summary>What an action that is held up waits for, and the key that opens it.</summary>
     QueueHeldUp,
 
     /// <summary>How many questions are left.</summary>
@@ -68,6 +71,20 @@ public enum PieceWordId
 
     /// <summary>A window closed with this many questions waiting.</summary>
     QueueClosed,
+
+    // The state of a row in the list of notifications, one at a time.
+
+    /// <summary>It still needs an answer, read or not.</summary>
+    NotificationWaiting,
+
+    NotificationUnread,
+    NotificationRead,
+
+    /// <summary>Answered or done.</summary>
+    NotificationResolved,
+
+    /// <summary>It no longer applies: taken back, or its program is gone.</summary>
+    NotificationOutdated,
 
     /// <summary>How many were found, with the best match.</summary>
     FinderFound,
@@ -79,6 +96,7 @@ public enum PieceWordId
 /// Fixed words of a piece. <paramref name="Text"/> is as pieces.md gives it, letter for letter, with a hole by its name
 /// (<see cref="TextHoles"/>); null is not decided: the page has it said and gives no words. <paramref name="Holes"/>
 /// names all that is filled in. One that is not in the text is said after it; how the two are joined is not decided.
+/// The hole "key" is filled from <see cref="KeyTable"/>, so that a key the user changed is said as changed.
 /// </summary>
 public sealed record PieceWordRow(PieceWordId Id, PieceId Piece, string? Text, IReadOnlyList<string> Holes);
 
@@ -114,11 +132,17 @@ public static class PieceWords
         new(PieceWordId.ScreenOtherPlaces, PieceId.TerminalScreen, null, []),
         new(PieceWordId.DialogMissing, PieceId.Dialog, null, []),
         new(PieceWordId.DialogCancelled, PieceId.Dialog, null, []),
-        new(PieceWordId.QueueArrived, PieceId.Queue, null, []),
-        new(PieceWordId.QueueHeldUp, PieceId.Queue, null, []),
+        new(PieceWordId.QueueArrived, PieceId.Queue, null, ["what", "key"]),
+        new(PieceWordId.QueueNothingWaits, PieceId.Queue, "Nothing waits. {key} opens the past notifications", ["key"]),
+        new(PieceWordId.QueueHeldUp, PieceId.Queue, null, ["what", "key"]),
         new(PieceWordId.QueueLeft, PieceId.Queue, null, []),
         new(PieceWordId.QueueTakenBack, PieceId.Queue, null, []),
         new(PieceWordId.QueueClosed, PieceId.Queue, null, []),
+        new(PieceWordId.NotificationWaiting, PieceId.Queue, "waiting", []),
+        new(PieceWordId.NotificationUnread, PieceId.Queue, "unread", []),
+        new(PieceWordId.NotificationRead, PieceId.Queue, "read", []),
+        new(PieceWordId.NotificationResolved, PieceId.Queue, "resolved", []),
+        new(PieceWordId.NotificationOutdated, PieceId.Queue, "outdated", []),
         new(PieceWordId.FinderFound, PieceId.FieldWithList, null, []),
         new(PieceWordId.FinderNothingFound, PieceId.FieldWithList, "No commands match", ["typed"]),
     ];

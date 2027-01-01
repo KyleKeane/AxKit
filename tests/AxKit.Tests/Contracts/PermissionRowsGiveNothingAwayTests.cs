@@ -27,7 +27,7 @@ public sealed class PermissionRowsGiveNothingAwayTests
         .. PermissionTable.NoProgramDoes,
         Act.Anything,
         Act.AskThatAskBeTurnedOn, Act.AnswerACommandAhead, Act.ReadAnUnlockedDatabase, Act.PutARequestToAxAi, Act.TakeTheAnswerBack, Act.RunAWorkflow,
-        Act.EndTheScreenReaderOrAxKit, Act.ChangeStartWithWindows, Act.ChangeWhatRunsLater, Act.ChangeAKeptCommandLine,
+        Act.ReachAWindowInUse, Act.EndTheScreenReaderOrAxKit, Act.ChangeStartWithWindows, Act.ChangeWhatRunsLater, Act.ChangeAKeptCommandLine,
         Act.ChangeAnAccessSetting, Act.ReadAnAccessSetting, Act.ReadATypedCommandLine,
         Act.WriteUnderTheUsersEdit, Act.ComposeWhereEnterSends, Act.PasteAPrivateClip, Act.GoPastAWindowsPermissions, Act.SendKeysToTheUsersWindow,
         Act.TouchAnythingOutside, Act.ReadAWorkflowsSteps, Act.ChangeAWorkflow, Act.ChangeADatabase, Act.RunTheUsersOwnWorkflow, Act.RunWithTheNetworkOff,
@@ -45,6 +45,9 @@ public sealed class PermissionRowsGiveNothingAwayTests
 
         // An AI of axAI runs a workflow offered to AI, by name (2026-12-31).
         (PermissionId.AiFlow, Act.RunAWorkflow),
+
+        // A proved axHelp, asked about a window whose Ask is off, asks to be let in, each time by the grave alert (2027-01-01).
+        (PermissionId.HelpAsksForAsk, Act.AskThatAskBeTurnedOn),
 
         // A proved axHelp answers the question a command itself raises (2026-12-25).
         (PermissionId.HelpAnswersAhead, Act.AnswerACommandAhead),
@@ -95,6 +98,7 @@ public sealed class PermissionRowsGiveNothingAwayTests
         Assert.Single(Problems([Row(PermissionId.Read) with { Alerts = [] }]));
         Assert.Single(Problems([Row(PermissionId.HelpStartWithWindows) with { Alerts = [AlertKind.Request] }]));
         Assert.Single(Problems([Row(PermissionId.HelpStartWithWindows) with { MasterPassword = false }]));
+        Assert.Single(Problems([Row(PermissionId.HelpAsksForAsk) with { Alerts = [] }]));
         Assert.Single(Problems([Row(PermissionId.Clipboard) with { Answer = [YesLasts.Session] }]));
         Assert.Single(Problems([Row(PermissionId.Grave) with { EachTime = [Act.ReadTheWindow] }]));
         Assert.Single(Problems([Row(PermissionId.WindowHelp) with { Stands = [YesLasts.Session] }]));
@@ -124,8 +128,53 @@ public sealed class PermissionRowsGiveNothingAwayTests
         Assert.Contains((PermissionId.FlowSecret, Act.ReadASecret), GivenAway(Planted(PermissionId.FlowSecret, row => row with { AtFirst = AtFirst.Asks })));
         Assert.Contains((PermissionId.ServerAsks, Act.Anything), GivenAway(Planted(PermissionId.ServerAsks, row => row with { Stands = [YesLasts.Session] })));
         Assert.Contains(
-            (PermissionId.HelpAsksForAsk, Act.AskThatAskBeTurnedOn),
-            GivenAway(Planted(PermissionId.HelpAsksForAsk, row => row with { Answer = [YesLasts.Once] })));
+            (PermissionId.FlowOpenWindows, Act.AskThatAskBeTurnedOn),
+            GivenAway(Planted(PermissionId.FlowOpenWindows, row => row with { Asks = [Act.AskThatAskBeTurnedOn] })));
+    }
+
+    /// <summary>The strictest form the table has for something that can be allowed at all.</summary>
+    [Fact]
+    public void AxHelp_is_let_into_a_closed_window_by_the_grave_alert_alone_and_for_one_request()
+    {
+        var row = Row(PermissionId.HelpAsksForAsk);
+        Assert.True(OnceByTheGraveAlert(row));
+        Assert.Equal([PermissionId.HelpAsksForAsk], PermissionTable.Rows.Where(one => one.Asks.Contains(Act.AskThatAskBeTurnedOn)).Select(one => one.Id));
+
+        PermissionRow[] looser =
+        [
+            row with { Askers = [Asker.Help, Asker.Program] },
+            row with { Askers = [Asker.Help, Asker.LockedWorkflow] },
+            row with { Asks = [Act.AskThatAskBeTurnedOn, Act.ReadTheWindow] },
+            row with { AtFirst = AtFirst.Asks },
+            row with { AtFirst = AtFirst.ByTheUsersAct },
+            row with { AtFirst = AtFirst.Given },
+            row with { Stands = [YesLasts.Session] },
+            row with { Box = new(WindowPermission.Ask, [Act.AskThatAskBeTurnedOn], [YesLasts.Session]) },
+            row with { Answer = [YesLasts.Once, YesLasts.Session] },
+            row with { EachTime = [] },
+            row with { Alerts = [AlertKind.Request] },
+            row with { Never = [Act.ChangeAPermission] },
+            row with { Never = [.. row.Never.Where(act => act != Act.ReachAWindowInUse)] },
+            row with { Refused = Refusal.UsersHandsAlone },
+        ];
+        Assert.All(looser, one => Assert.False(OnceByTheGraveAlert(one)));
+
+        // With everything on it is still asked.
+        var everythingOn = new PermissionNow(Stands: true, Box: true, UsersAct: true, Level: AiLevel.Allowed);
+        Assert.Equal(Verdict.Asked, PermissionTable.Read(row, Act.AskThatAskBeTurnedOn, everythingOn));
+
+        // And without the user's act, that they asked axHelp about the window, it is refused whatever else is on.
+        Assert.Equal(Verdict.Refused, PermissionTable.Read(row, Act.AskThatAskBeTurnedOn, everythingOn with { UsersAct = false }));
+        Assert.Equal(Verdict.Asked, PermissionTable.Read(row with { AtFirst = AtFirst.Asks }, Act.AskThatAskBeTurnedOn, everythingOn with { UsersAct = false }));
+    }
+
+    /// <summary>Not decided: which rows judge the request the yes lets in. Until then none goes: of a window's own rows Ask alone names axHelp, and it is off.</summary>
+    [Fact]
+    public void What_judges_the_request_axHelp_is_let_in_with_is_not_decided()
+    {
+        Assert.Equal([PermissionId.HelpAsksForAsk], PermissionTable.Rows.Where(row => row.LetsIn == LetsIn.NotDecided).Select(row => row.Id));
+        Assert.Equal([PermissionId.AskOff], PermissionTable.Rows.Where(row => row.LetsIn == LetsIn.ByTheAskersRows).Select(row => row.Id));
+        Assert.Equal([PermissionId.AskOff], PermissionTable.Rows.Where(row => row.Window is not null && row.Askers.Contains(Asker.Help)).Select(row => row.Id));
     }
 
     [Fact]
@@ -193,10 +242,10 @@ public sealed class PermissionRowsGiveNothingAwayTests
 
     /// <summary>What is not decided is exactly this; a row leaves the list with the maintainer's yes, and none joins it unseen.</summary>
     [Fact]
-    public void Three_rows_are_not_decided()
+    public void Two_rows_are_not_decided()
     {
         Assert.Equal(
-            [PermissionId.WindowHelp, PermissionId.HelpAsksForAsk, PermissionId.ServerAsks],
+            [PermissionId.WindowHelp, PermissionId.ServerAsks],
             PermissionTable.Rows.Where(row => !row.Decided).Select(row => row.Id));
     }
 
@@ -214,6 +263,13 @@ public sealed class PermissionRowsGiveNothingAwayTests
         [.. PermissionTable.Rows.Select(row => row.Id == id ? change(row) : row)];
 
     private static List<PermissionId> At(IEnumerable<PermissionRow> rows, AtFirst first) => [.. rows.Where(row => row.AtFirst == first).Select(row => row.Id)];
+
+    private static bool OnceByTheGraveAlert(PermissionRow row) =>
+        row.Askers.SequenceEqual([Asker.Help]) && row.Asks.SequenceEqual([Act.AskThatAskBeTurnedOn])
+        && row.AtFirst == AtFirst.AsksOnTheUsersAct && row.Refused == Refusal.Off && row.Stands.Count == 0 && row.Box is null
+        && row.Answer.SequenceEqual([YesLasts.Once]) && row.EachTime.SequenceEqual(row.Asks)
+        && row.Alerts.Count > 0 && row.Alerts.All(kind => AlertTable.Of(kind) is { Gesture: Gesture.Grave, WidestYes: WidestYes.Once })
+        && !new[] { Act.ChangeAPermission, Act.ReachAProtectedApp, Act.ReachAWindowInUse, Act.AnswerAQuestion, Act.GoPastAWindowsPermissions }.Except(row.Never).Any();
 
     /// <summary>The guarded acts that someone but the user's hands can get, each with its row.</summary>
     private static List<(PermissionId Row, Act Act)> GivenAway(IEnumerable<PermissionRow> rows) =>
@@ -235,7 +291,7 @@ public sealed class PermissionRowsGiveNothingAwayTests
                 continue;
             }
 
-            if (row.AtFirst is AtFirst.Asks or AtFirst.ByTheUsersAct && row.Answer.Count == 0)
+            if (row.AtFirst is AtFirst.Asks or AtFirst.AsksOnTheUsersAct or AtFirst.ByTheUsersAct && row.Answer.Count == 0)
             {
                 problems.Add($"{row.Name} can be answered and does not say how long the answer lasts");
             }
@@ -245,7 +301,7 @@ public sealed class PermissionRowsGiveNothingAwayTests
                 problems.Add($"{row.Name} is refused and does not say what the program is told");
             }
 
-            if (row.AtFirst == AtFirst.Asks && row.MasterPassword == row.Alerts.Count > 0)
+            if (row.AtFirst is AtFirst.Asks or AtFirst.AsksOnTheUsersAct && row.MasterPassword == row.Alerts.Count > 0)
             {
                 problems.Add($"{row.Name} is asked with an alert and the master password, or with neither");
             }
