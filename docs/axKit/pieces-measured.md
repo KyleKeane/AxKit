@@ -11,7 +11,7 @@ the piece's specification: the piece obeys it, and the bench proves it.
   and "not measured" are the source's own words. "Pass" is a run of the window scripts with NVDA listening. NVDA was
   2025.3.3 in the passes of 2026-12-15 to 2026-12-18; the later records do not all name it.
 - **The piece must** follows from the fact. Where it holds a number, the number is today's.
-- **The bench** says what is tried to prove it. These trials are proposals (the assistant's); none has been run.
+- **The bench** says what is tried to prove it. These trials are proposals (the assistant's); only the dialog's has been run (D15 to D18).
 - **Source** is a file and its line **at commit 4dc32b25**. Most of these files go with the old code. Git still has them:
   `git show 4dc32b25:src/AxKit.Forms/EditKeys.cs`. Some lines of the notes files are long; the fact is somewhere in that
   line.
@@ -24,8 +24,9 @@ for those that begin with docs.
 
 These are approved. The facts below make them hard, and the bench tries them first, in this order.
 
-1. **The dialog's text, then its first answer or field** (dialog 2; rows D7, D8, D12, D13). The riskiest line. If the
-   order cannot be held, the maintainer is asked, with the choices.
+1. **The dialog's text, then its first answer or field** (dialog 2; rows D7, D8, D12, D13). It was the riskiest line, and
+   the trial of 2026-12-31 held it (D15): one way said both whole and in order in every run. The bench proves it again in
+   the piece itself, and the maintainer hears it there.
 2. **After quick arrows the row it rests on is heard** (list 6; rows L2, L3, L4).
 3. **All of a wrapped line is heard after Ctrl+Up and Ctrl+Down** (read-only text 2; row T1).
 4. **Left and Right never leave an open menu** (menu 3; rows MN3, MN11). The bench needs its window in front for it.
@@ -200,6 +201,10 @@ nothing to give up (six places, in axDown and axJSON, which axEdit replaces). So
 | D12 | A window does not decide whether NVDA says the focus or the window's words first. In a window that had just started, NVDA read the field before words raised 3 ms earlier. In one that had spoken before, it did not. | Pass | Prove the order, in a new window and in an old one. | A short and a long text, each in both. | record:68 |
 | D13 | The sources disagree on whether the focus cuts words off ("Where the sources disagree", 1 and 2). | See there | As D12. | As D12, and a key pressed meanwhile stops both. | Forms/AxKitForm.Notices.cs:715; automation:854-857 |
 | D14 | "Attention" comes after NVDA has read a dialog shown as the window starts. | Pass | Not count on a word before the text there. | A dialog at a window's start. | record:146 |
+| D15 | Of twenty ways tried, one was played in full and was without fault (its twin with no wait was played 8 times, also without fault): the focus goes to the first answer or field, and 100 ms later one notification, the most recent alone kept, says the text and then that answer or field in axKit's words. Text and answer whole, in order, nothing twice: 60 of 60 openings where nothing was pressed meanwhile or the key came after 600 ms, short and long texts, information, questions and forms, in an old and a new window, by a key and by F6. In a second run of 22, listened to with a pause of 1.5 seconds as the end, the sound was as long as the words each time; four were texts of about 30 seconds heard to their end. | Trial with NVDA, 2026-12-31 | Open so, in every kind of dialog. | The same cases, in the piece. | The trial: `axkit-management\.process\dialog-trial` |
+| D16 | The other ways: the text in the first piece's name or its group's, or a notification with the focus 150 ms after it, keeps the order but says an information's text twice. Today's way, a description, the role of a dialog and an alert never gave text and answer whole and in order; a notification or live region with the focus at once did so only for questions. | The same trial | Use none of them. | None. | The same |
+| D17 | A key pressed 150 ms after a dialog opens always acted on the right piece, and stopped the reading. The text is then not said again. After 600 ms the text had been handed to NVDA whole. | The same trial | Let the key win. F7 says the text again. | Tab at once after opening, then F7. | The same |
+| D18 | While the Enter that opened a dialog is still held, nothing of it is heard (A4). Said again once the key was let go, it was heard whole and in order, 6 of 6. | The same trial | Say it again when the key is let go. | Hold Enter into each kind of dialog. | The same |
 
 ## Small box
 
@@ -316,6 +321,7 @@ The bench decides each. Until then nothing rests on either side.
 1. **Does the focus cut words off?** One source says that a change of the focus alone does not cut NVDA off
    (AxChatCloud/MainForm.Area.cs:150). Another says that words raised before NVDA has read the new focus are cut by that
    reading (Forms/AxKitForm.Notices.cs:715), and a question was cut by a level said 35 ms after it (record:142).
+   For a dialog it no longer matters: the one notification comes after the focus and takes the place of its reading (D15).
 2. **Which is heard first, words raised just before the focus moves, or the piece?** The words
    (AxChatCloud/MainForm.Area.cs:236); the piece (record:68, automation:854-857).
 3. **Is the first item of a menu shown on its own read?** Yes, with a Down sent first (Forms/NativeMenu.cs:5-12); not at

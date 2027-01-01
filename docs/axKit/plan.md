@@ -253,8 +253,8 @@ In this order, by what rests on what, each layer locked before the next:
    records side by side what the piece did, which event it raised and what NVDA said, so that a fault is axKit's or the
    screen reader's by the record and not by a guess. With it, the page and the list of the built-in workflows.
 3. **The trial of the dialog's reading order**, before any piece: that its text and the first thing after it are both
-   heard whole, in that order. It is the riskiest line of `pieces.md`. If the order cannot be held, the maintainer is
-   asked, with the choices.
+   heard whole, in that order. Held in the trial with NVDA of 2026-12-31: one way said both in every run
+   (`pieces-measured.md`, D15 to D18). The dialog is built so, and the bench proves it again in the piece.
 4. **The primitives**: the read-only text, the row and the two lists, the fields with the full editor; then the button,
    the menu and the status bar; then the terminal's screen (placed here by the assistant). There is no surface for a
    video: axFile plays its sound and shows no picture (the maintainer, 2026-12-31).
