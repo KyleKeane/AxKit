@@ -303,10 +303,11 @@ It goes in two parts since 2026-12-31. AI help in every window goes first, now, 
   layer e (decided 2026-12-31, not built).
 - LH-9.5 **Two pathways, so that nothing is lost** (decision D1, 2026-12-31). Today's axHelp is also the key that
   opens a conversation with Claude from anywhere, and the screenshot key that lets Claude describe the screen. axHelp
-  keeps taking the current selection and a screenshot, handled on this computer. axAI has a key from anywhere that
-  opens a list of its conversations, like axOpen's, where typing a chat's name resumes it; and a different key sends
-  the selection or a screenshot to a chat of axAI. The keys of axAI are not chosen, and what the engine does with a
-  screenshot is still to design.
+  keeps taking the current selection and a screenshot, handled on this computer. axAI has one key from anywhere,
+  Ctrl+Shift+Apostrophe, which opens a list of its conversations, like axOpen's, where typing a chat's name resumes it:
+  there Shift+Enter quotes the selected text in that conversation and Ctrl+N in a new one, and the user sends it (the
+  maintainer, 2027-01-01). No key sends anything to axAI from another program, and no picture reaches it. What the engine
+  does with a screenshot is still to design.
 - LH-9.6 Fell away on 2026-12-31: the Claude question service, whose name it kept, goes with AI help.
 
 ## 6. The stages
@@ -357,7 +358,7 @@ All are answered; none is built.
   screenshot handling and other things"; "axhelp should be able to take the current selection and a screenshot so we
   can handle those locally. and then we will want a way to let a user use a different key to send to axchat"; and of
   the key to a conversation: "that should just pop a list like axopen and the user can type the name of the chat to
-  resume it".
+  resume it". Of these the key that sends to a chat fell away on 2027-01-01 (LH-9.5).
 - **D2 No neural network in axHelp.** Decided, 2026-12-19: yes ("the local axhelp that is self contained"). A model
   is reached through axAI by the hand-over alone, and the question is opened again only on
   the exam's evidence.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: the specification of release 6 says that every question takes Enter twice, or Shift+Enter once, and holds the other answers of 1 January 2027.
 - For developers: what was decided for each app of release 6 stands in one page for each app, in docs/axKit/apps-of-6.
 - axKit: for developers: the keys, settings, files and connections of release 6 follow the maintainer's walks, and a workflow that an AI starts has a switch of its own, apart from the user's own runs; nothing changes in today's apps.
 - axKit: for developers: the apps, windows, keys, events, alerts, refusals, kinds of value, permissions, connections, settings, files and pieces of release 6 stand as tables in code, each held by its tests; nothing changes in today's apps.

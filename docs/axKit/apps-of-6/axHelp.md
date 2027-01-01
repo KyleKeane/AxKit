@@ -24,7 +24,8 @@ in words, and is heard once more on the bench before the build.
 
 - **The whole of it**: axHelp tells how to do things in axKit. Ctrl+Shift+Semicolon opens it from any program, as a field
   with a list under it. What the user types is the question, and the first row is Ask, so that Enter asks at once (the
-  assistant's form of the maintainer's idea). Shift+Enter asks with the selected text. The answer comes from axKit's own
+  assistant's form of the maintainer's idea). Shift+Enter asks with the selected text, which is read in a window of
+  a protected app only after a yes, asked first and starting on No. The answer comes from axKit's own
   guides, with the keys as the user has them. axHelp can also do the thing in the window the user came from, and asks
   first. Where it understood wrong, the user chooses Try another way.
 - **It is a conversation** (the maintainer, 2026-12-31): a text that grows with a field under it, where it starts. Escape

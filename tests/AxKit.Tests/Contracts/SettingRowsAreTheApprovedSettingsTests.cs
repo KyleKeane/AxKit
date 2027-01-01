@@ -94,6 +94,13 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
         Assert.Single(SwitchProblems(Planted(SettingId.AiSwitch, row => row with { HandsAlone = false })));
     }
 
+    /// <summary>The maintainer, 2026-12-31: every window's menu turns them off, and axSettings alone turns one on again.</summary>
+    [Fact]
+    public void The_two_switches_alone_are_turned_off_in_every_windows_menu()
+    {
+        Assert.Equal(Switches, SettingTable.Rows.Where(row => row.OffInEveryWindowsMenu).Select(row => row.Id));
+    }
+
     [Fact]
     public void A_setting_that_lets_a_yes_last_or_keeps_more_starts_closed()
     {
@@ -152,7 +159,7 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
     /// The settings that let something happen or be kept and start on it, as approved, each with the value it starts on.
     /// The two switches grant nothing by themselves; help.run-built-in lets axHelp run axKit's own workflows; Start with
     /// Windows starts axKit at sign-in; clipboard.record keeps what is copied, in memory alone; ai.keep-for counts only
-    /// once conversations are kept. No program reads or changes one, and the user's hands alone do, Start with Windows
+    /// once conversations are kept, and deletes none for its age until the user chooses a length (the maintainer, 2027-01-01). No program reads or changes one, and the user's hands alone do, Start with Windows
     /// apart, which axHelp may ask for.
     /// </summary>
     [Fact]
@@ -163,7 +170,7 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
             [SettingId.AiSwitch] = StartValue.On,
             [SettingId.NetworkSwitch] = StartValue.On,
             [SettingId.StartWithWindows] = StartValue.On,
-            [SettingId.AiKeepFor] = StartValue.Option("month"),
+            [SettingId.AiKeepFor] = StartValue.Option("until-deleted"),
             [SettingId.ClipboardRecord] = StartValue.On,
             [SettingId.HelpRunsBuiltIn] = StartValue.On,
         };

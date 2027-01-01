@@ -55,6 +55,18 @@ public sealed class FileRowsHaveOneOwnerTests
         Assert.DoesNotContain("line", Row(FileId.Remembered).Holds, StringComparison.Ordinal);
     }
 
+    /// <summary>The maintainer, 2027-01-01: release 6 starts fresh and touches no old file, but for the clipboard history an earlier axClipboard kept.</summary>
+    [Fact]
+    public void One_thing_of_an_earlier_axKit_is_deleted_and_no_other()
+    {
+        var one = Assert.Single(FileTable.OldDeleted);
+        Assert.Equal((AppId.Clipboard, "3.7.0", "5.10.0"), (one.By, one.FromVersion, one.ToVersion));
+        Assert.Contains(one.Holds, FileTable.Page(), StringComparison.Ordinal);
+
+        // What is kept of it in release 6 is in memory: axClipboard has no file.
+        Assert.DoesNotContain(FileTable.Rows, row => row.Owner == AppId.Clipboard);
+    }
+
     [Fact]
     public void No_file_is_a_former_apps()
     {

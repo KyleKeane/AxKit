@@ -200,4 +200,10 @@ public sealed record SettingRow(
     public IReadOnlyList<string> Options { get; init; } = Options ?? [];
 
     public IReadOnlyList<StartIn> FirstIn { get; init; } = FirstIn ?? [];
+
+    /// <summary>
+    /// Whether the menu of every window turns it off, beside axSettings: the two switches, and turning one on again is in
+    /// axSettings alone (the maintainer, 2026-12-31).
+    /// </summary>
+    public bool OffInEveryWindowsMenu => Inherits == Inherits.Switch;
 }

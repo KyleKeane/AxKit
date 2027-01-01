@@ -30,7 +30,8 @@ words, and is heard once more on the bench before the build.
 - **A new file**: Ctrl+N makes one of the type the user is working in, JSON in a JSON file and Markdown in a Markdown file.
   In a text file, and with no file open, it makes Markdown (the assistant's). New JSON file is a menu command with no key,
   here and in axFile, and so is New Markdown file here (the assistant's).
-- **Unsaved changes**: the question has three answers, Save, Go on without saving, Stay.
+- **Unsaved changes**: the question has three answers, Save, Go on without saving, Stay. Where Save fails, the closing, the
+  New or the Open it was asked for does not happen: the failure is said, and the text stays.
 - **The times**: F6 says when the file was last saved, and Shift+F6 when it was opened. With no file open both play the
   edge sound. Before the first save F6 says "Not saved yet" (the assistant's).
 - **F9** says, in this order: the file's short name, "unsaved changes" when there are some, when it was opened, when it was

@@ -1,7 +1,8 @@
 namespace AxKit.Core.Contracts;
 
 /// <summary>
-/// The 56 kinds of event of release 6, the closed list the maintainer approved on 2026-12-31. Each has its one row in
+/// The 57 kinds of event of release 6: the closed list of 56 the maintainer approved on 2026-12-31, and
+/// <see cref="ChargedLeave"/>, whose sound they had chosen by ear on 2026-12-24. Each has its one row in
 /// <see cref="EventTable"/>, in this order. A kind's words are found by the kind itself in the tables of words; no
 /// sentence stands here. Today's windows raise <c>AxKit.Core.Events</c>' own list until they go.
 /// </summary>
@@ -60,14 +61,17 @@ public enum EventId
     /// <summary>The user's message or answer went to the program.</summary>
     Sent,
 
-    /// <summary>The grave alert alone: its gesture was begun and the answer is charged.</summary>
+    /// <summary>In every list of answers a first Enter charged the answer; in a grave alert its gesture was begun, or its leaving.</summary>
     AnswerCharged,
 
-    /// <summary>The grave alert alone: the charge was lost.</summary>
+    /// <summary>The charge was lost to another key, or as the focus left the list.</summary>
     ChargeLost,
 
-    /// <summary>The grave alert alone: its answer was given.</summary>
+    /// <summary>The answer was given: by the second Enter, in one press, or by the grave alert's gesture.</summary>
     ChargedAnswerSent,
+
+    /// <summary>The grave alert alone: it was left, by Escape twice or Shift+Escape once, which denies.</summary>
+    ChargedLeave,
 
     /// <summary>An earlier text came back into a field, or a window came back with its unsent text.</summary>
     Recalled,

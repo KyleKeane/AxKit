@@ -508,7 +508,7 @@ terminal's screen is a primitive too (the assistant's). `components.json` descri
   that program's adapter (root rule 12); an app without an adapter lists the question and offers only to go to its window
   (the assistant's).
 - *Grave alert*: a kind of the alert. It starts on allow and is answered only by its own gesture (SPEC AX-11.20). Its
-  charging sound is chosen by the maintainer's ear on the bench.
+  charging sound (2026-12-20) and the sound of leaving it (2026-12-24) are chosen by the maintainer's ear.
 - *Form or alert*: a question whose whole answer is one choice out of a fixed set is an alert; a form is for what holds
   more.
 - *A refusal is never silent*: where the window in front is a password field, a console or a protected window, a key that
@@ -519,9 +519,9 @@ terminal's screen is a primitive too (the assistant's). `components.json` descri
 **Known faults that are lines of `pieces.md`**: the row shown and the row spoken part company, a question that arrives is
 spoken over and over, and the window goes blank for a moment.
 
-**Security rule SR-38 stands**: a question that opens under the user's keys takes no Enter and no Ctrl+Enter for its first
-second. The first of the queue, reached by F12, needs no such second; one opened from the list of
-notifications does (`pieces.md`, "The queue").
+**Security rule SR-38 keeps its aim and loses its hold**: no question is held shut for a first second. In every dialog with
+a list of answers Enter twice answers, or Shift+Enter once, and the next question opens with nothing charged, so that no
+press meant for the one before answers it (the maintainer, 2027-01-01; `pieces.md`, "The two Enters").
 
 **Checked by composition** (from step 4 on). Every step of a window script is typed by the piece it acts on, and a check
 without a window holds the step to that piece's contract: the key is one the piece takes in that state, and what is
@@ -932,8 +932,9 @@ of his statements and answers it rests on; a statement it does not carry in full
 
 53. The alert, its four answers and its start on a deny: SPEC AX-11.19 (S4, S5; R2).
 54. What "Allow for this session" and "Deny for this session" cover: SPEC AX-11.19 (S7, SR-13).
-55. An alert waits and never takes his first key. One Enter answers an ordinary one since 2026-12-31, and the charged
-    answer is the grave alert's alone: SPEC AX-11.19 (S7; his decision of 2026-12-24).
+55. An alert waits and never takes his first key. Enter twice, or Shift+Enter once, answers an ordinary one (the
+    maintainer, 2027-01-01, in place of the one Enter of 2026-12-31), and a grave alert has its own gesture: SPEC AX-11.19
+    (S7; his decision of 2026-12-24).
 56. The command that ends every permission given for a session (its permissions, boxes and roles, those given for a
     limited time, and the answers of alerts), the alert's guards, and the outcomes of a call: SPEC
     AX-11.19 and AX-11.24 (S7; his answers of the night of 2026-12-25).
@@ -1229,11 +1230,11 @@ of his statements and answers it rests on; a statement it does not carry in full
 
 Still open, and what each waits for from him:
 
-- On the alerts, nothing: the maintainer answered it on 2026-12-31 (SPEC AX-11.18 to AX-11.20, AX-11.27), and security
-  rule SR-38 stands ("The component library", above). Alt+Shift+F1 ends every permission given for a
+- On the alerts, nothing: the maintainer answered it on 2026-12-31 (SPEC AX-11.18 to AX-11.20, AX-11.27), and on
+  2027-01-01 the two Enters that take the place of security rule SR-38's hold ("The component library", above). Alt+Shift+F1 ends every permission given for a
   session, in every axKit window at once, and F12 goes to a request that waits. The assistant settled the last point, theirs to change: a grave alert that offers two allows starts on allow
   once, the smaller, and an act that a rule asks each time offers no allow for this session.
-- His ear, on the bench (step 4): the charging sound of the grave alert, and whether its gesture (Shift held and two
+- His hand, on the bench (step 4): whether the grave alert's gesture (Shift held and two
   Enters, or four Enters) is right in the hand. The mark of the charge for the eye waits for later.
 - His answer, before the Permissions form is built (step 6): what his answer of 2026-12-31 on a session's end leaves open, listed in SPEC
   AX-11.29. What an app only remembers is no setting (SPEC AX-5.13; the assistant's, theirs to change). The title, the values that end a session, the limited time, the start with everything closed and

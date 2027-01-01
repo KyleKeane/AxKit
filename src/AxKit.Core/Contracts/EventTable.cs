@@ -2,8 +2,8 @@ namespace AxKit.Core.Contracts;
 
 /// <summary>
 /// The table of events of release 6, approved whole by the maintainer on 2026-12-31: a bookmarked row keeps its bell,
-/// the low buzz became the edge sound, and a program's question has one sound, the trill. A row changes only at the
-/// maintainer's yes.
+/// the low buzz became the edge sound, and a program's question has one sound, the trill. One row came after it, the
+/// leaving of a grave alert. A row changes only at the maintainer's yes.
 /// </summary>
 public static class EventTable
 {
@@ -29,9 +29,10 @@ public static class EventTable
         new(EventId.Done, EventGroup.OwnCommand, Sound.None, Spoken.Yes, InQueue.No, ProgramHears.KindAloneIfPrivate, ByItself: true, List: InList.KeptIfItArrived),
         new(EventId.Succeeded, EventGroup.OwnCommand, Sound.Success, Spoken.No, InQueue.No, ProgramHears.WhatRulesName),
         new(EventId.Sent, EventGroup.OwnCommand, Sound.Sent, Spoken.BySetting, InQueue.No, ProgramHears.WhatRulesName),
-        new(EventId.AnswerCharged, EventGroup.OwnCommand, Sound.NotChosen, Spoken.Yes, InQueue.AnswersOne, ProgramHears.KindAlone),
+        new(EventId.AnswerCharged, EventGroup.OwnCommand, Sound.Charged, Spoken.Yes, InQueue.AnswersOne, ProgramHears.KindAlone),
         new(EventId.ChargeLost, EventGroup.OwnCommand, Sound.ChargeLost, Spoken.No, InQueue.AnswersOne, ProgramHears.WhatRulesName),
         new(EventId.ChargedAnswerSent, EventGroup.OwnCommand, Sound.ChargedSent, Spoken.Yes, InQueue.AnswersOne, ProgramHears.WhatRulesName),
+        new(EventId.ChargedLeave, EventGroup.OwnCommand, Sound.ChargedClose, Spoken.Yes, InQueue.AnswersOne, ProgramHears.WhatRulesName),
         new(EventId.Recalled, EventGroup.OwnCommand, Sound.Recall, Spoken.Yes, InQueue.No, ProgramHears.KindAlone),
         new(EventId.FormEntered, EventGroup.OwnCommand, Sound.Form, Spoken.ByEither, InQueue.No, ProgramHears.WhatRulesName, Moves: true),
         new(EventId.ListEntered, EventGroup.OwnCommand, Sound.List, Spoken.ByScreenReader, InQueue.No, ProgramHears.WhatRulesName, Moves: true),

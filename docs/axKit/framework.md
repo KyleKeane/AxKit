@@ -387,11 +387,14 @@ by the maintainer with the table of apps and windows. What changes from sections
    next system line, and U with a kind's letter reads everything of that kind to the end (the maintainer, 2027-01-01).
 2. **The editor** (FW-4.3): the text alone. axRead has no list of details under it; F8 shows them as information.
 3. **The navigator** (FW-4.5, FW-4.7 points 2 and 8, FW-4.8): one list and nothing beside it, in every app but axFile. F8
-   reads a row's details, Enter opens the row. axFile keeps its address field above the list, always there (the
-   maintainer, 2027-01-01).
+   reads a row's details, Enter opens the row. axFile keeps its address field above the list, always there, and its
+   bookmarks stand in the user's own order, no longer by name (the maintainer, 2027-01-01).
 4. **The hotkey window** (FW-4.11): axOpen and axClipboard, axVault's search over another program, axAI's list of
    conversations, the search of workflows, axHelp's field with its list, and axFile's bookmarks and axList's lists in the
-   round Tab makes from axOpen's search (SPEC AX-8.11; the maintainer, 2027-01-01). The conversation that axHelp's Ask
+   round Tab makes from axOpen's search, its last place the open windows (SPEC AX-8.11; the maintainer, 2027-01-01). A
+   selection in a window of a protected app is read only after a yes (the same). The conversation that axHelp's Ask
    opens is a conversation window (decision 8).
-5. **The launch sequence** (FW-6.5) stays. In axHelp the line goes into the message field of its own window, with no
+5. **Every dialog with a list of answers** takes Enter twice, or Shift+Enter once, in every window; a page of settings is a
+   form with check boxes and radio buttons (`pieces.md`, "The two Enters" and "The dialog"; the maintainer, 2027-01-01).
+6. **The launch sequence** (FW-6.5) stays. In axHelp the line goes into the message field of its own window, with no
    hand-over to axChatCloud's (the assistant's reading of decision 8).

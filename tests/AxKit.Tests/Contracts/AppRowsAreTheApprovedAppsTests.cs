@@ -64,6 +64,16 @@ public sealed class AppRowsAreTheApprovedAppsTests
         Assert.Single(FileProblems([.. AppTable.Rows, AppTable.Of(AppId.Terminal) with { Ending = ".axlist" }]));
     }
 
+    /// <summary>The maintainer's answers, axFile's and axAI's of 2027-01-01; an app leaves the second list with theirs.</summary>
+    [Fact]
+    public void A_second_start_opens_another_window_in_these_apps()
+    {
+        Assert.Equal([AppId.Ai, AppId.Edit, AppId.File, AppId.List, AppId.Terminal], Of(SecondStart.NewWindow));
+        Assert.Equal([AppId.Inbox, AppId.Network, AppId.Settings, AppId.Utilities, AppId.Workflow], Of(SecondStart.NotDecided));
+
+        static IEnumerable<AppId> Of(SecondStart start) => AppTable.Rows.Where(row => row.SecondStart == start).Select(row => row.Id);
+    }
+
     [Fact]
     public void The_page_has_a_line_for_every_app()
     {

@@ -195,7 +195,13 @@ foreach ($tracked in (Read-Files @('--stage'))) {
 }
 $modified = @(Read-Files @('--modified') | Where-Object { $kept.ContainsKey($_) } | Select-Object -Unique)
 if ($modified.Count -gt 0) {
-    $hashes = @($modified | & git -C $root hash-object --stdin-paths)
+    # As words of the command, a hundred at a time: a pipe to git begins with a byte order mark where the caller set the encoding.
+    $hashes = @()
+    for ($n = 0; $n -lt $modified.Count; $n += 100) {
+        $some = @($modified[$n..([Math]::Min($n + 99, $modified.Count - 1))])
+        $hashes += @(& git -C $root hash-object -- $some)
+        if ($LASTEXITCODE -ne 0) { break }
+    }
     if ($LASTEXITCODE -ne 0 -or $hashes.Count -ne $modified.Count) { throw 'git hash-object did not answer, so what was read is not known.' }
     for ($n = 0; $n -lt $modified.Count; $n++) { $kept[$modified[$n]].Blob = $hashes[$n] }
 }

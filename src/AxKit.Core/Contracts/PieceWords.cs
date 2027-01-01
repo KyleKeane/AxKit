@@ -55,6 +55,12 @@ public enum PieceWordId
     /// <summary>Long work was cancelled.</summary>
     DialogCancelled,
 
+    /// <summary>A first Enter charged the answer the list is on.</summary>
+    DialogAnswerCharged,
+
+    /// <summary>After a question one very short hint says the keys that answer it.</summary>
+    DialogKeysHint,
+
     /// <summary>The one short line of what arrived, and the key that opens it.</summary>
     QueueArrived,
 
@@ -69,8 +75,8 @@ public enum PieceWordId
 
     QueueTakenBack,
 
-    /// <summary>A window closed with this many questions waiting.</summary>
-    QueueClosed,
+    /// <summary>The window does not close: this many questions wait, and the key that goes to them.</summary>
+    QueueHoldsWindow,
 
     // The state of a row in the list of notifications, one at a time.
 
@@ -97,8 +103,9 @@ public enum PieceWordId
 /// (<see cref="TextHoles"/>); null is not decided: the page has it said and gives no words. <paramref name="Holes"/>
 /// names all that is filled in. One that is not in the text is said after it; how the two are joined is not decided.
 /// The hole "key" is filled from <see cref="KeyTable"/>, so that a key the user changed is said as changed.
+/// <paramref name="BareWhereProtected"/>: in a window of a protected app the text is said alone, and no hole is filled.
 /// </summary>
-public sealed record PieceWordRow(PieceWordId Id, PieceId Piece, string? Text, IReadOnlyList<string> Holes);
+public sealed record PieceWordRow(PieceWordId Id, PieceId Piece, string? Text, IReadOnlyList<string> Holes, bool BareWhereProtected = false);
 
 /// <summary>
 /// The fixed words of the pieces (src/AxKit.Core/notes/contracts.md), each once. The words every app shares and an app's
@@ -118,7 +125,7 @@ public static class PieceWords
         new(PieceWordId.ListEmpty, PieceId.List, null, []),
         new(PieceWordId.TextNoNextHeading, PieceId.ReadOnlyText, "No next heading", []),
         new(PieceWordId.TextNoOther, PieceId.ReadOnlyText, null, []),
-        new(PieceWordId.TextCopied, PieceId.ReadOnlyText, "Copied", ["beginning"]),
+        new(PieceWordId.TextCopied, PieceId.ReadOnlyText, "Copied", ["beginning"], BareWhereProtected: true),
         new(PieceWordId.TextEmpty, PieceId.ReadOnlyText, null, []),
         new(PieceWordId.FieldPastedAsOne, PieceId.OneLineField, null, []),
         new(PieceWordId.FieldWrong, PieceId.OneLineField, null, []),
@@ -132,12 +139,14 @@ public static class PieceWords
         new(PieceWordId.ScreenOtherPlaces, PieceId.TerminalScreen, null, []),
         new(PieceWordId.DialogMissing, PieceId.Dialog, null, []),
         new(PieceWordId.DialogCancelled, PieceId.Dialog, null, []),
+        new(PieceWordId.DialogAnswerCharged, PieceId.Dialog, "Enter again answers:", ["answer"]),
+        new(PieceWordId.DialogKeysHint, PieceId.Dialog, null, ["key"]),
         new(PieceWordId.QueueArrived, PieceId.Queue, null, ["what", "key"]),
         new(PieceWordId.QueueNothingWaits, PieceId.Queue, "Nothing waits. {key} opens the past notifications", ["key"]),
         new(PieceWordId.QueueHeldUp, PieceId.Queue, null, ["what", "key"]),
         new(PieceWordId.QueueLeft, PieceId.Queue, null, []),
         new(PieceWordId.QueueTakenBack, PieceId.Queue, null, []),
-        new(PieceWordId.QueueClosed, PieceId.Queue, null, []),
+        new(PieceWordId.QueueHoldsWindow, PieceId.Queue, null, ["count", "key"]),
         new(PieceWordId.NotificationWaiting, PieceId.Queue, "waiting", []),
         new(PieceWordId.NotificationUnread, PieceId.Queue, "unread", []),
         new(PieceWordId.NotificationRead, PieceId.Queue, "read", []),
@@ -153,12 +162,13 @@ public static class PieceWords
     /// <summary>The table as a page of Markdown.</summary>
     public static string Page() => TablePage.Of(
         "The fixed words of the pieces of release 6",
-        ["Words", "Piece", "Text", "Filled in"],
+        ["Words", "Piece", "Text", "Filled in", "Bare in a protected app"],
         Rows.Select(row => (IReadOnlyList<string>)
         [
             TablePage.Words(row.Id),
             PieceTable.Of(row.Piece).Name,
             row.Text ?? "not decided",
             row.Holes.Count == 0 ? "-" : string.Join(", ", row.Holes),
+            row.BareWhereProtected ? "yes" : "no",
         ]));
 }

@@ -80,6 +80,33 @@ public sealed class PicturesPasswordsAndSelectionsTests
         Assert.Contains("shown whole in the question", line.Sent, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// The maintainer, 2027-01-01: one rule for every key that takes the selection. In a window of a protected app the app
+    /// that receives asks first and reads after the yes alone, and a password field gives nothing.
+    /// </summary>
+    [Fact]
+    public void A_selection_of_a_protected_app_is_read_only_after_a_yes()
+    {
+        Assert.Empty(ReadUnasked(ConnectionTable.Rows));
+        Assert.Equal([ConnectionId.Selection], ReadUnasked([ConnectionTable.Of(ConnectionId.Selection) with { Asks = ConnectionAsks.No }]));
+        Assert.Contains("of a hidden field nothing", ConnectionTable.Of(ConnectionId.Selection).ComesBack, StringComparison.Ordinal);
+        Assert.Equal([ConnectionId.Selection], ConnectionTable.Rows.Where(row => row.Asks == ConnectionAsks.FirstInAProtectedApp).Select(row => row.Id));
+    }
+
+    /// <summary>A command line can be read by every program of the user, so no start of a program carries the selected text.</summary>
+    [Fact]
+    public void A_selection_never_goes_on_the_command_line_of_a_start()
+    {
+        Assert.Empty(OnACommandLine(ConnectionTable.Rows));
+        Assert.Equal([ConnectionId.AxKit], OnACommandLine([ConnectionTable.Of(ConnectionId.AxKit) with { Carries = Carried.Selection }]));
+    }
+
+    private static List<ConnectionId> ReadUnasked(IEnumerable<ConnectionRow> rows) =>
+        [.. rows.Where(row => row.Kind == ConnectionKind.Windows && Says(row with { Sent = "" }, "selected text") && row.Asks != ConnectionAsks.FirstInAProtectedApp).Select(row => row.Id)];
+
+    private static List<ConnectionId> OnACommandLine(IEnumerable<ConnectionRow> rows) =>
+        [.. rows.Where(row => row.Kind == ConnectionKind.Program && row.Carries == Carried.Selection).Select(row => row.Id)];
+
     /// <summary>A picture of the whole screen shows no more of axKit than the windows' own pictures do, and stays in memory on its way to the reader.</summary>
     [Fact]
     public void A_picture_covers_what_is_private_and_is_never_a_path()

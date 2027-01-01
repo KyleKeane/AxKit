@@ -131,14 +131,15 @@ public static class AppTable
 {
     public static readonly IReadOnlyList<AppRow> Rows =
     [
+        // A conversation that is open already is gone to where it is picked, never opened a second time.
         new(AppId.Ai, "axAI", AppNetwork.Connected, AppAccess.Protected, ".axai", [],
-            StartsOn.Folder, SecondStart.NotDecided, AtSignIn.ItsKey, TakenAtItsKey.Selection),
+            StartsOn.Folder, SecondStart.NewWindow, AtSignIn.ItsKey, TakenAtItsKey.Selection),
         new(AppId.Clipboard, "axClipboard", AppNetwork.Local, AppAccess.Protected, null, [],
             StartsOn.Nothing, SecondStart.TheWindowThere, AtSignIn.TheApp, TakenAtItsKey.Nothing),
         new(AppId.Edit, "axEdit", AppNetwork.Local, AppAccess.Ordinary, null, [FileKind.Text, FileKind.Json, FileKind.AnyOther],
             StartsOn.File, SecondStart.NewWindow, AtSignIn.Nothing, TakenAtItsKey.Nothing),
         new(AppId.File, "axFile", AppNetwork.Local, AppAccess.Ordinary, null, [FileKind.Folder, FileKind.SoundOrVideo, FileKind.Zip],
-            StartsOn.FileOrFolder, SecondStart.NotDecided, AtSignIn.Nothing, TakenAtItsKey.Nothing),
+            StartsOn.FileOrFolder, SecondStart.NewWindow, AtSignIn.Nothing, TakenAtItsKey.Nothing),
         // The one app that takes a picture: at a row of the list its key opens (WindowTable.HelpRows), not at the key itself.
         new(AppId.Help, "axHelp", AppNetwork.Local, AppAccess.Protected, null, [],
             StartsOn.Nothing, SecondStart.TheWindowThere, AtSignIn.ItsKey, TakenAtItsKey.SelectionOrPicture),

@@ -21,6 +21,32 @@ is in `pieces-measured.md`: its rows bind as the lines here do.
 
 - **Enter acts on the thing the focus is on.** **Ctrl+Enter acts on the whole dialog. Escape goes back.**
 - Enter never submits a form and never dismisses one (the maintainer: "it is used to engage with some controls").
+- **An answer takes Enter twice, or Shift+Enter once**, in every dialog with a list of answers.
+
+### The two Enters
+
+The rule of every dialog with a list of answers, whether it arrived or the user opened it. The maintainer, 2027-01-01: "no
+delay. let us use the double enter for any choice dialog like we have in axchatcloud. with the shift enter acting
+immediately ... it seems important that we just do this consistently for all choice dialogs".
+
+1. **The first Enter charges the answer the list is on and gives nothing**: it says "Enter again answers:" and the answer.
+   **The second, a new press, gives it.** No time is measured, before, between or after.
+2. Any other key loses the charge, with its sound, and does what it does.
+3. **Shift+Enter gives the answer at once.** Ctrl+Enter does too (the assistant's reading).
+4. **No setting turns the two Enters off** (the maintainer, 2027-01-01). Shift+Enter is the one press.
+5. One Enter stays where nothing is answered: a form, information, a menu, a list that is no question, the small box. The
+   grave alert has its own gesture and its own Escape.
+6. **The next question opens with nothing charged, and the press that answered the one before never counts in it.** Enter
+   has to be let go first, and a held key's repeats count nowhere. So of two quick presses meant for the one before, one at
+   most lands on the next, and all it does is charge its answer and say it. Shift+Enter and Ctrl+Enter give an answer only
+   when Shift or Ctrl was pressed anew after the question opened; still held from the one before, they charge as Enter does
+   (this line is the assistant's).
+   **The known cost**: two whole presses more, or a fresh Shift+Enter, without listening, give the answer the question
+   starts on. That is a No where a program or an AI asks.
+7. **A typed letter, digit or sign moves nothing**: the refusal sound, and the question is read again. Only the arrows, the
+   page keys, Home and End move. The same where several answers may be ticked, Space apart (the maintainer, 2027-01-01).
+8. After a question one very short hint says its keys (the maintainer, 2026-12-19). Its words name the two Enters and are
+   not written yet.
 
 ## Primitives
 
@@ -67,6 +93,7 @@ For: move through rows and choose one, or several.
 2. Up, Down, Home, End, Page Up and Page Down move. It never wraps. At an end: the edge sound, then the row again.
 3. Left and Right play the edge sound, unless the window gives them a level to go into or out of.
 4. A letter finds by name, more letters narrow, the same letter goes on, Shift goes back. None found: the edge sound.
+   **The one exception is a list of answers**: there a letter moves nothing ("The two Enters", 7).
 5. Where several may be selected: Space, Shift with the arrows, Shift+Space, Ctrl+A, Ctrl+Shift+A, Escape.
 6. After quick arrows the row it rests on is always heard. Hearing it twice is accepted, silence is not.
    **Not yet proven**: the bench shows whether it can be held.
@@ -103,8 +130,9 @@ a question are all this.
    Ctrl+Shift+G alone, and Ctrl+G goes to a line (the maintainer, 2027-01-01).
 5. Every other typed character plays the wooden bonk and does nothing more, in every read-only text. F7 reads it whole.
 6. Selecting and finding as in every text. **Ctrl+C with nothing selected copies the whole line the caret is on**,
-   however word wrap shows it; with a selection it copies that. Either way "Copied" and how it begins is said. Enter does
-   nothing in a conversation too: it no longer takes a line into the field.
+   however word wrap shows it; with a selection it copies that. Either way "Copied" and how it begins is said. **In a
+   protected app the word is said alone**, never how the text begins, in this and in every other piece. Enter does nothing
+   in a conversation too: it no longer takes a line into the field.
 7. Where it grows, new lines go at the end and nothing is read again. The user's line stays theirs, also after the
    window was left and come back to. Feeding lines in is a piece of code of its own under the text.
 8. When old lines are let go, the user's line is not among them.
@@ -203,28 +231,38 @@ alone has it, and it does what it does now (`docs/axTerminal/SPEC.md`, AT-9) and
 One component for information, for a question and for a form. In place of what the window shows, never a second window.
 
 1. Its shape: a text; then what is asked, which is nothing, a list of answers, or fields; then the buttons.
-2. **As it opens its text is read, and the cursor is on the first thing after the text**: a question's first answer, a
-   form's first field. Where nothing is asked the cursor is in the text (the assistant's). Shift+Tab goes back to the
-   text, F7 reads it again. **The riskiest line of this page**: a window does not decide in which order NVDA speaks. It is
-   tried first on the bench, and if the order cannot be held the maintainer is asked, with the choices.
-3. **Enter**: on a text the bonk; on a button presses it; in a text of several lines a new line; on an answer gives that
-   answer; in a field of one line, and in a list that is one of a form's values, the edge sound.
-4. **Ctrl+Enter**, from anywhere in it: sends the form, gives the answer the list is on, is done with the information.
-5. **Escape** goes back, without a question but the one of 12. What the user opened is closed and nothing is kept. What arrived stays in
-   the queue.
+2. **As it opens the cursor is on the first thing after the text**: a question's first answer, a form's first field. Where
+   nothing is asked the cursor is in the text (the assistant's). **Information and a question are read in full. A form
+   says its title and its first field alone** (the maintainer, 2027-01-01): F7 reads its explanation, and a warning in it
+   is always read. Shift+Tab goes back to the text, F7 reads it again. **The riskiest line of this page**: a window does
+   not decide in which order NVDA speaks. It is tried first on the bench, and if the order cannot be held the maintainer
+   is asked, with the choices.
+3. **Enter**: on a text the bonk; on a button presses it; in a text of several lines a new line; on an answer the first
+   press charges it and says "Enter again answers:" and the answer, and the second gives it ("The two Enters"); in a field
+   of one line, and in a list that is one of a form's values, the edge sound.
+4. **Ctrl+Enter**, from anywhere in it: sends the form, gives the answer the list is on, is done with the information. In
+   a grave alert it does nothing, neither a yes nor a no (the maintainer, 2026-12-24).
+5. **Escape** goes back, without a question but the one of 12. One press leaves a question and answers nothing,
+   but in a grave alert (The queue, 8). What the user opened is closed and nothing is kept. What arrived stays in the queue.
 6. Closed, the user is back where they were.
 7. Something missing in a form: said, and the cursor is in that field, all the rest as it was.
 8. An answer can take the user's own words (Other; a No with a reason). It puts a text of several lines in the list's
    place: Ctrl+Enter sends, Escape goes back to the answers, what was typed kept.
-9. Several answers allowed: the list is a list with settings, and Ctrl+Enter sends.
+9. Several answers allowed: the list is a list with settings, Space turns an answer on or off, and the same two Enters send
+   what is on. Shift+Enter and Ctrl+Enter send it at once.
 10. While something long runs it shows how far it is; Escape cancels it and says so.
 11. In a form Ctrl+Down and Ctrl+Up go to the next and the previous field, with the edge sound past the last and the
     first (the maintainer, 2026-11-23 and 2027-01-01).
 12. A page of settings is a form too (the maintainer, 2027-01-01): what was changed counts when it is saved, and there alone
     Escape asks first, where something changed.
+13. **In a form what is on or off is a check box, and a choice of one among several is a list of radio buttons** (the
+    maintainer, 2027-01-01), a page of axSettings first of all. Space turns a check box on or off, the arrows choose among
+    radio buttons, and both are Windows' own controls inside the form, no piece of their own; whether a landing on them
+    has a sound is not chosen. An item's checks, which the user adds to, stay one list with settings (the assistant's).
+14. Saving is an answer like any other, but it can fail. Where a question offers Save before a closing, a New or an Open
+    and the saving fails, the closing, the New or the Open does not happen: the failure is said and the text stays.
 
-A dialog opened from a dialog takes its place, and Escape goes back one step (the assistant's). An item's checks in a form
-are one list with settings; there is no check box by itself.
+A dialog opened from a dialog takes its place, and Escape goes back one step (the assistant's).
 
 **The small box** is no dialog: one field of one line, shown over the text or on the row, for Find, Go to line, a filter,
 renaming a row and typing a new row's name. Enter does its one thing, Escape closes it, and the user is back where they
@@ -234,6 +272,9 @@ were (the assistant's). A chat's message field is no dialog either: Enter sends 
 
 What arrives by itself waits in one queue for each window. A form never does: it opens only by the user's own action, so
 what needs a form arrives as a question whose answer opens it.
+
+What arrived, and what is the user's own action: **a thing arrived when a program, an AI, a time or axKit Tools made it
+appear**, a command run through axKit Tools among them. The rest is the user's own. When in doubt, it arrived.
 
 1. What arrives never moves the user, whether they type or not. Its sound and one short line, heard once; never said again
    by itself (a known fault). NVDA says nothing from a window that is behind another, so there the line is said as the
@@ -248,13 +289,14 @@ what needs a form arrives as a question whose answer opens it.
    last answer the user is back in the field, the text and the caret as they were; nothing is sent by itself.
 5. Answered, the next one opens at once, with how many are left; after the last the user is back where they were.
 6. Escape leaves the queue and takes nothing out of it. The same one is first the next time.
-7. The next one opens under the user's keys with the cursor on an answer, so for its first second it takes no Enter and
-   no Ctrl+Enter (security record SR-38, which stands). The first, reached by F12, needs no such second.
+7. The next one opens under the user's keys with the cursor on an answer and nothing charged, so that no press meant for
+   the one before answers it ("The two Enters", 6). It is never held shut for a time (security record SR-38).
 8. What a program or an AI asks starts on a refusal, and its caution is in its text. The grave alert keeps its own
-   gesture (`SPEC.md` AX-11.20).
+   gesture and its own Escape (`SPEC.md` AX-11.20): Enter and Shift+Enter alone are a step of that gesture, and Ctrl+Enter
+   answers nothing.
 9. A question taken back leaves the queue, and that is said if the user is in it.
-10. A window closed with questions waiting says how many, and closing answers them no (the assistant's). The words come
-    first, and the window goes once they had their time.
+10. **A window with questions waiting does not close** (the maintainer, 2027-01-01): it says how many wait and the key that
+    goes to them. Windows ending the session closes it all the same, and the questions are then answered no.
 11. An alert that comes while a form is open leaves the form as it is; the user comes back to the same field.
 
 The list of notifications is opened by **Shift+F12**, in every window and at any time (the maintainer, 2027-01-01): what arrived
@@ -263,8 +305,8 @@ in this window, what waits and what is past. It is a dialog of information that 
 1. Newest first. A row is the notification's words, its state, then its time.
 2. Its state is one at a time: "waiting", it still needs an answer, read or not; "unread"; "read"; "resolved", answered or
    done; "outdated", it no longer applies.
-3. Enter on a row that waits opens it. The same key could answer it, so for its first second it takes no Enter and no
-   Ctrl+Enter, as in 7 above. Enter on any other row plays the edge sound, and Ctrl+Enter closes the list (the
+3. Enter on a row that waits opens it, in one press: the list is no question. That press is no part of the two that answer
+   it ("The two Enters", 6). Enter on any other row plays the edge sound, and Ctrl+Enter closes the list (the
    assistant's).
 4. It is kept in the window's memory alone, written to no file, and gone as the window closes.
 5. In a protected app a row holds no words of an item: a fixed sentence says what kind of thing arrived. The same holds in
@@ -290,7 +332,8 @@ to the maintainer only by its name so far.
 8. Where a row can be deleted Ctrl+Delete deletes it; Delete deletes a letter in the field (the maintainer, 2027-01-01).
 9. Opened from another program with something selected there, it says what it brought. In every such search Shift+Enter does
    the special thing with the selected text, Ctrl+N makes something new from it, and Ctrl+C only copies, never a password;
-   where nothing fits, it says so (the maintainer, 2027-01-01; SPEC AX-8.11).
+   where nothing fits, it says so (the maintainer, 2027-01-01; SPEC AX-8.11). What is selected in a window of a protected
+   app is read only after a yes, asked first and starting on No, and a password field never gives its text.
 
 ## Windows
 
@@ -314,9 +357,10 @@ F12 goes to what waits, Shift+F12 opens the list of notifications, F9 says the s
   that of the place its text names. A list has no modes.
 - **Hotkey window** (axOpen, axClipboard, axVault's search over another program, axAI's conversations, the search of
   workflows, the field axHelp's key opens; axFile's bookmarks and axList's lists): its one part is the field with a list under it. Escape hides it, and the user is
-  back in the program they came from. Listening for the key is a service beside it. In five of them Tab goes on to the next
-  search and Shift+Tab to the one before, what is typed and the selected text going along: Programs, Folders, Lists, Conversations, Workflows
-  (the maintainer, 2027-01-01; SPEC AX-8.11).
+  back in the program they came from. Listening for the key is a service beside it. In six of them Tab goes on to the next
+  search and Shift+Tab to the one before, what is typed and the selected text going along: Programs, Bookmarks, Lists,
+  Conversations, Workflows, Open windows (the maintainer, 2027-01-01; SPEC AX-8.11). Open windows shows axKit's windows,
+  and of a protected app's window the app's name alone.
 
 ## Under the pieces
 
@@ -351,7 +395,9 @@ For: the keys that work in every program.
    and answered.
 3. A key that Windows does not give, since another program has it, is said once, with its name.
 4. When a key takes the selection or a picture of the program in front, that is read before any window of axKit shows. The
-   same key pressed meanwhile is passed over. A picture is axHelp's alone; a window of axKit's gives its own, with what is
+   same key pressed meanwhile is passed over. In a window of a protected app the selection alone is not: it is asked for
+   first, and read after the yes ("The field with a list under it", 9).
+   A picture is axHelp's alone; a window of axKit's gives its own, with what is
    private in it covered, and one of a protected app gives none (the maintainer, 2027-01-01).
 5. The window is shown, then brought to the front, and then has the focus, in that order: otherwise NVDA says nothing. If
    the front did not come, it is asked for once more.
@@ -381,8 +427,9 @@ For: the one way to a sound and to the screen reader. The events are in `events.
 
 One form wherever something encrypted is opened (the maintainer: "a single form with the password getting focus and then a
 list of buttons for the various options. ctrl+enter has a default that is set in settings"): the password, where the
-cursor is; then the ways to unlock as a list of answers, for this once, for a time, for the session. Enter on one unlocks
-in that way. Ctrl+Enter unlocks in the way chosen in the settings.
+cursor is; then the ways to unlock, a list that is part of the form: for this once, for a time, for the session. It is a
+form and no question, so one Enter on a way unlocks in that way (the assistant's). Ctrl+Enter unlocks in the way chosen in
+the settings.
 
 ## The keys can be changed by the user
 
@@ -444,7 +491,9 @@ Then, beside every line above, on a bare control:
 
 | Rule | Today | Next |
 | --- | --- | --- |
-| AX-6.4 | Enter twice answers a question that arrived; its list can take the focus | F12 goes to it, one Enter answers |
+| AX-6.4 | Enter twice answers a question that arrived, one Enter a question the user opened; its list can take the focus | F12 goes to it; Enter twice, or Shift+Enter once, answers in every list of answers, and one Escape leaves |
+| AX-8.6, in a list of answers | a letter goes to the answer that begins with it | a letter moves nothing and the question is read again |
+| AX-6.4, a window with questions waiting | it closes and they are answered no | it does not close, and says how many wait |
 | AX-7.4, AX-8.10 rule 5 | Enter presses the default button from most controls | Enter acts on the control alone |
 | AX-7.11 | a button has no sound, a form's controls are silent between them | each has its sound |
 | AX-8.6 | a field of one line has no edge | Up and Down play the edge sound |

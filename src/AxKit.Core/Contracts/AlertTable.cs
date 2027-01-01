@@ -50,10 +50,16 @@ public enum FirstAnswer
 /// <summary>What gives an answer, once the user went to the question.</summary>
 public enum Gesture
 {
-    /// <summary>One Enter.</summary>
-    OneEnter,
+    /// <summary>
+    /// Every list of answers, the ones the user opened too: the first Enter charges the answer, the second, a new press,
+    /// gives it. Shift+Enter and Control+Enter give it in one press. One Escape leaves and answers nothing.
+    /// </summary>
+    TwoEnters,
 
-    /// <summary>Shift held and Enter twice, or Enter four times. Escape twice denies; Shift+Escape denies once.</summary>
+    /// <summary>
+    /// Shift held and Enter twice, or Enter four times. Escape twice denies; Shift+Escape denies once. Control+Enter gives
+    /// neither a yes nor a no (<see cref="KeyId.QueueGraveNothing"/>).
+    /// </summary>
     Grave,
 }
 
@@ -85,7 +91,7 @@ public enum WidestYes
 
 /// <summary>
 /// One kind of alert. <paramref name="Raises"/> is the event heard as it arrives or opens; null is not decided yet.
-/// The grave gesture raises the three charge events beside it.
+/// Both gestures raise the charge events beside it.
 /// </summary>
 public sealed record AlertRow(
     AlertKind Id,
@@ -97,7 +103,8 @@ public sealed record AlertRow(
 
 /// <summary>
 /// The kinds of alert of release 6. What holds over all of them: the action that asked stands still until the answer and
-/// nothing runs out of time; what arrives moves nobody; the next of a queue takes no Enter for its first second.
+/// nothing runs out of time; what arrives moves nobody; the next of a queue opens with nothing charged, and the press that
+/// answered the one before never counts in it.
 /// </summary>
 public static class AlertTable
 {
@@ -107,13 +114,13 @@ public static class AlertTable
     /// <summary>Every kind once, in the order of <see cref="AlertKind"/>.</summary>
     public static IReadOnlyList<AlertRow> Rows { get; } =
     [
-        new(AlertKind.Request, FirstAnswer.Refusal, Gesture.OneEnter, GraveAnswer.EveryLaterSend, WidestYes.Session, EventId.AiAsksToRun),
-        new(AlertKind.AiTool, FirstAnswer.Refusal, Gesture.OneEnter, GraveAnswer.Always, WidestYes.Always, null),
-        new(AlertKind.ServerStart, FirstAnswer.Refusal, Gesture.OneEnter, GraveAnswer.None, WidestYes.Always, null),
-        new(AlertKind.OwnQuestion, FirstAnswer.Refusal, Gesture.OneEnter, GraveAnswer.None, WidestYes.AsTheProgramOffers, EventId.ProgramAsks),
-        new(AlertKind.Clipboard, FirstAnswer.Refusal, Gesture.OneEnter, GraveAnswer.None, WidestYes.Once, null),
-        new(AlertKind.Command, FirstAnswer.Refusal, Gesture.OneEnter, GraveAnswer.None, WidestYes.Once, EventId.QuestionOpened),
-        new(AlertKind.Run, FirstAnswer.Refusal, Gesture.OneEnter, GraveAnswer.None, WidestYes.Once, null),
+        new(AlertKind.Request, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.EveryLaterSend, WidestYes.Session, EventId.AiAsksToRun),
+        new(AlertKind.AiTool, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.Always, WidestYes.Always, null),
+        new(AlertKind.ServerStart, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.None, WidestYes.Always, null),
+        new(AlertKind.OwnQuestion, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.None, WidestYes.AsTheProgramOffers, EventId.ProgramAsks),
+        new(AlertKind.Clipboard, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.None, WidestYes.Once, null),
+        new(AlertKind.Command, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.None, WidestYes.Once, EventId.QuestionOpened),
+        new(AlertKind.Run, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.None, WidestYes.Once, null),
         new(AlertKind.Confirm, FirstAnswer.Allow, Gesture.Grave, GraveAnswer.None, WidestYes.Once, null),
         new(AlertKind.Grave, FirstAnswer.Allow, Gesture.Grave, GraveAnswer.None, WidestYes.Session, null),
         new(AlertKind.EveryTime, FirstAnswer.Allow, Gesture.Grave, GraveAnswer.None, WidestYes.Once, null),

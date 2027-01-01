@@ -67,7 +67,7 @@ public sealed class AlertTableTests
     {
         Assert.NotEmpty(Problems([.. AlertTable.Rows, AlertTable.Of(AlertKind.Run)]));
         Assert.NotEmpty(Problems(Planted(AlertKind.Request, row => row with { StartsOn = FirstAnswer.Allow })));
-        Assert.NotEmpty(Problems(Planted(AlertKind.Confirm, row => row with { Gesture = Gesture.OneEnter, StartsOn = FirstAnswer.Refusal })));
+        Assert.NotEmpty(Problems(Planted(AlertKind.Confirm, row => row with { Gesture = Gesture.TwoEnters, StartsOn = FirstAnswer.Refusal })));
         Assert.NotEmpty(Problems(Planted(AlertKind.EveryTime, row => row with { WidestYes = WidestYes.Always })));
         Assert.NotEmpty(Problems(Planted(AlertKind.TurnOnAsk, row => row with { WidestYes = WidestYes.Session })));
         Assert.NotEmpty(Problems(Planted(AlertKind.Command, row => row with { Raises = EventId.Done })));

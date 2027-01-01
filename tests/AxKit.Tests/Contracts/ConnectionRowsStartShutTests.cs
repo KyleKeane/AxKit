@@ -19,7 +19,7 @@ public sealed class ConnectionRowsStartShutTests
         + "conn.flow-terminal conn.axhelp-flow conn.axhelp-row conn.ai-flow conn.ai-util conn.ai-draft conn.inbox conn.approved-line "
         + "conn.net-state conn.report-hand conn.background conn.flow-shared conn.tools-flow conn.search-round conn.search-flow conn.pick-list conn.pick-axhelp conn.axhelp-reader "
         + "msg.hand-over msg.said msg.door clip.history clip.copy clip.secret clip.program "
-        + "win.paste win.password win.selection win.screenshot win.hotkeys win.signin nvda.say nvda.read nvda.end win.hidden win.crash";
+        + "win.paste win.password win.selection win.screenshot win.open-windows win.hotkeys win.signin nvda.say nvda.read nvda.end win.hidden win.crash";
 
     /// <summary>What reaches off this computer with the switch for the network off: the user's own shell, and axKit says so.</summary>
     private static readonly ConnectionId[] GoesOnWithNetworkOff = [ConnectionId.Shell];
@@ -42,7 +42,7 @@ public sealed class ConnectionRowsStartShutTests
     {
         Assert.Equal(Enum.GetValues<ConnectionId>(), ConnectionTable.Rows.Select(row => row.Id));
         Assert.Equal(Approved.Split(' '), ConnectionTable.Rows.Select(row => row.Name));
-        Assert.Equal(65, ConnectionTable.Rows.Select(row => row.Name).Distinct().Count());
+        Assert.Equal(66,ConnectionTable.Rows.Select(row => row.Name).Distinct().Count());
         Assert.Empty(ConnectionTable.LaterNames.Intersect(ConnectionTable.Rows.Select(row => row.Name)));
     }
 

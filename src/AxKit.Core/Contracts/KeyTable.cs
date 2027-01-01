@@ -42,6 +42,9 @@ public static class KeyTable
         new(KeyId.EndPermissions, [AltShift(F1)], KeyScope.EveryWindow, KeyEffect.Acts, "all.end-permissions"),
         new(KeyId.AppsList, [Control(F1)], KeyScope.EveryWindow, KeyEffect.Acts, "all.apps", true),
         new(KeyId.CloseWindow, [Alt(F4)], KeyScope.EveryWindow, KeyEffect.Acts, "all.exit"),
+        // It says how many questions wait and the key that goes to them, and the window stays. Windows ending the session
+        // is no key: it closes the window, and the questions are answered no.
+        new(KeyId.CloseWindowRefused, [Alt(F4)], KeyScope.EveryWindow, KeyEffect.Reads, State: KeyState.QuestionsWait),
         new(KeyId.NextPiece, [Plain(Tab)], KeyScope.EveryWindow, KeyEffect.Moves),
         new(KeyId.PreviousPiece, [Shift(Tab)], KeyScope.EveryWindow, KeyEffect.Moves),
         new(KeyId.NextPart, [Control(Tab)], KeyScope.EveryWindow, KeyEffect.Moves),
@@ -162,7 +165,16 @@ public static class KeyTable
 
         // ---- Dialog and small box ----
         new(KeyId.DialogButtonLetter, [Alt(ItsLetter)], KeyScope.Of(PieceId.Dialog), KeyEffect.Acts, InPlaceOf: KeyId.MenuByLetter),
-        new(KeyId.DialogAnswer, [Plain(Enter)], KeyScope.Of(PieceId.Dialog), KeyEffect.Acts, State: KeyState.OnAnswer),
+        // Every list of answers, whether it arrived or the user opened it (the maintainer, 2027-01-01): the first Enter
+        // charges the answer and says it, the second, a new press, gives it, however long after. No setting changes that.
+        new(KeyId.DialogChargeAnswer, [Plain(Enter)], KeyScope.Of(PieceId.Dialog), KeyEffect.Reads, State: KeyState.OnAnswer),
+        new(KeyId.DialogAnswer, [Plain(Enter)], KeyScope.Of(PieceId.Dialog), KeyEffect.Acts, State: KeyState.AnswerCharged),
+        // In one press; Control+Enter below does it too (the assistant's reading).
+        new(KeyId.DialogAnswerAtOnce, [Shift(Enter)], KeyScope.Of(PieceId.Dialog), KeyEffect.Acts, State: KeyState.OnAnswer),
+        // The refusal's sound and the question again; the focus stays. Where several may be ticked Space ticks instead.
+        new(KeyId.DialogReadAgain, [Plain(AnyLetter), Shift(AnyLetter), Plain(AnyCharacter)], KeyScope.Of(PieceId.Dialog), KeyEffect.Reads, State: KeyState.OnAnswer),
+        // In the list of notifications, which is no question: one Enter.
+        new(KeyId.DialogOpenWaiting, [Plain(Enter)], KeyScope.Of(PieceId.Dialog), KeyEffect.Moves, State: KeyState.OnWaitingRow),
         new(KeyId.DialogFormValue, [Plain(Enter)], KeyScope.Of(PieceId.Dialog), KeyEffect.Nothing, State: KeyState.OnFormValue),
         new(KeyId.DialogSend, [Control(Enter)], KeyScope.Of(PieceId.Dialog), KeyEffect.Acts),
         new(KeyId.DialogValueMissing, [Control(Enter)], KeyScope.Of(PieceId.Dialog), KeyEffect.Moves, State: KeyState.ValueMissing),
@@ -177,8 +189,11 @@ public static class KeyTable
 
         // ---- Queue ----
         new(KeyId.QueueLeave, [Plain(Escape)], KeyScope.Of(PieceId.Queue), KeyEffect.Moves, InPlaceOf: KeyId.DialogBack),
-        new(KeyId.QueueTooSoon, [Plain(Enter), Control(Enter)], KeyScope.Of(PieceId.Queue), KeyEffect.Nothing, State: KeyState.FirstSecond),
         new(KeyId.QueueGraveAnswer, [Chord.NotDecided], KeyScope.Of(PieceId.Queue), KeyEffect.Acts, State: KeyState.GraveAlert),
+        // One press alone is a step of the gesture at most: what gives any other answer never gives this one.
+        new(KeyId.QueueGraveOnePress, [Plain(Enter), Shift(Enter)], KeyScope.Of(PieceId.Queue), KeyEffect.Reads, State: KeyState.GraveAlert),
+        // Neither yes nor no (the maintainer, 2026-12-24).
+        new(KeyId.QueueGraveNothing, [Control(Enter)], KeyScope.Of(PieceId.Queue), KeyEffect.Nothing, State: KeyState.GraveAlert),
 
         // ---- Field with a list under it ----
         new(KeyId.FinderType, [Plain(AnyCharacter)], KeyScope.Of(PieceId.FieldWithList), KeyEffect.Moves),
@@ -264,7 +279,7 @@ public static class KeyTable
         new(KeyId.WindowDetails, [Plain(F8)],
             KeyScope.OfWindows(
                 WindowId.AiChat, WindowId.TerminalMain, WindowId.HelpAsk, WindowId.EditEditor, WindowId.ReadViewer,
-                WindowId.AiPick, WindowId.ClipboardSearch, WindowId.FilePick, WindowId.HelpPick, WindowId.ListPick, WindowId.OpenSearch, WindowId.VaultPut, WindowId.WorkflowSearch),
+                WindowId.AiPick, WindowId.ClipboardSearch, WindowId.FilePick, WindowId.HelpPick, WindowId.ListPick, WindowId.OpenSearch, WindowId.OpenWindows, WindowId.VaultPut, WindowId.WorkflowSearch),
             KeyEffect.Reads, "all.details", true),
         new(KeyId.AiNextMode, [Control(P)], KeyScope.Of(WindowId.AiChat), KeyEffect.Acts, "ai.mode-next", true),
 
@@ -334,6 +349,9 @@ public static class KeyTable
         new(KeyId.FileBookmark, [Control(Space)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.bookmark", true),
         // The bookmark of the place the field's text names, never of the row the list is on.
         new(KeyId.FileAddressBookmark, [Control(Space)], KeyScope.Of(WindowId.FileFolder, PieceId.OneLineField), KeyEffect.Acts, "file.bookmark-address", true),
+        // In the list of bookmarks, the keys every list moves a row with (these two rows the assistant's).
+        new(KeyId.FileBookmarkUp, [Alt(Up)], KeyScope.Of(WindowId.FilePick), KeyEffect.Acts, "nav.move-up", true),
+        new(KeyId.FileBookmarkDown, [Alt(Down)], KeyScope.Of(WindowId.FilePick), KeyEffect.Acts, "nav.move-down", true),
         new(KeyId.FileDelete, [Plain(Delete), Control(Delete)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.delete", true, InPlaceOf: KeyId.NavigatorDelete),
         new(KeyId.FilePlayPause, [Control(P)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.play-pause", true),
         // Forward and back by fifteen seconds.
@@ -377,8 +395,8 @@ public static class KeyTable
         new(KeyId.SearchPreviousPlace, [Shift(Tab)], KeyScope.OfWindows([.. WindowTable.SearchRound]), KeyEffect.Moves, InPlaceOf: KeyId.PreviousPiece),
         // What the row the list is on says; axVault's and axClipboard's have their own.
         new(KeyId.SearchCopy, [Control(C)], KeyScope.OfWindows([.. WindowTable.SearchRound]), KeyEffect.Acts, "search.copy", true, InPlaceOf: KeyId.FieldEditing),
-        new(KeyId.SearchNothingToPass, [Shift(Enter)], KeyScope.OfWindows(WindowId.OpenSearch, WindowId.FilePick, WindowId.ClipboardSearch), KeyEffect.Reads),
-        new(KeyId.SearchNothingNew, [Control(N)], KeyScope.OfWindows(WindowId.OpenSearch, WindowId.FilePick, WindowId.ClipboardSearch, WindowId.WorkflowSearch), KeyEffect.Reads),
+        new(KeyId.SearchNothingToPass, [Shift(Enter)], KeyScope.OfWindows(WindowId.OpenSearch, WindowId.FilePick, WindowId.OpenWindows, WindowId.ClipboardSearch), KeyEffect.Reads),
+        new(KeyId.SearchNothingNew, [Control(N)], KeyScope.OfWindows(WindowId.OpenSearch, WindowId.FilePick, WindowId.OpenWindows, WindowId.ClipboardSearch, WindowId.WorkflowSearch), KeyEffect.Reads),
         // By Tab from axOpen nothing new is made in the three either, and that is said.
         new(KeyId.SearchNothingNewInTheRound, [Control(N)], KeyScope.OfWindows(WindowId.ListPick, WindowId.AiPick, WindowId.WorkflowSearch), KeyEffect.Reads, State: KeyState.InTheRound),
         // The selected text becomes an item of the list.

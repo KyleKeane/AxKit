@@ -4,8 +4,8 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// The table of events of release 6 (<see cref="EventTable"/>) against what the maintainer approved on 2026-12-31: its
-/// 56 kinds, that what comes by itself never moves the user, and that a sound has one meaning but where the approved
-/// table gives it more. Each rule is seen to fail on a planted row.
+/// 56 kinds, with the leaving of a grave alert, whose sound was chosen before it; that what comes by itself never moves
+/// the user, and that a sound has one meaning but where the approved table gives it more. Each rule is seen to fail on a planted row.
 /// </summary>
 [Trait("Holds", "events")]
 public sealed class EventTableTests
@@ -14,7 +14,7 @@ public sealed class EventTableTests
     private const string Approved =
         "typed landed landed-on-heading landed-on-bookmark landed-on-selected taken edge no-command refused said "
         + "bookmark-added bookmark-removed row-selected row-deselected done succeeded sent answer-charged charge-lost "
-        + "charged-answer-sent recalled form-entered list-entered list-with-settings-entered field-entered "
+        + "charged-answer-sent charged-leave recalled form-entered list-entered list-with-settings-entered field-entered "
         + "long-text-entered text-entered button-entered information-opened question-opened busy failed cancelled "
         + "line tool-call reply-spoken reply-while-typing changed-on-disk handed-over ready responding working turn-done "
         + "program-ended program-asks question-closed ai-asks-to-run notice-by-itself called-from-behind "
@@ -93,10 +93,10 @@ public sealed class EventTableTests
         [.. EventTable.Rows.Select(row => row.Id == id ? change(row) : row)];
 
     [Fact]
-    public void The_kinds_are_the_56_approved_ones_and_no_other()
+    public void The_kinds_are_the_57_approved_ones_and_no_other()
     {
         var approved = Approved.Split(' ').Select(id => id.Replace("-", "", StringComparison.Ordinal)).ToList();
-        Assert.Equal(56, approved.Count);
+        Assert.Equal(57, approved.Count);
         Assert.Equal(approved, EventTable.Rows.Select(row => row.Id.ToString().ToLowerInvariant()));
     }
 
@@ -187,11 +187,27 @@ public sealed class EventTableTests
     }
 
     [Fact]
-    public void One_kind_alone_waits_for_its_sound_and_every_sound_is_used()
+    public void No_kind_waits_for_its_sound_and_every_sound_is_used()
     {
-        Assert.Equal([EventId.AnswerCharged], EventTable.Rows.Where(row => row.Sound == Sound.NotChosen).Select(row => row.Id));
-        Assert.Empty(Enum.GetValues<Sound>().Except(EventTable.Rows.Select(row => row.Sound)));
+        Assert.Empty(NotChosen(EventTable.Rows));
+        Assert.Equal([EventId.Busy], NotChosen(Planted(EventId.Busy, row => row with { Sound = Sound.NotChosen })));
+        Assert.Equal([Sound.NotChosen], Enum.GetValues<Sound>().Except(EventTable.Rows.Select(row => row.Sound)));
     }
+
+    /// <summary>The maintainer's ear, 2026-12-20 and 2026-12-24: each step of a charge has a sound of its own, and is a step of answering one that waits.</summary>
+    [Fact]
+    public void Each_step_of_a_charge_has_its_own_sound()
+    {
+        (EventId Id, Sound Sound)[] chosen =
+        [
+            (EventId.AnswerCharged, Sound.Charged), (EventId.ChargeLost, Sound.ChargeLost),
+            (EventId.ChargedAnswerSent, Sound.ChargedSent), (EventId.ChargedLeave, Sound.ChargedClose),
+        ];
+        Assert.Equal(chosen, EventTable.Rows.Where(row => row.Queue == InQueue.AnswersOne).Select(row => (row.Id, row.Sound)));
+    }
+
+    private static List<EventId> NotChosen(IEnumerable<EventRow> rows) =>
+        [.. rows.Where(row => row.Sound == Sound.NotChosen).Select(row => row.Id)];
 
     [Fact]
     public void A_program_hears_nothing_of_a_protected_app()

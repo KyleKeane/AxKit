@@ -52,7 +52,8 @@ is named. An app's entry below never says otherwise.
 7. **What axKit keeps is one file**, plain or encrypted, a zip of JSON with an extension of the app's own (SPEC
    AX-11.25). Shared formats, Markdown and JSON among them, stay the files they are.
 8. **Settings are inherited**, axKit's value and then the app's own; two switches of all of axKit, one for AI and one for
-   the network, stand above every value (SPEC AX-5.13; the maintainer's later answers of 2026-12-31). **AI off** stops
+   the network, stand above every value (SPEC AX-5.13; the maintainer's later answers of 2026-12-31), in axSettings and in
+   every window's menu, where they are only turned off. **AI off** stops
    axAI and all of axKit Tools, scripts included: every AI conversation ends, no AI program starts, and no request
    reaches any window through axKit Tools. The user's keys, their own workflows and axHelp go on. **Network off** refuses
    every request axKit makes off this computer and starts no cloud AI's program, no MCP server made by others, no
@@ -74,6 +75,8 @@ is named. An app's entry below never says otherwise.
     text, never a picture, with nothing coming back; axWorkflow's MCP names and runs the workflows the user offered, and reads and changes none;
     axHelp runs a workflow by its name, one shown in its list or one it may suggest; and Tab from axOpen's search goes on into
     axAI's conversations and axKit's own workflows with the words typed and the selected text, and no row comes back.
+    Out of one goes what the user has selected in it, after a yes of theirs alone (below), and that its window is open, with
+    the app's name and nothing more, for axOpen's Open windows (the maintainer, 2027-01-01).
     What an outside AI's program keeps in files of its own is not axKit's to seal, and axAI says so.
 12. **axKit can do without NVDA** (the maintainer, 2026-12-31; built after 6). Everything a user hears is an event, so
     that all of it can go to another program or to axKit's own voice. The protected apps are spoken by axKit's voice
@@ -179,6 +182,9 @@ container where the user is: a database or a group in axVault, a list or a secti
 form Ctrl+Up and Ctrl+Down go between the fields. A send while something waits for an answer is refused with the reason,
 and the next send opens what waits. The keys from any program and the round of Tab through the search windows are in
 `SPEC.md` AX-8.11 (the maintainer, 2027-01-01).
+In every dialog with a list of answers Enter twice answers, or Shift+Enter once, and one Escape leaves (`pieces.md`, "The
+two Enters"). A key that takes the selected text, pressed in a window of a protected app, brings a question first, which
+starts on No; the text is read only after the yes, and a password field never gives its text (the maintainer, 2027-01-01).
 Alt+Shift+F1 ends every permission given for a session, in every axKit window at once, and says what it ended; Alt+F2 to
 Alt+F12, but for Alt+F4, stay without a use until the maintainer asks for one. A program's or an AI's text on the
 clipboard asks every time, and no box ends that question.
@@ -274,7 +280,8 @@ are for reading: the user does the steps.
     plays the file you are on, then the rest of the folder as its playlist, and Ctrl+P pauses and goes on (the
     maintainer, 2027-01-01); a short status of what plays; no list of the player's own. The address field always stands
     above the list, and Ctrl+T makes a new Markdown file (the maintainer, 2027-01-01). A folder opened with axKit and no app named opens here (the
-    maintainer, 2026-12-31). The list follows its folder by itself (the maintainer, 2026-12-18 and 2027-01-01).
+    maintainer, 2026-12-31). The list follows its folder by itself (the maintainer, 2026-12-18 and 2027-01-01). Bookmarks stand in the
+    user's own order, arranged in the list of bookmarks (the maintainer, 2027-01-01).
   - Built-in workflows: Find your way through your folders. Go straight to a folder and keep it as a bookmark. Find one
     file among many. Put files into a new folder. Delete and bring back. Pack into a zip and unpack it. Listen to a folder.
     Open files in a program of your own. Copy files to a stick and take it out. Read a file, then change it.
@@ -343,9 +350,11 @@ are for reading: the user does the steps.
   - From the codebase: New; the Outside call comments and `outside-calls.md`, the updater, the report sender.
 - **O, axOpen**: open what you had
   - Core features: one key from anywhere, and a search of the apps and programs. Tab goes on to other searches, each its
-    own list and its own app's window, never one search filtered awkwardly (his caution): Programs, Folders, Lists,
-    Conversations, axKit's own workflows. What is typed comes along. Only what is known without a password is there,
-    so no encrypted conversation and no row that stands for one, and nothing new is made there.
+    own list and its own app's window, never one search filtered awkwardly (his caution): Programs, Bookmarks, Lists,
+    Conversations, axKit's own workflows, Open windows. What is typed comes along. Only what is known without a password is
+    there, so no encrypted conversation and no row that stands for one, and nothing new is made there. Bookmarks is axFile's
+    list of them. Open windows holds axKit's windows, a protected app's by the app's name alone, and Enter goes to one (the
+    maintainer, 2027-01-01).
     Ctrl+E shows a program's file in axFile; two programs of one name are told apart by their folder (the maintainer,
     2027-01-01). The recent files and folders come after 6.
   - Built-in workflows: Open any program from anywhere. Go to another app of axKit. Show where a program is on the disk.
@@ -367,7 +376,8 @@ are for reading: the user does the steps.
 - **S, axSettings**: every setting in one place
   - Its first form, in 6: the forms of Settings and Permissions, and the encrypted record of the permissions and the
     agreements given; axProcess joins it at layer e. Protected, the programs running included.
-    Its pages are forms, and what was changed counts when the form is saved (the maintainer, 2027-01-01; SPEC AX-5.13). The
+    Its pages are forms, and what was changed counts when the form is saved (the maintainer, 2027-01-01; SPEC AX-5.13). One
+    page shows what axKit keeps, place by place. The
     utilities that have a key are listed there. Ctrl+L locks it, as it locks axVault. A permission counts only on the computer where it was given.
   - Built-in workflows: Find out what slows the computer, and end it. See whether a service runs, and start it. Keep a
     program from starting with Windows. Make axKit as you like it, everywhere or in one app. Change a key, and test it.
@@ -417,7 +427,7 @@ are for reading: the user does the steps.
     (the maintainer, 2026-12-31). Protected as a whole.
   - Built-in workflows: Find a login, use it, and lock. Keep your first password. Change an entry and take the change
     back. Delete something and get it back. Write a template with a place for the caret. Put a template into what you are
-    writing. Have a short name replaced by a whole text. Encrypt a database and keep a copy elsewhere. Log in to a web page.
+    writing. Encrypt a database and keep a copy elsewhere. Log in to a web page.
   - From the codebase: axPass (`src/AxPass`) and axTemplate (`src/AxTemplate`), joined (item "axPass: axTemplate
     folds into axPass"), renamed.
 - **W, axWorkflow**: workflows

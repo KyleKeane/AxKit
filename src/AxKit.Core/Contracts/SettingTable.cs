@@ -16,8 +16,8 @@ public static class SettingTable
     public static readonly IReadOnlyList<SettingRow> Rows =
     [
         // ---- All of axKit ----
-        // On lets nothing through by itself: every permission and every connection starts closed under it. Off in every
-        // window's menu, on again in axSettings alone.
+        // On lets nothing through by itself: every permission and every connection starts closed under it. Where each is
+        // turned off and on again: SettingRow.OffInEveryWindowsMenu.
         new(SettingId.AiSwitch, "bundle.ai", EveryApp, Inherits.Switch, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, true),
         new(SettingId.NetworkSwitch, "bundle.network", EveryApp, Inherits.Switch, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, true),
         new(SettingId.QuestionWord, "bundle.question-word", EveryApp, Inherits.OneForAll, ValueKind.Text, StartValue.Text("Attention"), ProgramMay.Nothing, false),
@@ -71,7 +71,8 @@ public static class SettingTable
         new(SettingId.AiSayBackground, "ai.say-background", [AppId.Ai], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, true),
         new(SettingId.AiShowThinking, "ai.show-thinking", [AppId.Ai], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, true),
         new(SettingId.AiKeepConversations, "ai.keep-conversations", [AppId.Ai], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, true),
-        new(SettingId.AiKeepFor, "ai.keep-for", [AppId.Ai], Inherits.AppsOwn, ValueKind.Choice, StartValue.Option("month"), ProgramMay.Nothing, true,
+        // No conversation is deleted for its age unless the user turns that on (the maintainer, 2027-01-01).
+        new(SettingId.AiKeepFor, "ai.keep-for", [AppId.Ai], Inherits.AppsOwn, ValueKind.Choice, StartValue.Option("until-deleted"), ProgramMay.Nothing, true,
             ["week", "month", "three-months", "year", "until-deleted"]),
         new(SettingId.AiDefaultChat, "ai.default-chat", [AppId.Ai], Inherits.AppsOwn, ValueKind.Choice, StartValue.None, ProgramMay.Nothing, true),
         new(SettingId.AiTimeStamps, "ai.time-stamps", [AppId.Ai], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, true),
@@ -130,7 +131,7 @@ public static class SettingTable
     /// <summary>The table as a page of Markdown.</summary>
     public static string Page() => TablePage.Of(
         "The settings of release 6",
-        ["Setting", "Of", "Whose value", "Kind", "Starts on", "Options", "A program may", "The user's hands alone", "axHelp asks under"],
+        ["Setting", "Of", "Whose value", "Kind", "Starts on", "Options", "A program may", "The user's hands alone", "axHelp asks under", "Off in every window's menu"],
         Rows.Select(row => (IReadOnlyList<string>)
         [
             row.Name,
@@ -142,5 +143,6 @@ public static class SettingTable
             TablePage.Words(row.Program),
             row.HandsAlone ? "yes" : "no",
             row.HelpAsksUnder is { } under ? PermissionTable.Of(under).Name : "never",
+            row.OffInEveryWindowsMenu ? "yes" : "no",
         ])) + "\nAfter release 6, by name alone: " + string.Join(", ", LaterNames) + ".\n";
 }

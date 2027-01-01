@@ -145,13 +145,13 @@ public enum PieceKey
     DoesItsOneThing,
     Sends,
 
-    /// <summary>It acts on the thing the focus is on: an answer is given, a button pressed; on a form's value it is the edge.</summary>
+    /// <summary>It acts on the thing the focus is on: an answer is charged, then given, a button pressed; on a form's value it is the edge.</summary>
     ActsOnTheFocus,
 
     /// <summary>It acts on the whole dialog (<see cref="DialogKindRow.ControlEnter"/>).</summary>
     ActsOnTheWhole,
 
-    /// <summary>What the dialog it shows says, but for the first second of one that opened after another.</summary>
+    /// <summary>What the dialog it shows says; a grave alert has its own gesture (<see cref="AlertTable"/>).</summary>
     TheDialogs,
 
     /// <summary>With something selected, that is deselected; otherwise what the holder says.</summary>
@@ -217,8 +217,35 @@ public enum DialogMain
     SendsTheForm,
 }
 
+/// <summary>What is read as a dialog opens.</summary>
+public enum ReadAtOpening
+{
+    /// <summary>All of its text.</summary>
+    InFull,
+
+    /// <summary>Its title and the first field, and a warning where it has one. F7 reads the explanation.</summary>
+    TitleAndFirstField,
+}
+
+/// <summary>How a dialog shows a choice that is not typed.</summary>
+public enum ChoiceShown
+{
+    /// <summary>It has none.</summary>
+    None,
+
+    /// <summary>A list of answers, each given by two Enters (<see cref="KeyId.DialogChargeAnswer"/>).</summary>
+    Answers,
+
+    /// <summary>
+    /// A value that is on or off is a check box, and one of a few a list of radio buttons: Windows' own controls, for the
+    /// forms alone. Several ticks of one thing stay one <see cref="PieceId.ListWithSettings"/>.
+    /// </summary>
+    CheckBoxesAndRadioButtons,
+}
+
 /// <summary>
 /// One kind of dialog. <paramref name="Asks"/> is what can stand between its text and its buttons; the cursor starts on
 /// the first of it, or in the text where there is nothing. <paramref name="Opens"/> is the event of its sound.
 /// </summary>
-public sealed record DialogKindRow(DialogKind Id, string Name, IReadOnlyList<PieceId> Asks, DialogMain ControlEnter, EventId Opens);
+public sealed record DialogKindRow(
+    DialogKind Id, string Name, IReadOnlyList<PieceId> Asks, DialogMain ControlEnter, EventId Opens, ReadAtOpening Reads, ChoiceShown Choices);

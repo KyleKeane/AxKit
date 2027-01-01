@@ -12,6 +12,8 @@ the build.
 - **Protected or ordinary** (rule 11): protected, closed to every program for good.
 - **Keeps** (rule 7): no file but its settings. The history is in memory alone and ends with axClipboard; it is never
   written to a file (the maintainer, 2026-12-03; as today's axClipboard does).
+- **The history an old version kept in a file**: what versions 3.7.0 to 5.10.0 wrote is deleted without asking at
+  axClipboard's first start, which says so. It is the one exception to release 6 touching no older file (bundle AX-5.14).
 - **Leaves it**: the text the user pastes, to the program that was in front, at their own Enter.
 - **The hold** (rule 6): nothing to hold; it opens no file.
 
@@ -21,6 +23,9 @@ the build.
   Typing narrows the list, and the arrows move in it. Enter pastes the text where the user was, and Ctrl+C only copies
   it. It keeps 200 texts, no pictures and no files. No password of axVault comes here, since none ever goes to the
   clipboard (`axVault.md`).
+- **A private copy is left out**: one that its program marked as private. A copy of which that cannot be told counts as
+  private.
+- **Copied** is said as the word alone, here as in every protected app, never how the text begins.
 - **Shift+Enter and Ctrl+N** have nothing to do here and say so, as in every search where nothing fits (the assistant's
   reading).
 - **No place of axOpen's Tab**: the history opens on its own key alone (the assistant's, told to the maintainer), since
@@ -53,9 +58,3 @@ Both:
 ## After release 6
 
 Protecting the history while it is held in memory (the maintainer, 2026-12-16).
-
-## Not settled
-
-- A history that versions 3.7.0 to 5.10.0 kept in a file. Today's axClipboard takes it out of the file at its first start,
-  since the maintainer called such a file very dangerous (2026-12-03). Bundle AX-5.14 says that release 6 reads no older
-  file and deletes none. Somebody who goes from 5.10.0 or earlier straight to 6 would keep that file.

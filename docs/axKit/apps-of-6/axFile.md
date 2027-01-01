@@ -37,7 +37,10 @@ day. "(As today's axFile does)" marks what stays as it is, written out here. The
   - While the text differs from the folder shown, three short lines over the list show what Enter, Escape and Tab do; they
     are not spoken.
 - **Bookmarks**: Ctrl+Space stays the bookmark. In the list it adds or removes that of the row, in the address field that
-  of the place its text names (as today's axFile does).
+  of the place its text names (as today's axFile does). They stand in the user's own order, which is arranged in the list
+  of bookmarks and followed everywhere, in axOpen too. There Alt+Up and Alt+Down move one, as a row in every list (the
+  assistant's).
+- **A second start** of axFile opens another window.
 - **A new file**: Ctrl+T makes a new Markdown file. There is no command for a new text file. New JSON file stands in the
   menu with no key. A text file that exists is shown and opened as before (the assistant's). Ctrl+Shift+N makes a folder
   and says what it is making.
@@ -108,4 +111,3 @@ All ten:
 ## Not settled
 
 - Whether an audiobook goes on where it stopped, with a place kept for each file.
-- What a second start of axFile does while its window is there.

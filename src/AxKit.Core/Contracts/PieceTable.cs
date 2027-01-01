@@ -80,11 +80,16 @@ public static class PieceTable
     public static IReadOnlyList<DialogKindRow> Dialogs { get; } =
     [
         // It asks nothing, but for the one that holds a list: the list of notifications.
-        new(DialogKind.Information, "A dialog of information", [PieceId.List], DialogMain.IsDoneWithIt, EventId.InformationOpened),
+        new(DialogKind.Information, "A dialog of information", [PieceId.List], DialogMain.IsDoneWithIt, EventId.InformationOpened,
+            ReadAtOpening.InFull, ChoiceShown.None),
 
         // The list is one with settings where several answers are allowed.
-        new(DialogKind.Question, "A question", [PieceId.List, PieceId.ListWithSettings], DialogMain.GivesTheAnswer, EventId.QuestionOpened),
-        new(DialogKind.Form, "A form", [PieceId.OneLineField, PieceId.SeveralLines, PieceId.List, PieceId.ListWithSettings], DialogMain.SendsTheForm, EventId.FormEntered),
+        new(DialogKind.Question, "A question", [PieceId.List, PieceId.ListWithSettings], DialogMain.GivesTheAnswer, EventId.QuestionOpened,
+            ReadAtOpening.InFull, ChoiceShown.Answers),
+
+        // A page of axSettings is one (the maintainer, 2027-01-01).
+        new(DialogKind.Form, "A form", [PieceId.OneLineField, PieceId.SeveralLines, PieceId.List, PieceId.ListWithSettings], DialogMain.SendsTheForm, EventId.FormEntered,
+            ReadAtOpening.TitleAndFirstField, ChoiceShown.CheckBoxesAndRadioButtons),
     ];
 
     /// <summary>The row of a piece.</summary>
@@ -153,13 +158,15 @@ public static class PieceTable
     /// <summary>The kinds of dialog as a page of Markdown.</summary>
     public static string DialogsPage() => TablePage.Of(
         "The kinds of dialog of release 6",
-        ["Kind", "Asks", "Control+Enter", "Event as it opens"],
+        ["Kind", "Asks", "Control+Enter", "Event as it opens", "Read as it opens", "A choice is shown as"],
         Dialogs.Select(row => (IReadOnlyList<string>)
         [
             row.Name,
             row.Asks.Count == 0 ? "-" : string.Join(", ", row.Asks.Select(piece => Of(piece).Name)),
             TablePage.Words(row.ControlEnter),
             TablePage.Words(row.Opens),
+            TablePage.Words(row.Reads),
+            TablePage.Words(row.Choices),
         ]));
 
     private static string HeldWords(HeldPiece held) => Of(held.Piece).Name

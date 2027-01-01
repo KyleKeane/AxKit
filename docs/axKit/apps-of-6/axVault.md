@@ -39,6 +39,8 @@ before the build.
   Actions, under the names every app uses. New opens a form that asks for the database's place every time (the
   maintainer, 2026-12-25).
 - **A window with an unlocked database** is said to be in use (the maintainer, 2026-12-25).
+- **An encrypted file that is gone, or was put back as an older copy**, is said, and nothing in it opens until the user
+  accepts it or restores a backup (the maintainer, 2026-12-30; bundle AX-11.25).
 - **Old master passwords** is a database of its own, with an entry for each earlier master password. It always has the mark
   "Ask for the master password before deleting". A file that still has an earlier password asks for the present one alone:
   axKit takes the earlier one from this database, opens the file and gives it the present one (the assistant's).
@@ -94,7 +96,8 @@ before the build.
   no switch takes one out; a hidden one shows only its title until it is unlocked.
 - **Its keys**: Enter puts in the template or the user name, and Ctrl+Shift+Enter the password. Shift+Enter puts the template
   around the text that was selected. Ctrl+C copies a template or a user name, and never a password. Ctrl+Enter does
-  nothing. Ctrl+N makes a new template from the selected text.
+  nothing. Ctrl+N makes a new template from the selected text. Where that text is selected in a window of a protected app,
+  axVault's own among them, it asks first, starting on No. "Copied" is said as the word alone.
 - **Replacing a short name at once goes**, and the key it had, since Enter puts the template over what is selected. So does
   the key that made a new template.
 - **What a row of the search says**: the entry's title, its database, the kind of database, then an extra word that is set in
@@ -117,7 +120,7 @@ before the build.
 
 ## Built-in workflows
 
-All nine:
+All eight:
 
 1. Find a login, use it, and lock.
 2. Keep your first password.
@@ -125,10 +128,8 @@ All nine:
 4. Delete something and get it back.
 5. Write a template with a place for the caret.
 6. Put a template into what you are writing.
-7. Have a short name replaced by a whole text. The short name is selected, and Enter in the search puts the text over it
-   (the assistant's reading, since the key that did it at once is gone).
-8. Encrypt a database and keep a copy elsewhere.
-9. Log in to a web page.
+7. Encrypt a database and keep a copy elsewhere.
+8. Log in to a web page.
 
 ## After release 6
 

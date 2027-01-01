@@ -30,17 +30,26 @@ public static class KeyStateTable
         new(KeyState.SendWasRefused, KeyState.ValueMissing, AtOnce.FirstWins),
         new(KeyState.AnAnswerWaits, KeyState.SendWasRefused, AtOnce.Never),
 
-        // A question that just opened takes no answer and no send yet.
-        new(KeyState.FirstSecond, KeyState.OnAnswer, AtOnce.FirstWins),
-        new(KeyState.FirstSecond, KeyState.OnFormValue, AtOnce.FirstWins),
-        new(KeyState.FirstSecond, KeyState.ValueMissing, AtOnce.FirstWins),
-        new(KeyState.FirstSecond, KeyState.CannotBeUsed, AtOnce.FirstWins),
-        new(KeyState.FirstSecond, KeyState.FullEditor, AtOnce.Never),
+        // A grave alert has its own gesture, never the two Enters of another question, and no field.
+        new(KeyState.GraveAlert, KeyState.OnAnswer, AtOnce.FirstWins),
+        new(KeyState.GraveAlert, KeyState.AnswerCharged, AtOnce.Never),
+        new(KeyState.GraveAlert, KeyState.OnFormValue, AtOnce.Never),
+        new(KeyState.GraveAlert, KeyState.ValueMissing, AtOnce.Never),
+        new(KeyState.GraveAlert, KeyState.OnWaitingRow, AtOnce.Never),
 
-        // On an answer that cannot be used now the reason is said. The focus is on one thing at a time.
+        // On an answer that cannot be used now the reason is said, and nothing is charged or given. The focus is on one
+        // thing at a time.
+        new(KeyState.CannotBeUsed, KeyState.GraveAlert, AtOnce.FirstWins),
         new(KeyState.CannotBeUsed, KeyState.OnAnswer, AtOnce.FirstWins),
+        new(KeyState.CannotBeUsed, KeyState.AnswerCharged, AtOnce.FirstWins),
+        new(KeyState.CannotBeUsed, KeyState.OnWaitingRow, AtOnce.Never),
         new(KeyState.CannotBeUsed, KeyState.OnFormValue, AtOnce.Never),
+        new(KeyState.AnswerCharged, KeyState.OnAnswer, AtOnce.FirstWins),
+        new(KeyState.AnswerCharged, KeyState.OnWaitingRow, AtOnce.Never),
+        new(KeyState.AnswerCharged, KeyState.OnFormValue, AtOnce.Never),
+        new(KeyState.OnAnswer, KeyState.OnWaitingRow, AtOnce.Never),
         new(KeyState.OnAnswer, KeyState.OnFormValue, AtOnce.Never),
+        new(KeyState.OnWaitingRow, KeyState.OnFormValue, AtOnce.Never),
 
         // The full editor stands over the field and sends nothing: Enter is a line there, and Escape leaves it first.
         new(KeyState.FullEditor, KeyState.AnAnswerWaits, AtOnce.FirstWins),
@@ -48,6 +57,9 @@ public static class KeyStateTable
         new(KeyState.FullEditor, KeyState.CommandRuns, AtOnce.FirstWins),
         new(KeyState.FullEditor, KeyState.OwnWords, AtOnce.FirstWins),
         new(KeyState.FullEditor, KeyState.OnAnswer, AtOnce.Never),
+        new(KeyState.FullEditor, KeyState.AnswerCharged, AtOnce.Never),
+        new(KeyState.FullEditor, KeyState.OnWaitingRow, AtOnce.Never),
+        new(KeyState.FullEditor, KeyState.GraveAlert, AtOnce.Never),
         new(KeyState.FullEditor, KeyState.OnFormValue, AtOnce.Never),
         new(KeyState.FullEditor, KeyState.LongWork, AtOnce.Never),
 

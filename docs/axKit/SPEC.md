@@ -773,7 +773,10 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   - The settings of AI and of the network inherit as every other does, the app's own value winning; a local app has no
     setting of the network, since it makes no request. Above them stand two switches of all of axKit, one for AI and
     one for the network, that no app's value overrules. What each one stops is canon rule 8 (the maintainer's answer
-    of 2026-12-31).
+    of 2026-12-31). **Both stand in every window's menu as well as in axSettings, and the menu only turns them off**:
+    turning one on again happens in axSettings alone (the maintainer, 2026-12-31).
+  - **What axKit keeps is one page of axSettings**: each place, what it holds, its size, Open, and Delete where deleting
+    breaks nothing (the maintainer, 2026-12-25).
   - An inherited value says so and from where, in the place of the value's own word, so that the user can find where to
     change it ("a simple insertion of the string on top of the default word"). The words are open.
   - To confirm with the maintainer when it is built: what an app only remembers (recent folders, window places) is no
@@ -785,8 +788,10 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   Until it is built, the settings are as AX-5.1 to AX-5.12 say.
 - AX-5.14 **Release 6 starts fresh** (the maintainer's answer of 2026-12-31: "Everything starts fresh"; decided, not
   built). No setting, list, template, history or agreement of an earlier axKit is read, brought in or converted, and no
-  importer is built. The old files stay where they are, and axKit never deletes them. The maintainer's development list
-  alone moves, for the tools. What AX-5.4 to AX-5.8 say of an earlier version's files is today's code, until then.
+  importer is built. The old files stay where they are, and axKit never deletes them. **The one exception
+  is an old clipboard history** (the maintainer, 2027-01-01): what axClipboard 3.7.0 to 5.10.0 kept of it on the disk, the
+  copy beside it included, is deleted without asking at axClipboard's first start, which says so. The maintainer's
+  development list alone moves, for the tools. What AX-5.4 to AX-5.8 say of an earlier version's files is today's code, until then.
 
 ### AX-6 Shared pieces
 
@@ -807,12 +812,16 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   the chime; a question in the message field's place is a list or a field named with the question, Enter answers
   (in a list that arrived by itself the second Enter, below), Escape cancels. An app that needs to ask uses these and does not draw its own dialog.
   **Decided 2026-12-31, not built**: one dialog for information, a question and a form, and one queue for what arrives
-  (`docs/axKit/pieces.md`, "The dialog" and "The queue"). What arrives never moves the focus. F12 goes to it, one Enter
-  answers, and Escape leaves it in the queue. A send while something waits for an answer is refused with the reason, the
+  (`docs/axKit/pieces.md`, "The dialog" and "The queue"). What arrives never moves the focus. F12 goes to it, and one Escape
+  leaves it in the queue. **In every dialog with a list of answers, whether it arrived or the user opened it, Enter twice
+  answers, or Shift+Enter once** (the maintainer, 2027-01-01, in place of the one Enter of 2026-12-31): no time is measured,
+  nothing is held for a first second, no setting turns it off, and a letter moves nothing there. A window with questions
+  waiting does not close. A send while something waits for an answer is refused with the reason, the
   next send opens what waits, and after the last answer the user is back in the field with their text, nothing sent by
   itself (the maintainer, 2027-01-01). A form opens only by the user's own action. The points below tell what is
-  built today: the list that can take the focus, the second Enter and the second Escape. Of them the grave alert's
-  gesture (AX-11.20) and the hold of a question that comes under the user's keys (security record SR-38) go on.
+  built today: the list that can take the focus, the second Enter and the second Escape. Of them the second Enter goes on,
+  for every list of answers now, and so does the grave alert's gesture with its second Escape (AX-11.20). The hold of a
+  question's keys ends with this dialog (security record SR-38), since a charge takes its place.
   - **A list that arrives by itself is named by its kind, after the user's word** (the maintainer's words of
     2026-12-20; AX-9.1, Word said before a question): its name starts with its kind, "Question: ", "Permission
     request: " (a program's leave to use a tool), "Approval: " (a plan) or "Automation request: " (what offers to run
@@ -1118,8 +1127,8 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
     maintainer on 2026-12-21 (`docs/axKit/plan.md`, layer b): notices stay standard forms, and for what an AI or a
     program asks, No stays where the answers start (root rule 11, SR-41). The update notice starts on Later
     (AX-3.1), and a form of a first start never starts on yes (`docs/axKit/plan.md`, phase 2, 11). Decided and not
-    built: a program's alert starts on a deny (2026-12-24), and one Enter answers it once F12 has gone to it
-    (2026-12-31). The alert of the most dangerous class of acts, the grave alert, is the one exception to where the answers start and to how
+    built: a program's alert starts on a deny (2026-12-24), and Enter twice, or Shift+Enter once, answers it once F12 has
+    gone to it (2027-01-01). The alert of the most dangerous class of acts, the grave alert, is the one exception to where the answers start and to how
     a list that arrived is answered: it starts on allow, and an allow is given only by a
     gesture of its own, Shift held and two Enters or four Enters; a plain Enter, Ctrl+Enter, one Shift+Enter and a
     number answer nothing there. The leaving rule holds there as a deny: Escape pressed twice denies, and
@@ -1562,11 +1571,17 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
       template or a user name. Ctrl+Enter does nothing, and in axVault's own window these last two keys are the same.
     - Workflows: Shift+Enter runs the workflow with the text as the word it asks for. Nothing new is made.
     - In axVault's search and the workflows', a locked database shows what AX-11.25 says.
-    - axOpen and the folders have nothing special and nothing new. Nor has axClipboard, where Ctrl+C copies without a paste.
-    - Each such window says what selection it brought, and brings none from a password field or from a window of a
-      protected app. axClipboard takes none at all (the assistant's).
-  - **Tab in axOpen's search goes on to the next search, and Shift+Tab to the one before**: Programs, Folders (axFile's
-    bookmarks), Lists (axList's), Conversations (axAI's), Workflows (axKit's own alone), and round. What is typed goes
+    - axOpen, the bookmarks and the open windows have nothing special and nothing new. Nor has axClipboard, where Ctrl+C
+      copies without a paste.
+    - Each such window says what selection it brought. axClipboard takes none at all (the assistant's).
+  - **One rule for every key that takes the selection, in a window of a protected app** (the maintainer, 2027-01-01): the app
+    that receives it opens with a question that explains the risk and starts on No, and the text is read only after the
+    yes. A password field never gives its text, whatever is answered. Selected text never goes on the command line of a
+    program axKit starts, where other programs can read it: it goes from window to window.
+  - **Tab in axOpen's search goes on to the next search, and Shift+Tab to the one before**: Programs, Bookmarks (axFile's
+    list of bookmarks, in the order the user gave them), Lists (axList's), Conversations (axAI's), Workflows (axKit's own
+    alone), Open windows, and round. **Open windows** holds axKit's windows: Enter goes to one, a protected app's shows the
+    app's name alone, and windows closed lately are left out (the maintainer, 2027-01-01). What is typed goes
     along, and the text selected as the first search opened (the latter the assistant's). Each is its own app's window in its own process, and no row of one is shown in another. They show only what
     is known without a password and make nothing new: an encrypted conversation is not there, and no row stands for it, and the
     user's own workflows are not there, from a discoverable database or not. axVault and axClipboard are not in the round.
@@ -3014,7 +3029,10 @@ the order of the build. Two mechanisms are decided here and still to be designed
 before it is built (the handshake was reviewed on 2026-12-25, and its protocol is decided: AX-11.17): how
 a proved axHelp asks for a change of a permission, and requests that Ask be turned on (AX-11.18, AX-11.21), and the
 protected store with its unlock (AX-11.25). The
-grave alert's sound waits for the maintainer's ear (AX-11.20).
+grave alert's charging sound and the sound of leaving it are chosen (AX-11.20).
+
+**Agency**, in the maintainer's words of 2026-12-23: a program has agency when it can take an action whose consequences
+cannot be undone, or one that acts directly on another program.
 
 - AX-11.16 **What the permissions judge** (1 to 4). The permissions say only what a program may do in a window. The
   user's own keys, menus, command palette and forms are never judged by them. At every outside door there is one
@@ -3329,9 +3347,10 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   which the window asks nothing again stays (SR-13), but not after Shift+Escape in a grave alert (AX-11.20). An
   alert in a window that is not in front makes its sound once, takes no focus and waits, and is said once more as that
   window comes to the front (the coordinator's). No alert ever moves the user: it waits in its window's queue, F12 goes
-  to it, and one Enter answers an ordinary one (the maintainer's answer of 2026-12-31, in place of the Enter pressed
-  twice; AX-6.4, `docs/axKit/pieces.md`, "The queue"). A held or repeated Enter never counts, and an alert that opens
-  under the user's keys, as the next of a queue does, takes no answer in its first second (SR-38). In a grave alert no
+  to it, and Enter twice, or Shift+Enter once, answers an ordinary one (the maintainer, 2027-01-01, in place of the one
+  Enter of 2026-12-31; AX-6.4, `docs/axKit/pieces.md`, "The two Enters"). A held or repeated Enter never counts, and an
+  alert that opens under the user's keys, as the next of a queue does, opens with nothing charged: no press meant for the
+  one before answers it (SR-38). In a grave alert no
   plain key answers (AX-11.20). What keeps a key
   meant for elsewhere away is that the alert waits for the user and that its list starts on a deny. At most three
   requests wait in one window; a further one
@@ -3372,7 +3391,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   kept command line (AX-11.21). Joined at the maintainer's word on 2026-12-31: the answer "always" in an AI's question
   about a tool, which gives a lasting yes (canon, axAI); the question's other answers stay ordinary. A secure request is answered by the same gesture (AX-11.24). The alert's classes are
   drawn as a table at layer b's sitting, so that a third, stronger class, which only a proposal names (the table
-  of trust, PR-1), would be a row and no rewrite. Every other alert of a program is ordinary and is answered by one Enter (AX-11.19).
+  of trust, PR-1), would be a row and no rewrite. Every other alert of a program is ordinary and is answered by Enter twice or
+  Shift+Enter once (AX-11.19).
   A confirmation offers the three answers above. A grave alert that is not a confirmation offers allow once, deny,
   and allow for this session (the maintainer's answer of 2026-12-31, against the recommendation that it never offer the
   last). An act of the class that a rule of its own asks each time (AX-11.21, AX-11.27) offers no allow for this
@@ -3381,23 +3401,25 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   is given only by
   a gesture of its own (his words: "start on allow and make that the gesture to accept and arrow to deny still
   requires the same gesture ... we want to have the user get caught in the moment with unfamiliar special gesture
-  to cause reflection"): with Shift held, a first Enter charges the answer the list is on, with a charging sound
-  that belongs to the grave alert alone, and a second Enter, a new press with Shift still held, gives that answer;
+  to cause reflection"): with Shift held, a first Enter charges the answer the list is on, with the sound of a
+  charge, and a second Enter, a new press with Shift still held, gives that answer;
   Shift let go between the two loses the charge (the kind `ChargeLost`). With one key: Enter four times, each a
   new press. To deny, the user moves to a deny with the arrows and makes the same gesture there, or presses Escape
   twice, or Shift+Escape (below). Nothing else
   answers there, neither to allow nor to deny: not a plain Enter short of the four, not Ctrl+Enter (his word:
-  "ctrl+enter is a bit of the thing someone might do just to force their way through actions"), not one
-  Shift+Enter, not an answer's number, not a held or repeated Enter. Every other key loses the charge, in either
+  "ctrl+enter is a bit of the thing someone might do just to force their way through actions"), which gives neither a yes
+  nor a no, not one Shift+Enter, not an answer's number, not a held or repeated Enter. Every other key loses the charge, in either
   form of the gesture, as a selection changed without a key and the focus leaving the list do (AX-11.19), so the
   arrows to another answer start the gesture afresh. Escape pressed twice denies. Shift+Escape is one deny and
   nothing more: no quiet minute follows it (SR-13's minute, AX-11.19). A plain Enter allows nothing and says to press
   the allow key or Escape (the maintainer's answers of 2026-12-31).
   The point is reflection through an unfamiliar gesture; it is the one exception to the start on a No
   that AX-11.19, AX-11.12 and root rule 11 keep for everything else a program asks, and AX-11.12 and rule 11 say
-  so since the maintainer's yes of 2026-12-25 to that change of the root notes. The grave charge is a kind of event of its own (root
-  rule 13: `EventKind` and `docs/axKit/families.json` together, before the code that raises it), and its sound is
-  chosen by the maintainer's ear. It is built with the alert, in layer b. A mark of the charge for the eye, for a
+  so since the maintainer's yes of 2026-12-25 to that change of the root notes. Both its sounds are chosen by the
+  maintainer's ear: the charge's, a rise and a held note (2026-12-20), and that of leaving by Escape twice, three struck
+  notes going down (2026-12-24). The charge's is the one every list of answers has (`EventTable`, `AnswerCharged`); a
+  charging sound of the grave alert's own, asked for on 2026-12-24, was not chosen. It is built with the alert, in layer
+  b. A mark of the charge for the eye, for a
   sighted person and for one who cannot hear the sound, comes later, audio first (`docs/axKit/plan.md`, "Far
   future, not to build yet").
 - AX-11.21 **What no program does** (45a, 48a, 50, 62, 65 to 67). Whatever is on and whatever the role, no asker but the
@@ -3592,9 +3614,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   `TrustTests` holds the three sentences that follow, and
   the code's sensitive apps, to that table. The protected apps that are built: axPass and axClipboard. Each of the two is
   built as a sensitive app of MC-4.6, whose door closes for good with the gate of layer a. The protected apps that
-  are decided and not built: axHelp, axWorkflow, axAI, axInbox and axSettings. They and axVault, which axPass and
-  axTemplate become at layer e, are the list of canon rule 11 (the maintainer's answers of 2026-12-24 to 2026-12-31).
-  axNetwork joined that list on 2027-01-01, decided by the maintainer and not built; it has no row in the table yet.
+  are decided and not built: axHelp, axWorkflow, axAI, axInbox, axNetwork and axSettings. They and axVault, which axPass
+  and axTemplate become at layer e, are the list of canon rule 11 (the maintainer's answers of 2026-12-24 to 2027-01-01).
   An app is protected exactly when its data class is secret, one fact (the maintainer's answer of the night of 2026-12-25),
   with one exception: axChatLocal, whose class is secret, stays closed as a sensitive app, as it is today, until it joins
   axAI (the assistant's, 2026-12-31, the maintainer's to change). Each app gets the class secret in the change that makes
@@ -3774,7 +3795,9 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     from a backup, everything starts with none (the maintainer, 2027-01-01). The five switches of a database of workflows
     (AX-11.27) rest in that record too, by database, never in the database itself: a copied one starts with all of them off
     (the maintainer, the same day). What axNetwork keeps of the opened connections is encrypted too: after a restart the
-    master password is asked before a connection can be used (the maintainer, 2027-01-01). Designed before it is built, for the maintainer's review: the key
+    master password is asked before a connection can be used (the maintainer, 2027-01-01).
+    **An encrypted file that is gone, or that was put back as an older copy, is said, and nothing in it opens until the user
+    accepts it or restores a backup** (the maintainer, 2026-12-30). Designed before it is built, for the maintainer's review: the key
     never crosses a pipe, a window message or the hand-over and is never written unwrapped; what seals a file,
     from what .NET gives with no package; which process holds the key; and what the store defends against, said
     in AX-11.13's terms: the drive, a backup, a sync and any program that reads or writes files while the store
@@ -4015,9 +4038,7 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   alerts. It acts with no question and says what it ended, and a lasting permission stays (the maintainer,
   2026-12-31; layer b). Alt+F2 to Alt+F12, but for Alt+F4, stay without a use until the maintainer asks for one (the
   same day).
-  Open, for the maintainer (`docs/axKit/plan.md`, the list under "What waits", says what each waits for): the grave
-  alert's charging sound, by his ear
-  (AX-11.20); where what was given is held once it outlives its
+  Open, for the maintainer (`docs/axKit/plan.md`, the list under "What waits", says what each waits for): where what was given is held once it outlives its
   window (AX-11.16); the words of each box's
   implications; his review of the two
   designs still to write (the handshake's protocol is decided, AX-11.17: how a proved axHelp asks for a change of

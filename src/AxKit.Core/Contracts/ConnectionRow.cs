@@ -72,6 +72,7 @@ public enum ConnectionId
     PasswordSet,
     Selection,
     Screenshot,
+    OpenWindows,
     GlobalKeys,
     SignIn,
 
@@ -261,6 +262,12 @@ public enum ConnectionAsks
 
     /// <summary>As <see cref="PermissionTable"/> has it.</summary>
     ByPermission,
+
+    /// <summary>
+    /// Only where the program in front is a window of a protected app: the app that receives asks first, in a question that
+    /// says the risk and starts on No, and nothing is read before the yes. Anywhere else the key itself is the answer.
+    /// </summary>
+    FirstInAProtectedApp,
 }
 
 /// <summary>The three things whose every way is a row of its own, so that no other row can have one.</summary>

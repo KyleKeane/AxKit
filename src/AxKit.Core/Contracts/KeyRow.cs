@@ -27,6 +27,7 @@ public enum KeyId
     EndPermissions,
     AppsList,
     CloseWindow,
+    CloseWindowRefused,
     NextPiece,
     PreviousPiece,
     NextPart,
@@ -147,7 +148,11 @@ public enum KeyId
 
     // Dialog and small box.
     DialogButtonLetter,
+    DialogChargeAnswer,
     DialogAnswer,
+    DialogAnswerAtOnce,
+    DialogReadAgain,
+    DialogOpenWaiting,
     DialogFormValue,
     DialogSend,
     DialogValueMissing,
@@ -161,8 +166,9 @@ public enum KeyId
 
     // Queue.
     QueueLeave,
-    QueueTooSoon,
     QueueGraveAnswer,
+    QueueGraveOnePress,
+    QueueGraveNothing,
 
     // Field with a list under it.
     FinderType,
@@ -294,6 +300,8 @@ public enum KeyId
     FileBookmarks,
     FileBookmark,
     FileAddressBookmark,
+    FileBookmarkUp,
+    FileBookmarkDown,
     FileDelete,
     FilePlayPause,
     FilePlayForward,
@@ -410,8 +418,14 @@ public enum KeyState
     /// <summary>The menu bar, with no menu open.</summary>
     NoMenuOpen,
 
-    /// <summary>A dialog, on one of its answers, or on a row of the list of notifications.</summary>
+    /// <summary>A dialog, on one of its answers.</summary>
     OnAnswer,
+
+    /// <summary>The same, once a first Enter charged that answer: any other key loses the charge, and no time is measured.</summary>
+    AnswerCharged,
+
+    /// <summary>The list of notifications, on a row that still waits for an answer.</summary>
+    OnWaitingRow,
 
     /// <summary>A dialog, in a field of one line or in a list that is one of the form's values.</summary>
     OnFormValue,
@@ -424,9 +438,6 @@ public enum KeyState
 
     /// <summary>A dialog, while something long runs.</summary>
     LongWork,
-
-    /// <summary>The first second of a dialog that opened after another was answered, or by Enter on a row of the list of notifications.</summary>
-    FirstSecond,
 
     /// <summary>A grave alert.</summary>
     GraveAlert,
@@ -442,6 +453,9 @@ public enum KeyState
 
     /// <summary>The same, once a send was refused for it.</summary>
     SendWasRefused,
+
+    /// <summary>At least one question waits in the window's queue.</summary>
+    QuestionsWait,
 
     /// <summary>A command runs in the terminal, and its program asks nothing.</summary>
     CommandRuns,

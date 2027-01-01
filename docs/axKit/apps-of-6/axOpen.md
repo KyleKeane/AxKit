@@ -36,10 +36,14 @@ without a name is the maintainer's decision of 2027-01-01; any other says whose 
 
 - **It goes from one search to the next**, and round:
   1. Programs, where it starts.
-  2. Folders, which are axFile's bookmarks.
+  2. Bookmarks, which are axFile's list of bookmarks, in the order the user gave them there.
   3. Lists, the names of axList's lists.
   4. Conversations, those of all AIs in one search.
   5. Workflows, those built into axKit alone, found by their words. The user's own never show here.
+  6. Open windows, axKit's own.
+- **Open windows**: Enter goes to the window. It has no menu command and no key of its own. A protected app's window shows the
+  app's name alone, and so does a window with something encrypted unlocked in it (the latter the assistant's). Windows
+  closed lately are left out. The one used last comes first (the assistant's).
 - **What was typed comes along** to the next place.
 - **What may be a place of Tab**: only what is known from things that are not encrypted. More places may come where they fit.
 - **What stays out of Tab**: axVault and axClipboard, which have their own keys from any program (the assistant's, told to
@@ -48,10 +52,11 @@ without a name is the maintainer's decision of 2027-01-01; any other says whose 
 - **Nothing new is made here**: no row among the existing things makes one, and Ctrl+N says so. axOpen opens the app, and the
   user goes on there; or a workflow does it, as for a new conversation.
 - **Shift+Enter passes the selected text on** where the thing can take it: a list takes it as an item, a conversation as a
-  quote, a workflow as the word it asks for. On a program or a folder it does nothing and says so (the assistant's form).
-  Ctrl+C only copies.
-- **Each place is the window of its own app**, in a process of its own, shown where the last one was (the assistant's, told to
-  the maintainer): axOpen never holds a title of a conversation, since axAI is a protected app and axOpen is not. That the
+  quote, a workflow as the word it asks for. On a program, a bookmark or an open window it does nothing and says so (the
+  assistant's form). Ctrl+C only copies. Text selected in a window of a protected app is read only after a question that
+  starts on No.
+- **Each place is the window of its own app**, Open windows axOpen's, in a process of its own, shown where the last one was
+  (the assistant's, told to the maintainer): axOpen never holds a title of a conversation, since axAI is a protected app and axOpen is not. That the
   change is quick, and that NVDA reads nothing extra, is tried on the bench first.
 
 ## What goes

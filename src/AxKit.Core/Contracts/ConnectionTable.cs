@@ -79,6 +79,8 @@ public static class ConnectionTable
         new(ConnectionId.Service, "prog.service", ConnectionKind.Program, In(WindowId.SettingsMain), Outside("a service of Windows"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
             "the start", "whether it runs"),
+        // The selected text never goes on the command line, here or in any other start: every program of the user can read
+        // one. What a run of a workflow types into axTerminal is a command of the user's own (FlowToTerminal).
         new(ConnectionId.AxKit, "prog.axkit", ConnectionKind.Program, EveryWindow, Outside("AxKit.exe: another window, or a hidden app"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.UserOrSignIn, StoppedBy.Neither, ConnectionAsks.No,
             "the app and a path", Nothing),
@@ -196,9 +198,10 @@ public static class ConnectionTable
             "read your permissions again, or your settings", Nothing),
 
         // ---- The clipboard; no password is ever put on it ----
+        // A copy of which it cannot be told whether it is private counts as private.
         new(ConnectionId.ClipboardHistory, "clip.history", ConnectionKind.Clipboard, In(WindowId.ClipboardSearch), Outside("Windows' clipboard"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.Itself, StoppedBy.Neither, ConnectionAsks.No,
-            Nothing, "every copied text, kept in memory alone"),
+            Nothing, "every copied text but a private one, kept in memory alone"),
         new(ConnectionId.ClipboardCopy, "clip.copy", ConnectionKind.Clipboard, EveryWindow, Outside("Windows' clipboard"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
             "text or files", Nothing),
@@ -217,11 +220,12 @@ public static class ConnectionTable
         new(ConnectionId.PasswordSet, "win.password", ConnectionKind.Windows, In(WindowId.VaultPut), Outside("the password field the user came from"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
             "one password, set straight into the field", "whether it was set", Carries: Carried.Password),
-        // None from a password field, and none from a window of a protected app. The window says what it brought.
+        // One rule for every key that takes it (the maintainer, 2027-01-01). None from a password field, whatever the answer.
+        // The window says what it brought.
         new(ConnectionId.Selection, "win.selection", ConnectionKind.Windows,
             In(WindowId.HelpPick, WindowId.OpenSearch, WindowId.VaultPut, WindowId.AiPick, WindowId.ListPick, WindowId.WorkflowSearch), Outside("the program in front"),
-            Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
-            "a question to its window, or the keys of a copy", "the selected text", Carries: Carried.Selection),
+            Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.FirstInAProtectedApp,
+            "a question to its window, or the keys of a copy", "the selected text; of a hidden field nothing", Carries: Carried.Selection),
         // As the user chooses its row in axHelp's list. A window of axKit's gives its own (OwnPicture), and of the whole
         // screen every one on it covers what it would cover there.
         new(ConnectionId.Screenshot, "win.screenshot", ConnectionKind.Windows, In(WindowId.HelpPick), Outside("the screen"),
@@ -229,6 +233,10 @@ public static class ConnectionTable
             Nothing,
             "a picture of the window the user came from, or of the whole screen where the user chose it, in memory alone; on the whole screen every axKit window has what it holds as private covered, as in its own picture, and a protected one is left out",
             Carries: Carried.Picture),
+        // The place Open windows of axOpen's round. That the list is of axKit's own windows is the assistant's reading.
+        new(ConnectionId.OpenWindows, "win.open-windows", ConnectionKind.Windows, In(WindowId.OpenWindows), Outside("Windows: axKit's windows that are open"),
+            Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
+            "that the window chosen comes to the front", "the title of each; of a protected app's, and of one in which something encrypted is unlocked, the app's name alone"),
         // Which keys: the rows of KeyTable heard in any program.
         new(ConnectionId.GlobalKeys, "win.hotkeys", ConnectionKind.Windows, ConnectionEnd.Background, Outside("Windows: the keys it holds"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.UserOrSignIn, StoppedBy.Neither, ConnectionAsks.No,

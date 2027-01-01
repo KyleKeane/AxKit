@@ -1,8 +1,15 @@
 namespace AxKit.Core.Contracts;
 
 /// <summary>
+/// A thing of an earlier axKit that release 6 deletes: the app that does, at its first start and without asking, and says so;
+/// <paramref name="Holds"/> what goes, for a reader and never for the ear.
+/// </summary>
+public sealed record OldThingDeleted(AppId By, string FromVersion, string ToVersion, string Holds);
+
+/// <summary>
 /// The contract table of the files (src/AxKit.Core/notes/contracts.md): everything axKit keeps, once. Release 6 starts
-/// fresh: no file of an earlier axKit is read, moved or deleted. A row changes only at the maintainer's yes.
+/// fresh: no file of an earlier axKit is read, moved or deleted, with the one exception of <see cref="OldDeleted"/>. A
+/// row changes only at the maintainer's yes.
 /// </summary>
 public static class FileTable
 {
@@ -56,7 +63,7 @@ public static class FileTable
         new(FileId.AiModelPreset, "ai.model-preset", AppId.Ai, FilePlace.Settings, null, KeptAs.PlainText, ".ini", DataClass.NothingPersonal,
             Held.No, ProgramWay.None, KeptFor.UntilTheNext, "the options of the model's server on this computer"),
         new(FileId.FilePlaces, "file.places", AppId.File, FilePlace.Documents, "places", KeptAs.PlainJson, ".json", DataClass.Personal,
-            Held.No, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the bookmarks, the names and paths of Open with"),
+            Held.No, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the bookmarks, in the order the user arranged; the names and paths of Open with"),
         new(FileId.HelpQuestionLog, "help.question-log", AppId.Help, FilePlace.ThisComputer, null, KeptAs.PlainText, ".log", DataClass.Personal,
             Held.No, ProgramWay.None, KeptFor.UntilCleared, "what the user asked axHelp, only while the setting is on"),
         new(FileId.Lists, "list.index", AppId.List, FilePlace.Documents, "Lists", KeptAs.ZipPlainOrSealed, EndingOf(AppId.List), DataClass.UserContent,
@@ -96,6 +103,10 @@ public static class FileTable
             Held.No, ProgramWay.AsAnyFile, KeptFor.UntilTheUserDeletes, "one utility, for another person"),
     ];
 
+    /// <summary>What of an earlier axKit is deleted: one thing, and every other old file stays as it is (the maintainer, 2027-01-01; SPEC AX-5.14).</summary>
+    public static readonly IReadOnlyList<OldThingDeleted> OldDeleted =
+        [new(AppId.Clipboard, "3.7.0", "5.10.0", "the clipboard history kept between runs, in axClipboard's old file of settings and in the copy beside it")];
+
     /// <summary>The files approved for after release 6, by name alone.</summary>
     public static readonly IReadOnlyList<string> LaterNames = ["network.routes", "utilities.own", "help.rules"];
 
@@ -119,7 +130,9 @@ public static class FileTable
             TablePage.Words(row.Program),
             TablePage.Words(row.KeptFor),
             row.Holds,
-        ])) + "\nAfter release 6, by name alone: " + string.Join(", ", LaterNames) + ".\n";
+        ])) + "\nDeleted of an earlier axKit: "
+        + string.Join("; ", OldDeleted.Select(one => $"{one.Holds}, {one.FromVersion} to {one.ToVersion}, by {AppTable.Of(one.By).Name}"))
+        + ".\nAfter release 6, by name alone: " + string.Join(", ", LaterNames) + ".\n";
 
     private static string EndingOf(AppId app) => AppTable.Of(app).Ending!;
 }

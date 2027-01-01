@@ -23,8 +23,11 @@ the build.
 ## The window
 
 - **The whole of it**: axSettings starts on one list: All of axKit, then each app, then Permissions, Agreements, Processes,
-  Services and Startup programs. Right goes in, and Left goes back. F8 explains a setting. AI and the network are turned
-  on again only here.
+  Services and Startup programs. Right goes in, and Left goes back. F8 explains a setting. The two switches that
+  stop all AI and the network stand here and in every window's menu, and are turned on again only here (the maintainer,
+  2026-12-31).
+- **What axKit keeps** is one page (the maintainer, 2026-12-25): each place, what it holds, its size, Open, and Delete where
+  deleting breaks nothing.
 - **Settings are forms**: the list leads to a page, and the page is a form. A setting that is on or off is a check box. One
   whose two values are not just on and off is a list of radio buttons.
 - **On an app's own page** each setting that can follow axKit is a list of radio buttons: As axKit, with axKit's value; On;

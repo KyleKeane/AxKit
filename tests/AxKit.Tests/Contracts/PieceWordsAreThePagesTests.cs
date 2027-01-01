@@ -18,7 +18,7 @@ public sealed partial class PieceWordsAreThePagesTests
     /// <summary>What the page quotes under the primitives and the components and axKit does not say: names never given, an app's name for a field, a heading, the maintainer's words.</summary>
     private static readonly string[] QuotedAndNotSaid =
     [
-        "OK", "Yes", "not selected", "The sounds", "Type the master password to unlock mine", "i stumble out of menus sometimes by accident",
+        "OK", "Yes", "not selected", "The sounds", "The two Enters", "Type the master password to unlock mine", "i stumble out of menus sometimes by accident",
     ];
 
     private static string Specification { get; } =
@@ -73,12 +73,24 @@ public sealed partial class PieceWordsAreThePagesTests
             [
                 PieceWordId.ButtonWhyNot, PieceWordId.RowSelected, PieceWordId.RowDeselected, PieceWordId.RowWhyNot, PieceWordId.ListEmpty,
                 PieceWordId.TextNoOther, PieceWordId.TextEmpty, PieceWordId.FieldPastedAsOne, PieceWordId.FieldWrong, PieceWordId.MenuWhyNot,
-                PieceWordId.MenuEmptySubmenu, PieceWordId.ScreenOtherPlaces, PieceWordId.DialogMissing, PieceWordId.DialogCancelled,
-                PieceWordId.QueueArrived, PieceWordId.QueueHeldUp, PieceWordId.QueueLeft, PieceWordId.QueueTakenBack, PieceWordId.QueueClosed,
+                PieceWordId.MenuEmptySubmenu, PieceWordId.ScreenOtherPlaces, PieceWordId.DialogMissing, PieceWordId.DialogCancelled, PieceWordId.DialogKeysHint,
+                PieceWordId.QueueArrived, PieceWordId.QueueHeldUp, PieceWordId.QueueLeft, PieceWordId.QueueTakenBack, PieceWordId.QueueHoldsWindow,
                 PieceWordId.FinderFound,
             ],
             PieceWords.Rows.Where(row => row.Text is null).Select(row => row.Id));
     }
+
+    /// <summary>In a protected app Copied is said alone, and no other words of a piece name what the user has.</summary>
+    [Fact]
+    public void Copied_says_the_word_alone_in_a_protected_app()
+    {
+        Assert.Empty(SaysTheUsersText(PieceWords.Rows));
+        Assert.Equal([PieceWordId.TextCopied], SaysTheUsersText(Planted(PieceWordId.TextCopied, row => row with { BareWhereProtected = false })));
+        Assert.Equal([PieceWordId.TextCopied], PieceWords.Rows.Where(row => row.BareWhereProtected).Select(row => row.Id));
+    }
+
+    private static List<PieceWordId> SaysTheUsersText(IEnumerable<PieceWordRow> rows) =>
+        [.. rows.Where(row => row.Holes.Contains("beginning") && !row.BareWhereProtected).Select(row => row.Id)];
 
     private static List<PieceWordRow> Planted(PieceWordId id, Func<PieceWordRow, PieceWordRow> change) =>
         [.. PieceWords.Rows.Select(row => row.Id == id ? change(row) : row)];
@@ -117,7 +129,8 @@ public sealed partial class PieceWordsAreThePagesTests
     /// <summary>The words that say a key, and the rows that say one without the hole for it or with the key typed.</summary>
     private static List<PieceWordId> KeyProblems(IEnumerable<PieceWordRow> rows) =>
         [.. rows.Where(row => TypedKey().IsMatch(row.Text ?? "")
-            || (row.Id is PieceWordId.QueueArrived or PieceWordId.QueueNothingWaits or PieceWordId.QueueHeldUp && !row.Holes.Contains("key"))).Select(row => row.Id)];
+            || (row.Id is PieceWordId.QueueArrived or PieceWordId.QueueNothingWaits or PieceWordId.QueueHeldUp
+                or PieceWordId.QueueHoldsWindow or PieceWordId.DialogKeysHint &&!row.Holes.Contains("key"))).Select(row => row.Id)];
 
     [GeneratedRegex(@"\bF\d+\b|\b(Control|Ctrl|Alt|Shift)\+")]
     private static partial Regex TypedKey();

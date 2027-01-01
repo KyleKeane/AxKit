@@ -9,7 +9,7 @@ public enum WindowId
     EditEditor,
     FileFolder,
 
-    /// <summary>The Folders of the search windows' round: axFile's bookmarks.</summary>
+    /// <summary>The Bookmarks of the search windows' round: axFile's list of bookmarks, in the order the user arranged there.</summary>
     FilePick,
 
     HelpAsk,
@@ -28,6 +28,10 @@ public enum WindowId
 
     NetworkMain,
     OpenSearch,
+
+    /// <summary>The Open windows of the round, and no window of a key of its own: Enter goes to the window.</summary>
+    OpenWindows,
+
     ReadViewer,
     SettingsMain,
     TerminalMain,
@@ -97,6 +101,12 @@ public enum PlaceShows
 
     /// <summary>axKit's own alone. The user's are left out, from a discoverable database too.</summary>
     AxKitsOwn,
+
+    /// <summary>
+    /// The windows that are open, by their titles; one of a protected app, or one in which something encrypted is unlocked, by
+    /// the app's name alone. What was closed lately is not there.
+    /// </summary>
+    WindowsThatAreOpen,
 }
 
 /// <summary>One place of the round of Tab.</summary>
@@ -121,6 +131,7 @@ public static class WindowTable
         new(WindowId.ListQuickAdd, "list.quickadd", AppId.List, WindowType.Form),
         new(WindowId.NetworkMain, "network.main", AppId.Network, WindowType.Navigator),
         new(WindowId.OpenSearch, "open.search", AppId.Open, WindowType.Hotkey),
+        new(WindowId.OpenWindows, "open.windows", AppId.Open, WindowType.Hotkey),
         new(WindowId.ReadViewer, "read.viewer", AppId.Read, WindowType.Editor, ReadsOnly: true),
         new(WindowId.SettingsMain, "settings.main", AppId.Settings, WindowType.Navigator),
         new(WindowId.TerminalMain, "terminal.main", AppId.Terminal, WindowType.Conversation),
@@ -132,8 +143,8 @@ public static class WindowTable
     ];
 
     /// <summary>
-    /// The round of Tab in axOpen's search, in order: programs, folders, lists, conversations, workflows. Each is a
-    /// window of its own app, in its own process. What was typed goes along, and the text that was selected as the first of
+    /// The round of Tab in axOpen's search, in order: programs, bookmarks, lists, conversations, workflows, open windows. Each is a
+    /// window of its own app, in its own process. That the open windows come last is the assistant's. What was typed goes along, and the text that was selected as the first of
     /// them opened (<see cref="ConnectionId.SearchRound"/>). It shows only what is known without a password and makes nothing
     /// new (the maintainer, 2027-01-01; <see cref="KeyState.InTheRound"/>). axVault's and axClipboard's are never in it.
     /// </summary>
@@ -144,6 +155,7 @@ public static class WindowTable
         new(WindowId.ListPick, PlaceShows.Everything),
         new(WindowId.AiPick, PlaceShows.NothingEncrypted),
         new(WindowId.WorkflowSearch, PlaceShows.AxKitsOwn),
+        new(WindowId.OpenWindows, PlaceShows.WindowsThatAreOpen),
     ];
 
     /// <summary>The windows of the round, in order.</summary>

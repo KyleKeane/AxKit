@@ -13,7 +13,7 @@ bench before the build.
   download of a model. With the list of connections, this is its first form.
 - **It is no firewall.**
 - **Local or connected** (rule 1): connected.
-- **Protected or ordinary** (rule 11): ordinary. No workflow acts in it (`axWorkflow.md`).
+- **Protected or ordinary** (rule 11): protected, closed to every program for good. No workflow acts in it (`axWorkflow.md`).
 - **Keeps** (rule 7): the connections that were opened, encrypted. After a restart the master password is asked before a
   connection can be used (bundle AX-11.25).
 - **Leaves it**: what each connection names in its row. Each connected app makes its own requests, from its own process,

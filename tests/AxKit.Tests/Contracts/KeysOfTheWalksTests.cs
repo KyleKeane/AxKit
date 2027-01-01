@@ -64,9 +64,9 @@ public sealed class KeysOfTheWalksTests
     }
 
     [Fact]
-    public void Tab_goes_round_the_five_places_and_never_into_axVault_or_axClipboard()
+    public void Tab_goes_round_the_six_places_and_never_into_axVault_or_axClipboard()
     {
-        WindowId[] round = [WindowId.OpenSearch, WindowId.FilePick, WindowId.ListPick, WindowId.AiPick, WindowId.WorkflowSearch];
+        WindowId[] round = [WindowId.OpenSearch, WindowId.FilePick, WindowId.ListPick, WindowId.AiPick, WindowId.WorkflowSearch, WindowId.OpenWindows];
         Assert.Equal(round, WindowTable.SearchRound);
         Assert.Equal(round, KeyTable.Of(KeyId.SearchNextPlace).Scope.Windows);
         Assert.Equal(round, KeyTable.Of(KeyId.SearchPreviousPlace).Scope.Windows);
@@ -84,11 +84,15 @@ public sealed class KeysOfTheWalksTests
     public void The_round_shows_what_is_known_without_a_password_and_makes_nothing_new()
     {
         Assert.Equal(
-            [PlaceShows.Everything, PlaceShows.Everything, PlaceShows.Everything, PlaceShows.NothingEncrypted, PlaceShows.AxKitsOwn],
+            [PlaceShows.Everything, PlaceShows.Everything, PlaceShows.Everything, PlaceShows.NothingEncrypted, PlaceShows.AxKitsOwn, PlaceShows.WindowsThatAreOpen],
             WindowTable.SearchPlaces.Select(place => place.Shows));
         Assert.Empty(ShowsTooMuch(WindowTable.SearchPlaces));
         Assert.Equal([WindowId.AiPick], ShowsTooMuch([new SearchPlace(WindowId.AiPick, PlaceShows.Everything)]));
         Assert.Equal([WindowId.WorkflowSearch], ShowsTooMuch([new SearchPlace(WindowId.WorkflowSearch, PlaceShows.NothingEncrypted)]));
+
+        // The open windows are known by their titles, which may name what a protected app holds.
+        Assert.Equal([WindowId.OpenWindows], ShowsTooMuch([new SearchPlace(WindowId.OpenWindows, PlaceShows.Everything)]));
+        Assert.Contains("of a protected app's", ConnectionTable.Of(ConnectionId.OpenWindows).ComesBack, StringComparison.Ordinal);
 
         Assert.Empty(MakesInTheRound(KeyTable.Rows));
         Assert.Equal([WindowId.ListPick, WindowId.AiPick, WindowId.WorkflowSearch], MakesInTheRound([.. KeyTable.Rows.Where(row => row.Id != KeyId.SearchNothingNewInTheRound)]));
@@ -101,12 +105,12 @@ public sealed class KeysOfTheWalksTests
         {
             AppId.Ai => place.Shows != PlaceShows.NothingEncrypted,
             AppId.Workflow => place.Shows != PlaceShows.AxKitsOwn,
-            _ => false,
+            _ => place.Window == WindowId.OpenWindows && place.Shows != PlaceShows.WindowsThatAreOpen,
         }).Select(place => place.Window)];
 
     /// <summary>The windows of the round that have something new to make by their own key, where the round does not say that nothing is.</summary>
     private static List<WindowId> MakesInTheRound(IReadOnlyList<KeyRow> rows) =>
-        [.. WindowTable.SearchRound.Where(window => window is not (WindowId.OpenSearch or WindowId.FilePick)
+        [.. WindowTable.SearchRound.Where(window => window is not (WindowId.OpenSearch or WindowId.FilePick or WindowId.OpenWindows)
             && !rows.Any(row => row.State == KeyState.InTheRound && row.Scope.Windows.Contains(window)
                 && row.Chords.Contains(Chord.Control(KeyName.N)) && row.Effect == KeyEffect.Reads && row.Command is null))];
 
@@ -122,10 +126,24 @@ public sealed class KeysOfTheWalksTests
         // Said, and nothing done, where nothing fits.
         Assert.All(new[] { KeyId.SearchNothingToPass, KeyId.SearchNothingNew }, id =>
             Assert.Equal((KeyEffect.Reads, null), (KeyTable.Of(id).Effect, KeyTable.Of(id).Command)));
-        Assert.Equal([WindowId.OpenSearch, WindowId.FilePick, WindowId.ClipboardSearch], KeyTable.Of(KeyId.SearchNothingToPass).Scope.Windows);
+        Assert.Equal([WindowId.OpenSearch, WindowId.FilePick, WindowId.OpenWindows, WindowId.ClipboardSearch], KeyTable.Of(KeyId.SearchNothingToPass).Scope.Windows);
 
         Assert.Equal([WindowId.ListPick], SearchProblems([.. KeyTable.Rows.Where(row => row.Id != KeyId.ListPickNew)]));
         Assert.Equal([WindowId.ClipboardSearch], SearchProblems(Changed(KeyId.ClipboardCopy, row => row with { Chords = [Chord.Shift(KeyName.Enter)] })));
+    }
+
+    /// <summary>The maintainer, 2027-01-01: bookmarks stand in the user's own order, arranged in axFile's list of them by the keys that move a row in every list.</summary>
+    [Fact]
+    public void The_bookmarks_are_arranged_in_axFiles_list_of_them()
+    {
+        (KeyId Here, KeyId InALevel)[] pairs = [(KeyId.FileBookmarkUp, KeyId.NavigatorMoveUp), (KeyId.FileBookmarkDown, KeyId.NavigatorMoveDown)];
+        Assert.All(pairs, pair =>
+        {
+            Assert.Equal([WindowId.FilePick], KeyTable.Of(pair.Here).Scope.Windows);
+            Assert.Equal(KeyTable.Of(pair.InALevel).Chords, KeyTable.Of(pair.Here).Chords);
+            Assert.Equal(KeyTable.Of(pair.InALevel).Command, KeyTable.Of(pair.Here).Command);
+        });
+        Assert.Contains("in the order the user arranged", FileTable.Of(FileId.FilePlaces).Holds, StringComparison.Ordinal);
     }
 
     [Fact]

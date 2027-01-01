@@ -179,8 +179,18 @@ public enum Sound
     Deselected,
     Success,
     Sent,
+
+    /// <summary>A swoop up and a held note, by ear on 2026-12-20. Every sound of a charge is one of today's (AxKit.Forms/Sounds.cs).</summary>
+    Charged,
+
+    /// <summary>One swoop down.</summary>
     ChargeLost,
+
+    /// <summary>A low note, then a swoop away.</summary>
     ChargedSent,
+
+    /// <summary>Three struck notes going down, by ear on 2026-12-24.</summary>
+    ChargedClose,
     Recall,
     Form,
     List,

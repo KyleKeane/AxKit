@@ -30,13 +30,14 @@ window was walked through in words, and is heard once more on the bench before t
 
 - **The whole of it**: one window for every talk with an AI, which is Claude Code, a server the user names, or a model on
   this computer. It starts in the message field and says which AI reads the words. Enter sends. The user hears Sent, then
-  Done, then the reply. Alt+2 goes to the text. The conversations, the AIs and the MCP servers are lists in the same
-  window.
+  Done, then the reply. Ctrl+Tab goes between the field and the text. The conversations, the AIs and the MCP servers are
+  lists in the same window.
 - **Everything starts fresh**: the settings, the trusted folders, every lasting yes, the full permissions, the saved
   servers and their keys, and the local conversations that were kept. Claude Code's own conversations stay, since they
   are its files.
 - **A question from an AI** never takes the place of the message field and never moves the user. A sound is heard, and one
-  line that ends in F12. F12 goes to the question, which starts on No. One Enter answers, and Escape leaves it waiting.
+  line that ends in F12. F12 goes to the question, which starts on No. Enter twice answers, or Shift+Enter once, as in every
+  dialog with a list of answers (`docs/axKit/pieces.md`, "The two Enters"), and one Escape leaves it waiting.
   After an answer the next question opens. "Yes, always" needs a harder gesture; it is then written in that AI's entry,
   where the user can take it away.
 - **Enter in the field while something waits for an answer**, the same in every app: the first Enter is refused, with the
@@ -67,17 +68,20 @@ window was walked through in words, and is heard once more on the bench before t
   their conversations inside, one level deep, and it is moved through as every navigator is. Claude Code's conversations
   show only from folders that were opened in axAI (the assistant's). axAI opens with the folder's last conversation (the
   assistant's).
+- **A second start** of axAI opens another window. Picking a conversation that is open already goes to its window.
 - **A conversation never moves** from one AI to another (the maintainer, 2026-12-31).
 - **Clearing**: no program reaches in. The user presses Ctrl+N when Claude says it is time.
 - **Conversations that are kept**: one with a model on this computer, or on a server the user names, is encrypted if the
-  user keeps it. Those kept today are not brought over. For a kept one the user can turn on the mark "Ask for the master
+  user keeps it. Those kept today are not brought over. None is deleted for its age: how long they are kept starts
+  on "until I delete them", and the user may choose a time. For a kept one the user can turn on the mark "Ask for the master
   password before deleting" (`axVault.md`).
 
 ## From any program
 
 Ctrl+Shift+Apostrophe opens a search over the conversations of all AIs. Enter opens one. Shift+Enter opens it and passes
 on the text that was selected, as in the other lists opened from another program. The text stands in the message field as
-a quote, and the user sends it (the assistant's). Ctrl+N starts a new conversation with it. Ctrl+C only copies. The
+a quote, and the user sends it (the assistant's). Where the text is selected in a window of a protected app, axAI asks
+first, starting on No, and reads it only after the yes. Ctrl+N starts a new conversation with it. Ctrl+C only copies. The
 encrypted ones show once they are unlocked.
 
 ## The AIs, and what each may use
@@ -189,4 +193,3 @@ token stands in an environment variable.
 ## Not settled
 
 - Which small model is offered.
-- What a second start of axAI does while its window is there.

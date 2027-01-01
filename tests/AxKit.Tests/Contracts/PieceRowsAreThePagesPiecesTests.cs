@@ -132,6 +132,19 @@ public sealed partial class PieceRowsAreThePagesPiecesTests
         Assert.Single(DialogProblems([PieceTable.Dialogs[0] with { Asks = [PieceId.Menu] }]));
     }
 
+    /// <summary>The maintainer, 2027-01-01: a form says its title and first field, the others are read whole; and a form alone has check boxes and radio buttons.</summary>
+    [Fact]
+    public void A_form_says_its_first_field_as_it_opens_and_has_check_boxes_and_radio_buttons()
+    {
+        Assert.Equal(
+            [
+                (DialogKind.Information, ReadAtOpening.InFull, ChoiceShown.None),
+                (DialogKind.Question, ReadAtOpening.InFull, ChoiceShown.Answers),
+                (DialogKind.Form, ReadAtOpening.TitleAndFirstField, ChoiceShown.CheckBoxesAndRadioButtons),
+            ],
+            PieceTable.Dialogs.Select(row => (row.Id, row.Reads, row.Choices)));
+    }
+
     [Fact]
     public void Every_piece_a_key_names_is_a_row_and_its_keys_are_not_left_to_others()
     {
