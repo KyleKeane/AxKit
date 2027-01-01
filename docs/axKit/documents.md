@@ -10,6 +10,29 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
 - `commands.md`: every command and script, and which check holds which rule (its section Test).
 - An app's own `docs/<app>/SPEC.md`, `user-guide.md` and `nvda-test-plan.md`, and the `CLAUDE.md` notes beside its code. The shared window code's notes are an index, `src/AxKit.Forms/CLAUDE.md`, over one file per kind of window in `src/AxKit.Forms/notes`, which that index lists: read the file of the kind you change. The pure shared code's notes are `src/AxKit.Core/CLAUDE.md`, over `src/AxKit.Core/notes`, the same way. The notes of axChatCloud's window, `src/AxChatCloud/CLAUDE.md`, likewise point to two files in `src/AxChatCloud/notes`: a window that hides on closing (`put-away.md`), and the question flow and the message path (`message-path.md`). The notes of its pure code, `src/AxChatCloud.Core/CLAUDE.md`, point to `src/AxChatCloud.Core/notes/stream.md` for the stream and `notes/asking.md` beside it for the questions.
 
+## The canon of release 6
+
+What release 6 is, as the maintainer decided it. Every app was walked through with them in words on 2027-01-01. Every
+session, builder, writer and reader works from these, and never from memory or an older page:
+
+1. `src/AxKit.Core/Contracts`: the tables, as rows in code. Code names a row and never repeats it.
+2. `pieces.md`: what each piece does, each key in it and what is heard.
+3. `apps-of-7.md`: the apps, and the rules every app keeps.
+4. The section "In 7" of each app's `SPEC.md`: what was decided for that app.
+5. `SPEC.md` of the bundle, where it says "decided, not built", and `framework.md`.
+6. `plan.md`, "The seven steps": the order of the work.
+
+How they are read:
+
+- The rest of an app's `SPEC.md`, its user guide and its notes tell what is built today. Where they say otherwise than
+  the canon, they are right about today's app and the canon is right about what is built next.
+- Where two places of the canon disagree, nobody picks one: a builder takes the stricter, says so in its report, and the
+  coordinator asks the maintainer. The later answer of the maintainer wins, and every place is then brought to it.
+- The maintainer's own words are in the management repository (`.process`, `answers-0101.md` and the files
+  `walk-<app>-0101.md`), for the coordinator. An agent reads them only where its brief names them.
+- A new answer goes into its walk file in the same turn, then into the table and the page. What it drops is told to the
+  maintainer.
+
 ## Specifications
 
 - `SPEC.md`: the bundle. Launch, install, update, release, settings, logs and paths (AX-5), the shared pieces, the

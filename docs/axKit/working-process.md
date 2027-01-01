@@ -161,6 +161,8 @@ section in place of retyping it, and adds only what is its own:
   never on the user's desktop; never Show, Activate, SetForegroundWindow or SetActiveWindow there.
 - Never edit CHANGELOG.md, the return page or the root CLAUDE.md; never touch `..\axkit-management` or run
   `tools\item.ps1`; never commit, stash, reset or push; never start other agents; download nothing.
+- What release 6 is stands in the canon (`documents.md`, "The canon of release 6"): an agent works from it and from its
+  brief, never from memory or an older page; where two places of it disagree it takes the stricter and says so.
 - No personal data anywhere; never open `..\axkit-keys` or `approval-passphrase.md`; stop only processes it started, by
   id; exactly one final report, with every decision the brief did not make, what could not be verified, a section
   "looks wrong, not touched", and the changelog in a user's words.
@@ -252,6 +254,7 @@ ask first, putting it through the form) is words only.
 | An idea put off on purpose | `plan.md`; an app's own in the "Open questions" of its `SPEC.md` |
 | Every place open work can stand, read at once | `tools/open-work.ps1` (section 9.5) |
 | How to work with the maintainer, and lasting facts | the assistant's memory, which holds no open work |
+| What release 6 is, and which text wins | `documents.md`, "The canon of release 6" |
 | What an app does | `docs/<app>/SPEC.md` |
 | Where each document is | `documents.md` |
 | Every command and tool | `commands.md` |
