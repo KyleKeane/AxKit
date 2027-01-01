@@ -54,6 +54,7 @@
         { "what": "Changes a kept file without the owner's yes.", "heldBy": [ "G10" ] },
         { "what": "Runs a bare dotnet test.", "heldBy": [ "G13" ] },
         { "what": "Starts PowerShell through the Bash tool.", "heldBy": [ "G14" ] },
+        { "what": "Writes the register of decisions but through tools/decisions.ps1.", "heldBy": [ "G18" ] },
         { "what": "Starts the tests on the owner's desktop.", "heldBy": [ "tools/script-lint.ps1" ] },
         { "what": "Runs the pass with NVDA while the owner is at the keyboard.", "heldBy": [ "nvda-pass.ps1" ] }
       ]

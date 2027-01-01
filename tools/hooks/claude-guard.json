@@ -674,6 +674,37 @@
         { "tool": "Write", "file_path": "{temp}/axkit-work/hand-back/agent-a1.json" },
         { "tool": "Write", "file_path": "{temp}/axkit-work/units/u1-docs.json" }
       ]
+    },
+    {
+      "id": "G18",
+      "tools": ["Bash", "Monitor", "PowerShell", "Edit", "NotebookEdit", "Write"],
+      "who": "everyone",
+      "decision": "deny",
+      "paths": ["{repo}/spec/decisions.json"],
+      "shellPaths": "writes",
+      "writers": [
+        "^(set-content|sc|add-content|ac|out-file|copy-item|cp|copy|cpi|move-item|mv|move|mi|remove-item|rm|del|erase|ri|rd|rmdir|new-item|ni|rename-item|ren|rni|clear-content|clc|tee|tee-object|xcopy|robocopy|truncate)\\b",
+        "^git\\s+(checkout|restore|rm|mv|apply|am)\\b",
+        "^(sed|perl)\\b.*\\s-i",
+        "^(\\S*/)?replace\\.ps1\\b",
+        "(write|append)all(text|bytes|lines)|::(copy|move|delete|replace)\\b"
+      ],
+      "sentence": "Refused: the register of decisions is written by its tool alone, never by a direct edit. Use .\\tools\\decisions.ps1 (-Add, -Link, -Held, -Retag); an agent in a worktree writes a decision it found into its report. If the tool cannot make the edit, mend the tool or ask the maintainer.",
+      "source": "the maintainer's yes of 2027-01-01: the register of decisions is written by its tool alone, so that nothing drifts into it by a direct edit; the same yes covers general-rules.json, security-rules.json, risks.json and measurement-results.json of spec/, each once its tool can make every edit it needs",
+      "refused": [
+        { "tool": "Edit", "file_path": "{repo}/spec/decisions.json" },
+        { "tool": "Write", "file_path": "{repo}/spec/decisions.json" },
+        { "tool": "Edit", "file_path": "{repo}/.claude/worktrees/agent-a1/spec/decisions.json", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": "Set-Content spec\\decisions.json '{}'" },
+        { "tool": "Bash", "command": "cp /c/Temp/decisions.json spec/decisions.json" },
+        { "tool": "PowerShell", "command": "git checkout HEAD -- spec/decisions.json" }
+      ],
+      "passed": [
+        { "tool": "PowerShell", "command": "Get-Content spec\\decisions.json -TotalCount 5" },
+        { "tool": "PowerShell", "command": ".\\tools\\decisions.ps1 double enter" },
+        { "tool": "PowerShell", "command": ".\\tools\\decisions.ps1 -Add -EntryFile $env:TEMP\\axkit-work\\entry.json" },
+        { "tool": "Bash", "command": "git diff -- spec/decisions.json" }
+      ]
     }
   ],
   "everyday": [

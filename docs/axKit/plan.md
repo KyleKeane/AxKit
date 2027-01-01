@@ -70,7 +70,7 @@ release is made between the steps, and a release is made at the maintainer's wor
 | --- | --- | --- |
 | 1 | Freeze: the canon and the pages agree | every decision has an id in one list |
 | 2 | Contracts: the principles and nine tables as rows, the commands and screens of every app | the maintainer has approved them, and no row holds a guess |
-| 3 | The clean start: every file is new, kept or going, and what is going goes | no file is unclaimed, and nothing that goes is left |
+| 3 | The clean start: the canon consolidated, the principles held, the tools ported, and what is going goes | every decision is linked, no file is unclaimed, and nothing that goes is left |
 | 4 | The bench, then every piece, each through the loop of a piece | every piece is locked |
 | 5 | Two proving apps, axRead and then axList, each through the loop of an app | both are locked, and the tables are put right by what they taught |
 | 6 | The other apps, each through the same loop, axAI last | every app of 6 is locked, and the copy of axChatCloud is gone |
@@ -224,7 +224,29 @@ one after 6; says yes or no to a new component; says yes to the guard's row.
 
 ### Step 3, the clean start
 
-In this order:
+No code of an app or a piece is built, and no pass with NVDA is made, before this step is closed (the maintainer,
+2027-01-01). The order of the work, the same day:
+
+1. **The reaping is finished.** Every decision is a row of the register, `spec/decisions.json`, found with
+   `tools/decisions.ps1`. What is open is asked, and what two rows say against each other is settled.
+2. **The canon is consolidated.** Every decision has its home in a table and a link to it. The answer stands in the table
+   alone, never in the register. The page of an app or a piece becomes numbered rows, one statement a row. The old
+   documents are dissected until no statement of theirs is without a place.
+3. **Accountability is built in.** Four kinds of row in one chain: a decision (who, when, why), a principle or rule (what
+   always holds), a practice (what is done, with what sets it off: an event, a condition or an interval), and a check (what
+   fails when it was not done). Each names the one before it. A script lists every principle without a practice or a check,
+   and every practice and check without a principle.
+4. **The tools are ported.** Each tool of the development is read, kept or dropped, and moved into the one place of the
+   tooling. Each names the practice it serves. Specification, program and tooling refer to each other in one direction
+   alone: tooling to program to specification.
+5. **What is going is deleted**, as the list below says, once all that is worth keeping has moved.
+6. **The clean commit**, with the tag `clean-point`: the canon, the principles with their checks and the tools that work,
+   and under `src` the contract tables alone. It is where the building starts, and what the boilerplate is made from.
+
+A file of agreements is written by its tool alone, never by a direct edit: the guard refuses one (row G18, the register
+first, each of the others once its tool is ready).
+
+For the files, in this order:
 
 1. **The list of files.** Every file of the repository is on it as new, as kept with its reason (the test of the fresh
    start), or as going. A check at every push fails on a file that no line claims.
@@ -239,7 +261,8 @@ In this order:
    help inside every window with them (rule 5 of the canon). They need not keep working meanwhile. The functions of
    axCalc that axUtilities needs are put to the same test as everything else.
 
-*Closes it*: no file is unclaimed, a search for each thing that went finds nothing, and GitHub's build passes.
+*Closes it*: no file is unclaimed, a search for each thing that went finds nothing, every approved decision has its link, every
+principle has its practice and its check or is named as only written, and GitHub's build passes.
 
 From here an app of 7 is absent until its loop has built it. Where an older entry below says what an app of today does
 until it joins another, it speaks of code that this step removes. Until axHelp stands no window answers a question about

@@ -66,6 +66,7 @@ Never:
 - Changes a kept file without the owner's yes. Held by `G10`.
 - Runs a bare dotnet test. Held by `G13`.
 - Starts PowerShell through the Bash tool. Held by `G14`.
+- Writes the register of decisions but through tools/decisions.ps1. Held by `G18`.
 - Starts the tests on the owner's desktop. Held by `tools/script-lint.ps1`.
 - Runs the pass with NVDA while the owner is at the keyboard. Held by `nvda-pass.ps1`.
 
