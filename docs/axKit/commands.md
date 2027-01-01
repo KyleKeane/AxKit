@@ -708,6 +708,12 @@ made up for the occasion.
   `coverage.ps1` and `planted-faults.json` (shape, newApp, counts), and with `-StartTimes` from `start-time.ps1 -Json`
   twice (warm, then from a new folder), which is slow and wants nothing else building; `-Check` holds the file's form.
   Only appended, never rewritten.
+- `tools/files-of-6.ps1 [-For <app or piece>] [-Check]`: the list that claims every tracked file for release 6 as new,
+  kept or going (`docs/axKit/files-of-6.json`). Without a switch it prints the counts of the two parts, axKit and
+  development, then each line; `-For` prints the old files that app or piece reads as a source while it is written, and
+  the commit that holds them once they are deleted; `-Check`, one of the quick checks, fails on a file no line claims,
+  on two lines that claim one file differently, on a line that claims nothing, on a file still there after its step, and
+  on a file that goes later than step 3 without the kept tool, check or release step that runs on it.
 - `tools/first-start.ps1 [<apps>] [-Exe <AxKit.exe>] [-Passes 1|2] [-Quiet <s>] [-Limit <s>]`: every form a first
   start shows by itself, counted (docs/axKit/plan.md, phase 2, 11). Starts each app (all of `Dispatch.Apps` by
   default) on a fresh profile under `%TEMP%\axkit-work\first-start\<verb>` on a desktop of its own, with a test run's

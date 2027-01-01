@@ -280,6 +280,10 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   new piece must do, how the bench proves it, and the source at commit 4dc32b25.
 - `apps-of-7.md`: the apps of release 7 by letter, the architectural canon the maintainer confirmed on 2026-12-30,
   each with its core features and the code it comes from; axNetwork the one door to the network, axAI the one to AI.
+- `files-of-6.json`: every tracked file claimed for release 6 as new, kept with its reason, going with the step it is
+  deleted in (3, or a later one with the kept tool that runs on it) and what takes its place, or open with its
+  question; `tools\files-of-6.ps1` prints it and holds it. A new file under `src/AxKit.Core` needs its line there, in
+  the change that adds it.
 - `benchmark.json` (by hand: the three numbers of the time estimate, the six levels, the rules of a run, axKit's path
   of goals for a task of `taxonomy.json` it reaches in whole or in part, the runs of a person; `parametersConfirmed`
   and `levelsConfirmed` say whether the maintainer has confirmed them) and `docs/why/benchmark.json` with
