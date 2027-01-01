@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axKit: for developers: the apps, windows, keys, events, alerts, refusals and kinds of value of release 6 stand as tables in code, each held by its tests; nothing changes in today's apps.
 - axPass: a new database made over an existing one no longer deletes the old one first: the old one goes into its backups folder once the new one is made, and stays as it was when the making fails.
 - axClipboard, axList, axOpen, axRead, axWorkflow: five apps take their new names, the first of the apps of release 7: axStart is now axOpen, axTask axList, axAutomate axWorkflow, axClip axClipboard and axPreview axRead. Their commands, Start menu entries, folders and settings files have the new names alone; the old names and commands start nothing.
 - axKit: nothing works under an app's former name any more: axChatCloud asks once again before it starts Claude Code and for each folder you trusted, and an install stops the old background apps and removes the Start menu entries, commands and sign-in entries the old names left.

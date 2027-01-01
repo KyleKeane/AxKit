@@ -640,7 +640,7 @@
     },
     {
       "id": "contracts", "value": "longevity", "kind": "structure", "stated": "docs/axKit/apps-of-7.md rule 10; docs/axKit/plan.md, The rules of all seven, 3; docs/axKit/SPEC.md AX-6.7; CLAUDE.md rule 14; the maintainer, 2026-12-31",
-      "layers": { "tables": "none: the tables of release 6 are written as rows in step 2; what stands today is the tables the other rules name", "code": "none: the rows are written in step 2", "checks": "none: written with the rows, in step 2", "tooling": "none: the row of the guard that keeps the tables comes at the close of step 2, at the maintainer's yes" },
+      "layers": { "tables": [ "src/AxKit.Core/Contracts" ], "code": "none: no window reads the rows yet; the new pieces and apps are written on them", "tooling": "none: the row of the guard that keeps the tables comes at the close of step 2, at the maintainer's yes" },
       "release6": {
         "contract": { "apps": "itself", "keys": "itself", "commands": "itself", "permissions": "itself", "events": "itself", "settings": "itself", "files": "itself", "connections": "itself", "pieces": "itself", "words": "itself" },
         "next": [
@@ -649,7 +649,7 @@
         ],
         "enforced": [ "compiler", "test", "guard" ],
         "unheld": [
-          { "when": "now to step 2", "what": "the whole rule; RulesTreeTests, under procedure, holds only that every rule names its table", "item": "axKit: the core contracts as data tables that the code is generated from" },
+          { "when": "now to step 2", "what": "the tables not yet written as rows (permissions, settings, files, connections, commands, screens, pieces, words), and that a row changes only at the maintainer's yes", "item": "axKit: the core contracts as data tables that the code is generated from" },
           { "when": "now to step 4", "what": "that every sentence the user hears is a row of a table of words", "item": "axKit: the core contracts as data tables that the code is generated from" }
         ]
       },

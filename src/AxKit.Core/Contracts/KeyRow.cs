@@ -1,0 +1,426 @@
+namespace AxKit.Core.Contracts;
+
+/// <summary>Every meaning a key has, each one row of <see cref="KeyTable"/>, in the table's order.</summary>
+public enum KeyId
+{
+    // Any program.
+    OpenShow,
+    ClipboardShow,
+    QuickAddShow,
+    HelpShow,
+    HelpScreenshot,
+    VaultPutShow,
+    VaultPutReplace,
+    VaultPutNew,
+    AiPickOpen,
+    AiPickSend,
+    InboxShow,
+
+    // Every window.
+    CommandsList,
+    CommandsListSecond,
+    SendReport,
+    GoWaiting,
+    ReadInFull,
+    SayStatus,
+    AskToggle,
+    EndPermissions,
+    AppsList,
+    CloseWindow,
+    NextPiece,
+    PreviousPiece,
+    NextPart,
+    PreviousPart,
+    GoToPart,
+    MenuBar,
+    MenuByLetter,
+    ContextMenu,
+    Find,
+    FindNext,
+    FindPrevious,
+    LargerText,
+    SmallerText,
+    ActHere,
+    MainAction,
+    GoBack,
+
+    // Button.
+    ButtonPress,
+    ButtonPlainLetter,
+    ButtonArrows,
+    ButtonRefused,
+
+    // List.
+    ListMove,
+    ListAtAnEnd,
+    ListAcross,
+    ListFind,
+    ListFindBack,
+    ListSelect,
+    ListSelectTo,
+    ListSelectMoving,
+    ListSelectAll,
+    ListDeselectAll,
+    ListDeselectByEscape,
+
+    // List with settings.
+    SettingOnOff,
+    SettingsAllOn,
+    SettingsAllOff,
+
+    // Read-only text, and what it shares with the text of several lines.
+    TextMove,
+    TextAtAnEnd,
+    TextByLine,
+    TextByParagraph,
+    TextByScreen,
+    TextSectionStart,
+    TextSectionEnd,
+    TextSelectMoving,
+    TextSelectAll,
+    TextCopy,
+    TextSayLine,
+    TextEnter,
+    TextOtherCharacter,
+    TextNextHeading,
+    TextPreviousHeading,
+    TextNextLevel,
+    TextPreviousLevel,
+    TextNextLink,
+    TextPreviousLink,
+    TextNextList,
+    TextPreviousList,
+    TextNextItem,
+    TextPreviousItem,
+    TextNextTable,
+    TextPreviousTable,
+    TextNextQuote,
+    TextPreviousQuote,
+    TextNextParagraph,
+    TextPreviousParagraph,
+
+    // Field of one line.
+    FieldUpDown,
+    FieldEditing,
+
+    // Text of several lines.
+    LinesNewLine,
+    LinesNewLineAfter,
+    LinesNewLineAtEnd,
+    LinesCut,
+    LinesPaste,
+    LinesUndo,
+    LinesRedo,
+    LinesNoMode,
+    LinesNavigationMode,
+    FullEditorOpen,
+    FullEditorClose,
+    FullEditorLeave,
+    FullEditorNewLine,
+    EditorNextHeading,
+    EditorPreviousHeading,
+    EditorNextLevel,
+    EditorPreviousLevel,
+    EditorNextLink,
+    EditorPreviousLink,
+    EditorNextList,
+    EditorPreviousList,
+    EditorNextItem,
+    EditorPreviousItem,
+    EditorNextTable,
+    EditorPreviousTable,
+    EditorNextQuote,
+    EditorPreviousQuote,
+    EditorNextParagraph,
+    EditorPreviousParagraph,
+
+    // Menu.
+    MenuBack,
+    MenuIntoSubmenu,
+    MenuOutOfSubmenu,
+    MenuAlongTheBar,
+    MenuUnavailable,
+
+    // The terminal's screen.
+    TerminalScreenMode,
+
+    // Dialog and small box.
+    DialogButtonLetter,
+    DialogAnswer,
+    DialogFormValue,
+    DialogSend,
+    DialogValueMissing,
+    DialogBack,
+    DialogBackToAnswers,
+    DialogCancelWork,
+    SmallBoxDo,
+
+    // Queue.
+    QueueLeave,
+    QueueTooSoon,
+    QueueGraveAnswer,
+
+    // Field with a list under it.
+    FinderType,
+    FinderMove,
+    FinderEnds,
+    FinderTake,
+    FinderClose,
+    FinderNothingFound,
+
+    // The windows of one type.
+    NavigatorOpen,
+    NavigatorInto,
+    NavigatorUp,
+    NavigatorNextSection,
+    NavigatorPreviousSection,
+    NavigatorSectionStart,
+    NavigatorSectionEnd,
+    NavigatorMoveUp,
+    NavigatorMoveDown,
+    NavigatorMoveTop,
+    NavigatorMoveBottom,
+    NavigatorSectionUp,
+    NavigatorSectionDown,
+    NavigatorSectionFirst,
+    NavigatorSectionLast,
+    NavigatorFilterClear,
+    NavigatorRename,
+    NavigatorRefresh,
+    NavigatorDelete,
+    NavigatorUndo,
+    NavigatorDetails,
+    HotkeyHide,
+    EditorTab,
+    EditorFullAlready,
+    ConversationSend,
+    ConversationNewLine,
+    ConversationFieldEscape,
+    ConversationToField,
+    ConversationGoField,
+    ConversationGoText,
+    ConversationGoLatest,
+    ConversationMarkAnywhere,
+    ConversationMark,
+    ConversationExport,
+    ConversationNextOwn,
+    ConversationPreviousOwn,
+    ConversationNextReply,
+    ConversationPreviousReply,
+    ConversationNextPiece,
+    ConversationPreviousPiece,
+    ConversationNextError,
+    ConversationPreviousError,
+    ConversationNextTool,
+    ConversationPreviousTool,
+    ConversationNextQuestion,
+    ConversationPreviousQuestion,
+    ConversationNextMark,
+    ConversationPreviousMark,
+    ConversationJumpBack,
+
+    // axAI, axTerminal and axHelp.
+    ProgramInterrupt,
+    ProgramNew,
+    ProgramRestart,
+    ProgramMusic,
+    WindowDetails,
+    AiNextMode,
+    AiReadKindToEnd,
+    TerminalRecent,
+    TerminalOlder,
+    TerminalNewer,
+    TerminalSendEscape,
+    TerminalClear,
+    HelpHide,
+
+    // axEdit and axRead.
+    EditNextObject,
+    EditPreviousObject,
+    EditNextError,
+    EditPreviousError,
+    EditAdd,
+    EditValues,
+    EditMoveUp,
+    EditMoveDown,
+    EditMoveTop,
+    EditMoveBottom,
+    EditMoveIn,
+    EditMoveOut,
+    EditParentUp,
+    EditParentDown,
+    EditParentIn,
+    EditParentOut,
+    EditSave,
+    EditSaveAs,
+    EditNew,
+    EditOpen,
+    EditRedoSecond,
+    EditBold,
+    EditFormatJson,
+    DocumentGoToLine,
+    ReadEdit,
+    ReadOpen,
+    ReadReload,
+    ReadClipboardPicture,
+
+    // axFile.
+    FileRead,
+    FileReadSecond,
+    FileProperties,
+    FileCopy,
+    FileCut,
+    FilePaste,
+    FileCopyPath,
+    FileNewFolder,
+    FileNewFile,
+    FileNewWindow,
+    FileGoTo,
+    FileBookmarks,
+    FileBookmark,
+    FileDelete,
+    FilePlay,
+    FilePlayPause,
+    FilePlayForward,
+    FilePlayBack,
+    FilePlayNext,
+    FilePlayPrevious,
+    FilePlayFaster,
+    FilePlaySlower,
+
+    // axList, and what it shares with axVault and axSettings.
+    DatabaseNew,
+    DatabaseLockElsewhere,
+    RowsMoveTo,
+    RowShowInAxFile,
+    ListMoveToOther,
+    ListNewItem,
+    ListNewFromTemplate,
+    ListDone,
+    ListActions,
+    ListReviewDue,
+    ListHideDone,
+    ListAllTasks,
+    ListFindInAll,
+
+    // axOpen and axClipboard.
+    OpenStart,
+    OpenAsAdministrator,
+    OpenShowLocation,
+    OpenRefresh,
+    ClipboardPaste,
+    ClipboardCopy,
+    ClipboardRemove,
+    ClipboardClear,
+    ClipboardPause,
+    ClipboardUndo,
+
+    // axVault.
+    VaultLock,
+    VaultNewEntry,
+    VaultCopyMain,
+    VaultCopyMainSecond,
+    VaultCopySecond,
+    VaultOpenAddress,
+    VaultOpenDatabase,
+    VaultPutIn,
+    VaultPutCopy,
+    VaultPutAround,
+    VaultPutPassword,
+
+    // axWorkflow and axSettings.
+    WorkflowNew,
+    WorkflowRun,
+    WorkflowRunSecond,
+    SettingsEndProcess,
+    SettingsEndProcessSecond,
+    SettingsCopyLine,
+}
+
+/// <summary>What a key does.</summary>
+public enum KeyEffect
+{
+    /// <summary>Moves the focus, the caret or the selection, and changes nothing.</summary>
+    Moves,
+
+    /// <summary>Says something, and changes nothing.</summary>
+    Reads,
+
+    /// <summary>Changes, opens, sends or closes something.</summary>
+    Acts,
+
+    /// <summary>The edge sound or the bonk alone.</summary>
+    Nothing,
+}
+
+/// <summary>The state of a piece in which a key has its meaning.</summary>
+public enum KeyState
+{
+    /// <summary>Always.</summary>
+    Any,
+
+    /// <summary>Wherever no other row gives the key a meaning.</summary>
+    WhereNothingElse,
+
+    /// <summary>A button or a menu line that cannot be used now.</summary>
+    CannotBeUsed,
+
+    /// <summary>At the first or last row or line, and the key goes further that way.</summary>
+    AtAnEnd,
+
+    /// <summary>A list of which several rows may be selected.</summary>
+    SeveralSelectable,
+
+    /// <summary>A list with something selected.</summary>
+    SomethingSelected,
+
+    /// <summary>A text that fills its window: axEdit's, and the full editor over any other.</summary>
+    EditorText,
+
+    /// <summary>The full editor alone.</summary>
+    FullEditor,
+
+    /// <summary>The menu bar, with no menu open.</summary>
+    NoMenuOpen,
+
+    /// <summary>A dialog, on one of its answers.</summary>
+    OnAnswer,
+
+    /// <summary>A dialog, in a field of one line or in a list that is one of the form's values.</summary>
+    OnFormValue,
+
+    /// <summary>A form in which something needed is missing.</summary>
+    ValueMissing,
+
+    /// <summary>A dialog, where the user writes an answer of their own.</summary>
+    OwnWords,
+
+    /// <summary>A dialog, while something long runs.</summary>
+    LongWork,
+
+    /// <summary>The first second of a dialog that opened after another was answered.</summary>
+    FirstSecond,
+
+    /// <summary>A grave alert.</summary>
+    GraveAlert,
+
+    /// <summary>A field with a list, of which nothing was found.</summary>
+    NothingFound,
+}
+
+/// <summary>
+/// One meaning of a key. <paramref name="Chords"/> are the presses that have it, <see cref="Chord.NotDecided"/> alone
+/// where none is chosen yet; <paramref name="Scope"/> and <paramref name="State"/> say where; <paramref name="Command"/>
+/// is the id of the command it runs, null where the piece itself does it; <paramref name="UserMayChange"/> whether the
+/// user's own file of keys may give it another chord. <paramref name="InPlaceOf"/> names the row whose meaning this one
+/// takes over where both would be heard: without it the two collide (<see cref="KeyCollisions"/>).
+/// </summary>
+public sealed record KeyRow(
+    KeyId Id,
+    IReadOnlyList<Chord> Chords,
+    KeyScope Scope,
+    KeyEffect Effect,
+    string? Command = null,
+    bool UserMayChange = false,
+    KeyState State = KeyState.Any,
+    KeyId? InPlaceOf = null);

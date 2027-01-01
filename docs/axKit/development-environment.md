@@ -209,3 +209,22 @@ computers worked on in turn are not merged (the one that pushes last is the copy
 - `winget upgrade` keeps the tools current; a new .NET SDK feature band is a change to `global.json` alone
   (the workflows read it), in a commit of its own (`docs/axKit/longevity.md`, whose calendar, section 5, checks the .NET support window every
   October and moves `global.json` with every LTS of .NET). A tool's version in this page is updated when it changes the band.
+
+## 6. The kept copy of axChatCloud
+
+- **What it is**: the whole axKit as it stood at the commit 70c3665c, built once as `AxKitKept.exe`, for the
+  maintainer's daily work in axChatCloud, and for axList over the development list, while axKit is rebuilt. Every
+  window's title says "kept". It is never updated, installs nothing and needs nothing of this repository to run.
+- **What is its own**: `%APPDATA%\AxKit-kept`, `%LOCALAPPDATA%\AxKit-kept` and `%TEMP%\AxKit-kept`, the pipes
+  `AxKit-kept-mcp-`, its mutexes, its sign-in values and its taskbar ids, all from one constant, `AppPaths.Kept`. It
+  shares Claude Code's own files, `Documents\axKit` and the lists opened by path. A global key is one for the whole of
+  Windows: whichever axOpen, axClipboard, axHelp or axTemplate launcher starts first has it.
+- **Where it stands**: in `..\axkit-kept`, beside this repository, with the source's differences as `AxKit-kept.patch`
+  in the same folder. The differences never come to `main`.
+- **How it is made again**: in a worktree of 70c3665c, `git apply <AxKit-kept.patch>`, then
+  `dotnet publish src\AxKit\AxKit.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true
+  -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o <folder>`,
+  and `LICENSE`, `NOTICE.md`, `PRIVACY.md` and `THIRD-PARTY-NOTICES.md` copied into the folder; never `publish.ps1`,
+  whose installer is for `AxKit.exe`.
+- **When it goes**: when axAI, the last app of release 6, stands and the maintainer says so; then the program, its
+  three folders, the patch and this section are deleted.

@@ -1,0 +1,389 @@
+using static AxKit.Core.Contracts.Chord;
+using static AxKit.Core.Contracts.KeyName;
+
+namespace AxKit.Core.Contracts;
+
+/// <summary>
+/// The contract table of the keys (src/AxKit.Core/notes/contracts.md): every key of release 6, once. It is the default;
+/// the user's own file may give a command another key. A row changes only at the maintainer's yes.
+/// </summary>
+public static class KeyTable
+{
+    public static readonly IReadOnlyList<KeyRow> Rows =
+    [
+        // ---- Any program ----
+        new(KeyId.OpenShow, [ControlShift(Space)], KeyScope.AnyProgram(WindowId.OpenSearch), KeyEffect.Acts, "open.show", true),
+        new(KeyId.ClipboardShow, [ControlShift(Comma)], KeyScope.AnyProgram(WindowId.ClipboardSearch), KeyEffect.Acts, "clipboard.show", true),
+        new(KeyId.QuickAddShow, [ControlShift(Period)], KeyScope.AnyProgram(WindowId.ListQuickAdd), KeyEffect.Acts, "list.quick-add", true),
+        new(KeyId.HelpShow, [ControlShift(Semicolon)], KeyScope.AnyProgram(WindowId.HelpAsk), KeyEffect.Acts, "help.show", true),
+        new(KeyId.HelpScreenshot, [ControlShift(Apostrophe)], KeyScope.AnyProgram(WindowId.HelpAsk), KeyEffect.Acts, "help.screenshot", true),
+        new(KeyId.VaultPutShow, [ControlShift(RightBracket)], KeyScope.AnyProgram(WindowId.VaultPut), KeyEffect.Acts, "vault.put-show", true),
+        new(KeyId.VaultPutReplace, [ControlShift(LeftBracket)], KeyScope.AnyProgram(WindowId.VaultPut), KeyEffect.Acts, "vault.put-replace", true),
+        new(KeyId.VaultPutNew, [ControlShift(Backslash)], KeyScope.AnyProgram(WindowId.VaultPut), KeyEffect.Acts, "vault.put-new", true),
+        new(KeyId.AiPickOpen, [Chord.NotDecided], KeyScope.AnyProgram(WindowId.AiPick), KeyEffect.Acts, "ai.pick-open", true),
+        new(KeyId.AiPickSend, [Chord.NotDecided], KeyScope.AnyProgram(WindowId.AiPick), KeyEffect.Acts, "ai.pick-send", true),
+        new(KeyId.InboxShow, [Chord.NotDecided], KeyScope.AnyProgram(WindowId.InboxList), KeyEffect.Acts, "inbox.show", true),
+
+        // ---- Every window ----
+        new(KeyId.CommandsList, [Plain(F1)], KeyScope.EveryWindow, KeyEffect.Acts, "all.commands-list"),
+        new(KeyId.CommandsListSecond, [Control(Comma)], KeyScope.EveryWindow, KeyEffect.Acts, "all.commands-list", true),
+        new(KeyId.SendReport, [Plain(F4)], KeyScope.EveryWindow, KeyEffect.Acts, "all.send-report", true),
+        new(KeyId.GoWaiting, [Plain(F6)], KeyScope.EveryWindow, KeyEffect.Moves, "all.go-waiting"),
+        new(KeyId.ReadInFull, [Plain(F7)], KeyScope.EveryWindow, KeyEffect.Reads, "all.read-full", true),
+        new(KeyId.SayStatus, [Plain(F9)], KeyScope.EveryWindow, KeyEffect.Reads, "all.status", true),
+        new(KeyId.AskToggle, [Alt(F1)], KeyScope.EveryWindow, KeyEffect.Acts, "all.ask-toggle"),
+        new(KeyId.EndPermissions, [AltShift(F1)], KeyScope.EveryWindow, KeyEffect.Acts, "all.end-permissions"),
+        new(KeyId.AppsList, [Control(F1)], KeyScope.EveryWindow, KeyEffect.Acts, "all.apps", true),
+        new(KeyId.CloseWindow, [Alt(F4)], KeyScope.EveryWindow, KeyEffect.Acts, "all.exit"),
+        new(KeyId.NextPiece, [Plain(Tab)], KeyScope.EveryWindow, KeyEffect.Moves),
+        new(KeyId.PreviousPiece, [Shift(Tab)], KeyScope.EveryWindow, KeyEffect.Moves),
+        new(KeyId.NextPart, [Control(Tab)], KeyScope.EveryWindow, KeyEffect.Moves),
+        new(KeyId.PreviousPart, [ControlShift(Tab)], KeyScope.EveryWindow, KeyEffect.Moves),
+        new(KeyId.GoToPart, [Alt(Digit1), Alt(Digit2), Alt(Digit3)], KeyScope.EveryWindow, KeyEffect.Moves),
+        new(KeyId.MenuBar, [Plain(AltAlone), Plain(F10)], KeyScope.EveryWindow, KeyEffect.Moves),
+        new(KeyId.MenuByLetter, [Alt(ItsLetter)], KeyScope.EveryWindow, KeyEffect.Moves),
+        new(KeyId.ContextMenu, [Control(Period), Shift(F10), Plain(Applications)], KeyScope.EveryWindow, KeyEffect.Acts, "all.context-menu", true),
+        new(KeyId.Find, [Control(F)], KeyScope.EveryWindow, KeyEffect.Moves, "all.find", true),
+        new(KeyId.FindNext, [Plain(F3)], KeyScope.EveryWindow, KeyEffect.Moves, "all.find-next", true),
+        new(KeyId.FindPrevious, [Shift(F3)], KeyScope.EveryWindow, KeyEffect.Moves, "all.find-prev", true),
+        new(KeyId.LargerText, [Control(Plus), Control(NumberPadPlus)], KeyScope.EveryWindow, KeyEffect.Acts, "all.text-larger", true),
+        new(KeyId.SmallerText, [Control(Minus), Control(NumberPadMinus)], KeyScope.EveryWindow, KeyEffect.Acts, "all.text-smaller", true),
+        new(KeyId.ActHere, [Plain(Enter)], KeyScope.EveryWindow, KeyEffect.Acts, State: KeyState.WhereNothingElse),
+        new(KeyId.MainAction, [Control(Enter)], KeyScope.EveryWindow, KeyEffect.Acts, State: KeyState.WhereNothingElse),
+        new(KeyId.GoBack, [Plain(Escape)], KeyScope.EveryWindow, KeyEffect.Moves, State: KeyState.WhereNothingElse),
+
+        // ---- Button ----
+        new(KeyId.ButtonPress, [Plain(Enter), Plain(Space)], KeyScope.Of(PieceId.Button), KeyEffect.Acts),
+        new(KeyId.ButtonPlainLetter, [Plain(AnyLetter)], KeyScope.Of(PieceId.Button), KeyEffect.Nothing),
+        new(KeyId.ButtonArrows, [Plain(Up), Plain(Down), Plain(Left), Plain(Right)], KeyScope.Of(PieceId.Button), KeyEffect.Nothing),
+        new(KeyId.ButtonRefused, [Plain(Enter), Plain(Space)], KeyScope.Of(PieceId.Button), KeyEffect.Reads, State: KeyState.CannotBeUsed),
+
+        // ---- List ----
+        new(KeyId.ListMove, [Plain(Up), Plain(Down), Plain(Home), Plain(End), Plain(PageUp), Plain(PageDown)], KeyScope.Of(PieceId.List), KeyEffect.Moves),
+        new(KeyId.ListAtAnEnd, [Plain(Up), Plain(Down), Plain(Home), Plain(End), Plain(PageUp), Plain(PageDown)], KeyScope.Of(PieceId.List), KeyEffect.Reads, State: KeyState.AtAnEnd),
+        new(KeyId.ListAcross, [Plain(Left), Plain(Right)], KeyScope.Of(PieceId.List), KeyEffect.Nothing),
+        new(KeyId.ListFind, [Plain(AnyLetter)], KeyScope.Of(PieceId.List), KeyEffect.Moves),
+        new(KeyId.ListFindBack, [Shift(AnyLetter)], KeyScope.Of(PieceId.List), KeyEffect.Moves),
+        new(KeyId.ListSelect, [Plain(Space)], KeyScope.Of(PieceId.List), KeyEffect.Moves, "nav.select", true, KeyState.SeveralSelectable),
+        new(KeyId.ListSelectTo, [Shift(Space)], KeyScope.Of(PieceId.List), KeyEffect.Moves, "nav.select-to", true, KeyState.SeveralSelectable),
+        new(KeyId.ListSelectMoving, [Shift(Up), Shift(Down), Shift(Home), Shift(End)], KeyScope.Of(PieceId.List), KeyEffect.Moves, State: KeyState.SeveralSelectable),
+        new(KeyId.ListSelectAll, [Control(A)], KeyScope.Of(PieceId.List), KeyEffect.Moves, "nav.select-all", true, KeyState.SeveralSelectable),
+        new(KeyId.ListDeselectAll, [ControlShift(A)], KeyScope.Of(PieceId.List), KeyEffect.Moves, "nav.deselect-all", true, KeyState.SeveralSelectable),
+        new(KeyId.ListDeselectByEscape, [Plain(Escape)], KeyScope.Of(PieceId.List), KeyEffect.Moves, "nav.deselect-all", State: KeyState.SomethingSelected),
+
+        // ---- List with settings ----
+        new(KeyId.SettingOnOff, [Plain(Space)], KeyScope.Of(PieceId.ListWithSettings), KeyEffect.Acts),
+        new(KeyId.SettingsAllOn, [Control(A)], KeyScope.Of(PieceId.ListWithSettings), KeyEffect.Acts),
+        new(KeyId.SettingsAllOff, [ControlShift(A)], KeyScope.Of(PieceId.ListWithSettings), KeyEffect.Acts),
+
+        // ---- Read-only text, and what it shares with the text of several lines ----
+        new(KeyId.TextMove, [Plain(Up), Plain(Down), Plain(Left), Plain(Right), Plain(Home), Plain(End)], KeyScope.Of(PieceId.ReadOnlyText, PieceId.SeveralLines), KeyEffect.Moves),
+        new(KeyId.TextAtAnEnd, [Plain(Up), Plain(Down)], KeyScope.Of(PieceId.ReadOnlyText, PieceId.SeveralLines), KeyEffect.Nothing, State: KeyState.AtAnEnd),
+        new(KeyId.TextByLine, [Control(Up), Control(Down)], KeyScope.Of(PieceId.ReadOnlyText, PieceId.SeveralLines), KeyEffect.Moves),
+        new(KeyId.TextByParagraph, [ControlShift(Up), ControlShift(Down)], KeyScope.Of(PieceId.ReadOnlyText, PieceId.SeveralLines), KeyEffect.Moves),
+        new(KeyId.TextByScreen, [Plain(PageUp), Plain(PageDown)], KeyScope.Of(PieceId.ReadOnlyText, PieceId.SeveralLines), KeyEffect.Moves),
+        new(KeyId.TextSectionStart, [Control(PageUp)], KeyScope.Of(PieceId.ReadOnlyText, PieceId.SeveralLines), KeyEffect.Moves, "text.section-start", true),
+        new(KeyId.TextSectionEnd, [Control(PageDown)], KeyScope.Of(PieceId.ReadOnlyText, PieceId.SeveralLines), KeyEffect.Moves, "text.section-end", true),
+        new(KeyId.TextSelectMoving, [Shift(Up), Shift(Down), Shift(Left), Shift(Right), Shift(Home), Shift(End), Shift(PageUp), Shift(PageDown)], KeyScope.Of(PieceId.ReadOnlyText, PieceId.SeveralLines), KeyEffect.Moves),
+        new(KeyId.TextSelectAll, [Control(A)], KeyScope.Of(PieceId.ReadOnlyText, PieceId.SeveralLines), KeyEffect.Moves, "text.select-all", true),
+        new(KeyId.TextCopy, [Control(C)], KeyScope.Of(PieceId.ReadOnlyText, PieceId.SeveralLines), KeyEffect.Acts, "text.copy", true),
+        new(KeyId.TextSayLine, [Shift(F12)], KeyScope.Of(PieceId.ReadOnlyText, PieceId.SeveralLines), KeyEffect.Reads, "text.say-line", true),
+        new(KeyId.TextEnter, [Plain(Enter)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Nothing),
+        new(KeyId.TextOtherCharacter, [Plain(AnyCharacter)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Nothing),
+        new(KeyId.TextNextHeading, [Plain(H)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Moves, "text.jump-heading", true),
+        new(KeyId.TextPreviousHeading, [Shift(H)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Moves, "text.jump-heading", true),
+        new(KeyId.TextNextLevel, [Plain(Digit1), Plain(Digit2), Plain(Digit3), Plain(Digit4), Plain(Digit5), Plain(Digit6)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Moves, "text.jump-level", true),
+        new(KeyId.TextPreviousLevel, [Shift(Digit1), Shift(Digit2), Shift(Digit3), Shift(Digit4), Shift(Digit5), Shift(Digit6)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Moves, "text.jump-level", true),
+        new(KeyId.TextNextLink, [Plain(K)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Moves, "text.jump-link", true),
+        new(KeyId.TextPreviousLink, [Shift(K)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Moves, "text.jump-link", true),
+        new(KeyId.TextNextList, [Plain(L)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Moves, "text.jump-list", true),
+        new(KeyId.TextPreviousList, [Shift(L)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Moves, "text.jump-list", true),
+        new(KeyId.TextNextItem, [Plain(I)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Moves, "text.jump-item", true),
+        new(KeyId.TextPreviousItem, [Shift(I)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Moves, "text.jump-item", true),
+        new(KeyId.TextNextTable, [Plain(T)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Moves, "text.jump-table", true),
+        new(KeyId.TextPreviousTable, [Shift(T)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Moves, "text.jump-table", true),
+        new(KeyId.TextNextQuote, [Plain(Q)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Moves, "text.jump-quote", true),
+        new(KeyId.TextPreviousQuote, [Shift(Q)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Moves, "text.jump-quote", true),
+        new(KeyId.TextNextParagraph, [Plain(P)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Moves, "text.jump-paragraph", true),
+        new(KeyId.TextPreviousParagraph, [Shift(P)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Moves, "text.jump-paragraph", true),
+
+        // ---- Field of one line; the editing keys are Windows' own ----
+        new(KeyId.FieldUpDown, [Plain(Up), Plain(Down)], KeyScope.Of(PieceId.OneLineField), KeyEffect.Nothing),
+        new(KeyId.FieldEditing, [Control(Z), Control(Y), Control(X), Control(C), Control(V), Control(A)], KeyScope.Of(PieceId.OneLineField), KeyEffect.Acts),
+
+        // ---- Text of several lines; in navigation mode it has the letters of the read-only text ----
+        new(KeyId.LinesNewLine, [Plain(Enter)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Acts),
+        new(KeyId.LinesNewLineAfter, [Alt(Enter)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Acts, "text.new-line-after", true),
+        new(KeyId.LinesNewLineAtEnd, [AltShift(Enter)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Acts, "text.new-line-end", true),
+        new(KeyId.LinesCut, [Control(X)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Acts, "text.cut", true),
+        new(KeyId.LinesPaste, [Control(V)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Acts, "text.paste", true),
+        new(KeyId.LinesUndo, [Control(Z)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Acts, "text.undo", true),
+        new(KeyId.LinesRedo, [Control(Y)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Acts, "text.redo", true),
+        new(KeyId.LinesNoMode, [Control(Space)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Nothing),
+        new(KeyId.LinesNavigationMode, [Control(Space)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Acts, "text.nav-mode", true, KeyState.EditorText, KeyId.LinesNoMode),
+        new(KeyId.FullEditorOpen, [Plain(F11)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Acts, "text.full-editor", true),
+        new(KeyId.FullEditorClose, [Plain(F11)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Acts, "text.full-editor", true, KeyState.FullEditor),
+        new(KeyId.FullEditorLeave, [Plain(Escape)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Acts, "text.full-editor", State: KeyState.FullEditor),
+        new(KeyId.FullEditorNewLine, [Plain(Enter)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Acts, State: KeyState.FullEditor),
+        new(KeyId.EditorNextHeading, [Control(H)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Moves, "text.jump-heading", true, KeyState.EditorText),
+        new(KeyId.EditorPreviousHeading, [ControlShift(H)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Moves, "text.jump-heading", true, KeyState.EditorText),
+        new(KeyId.EditorNextLevel, [Control(Digit1), Control(Digit2), Control(Digit3), Control(Digit4), Control(Digit5), Control(Digit6)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Moves, "text.jump-level", true, KeyState.EditorText),
+        new(KeyId.EditorPreviousLevel, [ControlShift(Digit1), ControlShift(Digit2), ControlShift(Digit3), ControlShift(Digit4), ControlShift(Digit5), ControlShift(Digit6)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Moves, "text.jump-level", true, KeyState.EditorText),
+        new(KeyId.EditorNextLink, [Control(K)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Moves, "text.jump-link", true, KeyState.EditorText),
+        new(KeyId.EditorPreviousLink, [ControlShift(K)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Moves, "text.jump-link", true, KeyState.EditorText),
+        new(KeyId.EditorNextList, [Control(L)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Moves, "text.jump-list", true, KeyState.EditorText),
+        new(KeyId.EditorPreviousList, [ControlShift(L)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Moves, "text.jump-list", true, KeyState.EditorText),
+        new(KeyId.EditorNextItem, [Control(I)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Moves, "text.jump-item", true, KeyState.EditorText),
+        new(KeyId.EditorPreviousItem, [ControlShift(I)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Moves, "text.jump-item", true, KeyState.EditorText),
+        new(KeyId.EditorNextTable, [Control(T)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Moves, "text.jump-table", true, KeyState.EditorText),
+        new(KeyId.EditorPreviousTable, [ControlShift(T)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Moves, "text.jump-table", true, KeyState.EditorText),
+        new(KeyId.EditorNextQuote, [Control(Q)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Moves, "text.jump-quote", true, KeyState.EditorText),
+        new(KeyId.EditorPreviousQuote, [ControlShift(Q)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Moves, "text.jump-quote", true, KeyState.EditorText),
+        new(KeyId.EditorNextParagraph, [Control(P)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Moves, "text.jump-paragraph", true, KeyState.EditorText),
+        new(KeyId.EditorPreviousParagraph, [ControlShift(P)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Moves, "text.jump-paragraph", true, KeyState.EditorText),
+
+        // ---- Menu ----
+        new(KeyId.MenuBack, [Plain(Escape)], KeyScope.Of(PieceId.Menu), KeyEffect.Moves),
+        new(KeyId.MenuIntoSubmenu, [Plain(Right)], KeyScope.Of(PieceId.Menu), KeyEffect.Moves),
+        new(KeyId.MenuOutOfSubmenu, [Plain(Left)], KeyScope.Of(PieceId.Menu), KeyEffect.Moves),
+        new(KeyId.MenuAlongTheBar, [Plain(Left), Plain(Right)], KeyScope.Of(PieceId.Menu), KeyEffect.Moves, State: KeyState.NoMenuOpen),
+        new(KeyId.MenuUnavailable, [Plain(Enter)], KeyScope.Of(PieceId.Menu), KeyEffect.Reads, State: KeyState.CannotBeUsed),
+
+        // ---- The terminal's screen; every other key but F1 and Alt+F4 is the program's ----
+        new(KeyId.TerminalScreenMode, [Control(Space)], KeyScope.Of(PieceId.TerminalScreen), KeyEffect.Acts, "terminal.screen-read", true),
+
+        // ---- Dialog and small box ----
+        new(KeyId.DialogButtonLetter, [Alt(ItsLetter)], KeyScope.Of(PieceId.Dialog), KeyEffect.Acts, InPlaceOf: KeyId.MenuByLetter),
+        new(KeyId.DialogAnswer, [Plain(Enter)], KeyScope.Of(PieceId.Dialog), KeyEffect.Acts, State: KeyState.OnAnswer),
+        new(KeyId.DialogFormValue, [Plain(Enter)], KeyScope.Of(PieceId.Dialog), KeyEffect.Nothing, State: KeyState.OnFormValue),
+        new(KeyId.DialogSend, [Control(Enter)], KeyScope.Of(PieceId.Dialog), KeyEffect.Acts),
+        new(KeyId.DialogValueMissing, [Control(Enter)], KeyScope.Of(PieceId.Dialog), KeyEffect.Moves, State: KeyState.ValueMissing),
+        new(KeyId.DialogBack, [Plain(Escape)], KeyScope.Of(PieceId.Dialog), KeyEffect.Moves),
+        new(KeyId.DialogBackToAnswers, [Plain(Escape)], KeyScope.Of(PieceId.Dialog), KeyEffect.Moves, State: KeyState.OwnWords),
+        new(KeyId.DialogCancelWork, [Plain(Escape)], KeyScope.Of(PieceId.Dialog), KeyEffect.Acts, State: KeyState.LongWork),
+        new(KeyId.SmallBoxDo, [Plain(Enter)], KeyScope.Of(PieceId.SmallBox), KeyEffect.Acts),
+
+        // ---- Queue ----
+        new(KeyId.QueueLeave, [Plain(Escape)], KeyScope.Of(PieceId.Queue), KeyEffect.Moves, InPlaceOf: KeyId.DialogBack),
+        new(KeyId.QueueTooSoon, [Plain(Enter), Control(Enter)], KeyScope.Of(PieceId.Queue), KeyEffect.Nothing, State: KeyState.FirstSecond),
+        new(KeyId.QueueGraveAnswer, [Chord.NotDecided], KeyScope.Of(PieceId.Queue), KeyEffect.Acts, State: KeyState.GraveAlert),
+
+        // ---- Field with a list under it ----
+        new(KeyId.FinderType, [Plain(AnyCharacter)], KeyScope.Of(PieceId.FieldWithList), KeyEffect.Moves),
+        new(KeyId.FinderMove, [Plain(Up), Plain(Down), Plain(PageUp), Plain(PageDown)], KeyScope.Of(PieceId.FieldWithList), KeyEffect.Moves, InPlaceOf: KeyId.FieldUpDown),
+        new(KeyId.FinderEnds, [Control(Home), Control(End)], KeyScope.Of(PieceId.FieldWithList), KeyEffect.Moves),
+        new(KeyId.FinderTake, [Plain(Enter)], KeyScope.Of(PieceId.FieldWithList), KeyEffect.Acts),
+        new(KeyId.FinderClose, [Plain(Escape)], KeyScope.Of(PieceId.FieldWithList), KeyEffect.Moves),
+        new(KeyId.FinderNothingFound, [Plain(Enter)], KeyScope.Of(PieceId.FieldWithList), KeyEffect.Reads, State: KeyState.NothingFound),
+
+        // ---- Navigators ----
+        new(KeyId.NavigatorOpen, [Plain(Enter)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.open"),
+        new(KeyId.NavigatorInto, [Plain(Right)], KeyScope.Of(WindowType.Navigator), KeyEffect.Moves, "nav.into", true, InPlaceOf: KeyId.ListAcross),
+        new(KeyId.NavigatorUp, [Plain(Left), Plain(Backspace)], KeyScope.Of(WindowType.Navigator), KeyEffect.Moves, "nav.up", true, InPlaceOf: KeyId.ListAcross),
+        new(KeyId.NavigatorNextSection, [ControlShift(Down)], KeyScope.Of(WindowType.Navigator), KeyEffect.Moves, "nav.next-section", true),
+        new(KeyId.NavigatorPreviousSection, [ControlShift(Up)], KeyScope.Of(WindowType.Navigator), KeyEffect.Moves, "nav.prev-section", true),
+        new(KeyId.NavigatorSectionStart, [Control(PageUp)], KeyScope.Of(WindowType.Navigator), KeyEffect.Moves, "nav.section-start", true),
+        new(KeyId.NavigatorSectionEnd, [Control(PageDown)], KeyScope.Of(WindowType.Navigator), KeyEffect.Moves, "nav.section-end", true),
+        new(KeyId.NavigatorMoveUp, [Alt(Up)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.move-up", true),
+        new(KeyId.NavigatorMoveDown, [Alt(Down)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.move-down", true),
+        new(KeyId.NavigatorMoveTop, [Alt(PageUp)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.move-top", true),
+        new(KeyId.NavigatorMoveBottom, [Alt(PageDown)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.move-bottom", true),
+        new(KeyId.NavigatorSectionUp, [AltShift(Up)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.section-up", true),
+        new(KeyId.NavigatorSectionDown, [AltShift(Down)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.section-down", true),
+        new(KeyId.NavigatorSectionFirst, [AltShift(PageUp)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.section-first", true),
+        new(KeyId.NavigatorSectionLast, [AltShift(PageDown)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.section-last", true),
+        new(KeyId.NavigatorFilterClear, [Control(Delete)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.filter-clear", true),
+        new(KeyId.NavigatorRename, [Plain(F2)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.rename", true),
+        new(KeyId.NavigatorRefresh, [Plain(F5)], KeyScope.Of(WindowType.Navigator), KeyEffect.Reads, "nav.refresh", true),
+        new(KeyId.NavigatorDelete, [Plain(Delete)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.archive", true),
+        new(KeyId.NavigatorUndo, [Control(Z)], KeyScope.Of(WindowType.Navigator), KeyEffect.Acts, "nav.undo", true),
+        new(KeyId.NavigatorDetails, [Plain(F8)], KeyScope.Of(WindowType.Navigator), KeyEffect.Reads, "all.details", true),
+
+        // ---- Hotkey windows and editors ----
+        new(KeyId.HotkeyHide, [Plain(Escape)], KeyScope.Of(WindowType.Hotkey), KeyEffect.Acts, "hot.hide", InPlaceOf: KeyId.FinderClose),
+        new(KeyId.EditorTab, [Plain(Tab)], KeyScope.Of(WindowType.Editor, PieceId.SeveralLines), KeyEffect.Acts, InPlaceOf: KeyId.NextPiece),
+        new(KeyId.EditorFullAlready, [Plain(F11)], KeyScope.Of(WindowType.Editor), KeyEffect.Nothing, InPlaceOf: KeyId.FullEditorOpen),
+
+        // ---- Conversations ----
+        new(KeyId.ConversationSend, [Plain(Enter)], KeyScope.Of(WindowType.Conversation, PieceId.SeveralLines), KeyEffect.Acts, "conv.send", InPlaceOf: KeyId.LinesNewLine),
+        new(KeyId.ConversationNewLine, [Shift(Enter)], KeyScope.Of(WindowType.Conversation, PieceId.SeveralLines), KeyEffect.Acts, "conv.new-line", true),
+        new(KeyId.ConversationFieldEscape, [Plain(Escape)], KeyScope.Of(WindowType.Conversation, PieceId.SeveralLines), KeyEffect.Nothing),
+        new(KeyId.ConversationToField, [Plain(Escape)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.go-field"),
+        new(KeyId.ConversationGoField, [Alt(Digit1)], KeyScope.Of(WindowType.Conversation), KeyEffect.Moves, "conv.go-field", true, InPlaceOf: KeyId.GoToPart),
+        new(KeyId.ConversationGoText, [Alt(Digit2)], KeyScope.Of(WindowType.Conversation), KeyEffect.Moves, "conv.go-text", true, InPlaceOf: KeyId.GoToPart),
+        new(KeyId.ConversationGoLatest, [Alt(Digit3)], KeyScope.Of(WindowType.Conversation), KeyEffect.Moves, "conv.go-latest", true, InPlaceOf: KeyId.GoToPart),
+        new(KeyId.ConversationMarkAnywhere, [Control(K)], KeyScope.Of(WindowType.Conversation), KeyEffect.Acts, "conv.mark", true),
+        new(KeyId.ConversationMark, [Plain(M)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Acts, "conv.mark", true),
+        new(KeyId.ConversationExport, [Control(S)], KeyScope.Of(WindowType.Conversation), KeyEffect.Acts, "conv.export", true),
+        new(KeyId.ConversationNextOwn, [Plain(Y)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-own", true),
+        new(KeyId.ConversationPreviousOwn, [Shift(Y)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-own", true),
+        new(KeyId.ConversationNextReply, [Plain(R)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-reply", true),
+        new(KeyId.ConversationPreviousReply, [Shift(R)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-reply", true),
+        new(KeyId.ConversationNextPiece, [Plain(C)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-piece", true),
+        new(KeyId.ConversationPreviousPiece, [Shift(C)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-piece", true),
+        new(KeyId.ConversationNextError, [Plain(E)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-error", true),
+        new(KeyId.ConversationPreviousError, [Shift(E)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-error", true),
+        new(KeyId.ConversationNextTool, [Plain(W)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-tool", true),
+        new(KeyId.ConversationPreviousTool, [Shift(W)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-tool", true),
+        new(KeyId.ConversationNextQuestion, [Plain(A)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-question", true),
+        new(KeyId.ConversationPreviousQuestion, [Shift(A)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-question", true),
+        new(KeyId.ConversationNextMark, [Plain(B)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-bookmark", true),
+        new(KeyId.ConversationPreviousMark, [Shift(B)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-bookmark", true),
+        new(KeyId.ConversationJumpBack, [Plain(Backspace)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.jump-back", true),
+
+        // ---- axAI, axTerminal and axHelp ----
+        new(KeyId.ProgramInterrupt, [Control(I)], KeyScope.OfWindows(WindowId.AiChat, WindowId.TerminalMain), KeyEffect.Acts, "conv.interrupt", true),
+        new(KeyId.ProgramNew, [Control(N)], KeyScope.OfWindows(WindowId.AiChat, WindowId.TerminalMain), KeyEffect.Acts, "conv.new", true),
+        new(KeyId.ProgramRestart, [ControlShift(R)], KeyScope.OfWindows(WindowId.AiChat, WindowId.TerminalMain), KeyEffect.Acts, "conv.restart", true),
+        new(KeyId.ProgramMusic, [Control(M)], KeyScope.OfWindows(WindowId.AiChat, WindowId.TerminalMain), KeyEffect.Acts, "bundle.working-music", true),
+        new(KeyId.WindowDetails, [Plain(F8)], KeyScope.OfWindows(WindowId.AiChat, WindowId.TerminalMain, WindowId.ReadViewer, WindowId.OpenSearch), KeyEffect.Reads, "all.details", true),
+        new(KeyId.AiNextMode, [Control(P)], KeyScope.Of(WindowId.AiChat), KeyEffect.Acts, "ai.mode-next", true),
+
+        // Control+Alt with the letter today, which Magnifier, NVDA and AltGr take.
+        new(KeyId.AiReadKindToEnd, [Chord.NotDecided], KeyScope.Of(WindowId.AiChat), KeyEffect.Reads, "ai.read-kind", true),
+        new(KeyId.TerminalRecent, [Alt(Down)], KeyScope.Of(WindowId.TerminalMain, PieceId.SeveralLines), KeyEffect.Acts, "terminal.recent", true),
+        new(KeyId.TerminalOlder, [Control(Up)], KeyScope.Of(WindowId.TerminalMain, PieceId.SeveralLines), KeyEffect.Acts, "terminal.older", true, InPlaceOf: KeyId.TextByLine),
+        new(KeyId.TerminalNewer, [Control(Down)], KeyScope.Of(WindowId.TerminalMain, PieceId.SeveralLines), KeyEffect.Acts, "terminal.newer", true, InPlaceOf: KeyId.TextByLine),
+        new(KeyId.TerminalSendEscape, [Shift(Escape)], KeyScope.Of(WindowId.TerminalMain), KeyEffect.Acts, "terminal.send-escape", true),
+        new(KeyId.TerminalClear, [ControlShift(Delete)], KeyScope.Of(WindowId.TerminalMain), KeyEffect.Acts, "terminal.clear", true),
+        new(KeyId.HelpHide, [Plain(Escape)], KeyScope.Of(WindowId.HelpAsk, PieceId.SeveralLines), KeyEffect.Acts, "hot.hide", InPlaceOf: KeyId.ConversationFieldEscape),
+
+        // ---- axEdit and axRead ----
+        new(KeyId.EditNextObject, [Control(J)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Moves, "edit.jump-object", true),
+        new(KeyId.EditPreviousObject, [ControlShift(J)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Moves, "edit.jump-object", true),
+        new(KeyId.EditNextError, [Control(E)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Moves, "edit.jump-error", true),
+        new(KeyId.EditPreviousError, [ControlShift(E)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Moves, "edit.jump-error", true),
+        new(KeyId.EditAdd, [Control(Enter)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.add"),
+        new(KeyId.EditValues, [Control(D)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.values", true),
+        new(KeyId.EditMoveUp, [Alt(Up)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.move-up", true),
+        new(KeyId.EditMoveDown, [Alt(Down)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.move-down", true),
+        new(KeyId.EditMoveTop, [Alt(PageUp)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.move-top", true),
+        new(KeyId.EditMoveBottom, [Alt(PageDown)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.move-bottom", true),
+        new(KeyId.EditMoveIn, [Alt(Right)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.move-in", true),
+        new(KeyId.EditMoveOut, [Alt(Left)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.move-out", true),
+        new(KeyId.EditParentUp, [AltShift(Up)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.parent-up", true),
+        new(KeyId.EditParentDown, [AltShift(Down)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.parent-down", true),
+        new(KeyId.EditParentIn, [AltShift(Right)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.parent-in", true),
+        new(KeyId.EditParentOut, [AltShift(Left)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.parent-out", true),
+        new(KeyId.EditSave, [Control(S)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.save", true),
+        new(KeyId.EditSaveAs, [ControlShift(S)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.save-as", true),
+        new(KeyId.EditNew, [Control(N)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.new", true),
+        new(KeyId.EditOpen, [Control(O)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.open", true),
+        new(KeyId.EditRedoSecond, [ControlShift(Z)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "text.redo", true),
+        new(KeyId.EditBold, [Control(B)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.bold", true),
+        new(KeyId.EditFormatJson, [Control(R)], KeyScope.Of(WindowId.EditEditor), KeyEffect.Acts, "edit.format-json", true),
+        new(KeyId.DocumentGoToLine, [Plain(F12)], KeyScope.OfWindows(WindowId.EditEditor, WindowId.ReadViewer), KeyEffect.Moves, "text.go-line", true),
+        new(KeyId.ReadEdit, [Control(E)], KeyScope.Of(WindowId.ReadViewer), KeyEffect.Acts, "read.edit", true),
+        new(KeyId.ReadOpen, [Control(O)], KeyScope.Of(WindowId.ReadViewer), KeyEffect.Acts, "read.open", true),
+        new(KeyId.ReadReload, [Plain(F5)], KeyScope.Of(WindowId.ReadViewer), KeyEffect.Reads, "read.reload", true),
+        new(KeyId.ReadClipboardPicture, [ControlShift(V)], KeyScope.Of(WindowId.ReadViewer), KeyEffect.Acts, "read.clipboard-picture", true),
+
+        // ---- axFile; the playing keys are chosen at its walk ----
+        new(KeyId.FileRead, [Shift(Enter)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.read", true),
+        new(KeyId.FileReadSecond, [Control(Enter)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.read"),
+        new(KeyId.FileProperties, [Alt(Enter)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.properties", true),
+        new(KeyId.FileCopy, [Control(C)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.copy", true),
+        new(KeyId.FileCut, [Control(X)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.cut", true),
+        new(KeyId.FilePaste, [Control(V)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.paste", true),
+        new(KeyId.FileCopyPath, [ControlShift(C)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.copy-path", true),
+        new(KeyId.FileNewFolder, [ControlShift(N)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.new-folder", true),
+        new(KeyId.FileNewFile, [Control(T)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.new-file", true),
+        new(KeyId.FileNewWindow, [Control(N)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.new-window", true),
+        new(KeyId.FileGoTo, [Alt(D), Plain(F12), Control(O)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Moves, "file.go-to", true),
+        new(KeyId.FileBookmarks, [Control(B)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Moves, "file.bookmarks", true),
+        new(KeyId.FileBookmark, [Control(Space)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.bookmark", true),
+        new(KeyId.FileDelete, [Plain(Delete)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.delete", true, InPlaceOf: KeyId.NavigatorDelete),
+        new(KeyId.FilePlay, [Chord.NotDecided], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.play", true),
+        new(KeyId.FilePlayPause, [Chord.NotDecided], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.play-pause", true),
+        new(KeyId.FilePlayForward, [Chord.NotDecided], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.play-forward", true),
+        new(KeyId.FilePlayBack, [Chord.NotDecided], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.play-back", true),
+        new(KeyId.FilePlayNext, [Chord.NotDecided], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.play-next", true),
+        new(KeyId.FilePlayPrevious, [Chord.NotDecided], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.play-previous", true),
+        new(KeyId.FilePlayFaster, [Chord.NotDecided], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.play-faster", true),
+        new(KeyId.FilePlaySlower, [Chord.NotDecided], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.play-slower", true),
+
+        // ---- axList, and what it shares with axVault and axSettings ----
+        new(KeyId.DatabaseNew, [ControlShift(N)], KeyScope.OfWindows(WindowId.ListLists, WindowId.VaultMain), KeyEffect.Acts, "db.new", true),
+
+        // Control+L is proposed for these four; axVault's alone is approved.
+        new(KeyId.DatabaseLockElsewhere, [Chord.NotDecided], KeyScope.OfWindows(WindowId.AiChat, WindowId.ListLists, WindowId.SettingsMain, WindowId.WorkflowMain), KeyEffect.Acts, "db.lock", true),
+        new(KeyId.RowsMoveTo, [Control(M)], KeyScope.OfWindows(WindowId.ListLists, WindowId.VaultMain), KeyEffect.Acts, "nav.move-to", true),
+        new(KeyId.RowShowInAxFile, [Control(E)], KeyScope.OfWindows(WindowId.ListLists, WindowId.SettingsMain), KeyEffect.Acts, "all.show-in-axfile", true),
+        new(KeyId.ListMoveToOther, [ControlShift(M)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "nav.move-to-other", true),
+        new(KeyId.ListNewItem, [Control(N)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "list.new-item", true),
+        new(KeyId.ListNewFromTemplate, [ControlShift(T)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "db.new", true),
+        new(KeyId.ListDone, [Control(Enter)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "list.done"),
+        new(KeyId.ListActions,
+            [
+                Control(Digit1), Control(Digit2), Control(Digit3), Control(Digit4), Control(Digit5), Control(Digit6), Control(Digit7), Control(Digit8), Control(Digit9),
+                ControlShift(Digit1), ControlShift(Digit2), ControlShift(Digit3), ControlShift(Digit4), ControlShift(Digit5), ControlShift(Digit6), ControlShift(Digit7), ControlShift(Digit8), ControlShift(Digit9),
+            ],
+            KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "list.action", true),
+        new(KeyId.ListReviewDue, [Control(D)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "list.review-due", true),
+        new(KeyId.ListHideDone, [Control(H)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "list.hide-done", true),
+        new(KeyId.ListAllTasks, [Alt(Digit0)], KeyScope.Of(WindowId.ListLists), KeyEffect.Moves, "list.all-tasks", true),
+        new(KeyId.ListFindInAll, [ControlShift(F)], KeyScope.Of(WindowId.ListLists), KeyEffect.Moves, "nav.find-in-all", true),
+
+        // ---- axOpen and axClipboard ----
+        new(KeyId.OpenStart, [Plain(Enter)], KeyScope.Of(WindowId.OpenSearch), KeyEffect.Acts, "open.start", InPlaceOf: KeyId.FinderTake),
+        new(KeyId.OpenAsAdministrator, [ControlShift(Enter)], KeyScope.Of(WindowId.OpenSearch), KeyEffect.Acts, "open.as-admin", true),
+        new(KeyId.OpenShowLocation, [Control(O)], KeyScope.Of(WindowId.OpenSearch), KeyEffect.Acts, "all.show-in-axfile", true),
+        new(KeyId.OpenRefresh, [Plain(F5)], KeyScope.Of(WindowId.OpenSearch), KeyEffect.Reads, "open.refresh", true),
+        new(KeyId.ClipboardPaste, [Plain(Enter)], KeyScope.Of(WindowId.ClipboardSearch), KeyEffect.Acts, "clipboard.paste", InPlaceOf: KeyId.FinderTake),
+        new(KeyId.ClipboardCopy, [Shift(Enter)], KeyScope.Of(WindowId.ClipboardSearch), KeyEffect.Acts, "clipboard.copy", true),
+        new(KeyId.ClipboardRemove, [Plain(Delete)], KeyScope.Of(WindowId.ClipboardSearch), KeyEffect.Acts, "clipboard.remove", true),
+        new(KeyId.ClipboardClear, [ControlShift(Delete)], KeyScope.Of(WindowId.ClipboardSearch), KeyEffect.Acts, "clipboard.clear", true),
+        new(KeyId.ClipboardPause, [Control(P)], KeyScope.Of(WindowId.ClipboardSearch), KeyEffect.Acts, "clipboard.pause", true),
+        new(KeyId.ClipboardUndo, [Control(Z)], KeyScope.Of(WindowId.ClipboardSearch), KeyEffect.Acts, "nav.undo", true, InPlaceOf: KeyId.FieldEditing),
+
+        // ---- axVault; the lock wins over the jump to a list, in the full editor too ----
+        new(KeyId.VaultLock, [Control(L)], KeyScope.Of(WindowId.VaultMain), KeyEffect.Acts, "db.lock", true, InPlaceOf: KeyId.EditorNextList),
+        new(KeyId.VaultNewEntry, [Control(N)], KeyScope.Of(WindowId.VaultMain), KeyEffect.Acts, "vault.new-entry", true),
+        new(KeyId.VaultCopyMain, [Control(Enter)], KeyScope.Of(WindowId.VaultMain), KeyEffect.Acts, "vault.copy-main"),
+        new(KeyId.VaultCopyMainSecond, [Control(C)], KeyScope.Of(WindowId.VaultMain), KeyEffect.Acts, "vault.copy-main", true),
+        new(KeyId.VaultCopySecond, [Control(B)], KeyScope.Of(WindowId.VaultMain), KeyEffect.Acts, "vault.copy-second", true),
+        new(KeyId.VaultOpenAddress, [Control(U)], KeyScope.Of(WindowId.VaultMain), KeyEffect.Acts, "vault.open-url", true),
+        new(KeyId.VaultOpenDatabase, [Control(O)], KeyScope.Of(WindowId.VaultMain), KeyEffect.Acts, "db.add-elsewhere", true),
+        new(KeyId.VaultPutIn, [Plain(Enter)], KeyScope.Of(WindowId.VaultPut), KeyEffect.Acts, "vault.put-in", InPlaceOf: KeyId.FinderTake),
+        new(KeyId.VaultPutCopy, [Shift(Enter)], KeyScope.Of(WindowId.VaultPut), KeyEffect.Acts, "vault.put-copy", true),
+        new(KeyId.VaultPutAround, [Control(Enter)], KeyScope.Of(WindowId.VaultPut), KeyEffect.Acts, "vault.put-around"),
+        new(KeyId.VaultPutPassword, [ControlShift(Enter)], KeyScope.Of(WindowId.VaultPut), KeyEffect.Acts, "vault.put-password", true),
+
+        // ---- axWorkflow and axSettings ----
+        new(KeyId.WorkflowNew, [Control(N)], KeyScope.Of(WindowId.WorkflowMain), KeyEffect.Acts, "workflow.new", true),
+        new(KeyId.WorkflowRun, [Control(R)], KeyScope.Of(WindowId.WorkflowMain), KeyEffect.Acts, "workflow.run", true),
+        new(KeyId.WorkflowRunSecond, [Control(Enter)], KeyScope.Of(WindowId.WorkflowMain), KeyEffect.Acts, "workflow.run"),
+        new(KeyId.SettingsEndProcess, [Plain(Delete)], KeyScope.Of(WindowId.SettingsMain), KeyEffect.Acts, "settings.end-process", true, InPlaceOf: KeyId.NavigatorDelete),
+        new(KeyId.SettingsEndProcessSecond, [Control(Enter)], KeyScope.Of(WindowId.SettingsMain), KeyEffect.Acts, "settings.end-process"),
+        new(KeyId.SettingsCopyLine, [Control(C)], KeyScope.Of(WindowId.SettingsMain), KeyEffect.Acts, "settings.copy-line", true),
+    ];
+
+    /// <summary>
+    /// The chords the user's own file never changes, since safety or finding the way out rests on them
+    /// (docs/axKit/pieces.md, "The keys can be changed by the user"). The gesture of a grave alert is the last of them,
+    /// <see cref="KeyId.QueueGraveAnswer"/>, which has no chord yet.
+    /// </summary>
+    public static readonly IReadOnlyList<Chord> NeverTheUsers =
+    [
+        Plain(Enter), Control(Enter), Plain(Escape), Plain(Tab), Plain(F1), Plain(F6), Alt(F1), AltShift(F1), Alt(F4),
+    ];
+
+    /// <summary>The row of a key.</summary>
+    public static KeyRow Of(KeyId id) => Rows.Single(row => row.Id == id);
+
+    /// <summary>The table as a page of Markdown.</summary>
+    public static string Page() => TablePage.Of(
+        "The keys of release 6",
+        ["Key", "Heard in", "State", "Meaning", "Command", "Effect", "The user may change it", "In place of"],
+        Rows.Select(row => (IReadOnlyList<string>)
+        [
+            string.Join(", ", row.Chords.Select(chord => chord.Words)),
+            row.Scope.Words,
+            TablePage.Words(row.State),
+            TablePage.Words(row.Id),
+            row.Command ?? "the piece's own",
+            TablePage.Words(row.Effect),
+            row.UserMayChange ? "yes" : "no",
+            row.InPlaceOf is { } other ? TablePage.Words(other) : "-",
+        ]));
+}
