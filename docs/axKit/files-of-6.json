@@ -11,6 +11,8 @@
   "lines": [
 
     { "part": "axKit", "fate": "new", "paths": ["docs/axKit/pieces.md", "docs/axKit/pieces-measured.md", "docs/axKit/apps-of-7.md"] },
+    { "part": "development", "fate": "new", "paths": ["docs/axKit/boilerplate-repository.md", "docs/axKit/standalone-axchatcloud.md"],
+      "then": "step 7: each goes once what it describes is made" },
     { "part": "axKit", "fate": "new", "paths": ["src/AxKit.Core/Contracts/", "tests/AxKit.Tests/Contracts/"] },
     { "part": "development", "fate": "new", "paths": ["docs/axKit/files-of-6.json", "docs/axKit/files-read.json", "tools/files-of-6.ps1", "tests/AxKit.Tests/FilesOf6ScriptTests.cs"],
       "then": "step 7: goes when no line is going or open, since nothing is left to sort" },

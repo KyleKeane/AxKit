@@ -289,6 +289,10 @@ How they are read:
 - `reports-setup.md`: the reports repository, the reporter token and the release secret; the
   maintainer's key for the sealed reports, its backup in the private `KyleKeane/AxKit-keys`, and how reports are read
   (`tools/ReportKey`).
+- `boilerplate-repository.md` and `standalone-axchatcloud.md`: two pages for a Claude that is asked for it at some
+  later time, and for nobody before: how to go back to the clean point (the commit that closes step 3) and make a public
+  boilerplate repository for any .NET project out of it; and how to make a small program of its own out of the
+  axChatCloud of commit 70c3665c. Nothing of either is done here.
 - `development-environment.md`: every tool of the development computer and how to set a new one up; the four
   folders side by side; where the keys and their backups are (section 2: the release key and the reports key, both
   backed up in `..\axkit-keys`); the three steps of a new or a second computer (section 4), whose check is `tools/new-computer.ps1 -Check`. The release key's commands:
