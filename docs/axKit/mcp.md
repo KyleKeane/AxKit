@@ -1502,11 +1502,12 @@ asked.
   door starts closed today (SR-1). While a window's Ask is off, every request to it is refused with no alert, the
   answer saying only that the window takes no requests, and `axkit_windows` does not list it (as a closed door is left
   out today, MC-6.2). No call through these doors turns Ask on or asks for it: the one request a window with Ask
-  off still takes, a proved axHelp's request that the user turn Ask on, which he answers in
-  a grave alert, comes through no door of axKit Tools (AX-11.18). While Ask is on, a request past the other
-  permissions raises the alert in its window (AX-11.19):
-  four answers for that one command, a yes for the session never a whole permission, but that a yes for the session
-  to a send covers every later send in that window, which the alert says in plain words. The alert starts on a deny
+  off still takes, a proved axHelp's request to be let in, which starts on a deny like every permission request (the
+  maintainer, 2027-01-01), comes through no door of axKit Tools (AX-11.18). While Ask is on, a request past the other
+  permissions raises the alert in its window (AX-11.19): the answers of every permission request for that one command,
+  a yes for the session never a whole permission, but that a yes for the session or for a time to a send covers every
+  later send in that window, which the alert says in plain words and which is given by the grave alert alone (the
+  maintainer, 2027-01-01). The alert starts on a deny
   and keeps the guards of MC-7.3's question (AX-11.19). The acts of the most dangerous class, a closed list, raise
   a grave alert, which starts on allow and is answered, to allow or to deny, only by a gesture of its own; a plain
   Enter, Ctrl+Enter, one Shift+Enter and a number answer nothing there, a plain Enter says which key allows, and
@@ -1544,7 +1545,7 @@ asked.
 - MC-12.9 **One table of tools, and two grants** (decided 2026-12-31, not built; rules 8 and 9 of `apps-of-7.md`).
   Every MCP tool, axKit's own and any other, is one row of the same shape: its name, what it says it does, the values
   it takes, its permission, what it runs. axKit Tools are the locked exemplar: their rows can be read and never
-  edited. axUtilities' functions are rows as well, each with values in and one value out and no permission to act,
+  edited. The utilities of axUtilities are rows as well, each with values in and one value out and no permission to act,
   since a utility touches no file, window, program, network or AI, and an AI that calls one gains no power by it. Each
   is off until the user turns it on in axAI, and off again when it changes. An AI started in axKit needs both grants:
   axAI says which AI has which tools, the window says what any program may do in it, and the stricter wins. An AI
@@ -1557,3 +1558,31 @@ asked.
   workflows the user has offered to AI, one row a workflow, run by name, and reads and changes none. A workflow is
   offered by a switch that is off at first. An AI may hand in a workflow only as a draft. A workflow it runs stays
   inside the permissions of the windows it acts in, so the AI gains no power by it.
+- MC-12.12 **What the form of a permission says** (the assistant's, from today's agreement). Any program that runs
+  under this Windows account gets what is given, an AI assistant and any other, and none is asked about one by one;
+  axKit speaks for its own door alone, not for other ways a program may watch the screen; and what an AI assistant
+  does with what it reads is under its maker's terms, and it may send it to its maker's service.
+- MC-12.13 **Run without asking** (the maintainer, 2026-12-15): a program runs without a question only the commands of
+  one closed list, `docs/axKit/unasked-commands.json`, which a test holds.
+- MC-12.14 **A message that waits** (the maintainer, 2026-12-21): a program that reads the state of an ordinary
+  conversation window learns that a message of the user's waits to be sent: the kind of what waits, never its text. A
+  protected app gives nothing, axAI among them.
+- MC-12.15 **A program that gives no name** is named once, as "an AI assistant that gave no name" (the maintainer,
+  2026-12-08).
+- MC-12.16 **A line another process hands to a window to be said** is marked as coming from axKit Tools by the window
+  that receives it, always, and never by the sender (the assistant's).
+- MC-12.17 **The connector starts an app itself** only where no window of axKit is open; else an open window starts
+  it. It starts the app through the shell, never a protected app, never after a window refused and never twice (the
+  assistant's).
+- MC-12.18 **The sizes and times of a call** (the assistant's; each number is a row of NumberTable).
+  - What a window said: the last 50 announcements are kept for a program to read, each with its time, and only from
+    the first call answered while the access is on (AnnouncementsKept).
+  - One read gives at most 5000 rows of a list, with the whole count beside them, and at most 1,000,000 characters of
+    a text, with a mark that it was cut (RowsInOneRead, CharactersInOneRead). Of a field without the focus it gives
+    the name and the caret's line.
+  - The answer to a command listens up to 2.5 seconds for what the window says and ends after 0.7 seconds of quiet
+    (OutcomeListenSeconds, OutcomeQuietSeconds). A request to an app may take 20 seconds in all, under the 25 the
+    connector waits (RequestSeconds, ConnectorWaitSeconds). A request that waits on the user's answer has no timer.
+- MC-12.19 **No fault leaves the thread that serves a window's pipe** (the assistant's): the pipe is made again after
+  a growing pause, 2 seconds at most; after more than 20 failures in a row the window serves no pipe any more, and the
+  window itself goes on (PipeRetryPauseSeconds, PipeFailuresInARow).
