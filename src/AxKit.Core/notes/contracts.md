@@ -52,6 +52,8 @@ untouched. A row changes only at the maintainer's yes.
   `WidestYes` is the most a kind offers; the answers of one question are made by `PermissionTable.AnswersTo`, and
   `AlertTable.IsGrave` says which of them the grave gesture alone gives, in an ordinary question too (`GraveAnswer`).
 - `RefusalTable`: the eighteen reasons a program's request does not run, each with what the program is told.
+- `NumberTable`: the eighty-four limits, waits, counts and sizes, each with its unit, where it is used and who chose it. A
+  number in the code of a piece or an app is a row here and is named, never written again.
 - `ValueTable`: the fifteen kinds of value a row, a form or a setting shows, and how each is said.
 
 In these four an undecided cell is null or `NotDecided`, and their tests list each of them by name.

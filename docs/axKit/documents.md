@@ -15,7 +15,8 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
 What release 6 is, as the maintainer decided it. Every app was walked through with them in words on 2027-01-01. Every
 session, builder, writer and reader works from these, and never from memory or an older page:
 
-1. `src/AxKit.Core/Contracts`: the tables, as rows in code. Code names a row and never repeats it.
+1. `src/AxKit.Core/Contracts`: the tables, as rows in code. Code names a row and never repeats it. Limits, waiting
+   times and sizes are rows of `NumberTable`.
 2. `pieces.md`: what each piece does, each key in it and what is heard.
 3. `apps-of-7.md`: the apps, and the rules every app keeps.
 4. `apps-of-6/<app>.md`, one page for each app of release 6: what was decided for that app. An app that takes the place
@@ -326,8 +327,9 @@ How they are read:
 - `pieces.md`: the specification of every primitive and component for the rebuild of release 6, what each key does in
   it and what is heard; decided with the maintainer on 2026-12-31 and not built.
 - `src/AxKit.Core/Contracts` (code, not a page): the contract tables of release 6, its apps, windows, keys,
-  events, alerts, refusals, kinds of value, connections, permissions, settings, files, pieces with their fixed words and
-  the words with one meaning (`WordTable`: what a thing is called, and what it is not) as rows, printed as pages by their own `Page`; the notes are `src/AxKit.Core/notes/contracts.md`.
+  events, alerts, refusals, kinds of value, connections, permissions, settings, files, numbers, pieces with their fixed
+  words and the words with one meaning (`WordTable`: what a thing is called, and what it is not) as rows, printed as pages
+  by their own `Page`; the notes are `src/AxKit.Core/notes/contracts.md`.
 - `pieces-measured.md`: what Windows, WinForms and NVDA were found to do under each piece, how it was found, what the
   new piece must do, how the bench proves it, and the source at commit 4dc32b25.
 - `apps-of-7.md`: the apps of release 7 by letter, the architectural canon the maintainer confirmed on 2026-12-30,
@@ -343,6 +345,10 @@ How they are read:
 - `spec/all-apps.md`: what holds in every app of release 6 and stands in no rule, piece or table: the names, starting
   and closing, files, what a program changes, the rules of the keys, colours, secrets, agreements, logs, installing,
   updating and uninstalling. One numbered row a fact; `AllAppsPageTests` holds the form.
+- `spec/measurement-results.json` (by hand, one result a line): what was measured or found out about Windows, NVDA, the
+  Store, GitHub and axKit and still means something for release 6: the day, what, how, the numbers with their units and
+  what follows. What lies under one piece of a window is in `pieces-measured.md`; a limit axKit chose is a row of
+  `NumberTable`. `MeasurementResultsTests` holds its members and that it names nothing private.
 - `files-of-6.json`: every tracked file claimed for release 6 as new, kept with its reason, going with the step it is
   deleted in (3, or a later one with the kept tool that runs on it) and what takes its place, or open with its
   question; `tools\files-of-6.ps1` prints it and holds it. A new file under `src/AxKit.Core` needs its line there, in
