@@ -60,12 +60,14 @@ public static class CutExpectations
     /// <summary>
     /// The strings of the code, in lower case, each once: every string <see cref="Refusals.CodeStrings"/> reads in
     /// <see cref="Refusals.CodeFiles"/>, a whole one and each fixed part of an interpolated one, a menu's text also
-    /// without its <c>&amp;</c>.
+    /// without its <c>&amp;</c>. The contract tables are left out: they are the specification, and no window says a sentence of
+    /// theirs before its own code does.
     /// </summary>
     public static IReadOnlyList<string> Strings(string root)
     {
         var strings = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var file in Refusals.CodeFiles(root))
+        var tables = Path.Combine("AxKit.Core", "Contracts") + Path.DirectorySeparatorChar;
+        foreach (var file in Refusals.CodeFiles(root).Where(file => !file.Contains(tables, StringComparison.Ordinal)))
         {
             foreach (var literal in Refusals.CodeStrings(File.ReadAllText(file)))
             {
