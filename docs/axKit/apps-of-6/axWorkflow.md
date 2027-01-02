@@ -16,12 +16,14 @@ before the build.
 - **Protected or ordinary** (rules 4 and 11): protected. Whoever starts it, a run stays inside the permissions of the windows
   it acts in. The lock of a stored workflow saves only repeated questions about what they already allow.
 - **Keeps** (rule 7): the workflows, in databases, each one encrypted file whose seal is the signature. There can be several.
-  axKit's own workflows are read-only, and a copy of one is the user's. A step that runs a script kept elsewhere asks at
-  every run (the maintainer, 2026-12-31).
+  A program that can write files cannot change a sealed file without the key, so no signing key is kept (the maintainer,
+  2026-12-25). axKit's own workflows are read-only, and a copy of one is the user's. A step that runs a script kept
+  elsewhere asks at every run (the maintainer, 2026-12-31).
 - **Leaves it**: a command, to axTerminal; a step, to the window it acts in; to axHelp and through the MCP, what is offered
   there (below); the built-in workflows, to axOpen's search, and never the user's own. A workflow is shared as one file.
   A plain file never runs, the user's own included: it comes in as a draft (below).
 - **The hold** (rule 6): the file is held by its window while it is open, and no program ever changes a workflow in it.
+- **A second start** goes to the window that is open, where the user was.
 
 ## The window
 
@@ -42,6 +44,9 @@ before the build.
   clipboard. Play a sound. Run a command line. Open a web address. Send an event to a receiver. Run a command line with a
   text filled in. Open a web address with a text filled in. Run a script kept elsewhere. Start the screen reader again.
   End the screen reader. End a process of axKit's. Delete for good.
+- **The step Play a sound** plays a sound the user chose, for the user's own workflows.
+- **Check what was said** reads the window's own record of what it said, never a capture of the screen reader, which hears
+  every window (the assistant's).
 - **The order**: a workflow goes straight on, or stops.
 - **A command line** runs in axTerminal, and can be read there. Each run has a new terminal (the assistant's).
 - **It can ask** for a word or a file as it runs.
@@ -50,10 +55,28 @@ before the build.
 - **No workflow reads another encrypted database**, unlocked or not. A step that needs a secret stops, and the user puts it in
   with axVault's own key. No workflow answers a question for a secret beforehand (the maintainer, 2026-12-31).
 - **The one exception to a window's permissions**: a workflow of the user's own may end or start again the screen reader, or end
-  one of axKit's own processes. It is a grave alert at every run, and the screen reader is started again. No program, AI
-  or draft may do it (the maintainer, 2026-12-31).
-- **It never gets a password**, and never acts in axAI, axVault, axSettings, axNetwork or axInbox. Where the user must do
-  something there, it stops and says so.
+  one of axKit's own processes. It is a grave alert at every run. No program, AI or draft may do it (the maintainer,
+  2026-12-31). axWorkflow starts the screen reader again before the next step and at the end of the run, also of a run
+  that failed or was stopped (the assistant's).
+- **It never gets a password**, and never acts in a protected app, whichever the table of apps marks as one
+  (`src/AxKit.Core/Contracts/AppTable.cs`). Where the user must do something there, it stops and says so.
+
+## How a run starts, sounds and ends
+
+- **Who starts one**: the user, axHelp for them, an AI, or a program a built-in workflow is offered to. Nothing else does: no
+  trigger while the user is away, no command line or start argument, and no workflow starts another (the assistant's).
+- **Before it starts** axKit reads the workflow. Where a step needs a permission that a window the user opened does not give,
+  the run does not start, and axKit says which permission, in which window (the assistant's).
+- **What is heard**: a start sound with an announcement, and an end sound with an announcement. A setting adds each step, as a
+  sound or as an announcement. A failing step is said as it ends, and the end says that the run passed, or at which step
+  it failed.
+- **A step that fails ends the run**: the steps after it share its windows and would fail for the wrong reason. The run's
+  report says which steps were done, which failed and which were not run (the assistant's).
+- **Time**: a command has no limit, unless its step sets one. A check that waits has a limit of its own, 60 seconds for words
+  and 10 for anything else, until the step says another (the assistant's).
+- **Escape stops a run** after the step it is in, always; only a waiting step is cut short.
+- **Closing axWorkflow while a workflow runs** asks: keep it running, or stop it and close. That ends only what the run
+  started, and windows the user opened are never closed.
 
 ## What a step asks
 
@@ -74,6 +97,9 @@ Each kind of step stands on one of four levels (`src/AxKit.Core/Contracts/Workfl
   text in it, and asked, starting on a deny. What was shown is what runs, letter for letter: nothing is filled in, worked
   out or read again after the yes. It is the same whether the text was selected, typed, or came out of an earlier step,
   and no switch of the database changes it. On No the run stops there and says which steps were done.
+- **The question's text** has one thing a line: the command line once and whole, what was filled in, and how long the line is.
+  So a line that is cut short or hidden in another is noticed by ear. It is made from the file as it was read for this
+  run, never from an earlier reading (the assistant's).
 - **Its answers** are those of every permission request (bundle AX-11.19); at levels 3 and 4 the denies and allow once alone.
 - **In a run an AI starts** a remembered yes counts only while switch 5 of the database is on. Without it the question comes
   again, with the denies and the yes for that one run. A program's run never has a yes that is remembered (the
@@ -82,6 +108,15 @@ Each kind of step stands on one of four levels (`src/AxKit.Core/Contracts/Workfl
 - **Events to a receiver**, the sound engine first, are a step of level 2 with its rule in release 6, and are not built: the
   sending comes after 6 with the connection to the engine. An event has a name from a fixed list, with numbers or choices
   and never free text, and goes to a receiver on this computer that was approved once; then without asking.
+
+## What Windows does with a line and a path
+
+Learned with today's axWorkflow, and binding for whatever judges a line or a path before it is used.
+
+1. **A command line is cut as Windows cuts it.** A quote after a backslash, and one of two quotes side by side inside quotes,
+   are characters and not ends. Where a line holds either, its words are not judged: the line is shown whole.
+2. **A path judged by its text alone** is refused when it holds a colon after the drive's: Windows takes
+   `home::$INDEX_ALLOCATION\x` for `home\x`.
 
 ## Accept the risks
 
@@ -145,8 +180,9 @@ on, and axAI then gives them to an AI.
 
 An AI never changes a workflow: it hands in a draft. A shared workflow arrives as a draft too, and so does every workflow kept
 as a plain file, which never runs as it is. A draft waits in a section of its own, an AI's marked as an AI's, covered by no
-switch of any database and run by nothing, until the user has read what differs and accepts it into an encrypted database.
-Accepting counts as their own save (the maintainer, 2026-12-31).
+switch of any database and run by nothing, until the user has read what differs and every window and command it uses, and
+accepts it into an encrypted database. Accepting counts as their own save (the maintainer, 2026-12-31). A utility that
+somebody shares arrives as a draft in the same way (`axUtilities.md`).
 
 ## From any program
 
