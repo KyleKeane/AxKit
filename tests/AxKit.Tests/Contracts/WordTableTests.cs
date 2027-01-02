@@ -43,6 +43,25 @@ public sealed class WordTableTests
     }
 
     [Fact]
+    public void A_word_without_its_decision_waits_by_name()
+    {
+        using var list = JsonDocument.Parse(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "Core", "waiting.json")));
+        var waiting = list.RootElement.GetProperty("rows").EnumerateArray()
+            .Where(group => group.GetProperty("law").GetString() == "row-decided")
+            .SelectMany(group => group.GetProperty("ids").EnumerateArray()).Select(id => id.GetString()!).ToHashSet(StringComparer.Ordinal);
+
+        Assert.Empty(Undecided(WordTable.Rows, waiting));
+
+        var row = WordTable.Of(WordId.Utility);
+        Assert.Equal(["Utility"], Undecided([row with { Decision = "" }], []));
+        Assert.Empty(Undecided([row with { Decision = "D-1" }], []));
+    }
+
+    /// <summary>The words that name no decision and do not wait for one by name.</summary>
+    private static List<string> Undecided(IReadOnlyList<WordRow> rows, HashSet<string> waiting) =>
+        [.. rows.Where(row => row.Decision.Length == 0 && !waiting.Contains($"word WordTable:{row.Id}")).Select(row => row.Id.ToString())];
+
+    [Fact]
     public void A_banned_word_is_found_over_a_line_and_in_the_plural_and_in_no_longer_word()
     {
         Assert.Equal(3, Count("The command palette, Command\n    /// palettes and the command\r\npalette's list.", "command palette"));

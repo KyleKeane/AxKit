@@ -23,12 +23,18 @@ public sealed partial class DecisionsScriptTests
     private const string Open = "Not decided, ask or choose:";
     private const string Near = "Near:";
     private const string OldHead = "Old text, not a decision:";
+    private static readonly string[] NoAnswer =
+    [
+        "No approved decision holds these words. Before a question to the maintainer, search as spec/when-no-answer.md says:",
+        @"the old program stands whole at the tag before-clean-point, .\tools\decisions.ps1 -Old <words>.",
+    ];
+
     private const string NothingWritten = "refused, nothing was written.";
     private const string InWorktree = "Write it in your report under Decisions.";
 
     private static readonly string First = Row(1, "lamp-red", "Is the lamp red?", "Yes, red.", date: "2026-01-01", state: "replaced", replacedBy: "D-2");
     private static readonly string Second = Row(2, "lamp-green", "Which colour now?", "Green.", date: "2026-02-01", state: "replaced", replacedBy: "D-3");
-    private static readonly string Third = Row(3, "lamp-blue", "And the colour at last?", "Blue.", date: "2026-03-01", held: "yes", where: "the page of lamps", related: "\"D-4\"");
+    private static readonly string Third = Row(3, "lamp-blue", "And the colour at last?", "Blue.", date: "2026-03-01", held: "yes", where: "docs/lamps.md, Blue", related: "\"D-4\"");
     private static readonly string Fourth = Row(4, "chair-legs", "How many legs?", "Four, of \\\"oak\\\".", date: "2026-04-01", weight: "high", area: "chairs", tags: "\"app:list\", \"piece:row\"");
     private static readonly string Fifth = Row(5, "chair-colour", "What colour is a chair?", "Brown, as built.", date: "2026-05-01", state: "candidate", whose: "program", basis: "implied", area: "chairs", tags: "\"piece:row\"");
 
@@ -51,8 +57,9 @@ public sealed partial class DecisionsScriptTests
         string area = "lamps",
         string tags = "\"app:list\"",
         string beside = "",
-        string link = "") =>
-        $$"""    {"id": "D-{{id}}", "topic": "{{topic}}", "area": "{{area}}", "tags": [{{tags}}], "question": "{{question}}", "answer": "{{answer}}", "link": [{{link}}], "why": "So it was wished.", "state": "{{state}}", "whose": "{{whose}}", "basis": "{{basis}}", "date": "{{date}}", "home": "{{home}}", "held": "{{held}}", "where": "{{where}}", "weight": "{{weight}}", "related": [{{related}}], "replacedBy": "{{replacedBy}}"{{(beside.Length == 0 ? "" : $", \"beside\": [{beside}]")}}}""";
+        string link = "",
+        string asked = "") =>
+        $$"""    {"id": "D-{{id}}", "topic": "{{topic}}", "area": "{{area}}", "tags": [{{tags}}], "question": "{{question}}", "answer": "{{answer}}", "link": [{{link}}], "why": "So it was wished.", "state": "{{state}}", "whose": "{{whose}}", "basis": "{{basis}}", "date": "{{date}}", "home": "{{home}}", "held": "{{held}}", "where": "{{where}}", "weight": "{{weight}}", "related": [{{related}}], "replacedBy": "{{replacedBy}}"{{(beside.Length == 0 ? "" : $", \"beside\": [{beside}]")}}{{(asked.Length == 0 ? "" : $", \"asked\": \"{asked}\"")}}}""";
 
     private static string Register(int next, params string[] rows) =>
         $"{{\r\n  \"about\": \"A register.\",\r\n  \"next\": {next},\r\n  \"tags\": [\r\n"
@@ -63,6 +70,7 @@ public sealed partial class DecisionsScriptTests
     {
         var repository = new TempFolder("decisions-script");
         repository.File("spec/decisions.json", register);
+        repository.File("docs/lamps.md", "## Blue\n\nBlue.\n");
         return repository;
     }
 
@@ -155,7 +163,7 @@ public sealed partial class DecisionsScriptTests
 
         // All three lamps hold the word, and two of them are replaced.
         Assert.Equal(
-            ["D-3. Blue.", "The maintainer, 2026-03-01, replaces D-2 of 2026-02-01, replaces D-1 of 2026-01-01. Why: So it was wished.", "Held: the page of lamps"],
+            ["D-3. Blue.", "The maintainer, 2026-03-01, replaces D-2 of 2026-02-01, replaces D-1 of 2026-01-01. Why: So it was wished.", "Held: docs/lamps.md, Blue"],
             Lines(Run(repository, 0, "LAMP")));
         // And the word of the oldest alone leads there as well, but for who asks for the replaced ones.
         Assert.StartsWith("D-3. Blue.", Run(repository, 0, "red"), StringComparison.Ordinal);
@@ -176,8 +184,8 @@ public sealed partial class DecisionsScriptTests
 
         // Words in quotes are words all the same. What holds a part of them alone is near, a line each.
         Assert.StartsWith("D-4.", Run(repository, 0, "chairs leg"), StringComparison.Ordinal);
-        Assert.Equal([NotAll, Near, "D-4. How many legs? Four, of \"oak\"."], Lines(Run(repository, 0, "legs", "zebra")));
-        Assert.Equal([None], Lines(Run(repository, 0, "zebra")));
+        Assert.Equal([NotAll, Near, "D-4. How many legs? Four, of \"oak\".", .. NoAnswer], Lines(Run(repository, 0, "legs", "zebra")));
+        Assert.Equal([None, .. NoAnswer], Lines(Run(repository, 0, "zebra")));
     }
 
     [Fact]
@@ -217,6 +225,161 @@ public sealed partial class DecisionsScriptTests
     }
 
     [Fact]
+    public void A_search_without_an_approved_hit_says_where_to_search_next_and_no_other_does()
+    {
+        using var repository = Usual();
+
+        Assert.Equal(NoAnswer, Lines(Run(repository, 0, "brown"))[^2..]);
+        Assert.DoesNotContain(NoAnswer[0], Run(repository, 0, "brown", "-State", "candidate"), StringComparison.Ordinal);
+        Assert.DoesNotContain(NoAnswer[0], Run(repository, 0, "lamp"), StringComparison.Ordinal);
+        Assert.DoesNotContain(NoAnswer[0], Run(repository, 0, "-Area", "cellars"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Old_reads_the_tag_of_the_old_program_once_git_has_it()
+    {
+        using var repository = Usual();
+        repository.File("docs/axOld/page.md", "The old lamp of axOld.");
+        Commit(repository);
+
+        Assert.Contains("git has no commit", Run(repository, 1, "-Old", "lamp"), StringComparison.Ordinal);
+        Git(repository, "tag", "before-clean-point");
+        repository.File("docs/axOld/page.md", "The late lamp of axOld.");
+        Git(repository, "commit", "--quiet", "--all", "-m", "two");
+        Assert.Equal([OldHead, "docs/axOld/page.md, line 1: The old lamp of axOld."], Lines(Run(repository, 0, "-Old", "lamp")));
+    }
+
+    [Fact]
+    public void A_row_called_held_names_a_file_that_is_there_or_waits_by_name()
+    {
+        static string Held(string place) => Register(6, First, Second, Third, Fourth.Replace("\"held\": \"no\", \"where\": \"\"", $"\"held\": \"part\", \"where\": \"{place}\"", StringComparison.Ordinal), Fifth);
+
+        foreach (var (place, lack) in new[]
+        {
+            ("the page of chairs", "names no file"),
+            ("docs/gone.md, chairs", "names docs/gone.md, which is not there"),
+            ("docs/lamps.md, line 4", "leans on a line number, which moves"),
+            ("docs/lamps.md", "names a file alone, with no heading and no id that it has"),
+            ("docs/lamps.md, Green", "names a file alone, with no heading and no id that it has"),
+            ("docs/../docs/lamps.md, Blue", "names docs/../docs/lamps.md, a path that leads out of the repository"),
+            ("/docs/lamps.md, Blue", "names /docs/lamps.md, a path that leads out of the repository"),
+            ("SPEC", "names docs/axKit/SPEC.md, which is not there"),
+        })
+        {
+            using var repository = Usual();
+            var before = Text(repository);
+            Assert.Contains($"the place '{place}' {lack}", Run(repository, 1, "-Held", "D-4", "-Where", place), StringComparison.Ordinal);
+            Assert.Equal(before, Text(repository));
+
+            repository.File("spec/decisions.json", Held(place));
+            Assert.Contains($"D-4 is called held and has no link, and its place ('{place}') {lack}", Run(repository, 1, "-Check"), StringComparison.Ordinal);
+            repository.File("tools/Core/waiting.json", """{ "rows": [{ "law": "decision-held", "ids": ["decision D-4"] }] }""");
+            Run(repository, 0, "-Check");
+            repository.File("tools/Core/waiting.json", """{ "rows": [] }""");
+            repository.File("tools/Core/gaps.json", """{ "gaps": [{ "kind": "place", "ids": ["D-4"] }] }""");
+            Run(repository, 0, "-Check");
+            repository.File("spec/decisions.json", Held("docs/lamps.md, Blue"));
+            Assert.Contains("D-4 waits in tools/Core/gaps.json under the kind place, and its place lacks nothing now", Run(repository, 1, "-Check"), StringComparison.Ordinal);
+        }
+
+        // A row not checked, and one with a link, are held to the same; a row a rule names needs no words.
+        using var others = WithPlaces();
+        others.File("spec/decisions.json", Held("").Replace("\"part\"", "\"not checked\"", StringComparison.Ordinal));
+        Assert.Contains("D-4 is called not checked and has no link, and its place ('') names no file", Run(others, 1, "-Check"), StringComparison.Ordinal);
+        others.File("docs/axKit/rules.json", """{ "rules": [{ "id": "one-lamp", "decisions": ["D-4"] }] }""");
+        Run(others, 0, "-Check");
+        others.File("spec/decisions.json", Held("the chairs").Replace("\"answer\": \"Four, of \\\"oak\\\".\", \"link\": []", "\"answer\": \"\", \"link\": [\"LampTable:Door\"]", StringComparison.Ordinal));
+        Assert.Contains("D-4 is called held, and its place ('the chairs') names no file", Run(others, 1, "-Check"), StringComparison.Ordinal);
+
+        using var meant = WithPlaces();
+        meant.File("spec/decisions.json", Held("LampTable, Door"));
+        var loose = Lines(Run(meant, 0, "-LoosePlaces"));
+        Assert.Contains("D-4, part: no link, and its words name a file that is there; could link: LampTable:Door. Where: LampTable, Door", loose);
+        Assert.Equal("2 decisions are called held and have no link.", loose[^1]);
+    }
+
+    [Fact]
+    public void An_approved_decision_changes_on_the_maintainers_recorded_yes_alone()
+    {
+        using var repository = Usual();
+        Commit(repository);
+        var before = Text(repository);
+
+        var asked = Lines(Run(repository, 2, Adding("lamp-white", "And now?", "White.", "-Replaces", "D-3")));
+        Assert.Contains("Ask the maintainer first, in a question that shows the old words and the new ones:", asked);
+        Assert.Contains("D-3 says now: Blue.", asked);
+        Assert.Contains("lamp-white would say: White.", asked);
+        Assert.Contains("replaces no approved row", Run(repository, 1, Adding("tea", "Tea?", "No.", "-AskedOn", "2026-06-02")), StringComparison.Ordinal);
+        Assert.Equal(before, Text(repository));
+
+        // A yes comes after the words it changes, and not after today.
+        var tomorrow = DateTime.Now.AddDays(1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Contains("D-6 has '2026-02-28' under asked, before the day of D-3, 2026-03-01", Run(repository, 1, Adding("lamp-white", "And now?", "White.", "-Replaces", "D-3", "-AskedOn", "2026-02-28")), StringComparison.Ordinal);
+        Assert.Contains("a day that is still to come", Run(repository, 1, Adding("lamp-white", "And now?", "White.", "-Replaces", "D-3", "-AskedOn", tomorrow)), StringComparison.Ordinal);
+        Assert.Equal(before, Text(repository));
+
+        // Written by hand without the day, and with one that is none.
+        var older = Third.Replace("\"approved\"", "\"replaced\"", StringComparison.Ordinal).Replace("\"replacedBy\": \"\"", "\"replacedBy\": \"D-6\"", StringComparison.Ordinal);
+        repository.File("spec/decisions.json", Register(7, First, Second, older, Fourth, Fifth, Row(6, "lamp-white", "And now?", "White.")));
+        Assert.Contains("and D-6 took its place without the maintainer's recorded yes", Run(repository, 1, "-Check"), StringComparison.Ordinal);
+        repository.File("spec/decisions.json", Register(7, First, Second, older, Fourth, Fifth, Row(6, "lamp-white", "And now?", "White.", asked: "June")));
+        Assert.Contains("D-6 has 'June' under asked", Run(repository, 1, "-Check"), StringComparison.Ordinal);
+
+        // A row that was there before, with the yes of another change, is no yes to this one.
+        var white = Row(6, "lamp-white", "And now?", "White.", asked: "2026-06-02");
+        repository.File("spec/decisions.json", Register(7, First, Second, older, Fourth, Fifth, white));
+        Run(repository, 0, "-Check");
+        Git(repository, "commit", "--quiet", "--all", "-m", "two");
+        var chair = Fourth.Replace("\"approved\"", "\"replaced\"", StringComparison.Ordinal).Replace("\"replacedBy\": \"\"", "\"replacedBy\": \"D-6\"", StringComparison.Ordinal);
+        repository.File("spec/decisions.json", Register(7, First, Second, older, chair, Fifth, white));
+        Assert.Contains("D-6 took its place without the maintainer's recorded yes, since it was there before", Run(repository, 1, "-Check"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_contract_row_changes_only_with_the_decision_that_leads_to_it()
+    {
+        using var repository = WithPlaces();
+        Run(repository, 0, "-Link", "D-3", "-To", "LampTable:Door");
+        Assert.Contains("Not compared: git gives no commit here", Run(repository, 0, "-Check"), StringComparison.Ordinal);
+        Commit(repository);
+
+        // A row no decision leads to is not this check's.
+        repository.File(LampTable, Lamps.Replace("Violet", "Amber", StringComparison.Ordinal));
+        Assert.Contains("Compared with HEAD alone", Run(repository, 0, "-Check"), StringComparison.Ordinal);
+
+        repository.File(LampTable, Lamps.Replace("Grey", "White", StringComparison.Ordinal));
+        var changed = Run(repository, 1, "-Check");
+        Assert.Contains("LampTable:Door says something else than at ", changed, StringComparison.Ordinal);
+        Assert.Contains("and D-3, which it holds, did not change", changed, StringComparison.Ordinal);
+
+        // A link of the decision to another place changes nothing of this one.
+        var linked = Text(repository);
+        repository.File("spec/decisions.json", linked.Replace("[\"LampTable:Door\"]", "[\"LampTable:Door\", \"LampTable:HallLight\"]", StringComparison.Ordinal));
+        Assert.Contains("and D-3, which it holds, did not change", Run(repository, 1, "-Check"), StringComparison.Ordinal);
+        repository.File("spec/decisions.json", linked);
+
+        string[] white = ["-Add", "-Topic", "door-white", "-Area", "lamps", "-Question", "And the door?", "-Why", "W.", "-Whose", "maintainer", "-Basis", "said", "-Date", "2026-06-01", "-Home", "rule", "-Tag", "app:list"];
+        Run(repository, 0, [.. white, "-Link", "LampTable:Door", "-Replaces", "D-3", "-AskedOn", "2026-06-02"]);
+        Run(repository, 0, "-Check");
+    }
+
+    [Fact]
+    public void The_rows_no_decision_names_are_printed_by_their_table()
+    {
+        using var repository = WithPlaces();
+        Run(repository, 0, "-Link", "D-3", "-To", "LampTable:Door");
+
+        Assert.Equal("LampTable, 2 rows, 1 left; no decision approved the table whole: HallLight", Lines(Run(repository, 0, "-LooseRows"))[0]);
+        Assert.Contains("1 rows of 1 contract tables are named by no approved decision (-LooseRows).", Run(repository, 0, "-Check"), StringComparison.Ordinal);
+
+        const string Contract = """{ "rules": [], "contracts": [{ "id": "lamps", "decisions": ["D-4"], "files": ["LampTable"]SINCE }] }""";
+        repository.File("docs/axKit/rules.json", Contract.Replace("SINCE", string.Empty, StringComparison.Ordinal));
+        Assert.StartsWith("LampTable, 2 rows, 1 left; the table was approved whole by D-4: HallLight", Run(repository, 0, "-LooseRows"), StringComparison.Ordinal);
+        repository.File("docs/axKit/rules.json", Contract.Replace("SINCE", ", \"since\": [\"LampTable\"]", StringComparison.Ordinal));
+        Assert.Contains("no decision approved the table whole", Run(repository, 0, "-LooseRows"), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Old_searches_the_two_commits_and_says_first_that_it_is_no_decision()
     {
         using var repository = Usual();
@@ -246,11 +409,11 @@ public sealed partial class DecisionsScriptTests
     {
         using var repository = Usual();
 
-        var printed = Run(repository, 0, Adding("lamp-white", "And now?", "White, \"warm\" \\ soft.", "-Replaces", "D-3"));
+        var printed = Run(repository, 0, Adding("lamp-white", "And now?", "White, \"warm\" \\ soft.", "-Replaces", "D-3", "-AskedOn", "2026-06-02"));
 
         Assert.Contains("added D-6, approved, replaces D-3: White, \"warm\" \\ soft.", printed, StringComparison.Ordinal);
-        var older = Row(3, "lamp-blue", "And the colour at last?", "Blue.", date: "2026-03-01", state: "replaced", held: "yes", where: "the page of lamps", related: "\"D-4\"", replacedBy: "D-6");
-        var newer = Row(6, "lamp-white", "And now?", "White, \\\"warm\\\" \\\\ soft.", date: "2026-06-01", related: "\"D-3\"");
+        var older = Row(3, "lamp-blue", "And the colour at last?", "Blue.", date: "2026-03-01", state: "replaced", held: "yes", where: "docs/lamps.md, Blue", related: "\"D-4\"", replacedBy: "D-6");
+        var newer = Row(6, "lamp-white", "And now?", "White, \\\"warm\\\" \\\\ soft.", date: "2026-06-01", related: "\"D-3\"", asked: "2026-06-02");
         Assert.Equal(Register(7, First, Second, older, Fourth, Fifth, newer), Text(repository));
         Assert.StartsWith("D-6.", Run(repository, 0, "red"), StringComparison.Ordinal);
         Run(repository, 0, "-Check");
@@ -287,7 +450,7 @@ public sealed partial class DecisionsScriptTests
         var entries = repository.File("entries.json", """
             [
               { "topic": "ab", "area": "x", "question": "Ab?", "answer": "Cd.", "why": "A reason.", "whose": "assistant", "basis": "told", "home": "piece:List", "tags": ["piece:row", "app:list"], "related": ["D-4"] },
-              { "topic": "ef", "area": "x", "question": "Ef?", "answer": "Gh.", "why": "B reason.", "whose": "maintainer", "basis": "said", "date": "2026-07-01", "home": "plan", "tags": ["app:all"], "where": "the plan" }
+              { "topic": "ef", "area": "x", "question": "Ef?", "answer": "Gh.", "why": "B reason.", "whose": "maintainer", "basis": "said", "date": "2026-07-01", "home": "plan", "tags": ["app:all"], "where": "docs/lamps.md, Blue" }
             ]
             """);
 
@@ -299,7 +462,7 @@ public sealed partial class DecisionsScriptTests
         Assert.Contains("\"next\": 8,", text, StringComparison.Ordinal);
         Assert.Contains("\"tags\": [\"piece:row\", \"app:list\"], \"question\": \"Ab?\"", text, StringComparison.Ordinal);
         Assert.Contains("\"held\": \"no\", \"where\": \"\", \"weight\": \"normal\", \"related\": [\"D-4\"], ", text, StringComparison.Ordinal);
-        Assert.Contains("\"held\": \"yes\", \"where\": \"the plan\", \"weight\": \"normal\", \"related\": [], ", text, StringComparison.Ordinal);
+        Assert.Contains("\"held\": \"yes\", \"where\": \"docs/lamps.md, Blue\", \"weight\": \"normal\", \"related\": [], ", text, StringComparison.Ordinal);
         Run(repository, 0, "-Check");
     }
 
@@ -331,10 +494,10 @@ public sealed partial class DecisionsScriptTests
     {
         using var repository = Usual();
 
-        Run(repository, 0, "-Held", "D-4", "-Where", "the page of chairs");
+        Run(repository, 0, "-Held", "D-4", "-Where", "docs/lamps.md, Blue, chairs");
         Run(repository, 0, "-Retag", "D-5", "-Tag", "app:list,piece:row");
 
-        var held = Row(4, "chair-legs", "How many legs?", "Four, of \\\"oak\\\".", date: "2026-04-01", held: "yes", where: "the page of chairs", weight: "high", area: "chairs", tags: "\"app:list\", \"piece:row\"");
+        var held = Row(4, "chair-legs", "How many legs?", "Four, of \\\"oak\\\".", date: "2026-04-01", held: "yes", where: "docs/lamps.md, Blue, chairs", weight: "high", area: "chairs", tags: "\"app:list\", \"piece:row\"");
         var after = Register(6, First, Second, Third, held, Fifth.Replace("[\"piece:row\"]", "[\"app:list\", \"piece:row\"]", StringComparison.Ordinal));
         Assert.Equal(after, Text(repository));
         Assert.Contains("D-1 was replaced; D-3 stands.", Run(repository, 1, "-Held", "D-1", "-Where", "a page"), StringComparison.Ordinal);
@@ -350,13 +513,13 @@ public sealed partial class DecisionsScriptTests
 
         Run(repository, 0, "-Link", "D-3", "-To", "LampTable:HallLight, pages/lamps.md#Rooms, halls");
 
-        var linked = Row(3, "lamp-blue", "And the colour at last?", string.Empty, date: "2026-03-01", held: "yes", where: "the page of lamps", related: "\"D-4\"", link: "\"LampTable:HallLight\", \"pages/lamps.md#Rooms, halls\"");
+        var linked = Row(3, "lamp-blue", "And the colour at last?", string.Empty, date: "2026-03-01", held: "yes", where: "docs/lamps.md, Blue", related: "\"D-4\"", link: "\"LampTable:HallLight\", \"pages/lamps.md#Rooms, halls\"");
         Assert.Equal(Register(6, First, Second, linked, Fourth, Fifth), Text(repository));
         string[] printed = ["D-3. And the colour at last?", "In LampTable, HallLight: new(LampId.HallLight, Colour.Violet, Bright.Most)", "In pages/lamps.md, Rooms, halls: A hall has three."];
         // It is found by a word that the table alone has, one inside a name too, and by what stood in its answer no more.
         Assert.Equal(printed, Lines(Run(repository, 0, "violet")).Take(3));
         Assert.Equal(printed, Lines(Run(repository, 0, "light")).Take(3));
-        Assert.Equal([None], Lines(Run(repository, 0, "blue", "-Area", "chairs")));
+        Assert.Equal([None, .. NoAnswer], Lines(Run(repository, 0, "blue", "-Area", "chairs")));
         Assert.Contains(printed[1], Run(repository, 0, "-Id", "D-3"), StringComparison.Ordinal);
         Run(repository, 0, "-Check");
 
@@ -456,7 +619,7 @@ public sealed partial class DecisionsScriptTests
         Run(repository, 0, "-Check");
 
         // Confirmed and then replaced before the commit: it keeps the day it was said on.
-        Run(repository, 0, Adding("tea-now", "Tea after noon?", "Yes.", "-Replaces", "D-6", "-Beside", "D-3", "-BesideWhy", "A lamp is no tea."));
+        Run(repository, 0, Adding("tea-now", "Tea after noon?", "Yes.", "-Replaces", "D-6", "-AskedOn", "2026-08-02", "-Beside", "D-3", "-BesideWhy", "A lamp is no tea."));
         Run(repository, 0, "-Check");
     }
 
@@ -465,6 +628,7 @@ public sealed partial class DecisionsScriptTests
     {
         using var repository = new TempFolder("decisions-begin");
         var target = Path.Combine(repository.Path, "spec", "decisions.json");
+        repository.File("docs/lamps.md", "## Blue\n\nBlue.\n");
         var faulty = repository.File("faulty.json", Register(2, Row(1, "t", "Q?", "A.", home: "shelf")));
         var good = repository.File("good.json", Register(6, First, Second, Third, Fourth, Fifth));
         Commit(repository);
@@ -502,7 +666,7 @@ public sealed partial class DecisionsScriptTests
         // Searching is for everybody.
         Assert.StartsWith("D-3.", RunAt(linked, 0, "lamp"), StringComparison.Ordinal);
 
-        Run(repository, 0, "-Held", "D-4", "-Where", "a page");
+        Run(repository, 0, "-Held", "D-4", "-Where", "docs/lamps.md, Blue");
     }
 
     [Fact]
@@ -531,7 +695,7 @@ public sealed partial class DecisionsScriptTests
         // What may differ does, and a row that replaces joins.
         var older = Third.Replace("\"approved\"", "\"replaced\"", StringComparison.Ordinal).Replace("\"replacedBy\": \"\"", "\"replacedBy\": \"D-6\"", StringComparison.Ordinal);
         var moved = Fourth.Replace("\"home\": \"rule\"", "\"home\": \"plan\"", StringComparison.Ordinal).Replace(", \"piece:row\"", string.Empty, StringComparison.Ordinal);
-        repository.File("spec/decisions.json", Register(7, First, Second, older, moved, Fifth, Row(6, "lamp-white", "And now?", "White.")));
+        repository.File("spec/decisions.json", Register(7, First, Second, older, moved, Fifth, Row(6, "lamp-white", "And now?", "White.", asked: "2026-06-02")));
         Run(repository, 0, "-Check");
 
         // An id that was given once, whose row stands in no commit compared, is not given again.
@@ -633,7 +797,7 @@ public sealed partial class DecisionsScriptTests
         Assert.Equal(["Glim is now lantern: a lamp that is carried.", "D-7. No."], Lines(Run(repository, 0, "glim")).Take(2));
 
         // A word that is right in another sense says the sense and finds itself alone; a name is met only as it is written.
-        Assert.Equal(["Season, for a row of evenings, is now party: an evening with lamps.", None], Lines(Run(repository, 0, "season")));
+        Assert.Equal(["Season, for a row of evenings, is now party: an evening with lamps.", None, .. NoAnswer], Lines(Run(repository, 0, "season")));
         Assert.StartsWith("Ask is now party:", Run(repository, 0, "Ask"), StringComparison.Ordinal);
         Assert.DoesNotContain("is now", Run(repository, 0, "ask"), StringComparison.Ordinal);
     }
@@ -761,7 +925,7 @@ public sealed partial class DecisionsScriptTests
     [Fact]
     public void An_approved_row_a_contract_table_holds_is_counted_while_it_has_no_link()
     {
-        using var repository = Repository(Register(3, Row(1, "t", "Q?", "A.", home: "contract:LampTable", held: "yes", where: "there"), Row(2, "u", "R?", "B.", home: "contract:LampTable")));
+        using var repository = Repository(Register(3, Row(1, "t", "Q?", "A.", home: "contract:LampTable", held: "yes", where: "docs/lamps.md, Blue"), Row(2, "u", "R?", "B.", home: "contract:LampTable")));
         Assert.Contains("1 rows wait for their link.", Run(repository, 0, "-Check"), StringComparison.Ordinal);
     }
 

@@ -68,7 +68,8 @@
     comma). What either side put in is kept, both where both put one in at one place, in the list's own order (at
     the end of a JSON list, the commit's after this checkout's; at the top of the changelog, the commit's first); an
     entry one side took out or changed goes when the other side left it alone; an entry already there is not put in
-    twice; a JSON file must still read. When both sides changed or took out one entry differently, or one put an
+    twice; a JSON file must still read. Of the second list of owed.json, "left" (what was done or changed), the lines of
+    both sides are kept, each once; a line one side pruned comes back, and the next owed.ps1 done prunes it. When both sides changed or took out one entry differently, or one put an
     entry in among entries the other changed, or both changed the lines around the list, the file is not settled.
   - A generated page, one that tools\pages.ps1 -Written names (the one list of them): this checkout's version is
     taken and staged first, before pages.ps1 is asked anything (2026-12-22: a JSON page holding conflict marks made
@@ -237,7 +238,7 @@ function Stop-Bring([string]$sentence, [int]$code) {
 # as tools\tracking-lines.ps1 reads it; the changelog's section at the next heading), and where a new entry goes
 # (owed.ps1 and quiet-keys.ps1 add at the end, the changelog's newest line is its first).
 $entryLists = @(
-    [pscustomobject]@{ Path = 'docs/axKit/owed.json'; Open = '^\s*"owed":\s*\[\s*$'; Json = $true; NewestFirst = $false },
+    [pscustomobject]@{ Path = 'docs/axKit/owed.json'; Open = '^\s*"owed":\s*\[\s*$'; Json = $true; NewestFirst = $false; Then = '^\s*"left":\s*\[\s*$' },
     [pscustomobject]@{ Path = 'docs/axKit/quiet-keys.json'; Open = '^\s*"keys":\s*\[\s*$'; Json = $true; NewestFirst = $false },
     [pscustomobject]@{ Path = 'docs/axKit/planted-faults.json'; Open = '^\s*"entries":\s*\[\s*$'; Json = $true; NewestFirst = $false },
     [pscustomobject]@{ Path = 'docs/axKit/developer-documents.json'; Open = '^\s*"entries":\s*\[\s*$'; Json = $true; NewestFirst = $false },
@@ -452,6 +453,23 @@ function New-Refusal([string]$why) {
     return [pscustomobject]@{ Reason = $why; Counts = '' }
 }
 
+# The lines after the first list, with a second list in them: the lines both sides have in it, this checkout's first, each
+# once. Where a side has no such list, or both changed the lines around it, as the lines around any list; $null as there.
+function Join-SecondList([string[]]$baseTail, [string[]]$ourTail, [string[]]$theirTail, [string]$open) {
+    $second = [pscustomobject]@{ Open = $open; Json = $true }
+    $ours = Get-ListParts $ourTail $second
+    $theirs = Get-ListParts $theirTail $second
+    if ($null -eq $ours -or $null -eq $theirs) { return , (Select-OneSide $baseTail $ourTail $theirTail) }
+    $base = Get-ListParts $baseTail $second
+    if ($null -eq $base) { $base = $ours }
+    $head = Select-OneSide $base.Head $ours.Head $theirs.Head
+    $tail = Select-OneSide $base.Tail $ours.Tail $theirs.Tail
+    if ($null -eq $head -or $null -eq $tail) { return $null }
+    $kept = @($ours.Entries) + @($theirs.Entries | Where-Object { $ours.Entries -cnotcontains $_ })
+    for ($n = 0; $n -lt $kept.Count - 1; $n++) { $kept[$n] += ',' }
+    return , [string[]](@($head) + $kept + @($tail))
+}
+
 function Merge-EntryFile($file, $list) {
     if (-not $file.Base -or -not $file.Ours -or -not $file.Theirs) { return (New-Refusal 'one side took the file out, or both made it.') }
     try {
@@ -464,7 +482,7 @@ function Merge-EntryFile($file, $list) {
     $theirParts = Get-ListParts $theirText.Lines $list
     if ($null -eq $baseParts -or $null -eq $ourParts -or $null -eq $theirParts) { return (New-Refusal 'its list is not where it was in every version.') }
     $head = Select-OneSide $baseParts.Head $ourParts.Head $theirParts.Head
-    $tail = Select-OneSide $baseParts.Tail $ourParts.Tail $theirParts.Tail
+    $tail = if ($list.Then) { Join-SecondList $baseParts.Tail $ourParts.Tail $theirParts.Tail $list.Then } else { Select-OneSide $baseParts.Tail $ourParts.Tail $theirParts.Tail }
     if ($null -eq $head -or $null -eq $tail) { return (New-Refusal 'both sides changed the lines around the list, differently.') }
     $joined = Join-Entries $baseParts.Entries $ourParts.Entries $theirParts.Entries $list.NewestFirst
     if ($joined.Reason) { return (New-Refusal $joined.Reason) }

@@ -17,7 +17,7 @@
       "then": "step 3: AppRowsAreTheApprovedAppsTests asks Dispatch no more, once it is gone" },
     { "part": "axKit", "fate": "new", "paths": ["spec/", "tests/AxKit.Tests/AllAppsPageTests.cs", "tests/AxKit.Tests/MeasurementResultsTests.cs"] },
     { "part": "development", "fate": "new", "paths": ["tools/decisions.ps1", "tools/decision-words.json", "tests/AxKit.Tests/DecisionsScriptTests.cs"] },
-    { "part": "development", "fate": "new", "paths": ["tools/chain.ps1", "tests/AxKit.Tests/ChainScriptTests.cs"] },
+    { "part": "development", "fate": "new", "paths": ["tools/chain.ps1", "tests/AxKit.Tests/ChainScriptTests.cs", "tests/AxKit.Tests/RulesTests.cs"] },
     { "part": "development", "fate": "new", "paths": ["tools/personal-data-patterns.json", "tests/AxKit.Tests/AppsScriptTests.cs"] },
     { "part": "development", "fate": "new", "paths": ["tools/resting-tests.ps1", "tests/AxKit.Tests/RestingTestsScriptTests.cs"],
       "then": "step 3: goes with the last of the old tests" },

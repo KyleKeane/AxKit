@@ -169,7 +169,9 @@ section in place of retyping it, and adds only what is its own:
   brief, never from memory or an older page; where two places of it disagree it takes the stricter and says so.
 - Every agent searches the register before a choice and before a question, `.\tools\decisions.ps1 <words>`. A decision
   found missing goes into its report, never into the file: the coordinator adds it in the same turn (`-Add`), in the
-  main checkout alone.
+  main checkout alone. An approved one is changed only once the maintainer said yes to a question with its old words and the
+  new ones, and the new row keeps the day (`-AskedOn`). That is unheld: the day is typed, and no record proves it, until the
+  signed yes stands (brief c4).
 - Where the register has no answer, the search of `spec/when-no-answer.md` comes before a question to the maintainer: the
   last point of the old program, the changelog, the history of the commits, then, by the coordinator or an agent whose
   brief names them, the items, the kept answers and the conversation records. A find is a candidate with its source and

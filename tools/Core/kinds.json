@@ -54,7 +54,7 @@
         { "member": "check", "to": ["test", "guard-row", "script", "build-file", "project"], "cut": ": " },
         { "member": "who", "to": ["role"] }
       ] },
-    { "kind": "gap", "says": "a number of gaps that tools/chain.ps1 allows", "from": ["docs/axKit/process.json"], "reader": "json", "at": "gaps", "id": "{id}", "fewest": 1, "text": ["value"], "links": [{ "member": "in", "to": ["table-file"] }] },
+    { "kind": "gap", "says": "a number of gaps of one kind, which the law gaps-same keeps from rising; the gaps themselves wait by name in tools/Core/gaps.json", "from": ["docs/axKit/process.json"], "reader": "json", "at": "gaps", "id": "{id}", "fewest": 1, "text": ["value"], "links": [{ "member": "in", "to": ["table-file"] }] },
     { "kind": "role", "says": "an actor of the work", "from": ["docs/axKit/roles.json"], "reader": "json", "at": "actors", "id": "{id}", "fewest": 5,
       "links": [{ "member": "never/heldBy", "to": ["test", "guard-row", "script", "build-file", "project"] }, { "member": "in", "to": ["table-file"] }] },
     { "kind": "interface", "says": "what passes between two actors", "from": ["docs/axKit/roles.json"], "reader": "json", "at": "interfaces", "id": "{id}", "called": ["roles.json:{id}"], "fewest": 5, "text": ["carries"], "links": [{ "member": "from", "to": ["role"] }] },

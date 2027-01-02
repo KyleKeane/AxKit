@@ -226,7 +226,7 @@ or another table, needs the maintainer's yes. A row does not.
 - **measurement**: a result of the measurements, from `spec/measurement-results.json`. Its in leads to table-file.
 - **moment**: a moment of a change, from `docs/axKit/process.json`. Its in leads to table-file.
 - **practice**: a step of the procedure, from `docs/axKit/process.json`. Its parent leads to moment. Its serves leads to rule or security-rule. Its check leads to test or guard-row or script or build-file or project. Its who leads to role.
-- **gap**: a number of gaps that tools/chain.ps1 allows, from `docs/axKit/process.json`. Its in leads to table-file.
+- **gap**: a number of gaps of one kind, which the law gaps-same keeps from rising; the gaps themselves wait by name in tools/Core/gaps.json, from `docs/axKit/process.json`. Its in leads to table-file.
 - **role**: an actor of the work, from `docs/axKit/roles.json`. Its never/heldBy leads to test or guard-row or script or build-file or project. Its in leads to table-file.
 - **interface**: what passes between two actors, from `docs/axKit/roles.json`. Its from leads to role.
 - **engagement**: a rule of engagement, from `docs/axKit/roles.json`. Its heldBy leads to test or guard-row or script or build-file or project. Its in leads to table-file.

@@ -1,5 +1,5 @@
 {
-  "about": "What is built and tested and still owed a check no test makes, where no case of cases.json and no section of the NVDA test record holds it. Each entry starts with its kind: hearing, live or window. tools/owed.ps1 describes the form.",
+  "about": "What is built and tested and still owed a check no test makes, where no case of cases.json and no section of the NVDA test record holds it. Each entry starts with its kind: hearing, live or window. What was done or changed stands under left, with its day, until the commits it is compared with have it no more. tools/owed.ps1 describes the form.",
   "owed": [
     "hearing: axOpen's row for an app of axKit: F8 says \"axCalc, an app of axKit\", and Ctrl+Shift+Enter on it says \"Not for an app of axKit\" with the refused sound (docs/axOpen/nvda-test-plan.md section 3, steps 9 and 10; SPEC AS-2.3) (heard by tests/scripts/axOpen/05-apps-of-axkit.txt)",
     "hearing: axList's \"List changed, 2 new\", \"List changed, 1 changed, 1 removed\" and \"List changed, 1 new\" as the window comes back to the front after another program wrote into the list, said after NVDA's reading of the window and not cut off, the row kept, and nothing said when nothing changed, after the window's own change or while the rename box is open (docs/axList/nvda-test-plan.md 4.6, SPEC.md TK-4.5d) (heard by tests/nvda-scripts/axList-changed-by-another-program.txt)",
@@ -151,5 +151,7 @@
     "hearing: what a window just started says first: in the pass of 2026-12-23 NVDA read the field that took the focus before the words the window said, 'Your report edit multi line ...' before 'Report to axKit, form. ...' and, in two of four plays, 'Open axDown? ...' before 'Attention', where in a window that had spoken before it said the window's words first (docs/axKit/nvda-test-record.md, 2026-12-23; tests/nvda-scripts/axDown-ai-questions-take-no-letter.txt no longer holds the order); whether the order matters is the maintainer's to say by ear, and a mend follows a measurement, not a guess",
     "hearing: axChatCloud, axChatLocal, axTerminal: in a list that came by itself the first Escape plays the charge sound and says \"Escape again leaves: cancels\" (or \"answers No\" at an AI request), the second Escape and Shift+Escape leave; Escape on a charged answer only loses it (bundle AX-6.4, 2026-12-24).",
     "hearing: axKit: Options, Developer, Detailed log in every window, heard as Detailed log checked and not checked as it is turned; axMCP: the explanation of the Add server form, with its sentence that a token belongs in an environment variable."
+  ],
+  "left": [
   ]
 }

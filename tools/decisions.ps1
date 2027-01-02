@@ -16,7 +16,8 @@ Then, under "Near:", at most ten that hold a good part of the words, the rarer t
 leads to the one that stands. A row with a link prints the place's own words, read from the file at that moment. Before
 them stand at most two signposts that fit the words, "Look in: KeyTable. ...", and a line for each word of the search that
 is no longer used, from the table of words (src\AxKit.Core\Contracts\WordTable.cs): "Helper is now utility: ...". Such a
-word finds the rows with the present one too, and a present one those with the word it took the place of.
+word finds the rows with the present one too, and a present one those with the word it took the place of. Where no
+approved row holds every word, the last lines say so and name what to search next, spec\when-no-answer.md.
 
   -Area <words>, -State <approved|candidate|replaced>, -Tag <tag>[,<tag>]    narrow it, with words or alone
   -Tags                     the closed list of tags, each with the count of its rows
@@ -24,7 +25,11 @@ word finds the rows with the present one too, and a present one those with the w
   -Unheld [-Weight high]    the approved rows no place holds yet, by home
   -Count                    the counts by state and by home
   -Signposts                every signpost: a question, and the table or page that answers it
-  -Old <words>              the old code and documents in git, 30 lines at most: text, not a decision
+  -LooseRows                the rows of the contract tables that no approved decision names, by table
+  -LoosePlaces                   the rows called held that say no place a check can find, each with what is missing and the
+                            links its words would make
+  -Old <words>              the old code and documents in git, 30 lines at most: text, not a decision. They are read at
+                            the tag before-clean-point, and while git has no such tag at the two commits below
 
 Adding and changing, by the coordinator in the main checkout alone: in a linked worktree these refuse, and a builder
 writes the decision into its report. An id is given from "next" and never used again, no row is deleted, and what the
@@ -33,7 +38,10 @@ check refuses is not written:
   -Add -Topic <short-name> -Area <part> -Tag <tag>[,<tag>] -Question <text> -Answer <text, 200 characters at most>
        -Why <text> -Whose <maintainer|assistant|program> -Basis <said|approved-whole|told|implied>
        -Date <yyyy-mm-dd> -Home <kind of place> [-Weight <high|normal|low>] [-Where <the place that holds it>]
-       [-Replaces D-n] [-Beside D-n -BesideWhy <words>]; -Link <place>[,<place>] in place of -Answer
+       [-Replaces D-n [-AskedOn <yyyy-mm-dd>]] [-Beside D-n -BesideWhy <words>]; -Link <place>[,<place>] in place of
+       -Answer. An approved row is replaced only once the maintainer said yes to a question that showed the old words
+       and the new ones: -AskedOn is the day of that yes, not before the old row's and not after today, and stays with
+       the new row; without it both are printed, and nothing is written. The day is typed, and no record proves it
   -Add -EntryFile <file.json>     the same from a file: one object or a list, with the members of the options in small
                                   letters, and beside as a list of { "id", "why" }
   -Held D-n -Where <place>        the place that holds a decision, once it does
@@ -60,7 +68,14 @@ approved and needs its date; the rest is a candidate, and a candidate replaces n
 links, with the row and what to do, and for anything private (never printed). And no row changes in silence: against the
 committed file, at HEAD and at the commit HEAD shares with origin/main, no row is gone, no id used again, and of a row
 only state, replacedBy, held, where, home, weight, related, beside, tags and link differ, the answer only where a link
-came or its place went, and basis and date only where a candidate was confirmed. A word of WordTable has a place and tags
+came or its place went, and basis and date only where a candidate was confirmed; a new row that took the place of an
+approved one has the day of the maintainer's yes (asked); and a row of a contract table that a decision leads to changes
+only with that decision: a new one is linked with the row, or the old one is replaced or linked anew. Where there is no
+earlier commit to compare with, as on GitHub, a line says so. A row called held, whole or in part, or not checked, has a
+link, is named by a rule, a word or a row, or says under "where" a file that is there with a heading or an id of it, and no
+line number, which moves. What stands under "where" is held to that beside a link too. The rows that are not so wait by
+name, under the law decision-held in tools\Core\waiting.json or the kind place in tools\Core\gaps.json. A word of WordTable
+has a place and tags
 that are there, and it and its decision name each other; no pair of it stands in decision-words.json too. Once the
 signposts are there they stay, each leads to what exists, and every contract table and every file of spec has one. Exit
 code 1 on a fault, 2 when the call is wrong or near rows are not answered for.
@@ -89,6 +104,8 @@ param(
     [string]$Weight = '',
     [switch]$Count,
     [switch]$Signposts,
+    [switch]$LooseRows,
+    [switch]$LoosePlaces,
     [switch]$Old,
     [switch]$Check,
     [switch]$Add,
@@ -104,6 +121,7 @@ param(
     [string[]]$Replaces = @(),
     [string[]]$Beside = @(),
     [string]$BesideWhy = '',
+    [string]$AskedOn = '',
     [string]$EntryFile = '',
     [string]$Retag = '',
     [string[]]$Link = @(),
@@ -143,8 +161,13 @@ $placeKinds = @(
 
 $members = 'id', 'topic', 'area', 'tags', 'question', 'answer', 'link', 'why', 'state', 'whose', 'basis', 'date', 'home', 'held', 'where', 'weight', 'related', 'replacedBy'
 $lists = 'related', 'tags', 'link'
-# Only a row that was added beside another has this one, after the rest.
+# Only a row that was added beside another has the first, and only one that took the place of an approved row the second,
+# the day of the maintainer's yes; both after the rest.
 $besideMember = 'beside'
+$askedMember = 'asked'
+# Where a search that found nothing goes on, and the tag of the last commit with the old program whole.
+$whenNoAnswer = 'spec/when-no-answer.md'
+$oldTag = 'before-clean-point'
 # What may differ in a row that is committed.
 $mayDiffer = 'state', 'replacedBy', 'held', 'where', 'home', 'weight', 'related', 'beside', 'tags', 'link'
 $known = [ordered]@{
@@ -275,6 +298,17 @@ function Get-Standing($Row) {
 # ---- the places that hold an answer ----
 # The rows of a file by id, or the first lines under its headings, read once; $null where the file is not there.
 $placeFiles = @{}
+# The rows of a contract table by id. A row begins with new( and its id, and ends where the next begins or the list closes;
+# notes are left out.
+function Read-TableRows([string]$Source) {
+    $of = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)
+    foreach ($found in [regex]::Matches($Source, '(?ms)^[ \t]+(new\((?:\w+\.)?(\w+)[,)].*?)(?=^[ \t]+new\(|^[ \t]*\]|\z)')) {
+        $row = [regex]::Replace([regex]::Replace($found.Groups[1].Value, '(?m)^\s*//.*$', ''), '\s+', ' ').Trim().TrimEnd(',')
+        $rowId = $found.Groups[2].Value
+        if ($of.ContainsKey($rowId)) { $of[$rowId] += "; $row" } else { $of[$rowId] = $row }
+    }
+    return , $of
+}
 function Read-PlaceFile($PlaceKind, [string]$Name) {
     $at = "$($PlaceKind.Folder)/$Name$($PlaceKind.Ending)"
     if ($placeFiles.ContainsKey($at)) { return $placeFiles[$at] }
@@ -284,12 +318,7 @@ function Read-PlaceFile($PlaceKind, [string]$Name) {
         $of = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)
         $source = [IO.File]::ReadAllText($path, [Text.Encoding]::UTF8)
         if ($PlaceKind.Kind -ceq 'table') {
-            # A row begins with new( and its id, and ends where the next begins or the list closes; notes are left out.
-            foreach ($found in [regex]::Matches($source, '(?ms)^[ \t]+(new\((?:\w+\.)?(\w+)[,)].*?)(?=^[ \t]+new\(|^[ \t]*\]|\z)')) {
-                $row = [regex]::Replace([regex]::Replace($found.Groups[1].Value, '(?m)^\s*//.*$', ''), '\s+', ' ').Trim().TrimEnd(',')
-                $rowId = $found.Groups[2].Value
-                if ($of.ContainsKey($rowId)) { $of[$rowId] += "; $row" } else { $of[$rowId] = $row }
-            }
+            $of = Read-TableRows $source
         } elseif ($PlaceKind.Kind -ceq 'json') {
             $table = $null
             try { $table = $source | ConvertFrom-Json } catch { Write-Host "decisions: $at does not parse as JSON, so no row of it is read." }
@@ -430,7 +459,7 @@ $wordsUnread = New-Object System.Collections.Generic.List[string]
 function Read-WordTable {
     $of = Read-PlaceFile $placeKinds[0] 'WordTable'
     if ($null -eq $of) { return }
-    foreach ($wordId in $of.Keys) {
+    foreach ($wordId in $of.get_Keys()) {
         $found = [regex]::Match($of[$wordId], '^new\(WordId\.\w+, "([^"]+)", "([^"]+)", \[(.*?)\], \[([^\]]*)\], "([^"]*)"(?:, "([^"]*)")?\)$')
         if (-not $found.Success) { $wordsUnread.Add($wordId); continue }
         $not = @(foreach ($one in [regex]::Matches($found.Groups[3].Value, '(?:Never|InOneSense)\("([^"]+)"(?:, "([^"]+)")?\)')) { [pscustomobject]@{ Said = $one.Groups[1].Value; Sense = $one.Groups[2].Value } })
@@ -509,6 +538,140 @@ function Get-WordFaults {
     }
 }
 
+# ---- the contract tables ----
+# A contract table is a class of the contracts with a list of rows.
+function Get-ContractTables {
+    return @(foreach ($table in @(Get-ChildItem -LiteralPath (Join-Path $placeRoot $placeKinds[0].Folder) -Filter '*.cs' -ErrorAction SilentlyContinue)) {
+        if ([IO.File]::ReadAllText($table.FullName) -cmatch 'public static (readonly )?IReadOnlyList<\w+> \w+( \{ get; \})? =[^>]') { $table.BaseName }
+    })
+}
+
+# A table of JSON beside the register, or $null where it is not there.
+function Read-Beside([string]$Name) {
+    $path = Join-Path $placeRoot $Name
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return $null }
+    return [IO.File]::ReadAllText($path, [Text.Encoding]::UTF8) | ConvertFrom-Json
+}
+
+# Each contract table with its rows: those an approved decision names, or which name one, and those left; and the decision
+# that approved the table whole, where the contracts of rules.json say one. The judge of the core holds the rows that are
+# left by name (the law row-decided, tools\Core\waiting.json), so they are only printed here.
+function Get-TableCounts {
+    $linked = @{}
+    foreach ($row in $rows) { if ($row.state -ceq 'approved') { foreach ($one in (Get-Links $row)) { $linked[$one] = $true } } }
+    $wholeBy = @{}
+    foreach ($contract in @((Read-Beside 'docs/axKit/rules.json').contracts | Where-Object { $null -ne $_ })) {
+        $by = @($contract.decisions | Where-Object { $_ -and $byId.ContainsKey("$_") -and $byId["$_"].state -ceq 'approved' })
+        if ($by.Count -gt 0) { foreach ($name in @($contract.files)) { if (@($contract.since) -cnotcontains $name) { $wholeBy["$name"] = $by -join ', ' } } }
+    }
+    return @(foreach ($name in @(Sort-Ordinal @(Get-ContractTables))) {
+        $of = Read-PlaceFile $placeKinds[0] $name
+        $left = @(foreach ($rowId in $of.get_Keys()) {
+            if ($linked["${name}:$rowId"]) { continue }
+            if (@([regex]::Matches($of[$rowId], '"(D-[0-9]+)"') | Where-Object { $byId.ContainsKey($_.Groups[1].Value) -and $byId[$_.Groups[1].Value].state -ceq 'approved' }).Count -eq 0) { $rowId }
+        })
+        [pscustomobject]@{ Name = $name; Rows = $of.get_Count(); Left = $left; Whole = "$($wholeBy[$name])" }
+    })
+}
+
+# ---- the places of what is held ----
+# The files the words of a place name, each with where it stands; '' for one that is not there.
+$fileEnding = '\.(?:md|json|cs|ps1|csproj|props)\b'
+# A path that starts at a drive or at the root, or goes up with "..": no place of this repository.
+$outsidePath = "(?:\b[A-Za-z]:[\\/]|(?<![\w.])[\\/])[\w./\\-]*$fileEnding|[\w./\\-]*\.\.[\\/][\w./\\-]*$fileEnding"
+function Get-FilesNamed([string]$Said) {
+    $outside = @([regex]::Matches($Said, $outsidePath) | ForEach-Object { $_.Value } | Select-Object -Unique)
+    $Said = [regex]::Replace($Said, $outsidePath, ' ')
+    $folders = '', 'docs/axKit/', 'docs/axKit/apps-of-6/', 'spec/', 'src/AxKit.Core/', 'src/AxKit.Core/Contracts/', 'tools/', 'docs/'
+    $names = @([regex]::Matches($Said, "(?<![\w/.-])[A-Za-z0-9_][\w./\\-]*$fileEnding") | ForEach-Object { $_.Value.Replace('\', '/') })
+    if ($Said -cmatch '\bSPEC\b(?!\.md)') { $names += 'docs/axKit/SPEC.md' }
+    $names += @([regex]::Matches($Said, '(?<![\w/])[A-Z]\w+Table\b(?!\.cs)') | ForEach-Object { "$($placeKinds[0].Folder)/$($_.Value).cs" })
+    return @(foreach ($name in $outside) { [pscustomobject]@{ Name = $name; At = ''; Outside = $true } }) + @(foreach ($name in @($names | Select-Object -Unique)) {
+        $at = @($folders | ForEach-Object { "$_$name" } | Where-Object { Test-Path -LiteralPath (Join-Path $placeRoot $_) -PathType Leaf })
+        [pscustomobject]@{ Name = $name; At = $(if ($at.Count -gt 0) { $at[0] } else { '' }); Outside = $false }
+    })
+}
+
+# Whether the words name, beside a file, what of it: a heading, a numbered paragraph, or the id of a row or of a thing in
+# the code, that the file has.
+$fileTexts = @{}
+function Test-Anchored([string]$At, [string]$Said) {
+    if (-not $fileTexts.ContainsKey($At)) { $fileTexts[$At] = [IO.File]::ReadAllText((Join-Path $placeRoot $At), [Text.Encoding]::UTF8).Replace("`r`n", "`n") }
+    $source = $fileTexts[$At]
+    $rest = [regex]::Replace($Said, "[\w./\\-]*$fileEnding|\b[A-Z]\w+Table\b", ' ')
+    $has = { param([string]$Word) $source -cmatch "(?<![\w-])$([regex]::Escape($Word))(?![\w-])" }
+    foreach ($found in [regex]::Matches($rest, '\b[A-Z]{1,4}-?\d+(?:\.\d+)*[a-z]?\b')) { if (& $has $found.Value) { return $true } }
+    if ($At.EndsWith('.md')) {
+        foreach ($found in [regex]::Matches($source, '(?m)^#+[ \t]+(.+?)[ \t]*$')) {
+            foreach ($heading in $found.Groups[1].Value, ($found.Groups[1].Value -replace '^\d[\d.]*\s+', '')) {
+                if ($heading.Length -gt 3 -and $rest -cmatch "(?<!\w)$([regex]::Escape($heading))(?!\w)") { return $true }
+            }
+        }
+        foreach ($found in [regex]::Matches($rest, '\b(?:sections?|rules?|entry|step|point|row) (\d+(?:\.\d+)*|[A-Z])\b')) { if ($source -cmatch "(?m)^[\s#*-]*$([regex]::Escape($found.Groups[1].Value))(?![\w])") { return $true } }
+        return $false
+    }
+    foreach ($found in [regex]::Matches($rest, '-?[A-Za-z]\w*(?:[.-]\w+)*')) {
+        $word = $found.Value
+        if ($word -cmatch '[a-z][A-Z]|\w[._-]\w|\d|^-[A-Z]') { if (& $has $word.TrimStart('-')) { return $true } }
+        elseif ($source -cmatch "new\((?:\w+\.)?$([regex]::Escape($word))[,)]|""id""\s*:\s*""$([regex]::Escape($word))""") { return $true }
+    }
+    return $false
+}
+
+# What the words of a place lack, or ''.
+function Get-PlaceLack([string]$Said) {
+    $named = @(Get-FilesNamed $Said)
+    if ($named.Count -eq 0) { return 'names no file' }
+    $outside = @($named | Where-Object { $_.Outside })
+    if ($outside.Count -gt 0) { return "names $($outside[0].Name), a path that leads out of the repository" }
+    $gone = @($named | Where-Object { -not $_.At })
+    if ($gone.Count -gt 0) { return "names $(@($gone | ForEach-Object { $_.Name }) -join ', '), which is not there" }
+    if ($Said -match '\blines?\s+[0-9]') { return 'leans on a line number, which moves' }
+    if (@($named | Where-Object { Test-Anchored $_.At $Said }).Count -eq 0) { return 'names a file alone, with no heading and no id that it has' }
+    return ''
+}
+
+# The approved rows called held, or not checked, each with its links, whether a rule, a word or a row of a table names it,
+# what the words of its place lack ('' for nothing) and whether it waits by name: under the law decision-held of the core,
+# or under the kind place of tools\Core\gaps.json. Without words a link or the row that names it is the place.
+$gapsName = 'tools/Core/gaps.json'
+function Get-PlacesWaiting { return @((Read-Beside $gapsName).gaps | Where-Object { "$($_.kind)" -ceq 'place' } | ForEach-Object { $_.ids }) }
+function Get-HeldRows {
+    $namedBack = @{}
+    foreach ($file in 'docs/axKit/rules.json', 'docs/axKit/security.json') { foreach ($rule in @((Read-Beside $file).rules)) { foreach ($one in @($rule.decisions)) { if ($one) { $namedBack["$one"] = $true } } } }
+    foreach ($name in @(Get-ContractTables)) { foreach ($said in (Read-PlaceFile $placeKinds[0] $name).get_Values()) { foreach ($found in [regex]::Matches($said, '"(D-[0-9]+)"')) { $namedBack[$found.Groups[1].Value] = $true } } }
+    $waiting = @{}
+    foreach ($group in @((Read-Beside 'tools/Core/waiting.json').rows | Where-Object { $_.law -ceq 'decision-held' })) { foreach ($one in $group.ids) { $waiting["$one"] = $true } }
+    foreach ($one in @(Get-PlacesWaiting)) { $waiting["decision $one"] = $true }
+    return @(foreach ($row in $rows) {
+        if ($row.state -cne 'approved' -or "$($row.held)" -ceq 'no') { continue }
+        $loose = @(Get-Links $row).Count -eq 0
+        $lack = if (-not "$($row.where)".Trim() -and (-not $loose -or $namedBack[$row.id])) { '' } else { Get-PlaceLack "$($row.where)" }
+        [pscustomobject]@{ Row = $row; Loose = $loose; Named = [bool]$namedBack[$row.id]; Lack = $lack; Waits = [bool]$waiting["decision $($row.id)"] }
+    })
+}
+function Get-HeldWithoutLink { return @(Get-HeldRows | Where-Object { $_.Loose -and -not $_.Named -and ('yes', 'part') -ccontains "$($_.Row.held)" }) }
+function Get-PlaceFaults {
+    $lacking = @{}
+    foreach ($one in @(Get-HeldRows | Where-Object { $_.Lack })) {
+        $lacking[$one.Row.id] = $true
+        if (-not $one.Waits) { "$($one.Row.id) is called $(if ($one.Row.held -ceq 'not checked') { 'not checked' } else { 'held' })$(if ($one.Loose) { ' and has no link' }), and its place ('$($one.Row.where)') $($one.Lack): link it (-Link $($one.Row.id) -To <place>), or name the file and its heading." }
+    }
+    foreach ($id in @(Get-PlacesWaiting)) { if (-not $lacking[$id]) { "$id waits in $gapsName under the kind place, and its place lacks nothing now: take it out there." } }
+}
+
+# The links the words of a place would make: a table of the contracts as it is named with a row, a page with a heading.
+function Get-LinksMeant([string]$Said) {
+    $links = @(foreach ($found in [regex]::Matches($Said, '\b([A-Z]\w+Table)(?:\.cs)?(?:,|:| \()?\s*([A-Z]\w+)')) { "$($found.Groups[1].Value):$($found.Groups[2].Value)" })
+    foreach ($file in @(Get-FilesNamed $Said | Where-Object { $_.At -match '\.md$' })) {
+        $link = if ($file.At.StartsWith('docs/axKit/')) { $file.At.Substring(11) } elseif ($file.At.StartsWith('spec/')) { $file.At } else { continue }
+        $kindOf = if ($link.StartsWith('spec/')) { $placeKinds[4] } else { $placeKinds[2] }
+        $headings = Read-PlaceFile $kindOf ($link -replace '^spec/', '')
+        $links += @($headings.get_Keys() | Where-Object { $_.Length -gt 3 -and $Said -cmatch "(?<=[,;] )$([regex]::Escape($_))(?![\w])" } | ForEach-Object { "$link#$_" })
+    }
+    return @($links | Where-Object { $null -ne (Get-Place $_) } | Select-Object -Unique)
+}
+
 # ---- the signposts ----
 $signpostMembers = 'question', 'also', 'tags', 'to'
 function Get-Signs { return @($register.signposts | Where-Object { $null -ne $_ }) }
@@ -541,11 +704,8 @@ function Get-SignpostFaults {
         $at = Get-WholePlace "$($sign.to)"
         if ($at) { $ledTo[$at] = $true } else { "$name leads to nothing that is there: name a table, a page or a file." }
     }
-    # A contract table is a class of the contracts with a list of rows; a file of the specification may have its folder's.
-    foreach ($table in @(Get-ChildItem -LiteralPath (Join-Path $placeRoot $placeKinds[0].Folder) -Filter '*.cs' -ErrorAction SilentlyContinue)) {
-        $at = "$($placeKinds[0].Folder)/$($table.Name)"
-        if (-not $ledTo[$at] -and [IO.File]::ReadAllText($table.FullName) -cmatch 'public static (readonly )?IReadOnlyList<\w+> \w+( \{ get; \})? =[^>]') { "No signpost leads to $($table.BaseName): a contract table has one (-SignpostsFile)." }
-    }
+    foreach ($table in @(Get-ContractTables)) { if (-not $ledTo["$($placeKinds[0].Folder)/$table.cs"]) { "No signpost leads to ${table}: a contract table has one (-SignpostsFile)." } }
+    # A file of the specification may have its folder's.
     $specFolder = Join-Path $placeRoot 'spec'
     foreach ($file in @(Get-ChildItem -LiteralPath $specFolder -Recurse -File -ErrorAction SilentlyContinue)) {
         $at = 'spec' + $file.FullName.Substring($specFolder.Length).Replace('\', '/')
@@ -662,6 +822,7 @@ function Get-Faults($AllRows, $ById, $Next) {
     $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
     $topics = @{}
     $namesKnown = ($members -join ' ') + ' '
+    $withMore = @("$namesKnown$besideMember ", "$namesKnown$askedMember ", "$namesKnown$besideMember $askedMember ")
     $place = 0
     foreach ($entry in $AllRows) {
         $place++
@@ -679,9 +840,9 @@ function Get-Faults($AllRows, $ById, $Next) {
             elseif ($member.Value -isnot [string] -and $lists -cnotcontains $member.Name -and $members -ccontains $member.Name) { "$name has a '$($member.Name)' that is no text: write it in quotes." }
         }
         # Looked at one by one only where the names are not simply the known ones in their order: that is quicker.
-        if ($namesFound -cne $namesKnown -and $namesFound -cne "$namesKnown$besideMember ") {
+        if ($namesFound -cne $namesKnown -and $withMore -cnotcontains $namesFound) {
             $found = @($entry.PSObject.Properties.Name)
-            foreach ($member in $found) { if ($members -cnotcontains $member -and $member -cne $besideMember) { "$name has the member '$member', which no row has: take it out." } }
+            foreach ($member in $found) { if ($members -cnotcontains $member -and $besideMember, $askedMember -cnotcontains $member) { "$name has the member '$member', which no row has: take it out." } }
             foreach ($member in $members) { if ($found -cnotcontains $member) { "$name has no '$member': add it, empty if there is nothing to say." } }
         }
         foreach ($member in 'topic', 'area', 'question') { if (-not "$($entry.$member)".Trim()) { "$name says no $($member): write it." } }
@@ -700,6 +861,8 @@ function Get-Faults($AllRows, $ById, $Next) {
         if ("$($entry.home)" -cnotmatch $homeForm) { "$name has the home '$($entry.home)': a home is rule, security-rule, risk, procedure, plan, measurement, all-apps, none, or app:, contract: or piece: with a name." }
         $day = [DateTime]::MinValue
         if ("$($entry.date)" -and -not [DateTime]::TryParseExact("$($entry.date)", 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$day)) { "$name has the date '$($entry.date)': write a day as 2027-01-31." }
+        if ($null -ne $entry.$askedMember -and -not [DateTime]::TryParseExact("$($entry.$askedMember)", 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$day)) { "$name has '$($entry.$askedMember)' under asked: write the day of the maintainer's yes as 2027-01-31." }
+        elseif ("$($entry.$askedMember)" -gt [DateTime]::Now.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)) { "$name has '$($entry.$askedMember)' under asked, a day that is still to come: write the day the maintainer said yes." }
         if ("$($entry.state)" -ceq 'approved') {
             if ("$($entry.whose)" -ceq 'program' -and "$($entry.basis)" -cne 'said') { "$name is approved and the program's: what the program does is a candidate until the maintainer confirms it." }
             if ($topics.ContainsKey("$($entry.topic)")) { "$name has the topic '$($entry.topic)' of $($topics["$($entry.topic)"]), and both are approved: one of them replaces the other, or is about something else and says so." }
@@ -735,6 +898,9 @@ function Get-Faults($AllRows, $ById, $Next) {
         $after = "$($entry.replacedBy)"
         if ("$($entry.state)" -ceq 'replaced' -and -not $after) { "$name is replaced and names no row that replaced it: write its id under replacedBy." }
         if ($after -and "$($entry.state)" -cne 'replaced') { "$name names $after under replacedBy and its state is $($entry.state): make the state replaced, or empty replacedBy." }
+        # What was the maintainer's word is replaced by a later one.
+        $yesOfNext = if ($after -and $ById.ContainsKey($after) -and ("$($entry.whose)" -ceq 'maintainer' -or "$($entry.basis)" -ceq 'said')) { "$($ById[$after].$askedMember)" } else { '' }
+        if ($yesOfNext -and "$($entry.date)" -and $yesOfNext -lt "$($entry.date)") { "$after has '$yesOfNext' under asked, before the day of ${name}, $($entry.date), which it replaces: a yes to change it comes after it." }
         if ($after -and -not $ById.ContainsKey($after)) { "$name names $after under replacedBy, and no row has that id: correct it." }
         elseif ($after) {
             $steps = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
@@ -774,16 +940,54 @@ function Get-RowLines($From) {
     return , $of
 }
 
-# What changed since the committed file and may not: a line for each row. Only the rows whose line differs are read.
-function Get-CommitFaults {
-    $commits = @(foreach ($asked in @(, @('rev-parse', '--verify', '--quiet', 'HEAD')) + @(, @('merge-base', 'HEAD', 'origin/main'))) {
+# The commits the register and the tables are compared with, each once: HEAD, and the one it shares with origin/main.
+$shared = $false
+function Get-ComparedCommits {
+    return @(@(foreach ($asked in @(, @('rev-parse', '--verify', '--quiet', 'HEAD')) + @(, @('merge-base', 'HEAD', 'origin/main'))) {
         $answered = Invoke-Git $asked
-        if ($answered.Code -eq 0) { $answered.Text.Trim() }
-    }) | Select-Object -Unique
+        if ($answered.Code -eq 0) { $answered.Text.Trim(); if ($asked[0] -ceq 'merge-base') { $script:shared = $true } }
+    }) | Select-Object -Unique)
+}
+
+# The rows of the contract tables that a decision leads to and that say something else than at a commit, while no decision
+# linked with the row is new, approved since or linked anew. A row without a decision, and every row against a new
+# decision alone, is the judge's (the law row-same of tools\Core).
+function Get-TableFaults([string[]]$Commits) {
+    $leadTo = @{}
+    foreach ($row in $rows) { if ($row.state -ceq 'approved') { foreach ($one in (Get-Links $row)) { $leadTo[$one] = @($leadTo[$one] | Where-Object { $_ }) + $row } } }
+    $said = @{}
+    foreach ($commit in $Commits) {
+        $wasLines = $null
+        $differ = Invoke-Git @('diff', '--name-only', '--relative', $commit, '--', $placeKinds[0].Folder) $placeRoot
+        foreach ($path in @($differ.Text.Split([char]10) | ForEach-Object { $_.Trim() } | Where-Object { $_.EndsWith('.cs') })) {
+            $then = Invoke-Git @('show', "${commit}:./$path") $placeRoot
+            $name = [IO.Path]::GetFileNameWithoutExtension($path)
+            $now = Read-PlaceFile $placeKinds[0] $name
+            if ($then.Code -ne 0 -or $null -eq $now) { continue }
+            $was = Read-TableRows $then.Text.Replace("`r`n", "`n")
+            foreach ($rowId in $was.get_Keys()) {
+                $place = "${name}:$rowId"
+                if ($said[$place] -or -not $leadTo[$place] -or -not $now.ContainsKey($rowId) -or $now[$rowId] -ceq $was[$rowId]) { continue }
+                if ($null -eq $wasLines) { $wasLines = Get-RowLines (Invoke-Git @('show', "${commit}:./$(Split-Path -Leaf $registerPath)")).Text.Split([char]10) }
+                $decided = @(foreach ($row in $leadTo[$place]) {
+                    if (-not $wasLines.ContainsKey($row.id)) { $row.id; continue }
+                    $before = $wasLines[$row.id] | ConvertFrom-Json
+                    if ($before.state -cne $row.state -or @(Get-Links $before) -cnotcontains $place) { $row.id }
+                })
+                if ($decided.Count -gt 0) { continue }
+                $said[$place] = $true
+                "$place says something else than at $($commit.Substring(0, 8)), and $(@($leadTo[$place] | ForEach-Object { $_.id }) -join ' and '), which it holds, did not change: put the row back, or add the decision that changed it, linked with the row (-Add -Replaces <id> -Link $place)."
+            }
+        }
+    }
+}
+
+# What changed since the committed file and may not: a line for each row. Only the rows whose line differs are read.
+function Get-CommitFaults([string[]]$Commits) {
     $nowLines = $null
     $leaf = Split-Path -Leaf $registerPath
     $said = @{}
-    foreach ($commit in $commits) {
+    foreach ($commit in $Commits) {
         $committed = Invoke-Git @('show', "${commit}:./$leaf")
         if ($committed.Code -ne 0 -or $committed.Text.Replace("`r`n", "`n") -ceq $text.Replace("`r`n", "`n")) { continue }
         $at = $commit.Substring(0, 8)
@@ -815,6 +1019,11 @@ function Get-CommitFaults {
                 if ($confirmed -or $thenReplaced) { $changed = @($changed | Where-Object { 'basis', 'date' -cnotcontains $_ }) }
                 if ($changed.Count -gt 0) { "$wasId has another $($changed -join ', ') than at $($at): put the words back; a mend is a new row that replaces it (-Add -Replaces $wasId)." }
                 if ($was.state -ceq 'approved' -and $now.state -ceq 'candidate') { "$wasId was approved at $at and is a candidate: an approved row is replaced or stays." }
+                if ($was.state -ceq 'approved' -and $now.state -ceq 'replaced') {
+                    $by = $byId["$($now.replacedBy)"]
+                    # The yes of an older row was to another change.
+                    if ($null -ne $by -and (-not "$($by.$askedMember)" -or $wasLines.ContainsKey($by.id))) { "$wasId was approved at $at, and $($by.id) took its place without the maintainer's recorded yes$(if ($wasLines.ContainsKey($by.id)) { ', since it was there before' }): ask in a question that shows the old words and the new ones, then write the day of the yes in $($by.id), ""asked"": ""<yyyy-mm-dd>"", its last member (-Add -Replaces writes it from -AskedOn)." }
+                }
                 if ($approvedNow -and -not $confirmed) { "$wasId was a candidate at $at and is approved without the maintainer's word: -Confirm $wasId says it, with its day." }
             }
             foreach ($nowId in $nowLines.Keys) {
@@ -835,7 +1044,10 @@ $countLine = "$($rows.Count) decisions: $approvedCount approved, $candidateCount
 
 if ($Check) {
     Read-WordTable
-    $faults = @(Get-FileFaults) + @(Get-WordFaults) + @(Get-SignpostFaults) + @(Get-CommitFaults)
+    $commits = @(Get-ComparedCommits)
+    $faults = @(Get-FileFaults) + @(Get-WordFaults) + @(Get-SignpostFaults) + @(Get-PlaceFaults) + @(Get-CommitFaults $commits) + @(Get-TableFaults $commits)
+    if ($commits.Count -eq 0) { Write-Host 'Not compared: git gives no commit here, so a decision or a contract row that changed is not seen.' }
+    elseif (-not $shared) { Write-Host 'Compared with HEAD alone: there is no commit here that it shares with origin/main, so what HEAD itself changed is not seen.' }
     if ($faults.Count -gt 0) {
         $faults | ForEach-Object { Write-Host "decisions: $_" }
         Write-Host "decisions: $($faults.Count) fault(s) in $registerName."
@@ -844,6 +1056,10 @@ if ($Check) {
     Write-Host "The register of decisions holds. $countLine"
     $waiting = @($rows | Where-Object { $_.state -ceq 'approved' -and $_.held -ceq 'yes' -and $_.home.StartsWith('contract:') -and @(Get-Links $_).Count -eq 0 }).Count
     if ($waiting -gt 0) { Write-Host "$waiting rows wait for their link." }
+    $tables = @(Get-TableCounts)
+    $left = 0
+    foreach ($table in $tables) { $left += $table.Left.Count }
+    if ($left -gt 0) { Write-Host "$left rows of $($tables.Count) contract tables are named by no approved decision (-LooseRows)." }
     $undecided = @($wordRows | Where-Object { -not $_.Decision })
     if ($undecided.Count -gt 0) {
         $linked = @{}
@@ -943,6 +1159,7 @@ function ConvertTo-RowLine($Row) {
     })
     $stands = @($Row.beside | Where-Object { $_ } | ForEach-Object { '{"id": ' + (ConvertTo-Quoted $_.id) + ', "why": ' + (ConvertTo-Quoted $_.why) + '}' })
     if ($stands.Count -gt 0) { $parts += '"beside": [' + ($stands -join ', ') + ']' }
+    if ("$($Row.$askedMember)") { $parts += "`"$askedMember`": $(ConvertTo-Quoted $Row.$askedMember)" }
     return '    {' + ($parts -join ', ') + '}'
 }
 
@@ -1008,7 +1225,7 @@ function Get-Ids($Given) { return @($Given | ForEach-Object { "$_" -split ',' } 
 function Get-TagsGiven($Given) { return @($Given | ForEach-Object { "$_" -split ',' } | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ } | Select-Object -Unique) }
 
 if (($Add -or $Held -or $Retag -or $Link -or $LinksFile -or $Unlink -or $Confirm -or $Begin -or $SignpostsFile) -and @($Words | Where-Object { $_ }).Count -gt 0) { Stop-Usage "these words belong to no option: $($Words -join ' '). Put each text in quotes." }
-if (($Replaces -or $Beside -or $BesideWhy -or $EntryFile) -and -not $Add) { Stop-Usage '-Replaces, -Beside, -BesideWhy and -EntryFile go with -Add.' }
+if (($Replaces -or $Beside -or $BesideWhy -or $AskedOn -or $EntryFile) -and -not $Add) { Stop-Usage '-Replaces, -AskedOn, -Beside, -BesideWhy and -EntryFile go with -Add.' }
 if ($To -and (-not $Link -or $Add)) { Stop-Usage '-To goes with -Link D-n; with -Add give the places to -Link.' }
 if ($Begin) {
     Stop-InWorktree
@@ -1057,6 +1274,8 @@ if ($Held) {
     if (-not $byId.ContainsKey($wanted)) { Stop-Refused "no row has the id $wanted." }
     $row = $byId[$wanted]
     if ($row.state -ceq 'replaced') { Stop-Refused "$wanted was replaced; $((Get-Standing $row).id) stands." }
+    $lack = Get-PlaceLack $Where.Trim()
+    if ($lack) { Stop-Refused "the place '$($Where.Trim())' ${lack}: name the file and its heading, or link the place (-Link $wanted -To <place>)." }
     $row.held = 'yes'
     $row.where = $Where.Trim()
     Save-Changed $wanted
@@ -1129,21 +1348,22 @@ if ($Unlink -or $LinksFile -or ($Link -and -not $Add)) {
 }
 
 if ($Add) {
-    $fields ='topic', 'area', 'question', 'answer', 'link', 'why', 'whose', 'basis', 'date', 'home', 'weight', 'where', 'related', 'tags', 'replaces', 'beside'
+    $fields ='topic', 'area', 'question', 'answer', 'link', 'why', 'whose', 'basis', 'date', 'home', 'weight', 'where', 'related', 'tags', 'replaces', 'beside', $askedMember
     $given = @()
     if ($EntryFile) {
-        if ("$Topic$Area$Question$Answer$Link$Why$Whose$Basis$Date$HomeKind$Weight$Where$Tag$Replaces$Beside$BesideWhy") { Stop-Usage 'give the decision by -EntryFile or by the options, not by both.' }
+        if ("$Topic$Area$Question$Answer$Link$Why$Whose$Basis$Date$HomeKind$Weight$Where$Tag$Replaces$Beside$BesideWhy$AskedOn") { Stop-Usage 'give the decision by -EntryFile or by the options, not by both.' }
         $given = @(Read-GivenList $EntryFile)
         if ($given.Count -eq 0) { Stop-Refused "$EntryFile holds no decision." }
     } else {
         if ((@(Get-Ids $Beside).Count -gt 0) -ne [bool]$BesideWhy.Trim()) { Stop-Usage '-Beside D-n and -BesideWhy <why both hold> go together.' }
-        $given = @([pscustomobject]@{ topic = $Topic; area = $Area; question = $Question; answer = $Answer; link = $Link; why = $Why; whose = $Whose; basis = $Basis; date = $Date; home = $HomeKind; weight = $Weight; where = $Where; tags = $Tag; replaces = $Replaces
+        $given = @([pscustomobject]@{ topic = $Topic; area = $Area; question = $Question; answer = $Answer; link = $Link; why = $Why; whose = $Whose; basis = $Basis; date = $Date; home = $HomeKind; weight = $Weight; where = $Where; tags = $Tag; replaces = $Replaces; asked = $AskedOn
             beside = @(Get-Ids $Beside | ForEach-Object { [pscustomobject]@{ id = $_; why = $BesideWhy.Trim() } }) })
     }
 
     Read-RowWords
     $problems = @()
     $unanswered = @()
+    $toAsk = @()
     $fresh = @()
     $changedIds = @()
     $next = [int]$register.next
@@ -1172,6 +1392,13 @@ if ($Add) {
         }
         if (-not $made.date) { $made.date = [DateTime]::Now.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture) }
         if (-not $made.weight) { $made.weight = 'normal' }
+        $yes = "$($entry.$askedMember)".Trim()
+        $turned = @($olderIds | Where-Object { $byId.ContainsKey($_) -and $byId[$_].state -ceq 'approved' })
+        if ($yes -and $turned.Count -eq 0) { $problems += "the decision '$($made.topic)' has the day of a yes and replaces no approved row: take the day out (-AskedOn)."; continue }
+        if ($yes) { $made | Add-Member -NotePropertyName $askedMember -NotePropertyValue $yes }
+        elseif ($ofMaintainer) { foreach ($one in $turned) { $toAsk += [pscustomobject]@{ Old = "$one says now: $(Get-Said $byId[$one])"; New = "$($made.topic) would say: $(Get-Said $made)" } } }
+        $lack = if ($made.where) { Get-PlaceLack $made.where } else { '' }
+        if ($lack) { $problems += "the place '$($made.where)' of '$($made.topic)' ${lack}: name the file and its heading, or link the place." }
 
         $same = @($rows | Where-Object { $_.question -ieq $made.question -and $_.answer -ieq $made.answer -and "$($_.link)" -ieq "$places" })
         if ($same.Count -gt 0) { $problems += "$((Get-Standing $same[0]).id) stands for the same question with $($same[0].id)'s very answer: nothing is added."; continue }
@@ -1205,6 +1432,12 @@ if ($Add) {
             Write-Row $one.Row
         }
         Write-Host 'decisions: nothing was written. Say for each row above what it is: -Replaces D-n when the new decision wins, or -Beside D-n -BesideWhy <words> when both hold. Where one says the same already, add nothing.'
+        if ($toAsk.Count -eq 0) { exit 2 }
+    }
+    if ($toAsk.Count -gt 0) {
+        Write-Output 'Ask the maintainer first, in a question that shows the old words and the new ones:'
+        foreach ($one in $toAsk) { Write-Output $one.Old; Write-Output $one.New }
+        Write-Host 'decisions: nothing was written. An approved decision changes on a recorded yes alone: after it, the same call with -AskedOn <yyyy-mm-dd>, the day of the yes ("asked" in a file of entries).'
         exit 2
     }
 
@@ -1239,6 +1472,30 @@ if ($Tags) {
 if ($Signposts) {
     if (@(Get-Signs).Count -eq 0) { Write-Output 'No signposts are there yet.' }
     foreach ($sign in @(Get-Signs)) { Write-Sign $sign }
+    exit 0
+}
+
+if ($LooseRows) {
+    $allRows = 0
+    $allLeft = 0
+    $afterWhole = 0
+    foreach ($table in @(Get-TableCounts)) {
+        $allRows += $table.Rows
+        $allLeft += $table.Left.Count
+        if (-not $table.Whole) { $afterWhole += $table.Left.Count }
+        Write-Output "$($table.Name), $($table.Rows) rows, $($table.Left.Count) left$(if ($table.Left.Count -gt 0) { if ($table.Whole) { "; the table was approved whole by $($table.Whole)" } else { '; no decision approved the table whole' } })$(if ($table.Left.Count -gt 0) { ": $($table.Left -join ', ')" })"
+    }
+    Write-Output "$allLeft of $allRows rows are named by no approved decision; without the tables approved whole, $afterWhole. A row that came after its table was approved is not told apart."
+    exit 0
+}
+
+if ($LoosePlaces) {
+    $loose = @(Get-HeldWithoutLink)
+    foreach ($one in $loose) {
+        $meant = @(Get-LinksMeant "$($one.Row.where)")
+        Write-Output "$($one.Row.id), $($one.Row.held): $(if ($one.Lack) { "$($one.Lack)" } else { 'no link, and its words name a file that is there' })$(if ($meant.Count -gt 0) { "; could link: $($meant -join ', ')" }). Where: $($one.Row.where)"
+    }
+    Write-Output "$($loose.Count) decisions are called held and have no link."
     exit 0
 }
 
@@ -1304,6 +1561,10 @@ if ($Old) {
         @{ Commit = $OldCommit; Paths = @(':(top)src', ':(top)docs', ':(top,glob)*.md', ':(top,exclude,icase,glob)**/axchatcloud*/**') }
         @{ Commit = $OldChatCommit; Paths = @(':(top,icase,glob)src/axchatcloud*/**', ':(top,icase,glob)docs/axchatcloud*/**') }
     )
+    # The last commit with the old program whole holds both, once it has its tag.
+    if (-not $PSBoundParameters.ContainsKey('OldCommit') -and -not $PSBoundParameters.ContainsKey('OldChatCommit') -and (Invoke-Git @('rev-parse', '--verify', '--quiet', "refs/tags/$oldTag")).Code -eq 0) {
+        $sources = @(@{ Commit = $oldTag; Paths = @(':(top)src', ':(top)docs', ':(top,glob)*.md') })
+    }
     $found = @(foreach ($source in $sources) {
         if ((Invoke-Git @('cat-file', '-e', "$($source.Commit)^{commit}")).Code -ne 0) { Write-Host "decisions: git has no commit $($source.Commit) here, so the old text cannot be read."; exit 1 }
         $hits = Invoke-Git (@('grep', '-I', '-n', '-i', '-F', '--no-color', '--full-name') + $pattern + @($source.Commit, '--') + $source.Paths)
@@ -1323,7 +1584,7 @@ if ($Old) {
 if ($State -and $known['state'] -cnotcontains $State) { Stop-Usage "a state is $($known['state'] -join ', ')." }
 $askedTags = @(Get-TagsGiven $Tag)
 foreach ($one in $askedTags) { if (-not $tagWords.ContainsKey($one)) { Stop-Usage "there is no tag ${one}: -Tags prints the list." } }
-if ($each.Count -eq 0 -and $askedTags.Count -eq 0 -and -not $Area -and -not $State) { Stop-Usage 'say the words to search for, or -Tag, -Tags, -Area, -State, -Id, -Unheld, -Count, -Signposts, -Old, -Add, -Held, -Retag, -Link, -LinksFile, -Unlink, -Confirm, -Begin, -SignpostsFile or -Check; the header says each.' }
+if ($each.Count -eq 0 -and $askedTags.Count -eq 0 -and -not $Area -and -not $State) { Stop-Usage 'say the words to search for, or -Tag, -Tags, -Area, -State, -Id, -Unheld, -Count, -Signposts, -LooseRows, -LoosePlaces, -Old, -Add, -Held, -Retag, -Link, -LinksFile, -Unlink, -Confirm, -Begin, -SignpostsFile or -Check; the header says each.' }
 
 # A row as it is shown: the one that stands for it, unless the replaced ones themselves are asked for.
 function Get-Shown($Row) { if ($State -ceq 'replaced') { return $Row } else { return Get-Standing $Row } }
@@ -1396,5 +1657,10 @@ if ($open.Count -gt 0) {
 if (@($near).Count -gt 0) {
     Write-Output 'Near:'
     foreach ($row in @($near)) { Write-Output "$($row.id)$(if ($row.state -ceq 'candidate') { ', not decided' }). $($row.question) $(Get-Said $row)" }
+}
+# A near row is no answer, so it does not stop these lines; nor does an approved one, which ends the search.
+if ($each.Count -gt 0 -and ('candidate', 'replaced') -cnotcontains $State -and @($hits | Where-Object { $_.state -ceq 'approved' }).Count -eq 0) {
+    Write-Output "No approved decision holds these words. Before a question to the maintainer, search as $whenNoAnswer says:"
+    Write-Output "the old program stands whole at the tag $oldTag, .\tools\decisions.ps1 -Old <words>."
 }
 exit 0

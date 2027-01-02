@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using AxKit.Core;
+using AxKit.Core.Contracts;
 
 namespace AxKit.Tests;
 
@@ -21,7 +22,8 @@ namespace AxKit.Tests;
 /// specification, an id of the table of capabilities, or an answer or a design with its date and its words. What
 /// is proposed and under analysis (the table's seventh list, which the maintainer may take back) is never written as
 /// decided: its entries have the state of a proposal and name where they were said, and no decided entry has that
-/// state or names a proposal as its decision. Every check has its planted case.
+/// state or names a proposal as its decision. The contract of release 6: the protected apps are those AppTable calls
+/// protected, both ways. Every check has its planted case.
 /// </summary>
 [Trait("Holds", "protected-and-proved")]
 public sealed class TrustTests
@@ -80,6 +82,32 @@ public sealed class TrustTests
     {
         var problems = CodeProblems(Table, CodeApps);
         Assert.True(problems.Count == 0, "The code and docs/axKit/trust.json disagree:" + Environment.NewLine + string.Join(Environment.NewLine, problems));
+    }
+
+    /// <summary>The apps of the table under their names in release 6, where the contract has another (the join of 2026-12-31).</summary>
+    private static readonly Dictionary<string, string> NameOf6 = new(StringComparer.Ordinal) { ["axPass"] = "axVault" };
+
+    [Fact]
+    public void The_protected_apps_are_those_of_the_contract_table_of_the_apps()
+    {
+        Assert.Empty(ContractProblems(Table, AppTable.Rows));
+
+        // Each side changed alone.
+        var gone = Changed(table => ProtectedApps(table).RemoveAt(IndexOf(ProtectedApps(table), "axClipboard")));
+        Assert.Equal(["axClipboard is protected in AppTable, and docs/axKit/trust.json does not have it as a protected app."], ContractProblems(gone, AppTable.Rows));
+        var opened = AppTable.Rows.Select(row => row.Id == AppId.Vault ? row with { Access = AppAccess.Ordinary } : row).ToList();
+        Assert.Equal(["axVault is a protected app of docs/axKit/trust.json, and AppTable does not say so."], ContractProblems(Table, opened));
+    }
+
+    private static List<string> ContractProblems(string tableText, IReadOnlyList<AppRow> rows)
+    {
+        var trusted = ProtectedApps(JsonNode.Parse(tableText)!).Select(app => app!["app"]!.GetValue<string>()).Select(name => NameOf6.GetValueOrDefault(name, name)).ToHashSet(StringComparer.Ordinal);
+        var contract = rows.Where(row => row.Access == AppAccess.Protected).Select(row => row.Name).ToHashSet(StringComparer.Ordinal);
+        return
+        [
+            .. trusted.Except(contract).Order(StringComparer.Ordinal).Select(name => $"{name} is a protected app of docs/axKit/trust.json, and AppTable does not say so."),
+            .. contract.Except(trusted).Order(StringComparer.Ordinal).Select(name => $"{name} is protected in AppTable, and docs/axKit/trust.json does not have it as a protected app."),
+        ];
     }
 
     [Fact]

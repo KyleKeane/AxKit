@@ -224,7 +224,8 @@ How they are read:
   - `tools/components.ps1` prints it as a page, and `-Check` holds the file to itself. With `-Members <type>` it
     prints what a window type gives an app, from the summaries in the code, which `-Check` holds to be there.
 - `owed.json` (by hand): what is owed that no case of `cases.json` and no section of `nvda-test-record.md` holds, each
-  entry a sentence starting with its kind (hearing, live or window); `tools/owed.ps1` describes the form.
+  entry a sentence starting with its kind (hearing, live or window), and under `left` what was done or changed since the
+  last push; `tools/owed.ps1` describes the form.
   - `tools/owed.ps1` prints the owed page from `cases.json`, `owed.json` and the Owed sections of
     `nvda-test-record.md`: everything tested in code and not yet heard or tried for real, by the kind of check it
     waits for. What is owed is written in those three places and read there.
@@ -344,7 +345,8 @@ How they are read:
   pages of the canon say what is in force; the register says who fixed it. Each row has tags from the closed list at the
   top of the file: the apps, windows, pieces, tables and workflows whose change must read it. Where a table or
   page carries the decision, the row links to it and holds no answer, so that no row overrides it. `tools\decisions.ps1`
-  searches it, adds to it and checks it; no row is written by hand, and none is deleted or reworded.
+  searches it, adds to it and checks it; no row is written by hand, and none is deleted or reworded. An approved row is
+  replaced only with the day of the maintainer's yes, and a contract row it leads to changes only with it.
   At its head stands the list of signposts, general questions that each lead to a whole table or page: a new contract
   table or file of `spec` gets one with it. `-Begin` puts its first copy in place, and `-Confirm` approves a candidate the maintainer confirmed as it stands.
 - `spec/all-apps.md`: what holds in every app of release 6 and stands in no rule, piece or table: the names, starting
@@ -401,9 +403,9 @@ How they are read:
 - `process.json`: the practices as data, the one statement of each, when tests, window checks and passes run among
   them: the moments of a change, and the steps of each, by an id of its own, with what sets it off, its exact steps,
   the rules it serves, what checks it (or "unheld"), who does it, its script and its measured time; the most gaps of
-  each kind the chain may have; and what was removed from the procedure with its cost and its reason.
+  each kind, which the judge of the core reads; and what was removed from the procedure with its cost and its reason.
   `tools\process.ps1` prints it as a page and its `-Check`, in the quick checks, holds it to the scripts and
-  the hooks; `tools\chain.ps1` walks from a decision to its rule, its practice and its check. A change to the procedure is made there first. Its moment "release" is the checklist of a release: each
+  the hooks; `tools\chain.ps1` walks from a decision to its rule, its practice and its check, and each gap waits by name in `tools/Core/gaps.json`. A change to the procedure is made there first. Its moment "release" is the checklist of a release: each
   step says in `record` whether it is recorded by hand before the release, after the tag, or held by a script.
 - `release-record.json` (written by `tools\release-steps.ps1 -Done`, never by hand; kept for good): for each release,
   its version and name, and one line per step of the checklist done by hand, with the day, the commit it was done at
@@ -412,7 +414,7 @@ How they are read:
   personal data, no report text, no secret.
 - `core-graph.md` (written by `tools/Core/core-graph.ps1`): the decisions, the contract rows, the rules, the practices
   and the checks as one graph: what it proves and what it does not, its laws, its break-ins and its kinds. Its tables stand
-  beside its code in `tools/Core`: `kinds.json`, `laws.json`, `break-ins.json` and `waiting.json`, what does not hold yet.
+  beside its code in `tools/Core`: `kinds.json`, `laws.json`, `break-ins.json` and `waiting.json`, what does not hold yet; `gaps.json` beside them is the list of `tools\chain.ps1`.
 - `suite.md` (written by `tools/Core/core-graph.ps1`): all twenty-five apps, built or planned, each with its letter, its
   places and what each contract table says of it, and the steps that turn a planned app into one that is built. The steps
   are the walk of `tools/Core/break-ins.json`, which the checker makes on a copy and breaks at each step.
@@ -423,7 +425,7 @@ How they are read:
   `CLAUDE.md`, the stack, the security and privacy rules, the procedure's), each under one value, with its kind,
   where it is stated, its layers (its tables, the data files that encode it, and the code it governs, as paths, or
   `none: <why>`), and everything other than a test class that holds it; a test class says what it holds on itself,
-  `[Trait("Holds", "<id>")]`. Each rule is so held in five layers: principle, tables, checks, tooling, code.
+  `[Trait("Holds", "<id>")]`. Each contract names its tables under `files` (`ContractPagesTests`). Each rule is so held in five layers: principle, tables, checks, tooling, code.
   `tools\rules.ps1` prints the tree (`-Value`, `-Gaps`) and answers, before a check is pruned or merged, what it
   holds and what else holds the same (`-Holder`); its `-Check`, in the quick checks, holds the map both ways and the
   tree whole, and `RulesTreeTests` holds the tree among the tests.

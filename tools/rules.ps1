@@ -49,6 +49,8 @@ planted faults is held to this map and to nothing of its own.
 
 -Check prints no page. It fails, with a line for each thing to correct, when:
   - a rule lacks its id, kind, words or where it is stated, or two rules share an id;
+  - a place where a rule is stated is not there: its file, or the rule, section, heading, paragraph (AX-7.2) or moment
+    named of it; what only the maintainer said has its day;
   - a holder named in the file is not in the repository (a script, a hook, a file, a row of the guard's table);
   - a test class names a rule the list does not have;
   - a test class reads the repository itself (SourceTexts, or AxKit.sln by name) and says nothing of what it holds
@@ -100,6 +102,57 @@ foreach ($entry in @($data.rules)) {
     if ($ids.ContainsKey("$($entry.id)")) { $problems.Add("The rule '$($entry.id)' is written twice.") }
     $ids["$($entry.id)"] = $true
     if (@($data.kinds) -notcontains "$($entry.kind)") { $problems.Add("The rule '$($entry.id)' has the kind '$($entry.kind)', which is not one of the file's kinds.") }
+}
+
+# ---- where each rule is stated ----
+$statedTexts = @{}
+# The numbers of "3, 4 to 6 and 9", each of them.
+function Get-Numbers([string]$Said) {
+    return @(foreach ($one in [regex]::Matches($Said, '(\d+)(?: to (\d+))?')) { if ($one.Groups[2].Success) { [int]$one.Groups[1].Value..[int]$one.Groups[2].Value } else { [int]$one.Groups[1].Value } })
+}
+# The first thing named in "stated" that is not there, or ''. Its parts stand between semicolons; one without a file is of
+# the file before it ("CLAUDE.md, Where things are; rule 6").
+function Get-StatedProblem([string]$Stated) {
+    $numbers = '\d+(?:(?:, | and | to |, and )\d+)*'
+    $paragraph = '(?:[A-Z]+-?\d[\d.]*[a-z]?|\d+\.\d[\d.]*)'
+    $file = ''
+    foreach ($part in @($Stated -split ';\s*')) {
+        if ($part -match '^the maintainer\b') { if ($part -notmatch '\d{4}-\d{2}-\d{2}') { return "'$part' has no day" }; continue }
+        $rest = $part
+        if ($part -match '^\s*(?:[A-Za-z]:[\\/]|[\\/])|\.\.[\\/]') { return "'$part' leads out of the repository" }
+        if ($part -cmatch '^([A-Za-z][\w./-]*\.(?:md|json))\b(.*)$') { $file = $Matches[1]; $rest = $Matches[2] }
+        if (-not $file) { return "'$part' names no file" }
+        if (-not $statedTexts.ContainsKey($file)) {
+            $at = Join-Path $root ($file -replace '/', '\')
+            $statedTexts[$file] = if (Test-Path -LiteralPath $at -PathType Leaf) { [IO.File]::ReadAllText($at, [Text.Encoding]::UTF8).Replace("`r`n", "`n") } else { $null }
+        }
+        $words = $statedTexts[$file]
+        if ($null -eq $words) { return "$file is not in the repository" }
+        $rest = $rest.Trim(' ', ',')
+        if (-not $rest) { continue }
+        if ($rest -cmatch "^rules? ($numbers)$") {
+            foreach ($number in Get-Numbers $Matches[1]) { if ($words -notmatch "(?m)^$number\. ") { return "$file has no rule $number" } }
+        }
+        elseif ($rest -cmatch '^section (\d[\d.]*)$') { if ($words -notmatch "(?m)^#+ $([regex]::Escape($Matches[1]))(?![\d]|\.\d)") { return "$file has no $rest" } }
+        elseif ($rest -cmatch '^the moment ([a-z-]+)$') { if (-not $words.Contains("""id"": ""$($Matches[1])""")) { return "$file has no moment $($Matches[1])" } }
+        elseif ($rest -cmatch "^$paragraph(?:(?:, | and | to )$paragraph)*$") {
+            foreach ($one in [regex]::Matches($rest, $paragraph)) { if ($words -cnotmatch "(?m)^\s*(?:#+|-) (?:\*\*)?$([regex]::Escape($one.Value))(?![0-9A-Za-z]|\.\d)") { return "$file has no paragraph $($one.Value)" } }
+        }
+        else {
+            # A heading, whole or several with "and" between, and after a comma the numbers under it.
+            $under = @()
+            if ($rest -match "^(.*\D), ($numbers)$") { $rest = $Matches[1]; $under = @(Get-Numbers $Matches[2]) }
+            $find = { param([string]$Heading) [regex]::Match($words, "(?ms)^#+ (?:\d[\d.]* )?$([regex]::Escape($Heading))[ \t]*\n(.*?)(?=^#|\z)") }
+            $found = & $find $rest
+            if (-not $found.Success) { foreach ($one in ($rest -split ' and ')) { $found = & $find $one; if (-not $found.Success) { return "$file has no heading '$one'" } } }
+            foreach ($number in $under) { if ($found.Groups[1].Value -notmatch "(?m)^$number\. ") { return "$file has no $number under '$rest'" } }
+        }
+    }
+    return ''
+}
+foreach ($entry in @($data.rules)) {
+    $problem = Get-StatedProblem "$($entry.stated)"
+    if ($problem) { $problems.Add("The rule '$($entry.id)' is stated where nothing is: $problem.") }
 }
 
 # ---- the values, and the layers each rule writes ----

@@ -313,7 +313,8 @@ and the pages it wrote are committed.
 - `tools/owed.ps1` prints the owed page: everything tested in code and not yet heard or tried for real, by kind (a
   hearing with NVDA, a live check with a real outside program or situation, a window check on the hidden desktop, a
   test in code), from the rows of `cases.json` that carry `owed`, the entries of `owed.json` and the Owed sections of
-  `nvda-test-record.md`. An entry leaves when its source changes; `-Check` refuses an entry whose kind cannot be told.
+  `nvda-test-record.md`. An entry leaves when its source changes; `-Check` refuses an entry whose kind cannot be told,
+  and one that is gone from `owed.json` and that `done` or `change` did not write into the file's list `left`.
 - `tools/open-work.ps1 [-Release <version>] [-Chat <folder> [-Since <yyyy-MM-dd>]]` prints the inventory of open
   work: every place where something unfinished can stand, with what it holds now (the priorities list by release, the
   asks, the outside reports by state, the other lists beside the priorities, what is owed, the plan's entries, the
@@ -720,10 +721,15 @@ made up for the occasion.
   that stands. `-Area <words>`, `-State <state>` and `-Tag <tag>[,<tag>]` narrow it, with words or alone; `-Tags` lists
   the tags (apps, windows, pieces, tables, workflows, matters) with their counts; `-Id D-n` prints one row whole,
   `-Unheld [-Weight high]` the approved ones no place holds yet, `-Count` the counts, `-Old <words>` the old code and
-  documents in git, which are text and no decision. The coordinator alone writes, in the main checkout; in a worktree
+  documents in git, which are text and no decision, read at the tag `before-clean-point` once git has it. A search that
+  finds no approved row ends by saying so and naming `spec/when-no-answer.md`. `-LooseRows` prints the rows of the
+  contract tables that no approved decision names, by table, and `-LoosePlaces` the decisions called held that have no
+  link, each with what its place lacks and the links its words would make. The coordinator alone writes, in the main checkout; in a worktree
   these refuse: `-Add` (`-Topic -Area -Tag -Question -Answer -Why -Whose -Basis -Date -Home`, and `-Weight`, `-Where`; or
   `-EntryFile <file.json>` for long texts) adds one, and where near rows stand it writes nothing until the call says
-  `-Replaces D-n` or `-Beside D-n -BesideWhy <words>`; `-Held D-n -Where <place>` says what holds it, `-Retag D-n -Tag
+  `-Replaces D-n` or `-Beside D-n -BesideWhy <words>`. An approved decision is replaced only after the maintainer's yes to a
+  question that showed the old words and the new: without `-AskedOn <day>` the call prints both and writes nothing, and
+  with it the day stays in the new row (`asked`). `-Held D-n -Where <place>` says what holds it, a file that is there and no line number, `-Retag D-n -Tag
   <tags>` gives other tags. A decision that a table or page carries has a link and no answer: `-Link D-n -To <place>`,
   `-LinksFile <jsonl>` for many, `-Unlink` once the place is gone, and in `-Add` `-Link <place>` in place of `-Answer`; a
   place is `KeyTable:Undo`, `rules.json:one-window` or `pieces.md#The dialog`, and the search prints its words as they
@@ -732,7 +738,8 @@ made up for the occasion.
   two signposts that fit, "Look in: KeyTable. Which key does this, is this key free?", then a line for each word that is no
   longer used, from the table of words (`WordTable`): "Helper is now utility: ...". `-Signposts` lists the signposts, and
   `-SignpostsFile <file.json>` puts the whole list in place, the coordinator's alone. `-Check`, one of the quick checks, names each faulty row and what to do, a committed row
-  that is gone or changed its words and a link that leads nowhere among them; a word of `WordTable` and its decision that do
+  that is gone or changed its words, an approved one replaced without the day of the yes, a contract row that changed while the
+  decision linked with it did not, a held one without a place, and a link that leads nowhere among them; a word of `WordTable` and its decision that do
   not name each other; and, once the signposts are there, a contract table or a file of `spec` without one.
 - `tools/files-of-6.ps1 [-For <app or piece>] [-Check] [-Unread [<path or part>]] [-Read <files> -Outcome -Unit -Note]
   [-Close]`: the list that claims every tracked file for release 6 as new,
@@ -816,11 +823,13 @@ made up for the occasion.
   checks it, who does it and its time, and what was removed with its reason. `-Check` (in the quick checks) holds the
   file to the repository: every step has its members and an id of its own, every script it names exists, and every
   script a push starts is a step of the moment "push" or one of its runs.
-- `tools/chain.ps1 [-Rule <id>] [-Decision <D-n>] [-Kind <kind>] [-Check]`: the chain from a decision to its rule, its
+- `tools/chain.ps1 [-Rule <id>] [-Decision <D-n>] [-Kind <kind>] [-Check] [-Mend]`: the chain from a decision to its rule, its
   practice and its check, by ids alone: every gap one a line, then the count (`chain: <n> gaps`, or `chain: whole`).
-  The kinds: decision, link, rule, security-rule, practice. `-Rule git` (or `SR-12`) and `-Decision D-760` print one
-  chain. `-Check` (in the quick checks) fails on an id that does not exist, and on more gaps of a kind than
-  `process.json` keeps in `gaps`. `ChainScriptTests` holds it.
+  The kinds: decision, link, rule, security-rule, practice, unheld. `-Rule git` (or `SR-12`) and `-Decision D-760` print one
+  chain. `-Check` (in the quick checks) fails on an id that does not exist; on a gap that does not wait
+  by its name in `tools/Core/gaps.json`, with a reason and an item; on a name there that is no gap any
+  more (`-Mend` takes those out); and on a part called unheld that left `rules.json` without a new check. `ChainScriptTests`
+  holds it.
 - `dotnet run --project tools\Core -c Release -- check | break-in | inventory`: the core as one graph
   (`docs/axKit/core-graph.md`, which lists the laws). `check` prints each thing that does not hold and one line of counts;
   `check --mend` takes what holds again out of `tools/Core/waiting.json`. `break-in` plants every known damage in a copy in

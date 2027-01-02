@@ -81,6 +81,11 @@ public sealed partial class MeasurementResultsTests
             }
         }
 
+        if (ids.Count == 0)
+        {
+            problems.Add("no result is there: what was measured is never emptied");
+        }
+
         return problems;
     }
 
@@ -126,6 +131,10 @@ public sealed partial class MeasurementResultsTests
         Assert.Empty(Problems(Planted(Good)));
         Assert.Contains(Problems(Planted(Good.Replace(find, put, StringComparison.Ordinal))), found => found.Contains(problem, StringComparison.Ordinal));
     }
+
+    [Fact]
+    public void A_list_without_a_result_is_refused() =>
+        Assert.Contains(Problems(Planted()), found => found.Contains("no result is there", StringComparison.Ordinal));
 
     [Fact]
     public void An_id_stands_once() =>
