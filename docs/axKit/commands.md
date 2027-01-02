@@ -713,7 +713,8 @@ made up for the occasion.
   twice (warm, then from a new folder), which is slow and wants nothing else building; `-Check` holds the file's form.
   Only appended, never rewritten.
 - `tools/decisions.ps1 <words>`: the register of decisions, `spec/decisions.json`: who decided what, when and why, and
-  where it is held. Before a question to the maintainer and before a choice, search the register. Words are compared by
+  where it is held. Before a question to the maintainer and before a choice, search the register; where it has no
+  answer, `spec/when-no-answer.md` says where to look next, with each command. Words are compared by
   their stems and by the groups of one meaning in `tools/decision-words.json`; the rows with every word come first, the
   approved before what is not decided, then under "Near:" those with a part of them; a replaced row leads to the one
   that stands. `-Area <words>`, `-State <state>` and `-Tag <tag>[,<tag>]` narrow it, with words or alone; `-Tags` lists

@@ -345,6 +345,9 @@ How they are read:
 - `spec/all-apps.md`: what holds in every app of release 6 and stands in no rule, piece or table: the names, starting
   and closing, files, what a program changes, the rules of the keys, colours, secrets, agreements, logs, installing,
   updating and uninstalling. One numbered row a fact; `AllAppsPageTests` holds the form.
+- `spec/when-no-answer.md`: where to look, and with which command, when the register has no answer, before the maintainer
+  is asked: the register in other words, the last point of the old program (the tag `before-clean-point`) with its
+  changelog, the history of the commits, the items and kept answers, the conversation records; and what a find is worth.
 - `spec/measurement-results.json` (by hand, one result a line): what was measured or found out about Windows, NVDA, the
   Store, GitHub and axKit and still means something for release 6: the day, what, how, the numbers with their units and
   what follows. What lies under one piece of a window is in `pieces-measured.md`; a limit axKit chose is a row of

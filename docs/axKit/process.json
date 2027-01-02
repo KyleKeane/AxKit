@@ -99,6 +99,7 @@
         { "id": "decision-registered", "trigger": "event", "when": "before a choice or a question; and when a decision is made, in the same turn",
           "do": [
             ".\\tools\\decisions.ps1 <words>: what is decided is not asked again",
+            "where the register has no answer, the search of spec/when-no-answer.md, before a question to the maintainer: a find is a candidate with its source and day, and the question says what was found or what was searched",
             "the coordinator, in the main checkout: .\\tools\\decisions.ps1 -Add, then -Link or -Held once a place carries it",
             "an agent writes a decision it finds missing into its report",
             "a rule or a security rule that rests on the decision names it in its member decisions"

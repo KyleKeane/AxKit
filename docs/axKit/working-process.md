@@ -167,6 +167,11 @@ section in place of retyping it, and adds only what is its own:
 - Every agent searches the register before a choice and before a question, `.\tools\decisions.ps1 <words>`. A decision
   found missing goes into its report, never into the file: the coordinator adds it in the same turn (`-Add`), in the
   main checkout alone.
+- Where the register has no answer, the search of `spec/when-no-answer.md` comes before a question to the maintainer: the
+  last point of the old program, the changelog, the history of the commits, then, by the coordinator or an agent whose
+  brief names them, the items, the kept answers and the conversation records. A find is a candidate with its source and
+  its day, never a decision: an agent writes it into its report, and the coordinator asks with it. Where nothing is
+  found, the question says what was searched.
 - No personal data anywhere; never open `..\axkit-keys` or `approval-passphrase.md`; stop only processes it started, by
   id; exactly one final report, with every decision the brief did not make, what could not be verified, a section
   "looks wrong, not touched", and the changelog in a user's words.
@@ -228,7 +233,7 @@ deleting `claude-guard.ps1` is not a way back: a missing script refuses every ca
 
 A release (`release.ps1` at his word only), a sound for a kind of event (his ear), an outside report's work (his signed
 approval), a change of a rule of the bundle, and every choice the return page marks as his. The assistant decides the
-rest, writes each decision into the register (the step `decision-registered`), where he can turn it back, and asks only through the question tool, one
+rest, writes each decision into the register (the step `decision-registered`), where he can turn it back, and asks only after the search of `spec/when-no-answer.md` (section 3) and through the question tool, one
 question at a time, its recommendation first. What a decision of his implies is carried out in full without another
 question (2026-12-03: "let us not seek unnecessary approval for things that are already decided"): a rename's
 baselines, pages and inventories are rewritten as part of the rename.

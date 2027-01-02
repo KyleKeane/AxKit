@@ -264,10 +264,13 @@ No code of an app or a piece is built, and no pass with NVDA is made, before thi
 4. **The tools are ported.** Each tool of the development is read, kept or dropped, and moved into the one place of the
    tooling. Each names the practice it serves. Specification, program and tooling refer to each other in one direction
    alone: tooling to program to specification.
-5. **What is going is deleted**, as the list below says, once all that is worth keeping has moved. Nothing goes before
+5. **The last point of the old program is tagged** `before-clean-point`, by the coordinator: the commit before the
+   removal, the last that holds the old program whole and the whole locked canon together. `spec/when-no-answer.md` sends
+   there whoever finds no answer in the register. Nothing is deleted before the tag is made and pushed.
+6. **What is going is deleted**, as the list below says, once all that is worth keeping has moved. Nothing goes before
    its line in the ledger of the dissection says where each of its statements went, or why it was dropped. Git is the
    archive.
-6. **The clean commit**, with the tag `clean-point`: the canon, the principles with their checks and the tools that work,
+7. **The clean commit**, with the tag `clean-point`: the canon, the principles with their checks and the tools that work,
    and under `src` the contract tables alone. It is where the building starts, and what the boilerplate is made from.
 
 A file of agreements is written by its tool alone, never by a direct edit: the guard refuses one (row G18, the register
