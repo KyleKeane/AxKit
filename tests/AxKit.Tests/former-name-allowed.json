@@ -18,6 +18,7 @@
     { "path": "publish.ps1", "reason": "The 1.x program file a publish may find.", "lines": 1 },
     { "path": "test.ps1", "reason": "A temporary folder's lasting prefix, cleaned by test.ps1 and made by ClaudeLauncherTests.", "lines": 1 },
     { "path": "docs/axKit/nvda-test-record.md", "reason": "A record: the passes as they were heard." },
+    { "path": "spec/decisions.json", "reason": "A record: the decisions as they were made, the renames among them." },
     { "path": "docs/axKit/plan.md", "reason": "A record: the dated decisions and the maintainer's words as he said them, the renames of 7 among them." },
     { "path": "docs/axKit/road-to-6.md", "reason": "A record: the plan's finished stages and dated decisions." },
     { "path": "docs/axKit/apps-of-7.md", "reason": "The renames' own plan: which app of the codebase each app of 7 comes from.", "lines": 5 },

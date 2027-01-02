@@ -311,6 +311,13 @@ How they are read:
   new piece must do, how the bench proves it, and the source at commit 4dc32b25.
 - `apps-of-7.md`: the apps of release 7 by letter, the architectural canon the maintainer confirmed on 2026-12-30,
   each with its core features and the code it comes from; axNetwork the one door to the network, axAI the one to AI.
+- `spec/decisions.json`, the first file of the folder `spec` at the repository's top, where the specification is to
+  stand: the register of decisions, one row a line, who decided what, when and why, and where it is held. The tables and
+  pages of the canon say what is in force; the register says who fixed it. Each row has tags from the closed list at the
+  top of the file: the apps, windows, pieces, tables and workflows whose change must read it. Where a table or
+  page carries the decision, the row links to it and holds no answer, so that no row overrides it. `tools\decisions.ps1`
+  searches it, adds to it and checks it; no row is written by hand, and none is deleted or reworded.
+  `-Begin` puts its first copy in place, and `-Confirm` approves a candidate the maintainer confirmed as it stands.
 - `files-of-6.json`: every tracked file claimed for release 6 as new, kept with its reason, going with the step it is
   deleted in (3, or a later one with the kept tool that runs on it) and what takes its place, or open with its
   question; `tools\files-of-6.ps1` prints it and holds it. A new file under `src/AxKit.Core` needs its line there, in

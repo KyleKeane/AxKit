@@ -708,6 +708,23 @@ made up for the occasion.
   `coverage.ps1` and `planted-faults.json` (shape, newApp, counts), and with `-StartTimes` from `start-time.ps1 -Json`
   twice (warm, then from a new folder), which is slow and wants nothing else building; `-Check` holds the file's form.
   Only appended, never rewritten.
+- `tools/decisions.ps1 <words>`: the register of decisions, `spec/decisions.json`: who decided what, when and why, and
+  where it is held. Before a question to the maintainer and before a choice, search the register. Words are compared by
+  their stems and by the groups of one meaning in `tools/decision-words.json`; the rows with every word come first, the
+  approved before what is not decided, then under "Near:" those with a part of them; a replaced row leads to the one
+  that stands. `-Area <words>`, `-State <state>` and `-Tag <tag>[,<tag>]` narrow it, with words or alone; `-Tags` lists
+  the tags (apps, windows, pieces, tables, workflows, matters) with their counts; `-Id D-n` prints one row whole,
+  `-Unheld [-Weight high]` the approved ones no place holds yet, `-Count` the counts, `-Old <words>` the old code and
+  documents in git, which are text and no decision. The coordinator alone writes, in the main checkout; in a worktree
+  these refuse: `-Add` (`-Topic -Area -Tag -Question -Answer -Why -Whose -Basis -Date -Home`, and `-Weight`, `-Where`; or
+  `-EntryFile <file.json>` for long texts) adds one, and where near rows stand it writes nothing until the call says
+  `-Replaces D-n` or `-Beside D-n -BesideWhy <words>`; `-Held D-n -Where <place>` says what holds it, `-Retag D-n -Tag
+  <tags>` gives other tags. A decision that a table or page carries has a link and no answer: `-Link D-n -To <place>`,
+  `-LinksFile <jsonl>` for many, `-Unlink` once the place is gone, and in `-Add` `-Link <place>` in place of `-Answer`; a
+  place is `KeyTable:Undo`, `rules.json:one-window` or `pieces.md#The dialog`, and the search prints its words as they
+  stand now. `-Confirm D-n,D-n [-Date <day>]` approves candidates as they stand, at the maintainer's word, all or none.
+  `-Begin <file>` puts the first copy of the register in place, checked, while none is there. `-Check`, one of the quick checks, names each faulty row and what to do, a committed row
+  that is gone or changed its words and a link that leads nowhere among them.
 - `tools/files-of-6.ps1 [-For <app or piece>] [-Check] [-Unread [<path or part>]] [-Read <files> -Outcome -Unit -Note]
   [-Close]`: the list that claims every tracked file for release 6 as new,
   kept or going (`docs/axKit/files-of-6.json`). Without a switch it prints the counts of the two parts, axKit and

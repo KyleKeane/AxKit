@@ -163,6 +163,9 @@ section in place of retyping it, and adds only what is its own:
   `tools\item.ps1`; never commit, stash, reset or push; never start other agents; download nothing.
 - What release 6 is stands in the canon (`documents.md`, "The canon of release 6"): an agent works from it and from its
   brief, never from memory or an older page; where two places of it disagree it takes the stricter and says so.
+- Every agent searches the register before a choice and before a question, `.\tools\decisions.ps1 <words>`. A decision
+  found missing goes into its report, never into the file: the coordinator adds it in the same turn (`-Add`), in the
+  main checkout alone.
 - No personal data anywhere; never open `..\axkit-keys` or `approval-passphrase.md`; stop only processes it started, by
   id; exactly one final report, with every decision the brief did not make, what could not be verified, a section
   "looks wrong, not touched", and the changelog in a user's words.
