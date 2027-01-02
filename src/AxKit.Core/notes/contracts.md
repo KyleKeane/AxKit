@@ -12,6 +12,9 @@ untouched. A row changes only at the maintainer's yes.
 - A row is named by a value of an enum, so that a wrong name does not compile. The rows stand in the enum's order.
 - A column says only what no other row says. What follows from a column is computed (`AppRow.Letter`, `AppRow.Word`).
 - What is not decided is a value of its own, `NotDecided`, never a guess or an empty cell. The page prints "not decided".
+- A table names no type of `AxKit.Core` outside this folder, so that the tables build without the old code
+  (`ContractTablesStandAloneTests`, with the two a comment may cite). `DataClass` stands here in the namespace `AxKit.Core`
+  while `Dispatch.Apps` reads it too.
 - A spoken sentence, a title or a label is not written here: the words are tables of their own. `PieceWords` is the
   first; the words every app shares and each app's own come later.
 

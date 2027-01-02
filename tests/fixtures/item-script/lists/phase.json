@@ -1,0 +1,108 @@
+{
+  "format": "axkit-list 2",
+  "details": {
+    "Notes": ""
+  },
+  "item fields": [
+    {
+      "title": "Done",
+      "type": "check",
+      "value": false
+    },
+    {
+      "title": "Priority",
+      "type": "choice",
+      "value": "",
+      "options": [
+        "High",
+        "Normal",
+        "Low"
+      ]
+    },
+    {
+      "title": "Release",
+      "type": "choice",
+      "value": "",
+      "options": [
+        "6.1",
+        "6.3",
+        "Later"
+      ]
+    },
+    {
+      "title": "Stage",
+      "type": "choice",
+      "value": "",
+      "options": [
+        "1 burn-down",
+        "2 locks",
+        "3.a commands, menus and keys",
+        "3.b notices and forms",
+        "7 after 6"
+      ]
+    },
+    {
+      "title": "Order",
+      "type": "number",
+      "value": ""
+    },
+    {
+      "title": "Outcome",
+      "type": "choice",
+      "value": "",
+      "options": [
+        "Built",
+        "Dropped",
+        "Not a fault",
+        "Merged"
+      ]
+    },
+    {
+      "title": "App",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "title": "Component",
+      "type": "choice",
+      "value": "",
+      "options": [
+        "list",
+        "text",
+        "field",
+        "choice",
+        "form",
+        "notice",
+        "furniture",
+        "window-base",
+        "conversation-window",
+        "item-window",
+        "hotkey-window",
+        "events-and-sounds",
+        "settings-store",
+        "axkit-tools",
+        "local-ai-help",
+        "workflows-and-scripts",
+        "development-tools",
+        "checks-and-security",
+        "documents-and-site",
+        "release-and-store",
+        "outside-adapters",
+        "app-logic",
+        "new-apps",
+        "core-services"
+      ]
+    },
+    {
+      "title": "Where it is written",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "title": "Notes",
+      "type": "longtext",
+      "value": ""
+    }
+  ],
+  "actions": []
+}

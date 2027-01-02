@@ -1,0 +1,122 @@
+{
+  "App is axList": [
+    "open, App axList: Item 10",
+    "closed, App axList: Archived",
+    "closed, App axList: Done here",
+    "closed, App axList: Named",
+    "4 items match: 1 open and 3 closed; 1 file does not read as an item and is passed over."
+  ],
+  "Release is 6.1 and Priority is not Low": [
+    "open, Release 6.1, Priority High: Item 9",
+    "1 item matches: 1 open and 0 closed; 1 file does not read as an item and is passed over."
+  ],
+  "Release is 6.1 or App is axDown; by Priority descending, Title": [
+    "open, Release 6.1, App axList, Priority Low: Item 10",
+    "closed, Release 6.1, App axList, Priority Low: Named",
+    "open, Release 6.1, App axDown, Priority High: Item 9",
+    "3 items match: 2 open and 1 closed; 1 file does not read as an item and is passed over."
+  ],
+  "Notes has (6.1) [pattern]; open": [
+    "open: Item 9",
+    "1 item matches: 1 open and 0 closed; 1 file does not read as an item and is passed over."
+  ],
+  "Notes has no query and Notes is not empty": [
+    "open: Item 9",
+    "1 item matches: 1 open and 0 closed; 1 file does not read as an item and is passed over."
+  ],
+  "Estimate below 3; by Estimate": [
+    "closed, Estimate 1: Archived",
+    "open, Estimate 2.5: Item 9",
+    "2 items match: 1 open and 1 closed; 1 file does not read as an item and is passed over."
+  ],
+  "Estimate above 2 and Estimate is not empty; by Estimate descending": [
+    "open, Estimate 8: Item 10",
+    "open, Estimate 2.5: Item 9",
+    "2 items match: 2 open and 0 closed; 1 file does not read as an item and is passed over."
+  ],
+  "Due before today; by Due": [
+    "closed, Due {-30}: Archived",
+    "open, Due {-2}: Item 9",
+    "2 items match: 1 open and 1 closed; 1 file does not read as an item and is passed over."
+  ],
+  "Due after -3 and Due is not empty": [
+    "open, Due {-2}: Item 9",
+    "open, Due {+3}: Item 10",
+    "2 items match: 2 open and 0 closed; 1 file does not read as an item and is passed over."
+  ],
+  "Reviewed is today": [
+    "open, Reviewed {0}T09:30: Item 10",
+    "1 item matches: 1 open and 0 closed; 1 file does not read as an item and is passed over."
+  ],
+  "Reviewed before {0}T10:00": [
+    "open, Reviewed {0}T09:30: Item 10",
+    "1 item matches: 1 open and 0 closed; 1 file does not read as an item and is passed over."
+  ],
+  "Done is true; closed; by Release, Priority": [
+    "closed, Done true, Release 6.0.0, Priority High: Archived",
+    "closed, Done true, Release 6.0.0, Priority Normal: Done here",
+    "2 items match: 0 open and 2 closed; 1 file does not read as an item and is passed over."
+  ],
+  "Details.Link has example.org and details.kind is bug": [
+    "closed, Details.Link https://example.org/x, Details.kind Bug: Done here",
+    "1 item matches: 0 open and 1 closed; 1 file does not read as an item and is passed over."
+  ],
+  "Where it is written is empty; count": [
+    "6 items match: 3 open and 3 closed; 1 file does not read as an item and is passed over."
+  ],
+  "open": [
+    "open: Item 9",
+    "open: Item 10",
+    "open: No values",
+    "3 items match: 3 open and 0 closed; 1 file does not read as an item and is passed over."
+  ],
+  "Release is Later": [
+    "No item matches; 1 file does not read as an item and is passed over."
+  ],
+  "Urgency is High": [
+    "Not run: Urgency is not a field of this list; its fields: Title, Done, Started, Priority, Release, App, Due, Estimate, Reviewed, Where it is written, Notes, Details."
+  ],
+  "Priority is Urgent": [
+    "Not run: Priority: Urgent is not one of its options: High, Normal, Low."
+  ],
+  "Estimate below three": [
+    "Not run: Estimate: Not a number: three."
+  ],
+  "Due before tomorrow": [
+    "Not run: Due: Not a date: tomorrow. A date in a query is 2027-01-31, today, or +3 or -3 for days from today."
+  ],
+  "Done is not true": [
+    "Not run: Done is a check: it takes is true and is false."
+  ],
+  "Notes is query": [
+    "Not run: Notes is a long text: it takes has, has no, is empty and is not empty."
+  ],
+  "Release is 6.1 and App is axList or App is axDown": [
+    "Not run: A query joins its conditions all with and or all with or, never both."
+  ],
+  "Release 6.1": [
+    "Not run: Release 6.1: no comparison in it; a condition is a field, a comparison and a value, such as Release is 6.1."
+  ],
+  "open; closed": [
+    "Not run: The query says open or closed once."
+  ],
+  "by Urgency": [
+    "Not run: Urgency is not a field of this list; its fields: Title, Done, Started, Priority, Release, App, Due, Estimate, Reviewed, Where it is written, Notes, Details."
+  ],
+  "Release is 6.1;": [
+    "Not run: A part between semicolons is empty: write a part there, or take the semicolon away."
+  ],
+  "App is axList; closed": [
+    "closed, App axList: Archived",
+    "closed, App axList: Done here",
+    "closed, App axList: Named",
+    "3 items match: 0 open and 3 closed; 1 file does not read as an item and is passed over."
+  ],
+  "App is axList; open; open": [
+    "Not run: The query says open or closed once."
+  ],
+  "in the Archive: App is axList": [
+    "closed, App axList: Archived",
+    "1 item matches: 0 open and 1 closed."
+  ]
+}

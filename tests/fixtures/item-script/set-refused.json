@@ -1,0 +1,13 @@
+{
+  "Priority = Urgent": "Priority: Urgent is not one of its options: High, Normal, Low",
+  "due = tomorrow": "Due: Not a date: tomorrow. A date is written 2027-01-31, or empty for none",
+  "Due = 2027-02-30": "Due: Not a date: 2027-02-30. A date is written 2027-01-31, or empty for none",
+  "Reviewed = 2026-12-03": "Reviewed: Not a date and time: 2026-12-03. A date and time is written 2027-01-31T14:00, or empty for none",
+  "Done = yes": "Done: Not true or false: yes",
+  "Estimate = three": "Estimate: Not a number: three",
+  "Urgency = High": "Urgency is not a field of this item. Its fields: Title, Done, Started, Priority, Release, App, Due, Estimate, Reviewed, Where it is written, Notes, Details",
+  "Ver.2 = x": "Ver is not a field of this item. Its fields: Title, Done, Started, Priority, Release, App, Due, Estimate, Reviewed, Where it is written, Notes, Details. A full stop in a field's title is written twice",
+  "Details. = x": "Details.: A key is a field's title, with a full stop before each level below it; a full stop in a title is written twice",
+  "Notes.Kind = x": "Notes.Kind: Notes holds a value, not fields of its own",
+  "Details.Link.Kind = x": "Details.Link.Kind: Link holds a value, not fields of its own"
+}

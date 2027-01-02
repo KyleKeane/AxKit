@@ -1,0 +1,96 @@
+{
+  "format": "axkit-list 2",
+  "details": {
+    "Notes": ""
+  },
+  "item fields": [
+    {
+      "title": "Done",
+      "type": "check",
+      "value": false
+    },
+    {
+      "title": "Started",
+      "type": "date",
+      "value": ""
+    },
+    {
+      "title": "Priority",
+      "type": "choice",
+      "value": "",
+      "options": [
+        "High",
+        "Normal",
+        "Low"
+      ]
+    },
+    {
+      "title": "Release",
+      "type": "choice",
+      "value": "",
+      "options": [
+        "6.1",
+        "6.2",
+        "Later"
+      ]
+    },
+    {
+      "title": "Stage",
+      "type": "choice",
+      "value": "",
+      "options": [
+        "1 burn-down",
+        "2 locks",
+        "3.a commands, menus and keys",
+        "3.b notices and forms",
+        "7 after 6"
+      ]
+    },
+    {
+      "title": "Order",
+      "type": "number",
+      "value": ""
+    },
+    {
+      "title": "Next step",
+      "type": "choice",
+      "value": "",
+      "options": [
+        "Build",
+        "Measure",
+        "Design together",
+        "Your decision",
+        "Your hearing",
+        "Your step",
+        "Waits"
+      ]
+    },
+    {
+      "title": "Waits on",
+      "type": "link",
+      "value": ""
+    },
+    {
+      "title": "Outcome",
+      "type": "choice",
+      "value": "",
+      "options": [
+        "Built",
+        "Dropped",
+        "Not a fault",
+        "Merged"
+      ]
+    },
+    {
+      "title": "Tags",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "title": "Notes",
+      "type": "longtext",
+      "value": ""
+    }
+  ],
+  "actions": []
+}

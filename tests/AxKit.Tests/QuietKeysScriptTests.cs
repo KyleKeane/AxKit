@@ -5,43 +5,6 @@ using AxKit.TestShared;
 namespace AxKit.Tests;
 
 /// <summary>
-/// Runs one of the tracking tools (<c>tools/quiet-keys.ps1</c>, <c>tools/owed.ps1</c>, <c>tools/show.ps1</c>) by Windows
-/// PowerShell on a copy of the repository the test made: the script and its helper, and the data files of its own.
-/// </summary>
-internal static class TrackingScriptRun
-{
-    /// <summary>A folder holding the tools the scripts need, ready for the test's own data files.</summary>
-    public static TempFolder Repository(string prefix, params string[] tools)
-    {
-        var copy = new TempFolder(prefix);
-        var source = Path.Combine(SourceTexts.RepositoryRoot(), "tools");
-        foreach (var tool in tools.Concat(["tracking-lines.ps1"]))
-        {
-            copy.File("tools/" + tool, File.ReadAllText(Path.Combine(source, tool)));
-        }
-
-        return copy;
-    }
-
-    public static ProcessResult Run(TempFolder repository, string script, params string[] arguments)
-    {
-        var start = new ProcessStartInfo(SystemPrograms.PowerShell);
-        var first = new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(repository.Path, "tools", script) };
-        foreach (var argument in first.Concat(arguments).Concat(["-Repository", repository.Path]))
-        {
-            start.ArgumentList.Add(argument);
-        }
-
-        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
-        Assert.False(result.TimedOut, $"{script} did not end");
-        return result;
-    }
-
-    public static string Text(TempFolder repository, string name) =>
-        File.ReadAllText(Path.Combine(repository.Path, name.Replace('/', Path.DirectorySeparatorChar)));
-}
-
-/// <summary>
 /// <c>tools/quiet-keys.ps1</c>, on a small map and a small file of its own: an entry is added, removed or reconciled
 /// with the map as QuietKeysTests reads it, refused with that test's reasons, and every byte outside the entries stays.
 /// </summary>

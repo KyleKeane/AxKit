@@ -7,6 +7,7 @@ What the tests read as recorded or written input. Each folder below has its own 
 | `streams` | Claude Code's non-interactive stream, recorded by `tools/ClaudeProbe` through its whitelist: what axChatCloud's stream model is fed (`StreamModelTests`, `StreamReplay`); its README says what a file holds. |
 | `records` | Lines in the shape of Claude Code's session file, written by hand but for one recorded file (its README). |
 | `chat` | What a chat server answered, byte for byte, for axChatLocal (its README). |
+| `item-script` | What axKit's own code for lists answered, for `ItemScriptTests`: recorded once on 2027-01-01 from `ListConfig`, `FlatItem`, `ItemFiles`, `ItemChange`, `ItemQuery` and `Timeline`, which go, and read through. `lists` are configurations; `file-names.json`, `new-item.json`, `set-refused.json`, `query.json` and `timeline.json` are answers, `{+3}` in them the day three days from the day of the run; `axkit-list 2.options.json` is the list format, a copy of the one in `docs/axKit`. |
 | `pictures` | The test pictures of axHelp's screenshots, drawn by `tools/make-test-pictures.ps1`. |
 
 ## Console recordings

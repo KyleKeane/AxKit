@@ -1,0 +1,14 @@
+{
+  "format": "axkit-list 2",
+  "details": {
+    "Notes": ""
+  },
+  "item fields": [
+    {
+      "title": "Done",
+      "type": "check",
+      "value": false
+    }
+  ],
+  "actions": []
+}

@@ -1,0 +1,85 @@
+{
+  "format": "axkit-list 2",
+  "details": {
+    "Notes": ""
+  },
+  "item fields": [
+    {
+      "title": "Done",
+      "type": "check",
+      "value": false
+    },
+    {
+      "title": "Started",
+      "type": "date",
+      "value": ""
+    },
+    {
+      "title": "Priority",
+      "type": "choice",
+      "value": "",
+      "options": [
+        "High",
+        "Normal",
+        "Low"
+      ]
+    },
+    {
+      "title": "App",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "title": "Component",
+      "type": "choice",
+      "value": "",
+      "options": [
+        "list",
+        "text",
+        "field",
+        "choice",
+        "form",
+        "notice",
+        "furniture",
+        "window-base",
+        "conversation-window",
+        "item-window",
+        "hotkey-window",
+        "events-and-sounds",
+        "settings-store",
+        "axkit-tools",
+        "local-ai-help",
+        "workflows-and-scripts",
+        "development-tools",
+        "checks-and-security",
+        "documents-and-site",
+        "release-and-store",
+        "outside-adapters",
+        "app-logic",
+        "new-apps",
+        "core-services"
+      ]
+    },
+    {
+      "title": "Tags",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "title": "Due",
+      "type": "date",
+      "value": ""
+    },
+    {
+      "title": "Where it is written",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "title": "Notes",
+      "type": "longtext",
+      "value": ""
+    }
+  ],
+  "actions": []
+}

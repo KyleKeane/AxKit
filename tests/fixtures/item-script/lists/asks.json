@@ -1,0 +1,50 @@
+{
+  "format": "axkit-list 2",
+  "details": {
+    "Notes": ""
+  },
+  "item fields": [
+    {
+      "title": "Item",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "title": "Kind",
+      "type": "choice",
+      "value": "Other",
+      "options": [
+        "Command",
+        "Decision",
+        "Hearing",
+        "Other"
+      ]
+    },
+    {
+      "title": "Command",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "title": "Asked",
+      "type": "date",
+      "value": ""
+    },
+    {
+      "title": "Done",
+      "type": "check",
+      "value": false
+    },
+    {
+      "title": "Confirmed",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "title": "Notes",
+      "type": "longtext",
+      "value": ""
+    }
+  ],
+  "actions": []
+}

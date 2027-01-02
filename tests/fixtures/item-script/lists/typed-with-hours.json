@@ -1,0 +1,79 @@
+{
+  "format": "axkit-list 2",
+  "details": {
+    "Notes": "",
+    "hours a day": 6.5,
+    "days worked": "Friday, monday, Tuesday, Wednesday, Thursday"
+  },
+  "item fields": [
+    {
+      "title": "Done",
+      "type": "check",
+      "value": false
+    },
+    {
+      "title": "Started",
+      "type": "date",
+      "value": ""
+    },
+    {
+      "title": "Priority",
+      "type": "choice",
+      "value": "",
+      "options": [
+        "High",
+        "Normal",
+        "Low"
+      ]
+    },
+    {
+      "title": "Release",
+      "type": "choice",
+      "value": "",
+      "options": [
+        "6.0.0",
+        "6.1",
+        "Later"
+      ]
+    },
+    {
+      "title": "App",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "title": "Due",
+      "type": "date",
+      "value": ""
+    },
+    {
+      "title": "Estimate",
+      "type": "number",
+      "value": ""
+    },
+    {
+      "title": "Reviewed",
+      "type": "datetime",
+      "value": ""
+    },
+    {
+      "title": "Where it is written",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "title": "Notes",
+      "type": "longtext",
+      "value": ""
+    },
+    {
+      "title": "Details",
+      "type": "link",
+      "value": ""
+    }
+  ],
+  "actions": [],
+  "order": [
+    "Item 10"
+  ]
+}

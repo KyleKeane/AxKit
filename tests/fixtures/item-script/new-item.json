@@ -1,0 +1,12 @@
+{
+  "schema": "list.json",
+  "Title": "axCalc: the history says its length.",
+  "Done": false,
+  "Started": "",
+  "Priority": "Low",
+  "App": "axCalc",
+  "Tags": "",
+  "Due": "",
+  "Where it is written": "docs/axCalc/SPEC.md AC-5",
+  "Notes": "Small: \"quoted\", a\\b, it's <new> & café.\nSecond line."
+}

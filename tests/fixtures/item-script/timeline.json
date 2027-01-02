@@ -1,0 +1,66 @@
+{
+  "no hours a day": [
+    "1. Big work: High, 12 hours, no work before it",
+    "2. Item 9: Normal, 2.5 hours, 12 hours of work before it",
+    "3. Item 10: Normal, 8 hours, 14.5 hours of work before it",
+    "4. Small: Low, 1 hour, 22.5 hours of work before it",
+    "5. No estimate: no priority, no estimate, 23.5 hours of work before it",
+    "Priorities list, 5 open item(s) in the order of work, 23.5 hours of work, 1 without an estimate, 0 late on the timeline; hours a day: none set, so no day is expected; days worked: every day (list.json, \"details\")"
+  ],
+  "Saturday": [
+    "1. Big work: High, 12 hours, due {+60}, expected {+3}: 57 days to spare",
+    "2. Item 10: Normal, 8 hours, due {+1}, expected {+5}: 4 days late",
+    "3. Item 9: Normal, 2.5 hours, expected {+5}",
+    "4. Small: Low, 1 hour, due {0}, expected {+5}: 5 days late",
+    "5. No estimate: no priority, no estimate, due {-400}, expected {+5}: 405 days late",
+    "Priorities list, 5 open item(s) in the order of work, 23.5 hours of work, 1 without an estimate, 3 late on the timeline; hours a day: 6.5; days worked: Monday, Tuesday, Wednesday, Thursday, Friday (list.json, \"details\")"
+  ],
+  "Sunday": [
+    "1. Big work: High, 12 hours, due {+60}, expected {+2}: 58 days to spare",
+    "2. Item 10: Normal, 8 hours, due {+1}, expected {+4}: 3 days late",
+    "3. Item 9: Normal, 2.5 hours, expected {+4}",
+    "4. Small: Low, 1 hour, due {0}, expected {+4}: 4 days late",
+    "5. No estimate: no priority, no estimate, due {-400}, expected {+4}: 404 days late",
+    "Priorities list, 5 open item(s) in the order of work, 23.5 hours of work, 1 without an estimate, 3 late on the timeline; hours a day: 6.5; days worked: Monday, Tuesday, Wednesday, Thursday, Friday (list.json, \"details\")"
+  ],
+  "Monday": [
+    "1. Big work: High, 12 hours, due {+60}, expected {+1}: 59 days to spare",
+    "2. Item 10: Normal, 8 hours, due {+1}, expected {+3}: 2 days late",
+    "3. Item 9: Normal, 2.5 hours, expected {+3}",
+    "4. Small: Low, 1 hour, due {0}, expected {+3}: 3 days late",
+    "5. No estimate: no priority, no estimate, due {-400}, expected {+3}: 403 days late",
+    "Priorities list, 5 open item(s) in the order of work, 23.5 hours of work, 1 without an estimate, 3 late on the timeline; hours a day: 6.5; days worked: Monday, Tuesday, Wednesday, Thursday, Friday (list.json, \"details\")"
+  ],
+  "Tuesday": [
+    "1. Big work: High, 12 hours, due {+60}, expected {+1}: 59 days to spare",
+    "2. Item 10: Normal, 8 hours, due {+1}, expected {+3}: 2 days late",
+    "3. Item 9: Normal, 2.5 hours, expected {+3}",
+    "4. Small: Low, 1 hour, due {0}, expected {+3}: 3 days late",
+    "5. No estimate: no priority, no estimate, due {-400}, expected {+3}: 403 days late",
+    "Priorities list, 5 open item(s) in the order of work, 23.5 hours of work, 1 without an estimate, 3 late on the timeline; hours a day: 6.5; days worked: Monday, Tuesday, Wednesday, Thursday, Friday (list.json, \"details\")"
+  ],
+  "Wednesday": [
+    "1. Big work: High, 12 hours, due {+60}, expected {+1}: 59 days to spare",
+    "2. Item 10: Normal, 8 hours, due {+1}, expected {+5}: 4 days late",
+    "3. Item 9: Normal, 2.5 hours, expected {+5}",
+    "4. Small: Low, 1 hour, due {0}, expected {+5}: 5 days late",
+    "5. No estimate: no priority, no estimate, due {-400}, expected {+5}: 405 days late",
+    "Priorities list, 5 open item(s) in the order of work, 23.5 hours of work, 1 without an estimate, 3 late on the timeline; hours a day: 6.5; days worked: Monday, Tuesday, Wednesday, Thursday, Friday (list.json, \"details\")"
+  ],
+  "Thursday": [
+    "1. Big work: High, 12 hours, due {+60}, expected {+1}: 59 days to spare",
+    "2. Item 10: Normal, 8 hours, due {+1}, expected {+5}: 4 days late",
+    "3. Item 9: Normal, 2.5 hours, expected {+5}",
+    "4. Small: Low, 1 hour, due {0}, expected {+5}: 5 days late",
+    "5. No estimate: no priority, no estimate, due {-400}, expected {+5}: 405 days late",
+    "Priorities list, 5 open item(s) in the order of work, 23.5 hours of work, 1 without an estimate, 3 late on the timeline; hours a day: 6.5; days worked: Monday, Tuesday, Wednesday, Thursday, Friday (list.json, \"details\")"
+  ],
+  "Friday": [
+    "1. Big work: High, 12 hours, due {+60}, expected {+3}: 57 days to spare",
+    "2. Item 10: Normal, 8 hours, due {+1}, expected {+5}: 4 days late",
+    "3. Item 9: Normal, 2.5 hours, expected {+5}",
+    "4. Small: Low, 1 hour, due {0}, expected {+5}: 5 days late",
+    "5. No estimate: no priority, no estimate, due {-400}, expected {+5}: 405 days late",
+    "Priorities list, 5 open item(s) in the order of work, 23.5 hours of work, 1 without an estimate, 3 late on the timeline; hours a day: 6.5; days worked: Monday, Tuesday, Wednesday, Thursday, Friday (list.json, \"details\")"
+  ]
+}

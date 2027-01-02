@@ -1,0 +1,54 @@
+{
+  "format": "axkit-list 2",
+  "details": {
+    "Notes": ""
+  },
+  "item fields": [
+    {
+      "title": "Done",
+      "type": "check",
+      "value": false
+    },
+    {
+      "title": "Started",
+      "type": "date",
+      "value": ""
+    },
+    {
+      "title": "Priority",
+      "type": "choice",
+      "value": "",
+      "options": [
+        "High",
+        "Normal",
+        "Low"
+      ]
+    },
+    {
+      "title": "App",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "title": "Tags",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "title": "Due",
+      "type": "date",
+      "value": ""
+    },
+    {
+      "title": "Where it is written",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "title": "Notes",
+      "type": "longtext",
+      "value": ""
+    }
+  ],
+  "actions": []
+}

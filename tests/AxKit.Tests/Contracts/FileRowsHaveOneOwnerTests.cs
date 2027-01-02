@@ -23,7 +23,7 @@ public sealed class FileRowsHaveOneOwnerTests
     private static readonly KeptAs[] MayHoldASecret = [KeptAs.SealedZip, KeptAs.ZipPlainOrSealed, KeptAs.SealedKey, KeptAs.ItsMakers];
 
     /// <summary>The names of today's apps that release 6 does not have.</summary>
-    private static readonly List<string> FormerApps = [.. Dispatch.Apps.Select(app => app.Name).Except(AppTable.Rows.Select(row => row.Name))];
+    private static readonly string[] FormerApps = ["axCalc", "axChatCloud", "axChatLocal", "axDown", "axJSON", "axMCP", "axMedia", "axPass", "axProcess", "axTemplate"];
 
     [Fact]
     public void Every_approved_file_has_one_row()
@@ -70,7 +70,7 @@ public sealed class FileRowsHaveOneOwnerTests
     [Fact]
     public void No_file_is_a_former_apps()
     {
-        Assert.Contains("axPass", FormerApps);
+        Assert.Empty(FormerApps.Intersect(AppTable.Rows.Select(row => row.Name)));
         Assert.Empty(OfAFormerApp(FileTable.Rows));
 
         Assert.Single(OfAFormerApp([Row(FileId.AiModelPreset) with { Path = "axChatLocal-models" }]));

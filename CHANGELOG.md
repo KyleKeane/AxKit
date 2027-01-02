@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: the contract tables of release 6 and the tests of the list tools no longer need the code that goes.
 - For developers: each practice of the work stands once in process.json with its rule and its check, and tools\chain.ps1 lists what is missing between a decision and its check.
 - For developers: the specification of release 6 says what each step of a workflow asks, which answers a permission request offers, which keys move through a window, and how a hidden window is heard through axInbox.
 - For developers: the specification of release 6 says that every question takes Enter twice, or Shift+Enter once, and holds the other answers of 1 January 2027.
