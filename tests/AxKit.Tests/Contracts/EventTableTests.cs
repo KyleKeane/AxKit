@@ -4,7 +4,7 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// The table of events of release 6 (<see cref="EventTable"/>) against what the maintainer approved on 2026-12-31: its
-/// 56 kinds, with the leaving of a grave alert, whose sound was chosen before it; that what comes by itself never moves
+/// 56 kinds, with the five that were decided beside it; that what comes by itself never moves
 /// the user, and that a sound has one meaning but where the approved table gives it more. Each rule is seen to fail on a planted row.
 /// </summary>
 [Trait("Holds", "events")]
@@ -14,16 +14,17 @@ public sealed class EventTableTests
     private const string Approved =
         "typed landed landed-on-heading landed-on-bookmark landed-on-selected taken edge no-command refused said "
         + "bookmark-added bookmark-removed row-selected row-deselected done succeeded sent answer-charged charge-lost "
-        + "charged-answer-sent charged-leave recalled form-entered list-entered list-with-settings-entered field-entered "
+        + "charged-answer-sent charged-leave question-left recalled form-entered list-entered list-with-settings-entered field-entered "
         + "long-text-entered text-entered button-entered information-opened question-opened busy failed cancelled "
         + "line tool-call reply-spoken reply-while-typing changed-on-disk handed-over ready responding working turn-done "
-        + "program-ended program-asks question-closed ai-asks-to-run notice-by-itself called-from-behind "
+        + "run-started run-step run-ended program-ended program-asks question-closed ai-asks-to-run notice-by-itself called-from-behind "
         + "background-started background-running background-finished ai-ran locked-itself upkeep window-opened";
 
     /// <summary>The sounds the approved table gives to more than one kind, with those kinds.</summary>
     private static readonly Dictionary<Sound, EventId[]> Shared = new()
     {
         [Sound.Edge] = [EventId.Edge, EventId.Refused],
+        [Sound.ChargedClose] = [EventId.ChargedLeave, EventId.QuestionLeft],
         [Sound.Notice] = [EventId.Failed, EventId.ProgramAsks, EventId.NoticeByItself, EventId.AiRan],
     };
 
@@ -93,10 +94,10 @@ public sealed class EventTableTests
         [.. EventTable.Rows.Select(row => row.Id == id ? change(row) : row)];
 
     [Fact]
-    public void The_kinds_are_the_57_approved_ones_and_no_other()
+    public void The_kinds_are_the_approved_ones_with_the_five_decided_or_read_since_and_no_other()
     {
         var approved = Approved.Split(' ').Select(id => id.Replace("-", "", StringComparison.Ordinal)).ToList();
-        Assert.Equal(57, approved.Count);
+        Assert.Equal(61, approved.Count);
         Assert.Equal(approved, EventTable.Rows.Select(row => row.Id.ToString().ToLowerInvariant()));
     }
 
@@ -156,7 +157,10 @@ public sealed class EventTableTests
     public void Of_a_hidden_window_axInbox_tells_these_kinds_and_no_other()
     {
         var told = EventTable.Rows.Where(row => EventTable.PassedOnWhenHidden(row.Id)).ToList();
-        Assert.Equal([EventId.Done, EventId.Failed, EventId.TurnDone, EventId.ProgramAsks, EventId.AiAsksToRun], told.Select(row => row.Id));
+        Assert.Equal([EventId.Done, EventId.Failed, EventId.TurnDone, EventId.RunEnded, EventId.ProgramAsks, EventId.AiAsksToRun], told.Select(row => row.Id));
+
+        // The end of a run is the assistant's, and the page says so.
+        Assert.Contains("yes (the assistant's)", EventTable.Page().Split('\n').Single(line => line.StartsWith("| run ended |", StringComparison.OrdinalIgnoreCase)), StringComparison.Ordinal);
 
         // Each may come with no key of the user's: nobody presses one in a hidden window.
         Assert.All(told, row => Assert.True(row.ByItself));
@@ -171,16 +175,41 @@ public sealed class EventTableTests
         Assert.DoesNotContain("once", EventTable.Page(), StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>What asks the user, and what a program did, with no sound.</summary>
+    /// <summary>What asks the user, and what a program did, with no sound or with one that a setting turns off.</summary>
     private static List<EventId> Silent(IEnumerable<EventRow> rows) =>
-        [.. rows.Where(row => row.ByItself && (row.Queue is InQueue.Waits or InQueue.WaitsIfItArrived || row.Id == EventId.AiRan) && row.Sound == Sound.None).Select(row => row.Id)];
+        [.. rows.Where(row => row.ByItself && (row.Queue is InQueue.Waits or InQueue.WaitsIfItArrived || row.Id == EventId.AiRan)
+            && (row.Sound == Sound.None || row.SilencedBy is not null)).Select(row => row.Id)];
+
+    /// <summary>A setting is named where there is a sound to turn off, and it is one the user turns off.</summary>
+    [Fact]
+    public void A_setting_turns_off_only_a_sound_there_is()
+    {
+        Assert.Equal([EventId.NoticeByItself], Silent(Planted(EventId.NoticeByItself, row => row with { SilencedBy = SettingId.Chimes })));
+        Assert.Empty(WronglySilenced(EventTable.Rows));
+        Assert.Equal([EventId.Busy], WronglySilenced(Planted(EventId.Busy, row => row with { SilencedBy = SettingId.Chimes })));
+        Assert.Equal([EventId.Ready], WronglySilenced(Planted(EventId.Ready, row => row with { SilencedBy = SettingId.StatusWords })));
+
+        static List<EventId> WronglySilenced(IEnumerable<EventRow> rows) =>
+            [.. rows.Where(row => row.SilencedBy is { } setting && (row.Sound == Sound.None || !(SettingTable.Of(setting).Kind == ValueKind.YesNo || setting == SettingId.WorkflowStepSays))).Select(row => row.Id)];
+    }
+
+    /// <summary>What the user's own key brings cuts off what is being said, and what may come by itself never does; not proven on the bench yet.</summary>
+    [Fact]
+    public void What_comes_by_itself_never_cuts_off_what_is_being_said()
+    {
+        Assert.Equal(Speech.CutsOff, EventTable.Of(EventId.BookmarkAdded).Speech);
+        Assert.Equal(Speech.Waits, EventTable.Of(EventId.ProgramAsks).Speech);
+        Assert.Equal(Speech.NoWords, EventTable.Of(EventId.ListEntered).Speech);
+        Assert.Equal(Speech.Waits, (EventTable.Of(EventId.BookmarkAdded) with { ByItself = true }).Speech);
+    }
 
     /// <summary>The maintainer, 2027-01-01: an unchecked box is a refusal and sounds as one; the trill, which a program's question once had, is no sound of these.</summary>
     [Fact]
     public void A_refusal_has_the_refused_sound_and_not_that_of_a_question()
     {
         Assert.Equal(EventId.Refused, PieceWords.Of(PieceWordId.DialogBoxNotChecked).SaidWith);
-        Assert.Equal([PieceWordId.DialogBoxNotChecked], PieceWords.Rows.Where(row => row.SaidWith is not null).Select(row => row.Id));
+        Assert.Equal(EventId.Refused, PieceWords.Of(PieceWordId.DialogMissing).SaidWith);
+        Assert.All(PieceWords.Rows.Where(row => row.SaidWith is not null), row => Assert.Equal(EventId.Refused, row.SaidWith));
         Assert.Equal(Sound.Edge, EventTable.Of(EventId.Refused).Sound);
         Assert.DoesNotContain(EventTable.Of(EventId.Refused).Sound, EventTable.Rows.Where(row => row.Group == EventGroup.Asks).Select(row => row.Sound));
     }
@@ -221,11 +250,20 @@ public sealed class EventTableTests
     }
 
     [Fact]
-    public void No_kind_waits_for_its_sound_and_every_sound_is_used()
+    public void Only_the_kinds_of_a_run_wait_for_their_sound_and_every_sound_is_used()
     {
-        Assert.Empty(NotChosen(EventTable.Rows));
-        Assert.Equal([EventId.Busy], NotChosen(Planted(EventId.Busy, row => row with { Sound = Sound.NotChosen })));
-        Assert.Equal([Sound.NotChosen], Enum.GetValues<Sound>().Except(EventTable.Rows.Select(row => row.Sound)));
+        EventId[] run = [EventId.RunStarted, EventId.RunStep, EventId.RunEnded];
+        Assert.Equal(run, NotChosen(EventTable.Rows));
+        Assert.Equal([EventId.Busy, .. run], NotChosen(Planted(EventId.Busy, row => row with { Sound = Sound.NotChosen })));
+        Assert.Empty(Enum.GetValues<Sound>().Except(EventTable.Rows.Select(row => row.Sound)));
+    }
+
+    /// <summary>The maintainer, 2026-12-24 and 2027-01-01: one Escape leaves any question, with a kind of its own, and nothing is answered.</summary>
+    [Fact]
+    public void Leaving_a_question_answers_nothing_and_is_heard()
+    {
+        var left = EventTable.Of(EventId.QuestionLeft);
+        Assert.Equal((Sound.ChargedClose, InQueue.No, false), (left.Sound, left.Queue, left.ByItself));
     }
 
     /// <summary>The maintainer's ear, 2026-12-20 and 2026-12-24: each step of a charge has a sound of its own, and is a step of answering one that waits.</summary>

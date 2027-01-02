@@ -1,16 +1,20 @@
 namespace AxKit.Core.Contracts;
 
 /// <summary>
-/// The 57 kinds of event of release 6: the closed list of 56 the maintainer approved on 2026-12-31, and
-/// <see cref="ChargedLeave"/>, whose sound they had chosen by ear on 2026-12-24. Each has its one row in
-/// <see cref="EventTable"/>, in this order. A kind's words are found by the kind itself in the tables of words; no
+/// The 61 kinds of event of release 6: the closed list of 56 the maintainer approved on 2026-12-31;
+/// <see cref="ChargedLeave"/> and <see cref="QuestionLeft"/>, whose sound they had chosen by ear on 2026-12-24; and the
+/// three of a workflow's run: its start and its end, which they decided on 2027-01-01, and its step, a kind of its own by the
+/// assistant's reading of the setting that adds each step. Each has its one row in <see cref="EventTable"/>, in this order. A kind's words are found by the kind itself in the tables of words; no
 /// sentence stands here. Today's windows raise <c>AxKit.Core.Events</c>' own list until they go.
 /// </summary>
 public enum EventId
 {
     // ---- What came of the user's own command ----
 
-    /// <summary>A character typed into a field. Its place is held; it is not raised.</summary>
+    /// <summary>
+    /// A character typed into a field. Its place is held; it is not raised, so that no record of events ever has the key that
+    /// was typed, nor of a hidden field that one was.
+    /// </summary>
     Typed,
 
     /// <summary>The user's key moved them and something is there.</summary>
@@ -64,14 +68,23 @@ public enum EventId
     /// <summary>In every list of answers a first Enter charged the answer; in a grave alert its gesture was begun, or its leaving.</summary>
     AnswerCharged,
 
-    /// <summary>The charge was lost to another key, or as the focus left the list.</summary>
+    /// <summary>The charge was lost to another key, as the focus left the list, or in a grave alert as Shift was let go.</summary>
     ChargeLost,
 
-    /// <summary>The answer was given: by the second Enter, in one press, or by the grave alert's gesture.</summary>
+    /// <summary>
+    /// The answer was given: by the second Enter, in one press, or by the grave alert's gesture. Raised once it is taken, never
+    /// where it was refused, as when what was asked no longer waits.
+    /// </summary>
     ChargedAnswerSent,
 
     /// <summary>The grave alert alone: it was left, by Escape twice or Shift+Escape once, which denies.</summary>
     ChargedLeave,
+
+    /// <summary>
+    /// The answers of a question were left with one Escape, which answers nothing: one that arrived still waits, and of one
+    /// the user's own command asked nothing is done.
+    /// </summary>
+    QuestionLeft,
 
     /// <summary>An earlier text came back into a field, or a window came back with its unsent text.</summary>
     Recalled,
@@ -109,7 +122,7 @@ public enum EventId
     /// <summary>The command could not do it.</summary>
     Failed,
 
-    /// <summary>The user said no or pressed Escape, or it was called off.</summary>
+    /// <summary>The user said no, left a form with Escape, or it was called off. The answers of a question left with Escape are <see cref="QuestionLeft"/>.</summary>
     Cancelled,
 
     // ---- Something arrived, and where the program stands ----
@@ -144,8 +157,17 @@ public enum EventId
     /// <summary>The program works; the sound lasts as long.</summary>
     Working,
 
-    /// <summary>The turn, the command or the run is over.</summary>
+    /// <summary>The turn or the command is over.</summary>
     TurnDone,
+
+    /// <summary>A workflow's run started.</summary>
+    RunStarted,
+
+    /// <summary>A step of a run is done: told only where <see cref="SettingId.WorkflowStepSays"/> says so (the kind is the assistant's).</summary>
+    RunStep,
+
+    /// <summary>A workflow's run came to its end. One that failed is <see cref="Failed"/>.</summary>
+    RunEnded,
 
     /// <summary>The program ended or crashed.</summary>
     ProgramEnded,
@@ -164,7 +186,7 @@ public enum EventId
     /// <summary>Information, or a request to open an app, arrived unasked.</summary>
     NoticeByItself,
 
-    /// <summary>Something is done or asks while the window is behind.</summary>
+    /// <summary>Something is done or asks while the window is behind: the louder call, heard in place of the other sound and never with it.</summary>
     CalledFromBehind,
 
     // ---- Work behind, and the window itself ----

@@ -73,13 +73,22 @@ public enum KeptAs
     /// <summary>One file, a zip of JSON files.</summary>
     PlainZip,
 
-    /// <summary>The same zip sealed whole: it opens with the master password alone.</summary>
+    /// <summary>
+    /// The same zip sealed whole with AES-GCM from .NET, never with zip's own password, which leaves the names inside
+    /// readable. It opens with the master password alone. A write over it from outside fails its seal, and the file is
+    /// then refused, never read in part.
+    /// </summary>
     SealedZip,
 
     /// <summary>The same zip, plain or sealed as the user chose.</summary>
     ZipPlainOrSealed,
 
-    /// <summary>One sealed file for each thing, which nobody on this computer can open again.</summary>
+    /// <summary>
+    /// One sealed file for each thing, which nobody on this computer can open again: sealed for the maintainer's public
+    /// key, a constant in the code, with a fresh AES-256-GCM key for each, wrapped with RSA 3072 OAEP-SHA256. What cannot be
+    /// sealed is neither written nor sent. The token in every copy of axKit can read the repository the reports lie in, so
+    /// the seal alone keeps a report private.
+    /// </summary>
     SealedForAnother,
 
     /// <summary>A private key under a passphrase of its own.</summary>
@@ -167,4 +176,12 @@ public sealed record FileRow(
     Held Held,
     ProgramWay Program,
     KeptFor KeptFor,
-    string Holds);
+    string Holds)
+{
+    /// <summary>
+    /// Whether one older version is kept beside it, encrypted where the file is (the maintainer, 2027-01-01): beside every
+    /// encrypted file but the record of the permissions. A change of the master password deletes it. Workflows and the tools
+    /// of an AI that come back from one are not trusted until the user says so, and every connection starts shut.
+    /// </summary>
+    public bool OlderCopy => KeptAs is KeptAs.SealedZip or KeptAs.ZipPlainOrSealed && Id != FileId.Permissions;
+}

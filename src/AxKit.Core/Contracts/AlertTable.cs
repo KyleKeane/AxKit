@@ -18,7 +18,10 @@ public enum AlertKind
     /// </summary>
     OwnQuestion,
 
-    /// <summary>A program copies, cuts or pastes.</summary>
+    /// <summary>
+    /// A program copies, cuts or pastes. After the yes to a copy it is said that the text took the place of what the
+    /// clipboard held, with its first words; in a protected app without them.
+    /// </summary>
     Clipboard,
 
     /// <summary>The user's own command asks first, only where nothing brings back what it does.</summary>
@@ -39,7 +42,11 @@ public enum AlertKind
     /// </summary>
     EveryTime,
 
-    /// <summary>Grave: axHelp asks to be let into a window whose Ask is off. It has the usual answers (the maintainer, 2027-01-01), and Ask stays off for everybody else. How the request travels is not designed yet.</summary>
+    /// <summary>
+    /// axHelp asks to be let into a window whose Ask is off. No grave alert: it has the answers of every request for a
+    /// permission and starts on a deny (the maintainer, 2027-01-01), and Ask stays off for everybody else. How the request
+    /// travels is not designed yet.
+    /// </summary>
     TurnOnAsk,
 }
 
@@ -64,7 +71,8 @@ public enum Gesture
 
     /// <summary>
     /// Shift held and Enter twice, or Enter four times. Escape twice denies; Shift+Escape denies once. Control+Enter gives
-    /// neither a yes nor a no (<see cref="KeyId.QueueGraveNothing"/>). Six Enters in a row from a message field, two that
+    /// neither a yes nor a no (<see cref="KeyId.QueueGraveNothing"/>), and Shift let go loses the charge. The presses are
+    /// <see cref="KeyId.QueueGraveAnswer"/>'s and <see cref="KeyId.QueueGraveDeny"/>'s. No quiet minute follows a deny here. Six Enters in a row from a message field, two that
     /// open what waits and four here, can so allow it: left so knowingly (the maintainer, 2027-01-01).
     /// </summary>
     Grave,
@@ -75,7 +83,7 @@ public enum GraveAnswer
 {
     None,
 
-    /// <summary>"Always": a lasting yes to a tool, or to one exact command line or address of a workflow.</summary>
+    /// <summary>"Always": a lasting yes to a tool, to one exact command line or address of a workflow, or to the exact line that starts an MCP server.</summary>
     Always,
 
     /// <summary>
@@ -93,7 +101,7 @@ public enum WidestYes
 {
     Once,
 
-    /// <summary>Until the window's session ends, and with it the usual times, in a grave alert too (the maintainer, 2027-01-01).</summary>
+    /// <summary>For the session of that one window, and with it each of the usual times, in a grave alert too (the maintainer, 2027-01-01).</summary>
     Session,
 
     Always,
@@ -129,7 +137,8 @@ public static class AlertTable
     [
         new(AlertKind.Request, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.EveryLaterSend, WidestYes.Session, EventId.AiAsksToRun),
         new(AlertKind.AiTool, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.Always, WidestYes.Always, null),
-        new(AlertKind.ServerStart, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.None, WidestYes.Always, null),
+        // Always is for that exact line; a changed one asks again (the maintainer, 2027-01-01).
+        new(AlertKind.ServerStart, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.Always, WidestYes.Always, null),
         new(AlertKind.OwnQuestion, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.Always, WidestYes.AsTheProgramOffers, EventId.ProgramAsks),
         new(AlertKind.Clipboard, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.None, WidestYes.Once, null),
         new(AlertKind.Command, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.None, WidestYes.Once, EventId.QuestionOpened),
@@ -138,7 +147,7 @@ public static class AlertTable
         new(AlertKind.Confirm, FirstAnswer.Allow, Gesture.Grave, GraveAnswer.None, WidestYes.Once, null),
         new(AlertKind.Grave, FirstAnswer.Allow, Gesture.Grave, GraveAnswer.None, WidestYes.Session, null),
         new(AlertKind.EveryTime, FirstAnswer.Allow, Gesture.Grave, GraveAnswer.None, WidestYes.Once, null),
-        new(AlertKind.TurnOnAsk, FirstAnswer.Allow, Gesture.Grave, GraveAnswer.None, WidestYes.Session, null),
+        new(AlertKind.TurnOnAsk, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.None, WidestYes.Session, null),
     ];
 
     /// <summary>The row of a kind.</summary>

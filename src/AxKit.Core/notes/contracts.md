@@ -15,19 +15,24 @@ untouched. A row changes only at the maintainer's yes.
 - A table names no type of `AxKit.Core` outside this folder, so that the tables build without the old code
   (`ContractTablesStandAloneTests`, with the two a comment may cite). `DataClass` stands here in the namespace `AxKit.Core`
   while `Dispatch.Apps` reads it too.
-- A spoken sentence, a title or a label is not written here: the words are tables of their own. `PieceWords` is the
-  first; the words every app shares and each app's own come later.
+- A spoken sentence, a title or a label is not written here: the words are tables of their own. `PieceWords` has the words
+  of the pieces and of every window; each app's own come later.
 
 ## The tables
 
 - `AppTable`: the fifteen apps. `AppTable.LaterNames` holds the ten apps after release 6, by name alone, so that no letter
-  is given twice. Which programs an app starts is said by the connections, which name the app.
+  is given twice. Which programs an app starts is said by the connections, which name the app. `AppRow.OfferedOn` is what
+  Open with axKit offers it on, `AppRow.LayerOver` the outside programs it is an access layer over, and `AppRow.Figure` the
+  notes as a window of it opens: the figure of the app it takes the place of until the maintainer chooses by ear, null where
+  it takes no app's place or none is chosen. No two apps of one type of window share a figure.
 - `WindowTable`: the twenty-three windows, each with its app and its type. The parts of a window are a screen's;
   `WindowRow.AddressField` is axFile's alone. `WindowTable.SearchPlaces` is the six search windows Tab goes through, in
   order, each with what it shows there; each stays its own app's window in its own process. `WindowTable.HelpRows` is the
   list axHelp's key opens, and `WindowTable.HelpRowsWithTheSelection` the rows that take the selected text along.
 - `KeyTable`: the keys. One row is one meaning and holds every chord that has it; it is two rows where the user may change
-  one chord and not the other (`KeyId.CommandsList` and `KeyId.CommandsListSecond`).
+  one chord and not the other (`KeyId.CommandsList` and `KeyId.CommandsListSecond`). `Chord.Pressed` is a gesture of
+  several presses, another chord than one press; the grave alert alone has any (`KeyId.QueueGraveAnswer`,
+  `KeyId.QueueGraveDeny`).
   - `KeyScope` says where a key is heard: any program, every window, a piece, the windows of a type, or windows by name.
     The last two can be narrowed to the piece with the focus, and then a small box or a dialog over the window
     does not have the key (`KeyScope.IsHeardAt`). `KeyScope.NotIn` leaves out the dialog the queue brings up.
@@ -42,13 +47,15 @@ untouched. A row changes only at the maintainer's yes.
   number or a symbol among them, which the maintainer gives a use later.
 - `KeyCollisions`: the one rule of when two rows meet. The user's own file of keys is to be read through it too. Which
   pieces can have the focus in a window or a component it asks `PieceTable.FocusIn`.
-- `EventTable`: the fifty-seven kinds of event, each with its sound, whether it is spoken, whether it waits in the queue,
+- `EventTable`: the sixty-one kinds of event, each with its sound, whether it is spoken, whether it waits in the queue,
   whether it is kept in the list of notifications and the most a program may hear of it (`EventTable.HeardByProgram`: of a
   protected app, nothing). `EventRow.EndsWith` is the key an announcement that waits ends with, computed; `EventTable.InListOf`
   says what the list has for words, in a protected app never those announced, and
   `EventTable.Listed` makes the row once, as the notification arrives. `EventTable.PassedOnWhenHidden` names the kinds
   axInbox tells of for a hidden window, which itself is silent. The sound of a kind plays at every one, in a window behind
-  another too. Named `EventId`, since
+  another too. `EventRow.SilencedBy` is the setting that turns its sound off; what waits for the user has none.
+  `EventRow.Speech`, computed and not proven yet, says whether its words cut off what is being said. The three kinds of a
+  workflow's run wait for the maintainer's ear (`Sound.NotChosen`). Named `EventId`, since
   `EventKind` is today's list, which stays until step 3.
 - `AlertTable`: the eleven kinds of question that hold something up, with the answer each starts on (`FirstAnswer`) and its
   gesture, `Gesture.TwoEnters` or the grave one. Only a grave alert starts on Allow, and only with the grave gesture.
@@ -69,7 +76,7 @@ In these four an undecided cell is null or `NotDecided`, and their tests list ea
   `PicturesPasswordsAndSelectionsTests` holds which those are: one that is to carry one more joins its list there.
   `ConnectionAsks.FirstInAProtectedApp` is the selection's alone: read there only after a yes.
   A start of a program is on one of the two lists of `ProgramsThatReachTheNetworkStartShutTests`, whatever its row says.
-- `PermissionTable`: the forty-two permissions: who asks, what (`Act`), how it stands at first and what is never given.
+- `PermissionTable`: the forty-four permissions: who asks, what (`Act`), how it stands at first and what is never given.
   `PermissionRow.Stands` is how long it stands once turned on ahead, `PermissionRow.Answer` how long the yes to one
   request lasts. `PermissionTable.Read` reads one row for one act: refused, asked, or that it goes; refused is its answer
   to everything else. It reads that row alone: who asks, the window's Ask and the other rows are read beside it. An act with no row is the user's hands' alone, and `PermissionTable.NoProgramDoes` lists what
@@ -80,24 +87,28 @@ In these four an undecided cell is null or `NotDecided`, and their tests list ea
   - `PermissionId.AiOwnTool` is the lasting yes axAI keeps itself. No yes that is kept covers an act any row asks every time
     (`PermissionTable.AskedEveryTime`): what a tool does is given to `AnswersTo` beside the act. Which tool does what is not
     written anywhere yet, and a tool of which that is not known is asked as the row says.
+  - `PermissionTable.Roles` is the seven roles, each with what it adds to the one before; `PermissionTable.StandsFor` reads
+    from the rows how long one may be given. `PermissionRow.StandsWhile` is the role a window has to have for a row to stand,
+    `p.flow-hears` alone.
   - `PermissionTable.Lengths` says which length is written down and which ends as the computer is left.
   - `PermissionRow.LetsIn` says what judges the request a row lets in; of axHelp's it is not decided.
   - `PermissionRow.RunsOf` names whose runs of a workflow a row is about, the user's (axHelp's for them among these) or an
     AI's; for a run of the other, or one of which that is not said, the row refuses.
   - `PermissionRow.Decided` false: the row is closed, and nothing is built on it before the maintainer's yes.
-- `SettingTable`: the sixty-one settings, each with the apps it is of, whose value it has (`Inherits`), its kind, the
+- `SettingTable`: the sixty-eight settings, each with the apps it is of, whose value it has (`Inherits`), its kind, the
   value it starts on and what a program may do with it. The two switches are the rows with `Inherits.Switch`, and
   `SettingRow.OffInEveryWindowsMenu`, computed, is theirs: a window's menu turns them off, axSettings alone on again.
   `SettingRow.HelpAsksUnder` names the permission under which axHelp asks for a change; null, and it may not.
 - `FileTable`: the twenty-nine places axKit keeps something, each with one owner, one form, one ending and one data
-  class. An ending an app has in `AppTable` is taken from there. What the user granted is kept on this computer alone.
+  class. An ending an app has in `AppTable` is taken from there. `FileRow.OlderCopy`, computed, is the one older version
+  beside an encrypted file; the record of the permissions has none. What the user granted is kept on this computer alone.
   `FileTable.OldDeleted` is the one thing of an earlier axKit that release 6 deletes unasked, axClipboard's old history.
 - `FieldSwitchTable`: the four switches of a field in axVault, and what they start on in the three kinds of field. None is
   for an AI, a program or a picture, since axVault is protected. They are kept in the database, so they are no settings. `SwitchAt.LockedOff` is a switch that is there and says why it stays off.
   `FieldSwitchTable.Change` is a change of a field's kind: a password's value goes first, and no switch is turned on by it.
 - `DeleteMarkTable`: the seven things that can ask for the master password before they are deleted for good. The mark is
   kept with the thing itself, and a delete asks where anything that goes by it is marked.
-- `UtilityTable`: the one utility of release 6, Calculate, and the three marks every utility can carry, each with the app
+- `UtilityTable`: the one utility of release 6, Calculate, and the four marks every utility can carry, each with the app
   where it is managed.
 - `DatabaseTable`: axVault and axWorkflow, whose databases are each hidden or discoverable (`DatabaseShows`), and the files
   of the database and of the titles that are then kept unencrypted. axVault has no switch that offers one to a program.
@@ -123,10 +134,12 @@ In these four an undecided cell is null or `NotDecided`, and their tests list ea
   - `PieceTable.Dialogs`: the three kinds of the one dialog, each with its event, what it says as it opens
     (`ReadAtOpening`) and how it shows a choice (`ChoiceShown`).
   - `PieceId.FormWindow` is a type of `WindowTable` that `pieces.md` does not describe.
-- `PieceWords`: the forty things a piece says or shows in fixed words, eighteen of them with the words `pieces.md`
-  quotes and twenty-two not decided. `PieceWordId.QueueArrived` holds the order of the line of what arrives by itself. A hole that is named and not in the text is said after it; the hole `key` is
-  filled from `KeyTable`, never typed. `PieceWordRow.BareWhereProtected`: in a protected app no hole is filled.
-  `PieceWordRow.SaidWith` names the event whose sound is heard with the words, where `pieces.md` says one.
+- `PieceWords`: the ninety things a piece or every window says or shows in fixed words, eighteen of them with the words
+  `pieces.md` quotes, fifty-three that stand here alone (`PieceWordRow.NotOnThePage`) and nineteen not decided. A row with no
+  piece is every window's. `PieceWordId.QueueArrived` holds the order of the line of what arrives by itself. A hole that
+  is named and not in the text is said after it; the hole `key` is filled from `KeyTable`, never typed.
+  `PieceWordRow.BareWhereProtected`: in a protected app no hole is filled.
+  `PieceWordRow.SaidWith` names the event whose sound is heard with the words, a refusal's so far.
 - `WordTable`: the forty words with one meaning, twenty-four of the maintainer's sitting of 2027-01-01 and sixteen the canon
   has for its own parts. A row has the meaning, the words not used in its place, tags of the register, the place that defines
   the thing and, once it is written, the decision, which links back to the row.

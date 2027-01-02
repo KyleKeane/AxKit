@@ -76,7 +76,10 @@ param(
     [switch]$All,
     # Only the test classes whose name holds one of these words (GuardTests; ItemScript, CommitScript), slow or not:
     # the tests of the one thing changed, in place of the whole slow set or a bare dotnet test with a filter.
-    [string[]]$Class = @()
+    [string[]]$Class = @(),
+    # Without the classes that judge the old program alone (tools\resting-tests.ps1), for the one project named: what
+    # tools\commit.ps1 gives when a commit does not touch the old code.
+    [switch]$Rest
 )
 
 $ErrorActionPreference = 'Stop'
@@ -117,6 +120,13 @@ if (Test-Path -LiteralPath (Get-BesideFolder 'axkit-management')) {
 
 # The slow set is left out by its trait unless -All is given; the runner takes the filter as two arguments.
 $speed = if ($All) { @() } else { @('--filter', 'Speed!=Slow') }
+
+if ($Rest) {
+    if ($Only -eq '' -or $All -or $Class.Count -gt 0) { Write-Host '-Rest goes with one project, without -All and -Class.'; exit 1 }
+    $resting = & (Join-Path $root 'tools\resting-tests.ps1') -Filter $Only
+    if ($LASTEXITCODE -ne 0) { Write-Host "Which tests rest could not be read: $resting"; exit 1 }
+    if ($resting) { $speed = @('--filter', "Speed!=Slow&$resting") }
+}
 
 # The classes named: each word must be in the name of a test class of the projects run, since the runner passes
 # when its filter matches nothing, and a word mistyped would read as tests that passed. The words also when they
@@ -264,6 +274,7 @@ try {
     $timeWhat = if ($Only -eq '') { 'all projects' } else { $Only }
     if ($Class.Count -gt 0) { $timeWhat += "; class $($Class -join ', ')" }
     if ($All) { $timeWhat += '; with the slow set' }
+    if ($Rest) { $timeWhat += '; the old program''s tests rest' }
     if ($timeLogged) { try { Write-TimeLine 'test' $timeWhat $runStarted $runPassed $waitedSeconds -Holder (Split-Path -Leaf $root) } catch { } }
     # A run that failed leaves one line in test-failures.jsonl beside the records of passed runs, for tools\flaky.ps1:
     # time, worktree, project, classes, the names of the tests that failed, and the worktree's state and head as the run
@@ -304,7 +315,7 @@ if ($foldersLeft -gt 0) {
 # The run passed: its record, after every exit of a run that did not pass, written only when the worktree is still
 # the state and head it started on (tools\hand-back-record.ps1); tools\hand-back.ps1 takes a test line it covers as
 # given on that state.
-if ($passedRunKept -and $passedState) {
+if ($passedRunKept -and $passedState -and -not $Rest) {
     try { [void](Write-PassedRun $root $Only $Class ([bool]$All) $passedState $passedHead) } catch { }
 }
 

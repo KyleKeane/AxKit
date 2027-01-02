@@ -156,14 +156,21 @@ public sealed partial class PieceRowsAreThePagesPiecesTests
         Assert.NotEmpty(KeyProblems(Planted(PieceId.ConversationWindow, row => row with { ControlEnter = PieceKey.TheApps }), KeyTable.Rows));
     }
 
+    /// <summary>The maintainer, 2026-12-02: a text of several lines is found as it was left, and never selected whole.</summary>
+    [Fact]
+    public void A_text_of_several_lines_is_never_selected_whole_as_the_focus_comes()
+    {
+        Assert.Equal(FocusStart.WhereItWasLeft, PieceTable.Of(PieceId.SeveralLines).Starts);
+        Assert.Equal([PieceId.OneLineField], PieceTable.Rows.Where(row => row.Starts == FocusStart.AllSelected).Select(row => row.Id));
+    }
+
     /// <summary>What pieces.md does not settle, each by name, so that a value decided or lost is seen.</summary>
     [Fact]
     public void What_is_not_decided_is_this_and_no_more()
     {
         Assert.Equal(
             [
-                "SeveralLines starts", "Menu Control+Enter", "SmallBox Control+Enter", "FieldWithList Control+Enter",
-                "ConversationWindow Control+Enter", "EditorWindow Escape", "NavigatorWindow Escape", "FormWindow returns",
+                "Menu Control+Enter", "SmallBox Control+Enter", "ConversationWindow Control+Enter", "EditorWindow Escape", "NavigatorWindow Escape", "FormWindow returns",
             ],
             PieceTable.Rows.SelectMany(NotDecided));
     }

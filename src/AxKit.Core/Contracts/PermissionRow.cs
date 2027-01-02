@@ -48,6 +48,8 @@ public enum PermissionId
     FlowFilledIn,
     FlowClipboard,
     FlowSecret,
+    FlowHears,
+    CloseItsOwn,
     Draft,
     BuiltInRun,
     ProgramFlow,
@@ -106,20 +108,33 @@ public enum Act
     HandToAnotherWindow,
     WriteAnotherFile,
     OpenAnApp,
+
+    /// <summary>List, read or show a path outside the folder the user's own hands last put the window on.</summary>
+    ShowAPathOutsideItsFolder,
     SendTextToTheWindowsProgram,
+
+    /// <summary>A program, a script or any file that Windows runs or hands to another program, under the window's folder or not, by whatever command it is reached.</summary>
     StartAProgram,
     OpenAnAddress,
     ChangeASetting,
     CopyToTheClipboard,
     CutOrPaste,
     DraftAReport,
+
+    /// <summary>
+    /// A delete outside the Recycle Bin, the emptying of it, or an overwrite that no undo holds. A Save of the window's own
+    /// file is none, nor a clearing that has its undo.
+    /// </summary>
     DeleteForGood,
 
     /// <summary>A program the window did not start.</summary>
     EndAProgram,
     ChangeWhatRunsLater,
 
-    /// <summary>A command line that is stored and started again.</summary>
+    /// <summary>
+    /// A command line that is stored and started again: a shell of axTerminal, an MCP server's line and the program of a
+    /// model's server in axAI, an Open with program of axFile, the line of a step of a workflow.
+    /// </summary>
     ChangeAKeptCommandLine,
 
     // What an AI, axHelp and a workflow ask beside.
@@ -138,7 +153,18 @@ public enum Act
 
     /// <summary>One of a workflow with a text filled in, in its last form, or a script kept outside its database.</summary>
     RunALineThatCanChange,
+
+    /// <summary>
+    /// The screen readers are NVDA with its helper processes, Narrator and JAWS. Ending one is also stopping, turning off or
+    /// restarting it, stopping the sound service it speaks through, and muting the device it speaks on.
+    /// </summary>
     EndTheScreenReaderOrAxKit,
+
+    /// <summary>What a window of the user's said, its announcements alone. Of a window its own run opened a workflow always hears them, and asks nothing.</summary>
+    HearTheUsersWindow,
+
+    /// <summary>Close a window that was opened for the asker, known by the closing token it was given then. To close any other window is the user's hands' alone.</summary>
+    CloseAWindowItOpened,
 
     /// <summary>An act of a workflow whose target is known only at the run.</summary>
     ActOnALateTarget,
@@ -152,13 +178,25 @@ public enum Act
     ReadAnUnlockedDatabase,
 
     // What is never given, but where a row of PermissionTable says so.
+
+    /// <summary>A permission, Ask, a box or a role, in any window and as wide as it may be; the full permission of a folder; the mode of the program under a window.</summary>
     ChangeAPermission,
 
-    /// <summary>Reach, answer or move into an alert, a confirmation, a consent, a password question or a form of permissions.</summary>
+    /// <summary>
+    /// Reach, answer or move into an alert, a confirmation, a consent, a password question or a form of permissions; a form of
+    /// a first start; a draft of a workflow and its acceptance; the command that turns Ask on and off, and the one that ends
+    /// every permission of a session.
+    /// </summary>
     AnswerAQuestion,
 
     /// <summary>Answer what the program under a window asks the user.</summary>
     AnswerTheProgramsQuestion,
+
+    /// <summary>
+    /// The content of a field that hides what is typed or is marked secret, shown or masked; a password, the master password,
+    /// a key file, a generated password and the value behind any of them: in what the window shows, holds, said or keeps for
+    /// undo.
+    /// </summary>
     ReadASecret,
     WriteASecret,
     ReachAProtectedApp,
@@ -169,11 +207,19 @@ public enum Act
 
     /// <summary>A network path, a device's path, a hidden stream.</summary>
     ReachAHiddenPlace,
+
+    /// <summary>The log of axKit Tools, the spoken line of each act, the sound of a question.</summary>
     SilenceWhatTellsOfAProgram,
     SendAReport,
 
     /// <summary>A picture of a window or of the screen: the user's own key takes one, for axHelp, and nothing else does.</summary>
     TakeAPicture,
+
+    /// <summary>Undo or Redo: what a program changed, the user takes back (the assistant's). The next change empties what Redo holds, and a list has none.</summary>
+    UndoAChange,
+
+    /// <summary>The user's own word that is said before what arrives (<see cref="SettingId.QuestionWord"/>): a program that knew it could sound like axKit.</summary>
+    ReadTheWordOfAQuestion,
 
     /// <summary>Get back what axAI answered to what was put to it.</summary>
     TakeTheAnswerBack,
@@ -186,7 +232,7 @@ public enum Act
     ReadATypedCommandLine,
     WriteUnderTheUsersEdit,
 
-    /// <summary>Type into a field whose Enter sends.</summary>
+    /// <summary>Type into a field whose Enter sends. The way in its place is the clipboard, asked each time (<see cref="PermissionId.Clipboard"/>), and the user pastes.</summary>
     ComposeWhereEnterSends,
     PasteAPrivateClip,
     GoPastAWindowsPermissions,
@@ -238,7 +284,11 @@ public enum YesLasts
     /// <summary>5, 15 or 60 minutes.</summary>
     Time,
 
-    /// <summary>Until the window's session ends (<see cref="SettingId.SessionEnd"/>).</summary>
+    /// <summary>
+    /// A session: the time a permission for one window lasts, until that window is closed or the computer is left (the
+    /// maintainer, 2027-01-01). The command that ends every permission ends it, and so does the app's own shorter setting
+    /// (<see cref="SettingId.SessionEnd"/>).
+    /// </summary>
     Session,
 
     /// <summary>For good, in every window of one app.</summary>
@@ -327,6 +377,24 @@ public enum SetIn
 /// </summary>
 public sealed record PermissionBox(WindowPermission Under, IReadOnlyList<Act> Covers, IReadOnlyList<YesLasts> Stands);
 
+/// <summary>
+/// The seven roles of a program, each a name for a set of permissions and boxes that the user picks in one step
+/// (docs/axKit/SPEC.md AX-11.28). Each holds everything of the one before.
+/// </summary>
+public enum ProgramRole
+{
+    Requester,
+    Reader,
+    Editor,
+    Assistant,
+    Collaborator,
+    Operator,
+    Delegate,
+}
+
+/// <summary>What a role adds to the one before: permissions, and the boxes of these rows of <see cref="PermissionTable"/>.</summary>
+public sealed record RoleRow(ProgramRole Id, IReadOnlyList<WindowPermission> Adds, IReadOnlyList<PermissionId> AddsBoxesOf);
+
 /// <summary>How far an AI of axAI may go with a set of tools, as its entry says. The first a row names is the one a new entry has.</summary>
 public enum AiLevel
 {
@@ -376,10 +444,12 @@ public enum Verdict
 /// (<see cref="AtFirst.ByTheUsersAct"/>), or that the question needs (<see cref="AtFirst.AsksOnTheUsersAct"/>).
 /// <paramref name="Level"/>: the level the AI's entry has. <paramref name="Run"/>: who started the run of a workflow that
 /// asks; where it is not said, a row about the runs of one of the two refuses. <paramref name="DeniedForTheSession"/>: the
-/// user answered so, and what would be asked is refused.
+/// user answered so, and what would be asked is refused. <paramref name="Role"/>: the role that the permissions and boxes
+/// of the window make up, computed from them and never a stored name; null where they make up none, or it is not said.
 /// </summary>
 public sealed record PermissionNow(
-    bool Stands = false, bool Box = false, bool UsersAct = false, AiLevel? Level = null, RunStartedBy? Run = null, bool DeniedForTheSession = false);
+    bool Stands = false, bool Box = false, bool UsersAct = false, AiLevel? Level = null, RunStartedBy? Run = null, bool DeniedForTheSession = false,
+    ProgramRole? Role = null);
 
 /// <summary>
 /// One permission. <paramref name="Name"/> is its id as text; <paramref name="Asks"/> what may be asked under it.
@@ -392,7 +462,9 @@ public sealed record PermissionNow(
 /// where it is closed or asks for what is never given, null where no program is told one;
 /// <paramref name="MasterPassword"/> whether the answer is the master password, typed by the user, in place of an
 /// alert; <paramref name="LetsIn"/> what judges the request it lets in; <paramref name="RunsOf"/> whose runs of a workflow
-/// it is about, null where that is no matter. <paramref name="Decided"/> false: the row is closed and nothing is built on it before the maintainer's yes.
+/// it is about, null where that is no matter; <paramref name="StandsWhile"/> the role that window has to have, the whole of
+/// it, for the row to stand: it stands exactly while the window has it, and nothing else turns it on; null where the row is
+/// turned on by itself. <paramref name="Decided"/> false: the row is closed and nothing is built on it before the maintainer's yes.
 /// </summary>
 public sealed record PermissionRow(
     PermissionId Id,
@@ -414,7 +486,8 @@ public sealed record PermissionRow(
     bool MasterPassword = false,
     LetsIn LetsIn = LetsIn.Nothing,
     bool Decided = true,
-    RunStartedBy? RunsOf = null)
+    RunStartedBy? RunsOf = null,
+    ProgramRole? StandsWhile = null)
 {
     /// <summary>The kinds of question it is asked with; empty where no alert asks.</summary>
     public IReadOnlyList<AlertKind> Alerts { get; init; } = Alerts ?? [];

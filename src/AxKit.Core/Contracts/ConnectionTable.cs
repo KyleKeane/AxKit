@@ -22,12 +22,18 @@ public static class ConnectionTable
         new(ConnectionId.Blocklist, "net.blocklist", ConnectionKind.Network, In(WindowId.NetworkMain), Outside("GitHub, the public block list"),
             Reaches.Internet, AtStart.Shut, StartedBy.PartOfAnother, StoppedBy.Network, ConnectionAsks.No,
             "the request alone, once a day at most", "install ids and versions", Over.Https),
+        // A title of the kind and the version, and one JSON object: in the clear the format, the install id, the version, the
+        // kind, a fingerprint of the key and the method, and sealed the report. The maintainer's tools read exactly that form. Its
+        // size tells about how long the report is.
         new(ConnectionId.Report, "net.report", ConnectionKind.Network, In(WindowId.NetworkMain), Outside("GitHub, the private reports repository"),
             Reaches.Internet, AtStart.Shut, StartedBy.User, StoppedBy.Network, ConnectionAsks.EachTime,
             "the sealed report, the install id, the version, the kind", "that it was taken", Over.Https),
+        // One small model, one pinned file, its size and its licence said first. Which model is open.
         new(ConnectionId.ModelGet, "net.model-get", ConnectionKind.Network, In(WindowId.NetworkMain), Outside("Hugging Face"),
             Reaches.Internet, AtStart.ShutEachTime, StartedBy.User, StoppedBy.Network, ConnectionAsks.EachTime,
             "the request for the file", "the model, checked by its length and SHA-256", Over.Https),
+        // The server's key goes to that server alone and to no log, and rests in axAI's encrypted file. No proxy is used, no
+        // redirect followed and no cookie kept, and nothing is sent while the window is idle.
         new(ConnectionId.Chat, "net.chat", ConnectionKind.Network, In(WindowId.AiChat), Outside("a chat server the user names"),
             Reaches.Anywhere, AtStart.Shut, StartedBy.User, StoppedBy.AiAndNetworkBeyondThisComputer, ConnectionAsks.No,
             "the conversation, the system prompt, the server's key", "the replies, the models there", Over.HttpsBeyondThisComputer),
@@ -39,33 +45,39 @@ public static class ConnectionTable
         new(ConnectionId.ClaudeAuth, "prog.claude-auth", ConnectionKind.Program, In(WindowId.AiChat), Outside("Claude Code, its sign-in"),
             Reaches.Anywhere, AtStart.Shut, StartedBy.User, StoppedBy.Either, ConnectionAsks.No,
             Nothing, "whether it is signed in"),
+        // Its own command takes the entry of the user's account away first, since one of another build would stay, then adds this
+        // program file. Only a new session of Claude Code sees it, and its error is said as it is.
         new(ConnectionId.ClaudeAdd, "prog.claude-add", ConnectionKind.Program, In(WindowId.AiChat), Outside("Claude Code, its list of MCP servers"),
             Reaches.Anywhere, AtStart.Shut, StartedBy.User, StoppedBy.Either, ConnectionAsks.Once,
             "the entry of axKit Tools", "what the program says"),
         new(ConnectionId.McpServer, "prog.mcp-server", ConnectionKind.Program, In(WindowId.AiChat), Outside("an MCP server made by others"),
             Reaches.Anywhere, AtStart.Shut, StartedBy.User, StoppedBy.Either, ConnectionAsks.OnceForEachLine,
             "the calls with their values", "the results"),
+        // Its key is made for the one start and handed in its environment, never on its command line, and kept nowhere. It
+        // listens on this computer alone; where it listens anywhere else, or that cannot be told, it is stopped (the assistant's).
         new(ConnectionId.Llama, "prog.llama", ConnectionKind.Program, In(WindowId.AiChat), Outside("llama-server, on this computer"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Ai, ConnectionAsks.EachTime,
-            "its options, a fresh key", "whether it is ready"),
+            "its options, a fresh key, a free port chosen at each start, downloads off", "whether it is ready"),
         // A switch on the page of axAI that sets up a model on this computer, off at first, with its disclaimer: a
         // convenience and a best attempt to stop obvious leaks of this one program, and no promise (the maintainer,
         // 2027-01-01). Turned off, it takes the rule away, asked the same way.
         new(ConnectionId.Firewall, "prog.firewall",ConnectionKind.Program, In(WindowId.AiChat), Outside("Windows PowerShell, as administrator"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.EachTime,
             "one rule that blocks the model's server from the network", Nothing),
-        // KeePassXC is not among the programs it installs: release 6 opens no KeePass file.
+        // KeePassXC is not among the programs it installs: release 6 opens no KeePass file. The package of the model's server is
+        // ggml.llamacpp, in winget's own source.
         new(ConnectionId.Installer, "prog.installer", ConnectionKind.Program, In(WindowId.NetworkMain), Outside("winget, or Claude Code's install script"),
             Reaches.Internet, AtStart.ShutEachTime, StartedBy.User, StoppedBy.Network, ConnectionAsks.EachTime,
             "the name of the package", "the installed program"),
         // Afterwards the background process starts by itself, and of the windows axNetwork alone opens, with the new version.
+        // Windows PowerShell runs the script with the execution policy bypassed, and only after the signature held.
         new(ConnectionId.UpdateRun, "prog.update-run", ConnectionKind.Program, In(WindowId.NetworkMain), Outside("the release's install script, then the new AxKit.exe"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.EachTime,
             "the release that was downloaded and checked", "whether it ended well"),
         // The switch for the network does not stop it, and axKit says so as the switch is turned off.
         new(ConnectionId.Shell, "prog.shell", ConnectionKind.Program, In(WindowId.TerminalMain), Outside("the user's shell"),
             Reaches.Anywhere, AtStart.Shut, StartedBy.User, StoppedBy.Neither, ConnectionAsks.OnceForEachLine,
-            "the keys and the lines", "its output"),
+            "the user's whole environment with three variables of axKit's, the keys and the lines", "its output"),
         // An address goes to the browser: Windows' request, never the app's.
         new(ConnectionId.WindowsOpens, "prog.windows", ConnectionKind.Program, EveryWindow,
             Outside("Windows: the browser, a file's program, Explorer, Open with, Properties, the shell menu, the Store, Windows' settings"),
@@ -114,6 +126,7 @@ public static class ConnectionTable
         new(ConnectionId.Automation, "conn.auto", ConnectionKind.Pipe, Run, Outside("the windows that run started"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.WorkflowRun, StoppedBy.Neither, ConnectionAsks.No,
             "keys and commands", "a state, what was said"),
+        // AxKit.exe started with the word mcp is the connector, the program behind axKit Tools: it has no window and is no app.
         new(ConnectionId.FlowBroker, "conn.broker-flow", ConnectionKind.Pipe, In(WindowId.WorkflowMain), Outside("the AxKit.exe mcp of its own run"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.WorkflowRun, StoppedBy.Neither, ConnectionAsks.No,
             "the run's own secret, the calls", "the answers"),
@@ -209,6 +222,8 @@ public static class ConnectionTable
         new(ConnectionId.HandOver, "msg.hand-over", ConnectionKind.Message, Outside("a second start of an app"), EveryWindow,
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
             "open, play, add or show, with paths or the name of a row", "taken or not"),
+        // The window that says the line puts "axKit Tools" before it itself, never the sender: any program of the account can send
+        // the message, and it must not be heard as the window's own words.
         new(ConnectionId.SaidInFront, "msg.said", ConnectionKind.Message, EveryWindow, EveryWindow,
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.AskingProgram, StoppedBy.Neither, ConnectionAsks.No,
             "one line for the window in front to say", Nothing),
@@ -240,11 +255,13 @@ public static class ConnectionTable
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
             "one password, set straight into the field", "whether it was set", Carries: Carried.Password),
         // One rule for every key that takes it (the maintainer, 2027-01-01). None from a password field, whatever the answer.
-        // The window says what it brought.
+        // The window says what it brought. Where the program gives none, axKit says that it found no selected text: it never
+        // presses the keys of a copy in another program, and the clipboard is left alone (the maintainer, 2027-01-01).
         new(ConnectionId.Selection, "win.selection", ConnectionKind.Windows,
             In(WindowId.HelpPick, WindowId.OpenSearch, WindowId.VaultPut, WindowId.AiPick, WindowId.ListPick, WindowId.WorkflowSearch), Outside("the program in front"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.FirstInAProtectedApp,
-            "a question to its window, or the keys of a copy", "the selected text; of a hidden field nothing", Carries: Carried.Selection),
+            "a question to its window, and never a key", "the selected text, or that none was found; of a hidden field nothing", Carries: Carried.Selection),
+        // What a window of another program shows is not judged, and is in the picture as it is.
         // As the user chooses its row in axHelp's list. A window of axKit's gives its own (OwnPicture), and of the whole
         // screen every one on it covers what it would cover there.
         new(ConnectionId.Screenshot, "win.screenshot", ConnectionKind.Windows, In(WindowId.HelpPick), Outside("the screen"),

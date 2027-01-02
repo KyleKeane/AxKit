@@ -41,8 +41,6 @@ public sealed class KeysInStatesThatMeetTests
 
     /// <summary>What waits is told before anything else a send would be refused for; a grave alert has its own gesture; and an answer that cannot be used is neither charged nor given.</summary>
     [Theory]
-    [InlineData(KeyState.AnAnswerWaits, KeyState.CommandRuns)]
-    [InlineData(KeyState.SendWasRefused, KeyState.CommandRuns)]
     [InlineData(KeyState.AnAnswerWaits, KeyState.ValueMissing)]
     [InlineData(KeyState.SendWasRefused, KeyState.ValueMissing)]
     [InlineData(KeyState.GraveAlert, KeyState.OnAnswer)]
@@ -91,19 +89,38 @@ public sealed class KeysInStatesThatMeetTests
         Assert.DoesNotContain(SettingTable.Rows, row => row.Name.Contains("enter", StringComparison.Ordinal));
     }
 
-    /// <summary>A grave alert is answered by its gesture alone: one press gives no answer, and Control+Enter neither a yes nor a no (the maintainer, 2026-12-24).</summary>
+    /// <summary>A grave alert is answered by its gesture alone: one press gives no yes, and Control+Enter neither a yes nor a no (the maintainer, 2026-12-24).</summary>
     [Fact]
-    public void One_press_gives_no_answer_in_a_grave_alert()
+    public void One_press_gives_no_yes_in_a_grave_alert()
     {
         Assert.Empty(GraveProblems(KeyTable.Rows));
         Assert.Equal([KeyId.QueueGraveNothing], GraveProblems(Changed(KeyId.QueueGraveNothing, row => row with { Effect = KeyEffect.Acts })));
         Assert.Equal([KeyId.QueueGraveOnePress], GraveProblems(Changed(KeyId.QueueGraveOnePress, row => row with { Effect = KeyEffect.Acts })));
         Assert.Equal((KeyEffect.Nothing, null), (KeyTable.Of(KeyId.QueueGraveNothing).Effect, KeyTable.Of(KeyId.QueueGraveNothing).Command));
 
-        // All three presses that answer another question are weighed there.
+        // All three presses that answer another question are weighed there, and the one that leaves it.
         Assert.Equal(
-            [Chord.Plain(KeyName.Enter), Chord.Shift(KeyName.Enter), Chord.Control(KeyName.Enter)],
-            KeyTable.Rows.Where(row => row.State == KeyState.GraveAlert && row.Id != KeyId.QueueGraveAnswer).SelectMany(row => row.Chords));
+            [Chord.Plain(KeyName.Enter), Chord.Shift(KeyName.Enter), Chord.Plain(KeyName.Escape), Chord.Control(KeyName.Enter)],
+            KeyTable.Rows.Where(row => row.State == KeyState.GraveAlert && row.Id is not (KeyId.QueueGraveAnswer or KeyId.QueueGraveDeny)).SelectMany(row => row.Chords));
+    }
+
+    /// <summary>The maintainer, 2027-01-01: Escape twice denies a grave alert, and Shift+Escape once. axTerminal's own Shift+Escape is not heard there.</summary>
+    [Fact]
+    public void A_grave_alert_is_denied_by_Escape_twice_or_Shift_Escape_once()
+    {
+        var deny = KeyTable.Of(KeyId.QueueGraveDeny);
+        Assert.Equal(["Escape twice", "Shift+Escape"], deny.Chords.Select(chord => chord.Words));
+        Assert.Equal((KeyEffect.Acts, KeyState.GraveAlert, false), (deny.Effect, deny.State, deny.UserMayChange));
+
+        var send = KeyTable.Of(KeyId.TerminalSendEscape);
+        var terminal = WindowTable.Of(WindowId.TerminalMain);
+        Assert.False(KeyCollisions.Collide(send, deny));
+        Assert.All(new[] { PieceId.SeveralLines, PieceId.ReadOnlyText }, piece =>
+        {
+            Assert.True(send.Scope.IsHeardAt(terminal, piece));
+            Assert.False(send.Scope.IsHeardAt(terminal, piece, PieceId.Queue));
+        });
+        Assert.True((send with { Scope = KeyScope.Of(WindowId.TerminalMain) }).Scope.IsHeardAt(terminal, PieceId.ReadOnlyText, PieceId.Queue));
     }
 
     /// <summary>The maintainer, 2026-12-19: a window is not closed while questions wait; the key says how many and the way to them.</summary>
@@ -137,7 +154,7 @@ public sealed class KeysInStatesThatMeetTests
     }
 
     private static List<KeyId> GraveProblems(IEnumerable<KeyRow> rows) =>
-        [.. rows.Where(row => row.State == KeyState.GraveAlert && row.Id != KeyId.QueueGraveAnswer && row.Effect == KeyEffect.Acts).Select(row => row.Id)];
+        [.. rows.Where(row => row.State == KeyState.GraveAlert && row.Id is not (KeyId.QueueGraveAnswer or KeyId.QueueGraveDeny) && row.Effect == KeyEffect.Acts).Select(row => row.Id)];
 
     private static List<StatePair> Unneeded(IReadOnlyList<StatePair> pairs) =>
         [.. pairs.Where(pair => KeyCollisions.Of(KeyTable.Rows, [.. pairs.Where(row => row != pair)]).Count == KeyCollisions.Of(KeyTable.Rows, pairs).Count)];

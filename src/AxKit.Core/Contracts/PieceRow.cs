@@ -172,6 +172,9 @@ public enum PieceKey
 
     GoesToTheField,
     Hides,
+
+    /// <summary>The edge sound, but where the window's own row in <see cref="KeyTable"/> gives the key a command.</summary>
+    PlaysTheEdge,
 }
 
 /// <summary>

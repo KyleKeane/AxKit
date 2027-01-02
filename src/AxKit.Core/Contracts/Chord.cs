@@ -39,29 +39,46 @@ public enum KeyName
 
 /// <summary>
 /// One press: a key, and what is held with it. It is written one way in code, <c>Chord.ControlShift(KeyName.Enter)</c>,
-/// and said one way, "Control+Shift+Enter" (<see cref="Words"/>).
+/// and said one way, "Control+Shift+Enter" (<see cref="Words"/>). A gesture is the same key pressed several times in a row,
+/// what is held staying held: <c>Chord.Plain(KeyName.Enter).Pressed(4)</c>, "Enter four times". It is another chord than one
+/// press of it.
 /// </summary>
 public sealed record Chord
 {
     /// <summary>In the place of a key that is not chosen yet.</summary>
     public static readonly Chord NotDecided = new(HeldKeys.None, KeyName.NotDecided);
 
-    private Chord(HeldKeys held, KeyName key)
+    private Chord(HeldKeys held, KeyName key, int times = 1)
     {
         Held = held;
         Key = key;
+        Times = times;
     }
 
     public HeldKeys Held { get; }
 
     public KeyName Key { get; }
 
+    /// <summary>How many presses it takes, each a new one: a key held down is one press.</summary>
+    public int Times { get; }
+
     /// <summary>The chord in words: what is held, in the order Control, Alt, Shift, then the key.</summary>
     public string Words =>
         (Held.HasFlag(HeldKeys.Control) ? "Control+" : "")
         + (Held.HasFlag(HeldKeys.Alt) ? "Alt+" : "")
         + (Held.HasFlag(HeldKeys.Shift) ? "Shift+" : "")
-        + KeyWords(Key);
+        + KeyWords(Key)
+        + Times switch
+        {
+            1 => "",
+            2 => " twice",
+            3 => " three times",
+            _ => " four times",
+        };
+
+    /// <summary>The same key pressed this many times in a row, one to four.</summary>
+    public Chord Pressed(int times) =>
+        times is >= 1 and <= 4 ? new(Held, Key, times) : throw new ArgumentOutOfRangeException(nameof(times), times, "A gesture is one to four presses.");
 
     public static Chord Plain(KeyName key) => new(HeldKeys.None, key);
 

@@ -30,12 +30,34 @@ public sealed class KeysOfTheWalksTests
         Assert.NotEqual(chosen, FromAnyProgram(Changed(KeyId.InboxShow, row => row with { Chords = [Chord.ControlShift(KeyName.Minus)] })));
     }
 
-    /// <summary>A key chosen leaves this list with the maintainer's answer, and none joins it unseen.</summary>
+    /// <summary>None joins the keys that wait to be chosen unseen.</summary>
     [Fact]
-    public void The_gesture_of_a_grave_alert_alone_is_not_chosen_yet()
+    public void Every_key_is_chosen()
     {
-        Assert.Equal([KeyId.QueueGraveAnswer], NotChosen(KeyTable.Rows));
-        Assert.Equal([KeyId.OpenShow, KeyId.QueueGraveAnswer], NotChosen(Changed(KeyId.OpenShow, row => row with { Chords = [Chord.NotDecided] })));
+        Assert.Empty(NotChosen(KeyTable.Rows));
+        Assert.Equal([KeyId.OpenShow], NotChosen(Changed(KeyId.OpenShow, row => row with { Chords = [Chord.NotDecided] })));
+    }
+
+    /// <summary>The maintainer, 2026-12-31: Shift held and Enter twice, or Enter four times; and a gesture of several presses is no single press of its key.</summary>
+    [Fact]
+    public void A_grave_alert_is_answered_by_several_presses_and_no_other_key_is()
+    {
+        Assert.Equal([KeyId.QueueGraveAnswer, KeyId.QueueGraveDeny], Several(KeyTable.Rows));
+        Assert.Equal([KeyId.Find, KeyId.QueueGraveAnswer, KeyId.QueueGraveDeny], Several(Changed(KeyId.Find, row => row with { Chords = [Chord.Control(KeyName.F).Pressed(2)] })));
+
+        Assert.Equal([2, 4], KeyTable.Of(KeyId.QueueGraveAnswer).Chords.Select(chord => chord.Times));
+        Assert.DoesNotContain(Chord.Plain(KeyName.Enter), KeyTable.Of(KeyId.QueueGraveAnswer).Chords);
+        Assert.Equal(Chord.Plain(KeyName.Enter), Chord.Plain(KeyName.Enter).Pressed(1));
+
+        static List<KeyId> Several(IEnumerable<KeyRow> rows) => [.. rows.Where(row => row.Chords.Any(chord => chord.Times != 1)).Select(row => row.Id)];
+    }
+
+    /// <summary>The maintainer, 2027-01-01: Escape in the field of a conversation says which key interrupts, and does nothing else.</summary>
+    [Fact]
+    public void Escape_in_the_field_of_a_conversation_only_says_something()
+    {
+        var row = KeyTable.Of(KeyId.ConversationFieldEscape);
+        Assert.Equal((KeyEffect.Reads, null), (row.Effect, row.Command));
     }
 
     /// <summary>A window's own axHelp, once it is built: one key, in every window.</summary>
@@ -142,6 +164,8 @@ public sealed class KeysOfTheWalksTests
         var music = KeyTable.Of(KeyId.ProgramMusic);
         Assert.Equal([Chord.Control(KeyName.U)], music.Chords);
         Assert.Equal([WindowId.AiChat, WindowId.TerminalMain], music.Scope.Windows);
+        Assert.Empty(music.Scope.Pieces);
+        Assert.Equal("bundle.looping-sounds", music.Command);
         Assert.Equal([KeyId.ProgramMusic], OtherThanMove(Changed(KeyId.ProgramMusic, row => row with { Chords = [Chord.Control(KeyName.M)] })));
     }
 
@@ -208,9 +232,12 @@ public sealed class KeysOfTheWalksTests
         Assert.Equal([KeyId.ConversationSend], SendProblems(Changed(KeyId.ConversationSendRefused, row => row with { Effect = KeyEffect.Acts })));
         Assert.Equal([KeyId.ConversationSend], SendProblems(Changed(KeyId.ConversationSendOpensWaiting, row => row with { Command = "conv.send" })));
 
-        var running = KeyTable.Of(KeyId.TerminalStillRunning);
-        Assert.Equal((KeyState.CommandRuns, KeyEffect.Reads), (running.State, running.Effect));
-        Assert.Equal([WindowId.TerminalMain], running.Scope.Windows);
+        // While a command runs a line goes to its program (the maintainer, 2027-01-01): axTerminal has no Enter of its own.
+        Assert.Empty(OfAxTerminal(KeyTable.Rows));
+        Assert.Single(OfAxTerminal([KeyTable.Of(KeyId.TerminalRecent) with { Chords = [Chord.Plain(KeyName.Enter)] }]));
+
+        static IEnumerable<KeyRow> OfAxTerminal(IEnumerable<KeyRow> rows) =>
+            rows.Where(row => row.Scope.Windows.Contains(WindowId.TerminalMain) && row.Chords.Contains(Chord.Plain(KeyName.Enter)));
     }
 
     [Fact]

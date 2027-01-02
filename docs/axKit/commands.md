@@ -743,6 +743,11 @@ made up for the occasion.
   the kept files not yet read line by line against the canon of release 6, with their lines; `-Read` records a reading
   in `docs/axKit/files-read.json` (holds, mended, or until a later step with `-Old`, `-Until` and `-Why`); `-Close`
   alone marks step 3 done, once every kept file is read and every file of that step is gone.
+- `tools/resting-tests.ps1 [-Projects] [-Filter <project>] [-Touched <files>]`: which tests judge the old program alone,
+  read from the list of files. Until its last point is tagged they rest before a commit that does not touch the old code
+  (`tools/commit.ps1` gives `test.ps1 <project> -Rest`) and in GitHub's build (the maintainer, 2027-01-02), and the runs
+  of the old windows and their passes with NVDA rest with them. Everything runs once more before the tag: `test.ps1 -All`
+  here, and a push whose last commit says "every test runs" on GitHub.
 - `tools/first-start.ps1 [<apps>] [-Exe <AxKit.exe>] [-Passes 1|2] [-Quiet <s>] [-Limit <s>]`: every form a first
   start shows by itself, counted (docs/axKit/plan.md, phase 2, 11). Starts each app (all of `Dispatch.Apps` by
   default) on a fresh profile under `%TEMP%\axkit-work\first-start\<verb>` on a desktop of its own, with a test run's

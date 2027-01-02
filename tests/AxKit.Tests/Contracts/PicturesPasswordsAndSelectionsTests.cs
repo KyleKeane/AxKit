@@ -92,6 +92,10 @@ public sealed class PicturesPasswordsAndSelectionsTests
         Assert.Empty(ReadUnasked(ConnectionTable.Rows));
         Assert.Equal([ConnectionId.Selection], ReadUnasked([ConnectionTable.Of(ConnectionId.Selection) with { Asks = ConnectionAsks.No }]));
         Assert.Contains("of a hidden field nothing", ConnectionTable.Of(ConnectionId.Selection).ComesBack, StringComparison.Ordinal);
+
+        // It is asked for and never fetched by the keys of a copy, and where there is none that is said (the maintainer, 2027-01-01).
+        Assert.Equal("a question to its window, and never a key", ConnectionTable.Of(ConnectionId.Selection).Sent);
+        Assert.Contains("or that none was found", ConnectionTable.Of(ConnectionId.Selection).ComesBack, StringComparison.Ordinal);
         Assert.Equal([ConnectionId.Selection], ConnectionTable.Rows.Where(row => row.Asks == ConnectionAsks.FirstInAProtectedApp).Select(row => row.Id));
     }
 

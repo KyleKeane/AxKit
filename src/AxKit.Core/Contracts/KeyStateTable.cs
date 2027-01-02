@@ -17,25 +17,28 @@ public sealed record StatePair(KeyState First, KeyState Second, AtOnce AtOnce);
 /// What one chord means where two states meet (src/AxKit.Core/notes/contracts.md). A pair that shares a chord in one place
 /// and has no row here is a collision (<see cref="KeyCollisions"/>), so that a new state is weighed against the others.
 /// <see cref="KeyState.Any"/> and <see cref="KeyState.WhereNothingElse"/> give way to every state and are in no row. Which
-/// one wins is the assistant's.
+/// one wins is the assistant's. Something is a state only where it changes what a key does, and a window has few: a window
+/// with many is a sign of keys that mean too many things.
 /// </summary>
 public static class KeyStateTable
 {
     public static readonly IReadOnlyList<StatePair> Rows =
     [
         // A question that waits is told first, in every field something is sent from, and the next press opens it.
-        new(KeyState.AnAnswerWaits, KeyState.CommandRuns, AtOnce.FirstWins),
-        new(KeyState.SendWasRefused, KeyState.CommandRuns, AtOnce.FirstWins),
         new(KeyState.AnAnswerWaits, KeyState.ValueMissing, AtOnce.FirstWins),
         new(KeyState.SendWasRefused, KeyState.ValueMissing, AtOnce.FirstWins),
         new(KeyState.AnAnswerWaits, KeyState.SendWasRefused, AtOnce.Never),
 
-        // A grave alert has its own gesture, never the two Enters of another question, and no field.
+        // A grave alert has its own gesture, never the two Enters of another question, and no field. It is no long work, and
+        // no row of it is selected.
         new(KeyState.GraveAlert, KeyState.OnAnswer, AtOnce.FirstWins),
         new(KeyState.GraveAlert, KeyState.AnswerCharged, AtOnce.Never),
         new(KeyState.GraveAlert, KeyState.OnFormValue, AtOnce.Never),
         new(KeyState.GraveAlert, KeyState.ValueMissing, AtOnce.Never),
         new(KeyState.GraveAlert, KeyState.OnWaitingRow, AtOnce.Never),
+        new(KeyState.GraveAlert, KeyState.OwnWords, AtOnce.Never),
+        new(KeyState.GraveAlert, KeyState.LongWork, AtOnce.Never),
+        new(KeyState.GraveAlert, KeyState.SomethingSelected, AtOnce.Never),
 
         // On an answer that cannot be used now the reason is said, and nothing is charged or given. The focus is on one
         // thing at a time.
@@ -54,7 +57,6 @@ public static class KeyStateTable
         // The full editor stands over the field and sends nothing: Enter is a line there, and Escape leaves it first.
         new(KeyState.FullEditor, KeyState.AnAnswerWaits, AtOnce.FirstWins),
         new(KeyState.FullEditor, KeyState.SendWasRefused, AtOnce.FirstWins),
-        new(KeyState.FullEditor, KeyState.CommandRuns, AtOnce.FirstWins),
         new(KeyState.FullEditor, KeyState.OwnWords, AtOnce.FirstWins),
         new(KeyState.FullEditor, KeyState.OnAnswer, AtOnce.Never),
         new(KeyState.FullEditor, KeyState.AnswerCharged, AtOnce.Never),

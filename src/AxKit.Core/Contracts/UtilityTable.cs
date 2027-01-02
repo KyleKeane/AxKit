@@ -17,6 +17,9 @@ public enum UtilityMark
 
     /// <summary>It is offered to an AI as a function.</summary>
     OfferedToAi,
+
+    /// <summary>Another program can use it through axKit's own API. Not built in release 6 (the row is the assistant's).</summary>
+    ProgramApi,
 }
 
 /// <summary>One utility. <paramref name="Does"/> is the whole of what it works out.</summary>
@@ -36,6 +39,7 @@ public static class UtilityTable
 {
     public static readonly IReadOnlyList<UtilityRow> Rows =
     [
+        // Percent is always the hundredth part: 200 + 10% is 200.1, and 50% alone is 0.5 (the maintainer, 2027-01-01).
         new(UtilityId.Calculate, "Calculate", ["plus", "minus", "times", "divided", "brackets", "percent"]),
     ];
 
@@ -45,6 +49,7 @@ public static class UtilityTable
         new(UtilityMark.Key, AppId.Settings, false),
         new(UtilityMark.WorkflowStep, AppId.Workflow, true),
         new(UtilityMark.OfferedToAi, AppId.Ai, false),
+        new(UtilityMark.ProgramApi, AppId.Settings, false),
     ];
 
     /// <summary>The row of a utility.</summary>

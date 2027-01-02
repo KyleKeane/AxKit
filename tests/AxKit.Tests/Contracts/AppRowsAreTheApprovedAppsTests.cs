@@ -1,4 +1,5 @@
 using AxKit.Core.Contracts;
+using DataClass = AxKit.Core.DataClass;
 
 namespace AxKit.Tests.Contracts;
 
@@ -64,14 +65,64 @@ public sealed class AppRowsAreTheApprovedAppsTests
         Assert.Single(FileProblems([.. AppTable.Rows, AppTable.Of(AppId.Terminal) with { Ending = ".axlist" }]));
     }
 
-    /// <summary>The maintainer's answers, axFile's and axAI's of 2027-01-01; an app leaves the second list with theirs.</summary>
+    /// <summary>The maintainer's answers of 2027-01-01: every other app goes to the window that is there.</summary>
     [Fact]
     public void A_second_start_opens_another_window_in_these_apps()
     {
         Assert.Equal([AppId.Ai, AppId.Edit, AppId.File, AppId.List, AppId.Terminal], Of(SecondStart.NewWindow));
-        Assert.Equal([AppId.Inbox, AppId.Network, AppId.Settings, AppId.Utilities, AppId.Workflow], Of(SecondStart.NotDecided));
+        Assert.Equal(
+            [
+                AppId.Clipboard, AppId.Help, AppId.Inbox, AppId.Network, AppId.Open, AppId.Read, AppId.Settings, AppId.Utilities,
+                AppId.Vault, AppId.Workflow,
+            ],
+            Of(SecondStart.TheWindowThere));
+        Assert.Empty(Of(SecondStart.NotDecided));
 
         static IEnumerable<AppId> Of(SecondStart start) => AppTable.Rows.Where(row => row.SecondStart == start).Select(row => row.Id);
+    }
+
+    /// <summary>An app that opens a kind of file is offered on it, and a folder is offered where an app starts on one.</summary>
+    [Fact]
+    public void An_app_is_offered_on_what_it_can_be_started_on()
+    {
+        Assert.Empty(WrongOffers(AppTable.Rows));
+        Assert.Equal(["axFile"], WrongOffers([AppTable.Of(AppId.File) with { OfferedOn = [FileKind.Folder] }]));
+        Assert.Equal(["axOpen"], WrongOffers([AppTable.Of(AppId.Open) with { OfferedOn = [FileKind.Folder] }]));
+
+        static List<string> WrongOffers(IEnumerable<AppRow> rows) =>
+        [
+            .. rows.Where(row => row.OpensFirst.Except(row.OfferedOn).Any()
+                || row.OfferedOn.Contains(FileKind.Folder) != (row.StartsOn is StartsOn.Folder or StartsOn.FileOrFolder)).Select(row => row.Name),
+        ];
+    }
+
+    /// <summary>Two windows of one type are told apart by their app's notes.</summary>
+    [Fact]
+    public void No_two_apps_of_one_type_of_window_have_one_figure()
+    {
+        Assert.Empty(SharedFigures(AppTable.Rows));
+        Assert.Equal([AppId.Help, AppId.Inbox, AppId.Network, AppId.Settings, AppId.Utilities], AppTable.Rows.Where(row => row.Figure is null).Select(row => row.Id));
+        Assert.Equal(["axFile, axList"], SharedFigures([AppTable.Of(AppId.File), AppTable.Of(AppId.List) with { Figure = AppTable.Of(AppId.File).Figure }]));
+
+        static List<string> SharedFigures(IEnumerable<AppRow> rows) =>
+        [
+            .. rows.Where(row => row.Figure is not null).GroupBy(row => (WindowTable.Rows.First(window => window.App == row.Id).Type, row.Figure))
+                .Where(group => group.Count() > 1).Select(group => string.Join(", ", group.Select(row => row.Name))),
+        ];
+    }
+
+    /// <summary>
+    /// An app that keeps a file with a secret in it is closed to every program (the assistant's reading of the decision of the
+    /// protected apps). The one exception is axList's, the maintainer's own key for outside reports, sealed by a passphrase.
+    /// </summary>
+    [Fact]
+    public void An_app_that_keeps_a_secret_is_protected()
+    {
+        Assert.Empty(OpenWithASecret(AppTable.Rows));
+        Assert.Equal([AppId.Vault], OpenWithASecret([AppTable.Of(AppId.Vault) with { Access = AppAccess.Ordinary }]));
+
+        static List<AppId> OpenWithASecret(IEnumerable<AppRow> rows) =>
+            [.. rows.Where(row => row.Access == AppAccess.Ordinary && FileTable.Rows.Any(file => file.Class == DataClass.Secret && file.Owner == row.Id && file.Id != FileId.ListApprovalKey)).Select(row => row.Id)];
     }
 
     [Fact]

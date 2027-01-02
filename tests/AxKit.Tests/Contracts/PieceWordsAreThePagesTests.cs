@@ -6,7 +6,7 @@ namespace AxKit.Tests.Contracts;
 
 /// <summary>
 /// The fixed words of the pieces are those docs/axKit/pieces.md quotes, letter for letter and both ways, each once, with
-/// every hole named. Each reading is tried on planted rows.
+/// every hole named; the ones the page does not quote say so in their row. Each reading is tried on planted rows.
 /// </summary>
 [Trait("Holds", "contracts")]
 public sealed partial class PieceWordsAreThePagesTests
@@ -32,7 +32,12 @@ public sealed partial class PieceWordsAreThePagesTests
     {
         Assert.Equal(Enum.GetValues<PieceWordId>(), PieceWords.Rows.Select(row => row.Id));
         Assert.All(Enum.GetValues<PieceWordId>(), id => Assert.Equal(id, PieceWords.Of(id).Id));
-        Assert.All(PieceWords.Rows, row => Assert.Contains(PieceTable.Rows, piece => piece.Id == row.Piece));
+        Assert.Empty(WithNoPiece(PieceWords.Rows));
+        Assert.Equal([PieceWordId.LinesNewLine], WithNoPiece(Planted(PieceWordId.LinesNewLine, row => row with { Piece = null })));
+
+        // The words of every window are of no piece, and the page of the pieces does not quote them.
+        static List<PieceWordId> WithNoPiece(IEnumerable<PieceWordRow> rows) =>
+            [.. rows.Where(row => row.Piece is null ? !row.NotOnThePage : PieceTable.Rows.All(piece => piece.Id != row.Piece)).Select(row => row.Id)];
     }
 
     [Fact]
@@ -41,6 +46,8 @@ public sealed partial class PieceWordsAreThePagesTests
         Assert.Empty(PageProblems(PieceWords.Rows, Specification));
 
         Assert.Single(PageProblems(Planted(PieceWordId.LinesNewLine, row => row with { Text = null }), Specification));
+        Assert.Single(PageProblems(Planted(PieceWordId.StatusNone, row => row with { NotOnThePage = false }), Specification));
+        Assert.Single(PageProblems(Planted(PieceWordId.LinesNewLine, row => row with { NotOnThePage = true }), Specification));
         Assert.Single(PageProblems([.. PieceWords.Rows, new(PieceWordId.ListEmpty, PieceId.List, "Nothing here", [])], Specification));
         Assert.Single(PageProblems(PieceWords.Rows, Specification.Replace("### Menu\n", "### Menu\n\nIt says \"Menu closed\".\n", StringComparison.Ordinal)));
     }
@@ -74,11 +81,10 @@ public sealed partial class PieceWordsAreThePagesTests
     {
         Assert.Equal(
             [
-                PieceWordId.ButtonWhyNot, PieceWordId.RowSelected, PieceWordId.RowDeselected, PieceWordId.RowWhyNot, PieceWordId.ListEmpty,
-                PieceWordId.TextNoOther, PieceWordId.TextEmpty, PieceWordId.FieldPastedAsOne, PieceWordId.FieldWrong, PieceWordId.MenuWhyNot,
+                PieceWordId.ButtonWhyNot, PieceWordId.ListEmpty, PieceWordId.TextNoOther, PieceWordId.TextEmpty, PieceWordId.FieldWrong, PieceWordId.MenuWhyNot,
                 PieceWordId.MenuEmptySubmenu, PieceWordId.ScreenOtherPlaces, PieceWordId.DialogMissing, PieceWordId.DialogBoxNotChecked, PieceWordId.DialogCancelled, PieceWordId.DialogKeysHint,
                 PieceWordId.QueueArrivedHidden, PieceWordId.QueueHeldUp, PieceWordId.QueueLeft, PieceWordId.QueueTakenBack, PieceWordId.QueueHoldsWindow,
-                PieceWordId.FinderFound,
+                PieceWordId.FinderFound, PieceWordId.SettingInherited,
             ],
             PieceWords.Rows.Where(row => row.Text is null).Select(row => row.Id));
     }
@@ -92,19 +98,25 @@ public sealed partial class PieceWordsAreThePagesTests
     {
         Assert.Equal(["word", "kind", "who", "key"], Hole().Matches(PieceWords.Of(PieceWordId.QueueArrived).Text!).Select(hole => hole.Groups["name"].Value));
         Assert.Equal(["app", "kind"], PieceWords.Of(PieceWordId.QueueArrivedHidden).Holes);
+        Assert.Equal(["word", "what", "key"], Hole().Matches(PieceWords.Of(PieceWordId.QueueArrivedUnasked).Text!).Select(hole => hole.Groups["name"].Value));
     }
 
-    /// <summary>In a protected app Copied is said alone, and no other words of a piece name what the user has.</summary>
+    /// <summary>
+    /// In a protected app Copied is said alone. Three other words name what is the user's, and no more: the name of what was
+    /// pasted, the path that was not opened at a start, and the database that was unlocked, of which the program that reads
+    /// what a window said gets nothing.
+    /// </summary>
     [Fact]
     public void Copied_says_the_word_alone_in_a_protected_app()
     {
-        Assert.Empty(SaysTheUsersText(PieceWords.Rows));
-        Assert.Equal([PieceWordId.TextCopied], SaysTheUsersText(Planted(PieceWordId.TextCopied, row => row with { BareWhereProtected = false })));
+        PieceWordId[] named = [PieceWordId.FieldPastedAsOne, PieceWordId.WindowNotOpenedFromTheNetwork, PieceWordId.DatabaseUnlocked];
+        Assert.Equal(named, SaysTheUsersText(PieceWords.Rows));
+        Assert.Equal([PieceWordId.TextCopied, .. named], SaysTheUsersText(Planted(PieceWordId.TextCopied, row => row with { BareWhereProtected = false })));
         Assert.Equal([PieceWordId.TextCopied], PieceWords.Rows.Where(row => row.BareWhereProtected).Select(row => row.Id));
     }
 
     private static List<PieceWordId> SaysTheUsersText(IEnumerable<PieceWordRow> rows) =>
-        [.. rows.Where(row => row.Holes.Contains("beginning") && !row.BareWhereProtected).Select(row => row.Id)];
+        [.. rows.Where(row => row.Holes.Any(hole => hole is "beginning" or "name" or "path") && !row.BareWhereProtected).Select(row => row.Id)];
 
     private static List<PieceWordRow> Planted(PieceWordId id, Func<PieceWordRow, PieceWordRow> change) =>
         [.. PieceWords.Rows.Select(row => row.Id == id ? change(row) : row)];
@@ -117,11 +129,13 @@ public sealed partial class PieceWordsAreThePagesTests
 
         // A quotation may run over the end of a line.
         var quoted = Quotation().Matches(page[from..to]).Select(found => Spaces().Replace(found.Groups["words"].Value, " ")).Distinct().ToList();
-        var said = rows.Where(row => row.Text is not null).Select(row => TextHoles.Fill(row.Text!, [.. PageExamples(row.Id).Where(example => row.Holes.Contains(example.Hole))])).ToList();
+        var said = rows.Where(row => row.Text is not null)
+            .Select(row => (Text: row.NotOnThePage ? row.Text! : TextHoles.Fill(row.Text!, [.. PageExamples(row.Id).Where(example => row.Holes.Contains(example.Hole))]), row.NotOnThePage)).ToList();
         return
         [
-            .. said.Except(quoted).Select(text => $"not on the page: {text}"),
-            .. quoted.Except(said).Except(QuotedAndNotSaid).Select(text => $"on the page alone: {text}"),
+            .. said.Where(one => !one.NotOnThePage).Select(one => one.Text).Except(quoted).Select(text => $"not on the page: {text}"),
+            .. said.Where(one => one.NotOnThePage).Select(one => one.Text).Intersect(quoted).Select(text => $"marked as not on the page, and it is: {text}"),
+            .. quoted.Except(said.Select(one => one.Text)).Except(QuotedAndNotSaid).Select(text => $"on the page alone: {text}"),
         ];
     }
 
@@ -143,7 +157,7 @@ public sealed partial class PieceWordsAreThePagesTests
     /// <summary>The words that say a key, and the rows that say one without the hole for it or with the key typed.</summary>
     private static List<PieceWordId> KeyProblems(IEnumerable<PieceWordRow> rows) =>
         [.. rows.Where(row => TypedKey().IsMatch(row.Text ?? "")
-            || (row.Id is PieceWordId.QueueArrived or PieceWordId.QueueNothingWaits or PieceWordId.QueueHeldUp
+            || (row.Id is PieceWordId.QueueArrived or PieceWordId.QueueArrivedUnasked or PieceWordId.LinesNavigationRefuses or PieceWordId.KeyTestStarted or PieceWordId.QueueNothingWaits or PieceWordId.QueueHeldUp
                 or PieceWordId.QueueHoldsWindow or PieceWordId.DialogKeysHint &&!row.Holes.Contains("key"))).Select(row => row.Id)];
 
     [GeneratedRegex(@"\bF\d+\b|\b(Control|Ctrl|Alt|Shift)\+")]

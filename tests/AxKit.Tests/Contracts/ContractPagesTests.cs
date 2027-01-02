@@ -3,7 +3,7 @@ using AxKit.Core.Contracts;
 namespace AxKit.Tests.Contracts;
 
 /// <summary>
-/// The pages of the events, the alerts, the refusals, the kinds of value, the pieces with their words, the switches of a field, the mark for deleting, the utilities, the databases, the switches of one of workflows, the steps of a workflow with who may start a signed one, the cases of its text, the states of a key that meet and the searches of axOpen's round have a line for
+/// The pages of the events, the alerts, the refusals, the kinds of value, the pieces with their words, the switches of a field, the mark for deleting, the roles of a program, the utilities, the databases, the switches of one of workflows, the steps of a workflow with who may start a signed one, the cases of its text, the states of a key that meet and the searches of axOpen's round have a line for
 /// every row, every line with a cell for every column. The reading is tried on a page with a cell too few and on one with a line too few.
 /// </summary>
 [Trait("Holds", "contracts")]
@@ -21,6 +21,7 @@ public sealed class ContractPagesTests
         Assert.True(Whole(PieceWords.Page(), PieceWords.Rows.Count));
         Assert.True(Whole(FieldSwitchTable.Page(), FieldSwitchTable.Rows.Count));
         Assert.True(Whole(DeleteMarkTable.Page(), DeleteMarkTable.Rows.Count));
+        Assert.True(Whole(PermissionTable.RolesPage(), PermissionTable.Roles.Count));
         Assert.True(Whole(UtilityTable.Page(), UtilityTable.Rows.Count));
         Assert.True(Whole(UtilityTable.MarksPage(), UtilityTable.Marks.Count));
         Assert.True(Whole(WorkflowSwitchTable.Page(), WorkflowSwitchTable.Rows.Count));

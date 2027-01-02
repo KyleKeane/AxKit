@@ -32,12 +32,30 @@ jobs:
         # In the Test build, the one the tests play (docs/axKit/test-build.json, tools/build-kind.ps1), NoTestDoorTests
         # among them. ContinuousIntegrationBuild: deterministic paths; the test packages restore exactly as their lock
         # files say (S-34).
+        # Until the last point of the old program is tagged, what judges that program alone rests here (the maintainer,
+        # 2027-01-02): its tests (tools/resting-tests.ps1) and the two steps that build what ships. A pull request, and
+        # a push whose last commit says "every test runs", run everything.
+        if: ${{ github.event_name == 'pull_request' || contains(github.event.head_commit.message, 'every test runs') }}
         run: dotnet test AxKit.sln --configuration Test --nologo -p:ContinuousIntegrationBuild=true
+      - name: Build and test what stays
+        if: ${{ github.event_name != 'pull_request' && !contains(github.event.head_commit.message, 'every test runs') }}
+        run: |
+          $projects = @(./tools/resting-tests.ps1 -Projects)
+          if ($LASTEXITCODE -ne 0 -or $projects.Count -eq 0) { Write-Output 'Which tests stay could not be read.'; exit 1 }
+          foreach ($project in $projects) {
+            $resting = ./tools/resting-tests.ps1 -Filter $project
+            if ($LASTEXITCODE -ne 0) { Write-Output 'Which tests rest could not be read.'; exit 1 }
+            $filter = if ($resting) { @('--filter', "$resting") } else { @() }
+            dotnet test "tests/$project.Tests" --configuration Test --nologo -p:ContinuousIntegrationBuild=true @filter
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: Build what ships
         # Release, the configuration publish.ps1 ships, with its warnings as errors: the tests no longer build it.
+        if: ${{ github.event_name == 'pull_request' || contains(github.event.head_commit.message, 'every test runs') }}
         run: dotnet build AxKit.sln --configuration Release --nologo -p:ContinuousIntegrationBuild=true
       - name: Build the Store package
         # The MSIX package of the Microsoft Store (docs/axKit/SPEC.md AX-13): the manifest from the apps listing must
         # pass makeappx's schema check on every push, not first at a release. The runner has the Windows SDK. Before it
         # packs, publish.ps1 searches every published assembly for the Test build's marker and refuses a find.
+        if: ${{ github.event_name == 'pull_request' || contains(github.event.head_commit.message, 'every test runs') }}
         run: ./publish.ps1 -Msix

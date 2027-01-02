@@ -20,7 +20,13 @@ public sealed class UtilitiesStartClosedToAnAiTests
     public void Each_mark_is_managed_in_one_app()
     {
         Assert.Equal(Enum.GetValues<UtilityMark>(), UtilityTable.Marks.Select(row => row.Id));
-        Assert.Equal([AppId.Settings, AppId.Workflow, AppId.Ai], UtilityTable.Marks.Select(row => row.ManagedIn));
+        Assert.Equal([AppId.Settings, AppId.Workflow, AppId.Ai, AppId.Settings], UtilityTable.Marks.Select(row => row.ManagedIn));
+
+        // A workflow's step alone has its mark at first: nobody outside axKit reaches a new utility.
+        Assert.Equal([UtilityMark.WorkflowStep], OnAtFirst(UtilityTable.Marks));
+        Assert.Equal([UtilityMark.ProgramApi], OnAtFirst([UtilityTable.Of(UtilityMark.ProgramApi) with { OnAtFirst = true }]));
+
+        static List<UtilityMark> OnAtFirst(IEnumerable<UtilityMarkRow> rows) => [.. rows.Where(row => row.OnAtFirst).Select(row => row.Id)];
     }
 
     [Fact]

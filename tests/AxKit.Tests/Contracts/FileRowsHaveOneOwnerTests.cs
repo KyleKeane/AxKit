@@ -91,6 +91,24 @@ public sealed class FileRowsHaveOneOwnerTests
         Assert.Single(SecretProblems([Row(FileId.NetworkConnections) with { Program = ProgramWay.AsAnyFile }]));
     }
 
+    /// <summary>The maintainer, 2027-01-01: one older version beside each encrypted file, and none of the permissions, which would bring back what was taken away.</summary>
+    [Fact]
+    public void Every_encrypted_file_has_one_older_version_but_the_permissions()
+    {
+        Assert.Equal(
+            [FileId.AiStore, FileId.Lists, FileId.NetworkConnections, FileId.VaultDatabases, FileId.Workflows],
+            FileTable.Rows.Where(row => row.OlderCopy).Select(row => row.Id));
+        Assert.False((Row(FileId.Permissions) with { KeptAs = KeptAs.ZipPlainOrSealed }).OlderCopy);
+        Assert.False((Row(FileId.AiStore) with { KeptAs = KeptAs.PlainJson }).OlderCopy);
+
+        // An older copy of the connections never opens one that the user shut (the assistant's).
+        Assert.EndsWith("in a copy that is brought back every connection starts shut", Row(FileId.NetworkConnections).Holds, StringComparison.Ordinal);
+
+        var page = FileTable.Page().Split('\n');
+        Assert.Contains("| one, encrypted where the file is |", page.Single(line => line.StartsWith("| vault.databases |", StringComparison.Ordinal)), StringComparison.Ordinal);
+        Assert.Contains("| one, encrypted |", page.Single(line => line.StartsWith("| network.connections |", StringComparison.Ordinal)), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_workflow_and_a_utility_someone_shares_each_have_the_ending_of_their_app()
     {

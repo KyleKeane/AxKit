@@ -10,7 +10,7 @@ namespace AxKit.Tests;
 [Trait("Holds", "answers")]
 public sealed class AlertTableTests
 {
-    private static readonly AlertKind[] GraveKinds = [AlertKind.Confirm, AlertKind.Grave, AlertKind.EveryTime, AlertKind.TurnOnAsk];
+    private static readonly AlertKind[] GraveKinds = [AlertKind.Confirm, AlertKind.Grave, AlertKind.EveryTime];
 
     private static List<string> Problems(IReadOnlyList<AlertRow> rows)
     {
@@ -70,18 +70,19 @@ public sealed class AlertTableTests
         Assert.NotEmpty(Problems(Planted(AlertKind.Confirm, row => row with { Gesture = Gesture.TwoEnters, StartsOn = FirstAnswer.Refusal })));
         Assert.NotEmpty(Problems(Planted(AlertKind.EveryTime, row => row with { WidestYes = WidestYes.Always })));
         Assert.NotEmpty(Problems(Planted(AlertKind.Confirm, row => row with { WidestYes = WidestYes.Session })));
-        Assert.NotEmpty(Problems(Planted(AlertKind.TurnOnAsk, row => row with { WidestYes = WidestYes.Always })));
+        Assert.NotEmpty(Problems(Planted(AlertKind.Grave, row => row with { WidestYes = WidestYes.Always })));
+        Assert.NotEmpty(Problems(Planted(AlertKind.TurnOnAsk, row => row with { StartsOn = FirstAnswer.Allow, Gesture = Gesture.Grave })));
         Assert.NotEmpty(Problems(Planted(AlertKind.Command, row => row with { Raises = EventId.Done })));
     }
 
     [Fact]
-    public void These_four_ordinary_questions_have_answers_that_take_the_grave_gesture()
+    public void These_five_ordinary_questions_have_answers_that_take_the_grave_gesture()
     {
         Assert.Equal(GraveAnswer.EveryLaterSend, AlertTable.Of(AlertKind.Request).GraveAnswer);
         Assert.Equal(
-            [AlertKind.AiTool, AlertKind.OwnQuestion, AlertKind.Run],
+            [AlertKind.AiTool, AlertKind.ServerStart, AlertKind.OwnQuestion, AlertKind.Run],
             AlertTable.Rows.Where(row => row.GraveAnswer == GraveAnswer.Always).Select(row => row.Id));
-        Assert.Equal(4, AlertTable.Rows.Count(row => row.GraveAnswer != GraveAnswer.None));
+        Assert.Equal(5, AlertTable.Rows.Count(row => row.GraveAnswer != GraveAnswer.None));
     }
 
     /// <summary>The maintainer, 2027-01-01: every yes to a text sent into the user's axAI or axTerminal that outlasts that one text.</summary>
@@ -99,16 +100,18 @@ public sealed class AlertTableTests
 
     /// <summary>
     /// "Always" takes the grave gesture wherever a request offers it (the maintainer, 2026-12-31 and 2027-01-01): for a tool of an AI,
-    /// axAI's own yes among them, and for one exact command line of a workflow. The start of a server, for its exact
-    /// line, is the one that does not: what is grave is a closed list, and it is not on it.
+    /// axAI's own yes among them, for one exact command line of a workflow, and for the exact line that starts an MCP
+    /// server. No ordinary press gives a lasting yes at all.
     /// </summary>
     [Fact]
-    public void Always_is_ordinary_only_for_the_start_of_a_server()
+    public void No_ordinary_press_gives_a_lasting_yes_at_all()
     {
-        Assert.Equal([PermissionId.ServerStart], OrdinaryAlways(AlertTable.Rows));
+        Assert.Empty(OrdinaryAlways(AlertTable.Rows));
+        Assert.Equal([RequestAnswer.AllowAlways], GraveOnes(AlertTable.Rows, PermissionId.ServerStart, Act.StartAServer));
         Assert.Equal([RequestAnswer.AllowAlways], GraveOnes(AlertTable.Rows, PermissionId.AiOwnTool, Act.UseItsProgramsTool));
         Assert.Equal([RequestAnswer.AllowAlways], GraveOnes(AlertTable.Rows, PermissionId.FlowCommand, Act.RunALineThatNeverChanges));
 
+        Assert.Equal([PermissionId.ServerStart], OrdinaryAlways(Planted(AlertKind.ServerStart, row => row with { GraveAnswer = GraveAnswer.None })));
         Assert.Contains(PermissionId.AiOwnTool, OrdinaryAlways(Planted(AlertKind.OwnQuestion, row => row with { GraveAnswer = GraveAnswer.None })));
         Assert.Contains(PermissionId.FlowCommand, OrdinaryAlways(Planted(AlertKind.Run, row => row with { GraveAnswer = GraveAnswer.None })));
     }
@@ -139,11 +142,13 @@ public sealed class AlertTableTests
     [Fact]
     public void A_grave_alert_with_a_yes_for_the_session_has_the_usual_times_too()
     {
-        Assert.Equal([AlertKind.Grave, AlertKind.TurnOnAsk], AlertTable.Rows.Where(row => row.Gesture == Gesture.Grave && row.WidestYes == WidestYes.Session).Select(row => row.Id));
-        Assert.Equal([PermissionId.HelpAsksForAsk], GraveForTheSession(PermissionTable.Rows).Select(row => row.Id));
+        Assert.Equal([AlertKind.Grave], AlertTable.Rows.Where(row => row.Gesture == Gesture.Grave && row.WidestYes == WidestYes.Session).Select(row => row.Id));
         Assert.Empty(NotTheGraveAnswers(PermissionTable.Rows));
 
-        var help = PermissionTable.Of(PermissionId.HelpAsksForAsk);
+        // No permission is asked with it for the session today: axHelp's, were it grave again, has to have all five answers.
+        Assert.Empty(GraveForTheSession(PermissionTable.Rows));
+        var help = PermissionTable.Of(PermissionId.HelpAsksForAsk) with { Alerts = [AlertKind.Grave] };
+        Assert.Empty(NotTheGraveAnswers([help]));
         Assert.Single(NotTheGraveAnswers([help with { Answer = [YesLasts.Once, YesLasts.Session] }]));
         Assert.Single(NotTheGraveAnswers([help with { EachTime = help.Asks }]));
         Assert.Single(NotTheGraveAnswers([PermissionTable.Of(PermissionId.FlowEndsReader) with { EachTime = [], Answer = help.Answer }]));
@@ -180,7 +185,7 @@ public sealed class AlertTableTests
     public void The_event_is_not_decided_for_these_kinds_alone()
     {
         Assert.Equal(
-            [AlertKind.AiTool, AlertKind.ServerStart, AlertKind.Clipboard, AlertKind.Run, .. GraveKinds],
+            [AlertKind.AiTool, AlertKind.ServerStart, AlertKind.Clipboard, AlertKind.Run, .. GraveKinds, AlertKind.TurnOnAsk],
             AlertTable.Rows.Where(row => row.Raises is null).Select(row => row.Id));
     }
 }

@@ -98,13 +98,15 @@ public sealed class WorkflowsInHelpsListTests
     }
 
     /// <summary>
-    /// What stands for a locked workflow is the run in windows of its own, and the door of a window, which lets a request in
-    /// and no act through. Nothing else it uses goes without its question.
+    /// What stands for a locked workflow is the run in windows of its own, the door of a window, which lets a request in
+    /// and no act through, and the hearing of a window while that window has the whole role Delegate, which acts on nothing.
+    /// Nothing else it uses goes without its question.
     /// </summary>
     [Fact]
     public void A_database_that_runs_without_asking_opens_no_window_of_the_users()
     {
-        Assert.Equal([PermissionId.AskOff, PermissionId.FlowOwnWindowsLocked, PermissionId.FlowOwnWindowsAi], StandsForAWorkflow(PermissionTable.Rows));
+        Assert.Equal([PermissionId.AskOff, PermissionId.FlowOwnWindowsLocked, PermissionId.FlowOwnWindowsAi, PermissionId.FlowHears], StandsForAWorkflow(PermissionTable.Rows));
+        Assert.Equal([Act.HearTheUsersWindow], PermissionTable.Of(PermissionId.FlowHears).Asks);
         Assert.Equal(Verdict.Asked, PermissionTable.Read(PermissionTable.Of(PermissionId.AskOff), Act.Anything, new PermissionNow(Stands: true)));
         Assert.All(new[] { PermissionId.FlowOwnWindowsLocked, PermissionId.FlowOwnWindowsAi }, id => Assert.Equal([Act.ActInItsOwnWindows], PermissionTable.Of(id).Asks));
 

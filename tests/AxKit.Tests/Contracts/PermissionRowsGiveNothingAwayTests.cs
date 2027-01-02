@@ -10,12 +10,15 @@ namespace AxKit.Tests.Contracts;
 [Trait("Holds", "tools-door")]
 public sealed class PermissionRowsGiveNothingAwayTests
 {
-    /// <summary>The ids of the approved table, p.axhelp-set and p.flow-own each in two parts, with p.flow-late-target of SPEC AX-11.27 and, of 2027-01-01, p.ai-own and p.flow-filled.</summary>
+    /// <summary>
+    /// The ids of the approved table, p.axhelp-set and p.flow-own each in two parts, with p.flow-late-target of SPEC AX-11.27,
+    /// of 2027-01-01 p.ai-own and p.flow-filled, and two decided on 2026-12-25 that had no row: p.flow-hears and p.close-own.
+    /// </summary>
     private const string Approved =
         "p.hands p.never p.off p.read p.edit p.save p.focus p.send p.run p.setting p.grave p.clip p.report "
         + "p.tools-ai p.server-tool p.ai-own p.util p.ai-flow p.ai-write p.ai-off p.whelp p.axhelp-ask p.axhelp-pre p.axhelp-db "
         + "p.axhelp-set p.axhelp-start p.axhelp-ai p.axhelp-flow p.flow-own-locked p.flow-own-ai p.flow-open p.flow-end "
-        + "p.flow-late-target p.flow-cmd p.flow-filled p.flow-clip p.flow-secret p.draft p.built-in-run p.program-flow p.server-start p.server-ask";
+        + "p.flow-late-target p.flow-cmd p.flow-filled p.flow-clip p.flow-secret p.flow-hears p.close-own p.draft p.built-in-run p.program-flow p.server-start p.server-ask";
 
     /// <summary>
     /// What is the user's hands' alone: what no program does, everything at once, what reaches past a window's
@@ -46,7 +49,7 @@ public sealed class PermissionRowsGiveNothingAwayTests
         // An AI of axAI runs a workflow offered to AI, by name (2026-12-31).
         (PermissionId.AiFlow, Act.RunAWorkflow),
 
-        // A proved axHelp, asked about a window whose Ask is off, asks to be let in, by the grave alert (2027-01-01).
+        // A proved axHelp, asked about a window whose Ask is off, asks to be let in (2027-01-01).
         (PermissionId.HelpAsksForAsk, Act.AskThatAskBeTurnedOn),
 
         // A proved axHelp answers the question a command itself raises (2026-12-25).
@@ -73,7 +76,7 @@ public sealed class PermissionRowsGiveNothingAwayTests
 
     /// <summary>What goes on the user's own act of that moment.</summary>
     private static readonly PermissionId[] OnTheUsersAct =
-        [PermissionId.HelpAnswersAhead, PermissionId.HelpToAi, PermissionId.FlowClipboard, PermissionId.BuiltInRun];
+        [PermissionId.HelpAnswersAhead, PermissionId.HelpToAi, PermissionId.FlowClipboard, PermissionId.CloseItsOwn, PermissionId.BuiltInRun];
 
     /// <summary>The answers of a request, in the maintainer's order (2027-01-01), and those of an act that is asked every time.</summary>
     private static readonly RequestAnswer[] TheUsual =
@@ -93,7 +96,7 @@ public sealed class PermissionRowsGiveNothingAwayTests
     {
         Assert.Equal(Enum.GetValues<PermissionId>(), PermissionTable.Rows.Select(row => row.Id));
         Assert.Equal(Approved.Split(' '), PermissionTable.Rows.Select(row => row.Name));
-        Assert.Equal(42,PermissionTable.Rows.Select(row => row.Name).Distinct().Count());
+        Assert.Equal(44, PermissionTable.Rows.Select(row => row.Name).Distinct().Count());
     }
 
     [Fact]
@@ -142,12 +145,12 @@ public sealed class PermissionRowsGiveNothingAwayTests
             GivenAway(Planted(PermissionId.FlowOpenWindows, row => row with { Asks = [Act.AskThatAskBeTurnedOn] })));
     }
 
-    /// <summary>The usual answers (the maintainer, 2027-01-01), and nothing looser: no yes for good, no standing permission, no box, nobody but axHelp.</summary>
+    /// <summary>The usual answers, starting on a deny (the maintainer, 2027-01-01), and nothing looser: no yes for good, no standing permission, no box, nobody but axHelp.</summary>
     [Fact]
-    public void AxHelp_is_let_into_a_closed_window_by_the_grave_alert_alone_and_never_for_good()
+    public void AxHelp_is_let_into_a_closed_window_by_an_ordinary_request_and_never_for_good()
     {
         var row = Row(PermissionId.HelpAsksForAsk);
-        Assert.True(ByTheGraveAlert(row));
+        Assert.True(ByItsOwnRequest(row));
         Assert.Equal([PermissionId.HelpAsksForAsk], PermissionTable.Rows.Where(one => one.Asks.Contains(Act.AskThatAskBeTurnedOn)).Select(one => one.Id));
 
         PermissionRow[] looser =
@@ -161,12 +164,13 @@ public sealed class PermissionRowsGiveNothingAwayTests
             row with { Stands = [YesLasts.Session] },
             row with { Box = new(WindowPermission.Ask, [Act.AskThatAskBeTurnedOn], [YesLasts.Session]) },
             row with { Answer = [.. row.Answer, YesLasts.UntilTakenBack] },
-            row with { Alerts = [AlertKind.Request] },
+            row with { Alerts = [AlertKind.Grave] },
+            row with { Alerts = [AlertKind.AiTool] },
             row with { Never = [Act.ChangeAPermission] },
             row with { Never = [.. row.Never.Where(act => act != Act.ReachAWindowInUse)] },
             row with { Refused = Refusal.UsersHandsAlone },
         ];
-        Assert.All(looser, one => Assert.False(ByTheGraveAlert(one)));
+        Assert.All(looser, one => Assert.False(ByItsOwnRequest(one)));
 
         // With everything on it is still asked.
         var everythingOn = new PermissionNow(Stands: true, Box: true, UsersAct: true, Level: AiLevel.Allowed);
@@ -298,6 +302,68 @@ public sealed class PermissionRowsGiveNothingAwayTests
         }
     }
 
+    /// <summary>The maintainer, 2026-12-24 and 2026-12-31: seven roles, each with everything of the one before, and no box but in the role it was given to.</summary>
+    [Fact]
+    public void The_seven_roles_grow_by_what_the_maintainer_named_and_stand_as_wide_as_all_they_hold()
+    {
+        Assert.Equal(Enum.GetValues<ProgramRole>(), PermissionTable.Roles.Select(row => row.Id));
+        Assert.Equal(Enum.GetValues<WindowPermission>(), PermissionTable.Roles.SelectMany(row => row.Adds));
+        Assert.Equal(
+            [(ProgramRole.Assistant, PermissionId.Save), (ProgramRole.Operator, PermissionId.Send), (ProgramRole.Delegate, PermissionId.Run)],
+            PermissionTable.Roles.SelectMany(row => row.AddsBoxesOf.Select(id => (row.Id, id))));
+
+        YesLasts[] anywhere = [YesLasts.Session, YesLasts.App, YesLasts.AllOfAxKit];
+        YesLasts[] oneApp = [YesLasts.Session, YesLasts.App];
+        Assert.All(new[] { ProgramRole.Requester, ProgramRole.Reader, ProgramRole.Editor }, role => Assert.Equal(anywhere, PermissionTable.StandsFor(role)));
+        Assert.All(new[] { ProgramRole.Assistant, ProgramRole.Collaborator }, role => Assert.Equal(oneApp, PermissionTable.StandsFor(role)));
+        Assert.All(new[] { ProgramRole.Operator, ProgramRole.Delegate }, role => Assert.Equal([YesLasts.Session], PermissionTable.StandsFor(role)));
+    }
+
+    /// <summary>
+    /// The maintainer, 2026-12-25: a workflow hears a window of the user's exactly while that window has the whole role
+    /// Delegate, its seven permissions and the boxes of p.save, p.send and p.run.
+    /// </summary>
+    [Fact]
+    public void A_workflow_hears_a_window_of_the_users_exactly_while_it_has_the_whole_role_Delegate()
+    {
+        var row = Row(PermissionId.FlowHears);
+        Assert.Equal([PermissionId.FlowHears], PermissionTable.Rows.Where(one => one.StandsWhile is not null).Select(one => one.Id));
+        Assert.Equal(ProgramRole.Delegate, row.StandsWhile);
+        Assert.Equal(PermissionTable.StandsFor(ProgramRole.Delegate), row.Stands);
+
+        var held = PermissionTable.Roles.Where(role => role.Id <= row.StandsWhile).ToList();
+        Assert.Equal(Enum.GetValues<WindowPermission>(), held.SelectMany(role => role.Adds));
+        Assert.Equal(PermissionTable.Rows.Where(one => one.Box is not null).Select(one => one.Id).Order(), held.SelectMany(role => role.AddsBoxesOf).Order());
+
+        foreach (ProgramRole? role in (ProgramRole?[])[null, .. Enum.GetValues<ProgramRole>()])
+        {
+            // A yes that is said to stand, and a box, count for nothing beside it.
+            var now = new PermissionNow(Stands: true, Box: true, UsersAct: true, Role: role);
+            Assert.Equal(role == ProgramRole.Delegate ? Verdict.Goes : Verdict.Refused, PermissionTable.Read(row, Act.HearTheUsersWindow, now));
+        }
+
+        Assert.Equal(Verdict.Refused, PermissionTable.Read(row with { Stands = [] }, Act.HearTheUsersWindow, new PermissionNow(Role: ProgramRole.Delegate)));
+    }
+
+    /// <summary>The maintainer, 2026-12-25: a workflow hears a window of the user's only for a session and never a protected app; and only a proved opener closes a window, its own.</summary>
+    [Fact]
+    public void What_a_workflow_hears_and_who_closes_a_window_is_held_close()
+    {
+        Assert.Empty(TooOpen(PermissionTable.Rows));
+        Assert.Equal([PermissionId.FlowHears], TooOpen([Row(PermissionId.FlowHears) with { Stands = [YesLasts.App] }]));
+        Assert.Equal([PermissionId.FlowHears], TooOpen([Row(PermissionId.FlowHears) with { Never = [] }]));
+        Assert.Equal([PermissionId.FlowHears], TooOpen([Row(PermissionId.FlowHears) with { StandsWhile = null }]));
+        Assert.Equal([PermissionId.FlowHears], TooOpen([Row(PermissionId.FlowHears) with { StandsWhile = ProgramRole.Operator }]));
+        Assert.Equal([PermissionId.CloseItsOwn], TooOpen([Row(PermissionId.CloseItsOwn) with { Askers = [Asker.Help, Asker.Program] }]));
+
+        static List<PermissionId> TooOpen(IEnumerable<PermissionRow> rows) =>
+        [
+            .. rows.Where(row =>
+                (row.Asks.Contains(Act.HearTheUsersWindow) && (!row.Askers.SequenceEqual([Asker.LockedWorkflow]) || row.StandsWhile != ProgramRole.Delegate || !row.Stands.SequenceEqual([YesLasts.Session]) || !row.Never.Contains(Act.ReachAProtectedApp)))
+                || (row.Asks.Contains(Act.CloseAWindowItOpened) && row.Askers.Except([Asker.Help, Asker.LockedWorkflow]).Any())).Select(row => row.Id),
+        ];
+    }
+
     [Fact]
     public void Each_of_the_seven_permissions_of_a_window_has_one_row()
     {
@@ -358,11 +424,12 @@ public sealed class PermissionRowsGiveNothingAwayTests
 
     private static List<PermissionId> At(IEnumerable<PermissionRow> rows, AtFirst first) => [.. rows.Where(row => row.AtFirst == first).Select(row => row.Id)];
 
-    private static bool ByTheGraveAlert(PermissionRow row) =>
+    private static bool ByItsOwnRequest(PermissionRow row) =>
         row.Askers.SequenceEqual([Asker.Help]) && row.Asks.SequenceEqual([Act.AskThatAskBeTurnedOn])
         && row.AtFirst == AtFirst.AsksOnTheUsersAct && row.Refused == Refusal.Off && row.Stands.Count == 0 && row.Box is null
         && PermissionTable.AnswersTo(row, Act.AskThatAskBeTurnedOn).SequenceEqual(TheUsual)
-        && row.Alerts.Count > 0 && row.Alerts.All(kind => AlertTable.Of(kind) is { Gesture: Gesture.Grave, WidestYes: WidestYes.Session })
+        && row.Alerts.Count > 0
+        && row.Alerts.All(kind => AlertTable.Of(kind) is { StartsOn: FirstAnswer.Refusal, Gesture: Gesture.TwoEnters, GraveAnswer: GraveAnswer.None, WidestYes: WidestYes.Session })
         && !new[] { Act.ChangeAPermission, Act.ReachAProtectedApp, Act.ReachAWindowInUse, Act.AnswerAQuestion, Act.GoPastAWindowsPermissions }.Except(row.Never).Any();
 
     /// <summary>The guarded acts that someone but the user's hands can get, each with its row.</summary>

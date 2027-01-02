@@ -98,8 +98,11 @@ public enum KeyId
     TextNextParagraph,
     TextPreviousParagraph,
 
+    TextNoNewLine,
+
     // Field of one line.
     FieldUpDown,
+    FieldNoNewLine,
     FieldEditing,
 
     // Text of several lines.
@@ -166,6 +169,7 @@ public enum KeyId
     QueueGraveAnswer,
     QueueGraveOnePress,
     QueueGraveNothing,
+    QueueGraveDeny,
 
     // Field with a list under it.
     FinderType,
@@ -237,7 +241,6 @@ public enum KeyId
     ProgramFieldMovesNothing,
     WindowDetails,
     AiNextMode,
-    TerminalStillRunning,
     TerminalRecent,
     TerminalOlder,
     TerminalNewer,
@@ -454,9 +457,6 @@ public enum KeyState
 
     /// <summary>At least one question waits in the window's queue.</summary>
     QuestionsWait,
-
-    /// <summary>A command runs in the terminal, and its program asks nothing.</summary>
-    CommandRuns,
 
     /// <summary>A search window reached by Tab from axOpen's (<see cref="WindowTable.SearchPlaces"/>), not by its own key.</summary>
     InTheRound,

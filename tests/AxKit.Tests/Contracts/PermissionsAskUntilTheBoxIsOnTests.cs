@@ -40,6 +40,7 @@ public sealed class PermissionsAskUntilTheBoxIsOnTests
     /// <summary>Asked, whatever is on.</summary>
     private static readonly (PermissionId Row, Act Act)[] AlwaysAsked =
     [
+        (PermissionId.Focus, Act.ShowAPathOutsideItsFolder),
         (PermissionId.Send, Act.OpenAnApp),
         (PermissionId.Run, Act.OpenAnAddress),
         (PermissionId.AiOwnTool, Act.UseItsProgramsTool),
@@ -79,6 +80,7 @@ public sealed class PermissionsAskUntilTheBoxIsOnTests
         (PermissionId.HelpToAi, Act.PutARequestToAxAi),
         (PermissionId.FlowClipboard, Act.CopyToTheClipboard),
         (PermissionId.BuiltInRun, Act.ActInTheUsersWindow),
+        (PermissionId.CloseItsOwn, Act.CloseAWindowItOpened),
     ];
 
     /// <summary>Asked on the user's own act of that moment, and refused without it.</summary>
@@ -221,6 +223,7 @@ public sealed class PermissionsAskUntilTheBoxIsOnTests
         {
             (PermissionId.Hands, Act.Anything) => Verdict.Goes,
             (PermissionId.AskOff, Act.Anything) => now.Stands ? Verdict.Asked : Verdict.Refused,
+            (PermissionId.FlowHears, Act.HearTheUsersWindow) => now.Role == ProgramRole.Delegate ? Verdict.Goes : Verdict.Refused,
             (PermissionId.AiTools, Act.UseAxKitTools) => now switch
             {
                 { Level: AiLevel.Ask } or { Level: AiLevel.Read, Stands: true } => Verdict.Asked,
@@ -242,6 +245,7 @@ public sealed class PermissionsAskUntilTheBoxIsOnTests
         bool[] either = [false, true];
         AiLevel?[] levels = [null, .. Enum.GetValues<AiLevel>()];
         RunStartedBy?[] runs = [null, .. Enum.GetValues<RunStartedBy>()];
+        ProgramRole?[] roles = [null, ProgramRole.Operator, ProgramRole.Delegate];
         return
         [
             .. from stands in either
@@ -249,7 +253,8 @@ public sealed class PermissionsAskUntilTheBoxIsOnTests
                from act in either
                from level in levels
                from run in runs
-               select new PermissionNow(stands, box, act, level, run),
+               from role in roles
+               select new PermissionNow(stands, box, act, level, run, Role: role),
         ];
     }
 

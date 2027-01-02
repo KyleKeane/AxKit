@@ -25,7 +25,7 @@ public static class PermissionTable
     [
         Act.ChangeAPermission, Act.AnswerAQuestion, Act.AnswerTheProgramsQuestion, Act.ReadASecret, Act.WriteASecret,
         Act.ReachAProtectedApp, Act.ReachAxKitsOwnFiles, Act.ReachAHiddenPlace, Act.SilenceWhatTellsOfAProgram, Act.SendAReport,
-        Act.TakeAPicture,
+        Act.TakeAPicture, Act.UndoAChange, Act.ReadTheWordOfAQuestion,
     ];
 
     public static readonly IReadOnlyList<PermissionRow> Rows =
@@ -35,10 +35,16 @@ public static class PermissionTable
 
         // ---- A window's own ----
         // On, it lets a request in, and the rows below say what of it. Each window protects itself by these rows whoever
-        // asks, and what an AI's program was given outside axKit changes none of them (the maintainer, 2027-01-01).
+        // asks, and what an AI's program was given outside axKit changes none of them (the maintainer, 2027-01-01). A program
+        // finds only the windows it may read: one whose Ask or Read is off is in no list it is given, and a refusal names no
+        // title. A tool that names no window is judged by what is set for all of axKit; the list of the apps has the public
+        // facts of AppTable alone, never a state, a window or a title.
         new(PermissionId.AskOff, "p.off", [Asker.Program, Asker.Ai, Asker.WindowHelp, Asker.Help, Asker.LockedWorkflow],
             [Act.Anything], AtFirst.Closed, [YesLasts.Time, YesLasts.Session, YesLasts.App, YesLasts.AllOfAxKit], [], [Act.ReachAProtectedApp],
             SetIn.PermissionsForm, Refusal.Off, Window: WindowPermission.Ask, LetsIn: LetsIn.ByTheAskersRows),
+        // What a program has read it may send on, and no question guards that: it is safe because a protected app reaches no
+        // program and a secret is never read. What would bring into the window what Read did not reach, from the clipboard, a
+        // file or another window, is asked as its own act.
         new(PermissionId.Read, "p.read", Programs, [Act.ReadTheWindow], AtFirst.Asks,
             [YesLasts.Time, YesLasts.Session, YesLasts.App, YesLasts.AllOfAxKit], Usual,
             [Act.ReadASecret, Act.ReadAnAccessSetting, Act.ReadATypedCommandLine],
@@ -49,10 +55,13 @@ public static class PermissionTable
         new(PermissionId.Save, "p.save", Programs, [Act.SaveTheWindowsFile], AtFirst.Asks, [], Usual, [Act.WriteUnderTheUsersEdit],
             SetIn.PermissionsForm, Refusal.HeldByEdit, [AlertKind.Request], StillAsks: [Act.SaveTheWindowsFile],
             Box: new(WindowPermission.EditHere, [Act.SaveTheWindowsFile], [YesLasts.Session, YesLasts.App])),
-        new(PermissionId.Focus, "p.focus", Programs, [Act.MoveTheUser], AtFirst.Asks,
+        // A change of the selection is a move too, since it says what the user's next command acts on (the assistant's).
+        new(PermissionId.Focus, "p.focus", Programs, [Act.MoveTheUser, Act.ShowAPathOutsideItsFolder], AtFirst.Asks,
             [YesLasts.Time, YesLasts.Session, YesLasts.App], Usual, [Act.AnswerAQuestion],
-            SetIn.PermissionsForm, Refusal.UsersHandsAlone, [AlertKind.Request], WindowPermission.MoveMyFocus),
-        // What it hands to another window is judged there by that window's own permissions.
+            SetIn.PermissionsForm, Refusal.UsersHandsAlone, [AlertKind.Request], WindowPermission.MoveMyFocus,
+            EachTime: [Act.ShowAPathOutsideItsFolder]),
+        // What it hands to another window is judged there by that window's own permissions. To open an app is asked each time,
+        // since Send to my apps is never set for all of axKit.
         new(PermissionId.Send, "p.send", Programs, [Act.HandToAnotherWindow, Act.WriteAnotherFile, Act.OpenAnApp], AtFirst.Asks,
             [YesLasts.Time, YesLasts.Session, YesLasts.App], Usual, [Act.ReachAProtectedApp, Act.ReachAxKitsOwnFiles],
             SetIn.PermissionsForm, Refusal.UsersHandsAlone, [AlertKind.Request], WindowPermission.SendToMyApps,
@@ -60,11 +69,16 @@ public static class PermissionTable
             EachTime: [Act.OpenAnApp]),
         // The question shows the whole text. Every yes to a text that outlasts that one text takes the grave gesture
         // (AlertTable.IsGrave; the maintainer, 2027-01-01). The box is full trust: a shell reaches everything the user reaches. A web address is asked each
-        // time, whole, and the box does not cover it (the maintainer, 2027-01-01).
+        // time, whole, and the box does not cover it (the maintainer, 2027-01-01). No start and no address is exempt: not an
+        // access layer on the user's own folder, not one of the user's own list, not axKit's own fixed addresses. Unasked are
+        // the interrupt and Escape to the window's own program, and a path under the window's folder that is only listed, read
+        // or shown in axKit. That folder is the one the user's own hands last put the window on: a program's move of it widens
+        // nothing, and a tool that names no window has none.
         new(PermissionId.Run, "p.run", Programs, [.. RunActs, Act.OpenAnAddress], AtFirst.Asks,
             [YesLasts.Time, YesLasts.Session], Usual, [Act.ComposeWhereEnterSends, Act.ReachAProtectedApp],
             SetIn.PermissionsForm, Refusal.UsersHandsAlone, [AlertKind.Request], WindowPermission.RunCommands,
             StillAsks: RunActs, Box: new(WindowPermission.RunCommands, RunActs, [YesLasts.Session]), EachTime: [Act.OpenAnAddress]),
+        // The question shows the setting's name, its value now and the value asked.
         new(PermissionId.Setting, "p.setting", Programs, [Act.ChangeASetting], AtFirst.Asks,
             [YesLasts.Time, YesLasts.Session, YesLasts.App], [YesLasts.Once],
             [Act.ChangeAnAccessSetting, Act.ChangeStartWithWindows, Act.ChangeAPermission, Act.SilenceWhatTellsOfAProgram],
@@ -83,6 +97,7 @@ public static class PermissionTable
         new(PermissionId.AiTools, "p.tools-ai", [Asker.Ai], [Act.UseAxKitTools], AtFirst.Closed,
             [YesLasts.UntilTakenBack], [YesLasts.Once, YesLasts.Conversation, YesLasts.Time, YesLasts.UntilTakenBack], [Act.GoPastAWindowsPermissions],
             SetIn.AxAi, Refusal.AskerClosed, [AlertKind.AiTool], Levels: [AiLevel.Closed, AiLevel.Ask, AiLevel.Read, AiLevel.ReadAndControl]),
+        // No level of reading: only the server says what a tool of its own does.
         new(PermissionId.AiServerTool, "p.server-tool", [Asker.Ai], [Act.UseAServersTool], AtFirst.Closed,
             [YesLasts.UntilTakenBack], [YesLasts.Once, YesLasts.Conversation, YesLasts.Time, YesLasts.UntilTakenBack], [],
             SetIn.AxAi, Refusal.AskerClosed, [AlertKind.AiTool], Levels: [AiLevel.Closed, AiLevel.Ask, AiLevel.Allowed]),
@@ -111,7 +126,8 @@ public static class PermissionTable
         new(PermissionId.WindowHelp, "p.whelp", [Asker.WindowHelp], [Act.ActInItsOwnWindows], AtFirst.Closed, [], [], [Act.GoPastAWindowsPermissions],
             SetIn.PermissionsForm, Refusal.Off, Decided: false),
         // The one request that reaches a window whose Ask is off; the user's act is that they asked axHelp about that
-        // window, and without it a yes that still lasts lets nothing in. It has the usual answers (the maintainer, 2027-01-01):
+        // window, and without it a yes that still lasts lets nothing in. It is a request like any other, with the usual answers,
+        // and starts on a deny (the maintainer, 2027-01-01):
         // the yes lets axHelp into that one window for as long as it says, and Ask stays off for everybody else. A window in
         // use is refused at once, where one that is off raises the alert, so axHelp can tell the two apart. That is accepted:
         // it is axKit's own, local and protected, and learns only that the window is not to be asked now.
@@ -121,7 +137,8 @@ public static class PermissionTable
         // Where the window allows the command.
         new(PermissionId.HelpAnswersAhead, "p.axhelp-pre", [Asker.Help], [Act.AnswerACommandAhead], AtFirst.ByTheUsersAct, [], [YesLasts.Once],
             [Act.ReadASecret, Act.AnswerAQuestion, Act.GoPastAWindowsPermissions], SetIn.Nowhere, Refusal.UsersHandsAlone),
-        // Typed in axHelp itself. Nothing in release 6 uses it.
+        // Typed in axHelp itself, which opens the sealed file itself, to read alone, and never reads it through a window. The
+        // log names this consent for the password, as a kind of its own beside a yes for a session. Nothing in release 6 uses it.
         new(PermissionId.HelpReadsDatabase, "p.axhelp-db", [Asker.Help], [Act.ReadAnUnlockedDatabase], AtFirst.Asks, [],
             [YesLasts.Once, YesLasts.Time, YesLasts.Session], [Act.ChangeADatabase, Act.ReadASecret], SetIn.WhereItAsks, Refusal.UsersHandsAlone,
             MasterPassword: true),
@@ -174,6 +191,16 @@ public static class PermissionTable
         // The step stops, and the user puts the value in.
         new(PermissionId.FlowSecret, "p.flow-secret", [Asker.BuiltInWorkflow, Asker.LockedWorkflow, Asker.OutsideWorkflow],
             [Act.ReadASecret], AtFirst.Closed, [], [], [Act.ReadASecret], SetIn.Nowhere, Refusal.UsersHandsAlone),
+        // What a window of the user's said, and only that window. It stands exactly while that window has the whole role
+        // Delegate: its seven permissions, Ask, Read, Edit here, Move my focus, Send to my apps, Run commands and Change
+        // settings, and the boxes of p.save, p.send and p.run. It is never asked for by itself.
+        new(PermissionId.FlowHears, "p.flow-hears", [Asker.LockedWorkflow], [Act.HearTheUsersWindow], AtFirst.Closed, [YesLasts.Session], [],
+            [Act.ReachAProtectedApp, Act.GoPastAWindowsPermissions], SetIn.PermissionsForm, Refusal.UsersHandsAlone, StandsWhile: ProgramRole.Delegate),
+        // The user's act is the one the window was opened by, and the proof the closing token given then (the token is the
+        // assistant's). An outside program is a new connection at every call and cannot be told from another, so it gets none,
+        // and its window is as one the user opened. No program ends axKit by it.
+        new(PermissionId.CloseItsOwn, "p.close-own", [Asker.Help, Asker.LockedWorkflow], [Act.CloseAWindowItOpened], AtFirst.ByTheUsersAct, [], [YesLasts.Once],
+            [Act.EndTheScreenReaderOrAxKit], SetIn.Nowhere, Refusal.UsersHandsAlone),
         // Every plain file of a workflow is one, the user's own too. Accepted by the user's hands into an encrypted
         // database in axWorkflow it is their own, another asker.
         new(PermissionId.Draft, "p.draft", [Asker.OutsideWorkflow], [Act.RunAWorkflow, Act.RunAFunction], AtFirst.Closed, [], [],
@@ -187,7 +214,8 @@ public static class PermissionTable
             SetIn.AxWorkflow, Refusal.AskerClosed),
 
         // ---- An MCP server's ----
-        // For that exact line and one AI; a change asks again.
+        // For that exact line and one AI; a change asks again. Always takes the grave gesture (AlertKind.ServerStart), the other
+        // answers the two Enters.
         new(PermissionId.ServerStart, "p.server-start", [Asker.McpServer], [Act.StartAServer], AtFirst.Asks, [], [.. Usual, YesLasts.UntilTakenBack], [],
             SetIn.AxAi, Alerts: [AlertKind.ServerStart]),
         // No door of its own: what its process asks is judged as a program's.
@@ -195,7 +223,19 @@ public static class PermissionTable
             SetIn.Nowhere, Refusal.UsersHandsAlone, Decided: false),
     ];
 
-    /// <summary>The lengths. What was given for a session or a time is held in memory alone and ends as the computer is left; what was given for good stays, on the computer where it was given and on no other (<see cref="FileId.Permissions"/>).</summary>
+    /// <summary>The roles, in the order they grow. In every one of them what is confirmed is still asked, and what no program does stays so.</summary>
+    public static readonly IReadOnlyList<RoleRow> Roles =
+    [
+        new(ProgramRole.Requester, [WindowPermission.Ask], []),
+        new(ProgramRole.Reader, [WindowPermission.Read], []),
+        new(ProgramRole.Editor, [WindowPermission.EditHere], []),
+        new(ProgramRole.Assistant, [WindowPermission.MoveMyFocus], [PermissionId.Save]),
+        new(ProgramRole.Collaborator, [WindowPermission.SendToMyApps], []),
+        new(ProgramRole.Operator, [WindowPermission.RunCommands], [PermissionId.Send]),
+        new(ProgramRole.Delegate, [WindowPermission.ChangeSettings], [PermissionId.Run]),
+    ];
+
+    /// <summary>The lengths. What was given for a session or a time is one window's: a window opened from it starts with none, and nothing of it outlives the window. It is held in memory alone and ends as the computer is left; what was given for good stays, on the computer where it was given and on no other (<see cref="FileId.Permissions"/>).</summary>
     public static readonly IReadOnlyList<YesRow> Lengths =
     [
         new(YesLasts.Once, false, EveryLeaving),
@@ -213,6 +253,18 @@ public static class PermissionTable
 
     /// <summary>The row of a length.</summary>
     public static YesRow Of(YesLasts id) => Lengths[(int)id];
+
+    /// <summary>
+    /// How long a role may be given: what everything it holds allows, read from the rows and never written a second time. The
+    /// usual times are left out, as no place a role is set for (the assistant's).
+    /// </summary>
+    public static IReadOnlyList<YesLasts> StandsFor(ProgramRole role)
+    {
+        var held = Roles.Where(row => row.Id <= role).ToList();
+        var allowed = held.SelectMany(row => row.Adds).Select(one => Rows.Single(row => row.Window == one).Stands)
+            .Concat(held.SelectMany(row => row.AddsBoxesOf).Select(id => Of(id).Box!.Stands)).ToList();
+        return [.. Enum.GetValues<YesLasts>().Where(length => length != YesLasts.Time && allowed.All(stands => stands.Contains(length)))];
+    }
 
     /// <summary>
     /// The answers of the question an act is asked with, in order, and the one place they are made (the maintainer,
@@ -269,6 +321,11 @@ public static class PermissionTable
             return ReadLevel(row, now);
         }
 
+        if (row.StandsWhile is { } role)
+        {
+            return CanStand(row) && now.Role == role ? ReadStanding(row, act, now) : Verdict.Refused;
+        }
+
         return row.AtFirst switch
         {
             AtFirst.Given => Verdict.Goes,
@@ -302,7 +359,10 @@ public static class PermissionTable
         return row.StillAsks.Contains(act) && !covered ? Ask(row) : Verdict.Goes;
     }
 
-    /// <summary>At Read the row cannot tell a tool that only reads from another, so the use is asked. A level above Ask counts only while it stands.</summary>
+    /// <summary>
+    /// At Read reading goes and the rest is asked; until the tools are rows that say which of them only read, this row cannot
+    /// tell one from another, so every use is asked. A level above Ask counts only while it stands.
+    /// </summary>
     private static Verdict ReadLevel(PermissionRow row, PermissionNow now)
     {
         if (now.Level is not { } level || !row.Levels.Contains(level))
@@ -324,7 +384,7 @@ public static class PermissionTable
         "The permissions of release 6",
         [
             "Permission", "Who asks", "What is asked", "At first", "It may stand", "One answer lasts", "Asked though it stands", "Its box covers",
-            "The box may stand", "Asked every time", "Never given", "Levels", "Set in", "A program is told", "Answered with", "What it lets in is judged", "The runs of", "Decided",
+            "The box may stand", "Asked every time", "Never given", "Levels", "Set in", "A program is told", "Answered with", "What it lets in is judged", "The runs of", "Stands while the window has the role", "Decided",
         ],
         Rows.Select(row => (IReadOnlyList<string>)
         [
@@ -345,11 +405,19 @@ public static class PermissionTable
             row.MasterPassword ? "the master password" : List(row.Alerts),
             row.LetsIn == LetsIn.Nothing ? "-" : TablePage.Words(row.LetsIn),
             row.RunsOf is { } by ? TablePage.Words(by) : "-",
+            row.StandsWhile is { } role ? TablePage.Words(role) : "-",
             row.Decided ? "yes" : "not decided",
         ])) + "\n" + TablePage.Of(
         "How long each length is",
         ["Length", "Written down", "Ends as well at"],
         Lengths.Select(row => (IReadOnlyList<string>)[TablePage.Words(row.Id), row.Kept ? "yes" : "no", List(row.EndsAt)]));
+
+    /// <summary>The roles as a page of Markdown.</summary>
+    public static string RolesPage() => TablePage.Of(
+        "The roles of a program",
+        ["Role", "Adds", "With the box of", "It may stand"],
+        Roles.Select(row => (IReadOnlyList<string>)
+            [TablePage.Words(row.Id), List(row.Adds), row.AddsBoxesOf.Count == 0 ? "-" : string.Join(", ", row.AddsBoxesOf.Select(id => Of(id).Name)), List(StandsFor(row.Id))]));
 
     private static string List<T>(IReadOnlyList<T> values)
         where T : struct, Enum => values.Count == 0 ? "-" : string.Join(", ", values.Select(value => TablePage.Words(value)));

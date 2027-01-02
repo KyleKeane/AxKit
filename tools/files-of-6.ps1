@@ -19,6 +19,8 @@ read from the commit "prototype" (git show <commit>:<path>), and a new line may 
 -For <app or piece> prints the lines that name it as a reader, with their paths, and the lines whose words of what
 comes next name it; without a match it prints every reader the list knows.
 
+-Going prints the path of each file that goes and is still there, one a line, for tools\resting-tests.ps1.
+
 -Check prints the counts and exits with 1 when
   - a tracked file is claimed by no line;
   - two lines of different fates claim a file and neither is the more exact, or a path stands twice in the list;
@@ -71,7 +73,7 @@ there or the list does not hold. It writes beside done the commit the change sta
 [CmdletBinding()]
 param([string]$For, [switch]$Check, [switch]$Unread, [Parameter(Position = 0)][string]$Which,
     [string[]]$Read, [string]$Outcome, [string]$Unit, [string]$Note, [string[]]$Old, [int[]]$Until, [string[]]$Why,
-    [switch]$Close)
+    [switch]$Close, [switch]$Going)
 
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -191,8 +193,10 @@ foreach ($tracked in (Read-Files @('--stage'))) {
     }
     $first.Entry.Files++
     if ($first.Entry.Gone) { $problems.Add("$file is still there, though its line is gone or its step $($first.Entry.Step) is done.") }
+    if ($Going -and $first.Entry.Fate -ceq 'going') { $file }
     if ($first.Entry.Fate -ceq 'kept') { $kept[$file] = [pscustomobject]@{ Path = $file; Entry = $first.Entry; Blob = $tracked.Split(' ')[1]; State = '' } }
 }
+if ($Going) { exit 0 }
 $modified = @(Read-Files @('--modified') | Where-Object { $kept.ContainsKey($_) } | Select-Object -Unique)
 if ($modified.Count -gt 0) {
     # As words of the command, a hundred at a time: a pipe to git begins with a byte order mark where the caller set the encoding.

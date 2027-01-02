@@ -280,6 +280,8 @@ public sealed class KeyRowsNeverCollideTests
         Assert.Equal("Control+Shift+Enter", Chord.ControlShift(KeyName.Enter).Words);
         Assert.Equal("Alt+Shift+Page Up", Chord.AltShift(KeyName.PageUp).Words);
         Assert.Equal("Control+1", Chord.Control(KeyName.Digit1).Words);
+        Assert.Equal("Control+Enter three times", Chord.Control(KeyName.Enter).Pressed(3).Words);
+        Assert.All(new[] { -1, 0, 5 }, times => Assert.Throws<ArgumentOutOfRangeException>(() => Chord.Plain(KeyName.Enter).Pressed(times)));
         Assert.Equal("not decided", Chord.NotDecided.Words);
         var names = Enum.GetValues<KeyName>();
         Assert.Equal(names.Length, names.Select(key => Chord.Plain(key).Words).Distinct().Count());

@@ -23,7 +23,8 @@ public static class PieceTable
             PieceKey.NothingButTheBonk, PieceKey.TheHolders, PieceKey.TheHolders, EventId.TextEntered),
         new(PieceId.OneLineField, "Field of one line", PieceLayer.Primitive, [], TabLands.Yes, FocusStart.AllSelected, FocusReturn.WithItsHolder,
             PieceKey.TheHolders, PieceKey.TheHolders, PieceKey.TheHolders, EventId.FieldEntered),
-        new(PieceId.SeveralLines, "Text of several lines", PieceLayer.Primitive, [], TabLands.Yes, FocusStart.NotDecided, FocusReturn.WithItsHolder,
+        // Reached again by Tab, the caret is where the user left it, and the text is never selected whole (the maintainer, 2026-12-02).
+        new(PieceId.SeveralLines, "Text of several lines", PieceLayer.Primitive, [], TabLands.Yes, FocusStart.WhereItWasLeft, FocusReturn.WithItsHolder,
             PieceKey.NewLine, PieceKey.TheHolders, PieceKey.LeavesTheFullEditor, EventId.LongTextEntered),
         new(PieceId.Menu, "Menu", PieceLayer.Primitive, [], TabLands.No, FocusStart.OnItself, FocusReturn.WhereTheUserWas,
             PieceKey.ChoosesTheCommand, PieceKey.NotDecided, PieceKey.BackOneLevel),
@@ -48,9 +49,10 @@ public static class PieceTable
         new(PieceId.FieldWithList, "The field with a list under it", PieceLayer.Component,
             [new(PieceId.OneLineField, Starts: true), new(PieceId.List, TabStop: false)],
             TabLands.OnItsPieces, FocusStart.InAPieceItHolds, FocusReturn.WhereTheUserWas,
-            PieceKey.TakesTheRow, PieceKey.NotDecided, PieceKey.Closes),
+            PieceKey.TakesTheRow, PieceKey.PlaysTheEdge, PieceKey.Closes),
 
         // ---- Windows: a menu bar, one part or two, a status bar ----
+        // What Control+Enter does in a conversation waits for the maintainer's answer. That it plays the edge over a list under a field is the assistant's.
         new(PieceId.ConversationWindow, "Conversation", PieceLayer.Window,
             [new(PieceId.Menu), new(PieceId.ReadOnlyText), new(PieceId.SeveralLines, Starts: true), new(PieceId.StatusBar)],
             TabLands.OnItsPieces, FocusStart.InAPieceItHolds, FocusReturn.WhereItWasLeft,

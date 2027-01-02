@@ -283,10 +283,18 @@ foreach ($word in $Class) {
 # axKit's tests first, as a step of their own, whenever tests run: they read the whole repository in about a
 # minute, and the long run starts only when they passed.
 if ($Test.Count -gt 0) { $Test = @('axKit') + @($Test | Where-Object { $_ -ne 'axKit' }) }
+$restingScript = Join-Path $PSScriptRoot 'resting-tests.ps1'
+$oldRests = $false
+if ($changedPaths.Count -gt 0 -and (Test-Path -LiteralPath $restingScript)) {
+    & $restingScript -Touched $changedPaths
+    $oldRests = $LASTEXITCODE -eq 0
+}
 foreach ($project in $Test) {
     $with = @{}
     if ($project -ne 'all') { $with['Only'] = $project }
     if ($Slow) { $with['All'] = $true }
+    # What judges the old program alone rests while the commit does not touch it (the maintainer, 2027-01-02).
+    if ($project -ne 'all' -and -not $Slow -and $oldRests) { $with['Rest'] = $true }
     Invoke-Step "Tests of $project" (Join-Path $root 'test.ps1') $with 'Failed!|\[FAIL\]|error CS|No test project'
 }
 foreach ($project in $classesOf.Keys) {
@@ -294,8 +302,11 @@ foreach ($project in $classesOf.Keys) {
 }
 
 # The classes the change owes (2b), after -Class's: each in its project, those -Class already ran left out.
+$resting = ''
+if ($oldRests) { $resting = "$(& $restingScript -Filter axKit)&" }
 foreach ($owedProject in $owedClasses.Keys) {
     $owedWords = @($owedClasses[$owedProject] | Where-Object { @($classesOf[$owedProject]) -notcontains $_ })
+    if ($owedProject -ieq 'axKit') { $owedWords = @($owedWords | Where-Object { -not $resting.Contains("!~.$_.&") }) }
     if ($owedWords.Count -eq 0) { continue }
     Invoke-Step "Test classes the change owes, of ${owedProject}: $($owedWords -join ', ')" (Join-Path $root 'test.ps1') @{ Only = $owedProject; Class = $owedWords } 'Failed!|\[FAIL\]|error CS|No test'
 }

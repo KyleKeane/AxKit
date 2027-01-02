@@ -33,6 +33,9 @@ public enum SettingId
     LineTicks,
     BehindCall,
     StatusWords,
+    HeadingSigns,
+    LinesKept,
+    LogLinesThatLeave,
 
     // One app's own.
     AiSpeakReplies,
@@ -52,23 +55,27 @@ public enum SettingId
     ClipboardRecord,
     EditSayLineNumbers,
     FileShowHidden,
+    FileShowPeriodNames,
     FileSayEachFile,
     FileRowSays,
     FileStartIn,
+    FilePlayingSpeed,
     HelpQuestionLog,
     HelpRunsBuiltIn,
     ListNewList,
     ListFolder,
     ListQuickAddList,
+    OpenCountStarts,
     ReadTellChanges,
     SettingsProcessSays,
+    SettingsProcessOrder,
     TerminalShell,
     TerminalSpeakOutput,
-    TerminalSayWhenAsks,
     TerminalTimeStamps,
     VaultGiveBack,
     VaultSearchSays,
     VaultDefaultDatabase,
+    WorkflowStepSays,
 }
 
 /// <summary>Whose value a setting has.</summary>

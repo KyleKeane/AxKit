@@ -15,11 +15,12 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
         + "bundle.colours bundle.word-wrap bundle.say-new-line bundle.heading-sound bundle.entry-sounds "
         + "bundle.window-sound bundle.taskbar-flash bundle.say-why-refused bundle.event-log bundle.detailed-log bundle.keep-recent bundle.session-end "
         + "bundle.unlock-choice bundle.start-with-windows bundle.app-key-on bundle.chimes bundle.working-music bundle.line-ticks "
-        + "bundle.behind-call bundle.status-words ai.speak-replies ai.speak-tool-calls ai.speak-while-reading ai.silent-words "
+        + "bundle.behind-call bundle.status-words bundle.heading-signs bundle.lines-kept bundle.log-lines-that-leave ai.speak-replies ai.speak-tool-calls ai.speak-while-reading ai.silent-words "
         + "ai.allowed-unasked-words ai.background-sound ai.background-chords ai.say-background ai.show-thinking "
-        + "ai.keep-conversations ai.keep-for ai.default-chat ai.time-stamps ai.model-firewall clipboard.record edit.say-line-numbers file.show-hidden file.say-each-file file.row-says file.start-in "
-        + "help.question-log help.run-built-in list.new-list list.folder list.quick-add-list read.tell-changes settings.process-says terminal.shell "
-        + "terminal.speak-output terminal.say-when-asks terminal.time-stamps vault.give-back vault.search-says vault.default-database";
+        + "ai.keep-conversations ai.keep-for ai.default-chat ai.time-stamps ai.model-firewall clipboard.record edit.say-line-numbers file.show-hidden file.show-period-names file.say-each-file file.row-says file.start-in "
+        + "file.playing-speed help.question-log help.run-built-in list.new-list list.folder list.quick-add-list open.count-starts read.tell-changes "
+        + "settings.process-says settings.process-order terminal.shell terminal.speak-output terminal.time-stamps vault.give-back vault.search-says "
+        + "vault.default-database workflow.step-says";
 
     private static readonly SettingId[] Switches = [SettingId.AiSwitch, SettingId.NetworkSwitch];
 
@@ -31,15 +32,17 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
         [SettingId.KeepRecent] = StartValue.Off,
         [SettingId.SessionEnd] = StartValue.Option("window-closes"),
         [SettingId.UnlockChoice] = StartValue.Option("this-once"),
+        [SettingId.LogLinesThatLeave] = StartValue.Off,
         [SettingId.AiKeepConversations] = StartValue.Off,
         [SettingId.HelpQuestionLog] = StartValue.Off,
+        [SettingId.OpenCountStarts] = StartValue.Off,
     };
 
     /// <summary>What tells the user of a program, or keeps what it did, a file it changed too: none of it is a program's to change.</summary>
     private static readonly SettingId[] TellsOfAProgram =
     [
-        SettingId.QuestionWord, SettingId.EventLog, SettingId.Chimes, SettingId.BehindCall, SettingId.TaskbarFlash, SettingId.StatusWords, SettingId.TerminalSayWhenAsks,
-        SettingId.ReadTellChanges,
+        SettingId.QuestionWord, SettingId.EventLog, SettingId.Chimes, SettingId.BehindCall, SettingId.TaskbarFlash, SettingId.StatusWords,
+        SettingId.ReadTellChanges, SettingId.LinesKept, SettingId.LogLinesThatLeave, SettingId.WorkflowStepSays,
     ];
 
     [Fact]
@@ -47,7 +50,7 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
     {
         Assert.Equal(Enum.GetValues<SettingId>(), SettingTable.Rows.Select(row => row.Id));
         Assert.Equal(Approved.Split(' '), SettingTable.Rows.Select(row => row.Name));
-        Assert.Equal(61, SettingTable.Rows.Select(row => row.Name).Distinct().Count());
+        Assert.Equal(68, SettingTable.Rows.Select(row => row.Name).Distinct().Count());
         Assert.Empty(SettingTable.LaterNames.Intersect(SettingTable.Rows.Select(row => row.Name)));
     }
 
@@ -117,6 +120,21 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
     public void The_two_switches_alone_are_turned_off_in_every_windows_menu()
     {
         Assert.Equal(Switches, SettingTable.Rows.Where(row => row.OffInEveryWindowsMenu).Select(row => row.Id));
+    }
+
+    /// <summary>The maintainer, 2027-01-01: the settings that joined after the walks, each on the value that was told; and axTerminal says of no program that it seems to ask.</summary>
+    [Fact]
+    public void The_settings_that_joined_after_the_walks_start_as_they_were_told()
+    {
+        (SettingId Id, StartValue First)[] joined =
+        [
+            (SettingId.HeadingSigns, StartValue.On), (SettingId.LinesKept, StartValue.Number(20000)), (SettingId.LogLinesThatLeave, StartValue.Off),
+            (SettingId.FileShowPeriodNames, StartValue.Off), (SettingId.FilePlayingSpeed, StartValue.Number(1)),
+            (SettingId.SettingsProcessOrder, StartValue.Option("memory")), (SettingId.WorkflowStepSays, StartValue.Option("nothing")),
+        ];
+        Assert.All(joined, one => Assert.Equal(one.First, Row(one.Id).First));
+        Assert.All(new[] { SettingId.HeadingSigns, SettingId.LinesKept, SettingId.LogLinesThatLeave }, id => Assert.Equal([AppId.Ai, AppId.Terminal], Row(id).Apps));
+        Assert.DoesNotContain(SettingTable.Rows, row => row.Name.Contains("asks", StringComparison.Ordinal));
     }
 
     [Fact]

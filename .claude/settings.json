@@ -119,6 +119,16 @@
             "statusMessage": "Printing where each unit of the wave stands"
           }
         ]
+      },
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test -f tools/keep-conversations.ps1 && powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/keep-conversations.ps1 || true",
+            "async": true
+          }
+        ]
       }
     ],
     "PreToolUse": [

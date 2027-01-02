@@ -38,6 +38,8 @@ public static class KeyTable
         new(KeyId.SayStatus, [Plain(F9)], KeyScope.EveryWindow, KeyEffect.Reads, "all.status", true),
         // The times of a file, in a window that has none.
         new(KeyId.NoDocument, [Plain(F6), Shift(F6)], KeyScope.EveryWindow, KeyEffect.Nothing),
+        // Heard while a dialog is open as well. In the window of a protected app it plays the edge sound and says that programs
+        // cannot ask it (PieceWordId.AskNotHere).
         new(KeyId.AskToggle, [Alt(F1)], KeyScope.EveryWindow, KeyEffect.Acts, "all.ask-toggle"),
         new(KeyId.EndPermissions, [AltShift(F1)], KeyScope.EveryWindow, KeyEffect.Acts, "all.end-permissions"),
         new(KeyId.AppsList, [Control(F1)], KeyScope.EveryWindow, KeyEffect.Acts, "all.apps", true),
@@ -118,12 +120,18 @@ public static class KeyTable
         new(KeyId.TextNextParagraph, [Plain(P)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Moves, "text.jump-paragraph", true),
         new(KeyId.TextPreviousParagraph, [Shift(P)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Moves, "text.jump-paragraph", true),
 
+        // The keys of the line after and of the one at the end say why no line is made here.
+        new(KeyId.TextNoNewLine, [Alt(Enter), AltShift(Enter)], KeyScope.Of(PieceId.ReadOnlyText), KeyEffect.Reads),
+
         // ---- Field of one line; the editing keys are Windows' own ----
         new(KeyId.FieldUpDown, [Plain(Up), Plain(Down)], KeyScope.Of(PieceId.OneLineField), KeyEffect.Nothing),
+        new(KeyId.FieldNoNewLine, [Alt(Enter), AltShift(Enter)], KeyScope.Of(PieceId.OneLineField), KeyEffect.Reads),
         new(KeyId.FieldEditing, [Control(Z), Control(Y), Control(X), Control(C), Control(V), Control(A)], KeyScope.Of(PieceId.OneLineField), KeyEffect.Acts),
 
         // ---- Text of several lines; in navigation mode it has the letters of the read-only text ----
         new(KeyId.LinesNewLine, [Plain(Enter)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Acts),
+        // The line goes in at the end of the paragraph's last line. Where an empty line is there already, after the paragraph
+        // or at the end, the caret goes to it and no second one is made; navigation mode refuses both keys.
         new(KeyId.LinesNewLineAfter, [Alt(Enter)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Acts, "text.new-line-after", true),
         new(KeyId.LinesNewLineAtEnd, [AltShift(Enter)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Acts, "text.new-line-end", true),
         new(KeyId.LinesCut, [Control(X)], KeyScope.Of(PieceId.SeveralLines), KeyEffect.Acts, "text.cut", true),
@@ -189,11 +197,15 @@ public static class KeyTable
 
         // ---- Queue ----
         new(KeyId.QueueLeave, [Plain(Escape)], KeyScope.Of(PieceId.Queue), KeyEffect.Moves, InPlaceOf: KeyId.DialogBack),
-        new(KeyId.QueueGraveAnswer, [Chord.NotDecided], KeyScope.Of(PieceId.Queue), KeyEffect.Acts, State: KeyState.GraveAlert),
-        // One press alone is a step of the gesture at most: what gives any other answer never gives this one.
-        new(KeyId.QueueGraveOnePress, [Plain(Enter), Shift(Enter)], KeyScope.Of(PieceId.Queue), KeyEffect.Reads, State: KeyState.GraveAlert),
+        // Shift held and Enter twice, or Enter four times, on any answer (the maintainer, 2026-12-31).
+        new(KeyId.QueueGraveAnswer, [Shift(Enter).Pressed(2), Plain(Enter).Pressed(4)], KeyScope.Of(PieceId.Queue), KeyEffect.Acts, State: KeyState.GraveAlert),
+        // One press alone is a step of the gesture at most: what gives any other answer never gives this one, and one Escape
+        // denies nothing and leaves nothing (of the one Escape the assistant's, since two deny).
+        new(KeyId.QueueGraveOnePress, [Plain(Enter), Shift(Enter), Plain(Escape)], KeyScope.Of(PieceId.Queue), KeyEffect.Reads, State: KeyState.GraveAlert),
         // Neither yes nor no (the maintainer, 2026-12-24).
         new(KeyId.QueueGraveNothing, [Control(Enter)], KeyScope.Of(PieceId.Queue), KeyEffect.Nothing, State: KeyState.GraveAlert),
+        // Escape twice, or Shift+Escape once (the maintainer, 2027-01-01). No quiet minute follows.
+        new(KeyId.QueueGraveDeny, [Plain(Escape).Pressed(2), Shift(Escape)], KeyScope.Of(PieceId.Queue), KeyEffect.Acts, State: KeyState.GraveAlert),
 
         // ---- Field with a list under it ----
         new(KeyId.FinderType, [Plain(AnyCharacter)], KeyScope.Of(PieceId.FieldWithList), KeyEffect.Moves),
@@ -202,7 +214,8 @@ public static class KeyTable
         new(KeyId.FinderTake, [Plain(Enter)], KeyScope.Of(PieceId.FieldWithList), KeyEffect.Acts),
         new(KeyId.FinderClose, [Plain(Escape)], KeyScope.Of(PieceId.FieldWithList), KeyEffect.Moves),
         new(KeyId.FinderNothingFound, [Plain(Enter)], KeyScope.Of(PieceId.FieldWithList), KeyEffect.Reads, State: KeyState.NothingFound),
-        // The row the list is on, where it can be deleted at all; Delete alone deletes a letter in the field.
+        // The row the list is on, where it can be deleted at all, a bookmark in axFile's list of them too; Delete alone deletes
+        // a letter in the field.
         new(KeyId.FinderDelete, [Control(Delete)], KeyScope.Of(PieceId.FieldWithList), KeyEffect.Acts, "nav.archive", true),
 
         // ---- Navigators; what acts on a row is heard in the list, never in axFile's address field ----
@@ -239,7 +252,8 @@ public static class KeyTable
         new(KeyId.ConversationSendRefused, [Plain(Enter)], KeyScope.Of(WindowType.Conversation, PieceId.SeveralLines), KeyEffect.Reads, State: KeyState.AnAnswerWaits),
         new(KeyId.ConversationSendOpensWaiting, [Plain(Enter)], KeyScope.Of(WindowType.Conversation, PieceId.SeveralLines), KeyEffect.Moves, "all.go-waiting", State: KeyState.SendWasRefused),
         new(KeyId.ConversationNewLine, [Shift(Enter)], KeyScope.Of(WindowType.Conversation, PieceId.SeveralLines), KeyEffect.Acts, "conv.new-line", true),
-        new(KeyId.ConversationFieldEscape, [Plain(Escape)], KeyScope.Of(WindowType.Conversation, PieceId.SeveralLines), KeyEffect.Nothing),
+        // It says which key interrupts, and never interrupts or empties the field (the maintainer, 2027-01-01).
+        new(KeyId.ConversationFieldEscape, [Plain(Escape)], KeyScope.Of(WindowType.Conversation, PieceId.SeveralLines), KeyEffect.Reads),
         new(KeyId.ConversationToField, [Plain(Escape)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.go-field"),
         new(KeyId.ConversationMarkAnywhere, [Control(K)], KeyScope.Of(WindowType.Conversation), KeyEffect.Acts, "conv.mark", true),
         new(KeyId.ConversationMark, [Plain(M)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Acts, "conv.mark", true),
@@ -270,10 +284,13 @@ public static class KeyTable
         new(KeyId.ProgramInterrupt, [Control(I)], KeyScope.OfWindows(WindowId.AiChat, WindowId.TerminalMain), KeyEffect.Acts, "conv.interrupt", true),
         // In axAI a new conversation: the AI and the folder are chosen.
         new(KeyId.ProgramNew, [Control(N)], KeyScope.OfWindows(WindowId.AiChat, WindowId.TerminalMain), KeyEffect.Acts, "conv.new", true),
+        // The heavier act has the heavier key, as the heavier reload of a web browser has.
         new(KeyId.ProgramRestart, [ControlShift(R)], KeyScope.OfWindows(WindowId.AiChat, WindowId.TerminalMain), KeyEffect.Acts, "conv.restart", true),
-        // The looping sounds; Control+M is Move in every window (the maintainer, 2027-01-01).
-        new(KeyId.ProgramMusic, [Control(U)],KeyScope.OfWindows(WindowId.AiChat, WindowId.TerminalMain), KeyEffect.Acts, "bundle.working-music", true),
-        // Refused, since there is nothing to move: let through, Windows' edit control would make a line break of it.
+        // Every looping sound, the working music and the chords of background work alike, from anywhere in the window; the new
+        // state is said. Control+M is Move in every window (the maintainer, 2027-01-01).
+        new(KeyId.ProgramMusic, [Control(U)], KeyScope.OfWindows(WindowId.AiChat, WindowId.TerminalMain), KeyEffect.Acts, "bundle.looping-sounds", true),
+        // Refused, since there is nothing to move: let through, Windows' edit control would make a line break of it. Every field
+        // of several lines takes the key so, where its window has no command on it (the assistant's).
         new(KeyId.ProgramFieldMovesNothing, [Control(M)], KeyScope.OfWindows([WindowId.AiChat, WindowId.TerminalMain], PieceId.SeveralLines), KeyEffect.Nothing),
         // Every window but the navigators, which have it above, and the form.
         new(KeyId.WindowDetails, [Plain(F8)],
@@ -283,12 +300,14 @@ public static class KeyTable
             KeyEffect.Reads, "all.details", true),
         new(KeyId.AiNextMode, [Control(P)], KeyScope.Of(WindowId.AiChat), KeyEffect.Acts, "ai.mode-next", true),
 
-        // A line is refused and stays in the field; an answer to a program that asks goes through.
-        new(KeyId.TerminalStillRunning, [Plain(Enter)], KeyScope.Of(WindowId.TerminalMain, PieceId.SeveralLines), KeyEffect.Reads, State: KeyState.CommandRuns),
+        // While a command runs Enter sends the line to its program, as any line is sent: there is no key of that state.
         new(KeyId.TerminalRecent, [Alt(Down)], KeyScope.Of(WindowId.TerminalMain, PieceId.SeveralLines), KeyEffect.Acts, "terminal.recent", true),
+        // The history, in the field alone: in the full editor the two keys go by line, since the history would replace the text.
         new(KeyId.TerminalOlder, [Control(Up)], KeyScope.Of(WindowId.TerminalMain, PieceId.SeveralLines), KeyEffect.Acts, "terminal.older", true, InPlaceOf: KeyId.TextByLine),
         new(KeyId.TerminalNewer, [Control(Down)], KeyScope.Of(WindowId.TerminalMain, PieceId.SeveralLines), KeyEffect.Acts, "terminal.newer", true, InPlaceOf: KeyId.TextByLine),
-        new(KeyId.TerminalSendEscape, [Shift(Escape)], KeyScope.Of(WindowId.TerminalMain), KeyEffect.Acts, "terminal.send-escape", true),
+        // In the field and the conversation alone, so never in a dialog over them: in a grave alert the same chord denies, and
+        // the user changes it nowhere.
+        new(KeyId.TerminalSendEscape, [Shift(Escape)], KeyScope.Of(WindowId.TerminalMain, PieceId.SeveralLines, PieceId.ReadOnlyText), KeyEffect.Acts, "terminal.send-escape"),
         new(KeyId.TerminalClear, [ControlShift(Delete)], KeyScope.Of(WindowId.TerminalMain), KeyEffect.Acts, "terminal.clear", true),
         new(KeyId.HelpHide, [Plain(Escape)], KeyScope.Of(WindowId.HelpAsk, PieceId.SeveralLines), KeyEffect.Acts, "hot.hide", InPlaceOf: KeyId.ConversationFieldEscape),
         // The page of axKit's guides the answer comes from.
@@ -337,10 +356,12 @@ public static class KeyTable
         new(KeyId.FileCut, [Control(X)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.cut", true),
         new(KeyId.FilePaste, [Control(V)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.paste", true),
         new(KeyId.FileCopyPath, [ControlShift(C)], KeyScope.Of(WindowId.FileFolder, PieceId.List), KeyEffect.Acts, "file.copy-path", true),
+        // File Explorer's own key for it, and so no reverse of Control+N.
         new(KeyId.FileNewFolder, [ControlShift(N)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.new-folder", true),
         // No command makes a text file, and the one that makes a JSON file has no key.
         new(KeyId.FileNewMarkdown, [Control(T)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.new-markdown", true),
         new(KeyId.FileNewWindow, [Control(N)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Acts, "file.new-window", true),
+        // Alt+D is Windows' key for an address field. It holds only while no menu of the bar has D for its letter.
         new(KeyId.FileGoTo, [Alt(D), Control(O)], KeyScope.Of(WindowId.FileFolder), KeyEffect.Moves, "file.go-to", true),
         // Into the folder of the path in it, on its first item, as Enter on that folder in the list. In a small box over
         // the window, Find or a new name, the box's own Enter is heard and this one is not (KeyScope.IsHeardAt).
@@ -461,12 +482,13 @@ public static class KeyTable
 
     /// <summary>
     /// The chords the user's own file never changes, since safety or finding the way out rests on them
-    /// (docs/axKit/pieces.md, "The keys can be changed by the user"). The gesture of a grave alert is the last of them,
-    /// <see cref="KeyId.QueueGraveAnswer"/>, which has no chord yet.
+    /// (docs/axKit/pieces.md, "The keys can be changed by the user"). The gestures of a grave alert are the last of them,
+    /// <see cref="KeyId.QueueGraveAnswer"/> and <see cref="KeyId.QueueGraveDeny"/>.
     /// </summary>
     public static readonly IReadOnlyList<Chord> NeverTheUsers =
     [
         Plain(Enter), Control(Enter), Plain(Escape), Plain(Tab), Plain(F1), Plain(F12), Alt(F1), AltShift(F1), Alt(F4),
+        Shift(Enter).Pressed(2), Plain(Enter).Pressed(4), Plain(Escape).Pressed(2), Shift(Escape),
     ];
 
     /// <summary>The row of a key.</summary>
