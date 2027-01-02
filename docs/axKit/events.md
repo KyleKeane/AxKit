@@ -181,6 +181,9 @@ The words of sections 11 to 17, which are not built:
   gets its sound so: its place in its class's design first (`EventKindTests` fails on a sound under
   no direction), then candidates that follow the design, played with their names through `tools\sound-try.ps1`, then
   the one his ear picks, built number for number with its shape.
+- EV-5.8 **The sounds are composed as a grammar**: the type of event, then its class, then the specific thing, with
+  small variants inside a class. The classes are listed first, in one file. Running code keeps an alarm of its own (the
+  maintainer, 2026-12-20).
 
 ## 6. Holding the boundary
 
@@ -308,8 +311,8 @@ until he has settled it.
     nothing is sent until then. Changed by point 30 of 2026-12-25: the route is built after 6.
 18. Whether a window's speech record holds only what that window said. **Yes, its own words.**
 19. Whether one command turns every route off. **Yes**: in every window. (Its key was to come from the Alt+F family;
-    since 2026-12-31 those keys stay without a use until he asks for one, SPEC AX-11.29.) What a window's title says of a route is settled with the open question of how a title says
-    its permissions (SPEC AX-11.29).
+    since 2026-12-31 those keys stay without a use until he asks for one, SPEC AX-11.29.) The window's title says that
+    it sends while a route is on (the maintainer, 2026-12-31).
 
 The separation, his direction of 2026-12-25. Nothing of it is built. Points 20 and 21 are his words. Points 22 to
 29 were eight questions put to him the same day, and each now holds his decision of 2026-12-25; where he decided
@@ -1315,9 +1318,8 @@ proposed, for the route's sitting.
   ear, and plays once, not again for each window or each try. Where something still speaks, the axKit window in front
   says why in plain words as well; where the route was the whole output, the sound is all there is (EV-16.14).
 - EV-16.5 **One command turns every route off at once** (decided, point 19), in every window. It has no key until the
-  maintainer asks for one (SPEC AX-11.29). The network switch ends every route too (EV-16.16).
-  What a window's title says while it sends is settled with the open question of how a title says its permissions
-  (SPEC AX-11.29). Proposed: the command says what it did.
+  maintainer asks for one (SPEC AX-11.29). The network switch ends every route too (EV-16.16). While a route is on, the
+  window's title says that it sends (the maintainer, 2026-12-31). Proposed: the command says what it did.
 - EV-16.6 **What the screen reader still receives**: everything, as with no route, while the user's choice of how
   axKit speaks is a screen reader (EV-15.12). With one of the other two choices axKit gives it no words of its own
   (EV-16.11), and nothing gives them back but the user's command (decided, point 35).

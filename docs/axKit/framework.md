@@ -402,3 +402,5 @@ by the maintainer with the table of apps and windows. What changes from sections
    looping sounds are on Ctrl+U (the maintainer, 2027-01-01; `pieces.md`, "Windows").
 7. **The launch sequence** (FW-6.5) stays. In axHelp the line goes into the message field of its own window, with no
    hand-over to axChatCloud's (the assistant's reading of decision 8).
+8. **What holds in release 6 is in `pieces.md`**, this page's filter and sort, moves, theme and order of the keys too.
+   This page goes with the old windows (`files-of-6.json`, step 3), so nothing new is written here.
