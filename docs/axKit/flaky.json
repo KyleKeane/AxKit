@@ -20,7 +20,7 @@
       "cause": "timing",
       "evidence": "the build of 2026-12-23 on GitHub (run 51345854698): failed at its first attempt and passed at the next; its log: the first showing read with ActiveWindow False and FocusInField False, 'WM_ACTIVATE inactive while shown' before the read, 700 ms after the hotkey",
       "mend": "the showing is read at the thread's first idle moment after the hotkey was handled, never a fixed time after it",
-      "item": "mended e04e52a4"
+      "item": "The hotkey window test that fails now and then on GitHub: its mend of December did not hold"
     },
     {
       "test": "AxKit.Tests.NavigatorAddressTests.The_address_keys_show_over_the_list_while_the_field_is_typed_in_and_take_no_focus",

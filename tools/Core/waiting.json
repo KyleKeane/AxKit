@@ -1348,23 +1348,15 @@
         "decision D-1113",
         "decision D-1117"
       ] },
-    { "law": "gaps-same", "item": "every decision is linked to the place",
-      "reason": "The decisions of 2027-01-02 are about what is not built yet, so the chain has 38 more that no place holds; process.json says so beside the number.",
-      "ids": [
-        "gap decision"
-      ] },
-    { "law": "lock-same", "item": "every decision is linked to the place",
-      "reason": "Links of decisions lead to the measurements and to the moments of a change, so the judge knows both: a new kind measurement, a second name for a moment, and both as ends of a link in the two laws on decisions.",
-      "ids": [
-        "kind decision",
-        "kind moment",
-        "law decision-held",
-        "law decision-open"
-      ] },
     { "law": "one-piece", "item": "every decision is linked to the place",
       "reason": "The decision is about the plan, which no law of the core reads; it is linked once the plan stands under the same laws.",
       "ids": [
         "decision D-1074"
+      ] },
+    { "law": "gaps-same", "item": "every decision is linked to the place",
+      "reason": "The decisions of 2027-01-02 are about what is not built yet, so the chain has 40 more that no place holds, two of them on the table of allowed paths; process.json says so beside the number.",
+      "ids": [
+        "gap decision"
       ] }
   ]
 }

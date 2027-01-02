@@ -228,8 +228,8 @@ that are just like commands").
    what enforces it, or the word "unheld".
 2. **The approved tables as rows in C#**, which code must use ("The contract tables", below), apps and windows first,
    since every other table names one. With them what was found missing (the assistant's): columns of apps, files and
-   keys; the reasons of a refusal and the kinds of alert; the kinds of value. There is no tenth table: what else is found
-   becomes a column or a short list of one of the nine.
+   keys; the reasons of a refusal and the kinds of alert; the kinds of value. What else is found becomes
+   a column of a table or a table of its own; the list of the tables is the folder itself, and the judge counts it.
 3. **The pieces as rows**, a closed list in three layers: primitives, components, windows; and with them the words of the
    pieces and the words every app shares.
 4. **The commands and the screens as rows**, those of axRead and axList first. Those of the other thirteen apps of 6 are
@@ -271,7 +271,7 @@ No code of an app or a piece is built, and no pass with NVDA is made, before thi
    its line in the ledger of the dissection says where each of its statements went, or why it was dropped. Git is the
    archive.
 7. **The clean commit**, with the tag `clean-point`: the canon, the principles with their checks and the tools that work,
-   and under `src` the contract tables alone. It is where the building starts, and what the boilerplate is made from.
+   with the contract tables in `spec`, and no app yet. It is where the building starts, and what the boilerplate is made from.
 
 A file of agreements is written by its tool alone, never by a direct edit: the guard refuses one (row G18, the register
 first, each of the others once its tool is ready).

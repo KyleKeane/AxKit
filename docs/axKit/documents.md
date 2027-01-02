@@ -24,6 +24,10 @@ session, builder, writer and reader works from these, and never from memory or a
 5. `spec/all-apps.md`: what holds in every app and is no rule, piece or row of a table.
 6. `SPEC.md` of the bundle, where it says "decided, not built", and `framework.md`.
 7. `plan.md`, "The seven steps": the order of the work.
+8. `spec/decisions.json`, the register: who decided what, when and why, with a link to the place that holds it. It is read by
+   `tools\decisions.ps1`. A later approved decision wins over an older page, and the page is then brought to it.
+9. `rules.json`, `security.json` and `process.json`: the rules, the security rules and the practices, with what holds each.
+10. `map.json`: the place of everything.
 
 How they are read:
 
