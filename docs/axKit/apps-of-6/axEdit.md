@@ -52,7 +52,8 @@ These are the maintainer's of 2026-12-31, where a line does not say otherwise.
 
 - **In every file**: Ctrl+Enter adds another of what the caret is in, and Ctrl+S alone saves. A key whose kind the file has
   none of says so in a few words, and the caret stays. Ctrl+G goes to a line (the maintainer, 2027-01-01), and
-  Ctrl+Shift+G says the line number (the assistant's).
+  Ctrl+Shift+G says the line number (the assistant's). A setting, here alone and off at first, says it while the user moves
+  with the arrows (the maintainer, 2027-01-01).
 - **In Markdown**: Ctrl+H the next heading, Ctrl+1 to Ctrl+6 the next at that depth, Ctrl+K a link and nothing else, Ctrl+P
   a paragraph and nothing else. Alt+Shift+Right and Left move the whole section the caret is in a level deeper or
   shallower; one heading line's own level is in the Format menu.

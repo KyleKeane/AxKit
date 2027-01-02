@@ -23,6 +23,8 @@ without a name is the maintainer's decision of 2027-01-01; any other says whose 
   first. The arrows move through them while the focus stays in the field. Enter opens the program, and Ctrl+Shift+Enter
   opens it as administrator. F8 says what a program is and where its file is, F5 reads the list of programs again, and
   Escape goes back to where the user was. axKit's apps are in the same list and say so.
+- **An app of axKit as administrator**, which today's axOpen refuses, opens after a grave alert each time. It says that
+  everything the app starts gets the same rights (bundle AX-11.20).
 - **Show in axFile** is Ctrl+E, as in axList and axSettings. Ctrl+O has no use here any more.
 - **Two programs with the same name**: the row says the name, then the folder, only when two are alike. Any other row is the
   name alone, but that an app of axKit says it is one.
@@ -52,9 +54,11 @@ without a name is the maintainer's decision of 2027-01-01; any other says whose 
 - **Nothing new is made here**: no row among the existing things makes one, and Ctrl+N says so. axOpen opens the app, and the
   user goes on there; or a workflow does it, as for a new conversation.
 - **Shift+Enter passes the selected text on** where the thing can take it: a list takes it as an item, a conversation as a
-  quote, a workflow as the word it asks for. On a program, a bookmark or an open window it does nothing and says so (the
-  assistant's form). Ctrl+C only copies. Text selected in a window of a protected app is read only after a question that
-  starts on No.
+  quote, a workflow as its variable for the selected text. On a program, a bookmark or an open window it does nothing and
+  says so (the assistant's form). Ctrl+C only copies. Text selected in a window of a protected app is read only after a
+  question that starts on No.
+- **On a workflow** Enter and Shift+Enter do as in axWorkflow's own search, in all four cases (`axWorkflow.md`): on a
+  workflow that uses the selected text while something is selected, Enter runs nothing and names Shift+Enter.
 - **Each place is the window of its own app**, Open windows axOpen's, in a process of its own, shown where the last one was
   (the assistant's, told to the maintainer): axOpen never holds a title of a conversation, since axAI is a protected app and axOpen is not. That the
   change is quick, and that NVDA reads nothing extra, is tried on the bench first.
@@ -71,9 +75,3 @@ All three:
 1. Open any program from anywhere.
 2. Go to another app of axKit.
 3. Show where a program is on the disk.
-
-## Not settled
-
-- Whether an encrypted list's name can be known without the password. Until it is, such a list stays out.
-- Whether a search of the containers alone, such as the AIs without their conversations, is of use. The maintainer could
-  not tell.

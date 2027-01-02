@@ -4,6 +4,7 @@ namespace AxKit.Core.Contracts;
 /// One kind of event, in full. <paramref name="Moves"/>: the event is that the user's place moved, by their own key.
 /// <paramref name="ByItself"/>: it may come with no key of the user's just before it; such a kind never moves them.
 /// <paramref name="List"/>: whether it is kept in the window's list of notifications.
+/// Its sound plays at every one, in a window behind another too (the maintainer, 2027-01-01).
 /// </summary>
 public sealed record EventRow(
     EventId Id,

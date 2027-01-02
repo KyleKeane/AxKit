@@ -151,6 +151,40 @@ public sealed class EventTableTests
         Assert.Null(EventTable.Of(EventId.QuestionOpened).EndsWith);
     }
 
+    /// <summary>The maintainer, 2027-01-01: a hidden window is silent, and axInbox tells of its questions, its failures and that it is done.</summary>
+    [Fact]
+    public void Of_a_hidden_window_axInbox_tells_these_kinds_and_no_other()
+    {
+        var told = EventTable.Rows.Where(row => EventTable.PassedOnWhenHidden(row.Id)).ToList();
+        Assert.Equal([EventId.Done, EventId.Failed, EventId.TurnDone, EventId.ProgramAsks, EventId.AiAsksToRun], told.Select(row => row.Id));
+
+        // Each may come with no key of the user's: nobody presses one in a hidden window.
+        Assert.All(told, row => Assert.True(row.ByItself));
+    }
+
+    /// <summary>The maintainer, 2027-01-01: of a window behind another every question and every message has its sound, every time; nothing in the row of a kind says otherwise.</summary>
+    [Fact]
+    public void Every_question_and_every_message_of_a_window_behind_has_its_sound()
+    {
+        Assert.Empty(Silent(EventTable.Rows));
+        Assert.Equal([EventId.AiRan], Silent(Planted(EventId.AiRan, row => row with { Sound = Sound.None })));
+        Assert.DoesNotContain("once", EventTable.Page(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>What asks the user, and what a program did, with no sound.</summary>
+    private static List<EventId> Silent(IEnumerable<EventRow> rows) =>
+        [.. rows.Where(row => row.ByItself && (row.Queue is InQueue.Waits or InQueue.WaitsIfItArrived || row.Id == EventId.AiRan) && row.Sound == Sound.None).Select(row => row.Id)];
+
+    /// <summary>The maintainer, 2027-01-01: an unchecked box is a refusal and sounds as one; the trill, which a program's question once had, is no sound of these.</summary>
+    [Fact]
+    public void A_refusal_has_the_refused_sound_and_not_that_of_a_question()
+    {
+        Assert.Equal(EventId.Refused, PieceWords.Of(PieceWordId.DialogBoxNotChecked).SaidWith);
+        Assert.Equal([PieceWordId.DialogBoxNotChecked], PieceWords.Rows.Where(row => row.SaidWith is not null).Select(row => row.Id));
+        Assert.Equal(Sound.Edge, EventTable.Of(EventId.Refused).Sound);
+        Assert.DoesNotContain(EventTable.Of(EventId.Refused).Sound, EventTable.Rows.Where(row => row.Group == EventGroup.Asks).Select(row => row.Sound));
+    }
+
     [Fact]
     public void The_list_of_a_protected_app_never_has_the_words_that_were_announced()
     {

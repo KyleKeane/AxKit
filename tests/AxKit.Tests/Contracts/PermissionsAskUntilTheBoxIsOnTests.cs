@@ -35,13 +35,14 @@ public sealed class PermissionsAskUntilTheBoxIsOnTests
         (PermissionId.Send, Act.WriteAnotherFile),
         (PermissionId.Run, Act.SendTextToTheWindowsProgram),
         (PermissionId.Run, Act.StartAProgram),
-        (PermissionId.Run, Act.OpenAnAddress),
     ];
 
     /// <summary>Asked, whatever is on.</summary>
     private static readonly (PermissionId Row, Act Act)[] AlwaysAsked =
     [
         (PermissionId.Send, Act.OpenAnApp),
+        (PermissionId.Run, Act.OpenAnAddress),
+        (PermissionId.AiOwnTool, Act.UseItsProgramsTool),
         (PermissionId.Setting, Act.ChangeASetting),
         (PermissionId.Grave, Act.DeleteForGood),
         (PermissionId.Grave, Act.EndAProgram),
@@ -53,11 +54,12 @@ public sealed class PermissionsAskUntilTheBoxIsOnTests
         (PermissionId.HelpReadsDatabase, Act.ReadAnUnlockedDatabase),
         (PermissionId.HelpSetting, Act.ChangeASetting),
         (PermissionId.HelpStartWithWindows, Act.ChangeStartWithWindows),
-        (PermissionId.FlowOwnWindows, Act.ActInItsOwnWindows),
         (PermissionId.FlowOpenWindows, Act.ActInTheUsersWindow),
         (PermissionId.FlowEndsReader, Act.EndTheScreenReaderOrAxKit),
+        (PermissionId.FlowEndsReader, Act.DeleteForGood),
         (PermissionId.FlowLateTarget, Act.ActOnALateTarget),
-        (PermissionId.FlowCommand, Act.RunACommandLine),
+        (PermissionId.FlowCommand, Act.RunALineThatNeverChanges),
+        (PermissionId.FlowFilledIn, Act.RunALineThatCanChange),
         (PermissionId.ServerStart, Act.StartAServer),
     ];
 

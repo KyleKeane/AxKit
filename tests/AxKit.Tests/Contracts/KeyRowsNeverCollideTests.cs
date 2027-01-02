@@ -242,6 +242,26 @@ public sealed class KeyRowsNeverCollideTests
         Assert.DoesNotContain(Chord.Alt(KeyName.F4), TakenKeys.KeptFree);
     }
 
+    /// <summary>The maintainer, 2027-01-01: Alt with a number or a symbol has no use anywhere, and is kept for a later word of theirs.</summary>
+    [Fact]
+    public void Alt_with_a_number_or_a_symbol_is_kept_free()
+    {
+        var row = KeyTable.Of(KeyId.Find);
+        KeyName[] kept =
+        [
+            .. Enum.GetValues<KeyName>().Where(key => key is >= KeyName.Digit0 and <= KeyName.Digit9), KeyName.Plus, KeyName.Minus, KeyName.Comma, KeyName.Period,
+            KeyName.Slash, KeyName.Semicolon, KeyName.Apostrophe, KeyName.LeftBracket, KeyName.RightBracket, KeyName.Backslash,
+        ];
+        Assert.Equal(20, kept.Length);
+        Assert.All(kept, key =>
+        {
+            Assert.Single(TakenProblems([row with { Chords = [Chord.Alt(key)] }]));
+            Assert.Single(TakenProblems([row with { Chords = [Chord.AltShift(key)] }]));
+            Assert.False(TakenKeys.IsKeptFree(Chord.Control(key)));
+        });
+        Assert.False(TakenKeys.IsKeptFree(Chord.Alt(KeyName.Up)));
+    }
+
     /// <summary>The Windows key cannot be written as a chord at all (<see cref="HeldKeys"/>).</summary>
     [Fact]
     public void A_key_of_any_program_has_Control_and_Shift_and_opens_one_window()
@@ -295,7 +315,7 @@ public sealed class KeyRowsNeverCollideTests
 
     private static List<string> TakenProblems(IEnumerable<KeyRow> rows) =>
         [.. rows.SelectMany(row => row.Chords
-            .Where(chord => TakenKeys.By(chord) is not null || TakenKeys.KeptFree.Contains(chord))
+            .Where(chord => TakenKeys.By(chord) is not null || TakenKeys.IsKeptFree(chord))
             .Select(chord => $"{row.Id}: {chord}"))];
 
     private static List<KeyId> GlobalProblems(IEnumerable<KeyRow> rows) =>

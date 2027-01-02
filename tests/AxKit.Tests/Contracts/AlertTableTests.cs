@@ -37,7 +37,7 @@ public sealed class AlertTableTests
                 problems.Add($"{row.Id} is grave and offers a lasting yes");
             }
 
-            if (row.Id is AlertKind.EveryTime or AlertKind.TurnOnAsk && row.WidestYes != WidestYes.Once)
+            if (row.Id is AlertKind.EveryTime or AlertKind.Confirm && row.WidestYes != WidestYes.Once)
             {
                 problems.Add($"{row.Id} is asked every time and offers a yes that lasts");
             }
@@ -69,17 +69,111 @@ public sealed class AlertTableTests
         Assert.NotEmpty(Problems(Planted(AlertKind.Request, row => row with { StartsOn = FirstAnswer.Allow })));
         Assert.NotEmpty(Problems(Planted(AlertKind.Confirm, row => row with { Gesture = Gesture.TwoEnters, StartsOn = FirstAnswer.Refusal })));
         Assert.NotEmpty(Problems(Planted(AlertKind.EveryTime, row => row with { WidestYes = WidestYes.Always })));
-        Assert.NotEmpty(Problems(Planted(AlertKind.TurnOnAsk, row => row with { WidestYes = WidestYes.Session })));
+        Assert.NotEmpty(Problems(Planted(AlertKind.Confirm, row => row with { WidestYes = WidestYes.Session })));
+        Assert.NotEmpty(Problems(Planted(AlertKind.TurnOnAsk, row => row with { WidestYes = WidestYes.Always })));
         Assert.NotEmpty(Problems(Planted(AlertKind.Command, row => row with { Raises = EventId.Done })));
     }
 
     [Fact]
-    public void The_two_widest_yeses_take_the_grave_gesture()
+    public void These_four_ordinary_questions_have_answers_that_take_the_grave_gesture()
     {
-        Assert.Equal(GraveAnswer.Always, AlertTable.Of(AlertKind.AiTool).GraveAnswer);
         Assert.Equal(GraveAnswer.EveryLaterSend, AlertTable.Of(AlertKind.Request).GraveAnswer);
-        Assert.Equal(2, AlertTable.Rows.Count(row => row.GraveAnswer != GraveAnswer.None));
+        Assert.Equal(
+            [AlertKind.AiTool, AlertKind.OwnQuestion, AlertKind.Run],
+            AlertTable.Rows.Where(row => row.GraveAnswer == GraveAnswer.Always).Select(row => row.Id));
+        Assert.Equal(4, AlertTable.Rows.Count(row => row.GraveAnswer != GraveAnswer.None));
     }
+
+    /// <summary>The maintainer, 2027-01-01: every yes to a text sent into the user's axAI or axTerminal that outlasts that one text.</summary>
+    [Fact]
+    public void A_text_sent_to_a_windows_program_is_let_through_longer_than_once_by_the_grave_gesture_alone()
+    {
+        RequestAnswer[] wider = [RequestAnswer.AllowForTheSession, RequestAnswer.AllowForATime];
+        Assert.Equal([PermissionId.Run], PermissionTable.Rows.Where(row => row.Asks.Contains(Act.SendTextToTheWindowsProgram)).Select(row => row.Id));
+        Assert.Equal(wider, GraveOnes(AlertTable.Rows, PermissionId.Run, Act.SendTextToTheWindowsProgram));
+
+        // The start of a program, asked under the same row, stays ordinary.
+        Assert.Empty(GraveOnes(AlertTable.Rows, PermissionId.Run, Act.StartAProgram));
+        Assert.Empty(GraveOnes(Planted(AlertKind.Request, row => row with { GraveAnswer = GraveAnswer.None }), PermissionId.Run, Act.SendTextToTheWindowsProgram));
+    }
+
+    /// <summary>
+    /// "Always" takes the grave gesture wherever a request offers it (the maintainer, 2026-12-31 and 2027-01-01): for a tool of an AI,
+    /// axAI's own yes among them, and for one exact command line of a workflow. The start of a server, for its exact
+    /// line, is the one that does not: what is grave is a closed list, and it is not on it.
+    /// </summary>
+    [Fact]
+    public void Always_is_ordinary_only_for_the_start_of_a_server()
+    {
+        Assert.Equal([PermissionId.ServerStart], OrdinaryAlways(AlertTable.Rows));
+        Assert.Equal([RequestAnswer.AllowAlways], GraveOnes(AlertTable.Rows, PermissionId.AiOwnTool, Act.UseItsProgramsTool));
+        Assert.Equal([RequestAnswer.AllowAlways], GraveOnes(AlertTable.Rows, PermissionId.FlowCommand, Act.RunALineThatNeverChanges));
+
+        Assert.Contains(PermissionId.AiOwnTool, OrdinaryAlways(Planted(AlertKind.OwnQuestion, row => row with { GraveAnswer = GraveAnswer.None })));
+        Assert.Contains(PermissionId.FlowCommand, OrdinaryAlways(Planted(AlertKind.Run, row => row with { GraveAnswer = GraveAnswer.None })));
+    }
+
+    /// <summary>The answers of a permission's question that the grave gesture alone gives, under the alerts it is asked with.</summary>
+    private static List<RequestAnswer> GraveOnes(IReadOnlyList<AlertRow> alerts, PermissionId id, Act act) =>
+        [.. PermissionTable.AnswersTo(PermissionTable.Of(id), act).Where(answer =>
+            PermissionTable.Of(id).Alerts.All(kind => AlertTable.IsGrave(alerts.Single(alert => alert.Id == kind), act, answer)))];
+
+    private static List<PermissionId> OrdinaryAlways(IReadOnlyList<AlertRow> alerts) =>
+        [.. PermissionTable.Rows.Where(row => row.Asks.Any(act => PermissionTable.AnswersTo(row, act).Contains(RequestAnswer.AllowAlways)
+            && !GraveOnes(alerts, row.Id, act).Contains(RequestAnswer.AllowAlways))).Select(row => row.Id)];
+
+    /// <summary>The answers of a question are made from its permission (<see cref="PermissionTable.AnswersTo"/>), and never wider than its kind.</summary>
+    [Fact]
+    public void No_permission_is_asked_with_a_wider_yes_than_its_alert_has()
+    {
+        Assert.Empty(Wider(PermissionTable.Rows));
+
+        Assert.Equal([PermissionId.Read], Wider([PermissionTable.Of(PermissionId.Read) with { Answer = [YesLasts.Once, YesLasts.UntilTakenBack] }]));
+        Assert.Equal([PermissionId.Report], Wider([PermissionTable.Of(PermissionId.Report) with { Alerts = [AlertKind.Clipboard], EachTime = [], Answer = [YesLasts.Once, YesLasts.Time] }]));
+    }
+
+    /// <summary>
+    /// The maintainer, 2027-01-01: where a grave alert gives a yes for the session it gives the usual times too, read on
+    /// every row that is asked with such a kind; every other grave alert gives allow once alone.
+    /// </summary>
+    [Fact]
+    public void A_grave_alert_with_a_yes_for_the_session_has_the_usual_times_too()
+    {
+        Assert.Equal([AlertKind.Grave, AlertKind.TurnOnAsk], AlertTable.Rows.Where(row => row.Gesture == Gesture.Grave && row.WidestYes == WidestYes.Session).Select(row => row.Id));
+        Assert.Equal([PermissionId.HelpAsksForAsk], GraveForTheSession(PermissionTable.Rows).Select(row => row.Id));
+        Assert.Empty(NotTheGraveAnswers(PermissionTable.Rows));
+
+        var help = PermissionTable.Of(PermissionId.HelpAsksForAsk);
+        Assert.Single(NotTheGraveAnswers([help with { Answer = [YesLasts.Once, YesLasts.Session] }]));
+        Assert.Single(NotTheGraveAnswers([help with { EachTime = help.Asks }]));
+        Assert.Single(NotTheGraveAnswers([PermissionTable.Of(PermissionId.FlowEndsReader) with { EachTime = [], Answer = help.Answer }]));
+    }
+
+    private static IEnumerable<PermissionRow> GraveForTheSession(IEnumerable<PermissionRow> rows) =>
+        rows.Where(row => row.Alerts.Any(kind => AlertTable.Of(kind) is { Gesture: Gesture.Grave, WidestYes: WidestYes.Session }));
+
+    /// <summary>The rows asked with a grave alert whose answers are not those its kind gives.</summary>
+    private static List<PermissionId> NotTheGraveAnswers(IReadOnlyList<PermissionRow> rows)
+    {
+        RequestAnswer[] once = [RequestAnswer.DenyOnce, RequestAnswer.DenyForTheSession, RequestAnswer.AllowOnce];
+        var forTheSession = GraveForTheSession(rows).ToList();
+        return
+        [
+            .. rows.Where(row => row.Alerts.Any(kind => AlertTable.Of(kind).Gesture == Gesture.Grave) && row.Asks.Any(act =>
+                !PermissionTable.AnswersTo(row, act).SequenceEqual(
+                    forTheSession.Contains(row) ? [.. once, RequestAnswer.AllowForTheSession, RequestAnswer.AllowForATime] : once)))
+                .Select(row => row.Id),
+        ];
+    }
+
+    private static List<PermissionId> Wider(IEnumerable<PermissionRow> rows) =>
+        [.. rows.Where(row => row.Alerts.Any(kind => AlertTable.Of(kind).WidestYes is var widest && row.Asks.Any(act =>
+            PermissionTable.AnswersTo(row, act).Any(answer => answer switch
+            {
+                RequestAnswer.AllowForTheSession or RequestAnswer.AllowForATime => widest == WidestYes.Once,
+                RequestAnswer.AllowAlways => widest is WidestYes.Once or WidestYes.Session,
+                _ => false,
+            })))).Select(row => row.Id)];
 
     /// <summary>What is not decided is exactly this; a cell leaves the list with the maintainer's yes, and none joins it unseen.</summary>
     [Fact]

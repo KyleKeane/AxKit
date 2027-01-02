@@ -20,8 +20,8 @@ day. "(As today's axFile does)" marks what stays as it is, written out here. The
 
 ## The window
 
-- **Its parts**: the address field above and the folder list, both always there. Ctrl+Tab goes between them. Alt+D and
-  Ctrl+O go to the field.
+- **Its parts**: the address field above and the folder list, both always there. Tab and Shift+Tab go between them.
+  Alt+D and Ctrl+O go to the field.
 - **Start in** stays: an option says whether the window opens in the list or in the address field, the list at first (as
   today's axFile does).
 - **The address field**: Enter on a folder's full path does as Enter on that folder in the list: it goes in, on the first
@@ -48,12 +48,15 @@ day. "(As today's axFile does)" marks what stays as it is, written out here. The
   removes appears without F5, the row the user is on is kept, and one short line says it, such as "Folder changed, 2 new".
   The line never cuts off the screen reader and names no file. Only names that come, go or change count, in that folder
   alone. A window that is not in front reads the folder again, silently, as the user comes back (as today's axFile does).
+- **Two waits of one second stay**, the named exceptions to the rule that no hidden time decides what is heard: a file
+  operation that takes longer says that it is still working, "Please wait", and the counting of a folder's size that takes
+  longer says so and offers Cancel.
 - **What a row says** is one setting for all of axFile: names with commas, from name, state, kind, size and date, at first
   "name, state, kind". The name always comes first.
 - **Ctrl+M** moves the entry, or the selected ones, to a folder chosen in a folder picker: the key means Move in every list
   whose rows can be moved. Ctrl+X and Ctrl+V stay.
 - **Context** keeps its two axKit submenus, Open with axKit apps and Open with axKit access layers (the maintainer,
-  2026-11-23 and 2026-12-24), and has Send to (the maintainer, 2026-12-24). The submenus hold one line for each app of
+  2026-11-23 and 2026-12-24, and again 2027-01-01), and has Send to (the maintainer, 2026-12-24). The submenus hold one line for each app of
   axKit that opens a path: the apps that stand alone in the first, the access layers in the second (as today's axFile
   does).
 - **A database** of axKit, plain or encrypted, is one file in the list. Enter on it opens the app its extension belongs to (the
@@ -73,7 +76,8 @@ day. "(As today's axFile does)" marks what stays as it is, written out here. The
 
 ## Deleting
 
-- **Delete** no longer asks where the Recycle Bin takes the entry; Ctrl+Z brings it back (bundle AX-8.20).
+- **Delete** no longer asks where the Recycle Bin takes the entry; Ctrl+Z brings it back, with no
+  limit of steps (bundle AX-8.20).
 - **It asks, starting on No**, where the entry would be deleted for good or may be. There are three such cases, and the
   question names which: the drive has no Recycle Bin, the entry is too large for it, or it is not known whether the bin
   takes it (as today's axFile does).
@@ -107,7 +111,3 @@ All ten:
 8. Open files in a program of your own.
 9. Copy files to a stick and take it out.
 10. Read a file, then change it.
-
-## Not settled
-
-- Whether an audiobook goes on where it stopped, with a place kept for each file.

@@ -52,6 +52,9 @@ public enum PieceWordId
     /// <summary>Something is missing in a form.</summary>
     DialogMissing,
 
+    /// <summary>The confirming answer does nothing yet: the box that has to be checked first is not.</summary>
+    DialogBoxNotChecked,
+
     /// <summary>Long work was cancelled.</summary>
     DialogCancelled,
 
@@ -61,8 +64,18 @@ public enum PieceWordId
     /// <summary>After a question one very short hint says the keys that answer it.</summary>
     DialogKeysHint,
 
-    /// <summary>The one short line of what arrived, and the key that opens it.</summary>
+    /// <summary>
+    /// The one short line of what arrived: the user's own word (<see cref="SettingId.QuestionWord"/>, gone with its stop
+    /// where the user emptied it), the kind, who asks, and the key that opens it. How it reads where nobody asks, as of a
+    /// failure, is not decided.
+    /// </summary>
     QueueArrived,
+
+    /// <summary>
+    /// The same of a hidden window, said by axInbox: the app and the kind, never a word of the window's. Which kinds:
+    /// <see cref="EventTable.PassedOnWhenHidden"/>.
+    /// </summary>
+    QueueArrivedHidden,
 
     /// <summary>Nothing waits, and the key of the list of notifications.</summary>
     QueueNothingWaits,
@@ -104,8 +117,10 @@ public enum PieceWordId
 /// names all that is filled in. One that is not in the text is said after it; how the two are joined is not decided.
 /// The hole "key" is filled from <see cref="KeyTable"/>, so that a key the user changed is said as changed.
 /// <paramref name="BareWhereProtected"/>: in a window of a protected app the text is said alone, and no hole is filled.
+/// <paramref name="SaidWith"/>: the event the words are of, whose sound is heard with them; null where the page names none.
 /// </summary>
-public sealed record PieceWordRow(PieceWordId Id, PieceId Piece, string? Text, IReadOnlyList<string> Holes, bool BareWhereProtected = false);
+public sealed record PieceWordRow(
+    PieceWordId Id, PieceId Piece, string? Text, IReadOnlyList<string> Holes, bool BareWhereProtected = false, EventId? SaidWith = null);
 
 /// <summary>
 /// The fixed words of the pieces (src/AxKit.Core/notes/contracts.md), each once. The words every app shares and an app's
@@ -138,10 +153,12 @@ public static class PieceWords
         new(PieceWordId.ScreenKeysToProgram, PieceId.TerminalScreen, "Keys to {program}", ["program"]),
         new(PieceWordId.ScreenOtherPlaces, PieceId.TerminalScreen, null, []),
         new(PieceWordId.DialogMissing, PieceId.Dialog, null, []),
-        new(PieceWordId.DialogCancelled, PieceId.Dialog, null, []),
+        new(PieceWordId.DialogBoxNotChecked, PieceId.Dialog, null, [], SaidWith: EventId.Refused),
+        new(PieceWordId.DialogCancelled,PieceId.Dialog, null, []),
         new(PieceWordId.DialogAnswerCharged, PieceId.Dialog, "Enter again answers:", ["answer"]),
         new(PieceWordId.DialogKeysHint, PieceId.Dialog, null, ["key"]),
-        new(PieceWordId.QueueArrived, PieceId.Queue, null, ["what", "key"]),
+        new(PieceWordId.QueueArrived, PieceId.Queue, "{word}. {kind} from {who}. {key}.", ["word", "kind", "who", "key"]),
+        new(PieceWordId.QueueArrivedHidden, PieceId.Queue, null, ["app", "kind"]),
         new(PieceWordId.QueueNothingWaits, PieceId.Queue, "Nothing waits. {key} opens the past notifications", ["key"]),
         new(PieceWordId.QueueHeldUp, PieceId.Queue, null, ["what", "key"]),
         new(PieceWordId.QueueLeft, PieceId.Queue, null, []),
@@ -162,7 +179,7 @@ public static class PieceWords
     /// <summary>The table as a page of Markdown.</summary>
     public static string Page() => TablePage.Of(
         "The fixed words of the pieces of release 6",
-        ["Words", "Piece", "Text", "Filled in", "Bare in a protected app"],
+        ["Words", "Piece", "Text", "Filled in", "Bare in a protected app", "Said with"],
         Rows.Select(row => (IReadOnlyList<string>)
         [
             TablePage.Words(row.Id),
@@ -170,5 +187,6 @@ public static class PieceWords
             row.Text ?? "not decided",
             row.Holes.Count == 0 ? "-" : string.Join(", ", row.Holes),
             row.BareWhereProtected ? "yes" : "no",
+            row.SaidWith is { } said ? TablePage.Words(said) : "-",
         ]));
 }

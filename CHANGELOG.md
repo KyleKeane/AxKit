@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: the specification of release 6 says what each step of a workflow asks, which answers a permission request offers, which keys move through a window, and how a hidden window is heard through axInbox.
 - For developers: the specification of release 6 says that every question takes Enter twice, or Shift+Enter once, and holds the other answers of 1 January 2027.
 - For developers: what was decided for each app of release 6 stands in one page for each app, in docs/axKit/apps-of-6.
 - axKit: for developers: the keys, settings, files and connections of release 6 follow the maintainer's walks, and a workflow that an AI starts has a switch of its own, apart from the user's own runs; nothing changes in today's apps.

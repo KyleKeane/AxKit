@@ -9,7 +9,8 @@ through in words on both days, and is heard once more on the bench before the bu
 ## What it is
 
 - **Takes the place of** today's axRead. Taking the text out of a file as Markdown, a PDF's text included, is the first work
-  of release 7 and no part of 6 (the maintainer, 2026-12-25).
+  of release 7 and no part of 6 (the maintainer, 2026-12-25). Word documents, slides and OpenDocument texts go to release 7
+  with it (the maintainer, 2027-01-01).
 - **Local or connected** (rule 1): local. A picture's text is read by Windows' own reader, on this computer. The update and
   report requests are axNetwork's.
 - **Protected or ordinary** (rule 11): ordinary.
@@ -60,6 +61,7 @@ separator.
 
 ## What goes
 
+- The text of Word documents, slides, OpenDocument texts and PDFs, until release 7 (the maintainer, 2027-01-01).
 - New window: Ctrl+F1, then R, opens another one.
 - The Markdown resources of the Help menu, which are axEdit's.
 - Keyboard shortcuts, which goes from every app (bundle AX-9.1).
@@ -74,9 +76,3 @@ All six (the maintainer, 2027-01-01):
 4. Practise jumping and finding in the user guide.
 5. Keep something you read on the screen as a task. It comes once axList stands.
 6. Your first ten minutes with axKit. It is for every app, and written here first.
-
-## Not settled
-
-- Where in its sentence F9 says that the file changed.
-- Whether Ctrl+F1, then R, opens one more window: `src/AxKit.Core/Contracts/AppTable.cs` says that a second start brings the
-  window that is there to the front.

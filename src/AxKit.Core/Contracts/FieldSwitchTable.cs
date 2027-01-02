@@ -14,12 +14,6 @@ public enum FieldSwitch
 
     /// <summary>Put into the program the user came from.</summary>
     PutIntoAnotherProgram,
-
-    /// <summary>Read by an AI or any other program.</summary>
-    ReadByAiAndPrograms,
-
-    /// <summary>Shown in the picture axHelp takes.</summary>
-    ShownInAPicture,
 }
 
 /// <summary>What kind a field of an entry is: what its switches start on, which of them are locked, and whether its database is encrypted.</summary>
@@ -56,17 +50,17 @@ public sealed record FieldSwitchRow(FieldKind Id, IReadOnlyList<SwitchAt> First,
 public sealed record KindChange(bool EmptiesTheValue, IReadOnlyList<SwitchAt> Switches);
 
 /// <summary>
-/// The switches of a field in axVault (src/AxKit.Core/notes/contracts.md). They are kept in the database. No switch opens
-/// axVault to a program or to its picture: it is protected, and what is on there counts in no row of
-/// <see cref="PermissionTable"/>. A row changes only at the maintainer's yes.
+/// The switches of a field in axVault (src/AxKit.Core/notes/contracts.md). They are kept in the database. There
+/// is none for an AI, a program or a picture (the maintainer, 2027-01-01): axVault is protected, closed to every program
+/// for good and left out of every picture of the screen. A row changes only at the maintainer's yes.
 /// </summary>
 public static class FieldSwitchTable
 {
     public static readonly IReadOnlyList<FieldSwitchRow> Rows =
     [
-        new(FieldKind.Password, [SwitchAt.LockedOff, SwitchAt.LockedOff, SwitchAt.Off, SwitchAt.On, SwitchAt.LockedOff, SwitchAt.Off], Encrypts: true),
-        new(FieldKind.UserName, [SwitchAt.On, SwitchAt.On, SwitchAt.On, SwitchAt.On, SwitchAt.Off, SwitchAt.Off], Encrypts: true),
-        new(FieldKind.Template, [SwitchAt.On, SwitchAt.On, SwitchAt.On, SwitchAt.On, SwitchAt.Off, SwitchAt.Off], Encrypts: false),
+        new(FieldKind.Password, [SwitchAt.LockedOff, SwitchAt.LockedOff, SwitchAt.Off, SwitchAt.On], Encrypts: true),
+        new(FieldKind.UserName, [SwitchAt.On, SwitchAt.On, SwitchAt.On, SwitchAt.On], Encrypts: true),
+        new(FieldKind.Template, [SwitchAt.On, SwitchAt.On, SwitchAt.On, SwitchAt.On], Encrypts: false),
     ];
 
     /// <summary>The row of a kind of field.</summary>

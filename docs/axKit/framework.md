@@ -90,7 +90,7 @@ today; what the window types become is "Decided on 2026-12-31, not built", at th
 - FW-4.2 **The type's, not each app's** (`ConsoleForm.Field.cs`, `ConsoleForm.Options.cs`, `ConsoleForm.Session.cs`,
   `ConsoleKeys`), since both console apps would otherwise do it in their own files in the same way:
   Enter sends and Escape only announces in the field; Ctrl+Enter sends; a line taken into the field; the three
-  places on Alt+1, Alt+2, Alt+3; the Options of sounds; the folder's handling; the restart; the question before
+  places on Alt+1, Alt+2, Alt+3 (until release 6: section "Decided on 2026-12-31, not built", 6); the Options of sounds; the folder's handling; the restart; the question before
   closing. "When it is done", the chimes and the music are the conversation window's (FW-4.1,
   `ConversationForm.Signals.cs`). Each app's own, each for a reason, and open to the maintainer's word: the Session
   menu, the speech choice, and the consent before the first start (the window base's `HasConsent`, called by each
@@ -122,7 +122,7 @@ today; what the window types become is "Decided on 2026-12-31, not built", at th
   Startup. The count of each is in its row, as a list's count is
   in axList. Each level keeps the row one was on, as levels do.
   axProcess: `ProcessForm` derives from `ItemForm`. The window starts inside Processes, so that the common use costs
-  no key; Left goes up to "This computer, 3 lists". Tab does not go round the three. Alt+1, 2 and 3 are jumps
+  no key; Left goes up to "This computer, 3 lists". Tab does not go round the three. Alt+1, 2 and 3 (until release 6) are jumps
   straight into a list from anywhere, like axList's keys to a list (the assistant's reading of decision 1, for the
   maintainer's word and the key map's audit: what goes is the second way of changing what the list shows, and a
   jump to a level is not one). Reading off the UI thread: the app turns the type's own way into a list down with an
@@ -327,8 +327,8 @@ apps" (`.\tools\components.ps1`). No list of the apps is kept here.
 
 Each removed something an app had.
 
-1. **Views go; levels stay** (FW-4.6). axGIT's and axProcess's three contents are three rows to go into. Alt+1 to
-   Alt+3 change no views there, and Tab in axProcess does not cycle them.
+1. **Views go; levels stay** (FW-4.6). axGIT's and axProcess's three contents are three rows to go into. No key
+   changes views there, and Tab in axProcess does not cycle them.
 2. **axCalc is a conversation window.** A field with its results above it, a result taken back into the field with
    Enter on its line. No history line is removed alone with Delete; Clear history stays.
 3. **axFile's selection is never written into its history of operations.** Space and Escape undo a selection; the
@@ -396,5 +396,9 @@ by the maintainer with the table of apps and windows. What changes from sections
    opens is a conversation window (decision 8).
 5. **Every dialog with a list of answers** takes Enter twice, or Shift+Enter once, in every window; a page of settings is a
    form with check boxes and radio buttons (`pieces.md`, "The two Enters" and "The dialog"; the maintainer, 2027-01-01).
-6. **The launch sequence** (FW-6.5) stays. In axHelp the line goes into the message field of its own window, with no
+   A permission request offers the same answers everywhere (SPEC AX-11.19).
+6. **Tab and Shift+Tab alone** go between the parts of a window. The three places on Alt+1 to Alt+3 (FW-4.2, FW-4.6) and
+   Ctrl+Tab go: Alt with a number or a symbol is kept free for the maintainer. Ctrl+M is Move in every window, and the
+   looping sounds are on Ctrl+U (the maintainer, 2027-01-01; `pieces.md`, "Windows").
+7. **The launch sequence** (FW-6.5) stays. In axHelp the line goes into the message field of its own window, with no
    hand-over to axChatCloud's (the assistant's reading of decision 8).

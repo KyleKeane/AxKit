@@ -67,6 +67,10 @@ public static class KeyStateTable
         new(KeyState.LongWork, KeyState.SomethingSelected, AtOnce.FirstWins),
         new(KeyState.LongWork, KeyState.OwnWords, AtOnce.Never),
         new(KeyState.OwnWords, KeyState.SomethingSelected, AtOnce.Never),
+
+        // On one workflow at a time, which uses the selected text or does not; and on none where nothing was found.
+        new(KeyState.NothingFound, KeyState.SelectionTheWorkflowUses, AtOnce.Never),
+        new(KeyState.NothingSelectedToPass, KeyState.WorkflowTakesNoText, AtOnce.Never),
     ];
 
     /// <summary>The row of two states, whichever is named first, null where there is none.</summary>

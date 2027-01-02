@@ -43,7 +43,8 @@ immediately ... it seems important that we just do this consistently for all cho
    (this line is the assistant's).
    **The known cost**: two whole presses more, or a fresh Shift+Enter, without listening, give the answer the question
    starts on. That is a No where a program or an AI asks.
-7. **A typed letter, digit or sign moves nothing**: the refusal sound, and the question is read again. Only the arrows, the
+7. **A typed letter, digit or sign moves nothing**: the refusal sound, and the question is read again. So the question's
+   own text has no jump letters either (settled from the maintainer's answers, 2027-01-01). Only the arrows, the
    page keys, Home and End move. The same where several answers may be ticked, Space apart (the maintainer, 2027-01-01).
 8. After a question one very short hint says its keys (the maintainer, 2026-12-19). Its words name the two Enters and are
    not written yet.
@@ -245,7 +246,9 @@ One component for information, for a question and for a form. In place of what t
 5. **Escape** goes back, without a question but the one of 12. One press leaves a question and answers nothing,
    but in a grave alert (The queue, 8). What the user opened is closed and nothing is kept. What arrived stays in the queue.
 6. Closed, the user is back where they were.
-7. Something missing in a form: said, and the cursor is in that field, all the rest as it was.
+7. Something missing in a form: said, and the cursor is in that field, all the rest as it was. **A confirming answer that
+   needs a box checked first**, and it is not: the refused sound, and that the box is not checked is said; nothing else
+   happens (the maintainer, 2027-01-01).
 8. An answer can take the user's own words (Other; a No with a reason). It puts a text of several lines in the list's
    place: Ctrl+Enter sends, Escape goes back to the answers, what was typed kept.
 9. Several answers allowed: the list is a list with settings, Space turns an answer on or off, and the same two Enters send
@@ -277,8 +280,10 @@ What arrived, and what is the user's own action: **a thing arrived when a progra
 appear**, a command run through axKit Tools among them. The rest is the user's own. When in doubt, it arrived.
 
 1. What arrives never moves the user, whether they type or not. Its sound and one short line, heard once; never said again
-   by itself (a known fault). NVDA says nothing from a window that is behind another, so there the line is said as the
-   window comes to the front. **F12** goes to the first that waits, and the line ends with that key, read from the table of
+   by itself (a known fault). **The line has one order** (the maintainer, 2027-01-01): the user's own word, which may be
+   emptied, then the kind, then who asks, then the key: "Attention. Permission request from Claude. F12."
+   NVDA says nothing from a window that is behind another, so there the line is said as the
+   window comes to the front; of a hidden window axInbox tells (the event door, 5, below). **F12** goes to the first that waits, and the line ends with that key, read from the table of
    keys (the maintainer, 2027-01-01). When nothing waits F12 says "Nothing waits. Shift+F12 opens the past notifications"
    (the words are the assistant's).
 2. What an action waits for comes first, then the rest, each in the order it came.
@@ -291,7 +296,10 @@ appear**, a command run through axKit Tools among them. The rest is the user's o
 6. Escape leaves the queue and takes nothing out of it. The same one is first the next time.
 7. The next one opens under the user's keys with the cursor on an answer and nothing charged, so that no press meant for
    the one before answers it ("The two Enters", 6). It is never held shut for a time (security record SR-38).
-8. What a program or an AI asks starts on a refusal, and its caution is in its text. The grave alert keeps its own
+8. What a program or an AI asks starts on a refusal, and its caution is in its text. **The answers of a permission request
+   are the same everywhere** and written in one place, `SPEC.md` AX-11.19: the two denies, then allow once, for this
+   session, and for each of the usual times (the maintainer, 2027-01-01). A deny for the session stands in the list of
+   notifications, and the user can take it back there. The grave alert keeps its own
    gesture and its own Escape (`SPEC.md` AX-11.20): Enter and Shift+Enter alone are a step of that gesture, and Ctrl+Enter
    answers nothing.
 9. A question taken back leaves the queue, and that is said if the user is in it.
@@ -332,14 +340,21 @@ to the maintainer only by its name so far.
 8. Where a row can be deleted Ctrl+Delete deletes it; Delete deletes a letter in the field (the maintainer, 2027-01-01).
 9. Opened from another program with something selected there, it says what it brought. In every such search Shift+Enter does
    the special thing with the selected text, Ctrl+N makes something new from it, and Ctrl+C only copies, never a password;
-   where nothing fits, it says so (the maintainer, 2027-01-01; SPEC AX-8.11). What is selected in a window of a protected
+   where nothing fits, it says so (the maintainer, 2027-01-01; SPEC AX-8.11). On a workflow that uses the selected text
+   Shift+Enter with nothing selected asks for the text in a field, and Enter with something selected runs nothing, says
+   why and names Shift+Enter; on any other workflow Enter runs it and Shift+Enter says that it takes no text (the
+   maintainer, 2027-01-01; `apps-of-6/axWorkflow.md`). What is selected in a window of a protected
    app is read only after a yes, asked first and starting on No, and a password field never gives its text.
 
 ## Windows
 
 Every window, the hotkey window too: a menu bar, one part or two, a status bar; a dialog takes the place of the parts
-while it is open. Ctrl+Tab goes to the next part, and Tab does too but in an editor's text. A window come back to is where
-it was left.
+while it is open. **Tab goes to the next part and Shift+Tab to the one before, and no other key does** (the maintainer,
+2027-01-01): Ctrl+Tab has no use, and Alt with a number or a symbol is kept free for the maintainer, with no use anywhere.
+In an editor's text Tab stays a key of the text; anywhere else in a window of one part it plays the edge sound (the
+assistant's). A window come back to is where it was left.
+Ctrl+M means Move in every window, and the looping sounds of axAI and axTerminal are on Ctrl+U (the maintainer, 2027-01-01).
+In the fields of several lines of those two there is nothing to move: it is refused with the edge sound, and makes no line break.
 F12 goes to what waits, Shift+F12 opens the list of notifications, F9 says the status, F1 lists the commands. A window adds nothing inside its parts.
 
 - **Conversation** (axAI, axTerminal, axHelp): the read-only text that grows, and the field under it, where it starts. Enter
@@ -350,8 +365,8 @@ F12 goes to what waits, Shift+F12 opens the list of notifications, F9 says the s
   a file is remembered (the maintainer, 2027-01-01).
 - **Navigator** (axFile, axList, axVault, axSettings and others): a list in levels, and nothing beside it but in axFile.
   Right goes in, Left and Backspace go out, Enter opens the row, F8 reads its details as information. At the top Left
-  plays the edge sound, and where the list is the one part Ctrl+Tab does too. In axFile the address field always stands
-  above the list, a stop of its own (the maintainer, 2027-01-01): Ctrl+Tab goes between the two, Alt+D and Ctrl+O go to
+  plays the edge sound, and where the list is the one part Tab does too. In axFile the address field always stands
+  above the list, a stop of its own (the maintainer, 2027-01-01): Tab and Shift+Tab go between the two, Alt+D and Ctrl+O go to
   the field, and Enter on a full path goes into that folder, on its first item. The keys of a row and of what plays are
   heard in the list alone. Ctrl+Space stays: in the list it adds or removes the bookmark of the row, in the address field
   that of the place its text names. A list has no modes.
@@ -416,7 +431,14 @@ For: the one way to a sound and to the screen reader. The events are in `events.
 4. One key gives one sound. When the focus passes through several pieces, the last one's sound is heard, and none if the
    key made another.
 5. In a window that is not in front the words are kept, and said once it is in front and NVDA has read where the user is.
-   In a hidden window a failure is its sound and a notification of Windows: one fixed sentence, nothing of the user's.
+   Every question and every message of a window behind another has its sound, every time.
+   The window's button on the taskbar flashes, by one setting of axKit for every app, on at first. **No time decides any of
+   it**; what stays by time is named: axFile's two waits of one second (`docs/axKit/apps-of-6/axFile.md`) (all of it the
+   maintainer's, 2027-01-01).
+   **A hidden window makes no sound and says nothing** (the maintainer, 2027-01-01). axInbox passes on its questions, its
+   failures and that it is done: the sound and one short line with the app and the kind, nothing of what the window holds
+   (`docs/axKit/apps-of-6/axInbox.md`). How that line reaches NVDA, which hears nothing from a program not in front, is open
+   (`pieces-measured.md`, E4).
 6. What a held Enter cut off is said again once the key is let go.
 7. Words that still wait are dropped when what they are about is gone.
 8. It never moves the focus or the caret.
@@ -502,5 +524,7 @@ Then, beside every line above, on a bare control:
 | the item window | a second part beside the list | one list, and in axFile the address field above it |
 | AX-8.18, F11 | word wrap in the editors | the full editor; word wrap is in the menu, with no key |
 | AX-8.18, F12 and F6 | F12 goes to a line or a folder, F6 to the next pane | F12 goes to what waits, Shift+F12 opens the list of notifications, Ctrl+G goes to a line, F6 and Shift+F6 say when a file was saved and opened |
+| AX-8.2, AX-8.14 | Tab, Ctrl+Tab and F6 go between parts, Alt with a number to a place | Tab and Shift+Tab alone; Alt with a number or a symbol is kept free |
+| AX-8.13 | the looping sounds are on Ctrl+M | they are on Ctrl+U, and Ctrl+M is Move everywhere |
 | AX-8.16 | ", selected" ends the row | name, state, details |
 | AX-9, AX-10.2 | an unavailable command is passed over and left out | it is there and says why |

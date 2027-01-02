@@ -11,7 +11,8 @@ public enum WorkflowSwitchId
 
     /// <summary>
     /// A run the user starts, from any search or axHelp, begins without the question while the database is unlocked. It is
-    /// a run in windows of its own: what another row of <see cref="PermissionTable"/> asks is asked as before.
+    /// a run in windows of its own: what another row of <see cref="PermissionTable"/> asks is asked as before, a command line
+    /// and a web address among it.
     /// </summary>
     UsersRunsUnasked,
 
@@ -54,8 +55,9 @@ public sealed record WorkflowSwitchRow(
 /// <summary>
 /// The switches of a database of workflows (src/AxKit.Core/notes/contracts.md). Each grants something, so they are kept
 /// where the permissions are, by database, on this computer alone (<see cref="KeptIn"/>): one copied to another computer, or
-/// brought back from a backup, starts with every one off. No workflow has one of its own: it is moved to another database
-/// to change what it may do. A key of its own for a workflow is not in release 6. A row changes only at the maintainer's yes.
+/// brought back from a backup, starts with every one off. No workflow has a switch of its own: it is moved to another
+/// database to change what it may do. What is one workflow's own is its signature (<see cref="WorkflowStepTable"/>). Every
+/// workflow of the user's is in such a database: a plain file is a draft, and no switch covers it. A key of its own for a workflow is not in release 6. A row changes only at the maintainer's yes.
 /// </summary>
 public static class WorkflowSwitchTable
 {

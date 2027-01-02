@@ -71,7 +71,7 @@ public static class EventTable
         new(EventId.BackgroundStarted, EventGroup.BehindAndWindow, Sound.BackgroundStart, Spoken.BySetting, InQueue.No, ProgramHears.WhatRulesName, ByItself: true),
         new(EventId.BackgroundRunning, EventGroup.BehindAndWindow, Sound.BackgroundChord, Spoken.No, InQueue.No, ProgramHears.WhatRulesName, ByItself: true),
         new(EventId.BackgroundFinished, EventGroup.BehindAndWindow, Sound.BackgroundFinish, Spoken.BySetting, InQueue.No, ProgramHears.WhatRulesName, ByItself: true),
-        // The sound plays only while the window is behind.
+        // The sound plays only while the window is behind, and then at every one (the maintainer, 2027-01-01).
         new(EventId.AiRan, EventGroup.BehindAndWindow, Sound.Notice, Spoken.Yes, InQueue.No, ProgramHears.WhatRulesName, ByItself: true, List: InList.Kept),
         new(EventId.LockedItself, EventGroup.BehindAndWindow, Sound.None, Spoken.Yes, InQueue.No, ProgramHears.Nothing, ByItself: true, List: InList.KeptInFixedWords),
         new(EventId.Upkeep, EventGroup.BehindAndWindow, Sound.None, Spoken.No, InQueue.No, ProgramHears.Nothing, ByItself: true),
@@ -96,6 +96,14 @@ public static class EventTable
         _ => protectedOrUnlocked ? ListedAs.FixedWords : ListedAs.ItsWords,
     };
 
+    /// <summary>
+    /// Whether axInbox passes a kind on for a hidden window, which makes no sound and says nothing itself: its questions,
+    /// its failures and that its work is done (the maintainer, 2027-01-01). Of every other kind nothing is heard. The line
+    /// is <see cref="PieceWordId.QueueArrivedHidden"/>.
+    /// </summary>
+    public static bool PassedOnWhenHidden(EventId id) =>
+        id is EventId.ProgramAsks or EventId.AiAsksToRun or EventId.Failed or EventId.Done or EventId.TurnDone;
+
     /// <summary>The row of a notification, made once, as it arrives; null where its kind has none.</summary>
     public static ListedRow? Listed(EventId id, bool protectedOrUnlocked, string announced)
     {
@@ -106,7 +114,7 @@ public static class EventTable
     /// <summary>The table as a page of Markdown.</summary>
     public static string Page() => TablePage.Of(
         "The events of release 6",
-        ["Event", "Group", "Sound", "Spoken", "In the queue", "A program hears", "Moves the user", "May come by itself", "In the list of notifications", "Ends with, as it waits"],
+        ["Event", "Group", "Sound", "Spoken", "In the queue", "A program hears", "Moves the user", "May come by itself", "In the list of notifications", "Ends with, as it waits", "Passed on by axInbox for a hidden window"],
         Rows.Select(row => (IReadOnlyList<string>)
         [
             TablePage.Words(row.Id),
@@ -119,5 +127,6 @@ public static class EventTable
             row.ByItself ? "yes" : "no",
             TablePage.Words(row.List),
             row.EndsWith is { } key ? KeyTable.Of(key).Chords[0].Words : "-",
+            PassedOnWhenHidden(row.Id) ? "yes" : "no",
         ]));
 }

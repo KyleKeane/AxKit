@@ -116,8 +116,10 @@ The words of sections 11 to 17, which are not built:
   alone; `no-command`: the bonk or the edge; `program-asks`: the trill or two notes), either the kind is split in two on purpose, each with its
   meaning, or it gets one sound. Decided on 2026-12-31 with the table of events, not built: each of the three has one
   sound. `nothing-found` is the edge sound, and the low buzz goes; `no-command` is the wooden bonk, and where it plays
-  the edge sound today it becomes the kind `edge`; `program-asks` is the trill. The approved table has 56 kinds, five of
+  the edge sound today it becomes the kind `edge`; `program-asks` is the trill. The approved table has 57 kinds, five of
   them new, for the pieces' own sounds (`docs/axKit/pieces.md`, "The sounds"). A bookmarked row keeps its bell.
+  Decided on 2027-01-01, not built: a reply is heard only when it is finished, `done` first and then its words, from
+  every AI. Before that only the two bells of a piece that comes while a message is typed are heard, never its words.
 - EV-3.4 **Small enough to hold in the head.** The list is spoken in `families.md` in one sitting. A proposal to add
   a kind says which existing kind it is not.
 
@@ -951,7 +953,8 @@ contract first, then its parts.
      its 300 milliseconds run from the window's own utterances alone. They are kept as the last utterance, for
      rule 10. This is the code as built; the text of 2026-12-24 said that they count, and was wrong.
   7. Words of the manner `behind` are said as rule 3 while the window is shown with the focus in it; otherwise they
-     are given as a Windows notification (SPEC AX-7.3e).
+     are given as a Windows notification (SPEC AX-7.3e). In release 6 a hidden window gives none: axInbox tells of its
+     questions, its failures and that it is done (the maintainer, 2027-01-01; `EventTable.PassedOnWhenHidden`).
   8. While a notice shows, an utterance goes on the notice.
   9. What still waits can be taken back by the window, for speech the user's own key ends.
   10. The handler keeps the window's last utterance, on any of its controls, with its moment. After an Enter held

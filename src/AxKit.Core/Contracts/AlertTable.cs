@@ -6,13 +6,16 @@ public enum AlertKind
     /// <summary>A program's or an AI's ordinary request.</summary>
     Request,
 
-    /// <summary>An AI of axAI uses a tool: No, once, this conversation, always.</summary>
+    /// <summary>An AI of axAI uses a tool of axKit's or of a server; its session is the conversation, and "always" stands last.</summary>
     AiTool,
 
     /// <summary>An MCP server's first start, for that exact line and one AI.</summary>
     ServerStart,
 
-    /// <summary>The program under a window asks. An app with no adapter for it only offers to go to its window.</summary>
+    /// <summary>
+    /// The program under a window asks. An app with no adapter for it only offers to go to its window. In axAI a lasting yes
+    /// of axAI's own stands beside what the program offers (<see cref="PermissionId.AiOwnTool"/>).
+    /// </summary>
     OwnQuestion,
 
     /// <summary>A program copies, cuts or pastes.</summary>
@@ -21,7 +24,7 @@ public enum AlertKind
     /// <summary>The user's own command asks first, only where nothing brings back what it does.</summary>
     Command,
 
-    /// <summary>A workflow asks for its consent, then for its second. A locked one does not ask while it is unlocked.</summary>
+    /// <summary>A workflow asks: as it starts, and at a step that is a command line or a web address (<see cref="WorkflowStepTable"/>).</summary>
     Run,
 
     /// <summary>Grave: the four confirmations of SPEC AX-11.20.</summary>
@@ -30,10 +33,13 @@ public enum AlertKind
     /// <summary>Grave, and not a confirmation.</summary>
     Grave,
 
-    /// <summary>Grave, and asked every time: a kept command line, a locked workflow that ends the screen reader.</summary>
+    /// <summary>
+    /// Grave, and asked every time: a kept command line, a locked workflow that ends the screen reader, and the user's own
+    /// start of an app of axKit as administrator (<see cref="ConnectionId.AxKitAsAdministrator"/>).
+    /// </summary>
     EveryTime,
 
-    /// <summary>Grave, and asked every time: axHelp asks to be let into a window whose Ask is off. The yes gives the one request it names, and Ask stays off. How the request travels is not designed yet.</summary>
+    /// <summary>Grave: axHelp asks to be let into a window whose Ask is off. It has the usual answers (the maintainer, 2027-01-01), and Ask stays off for everybody else. How the request travels is not designed yet.</summary>
     TurnOnAsk,
 }
 
@@ -58,34 +64,41 @@ public enum Gesture
 
     /// <summary>
     /// Shift held and Enter twice, or Enter four times. Escape twice denies; Shift+Escape denies once. Control+Enter gives
-    /// neither a yes nor a no (<see cref="KeyId.QueueGraveNothing"/>).
+    /// neither a yes nor a no (<see cref="KeyId.QueueGraveNothing"/>). Six Enters in a row from a message field, two that
+    /// open what waits and four here, can so allow it: left so knowingly (the maintainer, 2027-01-01).
     /// </summary>
     Grave,
 }
 
-/// <summary>The one answer of an ordinary question that takes the grave gesture, whatever the others take.</summary>
+/// <summary>The answers of an ordinary question that take the grave gesture, whatever the others take (<see cref="AlertTable.IsGrave"/>).</summary>
 public enum GraveAnswer
 {
     None,
 
-    /// <summary>"Always", a lasting yes to a tool.</summary>
+    /// <summary>"Always": a lasting yes to a tool, or to one exact command line or address of a workflow.</summary>
     Always,
 
-    /// <summary>Where the request is a text sent to the program under the window: the yes to every later one of the session.</summary>
+    /// <summary>
+    /// Where the request is a text sent to the program under the window: every yes that outlasts that one text, for the
+    /// session and for each of the usual times (the maintainer, 2027-01-01).
+    /// </summary>
     EveryLaterSend,
 }
 
-/// <summary>The widest yes a question offers. None offers a length of time: that is given in the Permissions forms alone.</summary>
+/// <summary>
+/// The widest yes a question of a kind offers at all. Which answers one question has, the usual times among them, is made
+/// in one place from the permission asked for (<see cref="PermissionTable.AnswersTo"/>), and is never wider than this.
+/// </summary>
 public enum WidestYes
 {
     Once,
 
-    /// <summary>Until the window's session ends.</summary>
+    /// <summary>Until the window's session ends, and with it the usual times, in a grave alert too (the maintainer, 2027-01-01).</summary>
     Session,
 
     Always,
 
-    /// <summary>What the program that asks offers, and no more.</summary>
+    /// <summary>What the program that asks offers, and no more; in axAI what <see cref="PermissionId.AiOwnTool"/> offers beside it.</summary>
     AsTheProgramOffers,
 }
 
@@ -117,18 +130,28 @@ public static class AlertTable
         new(AlertKind.Request, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.EveryLaterSend, WidestYes.Session, EventId.AiAsksToRun),
         new(AlertKind.AiTool, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.Always, WidestYes.Always, null),
         new(AlertKind.ServerStart, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.None, WidestYes.Always, null),
-        new(AlertKind.OwnQuestion, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.None, WidestYes.AsTheProgramOffers, EventId.ProgramAsks),
+        new(AlertKind.OwnQuestion, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.Always, WidestYes.AsTheProgramOffers, EventId.ProgramAsks),
         new(AlertKind.Clipboard, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.None, WidestYes.Once, null),
         new(AlertKind.Command, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.None, WidestYes.Once, EventId.QuestionOpened),
-        new(AlertKind.Run, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.None, WidestYes.Once, null),
+        // Always is for a line or an address that never changes, and for that exact one.
+        new(AlertKind.Run, FirstAnswer.Refusal, Gesture.TwoEnters, GraveAnswer.Always, WidestYes.Always, null),
         new(AlertKind.Confirm, FirstAnswer.Allow, Gesture.Grave, GraveAnswer.None, WidestYes.Once, null),
         new(AlertKind.Grave, FirstAnswer.Allow, Gesture.Grave, GraveAnswer.None, WidestYes.Session, null),
         new(AlertKind.EveryTime, FirstAnswer.Allow, Gesture.Grave, GraveAnswer.None, WidestYes.Once, null),
-        new(AlertKind.TurnOnAsk, FirstAnswer.Allow, Gesture.Grave, GraveAnswer.None, WidestYes.Once, null),
+        new(AlertKind.TurnOnAsk, FirstAnswer.Allow, Gesture.Grave, GraveAnswer.None, WidestYes.Session, null),
     ];
 
     /// <summary>The row of a kind.</summary>
     public static AlertRow Of(AlertKind id) => Rows[(int)id];
+
+    /// <summary>Whether one answer of a question of this kind, asked about this act, is given by the grave gesture alone.</summary>
+    public static bool IsGrave(AlertRow row, Act act, RequestAnswer answer) => row.Gesture == Gesture.Grave || row.GraveAnswer switch
+    {
+        GraveAnswer.None => false,
+        GraveAnswer.Always => answer == RequestAnswer.AllowAlways,
+        GraveAnswer.EveryLaterSend => act == Act.SendTextToTheWindowsProgram && answer > RequestAnswer.AllowOnce,
+        _ => true,
+    };
 
     /// <summary>The table as a page of Markdown.</summary>
     public static string Page() => TablePage.Of(

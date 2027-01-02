@@ -30,9 +30,6 @@ public enum KeyId
     CloseWindowRefused,
     NextPiece,
     PreviousPiece,
-    NextPart,
-    PreviousPart,
-    GoToPart,
     MenuBar,
     MenuByLetter,
     ContextMenu,
@@ -209,9 +206,6 @@ public enum KeyId
     ConversationNewLine,
     ConversationFieldEscape,
     ConversationToField,
-    ConversationGoField,
-    ConversationGoText,
-    ConversationGoLatest,
     ConversationMarkAnywhere,
     ConversationMark,
     ConversationExport,
@@ -240,6 +234,7 @@ public enum KeyId
     ProgramNew,
     ProgramRestart,
     ProgramMusic,
+    ProgramFieldMovesNothing,
     WindowDetails,
     AiNextMode,
     TerminalStillRunning,
@@ -321,9 +316,9 @@ public enum KeyId
     ListNewFromTemplate,
     ListDone,
     ListActions,
+    ListActionsReversed,
     ListReviewDue,
     ListHideDone,
-    ListAllTasks,
     FindInAll,
 
     // The search windows, axOpen and axClipboard.
@@ -364,7 +359,10 @@ public enum KeyId
     WorkflowRun,
     WorkflowRunSecond,
     WorkflowSearchRun,
+    WorkflowSearchSaysToPassOn,
     WorkflowSearchRunWith,
+    WorkflowSearchAsksForTheText,
+    WorkflowSearchTakesNoText,
     SettingsEndProcess,
     SettingsEndProcessSecond,
     SettingsCopyLine,
@@ -462,6 +460,15 @@ public enum KeyState
 
     /// <summary>A search window reached by Tab from axOpen's (<see cref="WindowTable.SearchPlaces"/>), not by its own key.</summary>
     InTheRound,
+
+    /// <summary>On a workflow that uses the selected text, with something selected.</summary>
+    SelectionTheWorkflowUses,
+
+    /// <summary>On a workflow that uses the selected text, with nothing selected.</summary>
+    NothingSelectedToPass,
+
+    /// <summary>On a workflow that does not use the selected text, whatever is selected.</summary>
+    WorkflowTakesNoText,
 }
 
 /// <summary>

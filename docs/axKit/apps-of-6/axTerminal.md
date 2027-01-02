@@ -40,8 +40,9 @@ walked through in words, and is heard once more on the bench before the build.
   and a changed line asks again (as today's axTerminal does).
 - **The line that starts a shell** is a kept command line: only the user's own hands change it (the maintainer, 2026-12-25;
   bundle AX-11.21).
-- **A text a program sends to the shell** raises the alert of Run commands. Its standing answer, "Allow every text a program
-  sends here until this session ends", becomes a grave answer (the maintainer, 2026-12-25).
+- **A text a program sends to the shell** raises the alert of Run commands. Every yes that outlasts the one text is a grave
+  answer: "Allow every text a program sends here until this session ends" (the maintainer, 2026-12-25), and the yes for 5,
+  15 or 60 minutes.
 - **Send without recording** sends the line of the field and keeps it nowhere: not in the text, not among the commands to
   bring back, not in the log (as today's axTerminal does).
 - **A command that ends while the user is elsewhere** stands in the list of notifications, every one, with the command, Done
@@ -49,6 +50,8 @@ walked through in words, and is heard once more on the bench before the build.
   row then says "A command", with its end and its time (the assistant's).
 - **The time of a command**: Time stamps stays as an option, off at first; it puts the time beside each command and its
   output (as today's axTerminal does). F8 says when the last command began and how long it took.
+- **The looping sound** while a command runs is turned on and off by Ctrl+U, as in axAI: Ctrl+M is Move in every window,
+  and in the field, where there is nothing to move, it is refused and makes no line break.
 - **Lines**: Ctrl+G goes to a line and Ctrl+Shift+G says the line number, in the text and in the field. While a program fills
   the screen these keys are the program's (the assistant's).
 - **F9** says, in this order: the folder's short name; whether the shell is ready, works or asks, with the command; the last

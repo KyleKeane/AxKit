@@ -83,12 +83,12 @@ before the build.
 ## The switches of a field
 
 - **Every field of a database has switches** for what may be done with it: copied, said in a row, searched, put into another
-  program, read by AI and programs, shown in a picture. They are set in the database's configuration. The kinds password,
-  user name and template are ready-made starts of these switches. So a template may be copied and a password not. axList
-  has none of this.
+  program. They are set in the database's configuration. The kinds password, user name and template are ready-made starts
+  of these switches. So a template may be copied and a password not. axList has none of this.
 - **For a password the switch for copying is locked off.** It is there, and says why it cannot be turned on. No row says a
   password either.
-- **The switch for AI and programs** does not open a protected app, which axVault is (the assistant's reading).
+- **No switch is for an AI, a program or a picture**: axVault is a protected app, closed to every program for good and left
+  out of every picture of the screen.
 
 ## From any program
 
@@ -111,7 +111,8 @@ before the build.
 
 ## Deleting
 
-- **Delete archives**, and Ctrl+Z brings back (bundle AX-8.20). Ctrl+Delete deletes as Delete does, and Clear filter is a menu
+- **Delete archives**, and Ctrl+Z brings back (bundle AX-8.20). Ctrl+Z has no limit of steps, and its steps are forgotten as
+  axVault locks. Ctrl+Delete deletes as Delete does, and Clear filter is a menu
   command with no key.
 - **The mark "Ask for the master password before deleting"** can be turned on for one thing: a database or a single entry
   here, a list in axList, a workflow, a conversation kept in axAI. It is off until it is turned on. The master password is
@@ -135,9 +136,3 @@ All eight:
 
 axKit's own handling of the KeePass format, in stages, with the aim that KeePassium Pro on a phone can use the same file. A
 `.kdbx` file is then one kind of database here, and nothing of axKit's own goes into it (the maintainer, 2026-12-25).
-
-## Not settled
-
-- Where the sounds of the letters come from, and their voice, which the maintainer chooses by ear. Windows' newer voice is
-  ruled out for the typed words, since it writes them into a trace.
-- Whether a template can hold a secret from another entry, and how.

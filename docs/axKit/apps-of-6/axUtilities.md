@@ -27,9 +27,9 @@ the build.
   open, and Escape closes it. A mistake is said in words, and what was typed is still there.
 - **Answers**, below Calculate, lists each sum with its answer, the newest first. Enter puts one back in the box, and Ctrl+C
   copies an answer.
-- **The marks of a utility**: each utility is marked with how it can be reached, which is the API, the MCP or a hotkey. Every
-  utility with a mark is listed in one managed place by itself. A hotkey of the user's own for a utility is not in release
-  6.
+- **The marks of a utility**: three, each listed and managed in one app: a hotkey in axSettings, a step of a workflow in
+  axWorkflow, offered to an AI in axAI. A new utility starts as a step of a workflow alone
+  (`src/AxKit.Core/Contracts/UtilityTable.cs`). A hotkey of the user's own for a utility is not in release 6.
 - **F9** says the last answer, how many answers there are, and whether programs may ask this window (the assistant's).
 - **The title** says "Permissions: <mode>", as every window's does (the maintainer, 2026-12-31; bundle AX-9.6).
 - **The menus** keep the strict order of the groups, with Exit always last. The app has no setting of its own.
@@ -40,5 +40,5 @@ One: Work something out.
 
 ## Not settled
 
-- Where the managed place of the marked utilities is, and which marks Calculate has.
-- What axUtilities starts on, what a second start does, and what of it is ready from sign-in on.
+- Which marks Calculate has: the table says what every new utility starts with, and no row says it of Calculate. The
+  maintainer also named the API as a way to reach a utility, and no mark of the table is for a program.

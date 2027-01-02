@@ -9,11 +9,12 @@ public static class PermissionTable
 {
     private static readonly Asker[] Programs = [Asker.Program, Asker.Ai];
 
-    private static readonly Asker[] UsersWorkflows = [Asker.OwnWorkflow, Asker.LockedWorkflow];
-
     private static readonly Asker[] AllButHands = [.. Enum.GetValues<Asker>().Where(asker => asker != Asker.Hands)];
 
-    private static readonly Act[] RunActs = [Act.SendTextToTheWindowsProgram, Act.StartAProgram, Act.OpenAnAddress];
+    private static readonly Act[] RunActs = [Act.SendTextToTheWindowsProgram, Act.StartAProgram];
+
+    /// <summary>The lengths a yes to one request has, unless the act is asked every time: what AnswersTo makes the answers of.</summary>
+    private static readonly YesLasts[] Usual = [YesLasts.Once, YesLasts.Session, YesLasts.Time];
 
     private static readonly Act[] GraveActs = [Act.DeleteForGood, Act.EndAProgram, Act.ChangeWhatRunsLater, Act.ChangeAKeptCommandLine];
 
@@ -33,36 +34,37 @@ public static class PermissionTable
         new(PermissionId.NoProgram, "p.never", AllButHands, NoProgramDoes, AtFirst.Closed, [], [], NoProgramDoes, SetIn.Nowhere, Refusal.UsersHandsAlone),
 
         // ---- A window's own ----
-        // On, it lets a request in, and the rows below say what of it. A workflow that is not locked never asks a
-        // window of the user's for anything.
+        // On, it lets a request in, and the rows below say what of it. Each window protects itself by these rows whoever
+        // asks, and what an AI's program was given outside axKit changes none of them (the maintainer, 2027-01-01).
         new(PermissionId.AskOff, "p.off", [Asker.Program, Asker.Ai, Asker.WindowHelp, Asker.Help, Asker.LockedWorkflow],
             [Act.Anything], AtFirst.Closed, [YesLasts.Time, YesLasts.Session, YesLasts.App, YesLasts.AllOfAxKit], [], [Act.ReachAProtectedApp],
             SetIn.PermissionsForm, Refusal.Off, Window: WindowPermission.Ask, LetsIn: LetsIn.ByTheAskersRows),
         new(PermissionId.Read, "p.read", Programs, [Act.ReadTheWindow], AtFirst.Asks,
-            [YesLasts.Time, YesLasts.Session, YesLasts.App, YesLasts.AllOfAxKit], [YesLasts.Once, YesLasts.Session],
+            [YesLasts.Time, YesLasts.Session, YesLasts.App, YesLasts.AllOfAxKit], Usual,
             [Act.ReadASecret, Act.ReadAnAccessSetting, Act.ReadATypedCommandLine],
             SetIn.PermissionsForm, Refusal.UsersHandsAlone, [AlertKind.Request], WindowPermission.Read),
         new(PermissionId.Edit, "p.edit", Programs, [Act.ChangeWhatTheWindowHolds], AtFirst.Asks,
-            [YesLasts.Time, YesLasts.Session, YesLasts.App, YesLasts.AllOfAxKit], [YesLasts.Once, YesLasts.Session], [Act.WriteUnderTheUsersEdit],
+            [YesLasts.Time, YesLasts.Session, YesLasts.App, YesLasts.AllOfAxKit], Usual, [Act.WriteUnderTheUsersEdit],
             SetIn.PermissionsForm, Refusal.HeldByEdit, [AlertKind.Request], WindowPermission.EditHere),
-        new(PermissionId.Save, "p.save", Programs, [Act.SaveTheWindowsFile], AtFirst.Asks, [], [YesLasts.Once], [Act.WriteUnderTheUsersEdit],
+        new(PermissionId.Save, "p.save", Programs, [Act.SaveTheWindowsFile], AtFirst.Asks, [], Usual, [Act.WriteUnderTheUsersEdit],
             SetIn.PermissionsForm, Refusal.HeldByEdit, [AlertKind.Request], StillAsks: [Act.SaveTheWindowsFile],
             Box: new(WindowPermission.EditHere, [Act.SaveTheWindowsFile], [YesLasts.Session, YesLasts.App])),
         new(PermissionId.Focus, "p.focus", Programs, [Act.MoveTheUser], AtFirst.Asks,
-            [YesLasts.Time, YesLasts.Session, YesLasts.App], [YesLasts.Once, YesLasts.Session], [Act.AnswerAQuestion],
+            [YesLasts.Time, YesLasts.Session, YesLasts.App], Usual, [Act.AnswerAQuestion],
             SetIn.PermissionsForm, Refusal.UsersHandsAlone, [AlertKind.Request], WindowPermission.MoveMyFocus),
         // What it hands to another window is judged there by that window's own permissions.
         new(PermissionId.Send, "p.send", Programs, [Act.HandToAnotherWindow, Act.WriteAnotherFile, Act.OpenAnApp], AtFirst.Asks,
-            [YesLasts.Time, YesLasts.Session, YesLasts.App], [YesLasts.Once], [Act.ReachAProtectedApp, Act.ReachAxKitsOwnFiles],
+            [YesLasts.Time, YesLasts.Session, YesLasts.App], Usual, [Act.ReachAProtectedApp, Act.ReachAxKitsOwnFiles],
             SetIn.PermissionsForm, Refusal.UsersHandsAlone, [AlertKind.Request], WindowPermission.SendToMyApps,
             StillAsks: [Act.WriteAnotherFile], Box: new(WindowPermission.SendToMyApps, [Act.WriteAnotherFile], [YesLasts.Session]),
             EachTime: [Act.OpenAnApp]),
-        // The question shows the whole text. The yes to every later text of the session takes the grave gesture
-        // (AlertTable). The box is full trust: a shell reaches everything the user reaches.
-        new(PermissionId.Run, "p.run", Programs, RunActs, AtFirst.Asks,
-            [YesLasts.Time, YesLasts.Session], [YesLasts.Once, YesLasts.Session], [Act.ComposeWhereEnterSends, Act.ReachAProtectedApp],
+        // The question shows the whole text. Every yes to a text that outlasts that one text takes the grave gesture
+        // (AlertTable.IsGrave; the maintainer, 2027-01-01). The box is full trust: a shell reaches everything the user reaches. A web address is asked each
+        // time, whole, and the box does not cover it (the maintainer, 2027-01-01).
+        new(PermissionId.Run, "p.run", Programs, [.. RunActs, Act.OpenAnAddress], AtFirst.Asks,
+            [YesLasts.Time, YesLasts.Session], Usual, [Act.ComposeWhereEnterSends, Act.ReachAProtectedApp],
             SetIn.PermissionsForm, Refusal.UsersHandsAlone, [AlertKind.Request], WindowPermission.RunCommands,
-            StillAsks: RunActs, Box: new(WindowPermission.RunCommands, RunActs, [YesLasts.Session])),
+            StillAsks: RunActs, Box: new(WindowPermission.RunCommands, RunActs, [YesLasts.Session]), EachTime: [Act.OpenAnAddress]),
         new(PermissionId.Setting, "p.setting", Programs, [Act.ChangeASetting], AtFirst.Asks,
             [YesLasts.Time, YesLasts.Session, YesLasts.App], [YesLasts.Once],
             [Act.ChangeAnAccessSetting, Act.ChangeStartWithWindows, Act.ChangeAPermission, Act.SilenceWhatTellsOfAProgram],
@@ -76,13 +78,22 @@ public static class PermissionTable
         new(PermissionId.Report, "p.report", Programs, [Act.DraftAReport], AtFirst.Asks, [], [YesLasts.Once], [Act.SendAReport],
             SetIn.WhereItAsks, Refusal.UsersHandsAlone, [AlertKind.Request], EachTime: [Act.DraftAReport]),
 
-        // ---- An AI's, in axAI, over the window's own ----
+        // ---- An AI's, in axAI, over the window's own. Closed is about what axAI itself hands over, and nothing else: what
+        // the user gave the AI's program elsewhere is their choice. An AI's session is its conversation. ----
         new(PermissionId.AiTools, "p.tools-ai", [Asker.Ai], [Act.UseAxKitTools], AtFirst.Closed,
-            [YesLasts.UntilTakenBack], [YesLasts.Once, YesLasts.Conversation, YesLasts.UntilTakenBack], [Act.GoPastAWindowsPermissions],
+            [YesLasts.UntilTakenBack], [YesLasts.Once, YesLasts.Conversation, YesLasts.Time, YesLasts.UntilTakenBack], [Act.GoPastAWindowsPermissions],
             SetIn.AxAi, Refusal.AskerClosed, [AlertKind.AiTool], Levels: [AiLevel.Closed, AiLevel.Ask, AiLevel.Read, AiLevel.ReadAndControl]),
         new(PermissionId.AiServerTool, "p.server-tool", [Asker.Ai], [Act.UseAServersTool], AtFirst.Closed,
-            [YesLasts.UntilTakenBack], [YesLasts.Once, YesLasts.Conversation, YesLasts.UntilTakenBack], [],
+            [YesLasts.UntilTakenBack], [YesLasts.Once, YesLasts.Conversation, YesLasts.Time, YesLasts.UntilTakenBack], [],
             SetIn.AxAi, Refusal.AskerClosed, [AlertKind.AiTool], Levels: [AiLevel.Closed, AiLevel.Ask, AiLevel.Allowed]),
+        // The lasting yes axAI keeps itself, in the AI's entry (FileId.AiStore), beside the one its program keeps where that
+        // offers one (the maintainer, 2027-01-01; security rule SR-42). It is for exactly what was asked, the same tool and
+        // the same command or file, and never for something like it; each answer it gives is a line in the text; taken back
+        // there, the program's own list stays as it is, and axAI says so. An act that any row asks every time is never
+        // under it: what the tool does is read beside the row (AnswersTo). The "always" takes the grave gesture. How two requests are compared is not designed, and waits for a second reader.
+        new(PermissionId.AiOwnTool, "p.ai-own", [Asker.Ai], [Act.UseItsProgramsTool], AtFirst.Asks,
+            [], [YesLasts.Once, YesLasts.Conversation, YesLasts.Time, YesLasts.UntilTakenBack], [Act.GoPastAWindowsPermissions],
+            SetIn.AxAi, Refusal.AskerClosed, [AlertKind.OwnQuestion]),
         // Off until the user turns it on for that utility (UtilityTable.Marks), and off again when its file changes.
         new(PermissionId.AiUtility, "p.util", [Asker.Ai], [Act.RunAFunction], AtFirst.Closed, [YesLasts.UntilTakenBack], [], [Act.TouchAnythingOutside],
             SetIn.AxAi, Refusal.AskerClosed),
@@ -100,13 +111,13 @@ public static class PermissionTable
         new(PermissionId.WindowHelp, "p.whelp", [Asker.WindowHelp], [Act.ActInItsOwnWindows], AtFirst.Closed, [], [], [Act.GoPastAWindowsPermissions],
             SetIn.PermissionsForm, Refusal.Off, Decided: false),
         // The one request that reaches a window whose Ask is off; the user's act is that they asked axHelp about that
-        // window. The yes gives the one request it names, and Ask stays off. A window in use is refused at once, where one
-        // that is off raises the alert, so axHelp can tell the two apart. That is accepted: it is axKit's own, local and
-        // protected, and learns only that the window is not to be asked now. The maintainer's earlier answer, of 2026-12-31,
-        // gave the session of that window; it is not in the row.
-        new(PermissionId.HelpAsksForAsk, "p.axhelp-ask", [Asker.Help], [Act.AskThatAskBeTurnedOn], AtFirst.AsksOnTheUsersAct, [], [YesLasts.Once],
+        // window, and without it a yes that still lasts lets nothing in. It has the usual answers (the maintainer, 2027-01-01):
+        // the yes lets axHelp into that one window for as long as it says, and Ask stays off for everybody else. A window in
+        // use is refused at once, where one that is off raises the alert, so axHelp can tell the two apart. That is accepted:
+        // it is axKit's own, local and protected, and learns only that the window is not to be asked now.
+        new(PermissionId.HelpAsksForAsk, "p.axhelp-ask", [Asker.Help], [Act.AskThatAskBeTurnedOn], AtFirst.AsksOnTheUsersAct, [], Usual,
             [Act.ChangeAPermission, Act.ReachAProtectedApp, Act.ReachAWindowInUse, Act.AnswerAQuestion, Act.GoPastAWindowsPermissions], SetIn.WhereItAsks, Refusal.Off,
-            [AlertKind.TurnOnAsk], EachTime: [Act.AskThatAskBeTurnedOn], LetsIn: LetsIn.NotDecided),
+            [AlertKind.TurnOnAsk], LetsIn: LetsIn.NotDecided),
         // Where the window allows the command.
         new(PermissionId.HelpAnswersAhead, "p.axhelp-pre", [Asker.Help], [Act.AnswerACommandAhead], AtFirst.ByTheUsersAct, [], [YesLasts.Once],
             [Act.ReadASecret, Act.AnswerAQuestion, Act.GoPastAWindowsPermissions], SetIn.Nowhere, Refusal.UsersHandsAlone),
@@ -128,36 +139,43 @@ public static class PermissionTable
             [Act.ChangeAWorkflow, Act.GoPastAWindowsPermissions], SetIn.AxWorkflow, Refusal.AskerClosed),
 
         // ---- A workflow's. What it needs beside is the window's permission, as for any asker. ----
-        // Both consents at every run.
-        new(PermissionId.FlowOwnWindows, "p.flow-own", [Asker.OwnWorkflow], [Act.ActInItsOwnWindows], AtFirst.Asks, [], [YesLasts.Run],
-            [Act.ActInTheUsersWindow, Act.ReachAProtectedApp], SetIn.AxWorkflow, Refusal.UsersHandsAlone, [AlertKind.Run]),
+        // Each of them rests in an encrypted database: a plain file never runs, and comes in as a draft (Draft). What a step
+        // asks is its level (WorkflowStepTable), and a signature of the workflow is read there too.
         // The runs the user starts, axHelp's for them among these. A yes lasts as long as the unlock of its database; with
         // the switch of the database (WorkflowSwitchId.UsersRunsUnasked) it stands, and counts while that is unlocked.
         new(PermissionId.FlowOwnWindowsLocked, "p.flow-own-locked", [Asker.LockedWorkflow], [Act.ActInItsOwnWindows], AtFirst.Asks, [YesLasts.UntilTakenBack],
-            [YesLasts.Run, YesLasts.Time, YesLasts.Session], [Act.ReachAProtectedApp], SetIn.AxWorkflow, Refusal.UsersHandsAlone, [AlertKind.Run],
+            [YesLasts.Run, YesLasts.Session, YesLasts.Time], [Act.ReachAProtectedApp], SetIn.AxWorkflow, Refusal.UsersHandsAlone, [AlertKind.Run],
             RunsOf: RunStartedBy.TheUser),
         // The runs an AI starts, by a switch of their own (WorkflowSwitchId.AisRunsUnasked). A yes is for the one run.
         new(PermissionId.FlowOwnWindowsAi, "p.flow-own-ai", [Asker.LockedWorkflow], [Act.ActInItsOwnWindows], AtFirst.Asks, [YesLasts.UntilTakenBack],
             [YesLasts.Run], [Act.ReachAProtectedApp], SetIn.AxWorkflow, Refusal.UsersHandsAlone, [AlertKind.Run],
             RunsOf: RunStartedBy.AnAi),
         // For the workflow as it stood; a changed one asks again.
-        new(PermissionId.FlowOpenWindows, "p.flow-open", [Asker.LockedWorkflow], [Act.ActInTheUsersWindow], AtFirst.Asks, [], [YesLasts.Session],
+        new(PermissionId.FlowOpenWindows, "p.flow-open", [Asker.LockedWorkflow], [Act.ActInTheUsersWindow], AtFirst.Asks, [], [YesLasts.Run, YesLasts.Session, YesLasts.Time],
             [Act.GoPastAWindowsPermissions, Act.SendKeysToTheUsersWindow, Act.AskThatAskBeTurnedOn, Act.ReachAProtectedApp],
             SetIn.WhereItAsks, Refusal.UsersHandsAlone, [AlertKind.Run]),
-        new(PermissionId.FlowEndsReader, "p.flow-end", [Asker.LockedWorkflow], [Act.EndTheScreenReaderOrAxKit], AtFirst.Asks, [], [YesLasts.Once], [],
-            SetIn.WhereItAsks, Alerts: [AlertKind.EveryTime], EachTime: [Act.EndTheScreenReaderOrAxKit]),
+        // The fourth level of a workflow's steps.
+        new(PermissionId.FlowEndsReader, "p.flow-end", [Asker.LockedWorkflow], [Act.EndTheScreenReaderOrAxKit, Act.DeleteForGood], AtFirst.Asks, [], [YesLasts.Once], [],
+            SetIn.WhereItAsks, Alerts: [AlertKind.EveryTime], EachTime: [Act.EndTheScreenReaderOrAxKit, Act.DeleteForGood]),
         new(PermissionId.FlowLateTarget, "p.flow-late-target", [Asker.LockedWorkflow], [Act.ActOnALateTarget], AtFirst.Asks, [], [YesLasts.Once],
             [Act.GoPastAWindowsPermissions, Act.ReachAProtectedApp], SetIn.WhereItAsks, Refusal.UsersHandsAlone, [AlertKind.EveryTime],
             EachTime: [Act.ActOnALateTarget]),
-        // Once for the whole run, each command named whole in the question; a script kept elsewhere at every run.
-        new(PermissionId.FlowCommand, "p.flow-cmd", UsersWorkflows, [Act.RunACommandLine], AtFirst.Asks, [], [YesLasts.Run], [Act.RunWithTheNetworkOff],
+        // Both are asked at the step itself, whole. The first is the same line or address at every run: the yes that is
+        // remembered is for that exact one, given by the grave gesture (the maintainer, 2027-01-01), and a changed one asks
+        // again; in whose runs it counts is WorkflowStepTable's. The second has a text filled in, or is a script
+        // kept elsewhere: asked every time, in its last form, whatever switch of its database is on.
+        new(PermissionId.FlowCommand, "p.flow-cmd", [Asker.LockedWorkflow], [Act.RunALineThatNeverChanges], AtFirst.Asks, [],
+            [YesLasts.Run, YesLasts.Session, YesLasts.Time, YesLasts.UntilTakenBack], [Act.RunWithTheNetworkOff],
             SetIn.WhereItAsks, Refusal.NetworkOff, [AlertKind.Run]),
+        new(PermissionId.FlowFilledIn, "p.flow-filled", [Asker.LockedWorkflow], [Act.RunALineThatCanChange], AtFirst.Asks, [], [YesLasts.Once],
+            [Act.RunWithTheNetworkOff], SetIn.WhereItAsks, Refusal.NetworkOff, [AlertKind.Run], EachTime: [Act.RunALineThatCanChange]),
         // The act is the start of the run.
-        new(PermissionId.FlowClipboard, "p.flow-clip", UsersWorkflows, [Act.CopyToTheClipboard], AtFirst.ByTheUsersAct, [], [YesLasts.Run], [], SetIn.Nowhere),
+        new(PermissionId.FlowClipboard, "p.flow-clip", [Asker.LockedWorkflow], [Act.CopyToTheClipboard], AtFirst.ByTheUsersAct, [], [YesLasts.Run], [], SetIn.Nowhere),
         // The step stops, and the user puts the value in.
-        new(PermissionId.FlowSecret, "p.flow-secret", [Asker.BuiltInWorkflow, Asker.OwnWorkflow, Asker.LockedWorkflow, Asker.OutsideWorkflow],
+        new(PermissionId.FlowSecret, "p.flow-secret", [Asker.BuiltInWorkflow, Asker.LockedWorkflow, Asker.OutsideWorkflow],
             [Act.ReadASecret], AtFirst.Closed, [], [], [Act.ReadASecret], SetIn.Nowhere, Refusal.UsersHandsAlone),
-        // Accepted by the user's hands in axWorkflow it is their own, another asker.
+        // Every plain file of a workflow is one, the user's own too. Accepted by the user's hands into an encrypted
+        // database in axWorkflow it is their own, another asker.
         new(PermissionId.Draft, "p.draft", [Asker.OutsideWorkflow], [Act.RunAWorkflow, Act.RunAFunction], AtFirst.Closed, [], [],
             [Act.RunAWorkflow, Act.RunAFunction], SetIn.AxWorkflow, Refusal.AskerClosed),
         // For that run, in that window, with axKit's own steps, with Ask off too. What asks by hand still asks.
@@ -170,7 +188,7 @@ public static class PermissionTable
 
         // ---- An MCP server's ----
         // For that exact line and one AI; a change asks again.
-        new(PermissionId.ServerStart, "p.server-start", [Asker.McpServer], [Act.StartAServer], AtFirst.Asks, [], [YesLasts.UntilTakenBack], [],
+        new(PermissionId.ServerStart, "p.server-start", [Asker.McpServer], [Act.StartAServer], AtFirst.Asks, [], [.. Usual, YesLasts.UntilTakenBack], [],
             SetIn.AxAi, Alerts: [AlertKind.ServerStart]),
         // No door of its own: what its process asks is judged as a program's.
         new(PermissionId.ServerAsks, "p.server-ask", [Asker.McpServer], [Act.Anything], AtFirst.Closed, [], [], [Act.Anything],
@@ -197,11 +215,49 @@ public static class PermissionTable
     public static YesRow Of(YesLasts id) => Lengths[(int)id];
 
     /// <summary>
+    /// The answers of the question an act is asked with, in order, and the one place they are made (the maintainer,
+    /// 2027-01-01): deny once, deny for this session, allow once, allow for this session, allow for each of the usual times.
+    /// It starts on the first; a grave alert alone on its yes. An act asked every time has the denies and allow once;
+    /// "always" is there only where the row names it. Empty where no alert asks. Where the act is a tool,
+    /// <paramref name="does"/> is what this use of it does, as far as that is known: if any of it is asked every time, the
+    /// tool is too, and no yes given before answers it, axAI's own lasting one among them.
+    /// </summary>
+    public static IReadOnlyList<RequestAnswer> AnswersTo(PermissionRow row, Act act, params IReadOnlyList<Act> does)
+    {
+        if (row.Alerts.Count == 0 || row.Answer.Count == 0 || !row.Asks.Contains(act))
+        {
+            return [];
+        }
+
+        var eachTime = row.EachTime.Contains(act) || does.Any(AskedEveryTime);
+        return
+        [
+            .. Enum.GetValues<RequestAnswer>().Where(answer => answer switch
+            {
+                RequestAnswer.DenyOnce or RequestAnswer.DenyForTheSession or RequestAnswer.AllowOnce => true,
+                RequestAnswer.AllowForTheSession => !eachTime && (row.Answer.Contains(YesLasts.Session) || row.Answer.Contains(YesLasts.Conversation)),
+                RequestAnswer.AllowForATime => !eachTime && row.Answer.Contains(YesLasts.Time),
+                RequestAnswer.AllowAlways => !eachTime && row.Answer.Contains(YesLasts.UntilTakenBack),
+                _ => false,
+            }),
+        ];
+    }
+
+    /// <summary>Whether some row asks this act every time, whoever asks.</summary>
+    public static bool AskedEveryTime(Act act) => Rows.Any(row => row.EachTime.Contains(act));
+
+    /// <summary>
     /// What a row says of an act. It reads this row alone: who asks, the window's Ask and every other row the act needs
-    /// are read beside it, and an answer given before is not counted. A row that asks for anything is read with
-    /// <see cref="Act.Anything"/>.
+    /// are read beside it, and a yes given before is not counted; a no for the session is. A row that asks for anything is
+    /// read with <see cref="Act.Anything"/>.
     /// </summary>
     public static Verdict Read(PermissionRow row, Act act, PermissionNow now)
+    {
+        var said = ReadRow(row, act, now);
+        return said == Verdict.Asked && now.DeniedForTheSession ? Verdict.Refused : said;
+    }
+
+    private static Verdict ReadRow(PermissionRow row, Act act, PermissionNow now)
     {
         if (!row.Decided || !row.Asks.Contains(act) || row.Never.Contains(act) || (row.RunsOf is { } by && now.Run != by))
         {

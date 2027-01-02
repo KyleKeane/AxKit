@@ -45,11 +45,11 @@ public static class KeyTable
         // It says how many questions wait and the key that goes to them, and the window stays. Windows ending the session
         // is no key: it closes the window, and the questions are answered no.
         new(KeyId.CloseWindowRefused, [Alt(F4)], KeyScope.EveryWindow, KeyEffect.Reads, State: KeyState.QuestionsWait),
+        // These two alone go between the parts of a window (the maintainer, 2027-01-01): Control+Tab has no use, and Alt with
+        // a number or a symbol is kept free (TakenKeys). In a window of one part they play the edge sound, but in an
+        // editor's text, where Tab is EditorTab's (the assistant's).
         new(KeyId.NextPiece, [Plain(Tab)], KeyScope.EveryWindow, KeyEffect.Moves),
         new(KeyId.PreviousPiece, [Shift(Tab)], KeyScope.EveryWindow, KeyEffect.Moves),
-        new(KeyId.NextPart, [Control(Tab)], KeyScope.EveryWindow, KeyEffect.Moves),
-        new(KeyId.PreviousPart, [ControlShift(Tab)], KeyScope.EveryWindow, KeyEffect.Moves),
-        new(KeyId.GoToPart, [Alt(Digit1), Alt(Digit2), Alt(Digit3)], KeyScope.EveryWindow, KeyEffect.Moves),
         new(KeyId.MenuBar, [Plain(AltAlone), Plain(F10)], KeyScope.EveryWindow, KeyEffect.Moves),
         new(KeyId.MenuByLetter, [Alt(ItsLetter)], KeyScope.EveryWindow, KeyEffect.Moves),
         new(KeyId.ContextMenu, [Control(Period), Shift(F10), Plain(Applications)], KeyScope.EveryWindow, KeyEffect.Acts, "all.context-menu", true),
@@ -241,9 +241,6 @@ public static class KeyTable
         new(KeyId.ConversationNewLine, [Shift(Enter)], KeyScope.Of(WindowType.Conversation, PieceId.SeveralLines), KeyEffect.Acts, "conv.new-line", true),
         new(KeyId.ConversationFieldEscape, [Plain(Escape)], KeyScope.Of(WindowType.Conversation, PieceId.SeveralLines), KeyEffect.Nothing),
         new(KeyId.ConversationToField, [Plain(Escape)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Moves, "conv.go-field"),
-        new(KeyId.ConversationGoField, [Alt(Digit1)], KeyScope.Of(WindowType.Conversation), KeyEffect.Moves, "conv.go-field", true, InPlaceOf: KeyId.GoToPart),
-        new(KeyId.ConversationGoText, [Alt(Digit2)], KeyScope.Of(WindowType.Conversation), KeyEffect.Moves, "conv.go-text", true, InPlaceOf: KeyId.GoToPart),
-        new(KeyId.ConversationGoLatest, [Alt(Digit3)], KeyScope.Of(WindowType.Conversation), KeyEffect.Moves, "conv.go-latest", true, InPlaceOf: KeyId.GoToPart),
         new(KeyId.ConversationMarkAnywhere, [Control(K)], KeyScope.Of(WindowType.Conversation), KeyEffect.Acts, "conv.mark", true),
         new(KeyId.ConversationMark, [Plain(M)], KeyScope.Of(WindowType.Conversation, PieceId.ReadOnlyText), KeyEffect.Acts, "conv.mark", true),
         new(KeyId.ConversationExport, [Control(S)], KeyScope.Of(WindowType.Conversation), KeyEffect.Acts, "conv.export", true),
@@ -274,7 +271,10 @@ public static class KeyTable
         // In axAI a new conversation: the AI and the folder are chosen.
         new(KeyId.ProgramNew, [Control(N)], KeyScope.OfWindows(WindowId.AiChat, WindowId.TerminalMain), KeyEffect.Acts, "conv.new", true),
         new(KeyId.ProgramRestart, [ControlShift(R)], KeyScope.OfWindows(WindowId.AiChat, WindowId.TerminalMain), KeyEffect.Acts, "conv.restart", true),
-        new(KeyId.ProgramMusic, [Control(M)], KeyScope.OfWindows(WindowId.AiChat, WindowId.TerminalMain), KeyEffect.Acts, "bundle.working-music", true),
+        // The looping sounds; Control+M is Move in every window (the maintainer, 2027-01-01).
+        new(KeyId.ProgramMusic, [Control(U)],KeyScope.OfWindows(WindowId.AiChat, WindowId.TerminalMain), KeyEffect.Acts, "bundle.working-music", true),
+        // Refused, since there is nothing to move: let through, Windows' edit control would make a line break of it.
+        new(KeyId.ProgramFieldMovesNothing, [Control(M)], KeyScope.OfWindows([WindowId.AiChat, WindowId.TerminalMain], PieceId.SeveralLines), KeyEffect.Nothing),
         // Every window but the navigators, which have it above, and the form.
         new(KeyId.WindowDetails, [Plain(F8)],
             KeyScope.OfWindows(
@@ -370,22 +370,26 @@ public static class KeyTable
         // axVault's is the maintainer's; the same key in the other four is the assistant's. It wins over the jump to a
         // list, in the full editor too.
         new(KeyId.DatabaseLock, [Control(L)], KeyScope.OfWindows(WindowId.AiChat, WindowId.ListLists, WindowId.SettingsMain, WindowId.VaultMain, WindowId.WorkflowMain), KeyEffect.Acts, "db.lock", true, InPlaceOf: KeyId.EditorNextList),
-        // To another section; in axFile to a folder, chosen in the folder picker.
+        // To another section; in axFile to a folder, chosen in the folder picker. Control+M means this and nothing else, in
+        // every window (the maintainer, 2027-01-01).
         new(KeyId.RowsMoveTo, [Control(M)], KeyScope.OfWindows([WindowId.FileFolder, WindowId.ListLists, WindowId.VaultMain], PieceId.List), KeyEffect.Acts, "nav.move-to", true),
         new(KeyId.RowShowInAxFile, [Control(E)], KeyScope.OfWindows(WindowId.ListLists, WindowId.OpenSearch, WindowId.SettingsMain, WindowId.VaultMain), KeyEffect.Acts, "all.show-in-axfile", true),
         new(KeyId.ListMoveToOther, [ControlShift(M)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "nav.move-to-other", true),
         new(KeyId.ListNewItem, [Control(N)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "list.new-item", true),
         new(KeyId.ListNewFromTemplate, [ControlShift(T)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "db.new", true),
         new(KeyId.ListDone, [Control(Enter)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "list.done"),
+        // A list has nine actions of its own; with Shift the same number runs the reverse of that action, and never a tenth
+        // (the maintainer, 2027-01-01).
         new(KeyId.ListActions,
+            [Control(Digit1), Control(Digit2), Control(Digit3), Control(Digit4), Control(Digit5), Control(Digit6), Control(Digit7), Control(Digit8), Control(Digit9)],
+            KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "list.action", true),
+        new(KeyId.ListActionsReversed,
             [
-                Control(Digit1), Control(Digit2), Control(Digit3), Control(Digit4), Control(Digit5), Control(Digit6), Control(Digit7), Control(Digit8), Control(Digit9),
                 ControlShift(Digit1), ControlShift(Digit2), ControlShift(Digit3), ControlShift(Digit4), ControlShift(Digit5), ControlShift(Digit6), ControlShift(Digit7), ControlShift(Digit8), ControlShift(Digit9),
             ],
-            KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "list.action", true),
+            KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "list.action-reversed", true),
         new(KeyId.ListReviewDue, [Control(D)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "list.review-due", true),
         new(KeyId.ListHideDone, [Control(H)], KeyScope.Of(WindowId.ListLists), KeyEffect.Acts, "list.hide-done", true),
-        new(KeyId.ListAllTasks, [Alt(Digit0)], KeyScope.Of(WindowId.ListLists), KeyEffect.Moves, "list.all-tasks", true),
         new(KeyId.FindInAll, [ControlShift(F)], KeyScope.OfWindows(WindowId.ListLists, WindowId.VaultMain), KeyEffect.Moves, "nav.find-in-all", true),
 
         // ---- The search windows, axOpen and axClipboard. In each of them Enter does the normal thing, Shift+Enter the
@@ -438,10 +442,15 @@ public static class KeyTable
         new(KeyId.WorkflowNew, [Control(N)], KeyScope.Of(WindowId.WorkflowMain), KeyEffect.Acts, "workflow.new", true),
         new(KeyId.WorkflowRun, [Control(R)], KeyScope.Of(WindowId.WorkflowMain), KeyEffect.Acts, "workflow.run", true),
         new(KeyId.WorkflowRunSecond, [Control(Enter)], KeyScope.Of(WindowId.WorkflowMain), KeyEffect.Acts, "workflow.run"),
-        // It says what the workflow does, then runs it.
+        // It says what the workflow does, then runs it. The rows here and by Tab from axOpen are the same window's, so the
+        // cases of WorkflowTextTable (the maintainer, 2027-01-01) hold in both.
         new(KeyId.WorkflowSearchRun, [Plain(Enter)], KeyScope.Of(WindowId.WorkflowSearch), KeyEffect.Acts, "workflow.run", InPlaceOf: KeyId.FinderTake),
-        // The same, with the selected text as the word it asks for.
+        // Nothing runs: it says that the workflow uses the selected text, and names the key below as it stands in this table.
+        new(KeyId.WorkflowSearchSaysToPassOn, [Plain(Enter)], KeyScope.Of(WindowId.WorkflowSearch), KeyEffect.Reads, State: KeyState.SelectionTheWorkflowUses),
         new(KeyId.WorkflowSearchRunWith, [Shift(Enter)], KeyScope.Of(WindowId.WorkflowSearch), KeyEffect.Acts, "workflow.run-with", true),
+        // A field for the text opens, and the workflow runs with what the user typed.
+        new(KeyId.WorkflowSearchAsksForTheText, [Shift(Enter)], KeyScope.Of(WindowId.WorkflowSearch), KeyEffect.Acts, "workflow.run-with", true, KeyState.NothingSelectedToPass),
+        new(KeyId.WorkflowSearchTakesNoText, [Shift(Enter)], KeyScope.Of(WindowId.WorkflowSearch), KeyEffect.Reads, State: KeyState.WorkflowTakesNoText),
         new(KeyId.SettingsEndProcess, [Plain(Delete), Control(Delete)], KeyScope.Of(WindowId.SettingsMain), KeyEffect.Acts, "settings.end-process", true, InPlaceOf: KeyId.NavigatorDelete),
         new(KeyId.SettingsEndProcessSecond, [Control(Enter)], KeyScope.Of(WindowId.SettingsMain), KeyEffect.Acts, "settings.end-process"),
         new(KeyId.SettingsCopyLine, [Control(C)], KeyScope.Of(WindowId.SettingsMain), KeyEffect.Acts, "settings.copy-line", true),

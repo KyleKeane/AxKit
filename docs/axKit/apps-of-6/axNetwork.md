@@ -36,10 +36,10 @@ bench before the build.
 
 ## Built-in workflows
 
-All five.
+All five:
 
-## Not settled
-
-- The names of the five built-in workflows are not given in the walk.
-- What axNetwork starts on, and what a second start does.
-- Whether an outside program is also held by a rule of Windows' firewall for that program.
+1. Bring axKit up to date.
+2. Install a program axKit works with.
+3. Send a report that waits.
+4. Get an AI model that runs on this computer.
+5. See what axKit sends, and shut it.

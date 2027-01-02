@@ -61,7 +61,7 @@ public sealed class RefusalTableTests
     [Fact]
     public void Every_row_holds_the_rules_of_the_table()
     {
-        Assert.Equal(17, RefusalTable.Rows.Count);
+        Assert.Equal(18,RefusalTable.Rows.Count);
         Assert.Empty(Problems(RefusalTable.Rows));
         Assert.All(Enum.GetValues<Refusal>(), id => Assert.Equal(id, RefusalTable.Of(id).Id));
     }

@@ -21,6 +21,9 @@ public enum Refusal
     /// <summary>The user answered no within the last minute.</summary>
     DeniedLately,
 
+    /// <summary>The user answered no for this session (<see cref="RequestAnswer.DenyForTheSession"/>).</summary>
+    DeniedForTheSession,
+
     /// <summary>The switch for AI is off and the asker is an AI.</summary>
     AiOff,
 
@@ -118,7 +121,8 @@ public static class RefusalTable
         new(Refusal.AskerClosed, Outcome.Ends, "This is not open to you.", UserHears.Nothing, TryAgain.OnceTheUserOpensIt),
         new(Refusal.Denied, Outcome.Ends, "The user said no.", UserHears.OwnAnswer, TryAgain.AfterAMinute),
         new(Refusal.DeniedLately, Outcome.Ends, "The user said no a moment ago; try in a minute.", UserHears.Nothing, TryAgain.AfterAMinute),
-        new(Refusal.AiOff, Outcome.Ends, "AI is off.", UserHears.Nothing, TryAgain.OnceTheUserOpensIt),
+        new(Refusal.DeniedForTheSession, Outcome.Ends, "The user said no for this session.", UserHears.Nothing, TryAgain.No),
+        new(Refusal.AiOff,Outcome.Ends, "AI is off.", UserHears.Nothing, TryAgain.OnceTheUserOpensIt),
         new(Refusal.NetworkOff, Outcome.Ends, "The network is off.", UserHears.SameIfTheyStartedIt, TryAgain.OnceTheUserOpensIt),
         new(Refusal.ConnectionShut, Outcome.Ends, "That connection is shut.", UserHears.SameIfTheyStartedIt, TryAgain.OnceTheUserOpensIt),
         new(Refusal.HeldByEdit, Outcome.Ends, "Held by the user's edit.", UserHears.NotDecided, TryAgain.OnceItPasses),

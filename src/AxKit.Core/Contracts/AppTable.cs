@@ -53,7 +53,7 @@ public enum FileKind
     SoundOrVideo,
     Zip,
 
-    /// <summary>Every file of no other kind.</summary>
+    /// <summary>Every file of no other kind, a Word document and a PDF among them.</summary>
     AnyOther,
 }
 
@@ -151,6 +151,8 @@ public static class AppTable
             StartsOn.NotDecided, SecondStart.NotDecided, AtSignIn.NotDecided, TakenAtItsKey.Nothing),
         new(AppId.Open, "axOpen", AppNetwork.Local, AppAccess.Ordinary, null, [],
             StartsOn.Nothing, SecondStart.TheWindowThere, AtSignIn.TheApp, TakenAtItsKey.Selection),
+        // In release 6 it opens plain text, code and Markdown, and a picture for its words. A Word document, slides, an
+        // OpenDocument text and a PDF are release 7's (the maintainer, 2027-01-01), and no kind of file here until then.
         new(AppId.Read, "axRead", AppNetwork.Local, AppAccess.Ordinary, null, [FileKind.Picture],
             StartsOn.File, SecondStart.TheWindowThere, AtSignIn.Nothing, TakenAtItsKey.Nothing),
         new(AppId.Settings, "axSettings", AppNetwork.Local, AppAccess.Protected, ".axsettings", [],

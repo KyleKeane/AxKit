@@ -14,6 +14,13 @@ public static class TakenKeys
         Chord.Alt(KeyName.F8), Chord.Alt(KeyName.F9), Chord.Alt(KeyName.F10), Chord.Alt(KeyName.F11), Chord.Alt(KeyName.F12),
     ];
 
+    /// <summary>
+    /// Whether a chord is kept free: one of <see cref="KeptFree"/>, or Alt with a number or a symbol, which the maintainer
+    /// gives a use later (2027-01-01). Shift held beside Alt changes nothing of that (the assistant's).
+    /// </summary>
+    public static bool IsKeptFree(Chord chord) => KeptFree.Contains(chord)
+        || (chord.Held.HasFlag(HeldKeys.Alt) && chord.Key is (>= KeyName.Digit0 and <= KeyName.Digit9) or (>= KeyName.Plus and <= KeyName.Backslash));
+
     /// <summary>The chords Windows acts on itself.</summary>
     private static readonly IReadOnlyList<Chord> Windows =
     [

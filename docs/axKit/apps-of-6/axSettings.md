@@ -27,7 +27,8 @@ the build.
   stop all AI and the network stand here and in every window's menu, and are turned on again only here (the maintainer,
   2026-12-31).
 - **What axKit keeps** is one page (the maintainer, 2026-12-25): each place, what it holds, its size, Open, and Delete where
-  deleting breaks nothing.
+  deleting breaks nothing. A button there cleans up the files of older versions: it lists them by name, asks, and then
+  deletes them. axKit never deletes them by itself, but for axClipboard's old history.
 - **Settings are forms**: the list leads to a page, and the page is a form. A setting that is on or off is a check box. One
   whose two values are not just on and off is a list of radio buttons.
 - **On an app's own page** each setting that can follow axKit is a list of radio buttons: As axKit, with axKit's value; On;
@@ -79,7 +80,3 @@ All eight:
 6. Stop AI or the network for all of axKit, and start it again.
 7. Let programs into one app for good, and close it again.
 8. Make your master password, unlock and lock.
-
-## Not settled
-
-- What axSettings starts on when a file is given, and what a second start does.

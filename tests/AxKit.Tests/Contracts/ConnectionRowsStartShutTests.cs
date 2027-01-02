@@ -14,7 +14,7 @@ public sealed class ConnectionRowsStartShutTests
     private const string Approved =
         "net.update-check net.update-get net.blocklist net.report net.model-get net.chat "
         + "prog.claude prog.claude-auth prog.claude-add prog.mcp-server prog.llama prog.firewall prog.installer prog.update-run "
-        + "prog.shell prog.windows prog.user-program prog.ocr prog.service prog.axkit "
+        + "prog.shell prog.windows prog.address prog.flow-address prog.user-program prog.ocr prog.service prog.axkit prog.axkit-admin "
         + "conn.tools conn.api conn.auto conn.broker-flow conn.axhelp-window conn.own-picture conn.axhelp-ai conn.key-ai conn.flow-window "
         + "conn.flow-terminal conn.axhelp-flow conn.axhelp-row conn.ai-flow conn.ai-util conn.ai-draft conn.inbox conn.approved-line "
         + "conn.net-state conn.report-hand conn.background conn.flow-shared conn.tools-flow conn.search-round conn.search-flow conn.pick-list conn.pick-axhelp conn.axhelp-reader "
@@ -42,7 +42,7 @@ public sealed class ConnectionRowsStartShutTests
     {
         Assert.Equal(Enum.GetValues<ConnectionId>(), ConnectionTable.Rows.Select(row => row.Id));
         Assert.Equal(Approved.Split(' '), ConnectionTable.Rows.Select(row => row.Name));
-        Assert.Equal(66,ConnectionTable.Rows.Select(row => row.Name).Distinct().Count());
+        Assert.Equal(69,ConnectionTable.Rows.Select(row => row.Name).Distinct().Count());
         Assert.Empty(ConnectionTable.LaterNames.Intersect(ConnectionTable.Rows.Select(row => row.Name)));
     }
 
@@ -97,7 +97,7 @@ public sealed class ConnectionRowsStartShutTests
     {
         StoppedBy[] whereAnAiStartedIt = [StoppedBy.AiWhereAnAiStartedIt, StoppedBy.NetworkAndAiWhereAnAiStartedIt];
         Assert.Equal(
-            [ConnectionId.FlowToWindow, ConnectionId.FlowToTerminal, ConnectionId.SharedRunner],
+            [ConnectionId.FlowToAddress, ConnectionId.FlowToWindow, ConnectionId.FlowToTerminal, ConnectionId.SharedRunner],
             ConnectionTable.Rows.Where(row => whereAnAiStartedIt.Contains(row.StoppedBy)).Select(row => row.Id));
     }
 

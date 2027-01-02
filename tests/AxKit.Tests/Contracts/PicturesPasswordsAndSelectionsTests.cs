@@ -17,7 +17,7 @@ public sealed class PicturesPasswordsAndSelectionsTests
         [Carried.Picture] = [ConnectionId.TextReader, ConnectionId.OwnPicture, ConnectionId.PictureToReader, ConnectionId.Screenshot],
         [Carried.Selection] =
         [
-            ConnectionId.HelpToAi, ConnectionId.KeyToAi, ConnectionId.FlowToTerminal, ConnectionId.SearchRound, ConnectionId.SearchToFlow,
+            ConnectionId.FlowToAddress, ConnectionId.HelpToAi, ConnectionId.KeyToAi, ConnectionId.FlowToTerminal, ConnectionId.SearchRound, ConnectionId.SearchToFlow,
             ConnectionId.PickToList, ConnectionId.PickToHelp, ConnectionId.Paste, ConnectionId.Selection,
         ],
     };
@@ -72,12 +72,14 @@ public sealed class PicturesPasswordsAndSelectionsTests
         Assert.Equal([AppId.Help], AppTable.Rows.Where(row => row.TakenAtItsKey == TakenAtItsKey.SelectionOrPicture).Select(row => row.Id));
         Assert.DoesNotContain(AppId.Clipboard, takes);
 
-        // By the user's own key, and into a command line only by a run that asks first and shows the line whole.
-        Assert.Equal([ConnectionId.FlowToTerminal], NotByTheUser(ConnectionTable.Rows));
+        // By the user's own key, and into a command line or a web address only by a run that asks first and shows it whole.
+        Assert.Equal([ConnectionId.FlowToAddress, ConnectionId.FlowToTerminal], NotByTheUser(ConnectionTable.Rows));
         Assert.Single(NotByTheUser([ConnectionTable.Of(ConnectionId.SearchRound) with { StartedBy = StartedBy.Itself }]));
-        var line = ConnectionTable.Of(ConnectionId.FlowToTerminal);
-        Assert.Equal((StartedBy.WorkflowRun, ConnectionAsks.ByPermission), (line.StartedBy, line.Asks));
-        Assert.Contains("shown whole in the question", line.Sent, StringComparison.Ordinal);
+        Assert.All(new[] { ConnectionTable.Of(ConnectionId.FlowToAddress), ConnectionTable.Of(ConnectionId.FlowToTerminal) }, row =>
+        {
+            Assert.Equal((StartedBy.WorkflowRun, ConnectionAsks.ByPermission), (row.StartedBy, row.Asks));
+            Assert.Contains("shown whole in the question", row.Sent, StringComparison.Ordinal);
+        });
     }
 
     /// <summary>
@@ -93,11 +95,14 @@ public sealed class PicturesPasswordsAndSelectionsTests
         Assert.Equal([ConnectionId.Selection], ConnectionTable.Rows.Where(row => row.Asks == ConnectionAsks.FirstInAProtectedApp).Select(row => row.Id));
     }
 
-    /// <summary>A command line can be read by every program of the user, so no start of a program carries the selected text.</summary>
+    /// <summary>
+    /// A command line can be read by every program of the user, so no start of a program carries the selected text, but the
+    /// address a workflow opens, which the user saw whole and agreed to (the maintainer, 2027-01-01).
+    /// </summary>
     [Fact]
-    public void A_selection_never_goes_on_the_command_line_of_a_start()
+    public void A_selection_never_goes_on_the_command_line_of_a_start_but_in_an_address_the_user_saw()
     {
-        Assert.Empty(OnACommandLine(ConnectionTable.Rows));
+        Assert.Equal([ConnectionId.FlowToAddress], OnACommandLine(ConnectionTable.Rows));
         Assert.Equal([ConnectionId.AxKit], OnACommandLine([ConnectionTable.Of(ConnectionId.AxKit) with { Carries = Carried.Selection }]));
     }
 

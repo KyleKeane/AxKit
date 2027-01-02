@@ -31,12 +31,14 @@ public static class SettingTable
         new(SettingId.Colours, "bundle.colours", EveryApp, Inherits.OneForAll, ValueKind.Look, StartValue.AsWindows, ProgramMay.Read, false),
         new(SettingId.WordWrap, "bundle.word-wrap", [AppId.Edit, AppId.Read], Inherits.AppMayReplace, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
         new(SettingId.SayNewLine, "bundle.say-new-line", EveryApp, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
-        new(SettingId.SayLineNumbers, "bundle.say-line-numbers", EveryApp, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.Off, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
         new(SettingId.HeadingSound, "bundle.heading-sound", EveryApp, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
         new(SettingId.EntrySounds, "bundle.entry-sounds", EveryApp, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
         // Heard before there is a window to have a value of its own.
         new(SettingId.WindowSound, "bundle.window-sound", EveryApp, Inherits.OneForAll, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
-        new(SettingId.SayWhyRefused, "bundle.say-why-refused", EveryApp, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
+        // The window's button on the taskbar flashes while something waits in it and it is behind another: one value for
+        // every app (the maintainer, 2027-01-01).
+        new(SettingId.TaskbarFlash, "bundle.taskbar-flash", EveryApp, Inherits.OneForAll, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, false),
+        new(SettingId.SayWhyRefused,"bundle.say-why-refused", EveryApp, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
         new(SettingId.EventLog, "bundle.event-log", EveryApp, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, false),
         new(SettingId.DetailedLog, "bundle.detailed-log", EveryApp, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, true),
         new(SettingId.KeepRecent, "bundle.keep-recent", EveryApp, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, false),
@@ -54,10 +56,11 @@ public static class SettingTable
         new(SettingId.WorkingMusic, "bundle.working-music", Conversations, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.Off, ProgramMay.AskToChange, false,
             FirstIn: [new(AppId.Ai, StartValue.On)], HelpAsksUnder: PermissionId.HelpSetting),
         new(SettingId.LineTicks, "bundle.line-ticks", Conversations, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
-        new(SettingId.BehindAlert, "bundle.behind-alert", Conversations, Inherits.AppMayReplace, ValueKind.Choice, StartValue.Option("flash"), ProgramMay.Nothing, false,
-            ["nothing", "flash", "flash-and-call"], [new(AppId.Ai, StartValue.Option("flash-and-call"))]),
+        // The louder call, beside the sound of what arrived. The flash on the taskbar is TaskbarFlash, every app's.
+        new(SettingId.BehindCall, "bundle.behind-call", Conversations, Inherits.AppMayReplace, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, false,
+            FirstIn: [new(AppId.Ai, StartValue.On)]),
         new(SettingId.StatusWords, "bundle.status-words", Conversations, Inherits.AppMayReplace, ValueKind.Choices, StartValue.All, ProgramMay.Nothing, false,
-            ["ready", "sent", "queued", "responding", "done", "question-closed", "programs-notes", "goes-on-by-itself"]),
+            ["ready", "sent", "queued", "message-taken", "responding","done", "question-closed", "programs-notes", "goes-on-by-itself"]),
 
         // ---- axAI ----
         new(SettingId.AiSpeakReplies, "ai.speak-replies", [AppId.Ai], Inherits.AppsOwn, ValueKind.Choice, StartValue.Option("all"), ProgramMay.Nothing, true,
@@ -76,10 +79,14 @@ public static class SettingTable
             ["week", "month", "three-months", "year", "until-deleted"]),
         new(SettingId.AiDefaultChat, "ai.default-chat", [AppId.Ai], Inherits.AppsOwn, ValueKind.Choice, StartValue.None, ProgramMay.Nothing, true),
         new(SettingId.AiTimeStamps, "ai.time-stamps", [AppId.Ai], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, true),
+        // The rule of ConnectionId.Firewall, on the page that sets up a model on this computer, with its disclaimer there.
+        new(SettingId.AiModelFirewall, "ai.model-firewall", [AppId.Ai], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.Nothing, true),
 
         // ---- The other apps; axUtilities has none ----
         new(SettingId.ClipboardRecord, "clipboard.record", [AppId.Clipboard], Inherits.AppsOwn, ValueKind.YesNo, StartValue.On, ProgramMay.Nothing, true),
-        new(SettingId.FileShowHidden, "file.show-hidden", [AppId.File], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
+        // While moving with the arrows, in axEdit alone: in every other window its key says it (the maintainer, 2027-01-01).
+        new(SettingId.EditSayLineNumbers, "edit.say-line-numbers", [AppId.Edit], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
+        new(SettingId.FileShowHidden,"file.show-hidden", [AppId.File], Inherits.AppsOwn, ValueKind.YesNo, StartValue.Off, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
         new(SettingId.FileSayEachFile, "file.say-each-file", [AppId.File], Inherits.AppsOwn, ValueKind.YesNo, StartValue.On, ProgramMay.AskToChange, false, HelpAsksUnder: PermissionId.HelpSetting),
         // The options are the names the text may have, with commas between them, in the order they are said; "name" always
         // stands first. What a list of axList says in its rows is kept in that list.

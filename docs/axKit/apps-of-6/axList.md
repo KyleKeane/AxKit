@@ -40,7 +40,8 @@ more on the bench before the build.
 ## The window
 
 - **The list is all there is.** There is no detail pane. F8 reads an item's details as information, and Enter opens its
-  form, where Ctrl+Enter saves and Escape drops the changes. Ctrl+Tab plays the edge sound.
+  form, where Ctrl+Enter saves and Escape drops the changes. In the list, its one part, Tab plays the edge sound (the
+  assistant's).
 - **The start** is the list used last, on the row that was left. Left goes to the lists, in sections of the user's own of
   one level, and Right goes into a list.
 - **Sections** have one level, inside a list and among the lists. Typing jumps by name. Ctrl+Shift+Up and Ctrl+Shift+Down
@@ -112,8 +113,9 @@ Each of these stays, as today's axList does it, where nothing above says otherwi
 - **Filter** shows only the rows whose name holds a text. **Sort** is by the list's own order, by name, by due date, or by
   order of work.
 - **The review of due items**, above.
-- **The action keys**: Ctrl with 1 to 9, and Ctrl+Shift with 1 to 9, run the action that the list's settings give the key.
-  Ctrl with a number is the action keys alone.
+- **The action keys**: a list has nine actions of its own, on Ctrl with 1 to 9, as the list's settings give them.
+  Ctrl+Shift with the number is the reverse of that action, where today's axList has nine more actions (the maintainer,
+  2027-01-01). Ctrl with a number is the action keys alone.
 - **Export**, which is Export a copy, above.
 - **The approval of outside reports**: Approve and Decline on an entry that waits, with a passphrase of its own, and never
   for a program (`docs/axKit/outside-reports.md`).

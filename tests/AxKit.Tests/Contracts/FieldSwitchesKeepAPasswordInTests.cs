@@ -3,14 +3,14 @@ using AxKit.Core.Contracts;
 namespace AxKit.Tests.Contracts;
 
 /// <summary>
-/// The switches of a field in axVault, by the maintainer's walk of 2027-01-01: a password never goes to the clipboard,
-/// into a spoken row or to an AI, and its switches for those cannot be turned on; no kind of field starts open to an AI or
-/// to a picture. Each reading is tried on planted rows as well.
+/// The switches of a field in axVault, by the maintainer's walk of 2027-01-01: a password never goes to the clipboard
+/// or into a spoken row, and its switches for those cannot be turned on; no field has a switch for an AI, a program or a
+/// picture, since axVault is protected. Each reading is tried on planted rows as well.
 /// </summary>
 [Trait("Holds", "secrets")]
 public sealed class FieldSwitchesKeepAPasswordInTests
 {
-    private static readonly FieldSwitch[] NeverOfAPassword = [FieldSwitch.Copied, FieldSwitch.SaidInARow, FieldSwitch.ReadByAiAndPrograms];
+    private static readonly FieldSwitch[] NeverOfAPassword = [FieldSwitch.Copied, FieldSwitch.SaidInARow];
 
     [Fact]
     public void Every_kind_of_field_has_a_start_for_every_switch()
@@ -31,13 +31,14 @@ public sealed class FieldSwitchesKeepAPasswordInTests
         }
     }
 
+    /// <summary>The maintainer's answer of 2027-01-01: four switches, and none that a protected app could never use.</summary>
     [Fact]
-    public void No_field_starts_open_to_an_AI_or_to_a_picture()
+    public void A_field_has_four_switches_and_none_for_an_AI_or_a_picture()
     {
-        Assert.Empty(OpenAtFirst(FieldSwitchTable.Rows));
-
-        Assert.Single(OpenAtFirst([Planted(FieldKind.Template, FieldSwitch.ReadByAiAndPrograms, SwitchAt.On)]));
-        Assert.Single(OpenAtFirst([Planted(FieldKind.UserName, FieldSwitch.ShownInAPicture, SwitchAt.On)]));
+        Assert.Equal(
+            [FieldSwitch.Copied, FieldSwitch.SaidInARow, FieldSwitch.Searched, FieldSwitch.PutIntoAnotherProgram],
+            Enum.GetValues<FieldSwitch>());
+        Assert.Equal(AppAccess.Protected, AppTable.Of(AppId.Vault).Access);
     }
 
     private static FieldSwitchRow Planted(FieldKind kind, FieldSwitch one, SwitchAt at)
@@ -89,7 +90,4 @@ public sealed class FieldSwitchesKeepAPasswordInTests
 
     private static List<FieldSwitch> OpenedOfAPassword(IEnumerable<FieldSwitchRow> rows) =>
         [.. rows.Where(row => row.Id == FieldKind.Password).SelectMany(row => NeverOfAPassword.Where(one => row.At(one) != SwitchAt.LockedOff))];
-
-    private static List<FieldKind> OpenAtFirst(IEnumerable<FieldSwitchRow> rows) =>
-        [.. rows.Where(row => row.At(FieldSwitch.ReadByAiAndPrograms) == SwitchAt.On || row.At(FieldSwitch.ShownInAPicture) == SwitchAt.On).Select(row => row.Id)];
 }

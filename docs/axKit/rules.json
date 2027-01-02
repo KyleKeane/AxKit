@@ -155,7 +155,7 @@
       "release6": {
         "contract": { "pieces": "the dialog and the queue", "permissions": "the kinds of alert: the answer each starts on, its gesture, where it may be answered" },
         "next": [
-          { "step": 4, "check": "the tests of the queue, of a held key and of the first second of a question (security rule SR-38, which stands), on the bench" }
+          { "step": 4, "check": "the tests of the queue, of a held key and of the two Enters: a question opens with nothing charged and is never held shut for a time (security rule SR-38, whose hold leaves with them), on the bench" }
         ],
         "enforced": [ "test" ],
         "unheld": [
@@ -690,6 +690,22 @@
         ]
       },
       "rule": "When Windows locks, the computer sleeps, the user is switched or signs out, or a remote session ends, every permission given for a session or a time ends, and every vault and file that was unlocked locks. One key ends every such permission in every window at once and says what it ended. A lasting permission stays.",
+      "others": []
+    },
+    {
+      "id": "own-windows", "value": "user-control", "kind": "security", "stated": "docs/axKit/SPEC.md AX-11.16; docs/axKit/apps-of-7.md rule 8; the maintainer, 2027-01-01",
+      "layers": { "tables": [ "src/AxKit.Core/Contracts/PermissionTable.cs" ], "checks": "none: the rows are held under tools-door, and no test holds this rule by its own name yet", "code": "none: the gate is built in step 5 and axAI in step 6", "tooling": "none: no script or hook" },
+      "release6": {
+        "contract": { "permissions": "who asks: every program and every AI meets the same rows of a window, whatever it was given elsewhere" },
+        "next": [
+          { "step": 5, "check": "the tests of the gate: a window answers by its own permissions alone, whoever asks" }
+        ],
+        "enforced": [ "care" ],
+        "unheld": [
+          { "when": "now to step 5", "what": "the whole rule: nothing yet keeps code of axKit's from blocking or changing what the user gave a program outside axKit", "item": "The gate as one function over one record of facts" }
+        ]
+      },
+      "rule": "axKit manages its own windows and apps, not the programs behind them. What the user gave Claude Code, a local model or any other program outside axKit is the user's choice, and axKit neither blocks it nor changes it. Closed in an AI's entry in axAI says only what axAI itself hands over. Every window protects itself by its own permissions, whoever asks.",
       "others": []
     }
   ]

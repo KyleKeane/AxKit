@@ -435,6 +435,9 @@ The second part: each piece in full, under its step. What a specification says i
   - *Places*: id; what is kept; app of 7; path; form (one plain file, one sealed file, a shared format,
     a setting, a log, remembered); extension; held while open or not; who writes; data class; whether a program may
     reach it. No older form is read (SPEC AX-5.14).
+  - *Steps of a workflow*: id; the level of its question (never; once, then remembered; every time; every time with the
+    special gesture); whether the user's signature covers it; built or a seat; why. With it, what Enter and Shift+Enter do
+    on a workflow in the search, by whether it uses the selected text and whether something is selected.
   - *Connections*: id; kind (request, program start, pipe); what it reaches (this computer, the local network, the
     internet) and the address or the program; the app of 7 that owns it; the process that makes it; the
     switch that stops it (network, AI, both); shut by default; who opens it; what crosses, and when; whether the
@@ -479,8 +482,8 @@ a menu ("The loop of an app", 2):
 - axTerminal gains a Shell menu. axFile's Context keeps its two axKit submenus and gains Send to. axList's Context on an
   item gathers Read, Edit and Move into submenus, one level deep.
 - The window type makes the menu items its apps share: the hotkey window the bar, the status pair and Context, the
-  navigator its shared commands, the conversation window the console type's places (Alt+1 to Alt+3) and the field's Send
-  and guard.
+  navigator its shared commands, the conversation window the field's Send and guard. No type has keys for its places: Tab
+  and Shift+Tab alone go between the parts (the maintainer, 2027-01-01).
 - **Insert template** stands in axVault's own windows alone. A template is put in through its launcher and its keys (the
   maintainer's yes of 2026-12-25; for the fields and forms of axKit's own windows too: "The key is enough", 2027-01-01).
 - **Session is the window and its access, and the bar gains no menu**: SPEC AX-9.1.
@@ -488,7 +491,8 @@ a menu ("The loop of an app", 2):
 **The keys.** One table (rule 5 of the root notes). The list of `HandKeyTests` ends empty, since no source types a key by
 hand. Alt+F1 turns Ask on and off (SPEC AX-11.18), Alt+Shift+F1 ends every permission given for a session, F12 goes to
 what waits and Shift+F12 opens the list of notifications (the maintainer, 2027-01-01), Ctrl+F1 opens the short list of the apps (`apps-of-7.md`, "The apps"), and Alt+F2 to Alt+F12, but for
-Alt+F4, stay without a use (SPEC AX-11.29). The keys of the read-only text are in `pieces.md`. The table is the default:
+Alt+F4, stay without a use (SPEC AX-11.29). Alt with a number or a symbol is kept free for the maintainer, Ctrl+Tab has no
+use, Ctrl+M is Move in every window, and the looping sounds are on Ctrl+U (the maintainer, 2027-01-01). The keys of the read-only text are in `pieces.md`. The table is the default:
 the user may change a key in a file of their own (`pieces.md`, "The keys can be changed by the user").
 
 ### The forms of a first start (step 2)
@@ -525,8 +529,8 @@ terminal's screen is a primitive too (the assistant's). `components.json` descri
   fixed order.
 - *Form*: one page, nothing hidden below it; what more it holds is a last row that says its values and opens a second form
   (2026-12-31). A New of a thing with properties opens one. A new item of axList is typed in place, in the small box.
-- *Alert*: a question of the queue. Its four answers are deny once, deny for this session, allow once and allow for this
-  session, and it starts on a deny (SPEC AX-11.19). Its record is data: the kinds of alert are a table (the answer it
+- *Alert*: a question of the queue. Its answers are deny once, deny for this session, allow once, allow for this
+  session and allow for each of the usual times (5, 15 and 60 minutes), and it starts on a deny (SPEC AX-11.19). Its record is data: the kinds of alert are a table (the answer it
   starts on, its gesture, its kind of sound, where it may be answered), so that a new kind is a row. A program's own question fills the same record through
   that program's adapter (root rule 12); an app without an adapter lists the question and offers only to go to its window
   (the assistant's).
@@ -953,7 +957,7 @@ of his statements and answers it rests on; a statement it does not carry in full
 
 *The alert.*
 
-53. The alert, its four answers and its start on a deny: SPEC AX-11.19 (S4, S5; R2).
+53. The alert, its answers and its start on a deny: SPEC AX-11.19 (S4, S5; R2).
 54. What "Allow for this session" and "Deny for this session" cover: SPEC AX-11.19 (S7, SR-13).
 55. An alert waits and never takes his first key. Enter twice, or Shift+Enter once, answers an ordinary one (the
     maintainer, 2027-01-01, in place of the one Enter of 2026-12-31), and a grave alert has its own gesture: SPEC AX-11.19
@@ -1190,9 +1194,10 @@ of his statements and answers it rests on; a statement it does not carry in full
     database stays (`docs/axKit/apps-of-6/axVault.md`, "Passwords"). What the model gives up, said by the analysis and accepted
     with it: a thing every program may read and none may change (for Claude Code to read a stored workflow he
     exports a copy), anything checked while locked, and a key held only briefly.
-    A workflow may still be a plain JSON file: such a file runs unlocked and acts only in the windows
-    its own run started; only a workflow that rests in axWorkflow's encrypted database is locked, and nothing
-    is signed (statement 12). The yes of a kept
+    A workflow kept as a plain file never runs, his own included: it comes into axWorkflow as a draft (the maintainer,
+    2027-01-01; the plain file that ran unlocked stood here). Only a workflow that rests in axWorkflow's encrypted
+    database runs, and no lock is signed (statement 12); what he signs is the risk of one workflow's steps (SPEC
+    AX-11.27). The yes of a kept
     command line is kept in an encrypted database of axSettings, which an ordinary window asks over the
     proved connection (statement 48a), and by his answer of the same day so is every agreement and
     every permission grant, a plain setting staying in the settings store, so that
@@ -1369,7 +1374,8 @@ plan or reading is his to change.
      own key in the app he is in, never at an app's start.
   3. Stored workflows rest in axWorkflow's encrypted database and run unasked after one unlock a session (since
      that night: for as long as the unlock's type says, statement 12). The
-     signed lock and its public key are dropped. A plain JSON workflow runs as decided before. The yes of each
+     signed lock and its public key are dropped. A workflow kept as a plain file never runs, and comes in as a draft (the
+     maintainer, 2027-01-01). The yes of each
      kept command line rests in an encrypted database of axSettings, which an ordinary window asks
      over the proved connection: unlocked, the line starts with no question; locked, the window asks him for
      that one start.
@@ -1685,7 +1691,9 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   axKit, axNetwork, with the rules in axSettings (SPEC AX-7.17); a sending off the computer is a network contact of root rule 8, off until he turns it on. Farther
   still, and only once the sound is mature: the same events drive what is seen (the screen flashed in a colour for
   very low vision, a visual world made in a game engine). So an event sent out says what happened, never which
-  sound to play, and each receiver makes of it what it will. Nothing is designed yet. Item: "axKit: background music that changes while something waits for him".
+  sound to play, and each receiver makes of it what it will. What a step of a workflow sends to such an engine has its rule
+  and its row in 6, marked not built: a name from a fixed list with numbers or choices, never free text, to a receiver on
+  this computer that was approved once (the maintainer, 2027-01-01; SPEC AX-11.27). Nothing more is designed yet. Item: "axKit: background music that changes while something waits for him".
 - **Parameter-generated soundscapes** (the maintainer's idea of 2026-12-29, for the sound design of 7): parameters of
   the interface generate a naturalistic soundscape the user stands inside (his example: each window a tree, its
   processes and updates the birds singing in it, a closed window the flock flying off), and the command palette's

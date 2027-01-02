@@ -48,7 +48,10 @@ public static class ConnectionTable
         new(ConnectionId.Llama, "prog.llama", ConnectionKind.Program, In(WindowId.AiChat), Outside("llama-server, on this computer"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Ai, ConnectionAsks.EachTime,
             "its options, a fresh key", "whether it is ready"),
-        new(ConnectionId.Firewall, "prog.firewall", ConnectionKind.Program, In(WindowId.AiChat), Outside("Windows PowerShell, as administrator"),
+        // A switch on the page of axAI that sets up a model on this computer, off at first, with its disclaimer: a
+        // convenience and a best attempt to stop obvious leaks of this one program, and no promise (the maintainer,
+        // 2027-01-01). Turned off, it takes the rule away, asked the same way.
+        new(ConnectionId.Firewall, "prog.firewall",ConnectionKind.Program, In(WindowId.AiChat), Outside("Windows PowerShell, as administrator"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.EachTime,
             "one rule that blocks the model's server from the network", Nothing),
         // KeePassXC is not among the programs it installs: release 6 opens no KeePass file.
@@ -68,6 +71,15 @@ public static class ConnectionTable
             Outside("Windows: the browser, a file's program, Explorer, Open with, Properties, the shell menu, the Store, Windows' settings"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
             "a path or an address", Nothing),
+        // Asked each time, the whole address in the question, starting on a deny (the maintainer, 2027-01-01).
+        new(ConnectionId.ProgramToAddress, "prog.address", ConnectionKind.Program, AskingProgram, Outside("Windows: the browser, with one address"),
+            Reaches.ThisComputer, AtStart.NoEntry, StartedBy.AskingProgram, StoppedBy.Either, ConnectionAsks.ByPermission,
+            "the address, shown whole in the question", "whether it was opened"),
+        // The only request to the network a workflow makes. With a text filled in it is asked every time, in its last form
+        // (WorkflowStepTable). It is the one start that may carry the selected text, and its question shows it.
+        new(ConnectionId.FlowToAddress, "prog.flow-address", ConnectionKind.Program, In(WindowId.WorkflowMain), Outside("Windows: the browser, with one address"),
+            Reaches.ThisComputer, AtStart.NoEntry, StartedBy.WorkflowRun, StoppedBy.NetworkAndAiWhereAnAiStartedIt, ConnectionAsks.ByPermission,
+            "the address, shown whole in the question with the selected text in it", "whether it was opened", Carries: Carried.Selection),
         new(ConnectionId.UsersProgram, "prog.user-program", ConnectionKind.Program, In(WindowId.FileFolder, WindowId.OpenSearch), Outside("a program the user picked"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
             "the paths", Nothing),
@@ -79,11 +91,17 @@ public static class ConnectionTable
         new(ConnectionId.Service, "prog.service", ConnectionKind.Program, In(WindowId.SettingsMain), Outside("a service of Windows"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
             "the start", "whether it runs"),
-        // The selected text never goes on the command line, here or in any other start: every program of the user can read
-        // one. What a run of a workflow types into axTerminal is a command of the user's own (FlowToTerminal).
+        // The selected text never goes on the command line by which axKit starts a program, here or in any other start:
+        // every program of the user can read one. An address of a workflow is the one exception (FlowToAddress); what a run
+        // of a workflow types into axTerminal is a command of the user's own (FlowToTerminal).
         new(ConnectionId.AxKit, "prog.axkit", ConnectionKind.Program, EveryWindow, Outside("AxKit.exe: another window, or a hidden app"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.UserOrSignIn, StoppedBy.Neither, ConnectionAsks.No,
             "the app and a path", Nothing),
+        // By the user's own key alone, and after a grave alert (AlertKind.EveryTime), which says that everything the app
+        // starts gets the same rights (the maintainer, 2027-01-01). Windows asks after it.
+        new(ConnectionId.AxKitAsAdministrator, "prog.axkit-admin", ConnectionKind.Program, In(WindowId.OpenSearch), Outside("AxKit.exe, as administrator: an app of axKit"),
+            Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.EachTime,
+            "the app", Nothing),
 
         // ---- Pipes and calls ----
         new(ConnectionId.Tools, "conn.tools", ConnectionKind.Pipe, AskingProgram, EveryWindow,
@@ -117,8 +135,8 @@ public static class ConnectionTable
         new(ConnectionId.FlowToWindow, "conn.flow-window", ConnectionKind.Pipe, In(WindowId.WorkflowMain), Outside("an ordinary window the user has open"),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.WorkflowRun, StoppedBy.AiWhereAnAiStartedIt, ConnectionAsks.ByPermission,
             "commands by their names", "an outcome; what that window said only where every permission of it is on"),
-        // Asked once for the whole run, each command named whole; a script kept elsewhere at every run. Where a step puts the
-        // word the workflow asks for into the line, the question shows the line with it in, whole.
+        // Asked at the step itself, by its level (WorkflowStepTable): a line that never changes once, and then remembered; a
+        // line with a text filled in every time, in its last form, and what was shown is what runs, letter for letter.
         new(ConnectionId.FlowToTerminal, "conn.flow-terminal", ConnectionKind.Pipe, In(WindowId.WorkflowMain), In(WindowId.TerminalMain),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.WorkflowRun, StoppedBy.NetworkAndAiWhereAnAiStartedIt, ConnectionAsks.ByPermission,
             "a command line, by one function, shown whole in the question with the selected text in it", "its output", Carries: Carried.Selection),
@@ -143,7 +161,7 @@ public static class ConnectionTable
             "one workflow, which waits as a draft", Nothing),
         new(ConnectionId.Inbox, "conn.inbox", ConnectionKind.Pipe, In(WindowId.InboxList), EveryWindow,
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.EachTime,
-            "the answer the user's own key gave", "the requests that wait there, an outcome"),
+            "the answer the user's own key gave", "the requests that wait there, an outcome; of a hidden window the app and the kind of what arrived"),
         new(ConnectionId.ApprovedLine, "conn.approved-line", ConnectionKind.Pipe, In(WindowId.FileFolder, WindowId.TerminalMain), In(WindowId.SettingsMain),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.PartOfAnother, StoppedBy.Neither, ConnectionAsks.No,
             "whether this exact command line is approved", "yes or no; while the record is locked the window asks the user"),
@@ -169,10 +187,11 @@ public static class ConnectionTable
         new(ConnectionId.SearchRound, "conn.search-round", ConnectionKind.Pipe, In([.. WindowTable.SearchRound]), In([.. WindowTable.SearchRound]),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
             "the words in the field, and the selected text taken as the first search opened", Nothing, Carries: Carried.Selection),
-        // At Shift+Enter the selected text is the word the workflow asks for; at Enter nothing of it goes.
+        // At Shift+Enter the selected text is the variable of a workflow that uses it; at Enter nothing of it goes
+        // (WorkflowTextTable).
         new(ConnectionId.SearchToFlow, "conn.search-flow", ConnectionKind.Pipe, In(WindowId.WorkflowSearch), In(WindowId.WorkflowMain),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.ByPermission,
-            "the name of a workflow, the selected text as the word it asks for", "an outcome", Carries: Carried.Selection),
+            "the name of a workflow, the selected text as its variable", "an outcome", Carries: Carried.Selection),
         // At Shift+Enter an item of the list, at Control+N the form of a new one, which the user sends.
         new(ConnectionId.PickToList, "conn.pick-list", ConnectionKind.Pipe, In(WindowId.ListPick), In(WindowId.ListLists, WindowId.ListQuickAdd),
             Reaches.ThisComputer, AtStart.NoEntry, StartedBy.User, StoppedBy.Neither, ConnectionAsks.No,
@@ -263,7 +282,7 @@ public static class ConnectionTable
             "that the memory stays out of a report", Nothing),
     ];
 
-    /// <summary>The connections approved for after release 6, by name alone.</summary>
+    /// <summary>The connections approved for after release 6, by name alone. net.events is the sending of events to a receiver, whose rule stands in <see cref="WorkflowStepId.EventToAReceiver"/>.</summary>
     public static readonly IReadOnlyList<string> LaterNames = ["net.events", "net.later", "conn.event-rules", "nvda.quiet"];
 
     /// <summary>The row of a connection.</summary>

@@ -12,12 +12,12 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
 {
     private const string Approved =
         "bundle.ai bundle.network bundle.question-word bundle.font-family bundle.font-size bundle.font-bold bundle.theme "
-        + "bundle.colours bundle.word-wrap bundle.say-new-line bundle.say-line-numbers bundle.heading-sound bundle.entry-sounds "
-        + "bundle.window-sound bundle.say-why-refused bundle.event-log bundle.detailed-log bundle.keep-recent bundle.session-end "
+        + "bundle.colours bundle.word-wrap bundle.say-new-line bundle.heading-sound bundle.entry-sounds "
+        + "bundle.window-sound bundle.taskbar-flash bundle.say-why-refused bundle.event-log bundle.detailed-log bundle.keep-recent bundle.session-end "
         + "bundle.unlock-choice bundle.start-with-windows bundle.app-key-on bundle.chimes bundle.working-music bundle.line-ticks "
-        + "bundle.behind-alert bundle.status-words ai.speak-replies ai.speak-tool-calls ai.speak-while-reading ai.silent-words "
+        + "bundle.behind-call bundle.status-words ai.speak-replies ai.speak-tool-calls ai.speak-while-reading ai.silent-words "
         + "ai.allowed-unasked-words ai.background-sound ai.background-chords ai.say-background ai.show-thinking "
-        + "ai.keep-conversations ai.keep-for ai.default-chat ai.time-stamps clipboard.record file.show-hidden file.say-each-file file.row-says file.start-in "
+        + "ai.keep-conversations ai.keep-for ai.default-chat ai.time-stamps ai.model-firewall clipboard.record edit.say-line-numbers file.show-hidden file.say-each-file file.row-says file.start-in "
         + "help.question-log help.run-built-in list.new-list list.folder list.quick-add-list read.tell-changes settings.process-says terminal.shell "
         + "terminal.speak-output terminal.say-when-asks terminal.time-stamps vault.give-back vault.search-says vault.default-database";
 
@@ -38,7 +38,7 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
     /// <summary>What tells the user of a program, or keeps what it did, a file it changed too: none of it is a program's to change.</summary>
     private static readonly SettingId[] TellsOfAProgram =
     [
-        SettingId.QuestionWord, SettingId.EventLog, SettingId.Chimes, SettingId.BehindAlert, SettingId.StatusWords, SettingId.TerminalSayWhenAsks,
+        SettingId.QuestionWord, SettingId.EventLog, SettingId.Chimes, SettingId.BehindCall, SettingId.TaskbarFlash, SettingId.StatusWords, SettingId.TerminalSayWhenAsks,
         SettingId.ReadTellChanges,
     ];
 
@@ -47,7 +47,7 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
     {
         Assert.Equal(Enum.GetValues<SettingId>(), SettingTable.Rows.Select(row => row.Id));
         Assert.Equal(Approved.Split(' '), SettingTable.Rows.Select(row => row.Name));
-        Assert.Equal(59, SettingTable.Rows.Select(row => row.Name).Distinct().Count());
+        Assert.Equal(61, SettingTable.Rows.Select(row => row.Name).Distinct().Count());
         Assert.Empty(SettingTable.LaterNames.Intersect(SettingTable.Rows.Select(row => row.Name)));
     }
 
@@ -70,6 +70,24 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
     {
         Assert.Equal(StartValue.On, SettingTable.FirstIn(SettingId.WorkingMusic, AppId.Ai));
         Assert.Equal(StartValue.Off, SettingTable.FirstIn(SettingId.WorkingMusic, AppId.Terminal));
+    }
+
+    /// <summary>The maintainer, 2027-01-01: the line number while moving is a setting of axEdit's alone, off at first; elsewhere the key says it.</summary>
+    [Fact]
+    public void Line_numbers_are_said_while_moving_in_the_editor_alone_and_off_at_first()
+    {
+        var row = Row(SettingId.EditSayLineNumbers);
+        Assert.Equal([AppId.Edit], row.Apps);
+        Assert.Equal(StartValue.Off, row.First);
+    }
+
+    /// <summary>The maintainer, 2027-01-01: the flash on the taskbar is one value for every app, on at first.</summary>
+    [Fact]
+    public void The_flash_on_the_taskbar_is_one_setting_for_every_app()
+    {
+        var row = Row(SettingId.TaskbarFlash);
+        Assert.Empty(row.Apps);
+        Assert.Equal((Inherits.OneForAll, StartValue.On), (row.Inherits, row.First));
     }
 
     [Fact]
@@ -105,6 +123,17 @@ public sealed class SettingRowsAreTheApprovedSettingsTests
     public void A_setting_that_lets_a_yes_last_or_keeps_more_starts_closed()
     {
         Assert.All(Closed, one => Assert.Equal(one.Value, Row(one.Key).First));
+    }
+
+    /// <summary>The maintainer, 2027-01-01: the rule that keeps the model's server off the network is a switch of axAI's, off until the user turns it on, and no part of axNetwork.</summary>
+    [Fact]
+    public void The_firewall_rule_is_axAIs_switch_and_off_at_first()
+    {
+        var row = Row(SettingId.AiModelFirewall);
+        Assert.Equal((StartValue.Off, true, ProgramMay.Nothing), (row.First, row.HandsAlone, row.Program));
+        Assert.Equal([AppId.Ai], row.Apps);
+        Assert.Equal([AppId.Ai], ConnectionTable.Of(ConnectionId.Firewall).From.Apps);
+        Assert.Equal((StartedBy.User, ConnectionAsks.EachTime), (ConnectionTable.Of(ConnectionId.Firewall).StartedBy, ConnectionTable.Of(ConnectionId.Firewall).Asks));
     }
 
     /// <summary>The maintainer's answer of 2027-01-01: a file that changes is told from the start, and the setting turns the words off.</summary>

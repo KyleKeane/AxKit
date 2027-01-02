@@ -61,7 +61,8 @@ is named. An app's entry below never says otherwise.
    the user runs in axTerminal can still reach the network, and axKit says so as the switch is turned off. Permissions alone go down to the window, and everything starts
    closed: opening a window is the moment of informed consent. An AI needs two things open: axAI says which AI has which
    tools, the window says what any program may do in it, and the stricter wins. An AI started outside axKit meets the
-   window's permissions alone.
+   window's permissions alone: axKit manages its own windows and apps, not the programs behind them, so what the user gave
+   an AI elsewhere is neither blocked nor changed (the maintainer, 2027-01-01; SPEC AX-11.16).
 9. **Every MCP tool is one row of the same shape**: its name, what it says it does, the values it takes, its permission,
    what it runs. axKit Tools are the locked exemplar, a list that can be read and not edited. axUtilities' own
    functions are rows too, each off until it is turned on in axAI.
@@ -119,8 +120,8 @@ through axai".
     the network, the model's download, and later axBrowse, axMail and GitHub. Today each is
     marked by its "Outside call" comment (B-17) and listed in `outside-calls.md`: those are the places it takes over.
   - The programs an access layer starts (Claude Code, a shell, Git, an MCP server) reach the network themselves.
-    axNetwork holds them by whether they start at all (their entry opened first) and, a question for the design,
-    by a Windows Firewall rule per program.
+    axNetwork holds them by whether they start at all (their entry opened first). It writes no rule of Windows'
+    firewall: the one such rule is a switch of axAI's for llama.cpp (the maintainer, 2027-01-01).
   - A connected app whose connection is shut says so and names axNetwork. A local app has none to shut.
   - His picture: a gate in a wall, "a real world thing to help people think about their vulnerabilities".
   - Events leave axKit by it alone (the maintainer, 2026-12-31; after 6): axSettings holds the rules of which apps,
@@ -157,9 +158,10 @@ none if at all possible and i do like the routing through the single app for sma
 - **Programs that reach the network themselves**, started by an access layer, outside the door: Claude Code
   (axChatCloud, axHelp), the shell and every command typed in it (axTerminal), MCP servers (axMCP; remote ones are
   never started today), and the installers of Install it now. What Windows opens for a file or a link the user picks
-  is no request of the app's and has no entry (rule 1). axNetwork holds the programs above by whether they start at all (their entry opened first) and, a question for the design, by a Windows
-  Firewall rule per program (axKit writes one today, an outbound block for axChatLocal's server, with the user's
-  administrator yes).
+  is no request of the app's and has no entry (rule 1). axNetwork holds the programs above by whether they start at all (their entry opened first). The
+  rule of Windows' firewall that axKit writes today, an outbound block for axChatLocal's server with the user's
+  administrator yes, becomes a switch on axAI's page that sets up a model on this computer, off at first, a best attempt
+  that promises nothing (the maintainer, 2027-01-01).
 - **What each app of 7 needs**:
   - None, the network never reached: axClipboard, axData (his word of 2026-12-31), axEdit, axFile, axGraph, axHelp, axInbox, axJournal, axKeep,
     axList, axOpen, axPlan, axQuiz, axRead (text from pictures is Windows' own reader, on this computer), axSettings
@@ -176,8 +178,9 @@ From one app to another (2026-12-31): Ctrl+F1 in every window opens a short list
 below opens it; the Ctrl and Ctrl+Shift function keys of today's Apps menu go.
 
 More keys are the same in every window (the maintainer, 2026-12-31 and 2027-01-01): F12 goes to what waits for an
-answer and Shift+F12 opens the list of notifications, over a full-screen program in axTerminal too, while Ctrl+Tab alone
-moves between the parts of a window. Ctrl+Delete deletes as Delete does in every list, and Ctrl+Shift+N makes a new
+answer and Shift+F12 opens the list of notifications, over a full-screen program in axTerminal too. Tab and
+Shift+Tab alone move between the parts of a window; Ctrl+Tab has no use, and Alt with a number or a symbol is kept free for
+the maintainer. Ctrl+M is Move in every window, and the looping sounds of axAI and axTerminal are on Ctrl+U. Ctrl+Delete deletes as Delete does in every list, and Ctrl+Shift+N makes a new
 container where the user is: a database or a group in axVault, a list or a section in axList, a folder in axFile. In a
 form Ctrl+Up and Ctrl+Down go between the fields. A send while something waits for an answer is refused with the reason,
 and the next send opens what waits. The keys from any program and the round of Tab through the search windows are in
@@ -221,8 +224,9 @@ are for reading: the user does the steps.
       window, as the servers and the conversations are. One model may have several entries. Every conversation with an AI
       has that AI's tools, no more and no fewer. A new conversation asks which AI, the last one first, and a folder where
       that AI works in one.
-    - A question about a tool: No, where the focus starts, this once, this conversation, always; always changes the
-      AI's entry and takes the harder gesture of a grave alert (SPEC AX-11.20), and the caution of rule 11 of the root notes comes first. No MCP editor inside axAI
+    - A question about a tool has the answers of every permission request, starting on a deny (SPEC AX-11.19), the
+      conversation in the place of the session, and always last; always changes the
+      AI's entry, beside the yes Claude Code keeps for itself, for exactly what was asked (the maintainer, 2027-01-01), and takes the harder gesture of a grave alert (SPEC AX-11.20), and the caution of rule 11 of the root notes comes first. No MCP editor inside axAI
       and no editor nested in a form: the servers are one more shared list inside axAI, with axList's keys, sections and
       filters, a server made from a template. It is not a list of axList's, where a program the user allows may change an
       item: a server's entry holds the command that starts it (the maintainer, 2026-12-31, "Inside axAI"). axMCP is
@@ -309,7 +313,8 @@ are for reading: the user does the steps.
     `local-help.md`); its Claude Code part goes, and a conversation with Claude is axAI's.
 - **I, axInbox**: every notification in one list
   - Its first form, in 6, whole (the maintainer, 2027-01-01): one list of the requests of programs that wait for the user's
-    answer in any axKit window, and only what waits. The oldest is first. A row says the program's name and its file, and
+    answer in any axKit window, and only what waits. Of a hidden window, which is silent, it also tells the failures and
+    Done, and lists them until they are seen (the maintainer, 2027-01-01). The oldest is first. A row says the program's name and its file, and
     what it asks for. Ctrl+Shift+Left bracket opens it from any program. Enter opens a request, with the same question and the
     same gesture as in its own window; Delete answers it No at once. Protected, since it carries answers: no program sees
     what waits there. What is past is in each window's own list of notifications, Shift+F12.
@@ -369,15 +374,16 @@ are for reading: the user does the steps.
   - From the codebase: New (the practice app of 2026-12-20); the item window.
 - **R, axRead**: read a file without changing it
   - Core features: the text of a file and nothing beside it, read-only, with the jump letters of every text,
-    over a copy whose time it says (rule 6), a change of the file told unless a setting turns that off; the text taken out of a zip, a PDF, a Word document or a picture (the
-    extraction tool).
+    over a copy whose time it says (rule 6), a change of the file told unless a setting turns that off; the text read from a picture.
+  - In release 7 (the maintainer, 2026-12-25 and 2027-01-01): the text taken out of a zip, a PDF, a Word document, slides or an
+    OpenDocument text (the extraction tool).
   - Built-in workflows: six, by name in `docs/axKit/apps-of-6/axRead.md`.
   - From the codebase: axRead (`src/AxRead`, the text editor shell), renamed from axPreview.
 - **S, axSettings**: every setting in one place
   - Its first form, in 6: the forms of Settings and Permissions, and the encrypted record of the permissions and the
     agreements given; axProcess joins it at layer e. Protected, the programs running included.
     Its pages are forms, and what was changed counts when the form is saved (the maintainer, 2027-01-01; SPEC AX-5.13). One
-    page shows what axKit keeps, place by place. The
+    page shows what axKit keeps, place by place, with a button that lists the files of older versions, asks and deletes them. The
     utilities that have a key are listed there. Ctrl+L locks it, as it locks axVault. A permission counts only on the computer where it was given.
   - Built-in workflows: Find out what slows the computer, and end it. See whether a service runs, and start it. Keep a
     program from starting with Windows. Make axKit as you like it, everywhere or in one app. Change a key, and test it.
@@ -441,11 +447,17 @@ are for reading: the user does the steps.
     see them, a row of the MCP each, and ask to run them; let it run them without asking, only with the one before on. A
     run from axHelp counts as the user's own, and neither group's switch counts for the other's runs. All are set for a
     whole database of workflows, never for one workflow or a section: there can be several databases, and a workflow is moved
-    to change what it may do, which is said. They are kept on this computer alone and do not come along with a copied
+    to change what it may do, which is said. The one thing given to a single workflow is the user's signature, Accept the
+    risks, after which its steps run without asking, until any of them changes; the master password is typed for it, and
+    it counts only when the user starts the workflow (the maintainer, 2027-01-01; SPEC AX-11.27). The switches are kept on this computer alone and do not come along with a copied
     database. The user's own save is the consent to what they changed, so the switches stay as they are.
   - A database is hidden, as a new one starts, or discoverable: locked, a hidden one shows its title alone, and of a
     discoverable one the workflows' names show in the search, kept unencrypted, never their steps. To run one asks for the
     master password. Only a discoverable one can be shown in axHelp's list, and hidden again it leaves that list. A key of its own for a workflow comes after 6.
+  - What a step asks depends on its kind, on four levels: never; once, then remembered; every time in its final form; every
+    time with the special gesture (the maintainer, 2027-01-01; `docs/axKit/apps-of-6/axWorkflow.md`). A command line or a web
+    address is shown whole at the step itself, and what was shown is what runs.
+  - A workflow kept as a plain file never runs: it comes in as a draft (the maintainer, 2027-01-01).
   - No program ever changes a workflow that is there, or puts one in (rule 11). An AI, or a person who shares one, gives
     an ordinary file, which the user opens in axWorkflow with their own hands. It is a draft, which waits in a section of its own, marked with who it is from, that no switch covers and nothing runs, until the
     user has read what differs, and every window and command it uses, and accepts it; each database of workflows is one encrypted file, whose seal is the signature;
@@ -458,7 +470,8 @@ are for reading: the user does the steps.
     user presses Run on one of axKit's own, that is enough for that run in that window, and what would ask by hand still
     asks (the maintainer, 2026-12-31). Protected.
   - Ctrl+Shift+Comma from any program opens a search over the user's own workflows, axKit's among them: Enter says what one
-    does, then runs it, Shift+Enter with the selected text as the word it asks for, and while its database is locked the master password is asked first. The windows a run opened stay open
+    does, then runs it, Shift+Enter passes the selected text on as the workflow's variable, Enter on a workflow that uses it
+    runs nothing while something is selected and names Shift+Enter, and while its database is locked the master password is asked first. The windows a run opened stay open
     (the maintainer, 2027-01-01).
   - Built-in workflows: Find and use a workflow of axKit's. Make your first workflow. Put a command line into a workflow.
     Take a workflow from somebody, and give one away. Find out why a workflow stopped. Let a workflow run without asking.

@@ -20,6 +20,7 @@ before the build.
   every run (the maintainer, 2026-12-31).
 - **Leaves it**: a command, to axTerminal; a step, to the window it acts in; to axHelp and through the MCP, what is offered
   there (below); the built-in workflows, to axOpen's search, and never the user's own. A workflow is shared as one file.
+  A plain file never runs, the user's own included: it comes in as a draft (below).
 - **The hold** (rule 6): the file is held by its window while it is open, and no program ever changes a workflow in it.
 
 ## The window
@@ -36,8 +37,12 @@ before the build.
 ## A run
 
 - **Where it runs**: in the user's real windows, behind them. Windows that a workflow opened stay open.
-- **Eight kinds of step**: Open an app. Do a command. Check what was said. Wait. Run a command line. Close a window. Start the
-  screen reader again. Note. A workflow goes straight on, or stops.
+- **The kinds of step**, each a row of the table named below, and nothing else ever runs: Open an app. Wait. Check what
+  was said. Note. Close a window it opened. Do a command. Ask for a word or a file. Call a utility. Put a text on the
+  clipboard. Play a sound. Run a command line. Open a web address. Send an event to a receiver. Run a command line with a
+  text filled in. Open a web address with a text filled in. Run a script kept elsewhere. Start the screen reader again.
+  End the screen reader. End a process of axKit's. Delete for good.
+- **The order**: a workflow goes straight on, or stops.
 - **A command line** runs in axTerminal, and can be read there. Each run has a new terminal (the assistant's).
 - **It can ask** for a word or a file as it runs.
 - **The line of a command step** is a kept command line: only the user's own hands change it (the maintainer, 2026-12-25; bundle
@@ -50,6 +55,52 @@ before the build.
 - **It never gets a password**, and never acts in axAI, axVault, axSettings, axNetwork or axInbox. Where the user must do
   something there, it stops and says so.
 
+## What a step asks
+
+Each kind of step stands on one of four levels (`src/AxKit.Core/Contracts/WorkflowStepTable.cs`, with the reason of each):
+
+1. **Never asks**: opening an app of axKit, waiting, checking, a note, closing its own window, a command in a window of
+   axKit, which stays inside that window's permissions, and playing a sound. Asking for a word or a file, which is a question
+   itself, and calling a utility (the assistant's). Putting a text on the clipboard, in the user's own run (the maintainer,
+   2026-12-31); in a run that an AI starts it asks every time.
+2. **Asks once, then remembers it**: a command line or a web address that never changes. Changed, it asks again. "Always"
+   takes the special gesture.
+3. **Asks every time, in its final form**: a command line or a web address with a text filled in.
+4. **Asks every time with the special gesture**, a grave alert: ending the screen reader, starting it again, ending a
+   process of axKit's, and deleting for good.
+
+- **The question stands at the step itself**, not at the start of the run. As the run reaches a command line or a web address,
+  which is the only request to the network a workflow makes, the line is composed to its last form, shown whole with the
+  text in it, and asked, starting on a deny. What was shown is what runs, letter for letter: nothing is filled in, worked
+  out or read again after the yes. It is the same whether the text was selected, typed, or came out of an earlier step,
+  and no switch of the database changes it. On No the run stops there and says which steps were done.
+- **Its answers** are those of every permission request (bundle AX-11.19); at levels 3 and 4 the denies and allow once alone.
+- **In a run an AI starts** a remembered yes counts only while switch 5 of the database is on. Without it the question comes
+  again, with the denies and the yes for that one run. A program's run never has a yes that is remembered (the
+  assistant's).
+- **A script kept outside the database** asks at every run, since its content can change while the workflow stays the same.
+- **Events to a receiver**, the sound engine first, are a step of level 2 with its rule in release 6, and are not built: the
+  sending comes after 6 with the connection to the engine. An event has a name from a fixed list, with numbers or choices
+  and never free text, and goes to a receiver on this computer that was approved once; then without asking.
+
+## Accept the risks
+
+The user may sign one workflow, and its steps then run without asking. Every step that asks does so until then.
+
+- **The command "Accept the risks"** lists every step that would ask, with its command or its address and a plain sentence on
+  what could go wrong. A part that is filled in later is named as a blank that could hold anything. The master password is
+  typed at every signing.
+- **The risk, said plainly**: a command line can do anything the user can do, and no question will be heard before it.
+- **It holds** for that one workflow exactly as it was. Any change of its steps ends it, and the user can take it back at any
+  time. It has no time limit. It is kept in the workflow's encrypted file.
+- **It counts** only when the user starts the workflow, never when an AI or another program does.
+- **Level 2** is covered. **Level 3** is covered only by an agreement of its own, with its own warning, given before the
+  password; without it those steps alone keep asking. **Level 4** is never covered.
+- **Beside the switches**: the five switches stay a whole database's, and the signature is the one thing that is one
+  workflow's.
+- **The assistant's readings**, the maintainer's to change: a script kept outside the database is not covered; on another
+  computer, or in a file from a backup, a signature does not count; a run from axHelp is not covered.
+
 ## Databases of workflows
 
 - **Discoverable or hidden**, set for each database, as in axVault. Discoverable: the names of its workflows are kept
@@ -60,7 +111,9 @@ before the build.
 - **Unlocking**: the master password is asked only after the user's own key, and typed in axWorkflow. It unlocks for this
   operation, for the session, or for one of a few times, and before it no workflow of an encrypted database runs (the
   maintainer, 2026-12-25).
-- **Five switches** say what a database allows. They are set for the whole database, never for one workflow or one section.
+- **Five switches** say what a database allows. They are set for the whole database, never for one workflow or one section;
+  what one workflow alone can have is its signature, above. A switch changes nothing of what a step asks, but
+  that an AI's run has the remembered yeses only with switch 5.
   All are off at first. They stand in two groups, and their words are the assistant's:
 
   When you run them yourself
@@ -90,20 +143,33 @@ on, and axAI then gives them to an AI.
 
 ## Drafts
 
-An AI never changes a workflow: it hands in a draft. A shared workflow arrives as a draft too. A draft waits in a section of
-its own, an AI's marked as an AI's, covered by no switch of any database and run by nothing, until the user has read what
-differs and accepts it. Accepting counts as their own save (the maintainer, 2026-12-31).
+An AI never changes a workflow: it hands in a draft. A shared workflow arrives as a draft too, and so does every workflow kept
+as a plain file, which never runs as it is. A draft waits in a section of its own, an AI's marked as an AI's, covered by no
+switch of any database and run by nothing, until the user has read what differs and accepts it into an encrypted database.
+Accepting counts as their own save (the maintainer, 2026-12-31).
 
 ## From any program
 
 Ctrl+Shift+Comma opens a search over the user's own workflows, with the built-in ones in it too. Enter says what the workflow
 does, then runs it; it asks first, as Ctrl+R does, unless switch 3 is on (the assistant's reading). While its database is
-locked, the master password is asked first. Shift+Enter gives the workflow the selected text, where it asks for a word.
-Ctrl+C only copies. A key of its own for a workflow comes after release 6.
+locked, the master password is asked first. Ctrl+C only copies. A key of its own for a workflow comes after release 6.
+
+**The selected text is a variable of a workflow**, put where a step names it, and axWorkflow knows which workflows use it. It
+goes along only by Shift+Enter, a press of its own. For a workflow that uses it:
+
+1. Nothing is selected, Enter: it runs with an empty text.
+2. Nothing is selected, Shift+Enter: it asks for the text in a field, then runs with it.
+3. Something is selected, Enter: nothing runs, and axWorkflow says why and names Shift+Enter: "This workflow uses the
+   selected text. Shift+Enter passes it on." (the words are the assistant's).
+4. Something is selected, Shift+Enter: it runs with the selected text.
+
+A workflow that does not use it runs on Enter, whatever is selected, and on Shift+Enter it says that it takes no text. The
+cases are the same in axOpen's place of the workflows, and are rows of `src/AxKit.Core/Contracts/WorkflowTextTable.cs`. Text
+selected in a window of a protected app is asked for first (bundle AX-8.11).
 
 ## What goes
 
-- Workflow files in folders, and old ones are not brought over.
+- Workflow files in folders, which ran as plain files; old ones are not brought over.
 - Open the folder, refresh, open in axJSON, and the script in axDown.
 - axKit's own test scripts in the list.
 - Steps that press keys, type text, choose in a menu, or branch.
@@ -123,8 +189,4 @@ All seven:
 
 ## After release 6
 
-Workflows of the user's own that run at sign-in (the maintainer, 2026-12-25).
-
-## Not settled
-
-- What a second start of axWorkflow does while its window is there.
+Workflows of the user's own that run at sign-in (the maintainer, 2026-12-25). Sending events to a receiver.

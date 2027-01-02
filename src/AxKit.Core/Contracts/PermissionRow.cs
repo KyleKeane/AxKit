@@ -22,6 +22,7 @@ public enum PermissionId
     // An AI's, over the window's: the stricter of the two holds.
     AiTools,
     AiServerTool,
+    AiOwnTool,
     AiUtility,
     AiFlow,
     AiWritesFlow,
@@ -38,13 +39,13 @@ public enum PermissionId
     HelpFlow,
 
     // A workflow's.
-    FlowOwnWindows,
     FlowOwnWindowsLocked,
     FlowOwnWindowsAi,
     FlowOpenWindows,
     FlowEndsReader,
     FlowLateTarget,
     FlowCommand,
+    FlowFilledIn,
     FlowClipboard,
     FlowSecret,
     Draft,
@@ -80,13 +81,10 @@ public enum Asker
     /// <summary>One of axKit's own workflows, as the user presses Run on it.</summary>
     BuiltInWorkflow,
 
-    /// <summary>A workflow of the user's that is not locked.</summary>
-    OwnWorkflow,
-
-    /// <summary>A workflow of the user's that rests, trusted, in the unlocked sealed file, its run proved.</summary>
+    /// <summary>A workflow of the user's that rests, trusted, in the unlocked sealed file, its run proved. The user has no other: none runs from a plain file (the maintainer, 2027-01-01).</summary>
     LockedWorkflow,
 
-    /// <summary>A workflow or a utility of someone else's, or an AI's: a draft.</summary>
+    /// <summary>A workflow or a utility of someone else's, an AI's, or any that comes as a plain file: a draft.</summary>
     OutsideWorkflow,
 
     /// <summary>An MCP server made by others.</summary>
@@ -127,11 +125,19 @@ public enum Act
     // What an AI, axHelp and a workflow ask beside.
     UseAxKitTools,
     UseAServersTool,
+
+    /// <summary>A tool of the program behind an AI, which that program asks the user about: a command of its own, a file.</summary>
+    UseItsProgramsTool,
     RunAFunction,
     RunAWorkflow,
     ActInItsOwnWindows,
     ActInTheUsersWindow,
-    RunACommandLine,
+
+    /// <summary>A command line or a web address of a workflow that is the same at every run.</summary>
+    RunALineThatNeverChanges,
+
+    /// <summary>One of a workflow with a text filled in, in its last form, or a script kept outside its database.</summary>
+    RunALineThatCanChange,
     EndTheScreenReaderOrAxKit,
 
     /// <summary>An act of a workflow whose target is known only at the run.</summary>
@@ -245,6 +251,29 @@ public enum YesLasts
     UntilTakenBack,
 }
 
+/// <summary>
+/// The answers of a permission request, in the order every one of them has, starting on the first
+/// (<see cref="PermissionTable.AnswersTo"/>; the maintainer, 2027-01-01). A grave alert alone starts on its smallest yes.
+/// </summary>
+public enum RequestAnswer
+{
+    DenyOnce,
+
+    /// <summary>
+    /// The same is refused without a question until the session ends (<see cref="Refusal.DeniedForTheSession"/>). It is a
+    /// row of the list of notifications, where the user can take it back.
+    /// </summary>
+    DenyForTheSession,
+    AllowOnce,
+    AllowForTheSession,
+
+    /// <summary>One answer for each of the usual times: 5, 15 and 60 minutes.</summary>
+    AllowForATime,
+
+    /// <summary>Until the user takes it back: only where a row names it, for that one thing.</summary>
+    AllowAlways,
+}
+
 /// <summary>The moments at which the computer is left.</summary>
 public enum Leaving
 {
@@ -346,9 +375,11 @@ public enum Verdict
 /// <paramref name="UsersAct"/>: the user made the act that is the yes
 /// (<see cref="AtFirst.ByTheUsersAct"/>), or that the question needs (<see cref="AtFirst.AsksOnTheUsersAct"/>).
 /// <paramref name="Level"/>: the level the AI's entry has. <paramref name="Run"/>: who started the run of a workflow that
-/// asks; where it is not said, a row about the runs of one of the two refuses.
+/// asks; where it is not said, a row about the runs of one of the two refuses. <paramref name="DeniedForTheSession"/>: the
+/// user answered so, and what would be asked is refused.
 /// </summary>
-public sealed record PermissionNow(bool Stands = false, bool Box = false, bool UsersAct = false, AiLevel? Level = null, RunStartedBy? Run = null);
+public sealed record PermissionNow(
+    bool Stands = false, bool Box = false, bool UsersAct = false, AiLevel? Level = null, RunStartedBy? Run = null, bool DeniedForTheSession = false);
 
 /// <summary>
 /// One permission. <paramref name="Name"/> is its id as text; <paramref name="Asks"/> what may be asked under it.

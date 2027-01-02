@@ -22,10 +22,13 @@ public enum ConnectionId
     UpdateRun,
     Shell,
     WindowsOpens,
+    ProgramToAddress,
+    FlowToAddress,
     UsersProgram,
     TextReader,
     Service,
     AxKit,
+    AxKitAsAdministrator,
 
     // Between axKit's own processes, and to them from a program.
     Tools,

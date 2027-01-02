@@ -34,7 +34,7 @@ public enum EventId
     /// <summary>A typed character, or Enter, that does nothing in a text that is only read: the bonk.</summary>
     NoCommand,
 
-    /// <summary>A change that is not allowed here, a command that cannot be used now, or an action that is held up.</summary>
+    /// <summary>A change that is not allowed here, a command that cannot be used now, an action that is held up, or a confirming answer whose box is not checked.</summary>
     Refused,
 
     /// <summary>A command that only tells something told it.</summary>
@@ -58,7 +58,7 @@ public enum EventId
     /// <summary>The user's work succeeded where no window shows it.</summary>
     Succeeded,
 
-    /// <summary>The user's message or answer went to the program.</summary>
+    /// <summary>The user's message or answer went to the program. A message that was queued is never told with this kind.</summary>
     Sent,
 
     /// <summary>In every list of answers a first Enter charged the answer; in a grave alert its gesture was begun, or its leaving.</summary>
@@ -120,10 +120,13 @@ public enum EventId
     /// <summary>The agent used a tool.</summary>
     ToolCall,
 
-    /// <summary>A reply's or an output's lines are spoken.</summary>
+    /// <summary>
+    /// A reply is spoken, whichever AI gave it: once it is finished, after the word of <see cref="TurnDone"/>, and never piece
+    /// by piece (the maintainer, 2027-01-01). Of a program in the terminal, the lines of its output.
+    /// </summary>
     ReplySpoken,
 
-    /// <summary>A piece of a reply arrived while the user types.</summary>
+    /// <summary>A piece of a reply arrived while the user types: two bells and no words, which wait for the finished reply.</summary>
     ReplyWhileTyping,
 
     /// <summary>What a window that only reads shows went out of date; it stays still.</summary>

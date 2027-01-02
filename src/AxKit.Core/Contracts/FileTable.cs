@@ -8,8 +8,9 @@ public sealed record OldThingDeleted(AppId By, string FromVersion, string ToVers
 
 /// <summary>
 /// The contract table of the files (src/AxKit.Core/notes/contracts.md): everything axKit keeps, once. Release 6 starts
-/// fresh: no file of an earlier axKit is read, moved or deleted, with the one exception of <see cref="OldDeleted"/>. A
-/// row changes only at the maintainer's yes.
+/// fresh: by itself it reads, moves or deletes no file of an earlier axKit, with the one exception of
+/// <see cref="OldDeleted"/>. The user can: a button on axSettings' page of what axKit keeps lists those files by name, asks,
+/// and deletes them (the maintainer, 2027-01-01). A row changes only at the maintainer's yes.
 /// </summary>
 public static class FileTable
 {
@@ -55,7 +56,7 @@ public static class FileTable
 
         // ---- One app's ----
         new(FileId.AiStore, "ai.store", AppId.Ai, FilePlace.NotDecided, null, KeptAs.SealedZip, EndingOf(AppId.Ai), DataClass.Secret,
-            Held.WhileOpen, ProgramWay.None, KeptFor.AsASettingSays, "the AIs, the servers made by others, the local conversations, the servers' keys"),
+            Held.WhileOpen, ProgramWay.None, KeptFor.AsASettingSays, "the AIs, each with every lasting yes axAI itself keeps for it, the servers made by others, the local conversations, the servers' keys"),
         // axKit cannot seal it, and axAI says so.
         new(FileId.AiCloudConversations, "ai.cloud-conversations", AppId.Ai, FilePlace.Elsewhere, null, KeptAs.ItsMakers, TheirOwn, DataClass.Secret,
             Held.ByItsMaker, ProgramWay.None, KeptFor.ItsMakersChoice, "the conversations with Claude Code, in its own folder"),
@@ -90,20 +91,21 @@ public static class FileTable
         // Unencrypted at the user's own choice for each database (DatabaseShows.Discoverable); as one is hidden again, its titles go.
         new(FileId.VaultTitles, "vault.titles", AppId.Vault, FilePlace.ThisComputer, null, KeptAs.PlainJson, ".json", DataClass.Personal,
             Held.No, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the titles of the entries in the databases the user made discoverable, and nothing else of them"),
-        // Always encrypted. What the user switched on for one is no part of it (WorkflowSwitchTable.KeptIn).
+        // Always encrypted, and the one place a workflow runs from. What the user switched on for one is no part of it
+        // (WorkflowSwitchTable.KeptIn); a signature is, and counts in no copy (WorkflowStepTable.IsSigned).
         new(FileId.Workflows, "workflow.store", AppId.Workflow, FilePlace.Documents, null, KeptAs.SealedZip, EndingOf(AppId.Workflow), DataClass.UserContent,
-            Held.WhileOpen, ProgramWay.None, KeptFor.UntilTheUserDeletes, "one database of workflows: its workflows and its drafts; there can be several"),
+            Held.WhileOpen, ProgramWay.None, KeptFor.UntilTheUserDeletes, "one database of workflows: its workflows, each with its signature where the user accepted its risks, and its drafts; there can be several"),
         // As VaultTitles: for the search and for axHelp's list while the database is locked.
         new(FileId.WorkflowTitles, "workflow.titles", AppId.Workflow, FilePlace.ThisComputer, null, KeptAs.PlainJson, ".json", DataClass.UserContent,
             Held.No, ProgramWay.None, KeptFor.UntilTheUserDeletes, "the names of the workflows in the databases the user made discoverable, and nothing else of them"),
-        // It comes back in as a draft.
+        // A plain file never runs, the user's own too (the maintainer, 2027-01-01): it comes back in as a draft.
         new(FileId.SharedWorkflow, "workflow.shared", AppId.Workflow, FilePlace.WhereTheUserChooses, null, KeptAs.PlainZip, EndingOf(AppId.Workflow), DataClass.UserContent,
             Held.No, ProgramWay.AsAnyFile, KeptFor.UntilTheUserDeletes, "one workflow, for another person"),
         new(FileId.SharedUtility, "utilities.shared", AppId.Utilities, FilePlace.WhereTheUserChooses, null, KeptAs.PlainZip, EndingOf(AppId.Utilities), DataClass.UserContent,
             Held.No, ProgramWay.AsAnyFile, KeptFor.UntilTheUserDeletes, "one utility, for another person"),
     ];
 
-    /// <summary>What of an earlier axKit is deleted: one thing, and every other old file stays as it is (the maintainer, 2027-01-01; SPEC AX-5.14).</summary>
+    /// <summary>What of an earlier axKit is deleted unasked: one thing, and every other old file stays until the user has it cleaned up (the maintainer, 2027-01-01; SPEC AX-5.14).</summary>
     public static readonly IReadOnlyList<OldThingDeleted> OldDeleted =
         [new(AppId.Clipboard, "3.7.0", "5.10.0", "the clipboard history kept between runs, in axClipboard's old file of settings and in the copy beside it")];
 

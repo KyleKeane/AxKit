@@ -13,7 +13,8 @@ in words, and is heard once more on the bench before the build.
 - **Protected or ordinary** (rules 4 and 11): protected. No axKit Tools, no MCP and no API ever reads or controls it. The
   axHelp app alone holds more than a window's permissions; a window's own axHelp, a later design, never does.
 - **A window closed to it**: axHelp may raise a request there that the user can allow, a grave alert answered by its own
-  gesture (bundle AX-11.20). It reaches no protected app (`docs/axKit/local-help.md`, LH-6.2).
+  gesture (bundle AX-11.20), with the usual answers (bundle AX-11.19): deny once or for this session, allow once, for
+  this session, or for 5, 15 or 60 minutes. The yes lets axHelp into that one window, and everybody else stays shut out. It reaches no protected app (`docs/axKit/local-help.md`, LH-6.2).
 - **A locked list**: axHelp does not read one until it answers about lists.
 - **Keeps** (rule 7): nothing past its window; a log of questions is a switch, off at first.
 - **Leaves it**: a request the user sends to axAI, one way, with nothing back; the name of a workflow, to axWorkflow, which

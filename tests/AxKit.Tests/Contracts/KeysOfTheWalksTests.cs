@@ -119,7 +119,7 @@ public sealed class KeysOfTheWalksTests
     public void Every_search_has_the_same_three_keys_beside_Enter()
     {
         Assert.Empty(SearchProblems(KeyTable.Rows));
-        Assert.Equal([KeyId.SearchNothingToPass, KeyId.ListPickAdd, KeyId.AiPickPassOn, KeyId.VaultPutAround, KeyId.WorkflowSearchRunWith], InSearches(Chord.Shift(KeyName.Enter)));
+        Assert.Equal([KeyId.SearchNothingToPass, KeyId.ListPickAdd, KeyId.AiPickPassOn, KeyId.VaultPutAround, KeyId.WorkflowSearchRunWith, KeyId.WorkflowSearchAsksForTheText, KeyId.WorkflowSearchTakesNoText], InSearches(Chord.Shift(KeyName.Enter)));
         Assert.Equal([KeyId.SearchNothingNew, KeyId.SearchNothingNewInTheRound, KeyId.ListPickNew, KeyId.AiPickNew, KeyId.VaultPutNew], InSearches(Chord.Control(KeyName.N)));
         Assert.Equal([KeyId.SearchCopy, KeyId.ClipboardCopy, KeyId.VaultPutCopy], InSearches(Chord.Control(KeyName.C)));
 
@@ -131,6 +131,48 @@ public sealed class KeysOfTheWalksTests
         Assert.Equal([WindowId.ListPick], SearchProblems([.. KeyTable.Rows.Where(row => row.Id != KeyId.ListPickNew)]));
         Assert.Equal([WindowId.ClipboardSearch], SearchProblems(Changed(KeyId.ClipboardCopy, row => row with { Chords = [Chord.Shift(KeyName.Enter)] })));
     }
+
+    /// <summary>The maintainer, 2027-01-01: Control+M is Move in every window, and the looping sounds of axAI and axTerminal have Control+U.</summary>
+    [Fact]
+    public void Control_M_is_Move_everywhere_and_nothing_else()
+    {
+        Assert.Empty(OtherThanMove(KeyTable.Rows));
+        Assert.Equal([Chord.Control(KeyName.M)], KeyTable.Of(KeyId.RowsMoveTo).Chords);
+
+        var music = KeyTable.Of(KeyId.ProgramMusic);
+        Assert.Equal([Chord.Control(KeyName.U)], music.Chords);
+        Assert.Equal([WindowId.AiChat, WindowId.TerminalMain], music.Scope.Windows);
+        Assert.Equal([KeyId.ProgramMusic], OtherThanMove(Changed(KeyId.ProgramMusic, row => row with { Chords = [Chord.Control(KeyName.M)] })));
+    }
+
+    /// <summary>In the fields of axAI and axTerminal there is nothing to move: refused, so that Windows' edit control makes no line break of it.</summary>
+    [Fact]
+    public void Control_M_makes_no_line_break_in_the_fields_of_axAI_and_axTerminal()
+    {
+        var row = KeyTable.Of(KeyId.ProgramFieldMovesNothing);
+        Assert.Equal([Chord.Control(KeyName.M)], row.Chords);
+        Assert.Equal((KeyEffect.Nothing, null), (row.Effect, row.Command));
+        Assert.Equal([WindowId.AiChat, WindowId.TerminalMain], row.Scope.Windows);
+        Assert.Equal([PieceId.SeveralLines], row.Scope.Pieces);
+    }
+
+    /// <summary>A key that is refused has no other meaning, so it is none of these.</summary>
+    private static List<KeyId> OtherThanMove(IEnumerable<KeyRow> rows) =>
+        [.. rows.Where(row => row.Chords.Contains(Chord.Control(KeyName.M)) && row.Effect != KeyEffect.Nothing && row.Command != "nav.move-to").Select(row => row.Id)];
+
+    /// <summary>The maintainer, 2027-01-01: Tab and Shift+Tab alone go between the parts of a window.</summary>
+    [Fact]
+    public void Tab_and_Shift_Tab_alone_go_between_the_parts_of_a_window()
+    {
+        Assert.Equal([Chord.Plain(KeyName.Tab)], KeyTable.Of(KeyId.NextPiece).Chords);
+        Assert.Equal([Chord.Shift(KeyName.Tab)], KeyTable.Of(KeyId.PreviousPiece).Chords);
+        Assert.All(new[] { KeyId.NextPiece, KeyId.PreviousPiece }, id => Assert.Equal(KeyScope.EveryWindow, KeyTable.Of(id).Scope));
+        Assert.Empty(OtherTabs(KeyTable.Rows));
+        Assert.Equal([KeyId.NextPiece], OtherTabs(Changed(KeyId.NextPiece, row => row with { Chords = [Chord.Control(KeyName.Tab)] })));
+    }
+
+    private static List<KeyId> OtherTabs(IEnumerable<KeyRow> rows) =>
+        [.. rows.Where(row => row.Chords.Any(chord => chord.Key == KeyName.Tab && chord.Held is not (HeldKeys.None or HeldKeys.Shift))).Select(row => row.Id)];
 
     /// <summary>The maintainer, 2027-01-01: bookmarks stand in the user's own order, arranged in axFile's list of them by the keys that move a row in every list.</summary>
     [Fact]
@@ -201,6 +243,26 @@ public sealed class KeysOfTheWalksTests
     {
         var heard = KeyTable.Rows.Where(row => row.Scope.Windows.Contains(window) && row.Chords.Contains(Chord.ControlShift(KeyName.N)));
         Assert.Equal([makes], heard.Select(row => row.Id));
+    }
+
+    /// <summary>The maintainer, 2027-01-01: nine actions, and with Shift each number is the reverse of its own, never another action.</summary>
+    [Fact]
+    public void A_list_has_nine_actions_and_Shift_with_the_number_reverses_it()
+    {
+        Assert.Empty(ActionProblems(KeyTable.Rows));
+
+        Assert.Single(ActionProblems(Changed(KeyId.ListActionsReversed, row => row with { Command = KeyTable.Of(KeyId.ListActions).Command })));
+        Assert.Single(ActionProblems(Changed(KeyId.ListActions, row => row with { Chords = [.. row.Chords, Chord.ControlShift(KeyName.Digit1)] })));
+    }
+
+    private static List<string> ActionProblems(IReadOnlyList<KeyRow> rows)
+    {
+        var acts = rows.Single(row => row.Id == KeyId.ListActions);
+        var back = rows.Single(row => row.Id == KeyId.ListActionsReversed);
+        KeyName[] numbers = [.. Enumerable.Range(0, 9).Select(number => KeyName.Digit1 + number)];
+        return acts.Chords.SequenceEqual(numbers.Select(Chord.Control)) && back.Chords.SequenceEqual(numbers.Select(Chord.ControlShift)) && acts.Command != back.Command
+            ? []
+            : ["the nine actions and their reverses are not the numbers 1 to 9"];
     }
 
     private static List<(Chord Chord, WindowId Opens)> FromAnyProgram(IEnumerable<KeyRow> rows) =>

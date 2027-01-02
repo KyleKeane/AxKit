@@ -30,16 +30,22 @@ window was walked through in words, and is heard once more on the bench before t
 
 - **The whole of it**: one window for every talk with an AI, which is Claude Code, a server the user names, or a model on
   this computer. It starts in the message field and says which AI reads the words. Enter sends. The user hears Sent, then
-  Done, then the reply. Ctrl+Tab goes between the field and the text. The conversations, the AIs and the MCP servers are
-  lists in the same window.
+  Done, then the reply. Tab and Shift+Tab go between the field and the text. The conversations, the AIs and the MCP
+  servers are lists in the same window.
 - **Everything starts fresh**: the settings, the trusted folders, every lasting yes, the full permissions, the saved
   servers and their keys, and the local conversations that were kept. Claude Code's own conversations stay, since they
   are its files.
 - **A question from an AI** never takes the place of the message field and never moves the user. A sound is heard, and one
   line that ends in F12. F12 goes to the question, which starts on No. Enter twice answers, or Shift+Enter once, as in every
   dialog with a list of answers (`docs/axKit/pieces.md`, "The two Enters"), and one Escape leaves it waiting.
-  After an answer the next question opens. "Yes, always" needs a harder gesture; it is then written in that AI's entry,
-  where the user can take it away.
+  After an answer the next question opens. Its answers are those of every permission request (bundle AX-11.19), and "Yes,
+  always", which needs a harder gesture, stands last.
+- **"Yes, always" is kept twice.** Claude Code keeps its own where it offers one. axAI keeps one beside it, in that AI's
+  entry in its encrypted file, and answers by it when the same is asked again, or where Claude Code offered no lasting
+  answer. What follows is the assistant's, and is designed with a second reader before it is built: axAI's yes is for
+  exactly what was asked, the same tool and the same command or file, and never for something like it. Each answer it gives
+  leaves a line in the text. The user sees it and takes it back in the entry; that does not change Claude Code's own list,
+  and axAI says so. What a rule asks every time is never answered by it.
 - **Enter in the field while something waits for an answer**, the same in every app: the first Enter is refused, with the
   reason. The next Enter opens what waits. After the last answer the user is back in the field, with the text still in
   place. Nothing is sent by itself. The caret is where it was (the assistant's).
@@ -92,7 +98,13 @@ encrypted ones show once they are unlocked.
 - **Two forms of one page each** (the maintainer, 2026-12-31). One installs the MCP servers, turns them on and off and
   removes them. One, for each AI, gives it Closed, Ask, Read or Read and control over axKit's own tools, and Closed, Ask
   or Allowed over each server made by others. There is no MCP editor, and no form inside a form.
-- **A question about a tool** starts on No, then this once, this conversation, always (the maintainer, 2026-12-31).
+- **Closed says only what axAI itself hands over.** What the user gave Claude Code or a local model elsewhere, axKit's own
+  tools among it, is the user's choice: axAI neither blocks nor changes it. Every window protects itself by its own
+  permissions, whoever asks (bundle AX-11.16).
+- **A text another program or AI sends into this window** is asked about, and every yes that outlasts the one text, for the
+  session or for 5, 15 or 60 minutes, takes the harder gesture (bundle AX-11.20).
+- **A question about a tool** starts on No and has the answers of every permission request (bundle AX-11.19), the
+  conversation in the place of the session, and always last.
 - **A server of language models** may be at any address, where today it must be on this computer or the local network, and
   axAI says where the words go. A server is an AI's entry in the one list of AIs, no list of its own (the maintainer,
   2026-12-31).
@@ -103,7 +115,10 @@ encrypted ones show once they are unlocked.
   start. A small model is offered as a second one. Import copies the model's file. Enter after a download starts the
   chat. The form's last row says the current values, such as "Model settings: context 4096, system prompt none", so that
   they are always heard; Enter on it opens a second page with those two fields alone. Nothing is hidden below a form.
-
+- **The firewall rule for llama.cpp** is a switch on that page. It is off until the user turns it on (the assistant's
+  reading). It adds a rule to Windows' firewall that keeps the model's server off the network, and is no part of axNetwork.
+  Its disclaimer is read with it, in plain words: the switch is a convenience and axKit's best attempt to stop obvious leaks
+  from this one program, which axKit helps to install; it promises nothing beyond that.
 - **Two backends** (the maintainer, 2026-12-25): Claude Code and the chat servers are two projects that never reference each
   other, and the one for the chat servers alone holds an HTTP client.
 - **No AI is trusted**, and a model on this computer least of all. The password of the encrypted conversations is asked only
@@ -112,7 +127,8 @@ encrypted ones show once they are unlocked.
 ## The MCP servers
 
 - **The line that starts a server** is a kept command line: only the user's own hands change it, and the first start is
-  theirs alone (the maintainer, 2026-12-25; bundle AX-11.21). A line that a program proposed says so in its row for good.
+  theirs alone (the maintainer, 2026-12-25; bundle AX-11.21). No program can even ask to change it, since axAI is
+  protected.
 - **The question before a server starts** says where the server's definition came from, a folder's own file among them. An
   agreement counts for one AI alone, so that another AI given that server asks again (the maintainer, 2026-12-25 and
   2026-12-31). The values of the server's environment variables are never read out, since they may be tokens (as
@@ -130,19 +146,25 @@ nothing above says otherwise.
 
 - **The Claude Code menu**: a menu of its own for the commands and settings the window has only because the program
   behind it is Claude Code.
-- **Done before the reply**: the word is said with its sound first, and then the reply.
-- **The working music** plays while the AI works; Ctrl+M turns it on and off. **The chords** are slow and soft, and sound
-  while something runs in the background; each further thing that runs adds a tone.
-- **The two bells**: two small rising bells for each piece of a reply that comes while the user types a message.
+- **Done before the reply**: a reply is heard only when it is finished, from every AI. The word is said with its sound
+  first, and then the reply, whole. Nothing of it is spoken piece by piece, however slowly it is written.
+- **The working music** plays while the AI works; Ctrl+U turns it on and off, since Ctrl+M is Move in every window.
+  In the message field there is nothing to move: Ctrl+M is refused there and makes no line break.
+  **The chords** are slow and soft, and sound while something runs in the background; each further thing that runs adds a
+  tone.
+- **The two bells**: two small rising bells for each piece of a reply that comes while the user types a message. They are
+  all that is heard of a piece; its words wait for the finished reply.
 - **Speak replies**: all lines, only the first lines, or none; all at first.
 - **The words that stay silent**: a list of the user's. A line of a reply that holds one of them stays in the text and is
   not spoken.
-- **The louder alert**: a longer and louder call when the AI is done or asks and the window is not in front.
-- **Messages queued while Claude works**: Enter sends at any time. "Queued" is said in place of "Sent", and the message
-  goes into the conversation when Claude takes it, with "Message taken".
+- **The louder alert**: a longer and louder call when the AI is done or asks and the window is not in front. A
+  hidden window is silent, and axInbox tells of it (`axInbox.md`).
+- **Messages queued while Claude works**: Enter sends at any time. "Queued" is said as the message goes in, and the
+  message goes into the conversation when Claude takes it, with "Message taken". "Sent" is never said of it.
 - **"No, and tell why"**: an answer to a permission question that takes the user's own words and gives them to Claude
   with the No.
-- **The word for the user's attention**: one word of the user's own, "Attention" at first, said before a question.
+- **The word for the user's attention**: one word of the user's own, "Attention" at first, said before a question;
+  emptied, nothing is said there (`docs/axKit/pieces.md`, "The queue").
 - **"Claude goes on by itself"** is said when a turn starts that the user did not send.
 - **Full permission in a folder**, off at first. It is given after an extra sensitive question that starts on No. Claude
   Code's permission questions there are then answered yes without asking, and a line in the text says so each time. What
@@ -189,7 +211,3 @@ All ten. They are for reading, and the user does the steps, since nothing may ac
 
 A secret named in a server's starting line and filled from an encrypted database (the maintainer, 2026-12-25). Until then a
 token stands in an environment variable.
-
-## Not settled
-
-- Which small model is offered.

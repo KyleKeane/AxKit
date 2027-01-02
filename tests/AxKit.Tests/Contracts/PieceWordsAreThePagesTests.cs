@@ -12,8 +12,11 @@ namespace AxKit.Tests.Contracts;
 public sealed partial class PieceWordsAreThePagesTests
 {
     /// <summary>What the page fills the holes with in its own examples.</summary>
-    private static readonly (string Hole, string Value)[] PageExamples =
-        [("program", "edit"), ("key", KeyTable.Of(KeyId.NotificationsList).Chords[0].Words)];
+    private static (string Hole, string Value)[] PageExamples(PieceWordId id) =>
+    [
+        ("program", "edit"), ("word", SettingTable.Of(SettingId.QuestionWord).First.Value!), ("kind", "Permission request"), ("who", "Claude"),
+        ("key", KeyTable.Of(id == PieceWordId.QueueArrived ? KeyId.GoWaiting : KeyId.NotificationsList).Chords[0].Words),
+    ];
 
     /// <summary>What the page quotes under the primitives and the components and axKit does not say: names never given, an app's name for a field, a heading, the maintainer's words.</summary>
     private static readonly string[] QuotedAndNotSaid =
@@ -73,11 +76,22 @@ public sealed partial class PieceWordsAreThePagesTests
             [
                 PieceWordId.ButtonWhyNot, PieceWordId.RowSelected, PieceWordId.RowDeselected, PieceWordId.RowWhyNot, PieceWordId.ListEmpty,
                 PieceWordId.TextNoOther, PieceWordId.TextEmpty, PieceWordId.FieldPastedAsOne, PieceWordId.FieldWrong, PieceWordId.MenuWhyNot,
-                PieceWordId.MenuEmptySubmenu, PieceWordId.ScreenOtherPlaces, PieceWordId.DialogMissing, PieceWordId.DialogCancelled, PieceWordId.DialogKeysHint,
-                PieceWordId.QueueArrived, PieceWordId.QueueHeldUp, PieceWordId.QueueLeft, PieceWordId.QueueTakenBack, PieceWordId.QueueHoldsWindow,
+                PieceWordId.MenuEmptySubmenu, PieceWordId.ScreenOtherPlaces, PieceWordId.DialogMissing, PieceWordId.DialogBoxNotChecked, PieceWordId.DialogCancelled, PieceWordId.DialogKeysHint,
+                PieceWordId.QueueArrivedHidden, PieceWordId.QueueHeldUp, PieceWordId.QueueLeft, PieceWordId.QueueTakenBack, PieceWordId.QueueHoldsWindow,
                 PieceWordId.FinderFound,
             ],
             PieceWords.Rows.Where(row => row.Text is null).Select(row => row.Id));
+    }
+
+    /// <summary>
+    /// The maintainer, 2027-01-01: what arrives is told by the user's word, the kind, who asks and the key, in this order;
+    /// axInbox tells of a hidden window the app and the kind, and nothing of what the window holds.
+    /// </summary>
+    [Fact]
+    public void What_arrives_is_told_in_one_order_and_a_hidden_window_by_its_app_and_the_kind_alone()
+    {
+        Assert.Equal(["word", "kind", "who", "key"], Hole().Matches(PieceWords.Of(PieceWordId.QueueArrived).Text!).Select(hole => hole.Groups["name"].Value));
+        Assert.Equal(["app", "kind"], PieceWords.Of(PieceWordId.QueueArrivedHidden).Holes);
     }
 
     /// <summary>In a protected app Copied is said alone, and no other words of a piece name what the user has.</summary>
@@ -103,7 +117,7 @@ public sealed partial class PieceWordsAreThePagesTests
 
         // A quotation may run over the end of a line.
         var quoted = Quotation().Matches(page[from..to]).Select(found => Spaces().Replace(found.Groups["words"].Value, " ")).Distinct().ToList();
-        var said = rows.Where(row => row.Text is not null).Select(row => TextHoles.Fill(row.Text!, PageExamples)).ToList();
+        var said = rows.Where(row => row.Text is not null).Select(row => TextHoles.Fill(row.Text!, [.. PageExamples(row.Id).Where(example => row.Holes.Contains(example.Hole))])).ToList();
         return
         [
             .. said.Except(quoted).Select(text => $"not on the page: {text}"),
