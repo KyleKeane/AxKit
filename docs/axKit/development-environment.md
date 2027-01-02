@@ -157,6 +157,12 @@ repository's folder `.memory` (the maintainer's decision, 2026-12-16), made the 
 memory is the original and the copy follows it: a computer without a memory never empties the copy, and two
 computers worked on in turn are not merged (the one that pushes last is the copy).
 
+Nor do the conversations move. Claude Code deletes its records after a time, so `tools/keep-conversations.ps1` keeps
+a copy of those of axKit, the agents' among them, in `%LOCALAPPDATA%\axkit-conversation-records` (the practice
+`conversations-kept` of `docs/axKit/process.json`). They are private and plain text, so they go into no repository and
+onto no network, and the copy is not backed up off this computer: should its disk be lost, they are lost with it. A
+second computer keeps its own, and only the maintainer carries a copy from one to the other, by hand.
+
 ## 5. Gotchas of this computer, and keeping it current
 
 - The computer is a Hyper-V virtual machine, since 2026-12-20 with 19.5 GB of memory and 8 logical processors (the
@@ -211,7 +217,7 @@ computers worked on in turn are not merged (the one that pushes last is the copy
   20 000-line cap, which NVDA re-reads. The structural fix is more memory for the VM or a 64-bit screen reader.
 - The detailed recordings once used for finding faults are not kept: they were deleted for good, to free the disk. The
   conversation records of the agent program are another thing and are kept in a safe copy (the maintainer,
-  2026-12-16).
+  2026-12-16), which `tools/keep-conversations.ps1` makes (section 4).
 - A PowerShell string with `$name:` in it is a parse error; write `${name}:`.
 - The Bash tool of the assistant mangles backslashes in heredocs and backticks in one-liners; PowerShell goes through
   the PowerShell tool, source files through the Write tool (`CLAUDE.md`, Environment gotchas).

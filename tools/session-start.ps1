@@ -39,7 +39,9 @@
     - The one-line checks of the repository, rows of the table $closingChecks: tools\health.ps1 -Summary, what rose or
       fell in the pushes' health numbers since the last release, not ok when a rule or a security rule lost its test;
       tools\release-steps.ps1 -Summary, for the newest release of the record, once its tag is made, the steps of its
-      checklist done after the tag (the Store) and not recorded, ok when none is owed.
+      checklist done after the tag (the Store) and not recorded, ok when none is owed; tools\keep-conversations.ps1
+      -Check, whether every record of axKit's conversations is in the copy Claude Code never clears and when that copy
+      was made, not ok while it is behind.
 
   A one-line check is a row of a table run by one function: the script's own line as it is, ok when the script ends
   with 0; a new check of that kind is a new row.
@@ -117,7 +119,8 @@ $listChecks = @(
 )
 $closingChecks = @(
     [pscustomobject]@{ Run = { Invoke-Check 'health.ps1' @('-Summary') }; Starts = '^health: '; Last = $false; Lists = $false; Named = 'tools\health.ps1 -Summary'; Asks = $true },
-    [pscustomobject]@{ Run = { Invoke-Check 'release-steps.ps1' @('-Summary') }; Starts = '^release steps: '; Last = $false; Lists = $false; Named = 'tools\release-steps.ps1 -Summary'; Asks = $true }
+    [pscustomobject]@{ Run = { Invoke-Check 'release-steps.ps1' @('-Summary') }; Starts = '^release steps: '; Last = $false; Lists = $false; Named = 'tools\release-steps.ps1 -Summary'; Asks = $true },
+    [pscustomobject]@{ Run = { Invoke-Check 'keep-conversations.ps1' @('-Check') }; Starts = '^conversations: '; Last = $false; Lists = $false; Named = 'tools\keep-conversations.ps1 -Check'; Asks = $true }
 )
 
 # Runs one row: its line as it is, ok when the script ends with 0 and asked when it ends otherwise (a row without Asks:
@@ -429,7 +432,9 @@ if ($upstream.Code -eq 0) {
 # The steps of the newest release done after its tag (tools\release-steps.ps1 -Summary): for the newest release of
 # docs/axKit/release-record.json, once its tag is made, the steps of its checklist done by hand after the tag (the
 # Store) and not recorded; not ok while one is owed (the maintainer, 2026-12-19: release work documented and enforced
-# with a checklist). Each line is its script's own, as it is.
+# with a checklist).
+# The copy of the conversations (tools\keep-conversations.ps1 -Check): Claude Code deletes its records after a time, so
+# not ok while one is not in the copy (the maintainer, 2027-01-01). Each line is its script's own, as it is.
 
 foreach ($check in $closingChecks) { Write-OneLineCheck $check }
 

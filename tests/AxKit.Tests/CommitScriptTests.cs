@@ -389,6 +389,29 @@ public sealed class CommitScriptTests
         Assert.Equal("3", Commits(repository));
     }
 
+    /// <summary>
+    /// 2027-01-02: a commit of documents ran thirteen slow classes for 27 minutes, since each names a document that had
+    /// changed. Documents and contract tables owe no class here; the same lines still run for a script of the same commit.
+    /// </summary>
+    [Fact]
+    public void Documents_and_contract_tables_owe_no_slow_class_and_a_script_beside_them_does()
+    {
+        using var repository = Repository();
+        repository.File("tests/One.Tests/SlowThingTests.cs", "public sealed class SlowThingTests { }\n");
+        repository.File("owes.txt", "  .\\test.ps1 One -Class SlowThingTests\n");
+        repository.File("spec/page.json", "{}\n");
+
+        var page = CommitOf(repository, "spec/page.json", "-Test", "one");
+
+        Assert.True(page.ExitCode == 0, page.Output + page.Error);
+        Assert.Equal(["test axKit False", "test one False"], Ran(repository));
+
+        var script = Commit(repository, "-Test", "one");
+
+        Assert.True(script.ExitCode == 0, script.Output + script.Error);
+        Assert.Contains("test One False SlowThingTests", Ran(repository));
+    }
+
     [Fact]
     public void A_class_no_test_project_declares_is_a_usage_error_before_any_test_runs()
     {

@@ -873,13 +873,23 @@ made up for the occasion.
   maintainer: 3 open, the oldest 4 days: ..." or "none open: ok"); the target dates of the open items (`tools/item.ps1
   list -Field Due -Summary`, "target dates: <title> 2027-01-31 (59 days); ..." or "none set: ok", not ok while an
   item is past its date or late on the timeline, "(59 days; late on the timeline by 9 days)"); `tools/sync-repos.ps1 -Status`; `tools/reports-check.ps1`;
-  `tools/outside-check.ps1`; `tools/upstream.ps1`; `tools/health.ps1 -Summary`. One line each, starting with what
+  `tools/outside-check.ps1`; `tools/upstream.ps1`; `tools/health.ps1 -Summary`; `tools/release-steps.ps1 -Summary`;
+  `tools/keep-conversations.ps1 -Check`. One line each, starting with what
   was checked and ending with "ok" or with what to do ("code: main is 2 commits behind origin/main: git pull
   --ff-only"; "reports: 1 open report without an entry: read it and write its entry in the outside reports list (tools\outside-report.ps1)"), the owning script's own lines
   indented under a line that asks for something. It commits and pushes nothing, here or beside, and says the same
   when run twice; without the network it says so and compares with what was fetched last; a folder that is not
   beside the repository is said and passed over; no path of the computer is printed. Exit code 0 when nothing is
   asked, 1 otherwise.
+- `tools/keep-conversations.ps1`: the copy of Claude Code's records of axKit's conversations, the agents' among them,
+  in `%LOCALAPPDATA%\axkit-conversation-records`, since Claude Code deletes its own after a time. Only what is new or
+  longer is copied; nothing in the copy is ever deleted or written over, and a record that became shorter or was
+  written anew is kept beside the older one (`<name>.kept-2.jsonl`). One copy is made at a time; a second waits for it.
+  One line: how many records are kept, how many were new, the size, the room left; exit code 1 with what to do when
+  one is not kept. `-Check` copies nothing and says whether the copy is behind and when it was last made. The records
+  are private plain text, on this computer alone: never in a repository, never on the network, and not backed up off
+  this computer. The folders of other projects are never opened; `history.jsonl`, the one file of the messages typed
+  in every folder, is copied whole. `KeepConversationsScriptTests` holds it.
 - `tools/health.ps1`: one line of numbers for every commit pushed (tests, owed hearings, rules and security rules held by nothing, open items, the largest file, the lines of source), written by `-Write` into `..\axkit-management\health\health.jsonl` (never into this repository; the sync of every push runs it, and it never fails a push), and printed side by side: the last five lines, one row a number, with the change from the first to the last (`-Last <n>`). `-Summary` is the line of `tools/session-start.ps1`: what rose or fell since the last release, owed, rules held by none and security rules without a test first, ok unless one of those two rose. Five numbers show drift away from the shared code, each read from a tool that computes it: `appsReplaced` (the members of their window types the apps replace, all together, from `tools/components.ps1 -Shape`), `appWindowLines` and `sharedLines` (the lines of the apps' window projects, and of `AxKit.Core` and `AxKit.Forms`, from the same page), `builtByHand` (the member "built by hand" of `docs/axKit/components.json`, which `ComponentsTests` holds to the sources) and `oneUseScripts` (the `.ps1` files directly in `%TEMP%\axkit-work` written since the newest tag `v*`: a script made for one use is a missing tool); the summary says a rise of the first, fourth and fifth at any size and a change of the two lines, calling nothing of them a fault. `pushSeconds` is the seconds of the newest push check that passed, from the log of times (`tools/times.ps1`), left out until the push check writes one. A number whose source does not read is left out of the line, never 0.
 - `tools/times.ps1 [-Last <n>]`: the log of times as a page, for estimating work: for each kind of run (test, window,
   commit, push) how many runs, how many passed, and the median seconds of a run that passed and of its wait at the

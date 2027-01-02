@@ -40,7 +40,8 @@
     a new file; words that only name them ask nothing) is
     refused unless -SecondReader names who read it a second time, or "none, <why>": the message's line
     "Second reader: <words>".
-  - The test classes tools\touches.ps1 names for the files of the commit, on its lines ".\test.ps1 <project> -Class
+  - The test classes tools\touches.ps1 names for the code and the scripts of the commit (not for its documents and
+    tables: GitHub's build runs those at the push), on its lines ".\test.ps1 <project> -Class
     <classes>" (the slow classes that hold them, and the classes that name them in a project not run above), run
     after -Class's, each in its project and once, as a step of their own: -Test <project> runs the project without
     its slow set, and a slow class the change owed was met only on GitHub (2026-12-26: two ReleaseStepsScriptTests
@@ -221,8 +222,18 @@ if ($missing.Count -gt 0 -and -not $TestsLeftOut.Trim()) {
 # 2b. The test classes the commit's files owe, as the page of touches.ps1 gives them (the header says why): each line
 # .\test.ps1 <project> -Class <classes>, kept to run after -Class's, each class once in its project; with -Slow, a
 # project -Test names runs its slow set, and its classes are not kept.
+# Only what the code and the scripts of the commit owe: a document or a contract table is named by many classes that test a
+# tool and would fail for none of them, and GitHub's build runs every class at the push (the maintainer, 2027-01-02).
+$codePaths = @($changedPaths | Where-Object { $_ -notmatch '\.md$|^docs/|^spec/|/Contracts/' })
+$codePage = $page
+if ($codePaths.Count -eq 0) { $codePage = @() }
+elseif ($codePaths.Count -lt $changedPaths.Count) {
+    $global:LASTEXITCODE = -1
+    $codePage = @(& $touches @codePaths *>&1 | ForEach-Object { "$_" })
+    if ($LASTEXITCODE -ne 0) { Write-Host "What the code of the change owes could not be read. Nothing committed."; exit 1 }
+}
 $owedClasses = [ordered]@{}
-foreach ($line in $page) {
+foreach ($line in $codePage) {
     if ($line -notmatch '^\s*\.\\test\.ps1\s+([\w.]+)\s+-Class\s+(.+?)\s*$') { continue }
     $owedProject = $Matches[1]
     $owedWords = @($Matches[2] -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^\w+$' })

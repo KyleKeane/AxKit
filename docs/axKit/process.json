@@ -17,7 +17,7 @@
       "steps": [
         { "id": "session-start", "trigger": "event", "when": "a session starts or resumes, or its context was summarized",
           "do": [
-            ".\\tools\\session-start.ps1 (the SessionStart hook runs it): it fetches and says main against origin/main, GitHub's build of main, the computer's setup, the repositories beside this one, the reports, the outside programs and the health numbers since the last release",
+            ".\\tools\\session-start.ps1 (the SessionStart hook runs it): it fetches and says main against origin/main, GitHub's build of main, the computer's setup, the repositories beside this one, the reports, the outside programs, the health numbers since the last release and whether the copy of the conversations is behind",
             "act on every line that does not end in ok",
             ".\\tools\\toolbox.ps1 (the second hook runs it): the page of the standing tools, so that a tool that exists is used before anything is written for the occasion",
             ".\\tools\\wave.ps1 -Status (the third hook runs it): the state of each builder's unit",
@@ -26,6 +26,14 @@
           "serves": [ "git", "items", "access-layer", "shared-tool" ],
           "check": [ "tools/session-start.ps1: says every line that is not ok; the SessionStart hooks of .claude/settings.json start the three scripts", "unheld: that a line that is not ok is acted on, and that the plan and the notes are read" ],
           "who": [ "coordinator" ], "script": "tools/session-start.ps1", "where": "this computer", "seconds": 33, "measured": "" },
+        { "id": "conversations-kept", "trigger": "event", "when": "a session starts or resumes, or its conversation was cleared or summarized",
+          "do": [
+            ".\\tools\\keep-conversations.ps1, in the background by the SessionStart hook once .claude/settings.json has its entry, and by hand until then: it copies what is new of Claude Code's records of axKit to %LOCALAPPDATA%\\axkit-conversation-records, and nothing kept there is deleted",
+            "the copy is private plain text on this computer alone, in no repository and not backed up off this computer"
+          ],
+          "serves": [ "procedure", "privacy" ],
+          "check": [ "tools/keep-conversations.ps1: -Check, in the lines of tools\\session-start.ps1, says when the copy is behind; the copy itself refuses a folder in a repository or on the network", "AxKit.Tests/KeepConversationsScriptTests: nothing kept is lost, and no other project's folder is taken" ],
+          "who": [ "coordinator" ], "script": "tools/keep-conversations.ps1", "where": "this computer", "seconds": 4, "measured": "2027-01-02, on 5001 made-up records with nothing new" },
         { "id": "outside-program-changed", "trigger": "condition", "when": "the session's start names an outside program that changed",
           "do": [
             ".\\tools\\upstream.ps1 -Verify, before other work",

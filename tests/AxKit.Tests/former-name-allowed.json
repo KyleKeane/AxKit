@@ -32,9 +32,10 @@
     { "path": "src", "reason": "A quotation, a measured sample, the merge of 5.7.0, a release file of 1.x.", "lines": 4 },
     { "path": "tests/scripts/axList/04-action-keys.txt", "reason": "A list action's target that names no app.", "lines": 5 },
     { "path": "tests/AxKit.Tests/former-name-allowed.json", "reason": "This list: the names before themselves.", "lines": 8 },
-    { "path": "tests", "reason": "Tests that an old name starts nothing, names no app, gives no yes, is listed with no agreement and is read from no file, and that an install clears what it left; the shared copy of a settings file; 1.x releases.", "lines": 52 },
+    { "path": "tests", "reason": "Tests that an old name starts nothing, names no app, gives no yes, is listed with no agreement and is read from no file, and that an install clears what it left; that early conversations are kept; the shared copy of a settings file; 1.x releases.", "lines": 54 },
     { "path": "tools/commit.ps1", "reason": "Kept by the guard, which a builder may not change: the coordinator gives its examples the present names, and this entry goes.", "lines": 4 },
     { "path": "tools/hooks/claude-guard.json", "reason": "Kept by the guard, which a builder may not change: the coordinator gives it the present names, and this entry goes.", "lines": 2 },
+    { "path": "tools/keep-conversations.ps1", "reason": "The folders of early conversations are named after the names of that time.", "lines": 3 },
     { "path": "tools", "reason": "A note on the verb that changed.", "lines": 1 }
   ]
 }
