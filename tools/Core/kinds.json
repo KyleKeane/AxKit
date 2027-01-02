@@ -4,7 +4,7 @@
     { "kind": "decision", "says": "a decision of the register", "from": ["spec/decisions.json"], "reader": "json", "at": "decisions", "id": "{id}", "fewest": 500,
       "text": ["topic", "area", "question", "answer", "why", "whose", "asked"], "moves": { "answer": "link" }, "facts": ["state", "held", "weight"],
       "links": [
-        { "member": "link", "to": ["row", "word", "rule", "value", "security-rule", "concern", "capability", "event-family", "engagement", "interface", "heading", "other-heading"], "back": ["rule", "security-rule", "word"] },
+        { "member": "link", "to": ["row", "word", "rule", "value", "security-rule", "concern", "capability", "event-family", "engagement", "interface", "heading", "other-heading", "measurement", "moment"], "back": ["rule", "security-rule", "word"] },
         { "member": "replacedBy", "to": ["decision"] },
         { "member": "related", "to": ["decision"] },
         { "member": "beside/id", "to": ["decision"] }
@@ -43,7 +43,8 @@
       "links": [{ "member": "rules", "to": ["security-rule"] }, { "member": "in", "to": ["table-file"] }] },
     { "kind": "capability", "says": "a row of the capabilities that a decision names", "from": ["docs/axKit/capabilities.json"], "reader": "json", "at": "*", "id": "{id}", "called": ["capabilities.json:{id}"], "whenNamed": true },
     { "kind": "event-family", "says": "a sound of the families of events that a decision names", "from": ["docs/axKit/families.json"], "reader": "json", "at": "sounds", "id": "{id}", "called": ["families.json:{id}"], "whenNamed": true },
-    { "kind": "moment", "says": "a moment of a change", "from": ["docs/axKit/process.json"], "reader": "json", "at": "moments", "id": "{id}", "called": ["docs/axKit/process.json:{id}"], "fewest": 3, "links": [{ "member": "in", "to": ["table-file"] }] },
+    { "kind": "measurement", "says": "a result of the measurements", "from": ["spec/measurement-results.json"], "reader": "json", "at": "results", "id": "{id}", "called": ["spec/measurement-results.json:{id}"], "fewest": 50, "text": ["what"], "links": [{ "member": "in", "to": ["table-file"] }] },
+    { "kind": "moment", "says": "a moment of a change", "from": ["docs/axKit/process.json"], "reader": "json", "at": "moments", "id": "{id}", "called": ["docs/axKit/process.json:{id}", "process.json:{id}"], "fewest": 3, "links": [{ "member": "in", "to": ["table-file"] }] },
     { "kind": "practice", "says": "a step of the procedure", "from": ["docs/axKit/process.json"], "reader": "json", "at": "moments/steps", "id": "{id}", "called": ["docs/axKit/process.json:{id}"], "fewest": 20,
       "links": [
         { "member": "parent", "to": ["moment"] },

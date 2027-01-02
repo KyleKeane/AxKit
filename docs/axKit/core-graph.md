@@ -165,7 +165,7 @@ or another table, needs the maintainer's yes. A row does not.
 
 ## The kinds
 
-- **decision**: a decision of the register, from `spec/decisions.json`. Its link leads to row or word or rule or value or security-rule or concern or capability or event-family or engagement or interface or heading or other-heading, named back by rule and security-rule and word. Its replacedBy leads to decision. Its related leads to decision. Its beside/id leads to decision.
+- **decision**: a decision of the register, from `spec/decisions.json`. Its link leads to row or word or rule or value or security-rule or concern or capability or event-family or engagement or interface or heading or other-heading or measurement or moment, named back by rule and security-rule and word. Its replacedBy leads to decision. Its related leads to decision. Its beside/id leads to decision.
 - **signpost**: a general question and the table or page that answers it, from `spec/decisions.json`. Its to leads to table or table-file or page or other-page or script. Its in leads to table-file.
 - **table**: a contract table, whole, with its rows counted twice, from `src/AxKit.Core/Contracts/*.cs`.
 - **row**: a row of a contract table, from `src/AxKit.Core/Contracts/*.cs`. Its in leads to table. Its decision leads to decision.
@@ -178,6 +178,7 @@ or another table, needs the maintainer's yes. A row does not.
 - **concern**: a weighed concern of security, from `docs/axKit/security-concerns.json`. Its rules leads to security-rule. Its in leads to table-file.
 - **capability**: a row of the capabilities that a decision names, from `docs/axKit/capabilities.json`; only what something names.
 - **event-family**: a sound of the families of events that a decision names, from `docs/axKit/families.json`; only what something names.
+- **measurement**: a result of the measurements, from `spec/measurement-results.json`. Its in leads to table-file.
 - **moment**: a moment of a change, from `docs/axKit/process.json`. Its in leads to table-file.
 - **practice**: a step of the procedure, from `docs/axKit/process.json`. Its parent leads to moment. Its serves leads to rule or security-rule. Its check leads to test or guard-row or script or build-file or project. Its who leads to role.
 - **gap**: a number of gaps that tools/chain.ps1 allows, from `docs/axKit/process.json`. Its in leads to table-file.
