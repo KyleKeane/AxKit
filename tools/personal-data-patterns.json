@@ -1,0 +1,17 @@
+{
+  "about": "What must never leave the computer (CLAUDE.md rule 6), as patterns: tools/privacy-scan.ps1 reads every commit of a push for them, and refuses the push when this file is missing or lacks one of the four kinds. Who changes a pattern changes what the scan finds. Each is a regular expression of .NET, read with its case. alsoIn names the code that holds the same pattern; PrivacyTests holds the two equal, and tools/redact.ps1 with them.",
+  "patterns": [
+    { "kind": "an e-mail address",
+      "pattern": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}",
+      "alsoIn": "src/AxKit.Core/Redaction.cs, EmailRegex" },
+    { "kind": "a path into a Windows account",
+      "pattern": "(?i)((?:[A-Z]:|/mnt/[A-Z]|/[A-Z])(?:\\\\{1,2}|/)Users(?:\\\\{1,2}|/))(?!<user>|Public\\b|Default\\b|runneradmin\\b)[^\\\\/\\s\"'<>|:*?]+",
+      "alsoIn": "src/AxKit.Core/Redaction.cs, UserPathRegex" },
+    { "kind": "a GitHub token",
+      "pattern": "\\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|\\bgithub_pat_[A-Za-z0-9_]{20,}",
+      "alsoIn": "tests/AxKit.Tests/PrivacyTests.cs, GitHubToken" },
+    { "kind": "a private key",
+      "pattern": "-----BEGIN [A-Z ]*PRIVATE KEY-----",
+      "alsoIn": "tests/AxKit.Tests/PrivacyTests.cs, PrivateKey" }
+  ]
+}

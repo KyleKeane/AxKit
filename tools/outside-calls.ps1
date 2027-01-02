@@ -23,6 +23,12 @@ A call without that comment, with the wrong kind or with an unknown target is an
 exits with 1. A new way of reaching outside (a new API) is added to $functions; a new program or service to $targets,
 and with the apps that reach it and when to docs\axKit\data-flows.json (DataFlowsTests, tools\data-flows.ps1).
 
+What the script stands on and is not there is said in one line each, never passed over unsaid. Without a list of the
+apps (tools\apps.ps1) a call is named by its project. When no file of src declares AxKit.Core/ToolDoor, the class every
+call asks first, a call that asks no door fails as ever, with a message that the door is not there; only while the
+table $doorRests has a row for the door, which says the step that brings it back, such calls are counted and said, not
+refused. With no .cs file under src there is nothing to look at: the script says so, writes nothing and exits with 1.
+
 -Check writes nothing and exits with 1 when a call has no comment or the page on disk is not what the sources give;
 then run the script without -Check and commit the page. build.yml runs the check on every push; release.ps1 runs the
 script without -Check before the tests and commits the page with the release (docs/axKit/SPEC.md B-17).
@@ -203,7 +209,8 @@ $kindNames = [ordered]@{ network = 'Network'; program = 'Programs'; pipe = 'Pipe
 # and the shared projects.
 . (Join-Path $root 'tools\apps.ps1')
 $apps = @{}
-foreach ($app in @(Get-AxKitApps $root)) { $apps[$app.Project] = $app.Name }
+if (Get-AxKitAppsFile $root) { foreach ($app in @(Get-AxKitApps $root)) { $apps[$app.Project] = $app.Name } }
+else { Write-Host 'No list of the apps is there: each call is named by its project.' }
 $apps['AxKit'] = 'shared by every app'
 
 $marker = [regex]'//\s*Outside call, (\w+), ([^:]+):\s*(.*)$'
@@ -214,8 +221,12 @@ $commentStart = [regex]'^\s*//\s?'
 . (Join-Path $root 'tools\place-patterns.ps1')
 $import = [regex]'(?:DllImport|LibraryImport)\("([^"]+)"'
 
-$files = @(Sort-Ordinal @(Get-ChildItem -Path $sourceRoot -Recurse -Filter *.cs -File |
-    Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' }) { $_.FullName })
+$files = @(if (Test-Path -LiteralPath $sourceRoot) { Sort-Ordinal @(Get-ChildItem -Path $sourceRoot -Recurse -Filter *.cs -File |
+    Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' }) { $_.FullName } })
+if ($files.Count -eq 0) {
+    Write-Host 'No .cs file is under src: nothing was looked at, so no outside call is held.'
+    exit 1
+}
 
 function Relative([string]$path) {
     return $path.Substring($root.Length + 1).Replace('\', '/')
@@ -366,6 +377,10 @@ $doorJudged = @{
     'src/AxWorkflow.Core/Window.cs' = 'a workflow run, started by an act command, which asks'
     'src/AxKit.Forms/McpBroker.cs' = 'the broker, a process of its own outside every window''s run: it starts an app itself only past McpAccess and McpTools.AsksFirst, which send every other start to a window that asks the user (MC-6.5a)'
 }
+# The door at rest: a row 'ToolDoor' = '<the step that brings it back>' lets the calls that ask no door pass, counted
+# and said, while no file of src declares the door; once one does, the row changes nothing. Without it they fail. A
+# security rule is never let go by itself: the row is written at the maintainer's yes alone.
+$doorRests = @{}
 # A call through a shared piece that asks the door itself passes too: ProcessRun's runs (its RunAsync asks it).
 $doorPieces = 'ToolDoor\.|ProcessRun\.Run'
 function MemberStart([string[]]$lines, [int]$index) {
@@ -374,6 +389,8 @@ function MemberStart([string[]]$lines, [int]$index) {
     }
     return 0
 }
+$doorThere = @($wholeTexts.Values | Where-Object { $_ -cmatch '(?m)^\s*(?:\w+\s+)*class\s+ToolDoor\b' }).Count -gt 0
+$withoutDoor = 0
 foreach ($hit in $hits) {
     if ($hit.Function.Kind -eq 'pipe' -or $doorJudged.ContainsKey($hit.File)) { continue }
     $lines = $sources[(Join-Path $root ($hit.File -replace '/', '\'))]
@@ -382,9 +399,16 @@ foreach ($hit in $hits) {
     $end = [Math]::Min($lines.Count - 1, $hit.Line + 3)
     $body = ($lines[$start..$end] -join "`n")
     if ($body -notmatch $doorPieces) {
+        if (-not $doorThere) {
+            $withoutDoor++
+            if (-not $doorRests['ToolDoor']) { $errors.Add("$($hit.File):$($hit.Line): a $($hit.Function.Kind) call in $($hit.Member) asks no door, and the door is not there: no file of src declares AxKit.Core/ToolDoor (docs/axKit/mcp.md MC-7). Bring it back; only at the maintainer's yes does a row of `$doorRests of tools/outside-calls.ps1 say that it rests.") }
+            continue
+        }
         $errors.Add("$($hit.File):$($hit.Line): a $($hit.Function.Kind) call in $($hit.Member) asks no door: call AxKit.Core/ToolDoor before it in the member (docs/axKit/mcp.md MC-7), or judge the file in `$doorJudged of tools/outside-calls.ps1 with its reason.")
     }
 }
+
+if (-not $doorThere -and $doorRests['ToolDoor']) { Write-Host "No file of src declares AxKit.Core/ToolDoor, so no call was held to it: $withoutDoor call(s) ask no door. The door rests until $($doorRests['ToolDoor'])." }
 
 if ($errors.Count -gt 0) {
     Write-Host "Outside calls without a usable explanation (docs/axKit/outside-calls.md, tools/outside-calls.ps1):"

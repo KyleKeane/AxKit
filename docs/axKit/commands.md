@@ -173,7 +173,9 @@ and the pages it wrote are committed.
 
 - `tools/outside-calls.ps1` writes `outside-calls.md`: everything axKit reaches outside its process, from the
   `Outside call, <kind>, <what is reached>:` comment that every network request, program start and pipe in `src`
-  carries. The check fails on a call without one. Run it before a commit that touches such a call (SPEC B-17).
+  carries. The check fails on a call without one, on a call that asks no door (also when `ToolDoor` itself is gone, unless
+  its row in `$doorRests` says that it rests), and with no source under `src`. Run it before a commit that touches
+  such a call (SPEC B-17).
 - `tools/workflows.ps1` writes the workflow pages (`user-workflows.md` WF-7) from the scripts of `tests/scripts` and
   `tests/nvda-scripts` and the command inventory `window-commands.json`: `workflows.md`, the index, by app every
   workflow's label and under it its goals; `workflows/<app>.md`, each goal's steps with their keys and what is heard;
@@ -190,7 +192,8 @@ and the pages it wrote are committed.
   the table to the guard's rows, the agent types, the skills, `process.json` and the toolbox's headers.
 - `tools/doc-menus.ps1 -Check` reads every menu path the documents name ("Alt+K, Apps", "the Window menu's Open windows") and fails on one the windows do not have, the names from the command inventory and the window base's code.
 - `tools/guide-menus.ps1` writes the Menus section of each app's user guide, between its two marker lines, from `window-commands.json`: every menu with its commands and keys, so that no guide lists them by hand.
-- `tools/apps.ps1` is the reader of `Dispatch.Apps` the other scripts share.
+- `tools/apps.ps1` is the reader of `Dispatch.Apps` the other scripts share; once `Dispatch.cs` is gone it reads the
+  contract table of the apps, `AppTable.cs` (`AppsScriptTests`).
 - `tools/components.ps1 -Json` prints the measured shape (`-Shape`) as one line of JSON for `tools/measure.ps1`, with
   what a new app of each window type must write itself.
 - `tools/components.ps1` prints the page of `components.json`: the window types, their components and which app is
@@ -797,8 +800,9 @@ made up for the occasion.
   added under `src`, `tests`, `tools` or `docs`, is named, since GitHub will not have it.
 - `tools/privacy-scan.ps1 [-Range <commits>]`: reads every commit of a push, its message and each line it adds, for
   an e-mail address, a path into a Windows account, a GitHub token or a private key (rule 6), and names a finding by
-  its commit, its file and its kind, never by its text. Its four patterns are read from `Redaction.cs` and
-  `PrivacyTests.cs`, so the tests and the scan cannot disagree. An address one commit adds and a later one takes out
+  its commit, its file and its kind, never by its text. Its four patterns are read from
+  `tools/personal-data-patterns.json`, which `PrivacyTests` holds equal to those of `Redaction.cs`, its own and
+  `redact.ps1`'s; a list that is missing or lacks a kind refuses. An address one commit adds and a later one takes out
   is found, which the tests over the files cannot see. `PrivacyScanTests` holds it.
 - `tools/process.ps1 [-Moment <id>] [-Check]`: the practices as a page, from `docs/axKit/process.json`:
   the moments of a change (a session's start, a wave of builders, the work, a builder's hand-back, the bring, the push,
@@ -842,7 +846,8 @@ made up for the occasion.
   the next round. `MutantsScriptTests` holds it.
 - `tools/pages.ps1`: every generated page written again in one run, the same scripts the checks run; run it before a
   commit that changed a script, a command, a key or a document. With `-Check` it is the one list of the quick checks,
-  for the push check and `build.yml`. With `-Written` it runs nothing and prints the files the page scripts write,
+  for the push check and `build.yml`: it goes on after a check that stops with an error and names each at the end, and
+  a check whose files are not there, or whose folder holds no file, fails unless its row in `$rests` says the step that brings it back. With `-Written` it runs nothing and prints the files the page scripts write,
   the one list of the generated pages, which `touches.ps1` and `doc-menus.ps1` read (`PagesScriptTests` holds it to
   the pages on disk).
 - `tools/run-folder.ps1` (dot-sourced): a run's own folder under the temporary folder, named by the checkout and the

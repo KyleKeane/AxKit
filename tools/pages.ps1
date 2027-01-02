@@ -24,8 +24,14 @@
   other they took three minutes and more). What must come first waits: without -Check, apps-page (which lists each
   app's documents) and doc-menus (which reads every document) wait for every page to be written, and benchmark (which
   reads the counts) for graph-check; nothing waits under
-  -Check, which writes nothing. A script that stops with an error stops this run with that error after the lines of
-  the scripts before it, as it did when the scripts ran in this run's own scope.
+  -Check, which writes nothing. Without -Check, a script that stops with an error stops this run with that error after
+  the lines of the scripts before it. Under -Check the run goes on, and the last lines name every script that stopped.
+
+  Each part of a check run has a row of what it looks at, $looksAt. Where one of those files is not there, or one of
+  those folders holds no file (bin and obj aside), the part is
+  not run, since it would fail without a reason or pass over nothing: the run says what is missing and fails. Only a part
+  with a row in $rests, which says the step that brings it back, does not fail then; it is said to rest, in its place
+  and in the last line. A part whose files are all there is run, whatever $rests says. A part with no row fails.
 
   The runner of the automated checks, which workflows, graph-check, api-page and taxonomy start, is built once for the whole run and
   kept under %TEMP%\axkit-pages-runner by what it is built from: every file of its project and of the projects it
@@ -46,7 +52,8 @@
 
   -Parts runs nothing and builds nothing: it prints the parts of the run, one a line in the order their lines are
   printed, each the name of its script and its kind ("page", a page script; "printed", a script that prints its page
-  and writes none; "other", another check), those of a write run, or with -Check those of a check run. PagesScriptTests
+  and writes none; "other", another check), those of a write run, or with -Check those of a check run, each then with
+  the files it looks at. PagesScriptTests
   makes its stand-in scripts from it and reckons from it what it expects, in place of a copy of the lists (2026-12-22:
   when api-page joined the list, three of its tests failed on GitHub's build alone until the copy was typed again).
 
@@ -139,10 +146,34 @@ if (-not $Check) {
     foreach ($name in 'doc-menus', 'upstream', 'script-lint', 'packages', 'planted-faults') { Add-Part $name 'other' $true @() }
 }
 
+# What each part of a check run looks at, and the parts that rest while it is gone (the header says both). Under the
+# tables of the old windows stands a file of their code too: the tables can outlive the windows they describe.
+$windows = 'src/AxKit.Forms/AxKitForm.cs'
+$commands = 'docs/axKit/window-commands.json'
+$looksAt = @{
+    'outside-calls' = @('src'); 'data-flows' = @('docs/axKit/data-flows.json', 'docs/axKit/data-map.json')
+    'workflows' = @('tests/scripts'); 'apps-page' = @('src/AxKit.Core/Dispatch.cs'); 'cases' = @('docs/axKit/cases.json', $windows)
+    'key-map' = @($commands, $windows); 'families' = @('docs/axKit/families.json', $commands, $windows); 'sounds-page' = @('docs/axKit/families.json', $commands, $windows)
+    'graph-check' = @('docs/axKit/workflow-graph.json', $windows); 'guide-menus' = @($commands, $windows)
+    'data-flow' = @('docs/axChatLocal/data-flow.json'); 'data-map' = @('docs/axKit/data-map.json', $windows)
+    'security' = @('docs/axKit/security.json'); 'security-concerns' = @('docs/axKit/security-concerns.json', $windows)
+    'benchmark' = @('docs/why/benchmark.json', $windows); 'api-page' = @($commands, $windows)
+    'capabilities' = @('docs/axKit/capabilities.json', $commands, $windows); 'trust' = @('docs/axKit/trust.json', $windows)
+    'taxonomy' = @('tests/scripts'); 'roles-page' = @('docs/axKit/roles.json'); 'owed' = @('docs/axKit/owed.json')
+    'components' = @('docs/axKit/components.json', $windows); 'map' = @('docs/axKit/workflow-graph.json', $windows)
+    'process' = @('docs/axKit/process.json'); 'rules' = @('docs/axKit/rules.json'); 'toolbox' = @('tools'); 'touches' = @('src')
+    'measure' = @('docs/axKit/measurements.json'); 'inventory' = @($windows); 'files-of-6' = @('docs/axKit/files-of-6.json')
+    'chain' = @('spec/decisions.json', 'docs/axKit/process.json', 'docs/axKit/rules.json', 'docs/axKit/security.json', 'docs/axKit/roles.json', 'tools/hooks/claude-guard.json', 'tests')
+    'decisions' = @('spec/decisions.json'); 'doc-menus' = @($commands, $windows); 'upstream' = @('docs/axKit/upstream.json')
+    'script-lint' = @('tools'); 'packages' = @('tests/packages-allowed.json'); 'planted-faults' = @('docs/axKit/planted-faults.json')
+}
+# A row: 'cases' = 'step 5, with the rows of refusals'.
+$rests = @{}
+
 # -Parts: the parts of the run, one a line in the order their lines are printed, each its script's name and its kind
 # (the header says what it is for).
 if ($Parts) {
-    foreach ($part in $runParts) { Write-Output "$($part.Name) $($part.Kind)" }
+    foreach ($part in $runParts) { Write-Output ((@($part.Name, $part.Kind) + @(if ($Check) { $looksAt[$part.Name] })) -join ' ') }
     exit 0
 }
 
@@ -370,6 +401,31 @@ $ended = @{}
 $endedNames = @{}
 $next = 0
 $stopped = $null
+# The parts of a check run that have nothing to look at, by their place in the list: why. They are not run.
+$nothing = @{}
+# Why a path of $looksAt gives nothing to look at, or nothing when it does: it is not there, or is a folder with no file.
+function Get-Missing([string]$Path) {
+    $full = Join-Path $root $Path
+    if (-not (Test-Path -LiteralPath $full)) { return "$Path is not there" }
+    if (-not (Test-Path -LiteralPath $full -PathType Container)) { return }
+    $waiting = New-Object System.Collections.Generic.Stack[string]
+    $waiting.Push($full)
+    while ($waiting.Count -gt 0) {
+        $folder = $waiting.Pop()
+        if ([IO.Directory]::GetFiles($folder).Length -gt 0) { return }
+        foreach ($inner in [IO.Directory]::GetDirectories($folder)) { if ((Split-Path -Leaf $inner) -notin 'bin', 'obj') { $waiting.Push($inner) } }
+    }
+    return "$Path holds no file"
+}
+$resting = New-Object System.Collections.Generic.List[string]
+if ($Check) {
+    for ($index = 0; $index -lt $runParts.Count; $index++) {
+        $name = $runParts[$index].Name
+        $why = if (-not $looksAt[$name]) { 'no row of $looksAt in tools\pages.ps1 says what it looks at' }
+            else { @($looksAt[$name] | ForEach-Object { Get-Missing $_ }) -join ', ' }
+        if ($why) { $nothing[$index] = $why; $ended[$index] = @(); $endedNames[$name] = $true }
+    }
+}
 try {
     while ($next -lt $runParts.Count) {
         # Start every part whose waits are over, the longest first.
@@ -386,8 +442,22 @@ try {
         # Print every part that has ended and follows the last printed, in order.
         while ($next -lt $runParts.Count -and $ended.ContainsKey($next)) {
             $part = $runParts[$next]
+            if ($nothing.ContainsKey($next)) {
+                $line = "tools\$($part.Name).ps1 looked at nothing: $($nothing[$next])"
+                if ($looksAt[$part.Name] -and $rests[$part.Name]) { Write-Host "$line. It rests until $($rests[$part.Name])."; $resting.Add($part.Name) }
+                else { Write-Host "$line."; $other.Add($line) }
+                $next++
+                continue
+            }
             Write-PartOutput $ended[$next]
             $ended[$next] = $null
+            if ($null -ne $partStopped -and $Check) {
+                $line = "tools\$($part.Name).ps1 stopped with an error: $(("$partStopped" -split '\r?\n')[0])"
+                Write-Host $line
+                $other.Add($line)
+                $next++
+                continue
+            }
             if ($null -ne $partStopped) { $stopped = $partStopped; break }
             if ($partExit -ne 0) {
                 if (-not $Check) {
@@ -440,6 +510,7 @@ if (-not $Check) {
     exit 0
 }
 
+if ($resting.Count -gt 0) { Write-Host "At rest, so not checked: $($resting -join ', ')." }
 if ($stalePages.Count -eq 0 -and $other.Count -eq 0) {
     Write-Host 'Every quick check passed: the pages, the sources of the printed pages, the menu paths, the record of the outside programs, the scripts, the packages, the record of the planted faults.'
     exit 0

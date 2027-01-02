@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
-  The apps of the bundle, read off Dispatch.Apps in src\AxKit.Core\Dispatch.cs, for the scripts that run before a
-  build or without one: run.ps1, tools\make-icon.ps1 and tools\new-app.ps1 (docs/axKit/app-kit.md AK-4.1).
+  The apps of the bundle, read off Dispatch.Apps in src\AxKit.Core\Dispatch.cs, or, once that file is gone, off the
+  contract table of the apps, src\AxKit.Core\Contracts\AppTable.cs, for the scripts that run before a build or without
+  one: run.ps1, tools\make-icon.ps1 and tools\new-app.ps1 (docs/axKit/app-kit.md AK-4.1).
 
 .DESCRIPTION
   Dot-source it, then call Get-AxKitApps with the repository's root. Each app is an object with Name (as shown,
@@ -14,6 +15,12 @@
   follows before the next entry. The installer runs without the source and reads the same list from the program,
   AxKit.exe apps.
 
+  While Dispatch.cs is there it alone is read. Without it each row of AppTable gives Name, Verb (the app's word, "file"
+  for axFile), Constant and Project ("AxFile"); the table says nothing of the other members, which are then empty and
+  the Icon $null. The table is read where it stands and copied into no file, so that no copy can go stale; a row that
+  does not read in this form stops the script (AppsScriptTests holds the list to AppTable.Rows). Where neither file is
+  there, Get-AxKitApps stops, and Get-AxKitAppsFile, which gives the file the apps are read from, gives ''.
+
 .EXAMPLE
   . .\tools\apps.ps1; Get-AxKitApps . | Format-Table Name, Verb, Project
 
@@ -23,9 +30,42 @@
   Example: . .\tools\apps.ps1; Get-AxKitApps . | Format-Table Name, Verb, Project
 #>
 
+# The file the apps are read from, from the repository's root, or '' where neither is there.
+function Get-AxKitAppsFile([string]$Root) {
+    foreach ($name in 'src\AxKit.Core\Dispatch.cs', 'src\AxKit.Core\Contracts\AppTable.cs') {
+        if (Test-Path -LiteralPath (Join-Path $Root $name) -PathType Leaf) { return $name }
+    }
+    return ''
+}
+
+# The apps of AppTable.Rows, each with what the table says of it.
+function Read-AppTable([string]$File) {
+    $text = [System.IO.File]::ReadAllText($File)
+    $start = $text.IndexOf('public static readonly IReadOnlyList<AppRow> Rows =')
+    if ($start -lt 0) { throw "AppTable.Rows was not found in $File." }
+    $end = $text.IndexOf('];', $start)
+    if ($end -lt 0) { throw "The end of AppTable.Rows was not found in $File." }
+    $block = $text.Substring($start, $end - $start)
+    $entries = [regex]::Matches($block, '(?m)^\s*new\(AppId\.\w+, "ax(?<rest>[A-Z]\w*)", ')
+    # Every row, however it is written, so that one of another form is never left out unseen.
+    $rows = [regex]::Matches($block, '\bnew(?:\s+AppRow)?\s*\(').Count
+    if ($entries.Count -eq 0 -or $entries.Count -ne $rows) { throw "$($entries.Count) of the $rows rows of AppTable.Rows read in $File." }
+    foreach ($entry in $entries) {
+        $rest = $entry.Groups['rest'].Value
+        [pscustomobject]@{
+            Name = "ax$rest"; Verb = $rest.ToLowerInvariant(); Constant = "Ax$rest"; Project = "Ax$rest"
+            Group = ''; Opens = ''; Description = ''; AccessLayerFor = ''; Holds = ''; DataClass = ''; DataWhat = ''
+            AtSignIn = $false; InBackground = $false; StoreEntry = $false; Icon = $null
+        }
+    }
+}
+
 function Get-AxKitApps([string]$Root) {
-    $file = Join-Path $Root 'src\AxKit.Core\Dispatch.cs'
-    $text = [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $file).ProviderPath)
+    $name = Get-AxKitAppsFile $Root
+    if (-not $name) { throw 'No list of the apps: neither src\AxKit.Core\Dispatch.cs nor src\AxKit.Core\Contracts\AppTable.cs is there.' }
+    $file = (Resolve-Path -LiteralPath (Join-Path $Root $name)).ProviderPath
+    if ($name -like '*AppTable.cs') { return @(Read-AppTable $file) }
+    $text = [System.IO.File]::ReadAllText($file)
 
     # The verbs are constants: public const string AxJSON = "json";
     $verbs = @{}

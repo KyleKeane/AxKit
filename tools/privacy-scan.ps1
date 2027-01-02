@@ -9,10 +9,10 @@
   public. The tests read the files as they are; this script reads the commits, so that an address added by one
   commit and taken out by the next, which the files no longer show and the history still holds, is found too.
 
-  The four patterns are not written here. They are read from the two source files that hold them, the regular
-  expressions of AxKit.Core\Redaction.cs (EmailRegex, UserPathRegex) and of tests\AxKit.Tests\PrivacyTests.cs
-  (GitHubToken, PrivateKey), so that the tests and this script can never come to disagree; a pattern that is not
-  found where it is expected ends the script with 1, and the push is refused.
+  The four patterns are not written here. They are read from tools\personal-data-patterns.json, beside this script, so
+  that the scan stands on no code of the apps. PrivacyTests holds the same patterns of AxKit.Core\Redaction.cs, of its
+  own and of tools\redact.ps1 equal to that file. When the file is missing or does not read, or one of the four kinds
+  is not in it with a pattern that reads, the script ends with 1, and the push is refused.
 
   What is read: the commits of -Range (by default what the remote's main does not have, origin/main..HEAD; with no
   remote main, every commit of HEAD), each commit's message but for the lines git and GitHub write with an address
@@ -38,31 +38,23 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$sources = Split-Path -Parent $here
-if ($Repository -eq '') { $Repository = $sources }
+if ($Repository -eq '') { $Repository = Split-Path -Parent $here }
 
-# The pattern of one regular expression of a source file: the verbatim string of the GeneratedRegex attribute on the
-# line above the method's declaration, with its doubled quotes made single.
-function Get-SourcePattern([string]$File, [string]$Method) {
-    $lines = [IO.File]::ReadAllLines((Join-Path $sources $File))
-    for ($i = 1; $i -lt $lines.Length; $i++) {
-        if ($lines[$i] -match ('\bRegex\s+' + [regex]::Escape($Method) + '\(\)') -and $lines[$i - 1] -match '\[GeneratedRegex\(@"((?:[^"]|"")*)"') {
-            return $Matches[1].Replace('""', '"')
-        }
-    }
-
-    throw "Privacy scan: the pattern $Method was not found in $File, so nothing can be checked."
-}
-
+# The four kinds, each of which the file must have: a row that went would otherwise be a kind no longer looked for.
+$patternFile = Join-Path $here 'personal-data-patterns.json'
 try {
-    $kinds = @(
-        [pscustomobject]@{ Name = 'an e-mail address'; Regex = [regex](Get-SourcePattern 'src\AxKit.Core\Redaction.cs' 'EmailRegex') },
-        [pscustomobject]@{ Name = 'a path into a Windows account'; Regex = [regex](Get-SourcePattern 'src\AxKit.Core\Redaction.cs' 'UserPathRegex') },
-        [pscustomobject]@{ Name = 'a GitHub token'; Regex = [regex](Get-SourcePattern 'tests\AxKit.Tests\PrivacyTests.cs' 'GitHubToken') },
-        [pscustomobject]@{ Name = 'a private key'; Regex = [regex](Get-SourcePattern 'tests\AxKit.Tests\PrivacyTests.cs' 'PrivateKey') }
-    )
+    if (-not (Test-Path -LiteralPath $patternFile -PathType Leaf)) { throw 'it is not there' }
+    try { $rows = @(([IO.File]::ReadAllText($patternFile, [Text.Encoding]::UTF8) | ConvertFrom-Json).patterns) } catch { throw 'it is not JSON' }
+    $kinds = @(foreach ($name in 'an e-mail address', 'a path into a Windows account', 'a GitHub token', 'a private key') {
+        $ofKind = @($rows | Where-Object { $_ -and "$($_.kind)" -ceq $name -and "$($_.pattern)".Trim() })
+        if ($ofKind.Count -eq 0) { throw "it has no pattern for $name" }
+        foreach ($row in $ofKind) {
+            try { $regex = [regex]"$($row.pattern)" } catch { throw "its pattern for $name does not read" }
+            [pscustomobject]@{ Name = $name; Regex = $regex }
+        }
+    })
 } catch {
-    Write-Host $_.Exception.Message
+    Write-Host "Privacy scan: the patterns cannot be read from tools\personal-data-patterns.json ($($_.Exception.Message)), so nothing can be checked."
     exit 1
 }
 

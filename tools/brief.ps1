@@ -37,7 +37,7 @@
                                 brief names (tests\scripts\<app>\<script>.txt), which the builder may run beside its
                                 own, each once, by its file. Under the first line, for the coordinator, one line
                                 "# Not in the repository: ..." for each name the brief gives that is not there: a
-                                path under src, tests, tools or docs, a test class (a word ending in Tests), a commit
+                                path under src, tests, tools, docs or spec, a test class (a word ending in Tests), a commit
                                 after the word "commit", and a heading named in backquotes or double quotes right after
                                 a file's path that the file does not hold ("# Not in the repository: <file>, heading
                                 <words>"). A new one the brief asks for is one by right; a misspelt one
@@ -76,7 +76,7 @@
                                 the unit file's "files" (<unit>.json) and to the "Files:" line of brief-<unit>.md,
                                 whatever commit is in hand (the unit's base is kept). It prints "Widened <unit>:
                                 <path>" for each path added and nothing else, and no prompt. A path outside src,
-                                tests, tools or docs, a unit file that is not there, -Widen without -Files or with
+                                tests, tools, docs or spec, a unit file that is not there, -Widen without -Files or with
                                 -Reader, and a brief without a "Files:" line are refused (exit 2), nothing written.
     -Folder <folder>            the folder of the briefs, in place of the one beside the repository (the tests).
     -UnitsFolder <folder>       the folder of the unit files, in place of %TEMP%\axkit-work\units (the tests).
@@ -338,9 +338,9 @@ if ($Widen) {
         Write-Host 'Usage: .\tools\brief.ps1 <unit> -Widen -Files <path>[,<path>...], without -Reader.'
         exit 2
     }
-    $outside = @($asked | Where-Object { $_ -notmatch '^(src|tests|tools|docs)/' -or $_ -match '(^|/)\.\.(/|$)' })
+    $outside = @($asked | Where-Object { $_ -notmatch '^(src|tests|tools|docs|spec)/' -or $_ -match '(^|/)\.\.(/|$)' })
     if ($outside.Count -gt 0) {
-        Write-Host "Refused: a unit's files are under src, tests, tools or docs, and these are not: $($outside -join ', ')."
+        Write-Host "Refused: a unit's files are under src, tests, tools, docs or spec, and these are not: $($outside -join ', ')."
         exit 2
     }
     if (-not $UnitsFolder) { $UnitsFolder = Join-Path (Join-Path $env:TEMP 'axkit-work') 'units' }
@@ -421,14 +421,14 @@ if ($pushed -ne $head) {
 
 # The names the brief gives that this repository does not have (2026-12-23: briefs named a test class DocMenus, a
 # type for components.ps1 -Members and a base commit that were not there, and each cost a builder its time): a path
-# under src, tests, tools or docs that is no file or folder, a test class (a word ending in Tests) that no test source
+# under src, tests, tools, docs or spec that is no file or folder, a test class (a word ending in Tests) that no test source
 # declares, and a commit (after the word "commit") that git does not know. Each is said on a line of its own under the
 # first line, for the coordinator; a new file or class the brief asks for is one of them by right, and a misspelt one
 # is mended in the brief before the start. Nothing is refused.
 function Get-MissingNames([string]$text) {
     $missing = New-Object System.Collections.Generic.List[string]
     $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
-    foreach ($found in [regex]::Matches($text, '(?<![\w./\\-])(?:src|tests|tools|docs)[\\/](?>(?:[\w\\/-]|\.(?=[\w\\/-]))+)')) {
+    foreach ($found in [regex]::Matches($text, '(?<![\w./\\-])(?:src|tests|tools|docs|spec)[\\/](?>(?:[\w\\/-]|\.(?=[\w\\/-]))+)')) {
         $path = $found.Value.TrimEnd('\', '/')
         # A path is said once; each place that names a heading after it is still checked.
         $firstTime = $seen.Add($path)

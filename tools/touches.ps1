@@ -10,7 +10,11 @@ outside calls, the open items), and before a change they were joined by hand, wi
 them and owns no knowledge of its own: each line is read from a source that exists (tools\apps.ps1 for the apps,
 docs\axKit\components.json for the window types and the apps on them, docs\axKit\security.json, docs\axKit\data-map.json,
 the comments "Security rule SR-n:", "Data written, <place>:" and "Outside call, <kind>, <what>:" of the files, the
-test projects, tests\scripts, the apps' documents, and the priorities list beside the repository).
+test projects, tests\scripts, the apps' documents, and the priorities list beside the repository). The list of the apps,
+one of the three JSON files or the folder tests that is not there is read as empty and named in one line before the
+page, "Not there, so read as empty: <names>"; a single test project, script folder or document that is not there gives
+no line and is not named. With no components.json a file of AxKit.Forms reaches every app. A list of the apps or a JSON
+file that is there and does not read stops the script.
 
 A name is a path (a file or a folder, from the repository's top or from the current folder) or an app (axList, task,
 AxList). For a file of AxKit.Forms named after a window type (ItemForm.Mcp.cs is ItemForm) the apps reached are those
@@ -40,7 +44,8 @@ name it. Where the priorities list is not beside the repository, the last part i
 A path that is not on disk (a file the work will create: a name with a \, a / or an extension), given beside a path or
 an app that is, does not stop the call: before the page, each is named on a line of its own, "New, not on disk yet:
 <path>; what it reaches is named once it exists", and the rest are answered (exit code 0). A call that has such paths
-and no path on disk and no app is refused (exit code 1), as is a word that is no path and no app.
+and no path on disk and no app is refused (exit code 1), as is a word that is no path and no app. An app of the list
+with no folder in src is refused as well, in one line that says so.
 
 -Changed takes the files changed since the merge base of HEAD and origin/main (so that a commit pushed to origin/main
 after the worktree was made is not counted as its change), committed or not, and the untracked ones (bin, obj and the
@@ -48,8 +53,8 @@ generated pages left out, those that tools\pages.ps1 -Written names), and prints
 is no origin/main, it takes the files changed against origin/main as before.
 
 -Check prints no page: for each project folder under src it makes the page in memory and fails, with the folder and
-the error, when one cannot be made, and when components.json, security.json or data-map.json cannot be read. Exit
-code 0 when all is well, 1 otherwise. Nothing is written to disk. The script stays ASCII.
+the error, when one cannot be made, when components.json, security.json or data-map.json is there and cannot be read,
+and when src has no project folder, since it then looked at nothing. Exit code 0 when all is well, 1 otherwise. Nothing is written to disk. The script stays ASCII.
 
 .EXAMPLE
   .\tools\touches.ps1 src\AxKit.Core\ToolDoor.cs   the rules, tests and apps of one file
@@ -92,17 +97,27 @@ function Test-Generated([string]$Path, [string[]]$Patterns) {
     return $false
 }
 
+# The sources that are not there, read as empty and named in one line (Get-AbsentLine), never passed over unsaid.
+$absent = New-Object System.Collections.Generic.List[string]
 function Read-Json([string]$Relative) {
+    if (-not (Test-Path -LiteralPath (Join-Path $root $Relative))) { $absent.Add($Relative); return $null }
     return (Get-Content -LiteralPath (Join-Path $root $Relative) -Raw -Encoding UTF8 | ConvertFrom-Json)
+}
+function Get-AbsentLine {
+    if ($absent.Count -gt 0) { return "Not there, so read as empty: $($absent -join ', ')" }
 }
 
 function Get-Sources {
-    return [pscustomobject]@{
-        Apps = @(Get-AxKitApps $root)
+    $apps = @()
+    if (Get-AxKitAppsFile $root) { $apps = @(Get-AxKitApps $root) } else { $absent.Add('the list of the apps') }
+    $read = [pscustomobject]@{
+        Apps = $apps
         Components = Read-Json 'docs\axKit\components.json'
         Security = Read-Json 'docs\axKit\security.json'
         DataMap = Read-Json 'docs\axKit\data-map.json'
     }
+    if (-not (Test-Path -LiteralPath (Join-Path $root 'tests'))) { $absent.Add('tests') }
+    return $read
 }
 
 function Get-Cut([string]$Text, [int]$Length) {
@@ -190,7 +205,7 @@ function Get-AppsReached($Sources, [string]$File) {
     if ($project -eq 'AxKit.Forms') {
         $type = Get-TypeOf $File
         $form = $windowTypes | Where-Object { $type -ieq $_ } | Select-Object -First 1
-        if ($form -and $form -ne 'AxKitForm') {
+        if ($form -and $form -ne 'AxKitForm' -and $Sources.Components) {
             $kind = ''
             foreach ($one in $Sources.Components.'window types') {
                 if ($one.class -eq $form -or $one.'with a program' -eq $form) { $kind = $one.id }
@@ -714,8 +729,11 @@ if ($Check) {
     $sources = $null
     try { $sources = Get-Sources } catch { Write-Host "The sources cannot be read: $($_.Exception.Message)"; $failed++ }
     $count = 0
+    Get-AbsentLine | ForEach-Object { Write-Host $_ }
     if ($sources) {
-        foreach ($folder in Get-ChildItem -LiteralPath (Join-Path $root 'src') -Directory) {
+        $folders = @(if (Test-Path -LiteralPath (Join-Path $root 'src')) { Get-ChildItem -LiteralPath (Join-Path $root 'src') -Directory })
+        if ($folders.Count -eq 0) { Write-Host 'src has no project folder: nothing was looked at.'; $failed++ }
+        foreach ($folder in $folders) {
             try {
                 $files = @(Get-FilesOf "src\$($folder.Name)")
                 $null = Get-Page $sources $files
@@ -729,6 +747,7 @@ if ($Check) {
 }
 
 $sourceSet = Get-Sources
+Get-AbsentLine
 $all = @()
 if ($Changed) {
     $all = @(Get-ChangedFiles)
@@ -753,8 +772,9 @@ if ($Changed) {
             if ($word -match '[\\/]|\.\w+$' -and -not (Test-Path -LiteralPath $word)) { $missing += $word; continue }
             Write-Output "'$word' is neither a path that exists nor an app."; exit 1
         }
-        $all += @(Get-FilesOf "src\$($apps[0].Project)")
-        if (Test-Path -LiteralPath (Join-Path $root "src\$($apps[0].Project).Core")) { $all += @(Get-FilesOf "src\$($apps[0].Project).Core") }
+        $ofApp = @("src\$($apps[0].Project)", "src\$($apps[0].Project).Core" | Where-Object { Test-Path -LiteralPath (Join-Path $root $_) })
+        if ($ofApp.Count -eq 0) { Write-Output "$($apps[0].Name) has no folder in src: nothing of it is there to touch."; exit 1 }
+        foreach ($folder in $ofApp) { $all += @(Get-FilesOf $folder) }
         $answered++
     }
     if ($missing.Count -gt 0) {

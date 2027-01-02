@@ -9,10 +9,9 @@
   hand, which is easily forgotten. Pipe the output through it: every line comes out with
   the profile folder as %USERPROFILE%, the account name as <user> (whole words only), an e-mail address as
   <email>, a GitHub token as <token> and a private key as <private key>: its first line from the key's start, and
-  every line after it to the key's end, since the key's body follows its first line. The token's and the key's
-  patterns are the privacy scan's (tests\AxKit.Tests\PrivacyTests.cs, GitHubToken and PrivateKey, which
-  tools\privacy-scan.ps1 reads), copied here because this script is also run from a folder without the tests
-  (ToFileScriptTests holds that the two agree). It reads its input as text lines and writes text lines. The script
+  every line after it to the key's end, since the key's body follows its first line. The address's, the
+  token's and the key's patterns are the privacy scan's (tools\personal-data-patterns.json), copied here because this
+  script is also run from a folder without that file (PrivacyTests holds that the two agree). It reads its input as text lines and writes text lines. The script
   stays ASCII.
 
 .EXAMPLE
@@ -30,9 +29,9 @@ param([Parameter(ValueFromPipeline = $true)][AllowEmptyString()][object]$Line)
 begin {
     $profileFolder = [regex]::Escape($env:USERPROFILE)
     $account = if ($env:USERNAME) { '\b' + [regex]::Escape($env:USERNAME) + '\b' } else { $null }
+    # The privacy scan's patterns, copied from tools\personal-data-patterns.json as written there; PrivacyTests fails
+    # when the two differ.
     $mail = '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
-    # The privacy scan's two patterns, copied from tests\AxKit.Tests\PrivacyTests.cs (GitHubToken, PrivateKey) as
-    # written there; ToFileScriptTests fails when the two differ.
     $token = '\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}'
     $keyStart = '-----BEGIN [A-Z ]*PRIVATE KEY-----'
     $keyEnd = '-----END [A-Z ]*PRIVATE KEY-----'

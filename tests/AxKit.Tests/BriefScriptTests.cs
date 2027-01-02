@@ -517,6 +517,25 @@ public sealed class BriefScriptTests
         Assert.Equal(text.Replace("tools/siblings.ps1.", "tools/siblings.ps1, src/New.cs, docs/new.md.", StringComparison.Ordinal), File.ReadAllText(brief));
     }
 
+    /// <summary>A table under spec is a file like any other: a unit is widened by it, and one that is not there is named.</summary>
+    [Fact]
+    public void A_table_under_spec_widens_a_unit_and_is_named_when_it_is_not_there()
+    {
+        using var repository = Repository();
+        using var briefs = new TempFolder("brief-folder");
+        var brief = briefs.File("brief-u1.md", Brief + "\nRead spec/decisions.json.\n");
+
+        var prompt = Run(repository, briefs, "u1");
+        Assert.Equal(0, prompt.ExitCode);
+        Assert.Contains("# Not in the repository: the path spec/decisions.json (new by", prompt.Printed, StringComparison.Ordinal);
+
+        var result = Run(repository, briefs, "u1", "-Widen", "-Files", "spec\\rules.json");
+        Assert.Equal(0, result.ExitCode);
+        Assert.Equal("Widened u1: spec/rules.json", result.Printed.Trim());
+        Assert.Contains("\"spec/rules.json\"", File.ReadAllText(Path.Combine(briefs.Path, "units", "u1.json")), StringComparison.Ordinal);
+        Assert.Contains("tools/siblings.ps1, spec/rules.json\n", File.ReadAllText(brief), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Widen_refuses_an_unknown_unit_a_path_outside_and_no_paths_and_writes_nothing()
     {

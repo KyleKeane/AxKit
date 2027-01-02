@@ -109,8 +109,9 @@ public sealed class ToFileScriptTests
     }
 
     /// <summary>
-    /// The token's and the key's patterns of tools/redact.ps1 are the privacy scan's, copied as written in
-    /// PrivacyTests (which tools/privacy-scan.ps1 reads): the two never come to disagree.
+    /// The token's and the key's patterns of tools/redact.ps1 are those of PrivacyTests, as written there, and
+    /// PrivacyTests holds its own to tools/personal-data-patterns.json, the list tools/privacy-scan.ps1 reads: the
+    /// redaction and the scan never come to disagree.
     /// </summary>
     [Fact]
     public void The_redaction_takes_the_privacy_scans_patterns_as_written()

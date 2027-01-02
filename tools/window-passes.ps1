@@ -45,6 +45,11 @@ release.ps1 and release.ps1 -Rehearse run -Check. test.ps1 does not: during ordi
 their record most of the time, and a check that fails all day is read by nobody. Without -Check the script prints the
 same lines and exits with 0. Without -Run it reads the record and asks git; it writes nothing.
 
+What is not there is said in one line, and a release still waits: with no record every app has no recorded pass; an
+app with no folder of its own in src has no window to check, and all such apps are named together in one line, counted
+with the apps named and left out of -Run, and -Run -Only with one of them is refused with that line; with no list of the apps (tools\apps.ps1) nothing was checked, and the exit
+code is 1 (2 with -Run), -Check or not.
+
 -Nvda asks the same of the pass with NVDA listening alone (the maintainer's decision of 2026-12-02: no release
 without an NVDA pass on that commit): a pass on the desktop tier does not count, and no script is set apart as live,
 since .\nvda-pass.ps1 plays the live scripts too. Every app is named whose window code has a commit after its last
@@ -103,6 +108,12 @@ function Test-InHistory([string]$Commit) {
     return ($LASTEXITCODE -eq 0)
 }
 
+if (-not (Get-AxKitAppsFile $root)) {
+    Write-Host 'No list of the apps is there (tools\apps.ps1): no window was checked.'
+    if ($Run) { exit 2 }
+    exit 1
+}
+
 # What a release waits on: every app of Dispatch.Apps and every folder of tests\scripts that is no app's, each with its
 # Name, Other (no app's) and Code, the folders its window code stands in.
 function Get-Checked {
@@ -117,7 +128,7 @@ function Get-Checked {
 # The apps and script folders a release waits on: for each its Name, Other, the Line that says why, and Plain, whether a
 # plain run (-Run) has something of it to mend (not so when only goals of live scripts are behind).
 function Get-ChangedWindows {
-    $record = [IO.File]::ReadAllText((Join-Path $root 'docs\axKit\workflow-record.json')) | ConvertFrom-Json
+    $record = if (Test-Path -LiteralPath $recordFile) { [IO.File]::ReadAllText($recordFile) | ConvertFrom-Json } else { [pscustomobject]@{ goals = @() } }
 
     # The tiers that count, and how a line names the pass and says what makes one. With -Nvda the pass with NVDA
     # listening alone counts.
@@ -147,6 +158,12 @@ function Get-ChangedWindows {
         $folder = $app.Name.ToLowerInvariant()
         # What the line calls the thing that changed: an app has a window, a folder of scripts has the code they drive.
         $window = if ($app.Other) { 'code' } else { 'window' }
+        # An app whose own folders, the first two of its code, are not in src has no window: its Line is empty, and
+        # Write-Named says all such apps in one.
+        if (-not $app.Other -and @($app.Code[0, 1] | Where-Object { Test-Path -LiteralPath (Join-Path $root $_) }).Count -eq 0) {
+            [pscustomobject]@{ Name = $app.Name; Other = $false; Plain = $false; Line = '' }
+            continue
+        }
         if (-not $passes.ContainsKey($folder)) {
             [pscustomobject]@{ Name = $app.Name; Other = $app.Other; Plain = $true; Line = "$($app.Name) has no $pass of its window checks: $make" }
             continue
@@ -245,6 +262,17 @@ function Get-ChangedWindows {
     }
 }
 
+# The lines of what is named; before them one line for a record that is not there and one for the apps without a window.
+$recordFile = Join-Path $root 'docs\axKit\workflow-record.json'
+function Write-NoWindow([string[]]$Names) {
+    if ($Names.Count -gt 0) { Write-Host "No folder in src, so no window to check, and a release waits for it: $($Names -join ', ')." }
+}
+function Write-Named($Named) {
+    if (-not (Test-Path -LiteralPath $recordFile)) { Write-Host 'docs\axKit\workflow-record.json is not there: no pass is recorded.' }
+    Write-NoWindow @($Named | Where-Object { -not $_.Line } | ForEach-Object { $_.Name })
+    $Named | Where-Object { $_.Line } | ForEach-Object { Write-Host $_.Line }
+}
+
 # The counts of a last line: the apps, then the script folders that are no app's, apart.
 function Get-CountsLine($Checked, $Named, [string]$What) {
     $apps = @($Checked | Where-Object { -not $_.Other }).Count
@@ -265,7 +293,7 @@ $checked = @(Get-Checked)
 $named = @(Get-ChangedWindows)
 
 if ($Nvda) {
-    $named | ForEach-Object { Write-Host $_.Line }
+    Write-Named $named
     Write-Host "The pass with NVDA against docs/axKit/workflow-record.json: $(Get-CountsLine $checked $named 'changed since their last pass with NVDA or with a goal behind')"
     if ($Check -and $named.Count -gt 0) { exit 1 }
     exit 0
@@ -284,11 +312,14 @@ if ($Run) {
             }
             $names += $known[0].Name
         }
+        # An app named with no line has no window (Get-ChangedWindows): there is nothing of it to play.
+        $noWindow = @($named | Where-Object { -not $_.Line -and $names -contains $_.Name } | ForEach-Object { $_.Name })
+        if ($noWindow.Count -gt 0) { Write-NoWindow $noWindow; exit 2 }
     }
     if ($names.Count -eq 0) {
-        $named | ForEach-Object { Write-Host $_.Line }
-        if ($named.Count -gt 0) { Write-Host 'Only goals of live scripts are behind: nothing a run here plays. They are run with tools\run-scripts.ps1 <scripts> -Live -Record.' }
-        else { Write-Host 'No window changed after its last recorded pass: nothing to run.' }
+        Write-Named $named
+        if (@($named | Where-Object { $_.Line }).Count -gt 0) { Write-Host 'Only goals of live scripts are behind: nothing a run here plays. They are run with tools\run-scripts.ps1 <scripts> -Live -Record.' }
+        elseif ($named.Count -eq 0) { Write-Host 'No window changed after its last recorded pass: nothing to run.' }
         exit 0
     }
 
@@ -359,7 +390,7 @@ if ($Run) {
     $named = @(Get-ChangedWindows)
     if ($named.Count -eq 0) { Write-Host 'Still changed since the last recorded pass: none.' }
     else {
-        $named | ForEach-Object { Write-Host $_.Line }
+        Write-Named $named
         Write-Host "Still changed since the last recorded pass, or with a goal behind: $(@($named | ForEach-Object { $_.Name }) -join ', ')."
     }
     # The bringing's line is the last: a record written beside the checkout's is never a silent loss.
@@ -373,8 +404,8 @@ if ($Run) {
     exit 0
 }
 
-$named | ForEach-Object { Write-Host $_.Line }
-if ($named.Count -gt 0) { Write-Host ('To run them all with --record: tools\window-passes.ps1 -Run. One app''s: dotnet run --project tools\AxAutomate -c ' + (Get-BuildKind 'play') + ' -- tests\scripts\<app> --build --record. The live scripts, never run by either: tools\run-scripts.ps1 <scripts> -Live -Record') }
+Write-Named $named
+if (@($named | Where-Object { $_.Line }).Count -gt 0) { Write-Host ('To run them all with --record: tools\window-passes.ps1 -Run. One app''s: dotnet run --project tools\AxAutomate -c ' + (Get-BuildKind 'play') + ' -- tests\scripts\<app> --build --record. The live scripts, never run by either: tools\run-scripts.ps1 <scripts> -Live -Record') }
 Write-Host "Window checks against docs/axKit/workflow-record.json: $(Get-CountsLine $checked $named 'changed since the last recorded pass or with a goal behind')"
 if ($Check -and $named.Count -gt 0) { exit 1 }
 exit 0

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using AxKit.Core;
 
@@ -170,6 +171,40 @@ public partial class PrivacyTests
         }
 
         Assert.True(found.Count == 0, "A secret in a file a commit can carry (take it out, and revoke it: it has been on disk in the clear): " + string.Join("; ", found));
+    }
+
+    /// <summary>
+    /// What is looked for stands in one list, <c>tools/personal-data-patterns.json</c>, which the scan of a push reads
+    /// (<see cref="PrivacyScanTests"/>): the patterns of <see cref="Redaction"/>, the two of this class and the copies
+    /// of <c>tools/redact.ps1</c> are the list's, character for character.
+    /// </summary>
+    [Fact]
+    public void The_patterns_of_personal_data_are_those_of_the_one_list()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        using var list = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "tools", "personal-data-patterns.json")));
+        var patterns = list.RootElement.GetProperty("patterns").EnumerateArray()
+            .ToDictionary(row => row.GetProperty("kind").GetString()!, row => row.GetProperty("pattern").GetString()!);
+        Assert.Equal(["a GitHub token", "a path into a Windows account", "a private key", "an e-mail address"], patterns.Keys.Order(StringComparer.Ordinal));
+
+        // Redaction's are private: read from the attribute above each, as the verbatim string it is.
+        var redaction = File.ReadAllText(Path.Combine(root, "src", "AxKit.Core", "Redaction.cs")).ReplaceLineEndings("\n");
+        string OfRedaction(string name)
+        {
+            var found = Regex.Match(redaction, @"\[GeneratedRegex\(@""((?:[^""]|"""")*)""[^\n]*\n\s*private static partial Regex " + name + @"\(\);");
+            Assert.True(found.Success, $"Redaction.cs has no pattern {name}");
+            return found.Groups[1].Value.Replace("\"\"", "\"", StringComparison.Ordinal);
+        }
+
+        Assert.Equal(patterns["an e-mail address"], OfRedaction("EmailRegex"));
+        Assert.Equal(patterns["a path into a Windows account"], OfRedaction("UserPathRegex"));
+        Assert.Equal(patterns["a GitHub token"], GitHubToken().ToString());
+        Assert.Equal(patterns["a private key"], PrivateKey().ToString());
+
+        var redact = File.ReadAllText(Path.Combine(root, "tools", "redact.ps1"));
+        Assert.All(
+            new[] { "an e-mail address", "a GitHub token", "a private key" },
+            kind => Assert.Contains($"= '{patterns[kind]}'", redact, StringComparison.Ordinal));
     }
 
     /// <summary>

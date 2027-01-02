@@ -223,6 +223,65 @@ public sealed class TouchesScriptTests
         Assert.DoesNotContain("Runs it:", document);
     }
 
+    /// <summary>
+    /// With the old code gone (no Dispatch.cs, no components.json, security.json or data-map.json, no tests) the page is
+    /// still made: what is not there is named in one line, the apps are those of AppTable, and a shared window type whose
+    /// apps nobody lists reaches them all. With no project folder in src the check says that it looked at nothing.
+    /// </summary>
+    [Fact]
+    public void Sources_that_are_not_there_are_named_in_one_line_and_a_check_of_nothing_fails()
+    {
+        const string Absent = @"Not there, so read as empty: docs\axKit\components.json, docs\axKit\security.json, docs\axKit\data-map.json, tests";
+        using var folder = new TempFolder("touches-alone");
+        var root = SourceTexts.RepositoryRoot();
+        foreach (var script in new[] { "touches.ps1", "apps.ps1", "ordinal.ps1" })
+        {
+            folder.File("tools/" + script, File.ReadAllText(Path.Combine(root, "tools", script)));
+        }
+
+        folder.File("src/AxKit.Core/Contracts/AppTable.cs", File.ReadAllText(Path.Combine(root, "src", "AxKit.Core", "Contracts", "AppTable.cs")));
+        folder.File("src/AxKit.Forms/ItemForm.cs", "// Security rule SR-1: a rule of a record that is gone.\nclass ItemForm { }\n");
+
+        ProcessResult Touches(params string[] arguments)
+        {
+            var start = new ProcessStartInfo(SystemPrograms.PowerShell) { WorkingDirectory = folder.Path };
+            foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(folder.Path, "tools", "touches.ps1") }.Concat(arguments))
+            {
+                start.ArgumentList.Add(argument);
+            }
+
+            var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+            Assert.False(result.TimedOut, "touches.ps1 did not end");
+            return result;
+        }
+
+        var page = Touches(@"src\AxKit.Forms\ItemForm.cs");
+        Assert.True(page.ExitCode == 0, page.Printed + page.Error);
+        Assert.StartsWith(Absent, page.Printed, StringComparison.Ordinal);
+        Assert.Contains($"reaches {AxKit.Core.Contracts.AppTable.Rows.Count} app(s): axAI, ", page.Printed, StringComparison.Ordinal);
+        Assert.Contains("SR-1: not in security.json", page.Printed, StringComparison.Ordinal);
+
+        // An app of the list whose folders are not there: one line, by its name or its word.
+        foreach (var word in new[] { "axRead", "read" })
+        {
+            var app = Touches(word);
+            Assert.Equal(1, app.ExitCode);
+            Assert.Equal([Absent, "axRead has no folder in src: nothing of it is there to touch."], app.Printed.ReplaceLineEndings("\n").TrimEnd('\n').Split('\n'));
+            Assert.Equal(string.Empty, app.Error.Trim());
+        }
+
+        var check = Touches("-Check");
+        Assert.True(check.ExitCode == 0, check.Printed + check.Error);
+        Assert.Contains(Absent, check.Printed, StringComparison.Ordinal);
+        Assert.Contains("for 2 project folders", check.Printed, StringComparison.Ordinal);
+
+        Directory.Delete(Path.Combine(folder.Path, "src"), recursive: true);
+        var nothing = Touches("-Check");
+        Assert.Equal(1, nothing.ExitCode);
+        Assert.Contains("the list of the apps", nothing.Printed, StringComparison.Ordinal);
+        Assert.Contains("src has no project folder: nothing was looked at.", nothing.Printed, StringComparison.Ordinal);
+    }
+
     private static void Git(string repository, params string[] arguments)
     {
         var start = new ProcessStartInfo("git");
