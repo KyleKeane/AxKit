@@ -1,12 +1,15 @@
 using AxKit.Core.Contracts;
+using AxKit.TestShared;
 using DataClass = AxKit.Core.DataClass;
+using Dispatch = AxKit.Core.Dispatch;
 
 namespace AxKit.Tests.Contracts;
 
 /// <summary>
 /// The table of the apps holds the fifteen apps of release 6, each once, as the maintainer approved them: its letter,
 /// whether it reaches the network, whether programs may reach it. Each check is a reading of rows, tried here on planted
-/// rows as well, so that it cannot pass by looking at nothing.
+/// rows as well, so that it cannot pass by looking at nothing. The ten apps after release 6 are planned rows beside them,
+/// and no app of the program.
 /// </summary>
 [Trait("Holds", "contracts")]
 public sealed class AppRowsAreTheApprovedAppsTests
@@ -16,6 +19,8 @@ public sealed class AppRowsAreTheApprovedAppsTests
         "axAI", "axClipboard", "axEdit", "axFile", "axHelp", "axInbox", "axList", "axNetwork", "axOpen", "axRead",
         "axSettings", "axTerminal", "axUtilities", "axVault", "axWorkflow",
     ];
+
+    private static readonly string[] PlannedApps = ["axBrowse", "axData", "axGraph", "axJournal", "axKeep", "axMail", "axPlan", "axQuiz", "axXray", "axZip"];
 
     private static readonly string[] Connected = ["axAI", "axNetwork", "axTerminal"];
 
@@ -34,13 +39,53 @@ public sealed class AppRowsAreTheApprovedAppsTests
     [Fact]
     public void No_two_apps_have_one_letter()
     {
-        var names = AppTable.Rows.Select(row => row.Name).Concat(AppTable.LaterNames).ToList();
+        var names = AppTable.Rows.Select(row => row.Name).Concat(AppTable.Planned.Select(row => row.Name)).ToList();
         Assert.Equal(25, names.Count);
         Assert.All(names, name => Assert.StartsWith("ax", name, StringComparison.Ordinal));
         Assert.Empty(LettersTwice(names));
         Assert.Equal('V', AppTable.Of(AppId.Vault).Letter);
 
         Assert.Equal(["F"], LettersTwice([.. names, "axForms"]));
+    }
+
+    /// <summary>What is known of the planned apps.</summary>
+    [Fact]
+    public void The_planned_apps_are_the_ten_of_the_list()
+    {
+        Assert.Equal(PlannedApps, AppTable.Planned.Select(row => row.Name));
+        Assert.Equal(Enum.GetValues<PlannedAppId>(), AppTable.Planned.Select(row => row.Id));
+        Assert.All(AppTable.Planned, row => Assert.Equal(row.Id.ToString().ToLowerInvariant(), row.Word));
+        Assert.Equal(["axBrowse", "axMail"], AppTable.Planned.Where(row => row.Network == AppNetwork.Connected).Select(row => row.Name));
+        Assert.Equal([PlannedAppId.Browse, PlannedAppId.Mail], ConnectionTable.Planned.Select(row => row.App));
+        Assert.All(ConnectionTable.Planned, row => Assert.Equal(AtStart.Shut, row.AtStart));
+    }
+
+    /// <summary>
+    /// The user never meets an app that is not built: its name and its word start nothing, the list the menus, the Start menu
+    /// and the Store are made from does not have it, and no project is there for it.
+    /// </summary>
+    [Fact]
+    public void A_planned_app_is_no_app_of_the_program()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var projects = new[] { "src", "tests" }.SelectMany(folder => Directory.GetFiles(Path.Combine(root, folder), "*.csproj", SearchOption.AllDirectories))
+            .Select(file => Path.GetFileNameWithoutExtension(file)).ToList();
+        var program = AppTable.Rows.Select(row => row.Name).Concat(Dispatch.Apps.Select(app => app.Name)).ToList();
+        Assert.Contains("AxFile", projects);
+
+        Assert.Empty(Met(AppTable.Planned, program, projects));
+        Assert.All(AppTable.Planned, row => Assert.Null(Dispatch.OfVerb(row.Word)));
+        Assert.All(AppTable.Planned, row => Assert.Null(Dispatch.ByName(row.Name)));
+
+        Assert.Equal(["axZip"], Met(AppTable.Planned, [.. program, "axZip"], projects));
+        Assert.Equal(["axZip"], Met(AppTable.Planned, program, [.. projects, "AxZip_backend"]));
+        Assert.Equal(["axZip"], Met(AppTable.Planned, program, [.. projects, "AxZip.Tests"]));
+
+        static List<string> Met(IEnumerable<PlannedAppRow> planned, List<string> program, List<string> projects) =>
+        [
+            .. planned.Select(row => row.Name).Where(name => program.Contains(name, StringComparer.OrdinalIgnoreCase)
+                || projects.Any(project => project.Split('.', '_')[0].Equals(name, StringComparison.OrdinalIgnoreCase))),
+        ];
     }
 
     [Fact]

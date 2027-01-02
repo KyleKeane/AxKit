@@ -1,5 +1,5 @@
 {
-  "about": "The kinds of thing the core is made of: a row for each, with its name; what it is (says); the files it is read from, a star for any name in one folder, but one (except) ({map} is the map of the repository, {git} its list of files, {management} the private repository beside it, which is not read); the reader of its form (json, contract, tables, headings, tests, projects, files, tree); for json the list its rows stand in (at), the member each text of which is one thing (each), and the form of its id; the other names tables call it by (called); the fewest there must be, so that an empty reading is no good one; the words that may not change unseen (text), and an answer that goes where a link comes in its place (moves); what the laws ask of it (facts); and its links: the member that says one, the kinds it may lead to, where its words are cut (cut), the forms it is read in (as), the kinds that must name it back (back) and the rows that are none (unless). whenNamed: a thing of the kind counts only where something names it, or its text has the form always. A new table of the core is one row here. docs/axKit/core-graph.md is written from it.",
+  "about": "The kinds of thing the core is made of: a row for each, with its name; what it is (says); the files it is read from, a star for any name in one folder, but one (except) ({map} is the map of the repository, {git} its list of files, {management} the private repository beside it, which is not read); the reader of its form (json, contract, tables, headings, tests, projects, files, tree, apps, answers); for json the list its rows stand in (at), the member each text of which is one thing (each), and the form of its id; the other names tables call it by (called); the fewest there must be, so that an empty reading is no good one; the words that may not change unseen (text), and an answer that goes where a link comes in its place (moves); what the laws ask of it (facts); and its links: the member that says one, the kinds it may lead to, where its words are cut (cut), the forms it is read in (as), the kinds that must name it back (back) and the rows that are none (unless). whenNamed: a thing of the kind counts only where something names it, or its text has the form always. A new table of the core is one row here. docs/axKit/core-graph.md is written from it.",
   "rows": [
     { "kind": "decision", "says": "a decision of the register", "from": ["spec/decisions.json"], "reader": "json", "at": "decisions", "id": "{id}", "fewest": 500,
       "text": ["topic", "area", "question", "answer", "why", "whose", "asked"], "moves": { "answer": "link" }, "facts": ["state", "held", "weight"],
@@ -13,7 +13,9 @@
       "links": [{ "member": "to", "to": ["table", "table-file", "page", "other-page", "script"], "cut": " " }, { "member": "in", "to": ["table-file"] }] },
     { "kind": "table", "says": "a contract table, whole, with its rows counted twice", "from": ["src/AxKit.Core/Contracts/*.cs"], "reader": "tables", "called": ["{stem}"], "fewest": 15 },
     { "kind": "row", "says": "a row of a contract table", "from": ["src/AxKit.Core/Contracts/*.cs"], "except": "src/AxKit.Core/Contracts/WordTable.cs", "reader": "contract", "fewest": 300, "text": ["row"],
-      "links": [{ "member": "in", "to": ["table"] }, { "member": "decision", "to": ["decision"] }] },
+      "links": [{ "member": "in", "to": ["table"] }, { "member": "decision", "to": ["decision"] }, { "member": "reason", "to": ["decision"] }] },
+    { "kind": "app", "says": "an app of axKit, built or planned, with the places the map must have for it", "from": [ "src/AxKit.Core/Contracts/AppTable.cs" ], "reader": "apps", "fewest": 25, "links": [ { "member": "row", "to": [ "row" ] }, { "member": "place", "to": [ "place" ] } ] },
+    { "kind": "app-answer", "says": "what one contract table says of one app: its rows, none by a decision, or not decided", "from": [ "src/AxKit.Core/Contracts/*.cs" ], "reader": "answers", "fewest": 250, "links": [ { "member": "app", "to": [ "app" ] }, { "member": "in", "to": [ "table" ] }, { "member": "row", "to": [ "row" ] }, { "member": "decision", "to": [ "decision" ] } ] },
     { "kind": "word", "says": "a word and its one meaning", "from": ["src/AxKit.Core/Contracts/WordTable.cs"], "reader": "contract", "fewest": 20, "text": ["row"],
       "links": [{ "member": "in", "to": ["table"] }, { "member": "decision", "to": ["decision"], "back": ["decision"] }, { "member": "place", "to": ["row", "word", "heading", "other-heading"] }] },
     { "kind": "value", "says": "a value above the rules", "from": ["docs/axKit/rules.json"], "reader": "json", "at": "values", "id": "{id}", "called": ["rules.json:{id}"], "fewest": 5, "text": ["statement"],
@@ -72,8 +74,8 @@
     { "kind": "build-file", "says": "a file of the build, of GitHub or of the assistant's settings that holds a rule", "from": ["Directory.Build.targets", "Directory.Build.props", "nuget.config", "tests/*.json", "tests/*.props", ".claude/settings.json", ".github/workflows/*"], "reader": "files", "whenNamed": true },
     { "kind": "window-script", "says": "a script of the windows that holds a security rule", "from": ["tests/scripts/**/*.txt"], "reader": "files", "whenNamed": true },
     { "kind": "project", "says": "a project of the program, its tests or its tools", "from": ["src/**/*.csproj", "tests/**/*.csproj", "tools/**/*.csproj"], "reader": "projects", "fewest": 5, "links": [{ "member": "references", "to": ["project"] }, { "member": "in", "to": ["tree"] }] },
-    { "kind": "page", "says": "a page of the canon", "from": ["docs/axKit/pieces.md", "docs/axKit/apps-of-7.md", "docs/axKit/apps-of-6/*.md", "docs/axKit/plan.md", "spec/*.md"], "reader": "files", "called": ["{rel}", "{folder}"], "fewest": 10 },
-    { "kind": "heading", "says": "a heading of a page of the canon", "from": ["docs/axKit/pieces.md", "docs/axKit/apps-of-7.md", "docs/axKit/apps-of-6/*.md", "docs/axKit/plan.md", "spec/*.md"], "reader": "headings", "called": ["{rel}#{heading}"], "fewest": 100, "links": [{ "member": "in", "to": ["page"] }] },
+    { "kind": "page", "says": "a page of the canon", "from": ["docs/axKit/pieces.md", "docs/axKit/apps-of-7.md", "docs/axKit/apps-of-6/*.md", "docs/axKit/plan.md", "spec/**/*.md"], "reader": "files", "called": ["{rel}", "{folder}"], "fewest": 10, "links": [{ "member": "in", "to": ["tree"] }] },
+    { "kind": "heading", "says": "a heading of a page of the canon", "from": ["docs/axKit/pieces.md", "docs/axKit/apps-of-7.md", "docs/axKit/apps-of-6/*.md", "docs/axKit/plan.md", "spec/**/*.md"], "reader": "headings", "called": ["{rel}#{heading}"], "fewest": 100, "links": [{ "member": "in", "to": ["page"] }] },
     { "kind": "other-page", "says": "another page that something names", "from": ["docs/axKit/*.md"], "reader": "files", "called": ["{rel}"], "whenNamed": true },
     { "kind": "other-heading", "says": "a heading of another page that something names", "from": ["docs/axKit/*.md"], "reader": "headings", "called": ["{rel}#{heading}"], "whenNamed": true, "links": [{ "member": "in", "to": ["other-page", "page"] }] },
     { "kind": "table-file", "says": "a table of the core, whole", "from": ["docs/axKit/*.json", "spec/*.json", "tools/Core/*.json", "{map}"], "reader": "files", "called": ["{rel}"], "whenNamed": true },
@@ -85,7 +87,7 @@
         { "member": "step", "to": ["heading"] },
         { "member": "in", "to": ["table-file"] }
       ] },
-    { "kind": "tree", "says": "a file of the root or a folder of the top two levels", "from": ["{git}"], "reader": "tree", "fewest": 10 },
+    { "kind": "tree", "says": "a file of the root, a folder of the top two levels, or one further down that the map names", "from": ["{git}"], "reader": "tree", "fewest": 10 },
     { "kind": "plan-item", "says": "an item of the plan", "from": ["{management}/plan/plan.json"], "reader": "json", "at": "rows", "id": "{id}",
       "links": [{ "member": "serves", "to": ["decision", "row", "word", "value", "rule", "security-rule", "practice", "heading", "place", "law"] }] },
     { "kind": "kind", "says": "a row of kinds.json", "from": ["tools/Core/kinds.json"], "reader": "json", "at": "rows", "id": "{kind}", "fewest": 20, "text": ["from", "reader", "at", "each", "id", "called", "fewest", "text", "moves", "facts", "links", "whenNamed", "always"],
@@ -98,7 +100,9 @@
         { "member": "breakIns", "to": ["break-in"], "back": ["break-in"] },
         { "member": "in", "to": ["table-file"] }
       ] },
-    { "kind": "break-in", "says": "a known damage of break-ins.json", "from": ["tools/Core/break-ins.json"], "reader": "json", "at": "rows", "id": "{id}", "fewest": 15, "text": ["law", "fault"], "links": [{ "member": "law", "to": ["law"], "back": ["law"] }] },
+    { "kind": "break-in", "says": "a known damage of break-ins.json", "from": ["tools/Core/break-ins.json"], "reader": "json", "at": "rows", "id": "{id}", "fewest": 15, "text": ["law", "fault", "walk", "without"],
+      "links": [{ "member": "law", "to": ["law"], "back": ["law"] }, { "member": "self", "to": ["walk-step"], "as": ["{walk}: {without}"], "unless": "walk=" }] },
+    { "kind": "walk-step", "says": "a step of a walk of break-ins.json", "from": [ "tools/Core/break-ins.json" ], "reader": "json", "at": "walks/steps", "id": "{parent}: {id}", "fewest": 10, "text": [ "fault" ], "links": [ { "member": "in", "to": [ "table-file" ] } ] },
     { "kind": "waiting-line", "says": "a thing that does not hold yet, by name", "from": ["tools/Core/waiting.json"], "reader": "json", "at": "rows", "each": "ids", "id": "{law}: {each}", "fewest": 0, "text": ["reason", "item"], "links": [{ "member": "law", "to": ["law"] }] }
   ]
 }

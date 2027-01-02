@@ -4,7 +4,9 @@ namespace Core.Laws;
 
 /// <summary>
 /// The method "link": every link leads to something that is there ("ends"), is named back where kinds.json says so ("back"),
-/// or goes the way the map allows between two places ("way").
+/// goes the way the map allows between two places ("way"), or joins two that are both there or both planned,
+/// but for the one page of a planned app ("state"). The
+/// forms of the names of folders are in <see cref="Names"/>.
 /// </summary>
 public static class Link
 {
@@ -44,6 +46,28 @@ public static class Link
                     }
                 }
 
+                break;
+            case "state":
+                foreach (var edge in court.Now.Edges.Where(edge => looked.Contains(edge.From) && law.Via.Contains(edge.Label)))
+                {
+                    var (from, to) = (nodes[edge.From], nodes[edge.To]);
+                    if (from.Facts["state"] != to.Facts["state"] && !(from.Facts["state"] == "planned" && to.Id == from.Facts["page"]))
+                    {
+                        court.Refuse(law, $"{from.Name} > {to.Name}", from.Facts["state"] == "planned" ? "is planned, and this is there" : "is being built, and this is not there");
+                    }
+                }
+
+                foreach (var app in looked.Select(number => nodes[number]))
+                {
+                    foreach (var file in app.Facts["others"].Split('\n', StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        court.Refuse(law, $"{app.Name} > {file}", "is planned, and its one page is the only file it may have");
+                    }
+                }
+
+                break;
+            case "once" or "ending" or "dot":
+                Names.Judge(court, law);
                 break;
             default:
                 throw new FormatException($"laws.json gives {law.Id} the form '{law.Form}', which the method link has not");

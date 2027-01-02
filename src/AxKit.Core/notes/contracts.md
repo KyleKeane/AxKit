@@ -20,11 +20,15 @@ untouched. A row changes only at the maintainer's yes.
 
 ## The tables
 
-- `AppTable`: the fifteen apps. `AppTable.LaterNames` holds the ten apps after release 6, by name alone, so that no letter
-  is given twice. Which programs an app starts is said by the connections, which name the app. `AppRow.OfferedOn` is what
+- `AppTable`: the fifteen apps. `AppTable.Planned` holds the ten apps after release 6, each with what it is, whether it
+  reaches the network and the tables in which nothing of it is decided, so that no letter is given twice. Their ids are
+  `PlannedAppId`, so that no window or setting can name one. To build one is to take its row over to `AppTable.Rows`; the
+  steps are in `docs/axKit/suite.md`. Which programs an app starts is said by the connections, which name the app. `AppRow.OfferedOn` is what
   Open with axKit offers it on, `AppRow.LayerOver` the outside programs it is an access layer over, and `AppRow.Figure` the
   notes as a window of it opens: the figure of the app it takes the place of until the maintainer chooses by ear, null where
   it takes no app's place or none is chosen. No two apps of one type of window share a figure.
+- `AppAnswerTable`: the apps that have no row in a table that speaks of apps, with the decision that says so. An app with
+  neither a row nor a decision is a gap, which the law app-answered of `tools/Core` names.
 - `WindowTable`: the twenty-three windows, each with its app and its type. The parts of a window are a screen's;
   `WindowRow.AddressField` is axFile's alone. `WindowTable.SearchPlaces` is the six search windows Tab goes through, in
   order, each with what it shows there; each stays its own app's window in its own process. `WindowTable.HelpRows` is the
@@ -75,6 +79,7 @@ In these four an undecided cell is null or `NotDecided`, and their tests list ea
   `ConnectionRow.Carries` marks the rows that carry a password, a picture or a selection, and
   `PicturesPasswordsAndSelectionsTests` holds which those are: one that is to carry one more joins its list there.
   `ConnectionAsks.FirstInAProtectedApp` is the selection's alone: read there only after a yes.
+  `ConnectionTable.Planned` has what is decided of axBrowse's and axMail's connections, which are not made.
   A start of a program is on one of the two lists of `ProgramsThatReachTheNetworkStartShutTests`, whatever its row says.
 - `PermissionTable`: the forty-four permissions: who asks, what (`Act`), how it stands at first and what is never given.
   `PermissionRow.Stands` is how long it stands once turned on ahead, `PermissionRow.Answer` how long the yes to one

@@ -37,10 +37,14 @@ public static class Page
         - `check`: every law over the whole core, and a line for each thing that does not hold. `check --mend` takes the lines
           out of `waiting.json` that name what holds now, and refuses when more than one line and more than a third of a law's
           would go at once, since a reader that sees nothing looks the same; no command puts one in.
-        - `break-in`: every known damage, planted alone in a copy in memory, with `refused, by` its law or `got through`.
+        - `break-in`: every known damage, planted alone in a copy in memory, with `refused, by` its law or `got through`; then
+          each walk whole, which every law must let through. `break-in --walked <folder>` writes the files a walk changes, as it
+          leaves them, so that they can be built.
         - `inventory`: what was read of each kind, each law with what it looked at, what falls if one check is taken out, the
           decisions of weight high that come to no check, and the digest of each file the checker is made of, with what changed. `inventory --graph <file>` writes the whole graph as
           GraphML, so that any other program can compute the same as a second opinion.
+        - `inventory --page` writes this page, `suite.md` (every app with what each table says of it) and the rows of the apps in
+          `map.json`, which come from `AppTable`.
         - `--since <commit>` names the trusted commit. Without it, it is the last one shared with origin/main. `--root <folder>`
           judges another checkout, and `--tables <folder>` by the kinds and laws of another: an earlier judge over newer files.
 
@@ -59,14 +63,16 @@ public static class Page
         small piece of code (`Proof.cs`), which shares only the reading of the files, checks that evidence by itself. Where it
         does not agree the tool stops, and nothing it said counts.
 
-        - **link**: a link that leads nowhere is looked for again under every name of every node.
+        - **link**: a link that leads nowhere is looked for again under every name of every node. Whether two places have one name,
+          end in the name of their top folder or have a dot is read off the names, and has no second checker.
         - **reach**: for what is reached the path; for what is not, the closed set that no link leaves.
         - **circle**: strongly connected components, each that is a knot with one circle of it; for a circle its links, for none an order of all nodes in which every link
           goes forward.
         - **alone**: one walk from the node with the most links, in both directions; for an island the closed set.
         - **one-check**: each check taken out in turn and the walk made again, compared with a cut computed by flow; for a weak
           point the path to its one check, and the closed set that is left without it.
-        - **accounted**: the names of the trusted commit against those of now, and the fewest of each kind; the rows of a
+        - **accounted**: the names of the trusted commit against those of now, and the fewest of each kind, and that an app
+          that was planned and is open to programs now has a decision that says so, which no second checker counts; the rows of a
           contract table are counted a second time as plain lines.
         - **same**: the words of the trusted commit against those of now.
 
@@ -77,10 +83,11 @@ public static class Page
 
         - `kinds.json`: what the core is made of. A new table of the core is one row; a reader is written only for a new form.
         - `laws.json`: what must hold. A row needs its decision and its break-in.
-        - `break-ins.json`: the known damages. What the maintainer names stays for good.
+        - `break-ins.json`: the known damages. What the maintainer names stays for good. A walk in it is a change made in steps:
+          all of them together hold, and a break-in leaves each one out.
         - `waiting.json`: what does not hold yet, by name, with its reason and its item. It only shrinks: a new line stands under
           a reason of its own, written in the same commit.
-        - `map.json`: the map of the repository, a row for each place.
+        - `map.json`: the map of the repository, a row for each place. The rows of the apps in it are written, never typed.
 
         The tables are read into the graph as its own nodes, so that the locks answer to the same laws as the core. A new method,
         or another table, needs the maintainer's yes. A row does not.

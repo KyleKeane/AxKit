@@ -17,7 +17,7 @@
 
   While Dispatch.cs is there it alone is read. Without it each row of AppTable gives Name, Verb (the app's word, "file"
   for axFile), Constant and Project ("AxFile"); the table says nothing of the other members, which are then empty and
-  the Icon $null. The table is read where it stands and copied into no file, so that no copy can go stale; a row that
+  the Icon $null. A planned app (AppTable.Planned) is no app of the program and is never given. The table is read where it stands and copied into no file, so that no copy can go stale; a row that
   does not read in this form stops the script (AppsScriptTests holds the list to AppTable.Rows). Where neither file is
   there, Get-AxKitApps stops, and Get-AxKitAppsFile, which gives the file the apps are read from, gives ''.
 

@@ -47,6 +47,7 @@ public enum WordId
     GraveAlert,
     Permission,
     Setting,
+    Core,
 }
 
 /// <summary>
@@ -160,6 +161,8 @@ public static class WordTable
             [], ["table:permissions"], "apps-of-7.md#The rules every app keeps"),
         new(WordId.Setting, "setting", "a value the user chooses, axKit's and then the app's own",
             [], ["table:settings"], "apps-of-7.md#The rules every app keeps"),
+        new(WordId.Core, "core", "the whole graph: the decisions, the tables, the rules, the practices and the checks",
+            [], ["table:words"], "core-graph.md#The tables, and how each grows", "D-1117"),
     ];
 
     /// <summary>The row of a word.</summary>

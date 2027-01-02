@@ -3,7 +3,7 @@ using AxKit.Core.Contracts;
 namespace AxKit.Tests.Contracts;
 
 /// <summary>
-/// The pages of the events, the alerts, the refusals, the kinds of value, the pieces with their words, the switches of a field, the mark for deleting, the roles of a program, the utilities, the databases, the switches of one of workflows, the steps of a workflow with who may start a signed one, the cases of its text, the states of a key that meet and the searches of axOpen's round have a line for
+/// The pages of the planned apps with their connections, the apps without a row, the events, the alerts, the refusals, the kinds of value, the pieces with their words, the switches of a field, the mark for deleting, the roles of a program, the utilities, the databases, the switches of one of workflows, the steps of a workflow with who may start a signed one, the cases of its text, the states of a key that meet and the searches of axOpen's round have a line for
 /// every row, every line with a cell for every column. The reading is tried on a page with a cell too few and on one with a line too few.
 /// </summary>
 [Trait("Holds", "contracts")]
@@ -13,6 +13,9 @@ public sealed class ContractPagesTests
     public void Each_page_has_a_whole_line_for_every_row()
     {
         Assert.True(Whole(EventTable.Page(), EventTable.Rows.Count));
+        Assert.True(Whole(AppTable.PlannedPage(), AppTable.Planned.Count));
+        Assert.True(Whole(AppAnswerTable.Page(), AppAnswerTable.Rows.Count));
+        Assert.True(Whole(ConnectionTable.PlannedPage(), ConnectionTable.Planned.Count));
         Assert.True(Whole(AlertTable.Page(), AlertTable.Rows.Count));
         Assert.True(Whole(RefusalTable.Page(), RefusalTable.Rows.Count));
         Assert.True(Whole(ValueTable.Page(), ValueTable.Rows.Count));

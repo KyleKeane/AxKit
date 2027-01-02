@@ -1,15 +1,17 @@
 <#
 .SYNOPSIS
-  Starts the checker of the core for tools\pages.ps1: writes docs\axKit\core-graph.md, or with -Check holds the core.
+  Starts the checker of the core for tools\pages.ps1: writes docs\axKit\core-graph.md, docs\axKit\suite.md and the rows of
+  the apps in map.json, or with -Check holds the core.
 
 .DESCRIPTION
   The checker is the program beside this script (docs\axKit\core-graph.md), and everything it knows stands there; this
-  builds it and hands its answer on. Without -Check it writes the page from the tables. With -Check it runs every law over
-  the whole core: exit code 0 when the core holds but for what waits by name, 1 when a law refuses something or the page
-  is not what the tables say, 3 when the core could not be judged. The script stays ASCII.
+  builds it and hands its answer on. Without -Check it writes the two pages and
+  those rows from the tables. With -Check it runs every law over
+  the whole core: exit code 0 when the core holds but for what waits by name, 1 when a law refuses something or a page
+  or a row of an app is not what the tables say, 3 when the core could not be judged. The script stays ASCII.
 
 .EXAMPLE
-  .\tools\Core\core-graph.ps1          write the page
+  .\tools\Core\core-graph.ps1          write the pages and the rows of the apps in the map
   .\tools\Core\core-graph.ps1 -Check   every law over the whole core
 
 .ROLE

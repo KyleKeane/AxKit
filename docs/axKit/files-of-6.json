@@ -13,7 +13,8 @@
     { "part": "axKit", "fate": "new", "paths": ["docs/axKit/pieces.md", "docs/axKit/pieces-measured.md", "docs/axKit/apps-of-7.md", "docs/axKit/apps-of-6/"] },
     { "part": "development", "fate": "new", "paths": ["docs/axKit/boilerplate-repository.md", "docs/axKit/standalone-axchatcloud.md"],
       "then": "step 7: each goes once what it describes is made" },
-    { "part": "axKit", "fate": "new", "paths": ["src/AxKit.Core/Contracts/", "tests/AxKit.Tests/Contracts/", "tests/AxKit.Tests/ContractTablesStandAloneTests.cs"] },
+    { "part": "axKit", "fate": "new", "paths": ["src/AxKit.Core/Contracts/", "tests/AxKit.Tests/Contracts/", "tests/AxKit.Tests/ContractTablesStandAloneTests.cs"],
+      "then": "step 3: AppRowsAreTheApprovedAppsTests asks Dispatch no more, once it is gone" },
     { "part": "axKit", "fate": "new", "paths": ["spec/", "tests/AxKit.Tests/AllAppsPageTests.cs", "tests/AxKit.Tests/MeasurementResultsTests.cs"] },
     { "part": "development", "fate": "new", "paths": ["tools/decisions.ps1", "tools/decision-words.json", "tests/AxKit.Tests/DecisionsScriptTests.cs"] },
     { "part": "development", "fate": "new", "paths": ["tools/chain.ps1", "tests/AxKit.Tests/ChainScriptTests.cs"] },
@@ -21,7 +22,7 @@
     { "part": "development", "fate": "new", "paths": ["tools/resting-tests.ps1", "tests/AxKit.Tests/RestingTestsScriptTests.cs"],
       "then": "step 3: goes with the last of the old tests" },
     { "part": "development", "fate": "new", "paths": ["tools/keep-conversations.ps1", "tests/AxKit.Tests/KeepConversationsScriptTests.cs"] },
-    { "part": "development", "fate": "new", "paths": ["tools/Core/", "map.json", "docs/axKit/core-graph.md", "tests/AxKit.Tests/CoreGraphTests.cs"] },
+    { "part": "development", "fate": "new", "paths": ["tools/Core/", "map.json", "docs/axKit/core-graph.md", "docs/axKit/suite.md", "tests/AxKit.Tests/CoreGraphTests.cs"] },
     { "part": "development", "fate": "new", "paths": ["docs/axKit/files-of-6.json", "docs/axKit/files-read.json", "tools/files-of-6.ps1", "tests/AxKit.Tests/FilesOf6ScriptTests.cs"],
       "then": "step 7: goes when no line is going or open, since nothing is left to sort" },
 

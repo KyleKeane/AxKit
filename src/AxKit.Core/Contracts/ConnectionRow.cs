@@ -307,3 +307,13 @@ public sealed record ConnectionRow(
     string ComesBack,
     Over Over = Over.NoRequest,
     Carried Carries = Carried.NoneOfThese);
+
+/// <summary>The connections that are decided for an app that is planned.</summary>
+public enum PlannedConnectionId
+{
+    BrowsePages,
+    MailAndMessages,
+}
+
+/// <summary>A connection of a planned app, as far as it is decided: what it reaches and how it stands until the user opens it.</summary>
+public sealed record PlannedConnectionRow(PlannedConnectionId Id, PlannedAppId App, string To, AtStart AtStart, string Decision);

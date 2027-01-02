@@ -113,7 +113,7 @@ $writtenFiles = [ordered]@{
     'trust' = @('docs/axKit/trust.md')
     'taxonomy' = @('docs/why/goals.md')
     'roles-page' = @('docs/axKit/roles.md')
-    'Core\core-graph' = @('docs/axKit/core-graph.md')
+    'Core\core-graph' = @('docs/axKit/core-graph.md', 'docs/axKit/suite.md')
 }
 if ($Written) {
     foreach ($path in @(Sort-Ordinal @($writtenFiles.Values | ForEach-Object { $_ } | Select-Object -Unique))) { Write-Output $path }
@@ -137,7 +137,7 @@ if (-not $Check) {
     # doc-menus only checks: the documents' menu paths are written by hand and checked against the windows.
     Add-Part 'doc-menus' 'other' $true $writers
 } else {
-    # core-graph, which writes the page of the core, holds the whole core under -Check: a check of its own, below.
+    # core-graph, which writes the page of the core, the page of the apps and their rows in map.json, holds the whole core under -Check: a check of its own, below.
     foreach ($page in @($pages | Where-Object { $_ -ne 'Core\core-graph' })) { Add-Part $page 'page' $true @() }
     foreach ($name in $printed) { Add-Part $name 'printed' $true @() }
     # doc-menus: the menu paths the documents name; upstream: the record of the outside programs' verified versions,
@@ -390,7 +390,7 @@ $fixes = @{
     'script-lint' = 'correct the scripts as its lines say'
     'packages' = 'put back a lock file nobody meant to change, or take a wanted update in with tools\packages.ps1 -Write'
     'planted-faults' = 'write the entry its lines name in docs\axKit\planted-faults.json, or correct the one they name'
-    'Core\core-graph' = 'correct what its lines name, or write it into tools\Core\waiting.json with a reason of its own; where only the page is named, run tools\pages.ps1'
+    'Core\core-graph' = 'correct what its lines name, or write it into tools\Core\waiting.json with a reason of its own; where only a page or map.json is named, run tools\pages.ps1'
 }
 # The order the parts start in: those that took longest when measured (2026-12-20) first, so that the run is not left
 # waiting on one that started last; the rest in the list's order. Only the start differs: the lines keep the list's.

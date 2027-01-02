@@ -30,7 +30,8 @@ public static partial class ContractRows
                     kind.Kind, id, path, !kind.WhenNamed, Graph.Called(kind, path, _ => ""), new Dictionary<string, string> { ["row"] = words }, new Dictionary<string, string>(),
                     [
                         .. Graph.SaidBy(kind, "in", [path]),
-                        .. Graph.SaidBy(kind, "decision", quoted.Where(one => Decision().IsMatch(one))),
+                        // That an app has no row somewhere is an answer and holds nothing: its decision is its reason alone.
+                        .. Graph.SaidBy(kind, path == Apps.AnswerTable ? "reason" : "decision", quoted.Where(one => Decision().IsMatch(one))),
                         .. Graph.SaidBy(kind, "place", quoted.Where(one => Place().IsMatch(one))),
                     ]);
             }

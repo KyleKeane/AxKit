@@ -20,6 +20,24 @@ public enum AppId
     Workflow,
 }
 
+/// <summary>
+/// The ten apps after release 6. They are ids of their own, so that no window, no key and no setting can name an app that is
+/// not built: an app that is to be built leaves this list and joins <see cref="AppId"/>.
+/// </summary>
+public enum PlannedAppId
+{
+    Browse,
+    Data,
+    Graph,
+    Journal,
+    Keep,
+    Mail,
+    Plan,
+    Quiz,
+    Xray,
+    Zip,
+}
+
 /// <summary>Whether the app reaches the network, the whole app (docs/axKit/apps-of-7.md, rule 1).</summary>
 public enum AppNetwork
 {
@@ -134,6 +152,32 @@ public sealed record AppRow(
     public string Word => Name[2..].ToLowerInvariant();
 }
 
+/// <summary>
+/// An app that is planned and not built. It is no app of the program: no menu, no list, no Store entry and no start has it,
+/// and it has no project. <paramref name="Is"/> is what it is, in one sentence; <paramref name="NotDecided"/> the tables
+/// in which nothing of it is decided, each by its name, and <paramref name="NotDecidedBy"/> the decision that leaves them
+/// open; <paramref name="Decision"/> the one that gives it its place in the list. Its ending, what it opens and its key are
+/// not decided either, and are no columns until they are.
+/// </summary>
+public sealed record PlannedAppRow(
+    PlannedAppId Id,
+    string Name,
+    string Is,
+    AppNetwork Network,
+    IReadOnlyList<TableOfApps> NotDecided,
+    string Decision,
+    string NotDecidedBy)
+{
+    /// <summary>The letter kept for it in the short list of the apps.</summary>
+    public char Letter => AppTable.Letter(Name);
+
+    /// <summary>Its word, as an app's: "zip" for axZip. It starts nothing yet.</summary>
+    public string Word => Name[2..].ToLowerInvariant();
+
+    /// <summary>Whether it is protected is not decided, and counts as yes until the maintainer says otherwise, so that nothing is open by omission.</summary>
+    public AppAccess CountsAs => AppAccess.Protected;
+}
+
 /// <summary>The contract table of the apps (src/AxKit.Core/notes/contracts.md). A row changes only at the maintainer's yes.</summary>
 public static class AppTable
 {
@@ -192,9 +236,74 @@ public static class AppTable
             [], [], "A5 A5 D5"),
     ];
 
-    /// <summary>The apps after release 6, by name alone: their letters are kept for them.</summary>
-    public static readonly IReadOnlyList<string> LaterNames =
-        ["axBrowse", "axData", "axGraph", "axJournal", "axKeep", "axMail", "axPlan", "axQuiz", "axXray", "axZip"];
+    /// <summary>
+    /// The apps after release 6, in the order of <see cref="PlannedAppId"/>, as docs/axKit/apps-of-7.md has them. To build one
+    /// is to take its row from here to <see cref="Rows"/>; what it then needs is asked for by name (docs/axKit/suite.md, "From
+    /// planned to being built").
+    /// </summary>
+    public static readonly IReadOnlyList<PlannedAppRow> Planned =
+    [
+        new(PlannedAppId.Browse, "axBrowse", "The web, read as text.", AppNetwork.Connected,
+            [
+                TableOfApps.Window, TableOfApps.Key, TableOfApps.File, TableOfApps.Permission, TableOfApps.Setting, TableOfApps.Database,
+                TableOfApps.Event, TableOfApps.DeleteMark, TableOfApps.Number, TableOfApps.Utility,
+            ],
+            "D-924", "D-719"),
+        new(PlannedAppId.Data, "axData", "Data as tables.", AppNetwork.Local,
+            [
+                TableOfApps.Window, TableOfApps.Key, TableOfApps.File, TableOfApps.Connection, TableOfApps.Permission, TableOfApps.Setting,
+                TableOfApps.Database, TableOfApps.Event, TableOfApps.DeleteMark, TableOfApps.Number, TableOfApps.Utility,
+            ],
+            "D-924", "D-719"),
+        new(PlannedAppId.Graph, "axGraph", "Mind maps: things and the links between them.", AppNetwork.Local,
+            [
+                TableOfApps.Window, TableOfApps.Key, TableOfApps.File, TableOfApps.Connection, TableOfApps.Permission, TableOfApps.Setting,
+                TableOfApps.Database, TableOfApps.Event, TableOfApps.DeleteMark, TableOfApps.Number, TableOfApps.Utility,
+            ],
+            "D-924", "D-719"),
+        new(PlannedAppId.Journal, "axJournal", "A dated journal.", AppNetwork.Local,
+            [
+                TableOfApps.Window, TableOfApps.Key, TableOfApps.File, TableOfApps.Connection, TableOfApps.Permission, TableOfApps.Setting,
+                TableOfApps.Database, TableOfApps.Event, TableOfApps.DeleteMark, TableOfApps.Number, TableOfApps.Utility,
+            ],
+            "D-924", "D-719"),
+        new(PlannedAppId.Keep, "axKeep", "Quick capture: a short note kept from anywhere.", AppNetwork.Local,
+            [
+                TableOfApps.Window, TableOfApps.Key, TableOfApps.File, TableOfApps.Connection, TableOfApps.Permission, TableOfApps.Setting,
+                TableOfApps.Database, TableOfApps.Event, TableOfApps.DeleteMark, TableOfApps.Number, TableOfApps.Utility,
+            ],
+            "D-924", "D-719"),
+        new(PlannedAppId.Mail, "axMail", "Mail and messages from people.", AppNetwork.Connected,
+            [
+                TableOfApps.Window, TableOfApps.Key, TableOfApps.File, TableOfApps.Permission, TableOfApps.Setting, TableOfApps.Database,
+                TableOfApps.Event, TableOfApps.DeleteMark, TableOfApps.Number, TableOfApps.Utility,
+            ],
+            "D-924", "D-719"),
+        new(PlannedAppId.Plan, "axPlan", "The calendar and the plan of the day.", AppNetwork.Local,
+            [
+                TableOfApps.Window, TableOfApps.Key, TableOfApps.File, TableOfApps.Connection, TableOfApps.Permission, TableOfApps.Setting,
+                TableOfApps.Database, TableOfApps.Event, TableOfApps.DeleteMark, TableOfApps.Number, TableOfApps.Utility,
+            ],
+            "D-924", "D-719"),
+        new(PlannedAppId.Quiz, "axQuiz", "Interval practice.", AppNetwork.Local,
+            [
+                TableOfApps.Window, TableOfApps.Key, TableOfApps.File, TableOfApps.Connection, TableOfApps.Permission, TableOfApps.Setting,
+                TableOfApps.Database, TableOfApps.Event, TableOfApps.DeleteMark, TableOfApps.Number, TableOfApps.Utility,
+            ],
+            "D-924", "D-719"),
+        new(PlannedAppId.Xray, "axXray", "A look inside a window NVDA cannot read.", AppNetwork.Local,
+            [
+                TableOfApps.Window, TableOfApps.Key, TableOfApps.File, TableOfApps.Connection, TableOfApps.Permission, TableOfApps.Setting,
+                TableOfApps.Database, TableOfApps.Event, TableOfApps.DeleteMark, TableOfApps.Number, TableOfApps.Utility,
+            ],
+            "D-924", "D-719"),
+        new(PlannedAppId.Zip, "axZip", "Archives: zip a folder, take a zip apart, read what is inside.", AppNetwork.Local,
+            [
+                TableOfApps.Window, TableOfApps.Key, TableOfApps.File, TableOfApps.Connection, TableOfApps.Permission, TableOfApps.Setting,
+                TableOfApps.Database, TableOfApps.Event, TableOfApps.DeleteMark, TableOfApps.Number, TableOfApps.Utility,
+            ],
+            "D-924", "D-719"),
+    ];
 
     /// <summary>The row of an app.</summary>
     public static AppRow Of(AppId id) => Rows.Single(row => row.Id == id);
@@ -221,5 +330,22 @@ public static class AppTable
             row.OfferedOn.Count == 0 ? "none" : string.Join(", ", row.OfferedOn.Select(kind => TablePage.Words(kind))),
             row.LayerOver.Count == 0 ? "none" : string.Join(", ", row.LayerOver),
             row.Figure ?? "not chosen",
-        ])) + "\nAfter release 6, by name alone: " + string.Join(", ", LaterNames) + ".\n";
+        ]));
+
+    /// <summary>The planned apps as a page of Markdown.</summary>
+    public static string PlannedPage() => TablePage.Of(
+        "The apps after release 6, planned and not built",
+        ["App", "Letter", "What it is", "Network", "Programs", "Own ending", "What it opens", "Its key", "Not decided in"],
+        Planned.Select(row => (IReadOnlyList<string>)
+        [
+            row.Name,
+            row.Letter.ToString(),
+            row.Is,
+            TablePage.Words(row.Network),
+            "not decided, counts as " + TablePage.Words(row.CountsAs),
+            "not decided",
+            "not decided",
+            "not decided",
+            string.Join(", ", row.NotDecided.Select(table => TablePage.Words(table))),
+        ]));
 }

@@ -26,10 +26,14 @@ Each from the repository's top, after `dotnet run --project tools\Core -c Releas
 - `check`: every law over the whole core, and a line for each thing that does not hold. `check --mend` takes the lines
   out of `waiting.json` that name what holds now, and refuses when more than one line and more than a third of a law's
   would go at once, since a reader that sees nothing looks the same; no command puts one in.
-- `break-in`: every known damage, planted alone in a copy in memory, with `refused, by` its law or `got through`.
+- `break-in`: every known damage, planted alone in a copy in memory, with `refused, by` its law or `got through`; then
+  each walk whole, which every law must let through. `break-in --walked <folder>` writes the files a walk changes, as it
+  leaves them, so that they can be built.
 - `inventory`: what was read of each kind, each law with what it looked at, what falls if one check is taken out, the
   decisions of weight high that come to no check, and the digest of each file the checker is made of, with what changed. `inventory --graph <file>` writes the whole graph as
   GraphML, so that any other program can compute the same as a second opinion.
+- `inventory --page` writes this page, `suite.md` (every app with what each table says of it) and the rows of the apps in
+  `map.json`, which come from `AppTable`.
 - `--since <commit>` names the trusted commit. Without it, it is the last one shared with origin/main. `--root <folder>`
   judges another checkout, and `--tables <folder>` by the kinds and laws of another: an earlier judge over newer files.
 
@@ -48,14 +52,16 @@ Every method walks the whole graph: no sample, no estimate, no threshold. Each a
 small piece of code (`Proof.cs`), which shares only the reading of the files, checks that evidence by itself. Where it
 does not agree the tool stops, and nothing it said counts.
 
-- **link**: a link that leads nowhere is looked for again under every name of every node.
+- **link**: a link that leads nowhere is looked for again under every name of every node. Whether two places have one name,
+  end in the name of their top folder or have a dot is read off the names, and has no second checker.
 - **reach**: for what is reached the path; for what is not, the closed set that no link leaves.
 - **circle**: strongly connected components, each that is a knot with one circle of it; for a circle its links, for none an order of all nodes in which every link
   goes forward.
 - **alone**: one walk from the node with the most links, in both directions; for an island the closed set.
 - **one-check**: each check taken out in turn and the walk made again, compared with a cut computed by flow; for a weak
   point the path to its one check, and the closed set that is left without it.
-- **accounted**: the names of the trusted commit against those of now, and the fewest of each kind; the rows of a
+- **accounted**: the names of the trusted commit against those of now, and the fewest of each kind, and that an app
+  that was planned and is open to programs now has a decision that says so, which no second checker counts; the rows of a
   contract table are counted a second time as plain lines.
 - **same**: the words of the trusted commit against those of now.
 
@@ -66,10 +72,11 @@ on every graph of up to four nodes, against a plain count by force (`CoreGraphTe
 
 - `kinds.json`: what the core is made of. A new table of the core is one row; a reader is written only for a new form.
 - `laws.json`: what must hold. A row needs its decision and its break-in.
-- `break-ins.json`: the known damages. What the maintainer names stays for good.
+- `break-ins.json`: the known damages. What the maintainer names stays for good. A walk in it is a change made in steps:
+  all of them together hold, and a break-in leaves each one out.
 - `waiting.json`: what does not hold yet, by name, with its reason and its item. It only shrinks: a new line stands under
   a reason of its own, written in the same commit.
-- `map.json`: the map of the repository, a row for each place.
+- `map.json`: the map of the repository, a row for each place. The rows of the apps in it are written, never typed.
 
 The tables are read into the graph as its own nodes, so that the locks answer to the same laws as the core. A new method,
 or another table, needs the maintainer's yes. A row does not.
@@ -79,7 +86,7 @@ or another table, needs the maintainer's yes. A row does not.
 - **read-whole** (accounted, D-759): Of every kind at least the fewest are read, and of every contract table each line that begins a row, so that an empty reading never passes. Proven by: register-emptied, reader-blinded, table-without-a-row, row-the-reader-misses.
 - **link-ends** (link, D-759): Every link ends at a thing that is there. What does not hold yet waits by name. Proven by: link-to-no-row, rule-names-no-decision, contract-names-no-decision, break-in-taken-out.
 - **named-back** (link, D-759): What must be named from both ends is. What does not hold yet waits by name. Proven by: link-not-named-back, break-in-of-no-law.
-- **decision-held** (reach, D-759): Every approved decision that is called held comes to the place that holds it. What does not hold yet waits by name. Proven by: held-without-a-place.
+- **decision-held** (reach, D-759): Every approved decision that is called held comes to the place that holds it. What does not hold yet waits by name. Proven by: held-without-a-place, held-by-a-reason.
 - **decision-open** (reach, D-759): Every other approved decision comes to a place as well. What does not hold yet waits by name. Proven by: approved-and-nowhere.
 - **row-decided** (reach, D-739): Every row of a contract table, and every word, comes to an approved decision. What does not hold yet waits by name. Proven by: row-without-a-decision.
 - **rule-decided** (reach, D-759): Every rule and every security rule comes to an approved decision. What does not hold yet waits by name. Proven by: rule-nobody-decided.
@@ -96,10 +103,10 @@ or another table, needs the maintainer's yes. A row does not.
 - **decision-same** (same, D-1018): The words of an approved decision do not change: another decision replaces it. Proven by: decision-reworded, answer-over-a-link.
 - **decision-stays** (same, D-1018): An approved decision stays approved, or becomes replaced. Proven by: decision-unapproved.
 - **weight-same** (same, D-1018): The weight of an approved decision does not fall without a new waiting line that says why. What does not hold yet waits by name. Proven by: weight-lowered.
-- **row-same** (same, D-739): A row of a contract table changes only with a new approved decision that is linked with it. Proven by: setting-turned-over.
+- **row-same** (same, D-739): A row of a contract table changes only with a new approved decision that is linked with it. Proven by: setting-turned-over, built-without-decision.
 - **rule-same** (same, D-759): The words of a rule change only with a new approved decision that is linked with it, or a new waiting line that says why. What does not hold yet waits by name. Proven by: rule-reworded.
 - **gaps-same** (same, D-759): No number of allowed gaps rises without a new waiting line that says why. What does not hold yet waits by name. Proven by: gaps-raised.
-- **lock-same** (same, D-890): A kind, a law, a break-in or a place of the map changes only with a new waiting line that says why. What does not hold yet waits by name. Proven by: law-weakened.
+- **lock-same** (same, D-890): A kind, a law, a break-in, a step of a walk or a place of the map changes only with a new waiting line that says why. What does not hold yet waits by name. Proven by: law-weakened.
 - **waiting-true** (same, D-759): What waits has a reason and an item and does not hold; what is new among it has a reason of its own. Proven by: waiting-without-its-reason, waiting-for-what-holds.
 - **law-proved** (reach, D-890): Every law comes to a break-in. Proven by: law-nobody-tried.
 - **law-decided** (reach, D-759): Every law and every place of the map comes to an approved decision. Proven by: law-nobody-decided.
@@ -107,6 +114,13 @@ or another table, needs the maintainer's yes. A row does not.
 - **mapped** (reach, D-518): Every file of the root and every folder of the top two levels is a place of the map. What does not hold yet waits by name. Proven by: folder-nobody-mapped.
 - **place-there** (link, D-518): Every place that is said to be there is there. Proven by: place-that-is-not-there.
 - **place-planned** (reach, D-518): Every planned place names the step it is built in. Proven by: planned-for-no-step.
+- **app-placed** (link, D-924): Every app, built or planned, has its row and its places in the map, and what a table answers of it leads to what is there. Proven by: app-without-a-place.
+- **app-state** (link, D-924): A planned app has no file but its one page, and an app that is being built has each of its places: its frontend, its backend, its tests, its page and its guide. What does not hold yet waits by name. Proven by: planned-app-with-a-project, planned-app-with-another-file, built-without-row, built-without-frontend, built-without-backend, built-without-tests, built-without-page, built-without-guide, built-without-map.
+- **app-access** (accounted, D-924): An app that comes out of the planned ones is protected, or an approved decision names its access, as in "axZip is ordinary". Proven by: built-and-open.
+- **app-answered** (reach, D-924): Every contract table that speaks of apps answers for each: with its rows, with none and the decision that says so, or, of a planned app, with not decided. What does not hold yet waits by name. Proven by: table-silent-on-the-apps, app-with-two-answers, built-without-window, built-without-key, built-without-file, built-without-connection, built-without-permission, built-without-setting, built-without-database, built-without-event, built-without-deletemark, built-without-number, built-without-utility.
+- **name-once** (link, D-518): No two folders of the map have one name, whatever the case. What does not hold yet waits by name. Proven by: two-folders-of-one-name.
+- **name-ending** (link, D-518): The name of a folder ends in the name of its top folder, after an underscore; in src a name has no ending, but for a frontend and a backend (toWhere). What does not hold yet waits by name. Proven by: folder-of-another-kind.
+- **name-without-dot** (link, D-518): No folder has a dot in its name, but those another program looks for. What does not hold yet waits by name. Proven by: folder-with-a-dot.
 - **one-way** (link, D-518): A project refers only where the map allows its place to, and no rule points to an item of the plan. (inventories.json and waiting.json say in words under which item a gap stands, which is no link of this graph.) What does not hold yet waits by name. Proven by: program-refers-to-a-tool, core-points-to-the-plan.
 - **plan-serves** (reach, D-518): Every item of the plan serves something of the core. Proven by: plan-item-for-nothing.
 
@@ -162,13 +176,44 @@ or another table, needs the maintainer's yes. A row does not.
 - **program-refers-to-a-tool**: The program refers to a tool. one-way refuses it. Named by the assistant.
 - **core-points-to-the-plan**: A rule names an item of the plan. one-way refuses it. Named by the assistant.
 - **plan-item-for-nothing**: An item of the plan serves nothing of the core. plan-serves refuses it. Named by the assistant.
+- **app-without-a-place**: The place of a planned app is taken out of the map. app-placed refuses it. Named by the brief.
+- **planned-app-with-a-project**: A planned app gets a project, and the map says so. app-state refuses it. Named by the brief.
+- **planned-app-with-another-file**: A planned app gets its page, and a second file beside it. app-state refuses it. Named by the second reader.
+- **built-and-open**: axZip is built with every step, and its row opens it to programs, which its decision does not say. app-access refuses it. Named by the second reader.
+- **held-by-a-reason**: A decision is called held, and only the reason an app has no row names it. decision-held refuses it. Named by the second reader.
+- **table-silent-on-the-apps**: A new contract table has a row of one app, and says nothing of the others. app-answered refuses it. Named by the brief.
+- **app-with-two-answers**: A table has a row of an app, and the app is said to have none there. app-answered refuses it. Named by the assistant.
+- **two-folders-of-one-name**: A folder gets the name of another, in other letters. name-once refuses it. Named by the builder.
+- **folder-of-another-kind**: A folder of the tests is named as one of the tools. name-ending refuses it. Named by the builder.
+- **folder-with-a-dot**: A folder has a dot in its name. name-without-dot refuses it. Named by the builder.
+- **built-without-decision**: axZip is built with every step but decision. row-same refuses it. Named by the brief.
+- **built-without-row**: axZip is built with every step but row. app-state refuses it. Named by the brief.
+- **built-without-window**: axZip is built with every step but window. app-answered refuses it. Named by the brief.
+- **built-without-key**: axZip is built with every step but key. app-answered refuses it. Named by the brief.
+- **built-without-file**: axZip is built with every step but file. app-answered refuses it. Named by the brief.
+- **built-without-connection**: axZip is built with every step but connection. app-answered refuses it. Named by the brief.
+- **built-without-permission**: axZip is built with every step but permission. app-answered refuses it. Named by the brief.
+- **built-without-setting**: axZip is built with every step but setting. app-answered refuses it. Named by the brief.
+- **built-without-database**: axZip is built with every step but database. app-answered refuses it. Named by the brief.
+- **built-without-event**: axZip is built with every step but event. app-answered refuses it. Named by the brief.
+- **built-without-deletemark**: axZip is built with every step but deletemark. app-answered refuses it. Named by the brief.
+- **built-without-number**: axZip is built with every step but number. app-answered refuses it. Named by the brief.
+- **built-without-utility**: axZip is built with every step but utility. app-answered refuses it. Named by the brief.
+- **built-without-frontend**: axZip is built with every step but frontend. app-state refuses it. Named by the brief.
+- **built-without-backend**: axZip is built with every step but backend. app-state refuses it. Named by the brief.
+- **built-without-tests**: axZip is built with every step but tests. app-state refuses it. Named by the brief.
+- **built-without-page**: axZip is built with every step but page. app-state refuses it. Named by the brief.
+- **built-without-guide**: axZip is built with every step but guide. app-state refuses it. Named by the brief.
+- **built-without-map**: axZip is built with every step but map. app-state refuses it. Named by the brief.
 
 ## The kinds
 
 - **decision**: a decision of the register, from `spec/decisions.json`. Its link leads to row or word or rule or value or security-rule or concern or capability or event-family or engagement or interface or heading or other-heading or measurement or moment, named back by rule and security-rule and word. Its replacedBy leads to decision. Its related leads to decision. Its beside/id leads to decision.
 - **signpost**: a general question and the table or page that answers it, from `spec/decisions.json`. Its to leads to table or table-file or page or other-page or script. Its in leads to table-file.
 - **table**: a contract table, whole, with its rows counted twice, from `src/AxKit.Core/Contracts/*.cs`.
-- **row**: a row of a contract table, from `src/AxKit.Core/Contracts/*.cs`. Its in leads to table. Its decision leads to decision.
+- **row**: a row of a contract table, from `src/AxKit.Core/Contracts/*.cs`. Its in leads to table. Its decision leads to decision. Its reason leads to decision.
+- **app**: an app of axKit, built or planned, with the places the map must have for it, from `src/AxKit.Core/Contracts/AppTable.cs`. Its row leads to row. Its place leads to place.
+- **app-answer**: what one contract table says of one app: its rows, none by a decision, or not decided, from `src/AxKit.Core/Contracts/*.cs`. Its app leads to app. Its in leads to table. Its row leads to row. Its decision leads to decision.
 - **word**: a word and its one meaning, from `src/AxKit.Core/Contracts/WordTable.cs`. Its in leads to table. Its decision leads to decision, named back by decision. Its place leads to row or word or heading or other-heading.
 - **value**: a value above the rules, from `docs/axKit/rules.json`. Its in leads to table-file.
 - **contract**: a contract table as the rules name it, with the decisions that approved it, from `docs/axKit/rules.json`. Its decisions leads to decision. Its in leads to table-file.
@@ -192,15 +237,16 @@ or another table, needs the maintainer's yes. A row does not.
 - **build-file**: a file of the build, of GitHub or of the assistant's settings that holds a rule, from `Directory.Build.targets`, `Directory.Build.props`, `nuget.config`, `tests/*.json`, `tests/*.props`, `.claude/settings.json`, `.github/workflows/*`; only what something names.
 - **window-script**: a script of the windows that holds a security rule, from `tests/scripts/**/*.txt`; only what something names.
 - **project**: a project of the program, its tests or its tools, from `src/**/*.csproj`, `tests/**/*.csproj`, `tools/**/*.csproj`. Its references leads to project. Its in leads to tree.
-- **page**: a page of the canon, from `docs/axKit/pieces.md`, `docs/axKit/apps-of-7.md`, `docs/axKit/apps-of-6/*.md`, `docs/axKit/plan.md`, `spec/*.md`.
-- **heading**: a heading of a page of the canon, from `docs/axKit/pieces.md`, `docs/axKit/apps-of-7.md`, `docs/axKit/apps-of-6/*.md`, `docs/axKit/plan.md`, `spec/*.md`. Its in leads to page.
+- **page**: a page of the canon, from `docs/axKit/pieces.md`, `docs/axKit/apps-of-7.md`, `docs/axKit/apps-of-6/*.md`, `docs/axKit/plan.md`, `spec/**/*.md`. Its in leads to tree.
+- **heading**: a heading of a page of the canon, from `docs/axKit/pieces.md`, `docs/axKit/apps-of-7.md`, `docs/axKit/apps-of-6/*.md`, `docs/axKit/plan.md`, `spec/**/*.md`. Its in leads to page.
 - **other-page**: another page that something names, from `docs/axKit/*.md`; only what something names.
 - **other-heading**: a heading of another page that something names, from `docs/axKit/*.md`; only what something names. Its in leads to other-page or page.
 - **table-file**: a table of the core, whole, from `docs/axKit/*.json`, `spec/*.json`, `tools/Core/*.json`, `map.json`; only what something names.
 - **place**: a place of the repository, by the map, from `map.json`. Its path leads to tree. Its mayRefer leads to place. Its decision leads to decision. Its step leads to heading. Its in leads to table-file.
-- **tree**: a file of the root or a folder of the top two levels, from `{git}`.
+- **tree**: a file of the root, a folder of the top two levels, or one further down that the map names, from `{git}`.
 - **plan-item**: an item of the plan, from `{management}/plan/plan.json`. Its serves leads to decision or row or word or value or rule or security-rule or practice or heading or place or law.
 - **kind**: a row of kinds.json, from `tools/Core/kinds.json`. Its links/to leads to kind. Its in leads to table-file.
 - **law**: a law of laws.json, from `tools/Core/laws.json`. Its of leads to kind. Its to leads to kind. Its decision leads to decision. Its breakIns leads to break-in, named back by break-in. Its in leads to table-file.
-- **break-in**: a known damage of break-ins.json, from `tools/Core/break-ins.json`. Its law leads to law, named back by law.
+- **break-in**: a known damage of break-ins.json, from `tools/Core/break-ins.json`. Its law leads to law, named back by law. Its self leads to walk-step.
+- **walk-step**: a step of a walk of break-ins.json, from `tools/Core/break-ins.json`. Its in leads to table-file.
 - **waiting-line**: a thing that does not hold yet, by name, from `tools/Core/waiting.json`. Its law leads to law.

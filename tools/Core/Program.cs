@@ -18,9 +18,10 @@ public static class Program
             --mend             the waiting lines that name what holds now are taken out of waiting.json
             --list             each refusal as its law, a tab and its name, and nothing else
           break-in     every known damage, one at a time in a copy, and which law refused it
+            --walked <folder>  the files of each walk as it leaves them, and nothing else
           inventory    what was read, each law, what hangs on one check alone, and which of the checker's files changed
             --graph <file>     the whole graph written as GraphML, for any other program
-            --page             docs/axKit/core-graph.md written from the tables
+            --page             docs/axKit/core-graph.md and suite.md written, and the rows of the apps in map.json
           with each:
             --since <commit>   the trusted commit (without it the one shared with origin/main)
             --root <folder>    another checkout to read
@@ -33,7 +34,7 @@ public static class Program
         var given = new Dictionary<string, string>(StringComparer.Ordinal);
         for (var at = 1; at < arguments.Length; at++)
         {
-            var takes = arguments[at] is "--since" or "--root" or "--tables" or "--graph";
+            var takes = arguments[at] is "--since" or "--root" or "--tables" or "--graph" or "--walked";
             if ((!takes && arguments[at] is not ("--mend" or "--list" or "--page")) || (takes && at + 1 == arguments.Length))
             {
                 Console.WriteLine(Usage);
@@ -67,7 +68,7 @@ public static class Program
         var watch = Stopwatch.StartNew();
         var root = given.TryGetValue("--root", out var folder) ? Path.GetFullPath(folder) : Texts.GitLine(Environment.CurrentDirectory, "rev-parse", "--show-toplevel")
             ?? throw new InvalidOperationException("this folder is in no repository; give --root");
-        string[] own = [$"{Tables.Folder}/**/*", $"docs/axKit/{Page.Name}"];
+        string[] own = [$"{Tables.Folder}/**/*", $"docs/axKit/{Page.Name}", Suite.Path, Tables.Map];
         var tables = Tables.Of(Texts.FromDisk(root, own));
         if (given.TryGetValue("--tables", out var earlier))
         {
@@ -80,7 +81,7 @@ public static class Program
         var now = Graph.Of(texts, tables.Kinds);
         if (word == "break-in")
         {
-            return BreakIn(texts, now, tables, watch);
+            return given.TryGetValue("--walked", out var into) ? Walked(texts, tables, into) : BreakIn(texts, now, tables, watch);
         }
 
         // The trusted commit is read by its own kinds, so that a kind made narrower hides nothing that is gone.
@@ -115,8 +116,12 @@ public static class Program
 
         if (given.ContainsKey("--page"))
         {
-            File.WriteAllText(Path.Combine(root, "docs", "axKit", Page.Name), Page.Of(tables));
-            Console.WriteLine($"docs/axKit/{Page.Name} is written.");
+            foreach (var (path, words) in Written(texts, now, tables))
+            {
+                File.WriteAllText(Path.Combine(root, path), words);
+                Console.WriteLine($"{path} is written.");
+            }
+
             return 0;
         }
 
@@ -136,11 +141,8 @@ public static class Program
 
         refused.ForEach(fault => Console.WriteLine($"{fault.Law}: {fault.Id}: {fault.Why}"));
         // An earlier judge knows its own laws, and the page is written from the ones of now.
-        var stale = !given.ContainsKey("--tables") && (!texts.Has($"docs/axKit/{Page.Name}") || texts.Of($"docs/axKit/{Page.Name}") != Page.Of(tables));
-        if (stale)
-        {
-            Console.WriteLine($"docs/axKit/{Page.Name} is not what the tables say: run inventory --page.");
-        }
+        var stale = given.ContainsKey("--tables") ? [] : Written(texts, now, tables).Where(one => !texts.Has(one.Path) || texts.Of(one.Path) != one.Words).Select(one => one.Path).ToList();
+        stale.ForEach(path => Console.WriteLine($"{path} is not what the tables say: run inventory --page."));
 
         if (word == "inventory")
         {
@@ -168,9 +170,9 @@ public static class Program
         Console.WriteLine($"{now.Nodes.Count} nodes of {now.Nodes.Select(node => node.Kind).Distinct().Count()} kinds, {now.Edges.Count} edges, {court.Looked.Count} laws of {tables.Laws.Count} judged{(court.Compares ? $" against {commit[..8]}{(isHead ? ", which is HEAD: only what is not committed was compared" : "")}" : ", against no earlier commit")}, "
             + $"{court.Proofs} proofs checked; {court.Faults.Count - refused.Count} waiting by name; {changed} of the checker's {relied.Count} files changed since then; {watch.Elapsed.TotalSeconds:0.0} s.");
         // The last line is the whole answer in one: a session's start says it alone.
-        var names = refused.Select(fault => $"{fault.Law}: {fault.Id}").Concat(stale ? [$"the page {Page.Name}"] : []).ToList();
+        var names = refused.Select(fault => $"{fault.Law}: {fault.Id}").Concat(stale.Select(path => $"the page {Path.GetFileName(path)}")).ToList();
         Console.WriteLine(names.Count == 0 ? "core: holds, but for what waits by name: ok" : $"core: {names.Count} thing(s) to correct: {string.Join("; ", names.Take(3))}{(names.Count > 3 ? $"; and {names.Count - 3} more" : "")}");
-        return refused.Count == 0 && !stale ? 0 : 1;
+        return refused.Count == 0 && stale.Count == 0 ? 0 : 1;
     }
 
     private static int BreakIn(Texts texts, Graph now, Tables tables, Stopwatch watch)
@@ -181,10 +183,41 @@ public static class Program
             Console.WriteLine($"{one.Of.Id}: {one.Says}");
         }
 
+        var walks = BreakIns.Walks(texts, now, tables);
+        foreach (var (walk, faults) in walks)
+        {
+            Console.WriteLine($"{walk.Id}, walked whole in {walk.Steps.Count} steps: {(faults.Count == 0 ? "every law holds" : string.Join("; ", faults))}");
+        }
+
         var through = outcomes.Count(one => !one.Refused);
         Console.WriteLine($"{outcomes.Count} break-ins, {outcomes.Count - through} refused, {through} got through; {watch.Elapsed.TotalSeconds:0.0} s.");
-        return through == 0 && outcomes.Count > 0 ? 0 : 1;
+        return through == 0 && outcomes.Count > 0 && walks.All(walk => walk.Faults.Count == 0) ? 0 : 1;
     }
+
+    /// <summary>The files a walk changes, as it leaves them, in a folder of their own; what it takes away is not there.</summary>
+    private static int Walked(Texts texts, Tables tables, string folder)
+    {
+        foreach (var walk in tables.Walks)
+        {
+            var walked = BreakIns.Walked(texts, walk);
+            foreach (var path in walk.Steps.SelectMany(step => step.Changes).Select(change => change.File).Distinct().Where(path => path != Tree.List && walked.Has(path)))
+            {
+                var file = Path.Combine(folder, walk.Id, path);
+                Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                File.WriteAllText(file, walked.Of(path));
+                Console.WriteLine($"{walk.Id}: {path}");
+            }
+        }
+
+        return 0;
+    }
+
+    /// <summary>What this tool writes, by its path. Where no app is read there is no page of them, and the map is written by hand alone.</summary>
+    private static List<(string Path, string Words)> Written(Texts texts, Graph now, Tables tables) =>
+    [
+        ($"docs/axKit/{Page.Name}", Page.Of(tables)),
+        .. now.Count("app") == 0 ? [] : new[] { (Tables.Map, Suite.MapOf(texts)), (Suite.Path, Suite.PageOf(texts, tables)) },
+    ];
 
     private static void Inventory(Graph now, Court court, Tables tables, Texts texts, Texts before)
     {

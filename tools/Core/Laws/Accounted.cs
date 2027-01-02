@@ -7,7 +7,8 @@ namespace Core.Laws;
 /// <summary>
 /// The method "accounted": what the trusted commit has and is gone is named by an approved decision that is new since then
 /// ("gone"), by its kind and its id together, since many an id is a plain word; and each kind has as many rows as it must at
-/// the least, and each table as many as its lines say ("fewest"), so that an empty reading is no good one.
+/// the least, and each table as many as its lines say ("fewest"), so that an empty reading is no good one. An app that was
+/// planned then and is open to programs now is named so by an approved decision, as in "axZip is ordinary" ("opened").
 /// </summary>
 public static class Accounted
 {
@@ -27,6 +28,22 @@ public static class Accounted
                 if ((table.Always && table.Facts["rows"] == "0") || table.Facts["rows"] != table.Facts["lines"])
                 {
                     court.Refuse(law, table.Name, $"gives {table.Facts["rows"]} rows, and {table.Facts["lines"]} lines of it begin one");
+                }
+            }
+
+            return;
+        }
+
+        if (law.Form == "opened")
+        {
+            var planned = court.Was.Nodes.Where(node => law.Of.Contains(node.Kind) && node.Facts["state"] == "planned").ToList();
+            court.Look(law, planned.Count);
+            foreach (var app in planned.Where(app => court.Now.Numbers.ContainsKey(app.Name)).Select(app => court.Now.Nodes[court.Now.Numbers[app.Name]]))
+            {
+                var named = $"{app.Id} is {app.Facts["access"].ToLowerInvariant()}";
+                if (app.Facts["access"] != "Protected" && !court.Now.Nodes.Any(node => node.Kind == "decision" && node.Facts["state"] == "approved" && node.Parts.Values.Any(part => Names(Plain(part), named))))
+                {
+                    court.Refuse(law, app.Name, $"was planned, which counts as protected, and no approved decision says \"{named}\"");
                 }
             }
 

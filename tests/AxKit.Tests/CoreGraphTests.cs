@@ -162,11 +162,17 @@ public sealed class CoreGraphTests(CoreGraphTests.Built built) : IClassFixture<C
         private readonly TempFolder _folder = new("core-graph-little");
         private readonly Built _built;
 
-        public Little(Built built)
+        /// <summary>With more of the real kinds and laws, and more files, where a test asks for them.</summary>
+        public Little(Built built, string[]? kinds = null, string[]? laws = null, params (string Name, string Text)[] files)
         {
             _built = built;
-            File("tools/Core/kinds.json", Only("kinds", "kind", Kinds));
-            File("tools/Core/laws.json", Only("laws", "id", Laws));
+            File("tools/Core/kinds.json", Only("kinds", "kind", [.. Kinds, .. kinds ?? []]));
+            File("tools/Core/laws.json", Only("laws", "id", [.. Laws, .. laws ?? []]));
+            foreach (var (name, text) in files)
+            {
+                File(name, text);
+            }
+
             File("tools/Core/break-ins.json", "{ \"rows\": [] }\n");
             File("tools/Core/waiting.json", Waiting("a", "b", "c", "d"));
             File("docs/axKit/rules.json", "{ \"rules\": [" + string.Join(", ", new[] { "a", "b", "c", "d" }.Select(id => $"{{ \"id\": \"{id}\", \"rule\": \"The rule {id}.\" }}")) + "] }\n");
@@ -292,6 +298,170 @@ public sealed class CoreGraphTests(CoreGraphTests.Built built) : IClassFixture<C
 
         Assert.True(result.ExitCode == 0, result.Printed + result.Error);
         Assert.Contains(", 0 got through;", result.Printed, StringComparison.Ordinal);
+        Assert.Contains("axZip, walked whole in 19 steps: every law holds", result.Printed, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The walk from a planned app to one that is being built: its tables build alone, the app is then an app and planned no
+    /// longer, and the map has its places as there.
+    /// </summary>
+    [Fact]
+    public void A_planned_app_is_built_by_the_steps_of_the_page_and_its_tables_compile()
+    {
+        using var folder = new TempFolder("core-graph-walk");
+        var result = built.Run("break-in", "--walked", folder.Path);
+        Assert.True(result.ExitCode == 0, result.Printed + result.Error);
+        var walked = Path.Combine(folder.Path, "axZip");
+        var map = JsonNode.Parse(File.ReadAllText(Path.Combine(walked, "map.json")))!["places"]!.AsArray();
+        var places = map.Where(place => place!["path"]!.ToString().Contains("/AxZip", StringComparison.Ordinal)).ToList();
+        Assert.Equal(
+            [
+                "src/all-apps/AxZip", "src/all-apps/AxZip/AxZip_frontend", "src/all-apps/AxZip/AxZip_backend", "tests/all-apps_tests/AxZip_tests",
+                "spec/all-apps_spec/AxZip_spec", "docs/all-apps_docs/AxZip_docs",
+            ],
+            places.Select(place => place!["path"]!.ToString()));
+        Assert.All(places, place => Assert.Equal("there", place!["state"]!.ToString()));
+
+        // The code of the tables alone is built, so that no project or props file of a walk ever runs here.
+        var tables = Directory.CreateDirectory(Path.Combine(folder.Path, "tables")).FullName;
+        foreach (var from in new[] { Root, walked })
+        {
+            foreach (var file in Directory.GetFiles(Path.Combine(from, "src", "AxKit.Core", "Contracts"), "*.cs"))
+            {
+                File.Copy(file, Path.Combine(tables, Path.GetFileName(file)), overwrite: true);
+            }
+        }
+
+        var project = Path.Combine(tables, "Walked.csproj");
+        File.WriteAllText(project, "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup></Project>");
+        var start = new ProcessStartInfo("dotnet");
+        foreach (var argument in new[] { "build", project, "-c", "Release", "--artifacts-path", Path.Combine(folder.Path, "out"), "--nologo", "-v", "q", "--disable-build-servers" })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        var build = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.True(build.ExitCode == 0, build.Printed + build.Error);
+        var table = Assembly.Load(File.ReadAllBytes(Path.Combine(folder.Path, "out", "bin", "Walked", "release", "Walked.dll"))).GetType("AxKit.Core.Contracts.AppTable", throwOnError: true)!;
+        int Count(string list) => ((IEnumerable)table.GetField(list)!.GetValue(null)!).Cast<object>().Count();
+        Assert.Equal((AppTable.Rows.Count + 1, AppTable.Planned.Count - 1), (Count("Rows"), Count("Planned")));
+        var zip = ((IEnumerable)table.GetField("Rows")!.GetValue(null)!).Cast<object>().Single(row => row.GetType().GetProperty("Name")!.GetValue(row) is "axZip");
+        Assert.Equal("Protected", zip.GetType().GetProperty("Access")!.GetValue(zip)!.ToString());
+    }
+
+    private const string PlannedZip = "        new(PlannedAppId.Zip, \"axZip\", \"Archives.\", AppNetwork.Local, [TableOfApps.Window], \"D-1\", \"D-1\"),\n";
+
+    private static string Apps(string rows) => $"public static class AppTable\n{{\n    public static readonly IReadOnlyList<Row> Rows =\n    [\n{rows}    ];\n}}\n";
+
+    private static Little WithApps(Built built) => new(
+        built, ["app", "place", "tree"], ["app-state", "app-access"],
+        ("map.json", "{\n  \"places\": [\n    { \"path\": \".claude\", \"state\": \"there\" }\n  ]\n}\n"),
+        ("src/AxKit.Core/Contracts/AppTable.cs", Apps(PlannedZip)));
+
+    [Fact]
+    public void A_planned_app_may_have_its_one_page_and_no_other_file()
+    {
+        using var little = WithApps(built);
+        little.Run(0, "check");
+
+        little.File("spec/all-apps_spec/AxZip_spec/axZip.md", "Archives.\n");
+        little.Run(0, "inventory", "--page");
+        Assert.Contains("\"path\": \"spec/all-apps_spec/AxZip_spec\", \"holds\": \"The page that says what axZip is.\", \"mayRefer\": [], \"writes\": \"by hand\", \"state\": \"there\"", little.Read("map.json"), StringComparison.Ordinal);
+        little.Run(0, "check");
+
+        little.File("spec/all-apps_spec/AxZip_spec/more.md", "More.\n");
+        Assert.Contains("app-state: app axZip > spec/all-apps_spec/AxZip_spec/more.md:", little.Run(1, "check"), StringComparison.Ordinal);
+
+        // Another file in the folder is not the page.
+        little.Delete("spec/all-apps_spec/AxZip_spec/axZip.md");
+        little.Run(0, "inventory", "--page");
+        Assert.Contains("\"path\": \"spec/all-apps_spec/AxZip_spec\", \"holds\": \"The page that says what axZip is.\", \"mayRefer\": [], \"writes\": \"by hand\", \"state\": \"planned\"", little.Read("map.json"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_app_that_was_planned_is_opened_by_a_decision_that_names_its_access()
+    {
+        using var little = WithApps(built);
+        string Built(string access, string answer)
+        {
+            little.File("src/AxKit.Core/Contracts/AppTable.cs", Apps($"        new(AppId.Zip, \"axZip\", AppNetwork.Local, AppAccess.{access}),\n"));
+            little.File("spec/decisions.json", Little.Decisions($",\n  {{ \"id\": \"D-2\", \"question\": \"Is it built?\", \"answer\": \"{answer}\", \"state\": \"approved\", \"weight\": \"low\" }}"));
+            return little.Run(1, "check");
+        }
+
+        const string Open = "app-access: app axZip:";
+        Assert.DoesNotContain(Open, Built("Protected", "axZip is built."), StringComparison.Ordinal);
+        Assert.Contains(Open, Built("Ordinary", "axZip is built."), StringComparison.Ordinal);
+        Assert.DoesNotContain(Open, Built("Ordinary", "axZip is built, and axZip is ordinary."), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_row_among_the_apps_that_no_app_gives_is_named_and_never_taken_out()
+    {
+        using var little = WithApps(built);
+        var map = little.Read("map.json");
+        foreach (var path in new[] { "src/all-apps/AxZip/AxZip_notes", "docs/all-apps_docs/AxOther_docs" })
+        {
+            var mine = map.Replace("  \"places\": [\n", $"  \"places\": [\n    {{ \"path\": \"{path}\", \"state\": \"planned\" }},\n", StringComparison.Ordinal);
+            little.File("map.json", mine);
+            Assert.Contains($"map.json has a row for {path}, among the rows of the apps", little.Run(3, "inventory", "--page"), StringComparison.Ordinal);
+            Assert.Equal(mine, little.Read("map.json"));
+        }
+
+        // A folder whose name only begins as theirs is none of them, and stays.
+        little.File("map.json", map.Replace("  \"places\": [\n", "  \"places\": [\n    { \"path\": \"src/all-appsmore\", \"state\": \"planned\" },\n", StringComparison.Ordinal));
+        little.Run(0, "inventory", "--page");
+        Assert.Contains("src/all-appsmore", little.Read("map.json"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_commit_without_a_map_is_read_all_the_same()
+    {
+        using var little = new Little(built, ["tree"]);
+        Assert.Contains(" nodes of ", little.Run(0, "check", "--since", "HEAD"), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("../outside.txt")]
+    [InlineData("src/../../outside.txt")]
+    [InlineData("C:/outside.txt")]
+    [InlineData("/outside.txt")]
+    public void A_change_that_leads_out_of_the_repository_is_refused_and_nothing_is_written(string path)
+    {
+        using var little = new Little(built);
+        using var into = new TempFolder("core-graph-outside");
+        var walked = Path.Combine(into.Path, "walked");
+        string With(string file) => $"{{ \"walks\": [ {{ \"id\": \"one\", \"steps\": [ {{ \"id\": \"a\", \"fault\": [ {{ \"file\": \"{file}\", \"write\": \"Planted.\" }} ] }} ] }} ], \"rows\": [] }}\n";
+
+        little.File("tools/Core/break-ins.json", With("src/inside.txt"));
+        little.Run(0, "break-in", "--walked", walked);
+        Assert.True(File.Exists(Path.Combine(walked, "one", "src", "inside.txt")), "the walk inside was not written");
+
+        little.File("tools/Core/break-ins.json", With(path));
+        Assert.Contains("which is no path inside the repository", little.Run(3, "break-in", "--walked", walked), StringComparison.Ordinal);
+        Assert.Single(Directory.GetFiles(into.Path, "*", SearchOption.AllDirectories));
+
+        // A damage of a row is held to the same.
+        little.File("tools/Core/break-ins.json", $"{{ \"rows\": [ {{ \"id\": \"one\", \"fault\": [ {{ \"file\": \"{path}\", \"remove\": true }} ] }} ] }}\n");
+        little.Run(3, "break-in");
+    }
+
+    [Fact]
+    public void Every_app_has_its_section_with_a_line_for_each_table_that_speaks_of_apps()
+    {
+        var page = File.ReadAllText(Path.Combine(Root, "docs", "axKit", "suite.md")).ReplaceLineEndings("\n");
+        var sections = page.Split("\n## ").Skip(1).ToDictionary(section => section[..section.IndexOf('\n', StringComparison.Ordinal)]);
+        var apps = AppTable.Rows.Select(row => row.Name).Concat(AppTable.Planned.Select(row => row.Name)).ToList();
+        Assert.Equal(25, apps.Count);
+        Assert.Equal(apps.Append("From planned to being built").Order(StringComparer.Ordinal), sections.Keys.Order(StringComparer.Ordinal));
+        foreach (var name in apps)
+        {
+            Assert.All(Enum.GetNames<TableOfApps>(), table => Assert.Contains($"\n- {table}Table: ", sections[name], StringComparison.Ordinal));
+        }
+
+        Assert.All(AppTable.Planned, row => Assert.Contains($"\n\nPlanned. {row.Is}\n", sections[row.Name], StringComparison.Ordinal));
+        Assert.Contains("\n- WindowTable: ", sections["axFile"], StringComparison.Ordinal);
+        Assert.DoesNotContain("\n- WindowTable: nothing", sections["axFile"], StringComparison.Ordinal);
     }
 
     [Fact]
@@ -310,9 +480,12 @@ public sealed class CoreGraphTests(CoreGraphTests.Built built) : IClassFixture<C
         var starts = code.SelectMany(file => file.Value.Split('\n').Where(line => line.Contains("new ProcessStartInfo(", StringComparison.Ordinal))).ToList();
         Assert.NotEmpty(starts);
         Assert.All(starts, line => Assert.Contains("new ProcessStartInfo(GitProgram.Value)", line, StringComparison.Ordinal));
+
+        // The path of a folder of src is no name of its code.
+        static string WithoutPaths(string line) => line.Replace("src/AxKit.Core", "", StringComparison.Ordinal).Replace("src/AxKit.Forms", "", StringComparison.Ordinal);
         foreach (var word in new[] { "AxKit.", "System.Net", "HttpClient", "Socket", "DllImport", "LibraryImport", "Process.Start(\"" })
         {
-            Assert.DoesNotContain(code, file => file.Value.Split('\n').Any(line => !line.TrimStart().StartsWith('/') && line.Contains(word, StringComparison.Ordinal) && !line.Contains("\"AxKit.sln\"", StringComparison.Ordinal)));
+            Assert.DoesNotContain(code, file => file.Value.Split('\n').Any(line => !line.TrimStart().StartsWith('/') && WithoutPaths(line).Contains(word,StringComparison.Ordinal) && !line.Contains("\"AxKit.sln\"", StringComparison.Ordinal)));
         }
     }
 

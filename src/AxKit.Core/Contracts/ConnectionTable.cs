@@ -302,6 +302,16 @@ public static class ConnectionTable
     /// <summary>The connections approved for after release 6, by name alone. net.events is the sending of events to a receiver, whose rule stands in <see cref="WorkflowStepId.EventToAReceiver"/>.</summary>
     public static readonly IReadOnlyList<string> LaterNames = ["net.events", "net.later", "conn.event-rules", "nvda.quiet"];
 
+    /// <summary>
+    /// What is decided of the connections of the planned apps, and nothing more: what each reaches, through axNetwork, shut
+    /// until the user opens it. None of them is made.
+    /// </summary>
+    public static readonly IReadOnlyList<PlannedConnectionRow> Planned =
+    [
+        new(PlannedConnectionId.BrowsePages, PlannedAppId.Browse, "pages of the web", AtStart.Shut, "D-926"),
+        new(PlannedConnectionId.MailAndMessages, PlannedAppId.Mail, "services of mail and of messages", AtStart.Shut, "D-926"),
+    ];
+
     /// <summary>The row of a connection.</summary>
     public static ConnectionRow Of(ConnectionId id) => Rows[(int)id];
 
@@ -325,4 +335,10 @@ public static class ConnectionTable
             TablePage.Words(row.Over),
             TablePage.Words(row.Carries),
         ])) + "\nAfter release 6, by name alone: " + string.Join(", ", LaterNames) + ".\n";
+
+    /// <summary>The connections of the planned apps as a page of Markdown.</summary>
+    public static string PlannedPage() => TablePage.Of(
+        "The connections of the planned apps",
+        ["App", "To", "At the start"],
+        Planned.Select(row => (IReadOnlyList<string>)[AppTable.Planned.Single(app => app.Id == row.App).Name, row.To, TablePage.Words(row.AtStart)]));
 }

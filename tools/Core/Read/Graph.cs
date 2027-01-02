@@ -55,6 +55,8 @@ public sealed class Graph
             "files" => Files.Read(texts, kind),
             "tables" => ContractRows.Tables(texts, kind),
             "tree" => Tree.Read(texts, kind),
+            "apps" => Apps.Read(texts, kind),
+            "answers" => Apps.ReadAnswers(texts, kind),
             _ => throw new FormatException($"kinds.json gives {kind.Kind} the reader '{kind.Reader}', which is none"),
         }).ToList();
 
