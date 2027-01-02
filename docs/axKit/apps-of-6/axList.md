@@ -179,7 +179,7 @@ How a list with estimates says when its items will be finished (the maintainer, 
 ## Queries
 
 One typed line of conditions on the fields of the list the user is in, and no JSON. In a date, before and after include
-that day (the maintainer, 2026-12-22). The words of a query are in `docs/axKit/item-query.md`. The numbered lines are the
+that day (the maintainer, 2026-12-22). Its words are below, under "The words of a query". The numbered lines are the
 assistant's, as today's axList does.
 
 1. There is one word for each comparison, one way to write a date and one place for each part. There are no brackets, no
@@ -196,6 +196,72 @@ assistant's, as today's axList does.
 8. The count is said last: "3 items match: 2 open and 1 closed." Where only the count was asked for, or nothing was found,
    it is said alone. "No item matches." is no refusal.
 9. An item that does not read is passed over, and said in the same line as the count.
+
+### The words of a query
+
+Copies of today's judgements (`docs/axKit/item-query.md`), which the maintainer has not confirmed (the maintainer,
+2027-01-01). Where that page reads a folder and its archive, the list is one file with its section Archived, as above.
+
+1. **The parts** stand with semicolons between them, each at most once and in any order: the conditions, open or closed,
+   by, count. With no condition every item is meant; with neither open nor closed, both.
+2. **Conditions** are joined all by and, or all by or, never both in one query.
+3. **A condition** is a field, a comparison and a value: "Order below 10". The field is named by its title, ending before the
+   first comparison after which the words name a field. Capitals and small letters are the same in every word.
+4. **A level below a field** comes after a full stop, and is compared as a text. A full stop that is part of a title is
+   written twice.
+5. **by** names fields with commas between them, each with descending after it or not: "by Release, Order descending".
+   Where the first field is the same the second decides, and so on, then the title in Windows' order of names, then the
+   item's place in the list. Without by, the open items come first, each half by title.
+6. **count** alone asks for the number and not the items.
+7. **The comparisons of each type**, and no others:
+   1. a check: is true, is false;
+   2. a choice: is, is not, is empty, is not empty;
+   3. a number: is, below, above, is empty, is not empty;
+   4. a date, and a date and time: is, before, after, is empty, is not empty;
+   5. a text, and a level below a field: is, is not, has, has no, is empty, is not empty;
+   6. a long text and a link: has, has no, is empty, is not empty;
+   7. a password: none, and nothing is ordered by it.
+8. **is** compares the whole value, without the blanks at the ends of either, and **has** finds the text anywhere in it, over
+   the end of a line too. **is not** and **has no** are every item for which the other does not hold, an empty value among
+   them. **is empty** is no value, or blanks alone.
+9. **below** and **above** leave out the number itself; **before** and **after** include the day, or the moment, that is
+   given.
+10. **A date** is written 2027-01-31, today, or +3 and -3 for days from today, and in no other form: not tomorrow, not a
+    weekday, not 31 January. A date and time is 2027-01-31T14:00, or a date. Compared with a date it is compared by its day,
+    with a date and time by its minute, and where it holds a date alone it is that day's midnight. A number has a full stop
+    for its fraction.
+11. **A choice** is one of its options. One that starts with the word Not is read whole first.
+12. **A field an item does not hold** is read as empty, and a check as false. **A value that is not of its field's type**, such
+    as a word in a number, is not empty, and no comparison of a number, a date or a date and time holds for it. A check is
+    true only where it holds true itself. A choice is compared by its text, so a value that is not among the options is none
+    of them.
+13. **Double quotes** stand around a value that holds and, or, a semicolon or a double quote, which is written twice inside
+    it.
+14. **What is refused** is refused whole, with nothing run, in one sentence. Nothing is guessed. The sentences, with the
+    words of the query in question in them:
+    1. an empty query: "The query is empty: write a condition, such as Release is 6.1, or open for every open item.";
+    2. an empty part: "A part between semicolons is empty: write a part there, or take the semicolon away.";
+    3. a part said twice: "The query says open or closed once.", "The query says count once.", "The query says by once:
+       name every field to order by in it, with commas between them.", "The query has one part of conditions: join them
+       with and, or with or, in that one part.";
+    4. and mixed with or: "A query joins its conditions all with and or all with or, never both.";
+    5. a condition left out: "A condition is missing before and.", "The query ends with or: a condition is missing after
+       it.";
+    6. a field the list does not have: "Urgency is not a field of this list; its fields: Title, Done, Started, Priority,
+       ...";
+    7. no comparison: "Release 6.1: no comparison in it; a condition is a field, a comparison and a value, such as Release
+       is 6.1.";
+    8. an empty level: "Details.: A key is a field's title, with a full stop before each level below it; a full stop in a
+       title is written twice.";
+    9. a comparison the field does not take: "Done is a check: it takes is true and is false.";
+    10. no value: "Order below: the value is missing.";
+    11. a value not of the field's type: "Priority: Urgent is not one of its options: High, Normal, Low.", "Done: Not true
+        or false: yes.", "Order: Not a number: three.", "Started: Not a date: tomorrow. A date in a query is 2027-01-31,
+        today, or +3 or -3 for days from today.", and for a choice with none, "Priority: This choice has no options";
+    12. double quotes: "A double quote is not closed: a value in double quotes stands alone, with a double quote inside it
+        written twice.", "Title: a value in double quotes stands alone, with a double quote inside it written twice.",
+        "Title: the value is empty; for a field with no value write Title is empty.";
+    13. by alone: "by: name the fields to order by, with commas between them, such as by Order, Title.".
 
 ## What stays
 

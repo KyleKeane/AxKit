@@ -18,6 +18,7 @@ An app of release 6.
 - Letter in the list of the apps: A.
 - Network: connected.
 - Its places: `src/all-apps/AxAI`, `src/all-apps/AxAI/AxAI_frontend`, `src/all-apps/AxAI/AxAI_backend`, `tests/all-apps_tests/AxAI_tests`, `spec/all-apps_spec/AxAI_spec`, `docs/all-apps_docs/AxAI_docs`.
+- CommandTable: AiPickOpen, ConvInterrupt, ConvNew, ConvRestart, BundleLoopingSounds, AiModeNext, DbLock, AiPickPassOn, AiPickNew.
 - ConnectionTable: Chat, Claude, ClaudeAuth, ClaudeAdd, McpServer, Llama, Firewall, HelpToAi, KeyToAi, AiToFlow, AiToUtility, NetworkState, Selection.
 - DatabaseTable: nothing said.
 - DeleteMarkTable: Conversation.
@@ -38,6 +39,7 @@ Planned. The web, read as text.
 - Network: connected.
 - Whether it is protected, the ending of its files, what it opens and its key from any program: not decided (D-719).
 - Its places: `src/all-apps/AxBrowse`, `src/all-apps/AxBrowse/AxBrowse_frontend`, `src/all-apps/AxBrowse/AxBrowse_backend`, `tests/all-apps_tests/AxBrowse_tests`, `spec/all-apps_spec/AxBrowse_spec`, `docs/all-apps_docs/AxBrowse_docs`.
+- CommandTable: nothing said.
 - ConnectionTable: planned, BrowsePages.
 - DatabaseTable: not decided (D-719).
 - DeleteMarkTable: not decided (D-719).
@@ -57,6 +59,7 @@ An app of release 6.
 - Letter in the list of the apps: C.
 - Network: local.
 - Its places: `src/all-apps/AxClipboard`, `src/all-apps/AxClipboard/AxClipboard_frontend`, `src/all-apps/AxClipboard/AxClipboard_backend`, `tests/all-apps_tests/AxClipboard_tests`, `spec/all-apps_spec/AxClipboard_spec`, `docs/all-apps_docs/AxClipboard_docs`.
+- CommandTable: ClipboardShow, NavUndo, ClipboardPaste, ClipboardCopy, ClipboardRemove, ClipboardClear, ClipboardPause.
 - ConnectionTable: ClipboardHistory, Paste.
 - DatabaseTable: nothing said.
 - DeleteMarkTable: none (D-693).
@@ -77,6 +80,7 @@ Planned. Data as tables.
 - Network: local.
 - Whether it is protected, the ending of its files, what it opens and its key from any program: not decided (D-719).
 - Its places: `src/all-apps/AxData`, `src/all-apps/AxData/AxData_frontend`, `src/all-apps/AxData/AxData_backend`, `tests/all-apps_tests/AxData_tests`, `spec/all-apps_spec/AxData_spec`, `docs/all-apps_docs/AxData_docs`.
+- CommandTable: nothing said.
 - ConnectionTable: not decided (D-719).
 - DatabaseTable: not decided (D-719).
 - DeleteMarkTable: not decided (D-719).
@@ -96,6 +100,7 @@ An app of release 6.
 - Letter in the list of the apps: E.
 - Network: local.
 - Its places: `src/all-apps/AxEdit`, `src/all-apps/AxEdit/AxEdit_frontend`, `src/all-apps/AxEdit/AxEdit_backend`, `tests/all-apps_tests/AxEdit_tests`, `spec/all-apps_spec/AxEdit_spec`, `docs/all-apps_docs/AxEdit_docs`.
+- CommandTable: EditJumpObject, EditJumpError, EditAdd, EditValues, EditMoveUp, EditMoveDown, EditMoveTop, EditMoveBottom, EditMoveIn, EditMoveOut, EditParentUp, EditParentDown, EditParentIn, EditParentOut, EditParentFirst, EditParentLast, EditSave, EditSaveAs, EditNew, EditOpen, EditBold, EditFormatJson, TextWhenSaved, TextWhenOpened, EditHeadingLevel, EditNewJson.
 - ConnectionTable: nothing said.
 - DatabaseTable: nothing said.
 - DeleteMarkTable: none (D-693).
@@ -115,6 +120,7 @@ An app of release 6.
 - Letter in the list of the apps: F.
 - Network: local.
 - Its places: `src/all-apps/AxFile`, `src/all-apps/AxFile/AxFile_frontend`, `src/all-apps/AxFile/AxFile_backend`, `tests/all-apps_tests/AxFile_tests`, `spec/all-apps_spec/AxFile_spec`, `docs/all-apps_docs/AxFile_docs`.
+- CommandTable: NavOpen, NavInto, NavUp, NavMoveUp, NavMoveDown, NavRename, FileRead, FileProperties, FileCopy, FileCut, FilePaste, FileCopyPath, FileNewFolder, FileNewMarkdown, FileNewWindow, FileGoTo, FileBookmarks, FileBookmark, FileBookmarkAddress, FileDelete, FilePlayPause, FilePlayForward, FilePlayBack, FilePlayNext, FilePlayPrevious, FilePlayFaster, FilePlaySlower, NavMoveTo, FileNewJson, FileOpenWith, FileWindowsMenu, FileCompress, FileExtract, FileEject, FileGoToTime, FileNormalSpeed.
 - ConnectionTable: UsersProgram, ApprovedLine.
 - DatabaseTable: nothing said.
 - DeleteMarkTable: none (D-693).
@@ -135,6 +141,7 @@ Planned. Mind maps: things and the links between them.
 - Network: local.
 - Whether it is protected, the ending of its files, what it opens and its key from any program: not decided (D-719).
 - Its places: `src/all-apps/AxGraph`, `src/all-apps/AxGraph/AxGraph_frontend`, `src/all-apps/AxGraph/AxGraph_backend`, `tests/all-apps_tests/AxGraph_tests`, `spec/all-apps_spec/AxGraph_spec`, `docs/all-apps_docs/AxGraph_docs`.
+- CommandTable: nothing said.
 - ConnectionTable: not decided (D-719).
 - DatabaseTable: not decided (D-719).
 - DeleteMarkTable: not decided (D-719).
@@ -154,6 +161,7 @@ An app of release 6.
 - Letter in the list of the apps: H.
 - Network: local.
 - Its places: `src/all-apps/AxHelp`, `src/all-apps/AxHelp/AxHelp_frontend`, `src/all-apps/AxHelp/AxHelp_backend`, `tests/all-apps_tests/AxHelp_tests`, `spec/all-apps_spec/AxHelp_spec`, `docs/all-apps_docs/AxHelp_docs`.
+- CommandTable: HelpShow, HotHide, HelpOpenPage.
 - ConnectionTable: HelpToWindow, OwnPicture, HelpToAi, HelpToFlow, HelpRowToFlow, PickToHelp, PictureToReader, Selection, Screenshot.
 - DatabaseTable: nothing said.
 - DeleteMarkTable: none (D-693).
@@ -173,6 +181,7 @@ An app of release 6.
 - Letter in the list of the apps: I.
 - Network: local.
 - Its places: `src/all-apps/AxInbox`, `src/all-apps/AxInbox/AxInbox_frontend`, `src/all-apps/AxInbox/AxInbox_backend`, `tests/all-apps_tests/AxInbox_tests`, `spec/all-apps_spec/AxInbox_spec`, `docs/all-apps_docs/AxInbox_docs`.
+- CommandTable: InboxShow, InboxDeny.
 - ConnectionTable: Inbox.
 - DatabaseTable: nothing said.
 - DeleteMarkTable: none (D-693).
@@ -193,6 +202,7 @@ Planned. A dated journal.
 - Network: local.
 - Whether it is protected, the ending of its files, what it opens and its key from any program: not decided (D-719).
 - Its places: `src/all-apps/AxJournal`, `src/all-apps/AxJournal/AxJournal_frontend`, `src/all-apps/AxJournal/AxJournal_backend`, `tests/all-apps_tests/AxJournal_tests`, `spec/all-apps_spec/AxJournal_spec`, `docs/all-apps_docs/AxJournal_docs`.
+- CommandTable: nothing said.
 - ConnectionTable: not decided (D-719).
 - DatabaseTable: not decided (D-719).
 - DeleteMarkTable: not decided (D-719).
@@ -213,6 +223,7 @@ Planned. Quick capture: a short note kept from anywhere.
 - Network: local.
 - Whether it is protected, the ending of its files, what it opens and its key from any program: not decided (D-719).
 - Its places: `src/all-apps/AxKeep`, `src/all-apps/AxKeep/AxKeep_frontend`, `src/all-apps/AxKeep/AxKeep_backend`, `tests/all-apps_tests/AxKeep_tests`, `spec/all-apps_spec/AxKeep_spec`, `docs/all-apps_docs/AxKeep_docs`.
+- CommandTable: nothing said.
 - ConnectionTable: not decided (D-719).
 - DatabaseTable: not decided (D-719).
 - DeleteMarkTable: not decided (D-719).
@@ -232,6 +243,7 @@ An app of release 6.
 - Letter in the list of the apps: L.
 - Network: local.
 - Its places: `src/all-apps/AxList`, `src/all-apps/AxList/AxList_frontend`, `src/all-apps/AxList/AxList_backend`, `tests/all-apps_tests/AxList_tests`, `spec/all-apps_spec/AxList_spec`, `docs/all-apps_docs/AxList_docs`.
+- CommandTable: ListPickShow, NavNewContainer, DbLock, NavMoveTo, AllShowInAxfile, NavMoveToOther, ListNewItem, DbNew, ListDone, ListAction, ListActionReversed, ListReviewDue, ListHideDone, NavFindInAll, ListPickAdd, ListQuickAdd, DbAddElsewhere, ListQuery, ListSetFields, ListClearFields, ListApprove, ListDecline.
 - ConnectionTable: PickToList, Selection.
 - DatabaseTable: nothing said.
 - DeleteMarkTable: List.
@@ -252,6 +264,7 @@ Planned. Mail and messages from people.
 - Network: connected.
 - Whether it is protected, the ending of its files, what it opens and its key from any program: not decided (D-719).
 - Its places: `src/all-apps/AxMail`, `src/all-apps/AxMail/AxMail_frontend`, `src/all-apps/AxMail/AxMail_backend`, `tests/all-apps_tests/AxMail_tests`, `spec/all-apps_spec/AxMail_spec`, `docs/all-apps_docs/AxMail_docs`.
+- CommandTable: nothing said.
 - ConnectionTable: planned, MailAndMessages.
 - DatabaseTable: not decided (D-719).
 - DeleteMarkTable: not decided (D-719).
@@ -271,6 +284,7 @@ An app of release 6.
 - Letter in the list of the apps: N.
 - Network: connected.
 - Its places: `src/all-apps/AxNetwork`, `src/all-apps/AxNetwork/AxNetwork_frontend`, `src/all-apps/AxNetwork/AxNetwork_backend`, `tests/all-apps_tests/AxNetwork_tests`, `spec/all-apps_spec/AxNetwork_spec`, `docs/all-apps_docs/AxNetwork_docs`.
+- CommandTable: nothing said.
 - ConnectionTable: UpdateCheck, UpdateGet, Blocklist, Report, ModelGet, Installer, UpdateRun, NetworkState, ReportHand.
 - DatabaseTable: nothing said.
 - DeleteMarkTable: none (D-693).
@@ -290,6 +304,7 @@ An app of release 6.
 - Letter in the list of the apps: O.
 - Network: local.
 - Its places: `src/all-apps/AxOpen`, `src/all-apps/AxOpen/AxOpen_frontend`, `src/all-apps/AxOpen/AxOpen_backend`, `tests/all-apps_tests/AxOpen_tests`, `spec/all-apps_spec/AxOpen_spec`, `docs/all-apps_docs/AxOpen_docs`.
+- CommandTable: OpenShow, AllShowInAxfile, OpenStart, OpenAsAdmin, OpenRefresh.
 - ConnectionTable: UsersProgram, AxKitAsAdministrator, Selection, OpenWindows.
 - DatabaseTable: nothing said.
 - DeleteMarkTable: none (D-693).
@@ -310,6 +325,7 @@ Planned. The calendar and the plan of the day.
 - Network: local.
 - Whether it is protected, the ending of its files, what it opens and its key from any program: not decided (D-719).
 - Its places: `src/all-apps/AxPlan`, `src/all-apps/AxPlan/AxPlan_frontend`, `src/all-apps/AxPlan/AxPlan_backend`, `tests/all-apps_tests/AxPlan_tests`, `spec/all-apps_spec/AxPlan_spec`, `docs/all-apps_docs/AxPlan_docs`.
+- CommandTable: nothing said.
 - ConnectionTable: not decided (D-719).
 - DatabaseTable: not decided (D-719).
 - DeleteMarkTable: not decided (D-719).
@@ -330,6 +346,7 @@ Planned. Interval practice.
 - Network: local.
 - Whether it is protected, the ending of its files, what it opens and its key from any program: not decided (D-719).
 - Its places: `src/all-apps/AxQuiz`, `src/all-apps/AxQuiz/AxQuiz_frontend`, `src/all-apps/AxQuiz/AxQuiz_backend`, `tests/all-apps_tests/AxQuiz_tests`, `spec/all-apps_spec/AxQuiz_spec`, `docs/all-apps_docs/AxQuiz_docs`.
+- CommandTable: nothing said.
 - ConnectionTable: not decided (D-719).
 - DatabaseTable: not decided (D-719).
 - DeleteMarkTable: not decided (D-719).
@@ -349,6 +366,7 @@ An app of release 6.
 - Letter in the list of the apps: R.
 - Network: local.
 - Its places: `src/all-apps/AxRead`, `src/all-apps/AxRead/AxRead_frontend`, `src/all-apps/AxRead/AxRead_backend`, `tests/all-apps_tests/AxRead_tests`, `spec/all-apps_spec/AxRead_spec`, `docs/all-apps_docs/AxRead_docs`.
+- CommandTable: TextWhenSaved, TextWhenOpened, ReadEdit, ReadOpen, ReadReload, ReadClipboardPicture.
 - ConnectionTable: TextReader.
 - DatabaseTable: nothing said.
 - DeleteMarkTable: none (D-693).
@@ -368,6 +386,7 @@ An app of release 6.
 - Letter in the list of the apps: S.
 - Network: local.
 - Its places: `src/all-apps/AxSettings`, `src/all-apps/AxSettings/AxSettings_frontend`, `src/all-apps/AxSettings/AxSettings_backend`, `tests/all-apps_tests/AxSettings_tests`, `spec/all-apps_spec/AxSettings_spec`, `docs/all-apps_docs/AxSettings_docs`.
+- CommandTable: DbLock, AllShowInAxfile, SettingsEndProcess, SettingsCopyLine.
 - ConnectionTable: Service, ApprovedLine, SignIn.
 - DatabaseTable: nothing said.
 - DeleteMarkTable: none (D-693).
@@ -387,6 +406,7 @@ An app of release 6.
 - Letter in the list of the apps: T.
 - Network: connected.
 - Its places: `src/all-apps/AxTerminal`, `src/all-apps/AxTerminal/AxTerminal_frontend`, `src/all-apps/AxTerminal/AxTerminal_backend`, `tests/all-apps_tests/AxTerminal_tests`, `spec/all-apps_spec/AxTerminal_spec`, `docs/all-apps_docs/AxTerminal_docs`.
+- CommandTable: TerminalScreenRead, ConvInterrupt, ConvNew, ConvRestart, BundleLoopingSounds, TerminalRecent, TerminalOlder, TerminalNewer, TerminalSendEscape, TerminalClear, TerminalSendKey, TerminalSendUnrecorded.
 - ConnectionTable: Shell, FlowToTerminal, ApprovedLine, NetworkState.
 - DatabaseTable: nothing said.
 - DeleteMarkTable: none (D-693).
@@ -406,6 +426,7 @@ An app of release 6.
 - Letter in the list of the apps: U.
 - Network: local.
 - Its places: `src/all-apps/AxUtilities`, `src/all-apps/AxUtilities/AxUtilities_frontend`, `src/all-apps/AxUtilities/AxUtilities_backend`, `tests/all-apps_tests/AxUtilities_tests`, `spec/all-apps_spec/AxUtilities_spec`, `docs/all-apps_docs/AxUtilities_docs`.
+- CommandTable: UtilitiesCopyAnswer, UtilitiesClearAnswers.
 - ConnectionTable: AiToUtility.
 - DatabaseTable: nothing said.
 - DeleteMarkTable: none (D-693).
@@ -425,6 +446,7 @@ An app of release 6.
 - Letter in the list of the apps: V.
 - Network: local.
 - Its places: `src/all-apps/AxVault`, `src/all-apps/AxVault/AxVault_frontend`, `src/all-apps/AxVault/AxVault_backend`, `tests/all-apps_tests/AxVault_tests`, `spec/all-apps_spec/AxVault_spec`, `docs/all-apps_docs/AxVault_docs`.
+- CommandTable: VaultPutShow, NavNewContainer, DbLock, NavMoveTo, AllShowInAxfile, NavFindInAll, VaultNewEntry, VaultCopy, VaultCopyUserName, VaultOpenUrl, DbAddElsewhere, VaultPutIn, VaultPutCopy, VaultPutAround, VaultPutNew, VaultPutPassword.
 - ConnectionTable: ClipboardSecret, Paste, PasswordSet, Selection.
 - DatabaseTable: Vault.
 - DeleteMarkTable: Database, Entry, OldMasterPasswords.
@@ -444,6 +466,7 @@ An app of release 6.
 - Letter in the list of the apps: W.
 - Network: local.
 - Its places: `src/all-apps/AxWorkflow`, `src/all-apps/AxWorkflow/AxWorkflow_frontend`, `src/all-apps/AxWorkflow/AxWorkflow_backend`, `tests/all-apps_tests/AxWorkflow_tests`, `spec/all-apps_spec/AxWorkflow_spec`, `docs/all-apps_docs/AxWorkflow_docs`.
+- CommandTable: WorkflowSearchShow, DbLock, WorkflowNew, WorkflowRun, WorkflowRunWith.
 - ConnectionTable: FlowToAddress, FlowBroker, FlowToWindow, FlowToTerminal, HelpToFlow, HelpRowToFlow, AiToFlow, AiDraft, ToolsToFlow, SearchToFlow, Selection.
 - DatabaseTable: Workflow.
 - DeleteMarkTable: WorkflowDatabase, Workflow.
@@ -464,6 +487,7 @@ Planned. A look inside a window NVDA cannot read.
 - Network: local.
 - Whether it is protected, the ending of its files, what it opens and its key from any program: not decided (D-719).
 - Its places: `src/all-apps/AxXray`, `src/all-apps/AxXray/AxXray_frontend`, `src/all-apps/AxXray/AxXray_backend`, `tests/all-apps_tests/AxXray_tests`, `spec/all-apps_spec/AxXray_spec`, `docs/all-apps_docs/AxXray_docs`.
+- CommandTable: nothing said.
 - ConnectionTable: not decided (D-719).
 - DatabaseTable: not decided (D-719).
 - DeleteMarkTable: not decided (D-719).
@@ -484,6 +508,7 @@ Planned. Archives: zip a folder, take a zip apart, read what is inside.
 - Network: local.
 - Whether it is protected, the ending of its files, what it opens and its key from any program: not decided (D-719).
 - Its places: `src/all-apps/AxZip`, `src/all-apps/AxZip/AxZip_frontend`, `src/all-apps/AxZip/AxZip_backend`, `tests/all-apps_tests/AxZip_tests`, `spec/all-apps_spec/AxZip_spec`, `docs/all-apps_docs/AxZip_docs`.
+- CommandTable: nothing said.
 - ConnectionTable: not decided (D-719).
 - DatabaseTable: not decided (D-719).
 - DeleteMarkTable: not decided (D-719).

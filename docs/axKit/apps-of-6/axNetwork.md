@@ -113,6 +113,37 @@ maker's download page or the release's page, and Close. Every install is logged 
 - **Deleting a report here** removes the file on this computer alone; what was sent stays with the maintainer, and the
   user is told so (the assistant's).
 
+### The envelope of a report
+
+What is sent: the sealed report and what has to stand beside it, as one object of JSON, every part a text, the
+last four in base64. The rows are copies of today's judgements (docs/axKit/reports.md, RP-6.1a), and the maintainer has
+not confirmed them (the maintainer, 2027-01-01). The parts stand in this order.
+
+1. format: the words "axkit-report 1", not sealed.
+2. note: "Encrypted for axKit's maintainer; only the maintainer's key opens it.", not sealed.
+3. reporter: the random id of the install, not sealed.
+4. version: axKit's version, not sealed.
+5. kind: feedback, bug or feature, not sealed.
+6. key: which of the maintainer's keys it is sealed for, not sealed: the first 16 hex digits of the SHA-256 of the public
+   key's SubjectPublicKeyInfo.
+7. method: the words "RSA-OAEP-SHA256+AES-256-GCM", not sealed.
+8. wrappedKey: the key of this one report, made new for it and sealed for the maintainer's key.
+9. nonce: 12 random bytes, made new for it.
+10. tag: the 16 bytes of the check.
+11. body: the report, sealed.
+
+What holds for all of them:
+
+12. The check covers the body and, beside it, format, reporter, version, kind, key and method: a change of any of them makes
+    the report fail to open. Only note is outside it.
+13. What is sealed is one text in this order: the title, the kind, an empty line, the user's own words, the app and the
+    versions, where the focus was, the last actions, the log lines, and last a line with the version and the install id.
+14. The title of the issue it is kept as is made of the kind and the version, never of the user's words.
+15. What opens it refuses, before anything is opened and each with a sentence of its own: a text with no envelope in it, a
+    format or a method it does not know, and a key that is not its own. Then it refuses a part that is not base64 or has the
+    wrong length, a wrappedKey that does not open, and a check that does not hold.
+16. A report that cannot be encrypted is not sent: "Not sent yet: the report could not be encrypted".
+
 ### The form Report to axKit
 
 Opened by F4 in every window, a use of the dialog. All of it is the assistant's, from today's form, but for the lines

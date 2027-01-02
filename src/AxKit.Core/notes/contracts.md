@@ -46,7 +46,41 @@ untouched. A row changes only at the maintainer's yes.
     one place and has no row there is a collision, so a new state is weighed against the others.
   - `KeyRow.InPlaceOf` names the row whose meaning this one takes over. Without it the two collide.
   - `KeyRow.UserMayChange` is true for every key of a command but those of `KeyTable.NeverTheUsers`.
-  - `KeyRow.Command` is text until the commands are rows.
+  - `KeyRow.Command` is text, the name of a row of `CommandTable` (`CommandRowsTests`).
+- `CommandTable`: every command a key runs or a judgement of today's is about, and the tools a program can call
+  (`CommandTable.Tools`). They are copies of today's judgements, each with `Confirmed` false until the maintainer confirms it
+  at its step; the same holds in `SoundTable` and `EventRecordTable`.
+  - `CommandTable.RunsUnasked` is the one place that says whether a program runs a command with no question. It says no for
+    a row that is not confirmed, whatever its columns hold, and, confirmed or not, for an act that `PermissionTable` asks every
+    time; the one key to the window's own program (`Unasked.OwnProgram`) is excepted.
+  - `CommandTable.SafetysOwn` is what no confirming loosens: a window of a protected app, an act no program does or no
+    permission covers (`PermissionTable`), and a row with `HandsAlone`.
+  - `CommandRow.Further` names the windows in which a command reaches further than elsewhere; there it is marked as acting
+    and asks. This is the one list of the names that do not mean quite the same in every app.
+  - `CommandRow.NotSaidIn` names the windows for which no page says what the command does there. It asks there.
+  - **Left out, and why**: judgements of today's that let a program through unasked and have no row of their own. A command
+    with no row is run by no program.
+    - History of axList: a list keeps its history, and no page of release 6 says how it is shown.
+    - Read the last output of axList, Recent operations of axFile, Find first: no page of release 6 has them.
+    - Change of axList: it is `nav.open` on a field now, and asks.
+    - New smart list: a saved search takes its place, and the command that keeps one has no row yet.
+    - Next value and Previous value: axEdit's page says they go; `edit.values` opens the values to choose from.
+    - List item, of the Format menu: it is `edit.move-in` on a plain line and `edit.move-out` on an item.
+    - New section or list item: it is `edit.add`.
+    - Claude's question again: what waits is reached by `all.go-waiting`, which is never a program's.
+    - An action of a list whose form hides what is typed was withheld whole. `list.action` is one row for every action, so its
+      `Why` alone says it, and the code of the action has to refuse it.
+  - **Loosened from never to asks**, since `PermissionTable` asks for them: `file.bookmark`, `file.bookmark-address`,
+    `text.paste` and `file.paste`. Today no program runs these even after a question. `read.clipboard-picture` asks, as it
+    does today.
+  - The name of a command is its row's, `<table>.<name>`; what the user hears of it is not here.
+- `SoundTable`: a row for each `Sound`, with its numbers, how it was chosen and when. The numbers are those of `WaveTone`, in
+  the order `Maker` says. `SoundTable.Families` has the longest time of each family, `SoundTable.Chords` the chords of the
+  music and of the work behind, `SoundTable.Voices` what a window of an app with no figure opens with. Nine rows are
+  confirmed, the double tick and the eight the maintainer chose by ear on 2027-01-02 (`SoundRowsTests` has the list).
+- `EventRecordTable`: what one event carries and the marks set on it, the ten steps that say what produced it, the eight
+  consents, and who is given it (`EventRecordTable.MayReach`, which reads the marks the door set, `EventMarks`).
+  `EventRecordTable.KeptInAReport` says whether a report keeps the words, the shorter ones or nothing.
 - `TakenKeys`: the chords that Windows, NVDA and Magnifier take, and those kept free (`TakenKeys.IsKeptFree`), Alt with a
   number or a symbol among them, which the maintainer gives a use later.
 - `KeyCollisions`: the one rule of when two rows meet. The user's own file of keys is to be read through it too. Which
