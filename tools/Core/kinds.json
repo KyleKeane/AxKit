@@ -1,0 +1,103 @@
+{
+  "about": "The kinds of thing the core is made of: a row for each, with its name; what it is (says); the files it is read from, a star for any name in one folder, but one (except) ({map} is the map of the repository, {git} its list of files, {management} the private repository beside it, which is not read); the reader of its form (json, contract, tables, headings, tests, projects, files, tree); for json the list its rows stand in (at), the member each text of which is one thing (each), and the form of its id; the other names tables call it by (called); the fewest there must be, so that an empty reading is no good one; the words that may not change unseen (text), and an answer that goes where a link comes in its place (moves); what the laws ask of it (facts); and its links: the member that says one, the kinds it may lead to, where its words are cut (cut), the forms it is read in (as), the kinds that must name it back (back) and the rows that are none (unless). whenNamed: a thing of the kind counts only where something names it, or its text has the form always. A new table of the core is one row here. docs/axKit/core-graph.md is written from it.",
+  "rows": [
+    { "kind": "decision", "says": "a decision of the register", "from": ["spec/decisions.json"], "reader": "json", "at": "decisions", "id": "{id}", "fewest": 500,
+      "text": ["topic", "area", "question", "answer", "why", "whose", "asked"], "moves": { "answer": "link" }, "facts": ["state", "held", "weight"],
+      "links": [
+        { "member": "link", "to": ["row", "word", "rule", "value", "security-rule", "concern", "capability", "event-family", "engagement", "interface", "heading", "other-heading"], "back": ["rule", "security-rule", "word"] },
+        { "member": "replacedBy", "to": ["decision"] },
+        { "member": "related", "to": ["decision"] },
+        { "member": "beside/id", "to": ["decision"] }
+      ] },
+    { "kind": "signpost", "says": "a general question and the table or page that answers it", "from": ["spec/decisions.json"], "reader": "json", "at": "signposts", "id": "{question}", "fewest": 10,
+      "links": [{ "member": "to", "to": ["table", "table-file", "page", "other-page", "script"], "cut": " " }, { "member": "in", "to": ["table-file"] }] },
+    { "kind": "table", "says": "a contract table, whole, with its rows counted twice", "from": ["src/AxKit.Core/Contracts/*.cs"], "reader": "tables", "called": ["{stem}"], "fewest": 15 },
+    { "kind": "row", "says": "a row of a contract table", "from": ["src/AxKit.Core/Contracts/*.cs"], "except": "src/AxKit.Core/Contracts/WordTable.cs", "reader": "contract", "fewest": 300, "text": ["row"],
+      "links": [{ "member": "in", "to": ["table"] }, { "member": "decision", "to": ["decision"] }] },
+    { "kind": "word", "says": "a word and its one meaning", "from": ["src/AxKit.Core/Contracts/WordTable.cs"], "reader": "contract", "fewest": 20, "text": ["row"],
+      "links": [{ "member": "in", "to": ["table"] }, { "member": "decision", "to": ["decision"], "back": ["decision"] }, { "member": "place", "to": ["row", "word", "heading", "other-heading"] }] },
+    { "kind": "value", "says": "a value above the rules", "from": ["docs/axKit/rules.json"], "reader": "json", "at": "values", "id": "{id}", "called": ["rules.json:{id}"], "fewest": 5, "text": ["statement"],
+      "links": [{ "member": "in", "to": ["table-file"] }] },
+    { "kind": "contract", "says": "a contract table as the rules name it, with the decisions that approved it", "from": ["docs/axKit/rules.json"], "reader": "json", "at": "contracts", "id": "{id}", "fewest": 8, "text": ["holds", "as"],
+      "links": [
+        { "member": "decisions", "to": ["decision"] },
+        { "member": "in", "to": ["table-file"] }
+      ] },
+    { "kind": "rule", "says": "a rule of axKit", "from": ["docs/axKit/rules.json"], "reader": "json", "at": "rules", "id": "{id}", "called": ["rules.json:{id}"], "fewest": 15, "text": ["rule"],
+      "links": [
+        { "member": "value", "to": ["value"] },
+        { "member": "decisions", "to": ["decision"] },
+        { "member": "others/name", "to": ["test", "guard-row", "script", "build-file", "project"], "unless": "kind=care" },
+        { "member": "in", "to": ["table-file"] }
+      ] },
+    { "kind": "item-pointer", "says": "an open item that an unheld part of a rule names", "from": ["docs/axKit/rules.json"], "reader": "json", "at": "rules/release6/unheld", "id": "{parent}, {when}: {what}", "fewest": 0,
+      "links": [{ "member": "parent", "to": ["rule"] }, { "member": "self", "to": ["place"], "as": ["{management}/plan/plan.json"] }] },
+    { "kind": "security-rule", "says": "a rule of the security record", "from": ["docs/axKit/security.json"], "reader": "json", "at": "rules", "id": "{id}", "called": ["security.json:{id}"], "fewest": 50, "text": ["rule"],
+      "links": [
+        { "member": "under", "to": ["rule"] },
+        { "member": "decisions", "to": ["decision"] },
+        { "member": "heldBy", "to": ["test", "guard-row", "script", "build-file", "window-script"], "cut": "." },
+        { "member": "in", "to": ["table-file"] }
+      ] },
+    { "kind": "concern", "says": "a weighed concern of security", "from": ["docs/axKit/security-concerns.json"], "reader": "json", "at": "concerns", "id": "{id}", "called": ["security-concerns.json:{id}"], "fewest": 20, "text": ["concern", "decision"],
+      "links": [{ "member": "rules", "to": ["security-rule"] }, { "member": "in", "to": ["table-file"] }] },
+    { "kind": "capability", "says": "a row of the capabilities that a decision names", "from": ["docs/axKit/capabilities.json"], "reader": "json", "at": "*", "id": "{id}", "called": ["capabilities.json:{id}"], "whenNamed": true },
+    { "kind": "event-family", "says": "a sound of the families of events that a decision names", "from": ["docs/axKit/families.json"], "reader": "json", "at": "sounds", "id": "{id}", "called": ["families.json:{id}"], "whenNamed": true },
+    { "kind": "moment", "says": "a moment of a change", "from": ["docs/axKit/process.json"], "reader": "json", "at": "moments", "id": "{id}", "called": ["docs/axKit/process.json:{id}"], "fewest": 3, "links": [{ "member": "in", "to": ["table-file"] }] },
+    { "kind": "practice", "says": "a step of the procedure", "from": ["docs/axKit/process.json"], "reader": "json", "at": "moments/steps", "id": "{id}", "called": ["docs/axKit/process.json:{id}"], "fewest": 20,
+      "links": [
+        { "member": "parent", "to": ["moment"] },
+        { "member": "serves", "to": ["rule", "security-rule"] },
+        { "member": "check", "to": ["test", "guard-row", "script", "build-file", "project"], "cut": ": " },
+        { "member": "who", "to": ["role"] }
+      ] },
+    { "kind": "gap", "says": "a number of gaps that tools/chain.ps1 allows", "from": ["docs/axKit/process.json"], "reader": "json", "at": "gaps", "id": "{id}", "fewest": 1, "text": ["value"], "links": [{ "member": "in", "to": ["table-file"] }] },
+    { "kind": "role", "says": "an actor of the work", "from": ["docs/axKit/roles.json"], "reader": "json", "at": "actors", "id": "{id}", "fewest": 5,
+      "links": [{ "member": "never/heldBy", "to": ["test", "guard-row", "script", "build-file", "project"] }, { "member": "in", "to": ["table-file"] }] },
+    { "kind": "interface", "says": "what passes between two actors", "from": ["docs/axKit/roles.json"], "reader": "json", "at": "interfaces", "id": "{id}", "called": ["roles.json:{id}"], "fewest": 5, "text": ["carries"], "links": [{ "member": "from", "to": ["role"] }] },
+    { "kind": "engagement", "says": "a rule of engagement", "from": ["docs/axKit/roles.json"], "reader": "json", "at": "engagement", "id": "{id}", "called": ["roles.json:{id}"], "fewest": 5, "text": ["rule"],
+      "links": [{ "member": "heldBy", "to": ["test", "guard-row", "script", "build-file", "project"] }, { "member": "in", "to": ["table-file"] }] },
+    { "kind": "inventory", "says": "a named inventory", "from": ["docs/axKit/inventories.json"], "reader": "json", "at": "inventories", "id": "{id}", "called": ["docs/axKit/inventories.json:{id}"], "fewest": 5,
+      "links": [
+        { "member": "tool", "to": ["script", "project"], "cut": " " },
+        { "member": "governs", "to": ["heading", "other-heading", "practice", "moment", "inventory"], "as": ["{file}#{section}", "{file}:{section}"] },
+        { "member": "enforced/holder", "to": ["test", "guard-row", "script", "build-file", "project"] },
+        { "member": "in", "to": ["table-file"] }
+      ] },
+    { "kind": "guard-row", "says": "a row of the assistant's guard", "from": ["tools/hooks/claude-guard.json"], "reader": "json", "at": "rows", "id": "{id}", "fewest": 10 },
+    { "kind": "test", "says": "a test class", "from": ["tests/*.Tests/**/*.cs"], "reader": "tests", "called": ["{stem}"], "fewest": 50,
+      "links": [{ "member": "holds", "to": ["rule"] }, { "member": "in", "to": ["project"] }] },
+    { "kind": "script", "says": "a script that checks, or that something names", "from": ["*.ps1", "tools/*.ps1", "tools/Core/*.ps1", "tools/hooks/*"], "reader": "files", "whenNamed": true, "always": "(?m)\\[switch\\]\\$Check\\b", "fewest": 20 },
+    { "kind": "build-file", "says": "a file of the build, of GitHub or of the assistant's settings that holds a rule", "from": ["Directory.Build.targets", "Directory.Build.props", "nuget.config", "tests/*.json", "tests/*.props", ".claude/settings.json", ".github/workflows/*"], "reader": "files", "whenNamed": true },
+    { "kind": "window-script", "says": "a script of the windows that holds a security rule", "from": ["tests/scripts/**/*.txt"], "reader": "files", "whenNamed": true },
+    { "kind": "project", "says": "a project of the program, its tests or its tools", "from": ["src/**/*.csproj", "tests/**/*.csproj", "tools/**/*.csproj"], "reader": "projects", "fewest": 5, "links": [{ "member": "references", "to": ["project"] }, { "member": "in", "to": ["tree"] }] },
+    { "kind": "page", "says": "a page of the canon", "from": ["docs/axKit/pieces.md", "docs/axKit/apps-of-7.md", "docs/axKit/apps-of-6/*.md", "docs/axKit/plan.md", "spec/*.md"], "reader": "files", "called": ["{rel}", "{folder}"], "fewest": 10 },
+    { "kind": "heading", "says": "a heading of a page of the canon", "from": ["docs/axKit/pieces.md", "docs/axKit/apps-of-7.md", "docs/axKit/apps-of-6/*.md", "docs/axKit/plan.md", "spec/*.md"], "reader": "headings", "called": ["{rel}#{heading}"], "fewest": 100, "links": [{ "member": "in", "to": ["page"] }] },
+    { "kind": "other-page", "says": "another page that something names", "from": ["docs/axKit/*.md"], "reader": "files", "called": ["{rel}"], "whenNamed": true },
+    { "kind": "other-heading", "says": "a heading of another page that something names", "from": ["docs/axKit/*.md"], "reader": "headings", "called": ["{rel}#{heading}"], "whenNamed": true, "links": [{ "member": "in", "to": ["other-page", "page"] }] },
+    { "kind": "table-file", "says": "a table of the core, whole", "from": ["docs/axKit/*.json", "spec/*.json", "tools/Core/*.json", "{map}"], "reader": "files", "called": ["{rel}"], "whenNamed": true },
+    { "kind": "place", "says": "a place of the repository, by the map", "from": ["{map}"], "reader": "json", "at": "places", "id": "{path}", "fewest": 10, "text": ["holds", "writes"], "facts": ["state"],
+      "links": [
+        { "member": "path", "to": ["tree"], "unless": "state=planned" },
+        { "member": "mayRefer", "to": ["place"] },
+        { "member": "decision", "to": ["decision"] },
+        { "member": "step", "to": ["heading"] },
+        { "member": "in", "to": ["table-file"] }
+      ] },
+    { "kind": "tree", "says": "a file of the root or a folder of the top two levels", "from": ["{git}"], "reader": "tree", "fewest": 10 },
+    { "kind": "plan-item", "says": "an item of the plan", "from": ["{management}/plan/plan.json"], "reader": "json", "at": "rows", "id": "{id}",
+      "links": [{ "member": "serves", "to": ["decision", "row", "word", "value", "rule", "security-rule", "practice", "heading", "place", "law"] }] },
+    { "kind": "kind", "says": "a row of kinds.json", "from": ["tools/Core/kinds.json"], "reader": "json", "at": "rows", "id": "{kind}", "fewest": 20, "text": ["from", "reader", "at", "each", "id", "called", "fewest", "text", "moves", "facts", "links", "whenNamed", "always"],
+      "links": [{ "member": "links/to", "to": ["kind"] }, { "member": "in", "to": ["table-file"] }] },
+    { "kind": "law", "says": "a law of laws.json", "from": ["tools/Core/laws.json"], "reader": "json", "at": "rows", "id": "{id}", "fewest": 15, "text": ["says", "method", "of", "where", "via", "to", "toWhere", "form", "mayWait"],
+      "links": [
+        { "member": "of", "to": ["kind"] },
+        { "member": "to", "to": ["kind"] },
+        { "member": "decision", "to": ["decision"] },
+        { "member": "breakIns", "to": ["break-in"], "back": ["break-in"] },
+        { "member": "in", "to": ["table-file"] }
+      ] },
+    { "kind": "break-in", "says": "a known damage of break-ins.json", "from": ["tools/Core/break-ins.json"], "reader": "json", "at": "rows", "id": "{id}", "fewest": 15, "text": ["law", "fault"], "links": [{ "member": "law", "to": ["law"], "back": ["law"] }] },
+    { "kind": "waiting-line", "says": "a thing that does not hold yet, by name", "from": ["tools/Core/waiting.json"], "reader": "json", "at": "rows", "each": "ids", "id": "{law}: {each}", "fewest": 0, "text": ["reason", "item"], "links": [{ "member": "law", "to": ["law"] }] }
+  ]
+}

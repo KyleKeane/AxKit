@@ -821,6 +821,12 @@ made up for the occasion.
   The kinds: decision, link, rule, security-rule, practice. `-Rule git` (or `SR-12`) and `-Decision D-760` print one
   chain. `-Check` (in the quick checks) fails on an id that does not exist, and on more gaps of a kind than
   `process.json` keeps in `gaps`. `ChainScriptTests` holds it.
+- `dotnet run --project tools\Core -c Release -- check | break-in | inventory`: the core as one graph
+  (`docs/axKit/core-graph.md`, which lists the laws). `check` prints each thing that does not hold and one line of counts;
+  `check --mend` takes what holds again out of `tools/Core/waiting.json`. `break-in` plants every known damage in a copy in
+  memory and says which law refused it. `inventory` prints what was read, what falls if one check is taken out, and which
+  of the checker's files changed; `--page` writes the page, `--graph <file>` the graph as GraphML. `CoreGraphTests` holds it.
+  `tools/Core/core-graph.ps1 [-Check]` starts it for `tools/pages.ps1`: the page, or with `-Check` the check.
 - `tools/rules.ps1 [-Value <id>] [-Gaps] [-Kind <kind>] [-Rule <id>] [-Holder <words>] [-Check]`: the rules of axKit
   and what holds each, from `docs/axKit/rules.json` and the test classes' own `[Trait("Holds", "<id>")]` lines, as a
   tree: one line for each value at the top (accessibility, the user in control, stability, privacy, local first,

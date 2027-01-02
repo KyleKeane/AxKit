@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The checker of the core (docs/axKit/core-graph.md): the decisions, the contract rows, the rules, the practices and
+       the checks read as one graph and held to the laws of laws.json. It references nothing, no project of axKit and no
+       package, and nothing references it (CoreGraphTests). It reads files, and starts no program but git. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(AxKitDotNet)</TargetFramework>
+    <RootNamespace>Core</RootNamespace>
+    <AssemblyName>Core</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+</Project>

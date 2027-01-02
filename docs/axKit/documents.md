@@ -405,6 +405,11 @@ How they are read:
   and what was seen or decided. `release.ps1` refuses while a step owed before the release is not recorded or a file
   under `src` changed after its record; `tools\session-start.ps1` names a step owed after the tag. A public file: no
   personal data, no report text, no secret.
+- `core-graph.md` (written by `tools/Core/core-graph.ps1`): the decisions, the contract rows, the rules, the practices
+  and the checks as one graph: what it proves and what it does not, its laws, its break-ins and its kinds. Its tables stand
+  beside its code in `tools/Core`: `kinds.json`, `laws.json`, `break-ins.json` and `waiting.json`, what does not hold yet.
+- `map.json`: the map of the repository: each place, what it holds, what it may refer to, who writes it, whether it
+  is there or planned, and its decision. What goes at the removal is `files-of-6.json`'s alone.
 - `rules.json`: the tree of axKit's guiding contracts. At its top the closed list of values (each with its statement
   and the documents of its principle); under them the closed list of rules (the bundle's rules of the root
   `CLAUDE.md`, the stack, the security and privacy rules, the procedure's), each under one value, with its kind,

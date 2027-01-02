@@ -59,6 +59,7 @@ public sealed class PagesScriptTests
     private const string StandIn = """
         param([switch]$Check, [string]$BuiltRunnerFolder)
         $root = Split-Path -Parent $PSScriptRoot
+        if ((Split-Path -Leaf $root) -eq 'tools') { $root = Split-Path -Parent $root }
         $name = 'NAME'
         $behave = Join-Path $root "behave\$name.txt"
         $how = if (Test-Path -LiteralPath $behave) { (Get-Content -LiteralPath $behave -Raw).Trim() } else { '' }
@@ -68,7 +69,7 @@ public sealed class PagesScriptTests
             while (-not (Test-Path -LiteralPath $other) -and [DateTime]::UtcNow -lt $until) { Start-Sleep -Milliseconds 50 }
             if (-not (Test-Path -LiteralPath $other)) { Write-Host "${name}: ran alone" }
         }
-        if ($how -eq 'count') { Write-Host "${name}: $(@(Get-ChildItem -LiteralPath (Join-Path $root 'ran') -Filter '*.written').Count) pages written before it" }
+        if ($how -eq 'count') { Write-Host "${name}: $(@(Get-ChildItem -LiteralPath (Join-Path $root 'ran') -Filter '*.written' -Recurse).Count) pages written before it" }
         Write-Host "${name}: a host line"
         "${name}: an output line"
         if ($how -eq 'stop') { throw "${name} stopped" }
@@ -107,7 +108,9 @@ public sealed class PagesScriptTests
             }
         }
 
+        // A part in a folder of its own (the checker of the core) notes its run in one too.
         folder.File("ran/.keep", string.Empty);
+        folder.File("ran/Core/.keep", string.Empty);
         // The runner's project is not there, so the script builds the runner for the run alone, with this dotnet,
         // which fails at once and ends no build server of the computer's.
         folder.File("bin-stand-in/dotnet.cmd", "@exit /b 1\r\n");
@@ -348,7 +351,7 @@ public sealed class PagesScriptTests
             Assert.True(files.Any(asRegex[index].IsMatch), $"pages.ps1 -Written names {patterns[index]}, and no file under docs is so named.");
         }
 
-        var page = new System.Text.RegularExpressions.Regex("Written by `tools/[a-z-]+\\.ps1`|`tools/[a-z-]+\\.ps1` writes this page");
+        var page = new System.Text.RegularExpressions.Regex("Written by `tools/(?:Core/)?[a-z-]+\\.ps1`|`tools/[a-z-]+\\.ps1` writes this page");
         foreach (var file in files.Where(file => file.EndsWith(".md", StringComparison.Ordinal)))
         {
             var head = string.Join("\n", File.ReadLines(Path.Combine(root, file)).Take(6));

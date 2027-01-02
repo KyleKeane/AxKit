@@ -163,6 +163,15 @@
           "serves": [ "events" ],
           "check": [ "AxKit.Tests/EventKindTests: the list and the table agree with the file", "unheld: the maintainer's yes and ear before it. Item: For developers: every principles document coupled into one integrity check" ],
           "who": [ "coordinator", "builder" ], "script": "tools/sound-try.ps1", "where": "this computer", "seconds": 0, "measured": "" },
+        { "id": "core-changed", "trigger": "condition", "when": "a decision, a contract row, a rule, a practice, a check, a page of the canon or a table of tools/Core changed",
+          "do": [
+            "dotnet run --project tools\\Core -c Release -- check: every law over the whole core; what it names is corrected in the same commit",
+            "what cannot be corrected now is a line of tools/Core/waiting.json by hand, under a reason of its own; check --mend takes out what holds again",
+            "after a table of tools/Core changed: inventory --page, then break-in"
+          ],
+          "serves": [ "procedure" ],
+          "check": [ "tools/Core/core-graph.ps1: among the quick checks, before a commit and before a push, against the last commit shared with origin/main", "AxKit.Tests/CoreGraphTests: the core holds but for what waits by name, and every known damage is refused" ],
+          "who": [ "coordinator", "builder", "writer" ], "script": "", "where": "this computer", "seconds": 12, "measured": "2027-01-02, a check; the break-ins 24 more" },
         { "id": "tests-of-the-change", "trigger": "condition", "when": "code or a table a test reads changed",
           "do": [
             ".\\tools\\touches.ps1 <file>, before a shared piece is changed and before the tests: what the change reaches and owes",

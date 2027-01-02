@@ -3,7 +3,9 @@
   "moments": [
     { "id": "session-start", "sentence": "The start of every working session." },
     { "id": "unit-hand-back", "sentence": "A builder's hand-back of its unit, before the bring." },
+    { "id": "push", "sentence": "Every push to GitHub." },
     { "id": "release", "sentence": "Every release, a patch or a minor version, before release.ps1 goes on." },
+    { "id": "step-close", "sentence": "The close of a step of the seven of docs/axKit/plan.md." },
     { "id": "phase-close", "sentence": "The close of a phase of 6, each phase one minor release, 6.1 to 6.5." },
     { "id": "major-start", "sentence": "The start of a major version, 7.0.0 the first, before its first work." }
   ],
@@ -23,8 +25,36 @@
       "moment": "session-start",
       "reads": "the line of health numbers of every push since the last release: what is owed, the rules and security rules without a test, and the numbers of drift away from the shared code",
       "tool": "tools/health.ps1 -Summary",
-      "governs": [ { "file": "docs/axKit/process.json", "section": "sync" } ],
+      "governs": [ { "file": "docs/axKit/process.json", "section": "push" } ],
       "enforced": { "kind": "script", "holder": "tools/session-start.ps1", "how": "its line health is not ok, and the session asks, when a rule or a security rule lost its test" }
+    },
+    {
+      "id": "core-short",
+      "name": "The core as one graph, in short",
+      "moment": "session-start",
+      "reads": "every decision, word, contract row, rule, practice and check as one graph, with its links: each law over the whole of it, in a line for each thing that does not hold and one line of counts",
+      "tool": "tools/Core/Core.csproj check",
+      "governs": [ { "file": "docs/axKit/process.json", "section": "core-changed" } ],
+      "enforced": { "kind": "unheld", "item": "every decision is linked to the place" }
+    },
+    {
+      "id": "core-whole",
+      "name": "The core as one graph, whole",
+      "moment": "push",
+      "reads": "the same graph, held to the same laws, and every known damage planted in a copy of it, each of which must be refused",
+      "tool": "tools/Core/Core.csproj check",
+      "alsoTools": [ "tools/Core/Core.csproj break-in" ],
+      "governs": [ { "file": "docs/axKit/process.json", "section": "core-changed" } ],
+      "enforced": { "kind": "script", "holder": "tools/pages.ps1", "how": "its -Check, which the push check runs on this computer, refuses the push when a law refuses something; AxKit.Tests/CoreGraphTests runs the check and the break-ins on GitHub after it. The laws that compare with an earlier commit hold on this computer alone: GitHub has the pushed commit only, and the check says there that it did not judge them" }
+    },
+    {
+      "id": "core-at-a-close",
+      "name": "The core as one graph, at the close of a step",
+      "moment": "step-close",
+      "reads": "the same graph with what was read of each kind, what falls if one check is taken out, the decisions of weight high that come to no check, how much waits by name, and the digest of each file of the checker with what changed",
+      "tool": "tools/Core/Core.csproj inventory",
+      "governs": [ { "file": "docs/axKit/process.json", "section": "core-changed" } ],
+      "enforced": { "kind": "unheld", "item": "every decision is linked to the place" }
     },
     {
       "id": "hand-back",

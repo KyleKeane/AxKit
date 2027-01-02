@@ -5,6 +5,7 @@
     { "path": "docs/axKit/pieces.md", "why": "the specification of the pieces for the rebuild of release 6, not yet built; what a user can do today is in the guides" },
     { "path": "docs/axKit/pieces-measured.md", "why": "what Windows and NVDA do under each piece, for whoever builds the pieces of release 6" },
     { "path": "docs/axKit/apps-of-7.md", "why": "the apps of release 7, a plan not yet built; what a user can do today is in the guides" },
+    { "path": "docs/axKit/core-graph.md", "why": "the checker of the decisions, the rules and the contracts, for whoever changes them" },
     { "path": "docs/axKit/boilerplate-repository.md", "why": "how a later session makes a public boilerplate repository out of the development tooling" },
     { "path": "docs/axKit/standalone-axchatcloud.md", "why": "how a later session makes a small program of its own out of the axChatCloud of 2026" },
     { "path": "docs/axKit/ai-help.md", "why": "the specification of AI help" },

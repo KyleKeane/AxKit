@@ -264,6 +264,8 @@ ask first, putting it through the form) is words only.
 | The order of the work | `plan.md`, "The seven steps" |
 | Each practice: when, its steps, its rule, its check, who; each test, check and pass among them | `process.json` (`tools/process.ps1`) |
 | What is missing between a decision, its rule, its practice and its check | `tools/chain.ps1` |
+| What the core is made of, the laws it is held to, and what does not hold yet | `tools/Core` (`core-graph.md`) |
+| Each place of the repository, and what it may refer to | `map.json` |
 | Each decision taken | `spec/decisions.json` (`tools/decisions.ps1`) |
 | The statement of each rule (section 13), and what holds it | `rules.json` and the test classes' own lines (`tools/rules.ps1`) |
 | How a session and a batch run | this file |
@@ -521,6 +523,10 @@ by hand.
 - The step `push`: its checks here, every test on GitHub after it, the build read, the lists synced. No test runs here
   at the push.
 - Reports and the list agree: **enforced** (`tools/reports-check.ps1` in the push).
+- The core holds as one graph: **enforced** (`tools/Core/core-graph.ps1`, among the quick checks of the push), and every
+  known damage to it is refused: **enforced** (`CoreGraphTests`, on GitHub after the push). The laws that compare with an
+  earlier commit are enforced by the push check alone. On GitHub they are not judged, and a push that passes the hook by
+  is looked at **by hand** (`check --since <the commit before it>`), until the workflow gives that commit.
 - Every open item of 6 whole and every decided and not built sentence tied to an open item: **by hand**
   (`tools/trace.ps1 -Check`, the worklist of the open items); it joins the quick checks, and is then enforced at
   every push, once it passes on the real list.
@@ -764,9 +770,9 @@ data audit each went so). The repository reads as a tree, clear at the top and m
 refactored toward that at the close of each step of the plan. All of it, the method included, is shared openly.
 
 Reflection is a moment, not a mood. The named inventories are one table, `docs/axKit/inventories.json`: each with its
-moment of the release pipeline (session-start, unit-hand-back, release, phase-close, major-start), what it reads, its
-tool, the documents that govern it and what enforces it, or unbuilt and unheld with its open item, since care is never
-a holder. No moment or verdict is decided by a count or by time elapsed. A friction found in the work is an item of
+moment of the release pipeline (session-start, unit-hand-back, push, release, step-close, phase-close, major-start),
+what it reads, its tool, the documents that govern it and what enforces it, or unbuilt and unheld with its open item,
+since care is never a holder. No moment or verdict is decided by a count or by time elapsed. A friction found in the work is an item of
 the priorities list in the turn it is found (rule 9). The friction review, its script `tools\frictions.ps1` and its
 table, and the contributor route that fed it (a local coding agent working a unit through a development server of its
 own, its flags of friction, the coordinator's intake and the reflection backlog), were tried in December 2026 and left

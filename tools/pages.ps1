@@ -82,7 +82,7 @@ $root = Split-Path -Parent $here
 # whether it is current. workflows.ps1 writes the key map and the families page as well, so a write run leaves those
 # two to it and writes each once; -Check runs every script of the list, those two among them. data-flows writes a
 # page in each app's documents folder, which apps-page lists, so apps-page waits for the pages to be written.
-$pages = 'outside-calls', 'data-flows', 'workflows', 'apps-page', 'cases', 'key-map', 'families', 'sounds-page', 'graph-check', 'guide-menus', 'data-flow', 'data-map', 'security', 'security-concerns', 'benchmark', 'api-page', 'capabilities', 'trust', 'taxonomy', 'roles-page'
+$pages = 'outside-calls', 'data-flows', 'workflows', 'apps-page', 'cases', 'key-map', 'families', 'sounds-page', 'graph-check', 'guide-menus', 'data-flow', 'data-map', 'security', 'security-concerns', 'benchmark', 'api-page', 'capabilities', 'trust', 'taxonomy', 'roles-page', 'Core\core-graph'
 $writtenByWorkflows = 'key-map', 'families'
 
 # The scripts that print their page and write none: in both modes they run with -Check, which holds the page's
@@ -113,6 +113,7 @@ $writtenFiles = [ordered]@{
     'trust' = @('docs/axKit/trust.md')
     'taxonomy' = @('docs/why/goals.md')
     'roles-page' = @('docs/axKit/roles.md')
+    'Core\core-graph' = @('docs/axKit/core-graph.md')
 }
 if ($Written) {
     foreach ($path in @(Sort-Ordinal @($writtenFiles.Values | ForEach-Object { $_ } | Select-Object -Unique))) { Write-Output $path }
@@ -136,14 +137,15 @@ if (-not $Check) {
     # doc-menus only checks: the documents' menu paths are written by hand and checked against the windows.
     Add-Part 'doc-menus' 'other' $true $writers
 } else {
-    foreach ($page in $pages) { Add-Part $page 'page' $true @() }
+    # core-graph, which writes the page of the core, holds the whole core under -Check: a check of its own, below.
+    foreach ($page in @($pages | Where-Object { $_ -ne 'Core\core-graph' })) { Add-Part $page 'page' $true @() }
     foreach ($name in $printed) { Add-Part $name 'printed' $true @() }
     # doc-menus: the menu paths the documents name; upstream: the record of the outside programs' verified versions,
     # only that it is well formed (the installed versions are compared by tools\upstream.ps1 alone, never here, since
     # CI's computer has other versions); script-lint: the scripts' rules; packages: the test projects' lock files
     # against the allowed list (the hard blocks, working-process.md section 3); planted-faults: the record of the
     # planted faults against the map of the rules, every holder with its entry (the faults themselves run at a release).
-    foreach ($name in 'doc-menus', 'upstream', 'script-lint', 'packages', 'planted-faults') { Add-Part $name 'other' $true @() }
+    foreach ($name in 'doc-menus', 'upstream', 'script-lint', 'packages', 'planted-faults', 'Core\core-graph') { Add-Part $name 'other' $true @() }
 }
 
 # What each part of a check run looks at, and the parts that rest while it is gone (the header says both). Under the
@@ -164,6 +166,7 @@ $looksAt = @{
     'process' = @('docs/axKit/process.json'); 'rules' = @('docs/axKit/rules.json'); 'toolbox' = @('tools'); 'touches' = @('src')
     'measure' = @('docs/axKit/measurements.json'); 'inventory' = @($windows); 'files-of-6' = @('docs/axKit/files-of-6.json')
     'chain' = @('spec/decisions.json', 'docs/axKit/process.json', 'docs/axKit/rules.json', 'docs/axKit/security.json', 'docs/axKit/roles.json', 'tools/hooks/claude-guard.json', 'tests')
+    'Core\core-graph' = @('tools/Core/kinds.json', 'tools/Core/laws.json', 'spec/decisions.json', 'map.json')
     'decisions' = @('spec/decisions.json'); 'doc-menus' = @($commands, $windows); 'upstream' = @('docs/axKit/upstream.json')
     'script-lint' = @('tools'); 'packages' = @('tests/packages-allowed.json'); 'planted-faults' = @('docs/axKit/planted-faults.json')
 }
@@ -387,10 +390,11 @@ $fixes = @{
     'script-lint' = 'correct the scripts as its lines say'
     'packages' = 'put back a lock file nobody meant to change, or take a wanted update in with tools\packages.ps1 -Write'
     'planted-faults' = 'write the entry its lines name in docs\axKit\planted-faults.json, or correct the one they name'
+    'Core\core-graph' = 'correct what its lines name, or write it into tools\Core\waiting.json with a reason of its own; where only the page is named, run tools\pages.ps1'
 }
 # The order the parts start in: those that took longest when measured (2026-12-20) first, so that the run is not left
 # waiting on one that started last; the rest in the list's order. Only the start differs: the lines keep the list's.
-$longest = 'touches', 'workflows', 'graph-check', 'families', 'components', 'key-map', 'outside-calls'
+$longest = 'touches', 'Core\core-graph', 'workflows', 'graph-check', 'families', 'components', 'key-map', 'outside-calls'
 $startOrder = New-Object System.Collections.Generic.List[int]
 foreach ($name in $longest) {
     for ($index = 0; $index -lt $runParts.Count; $index++) { if ($runParts[$index].Name -eq $name) { $startOrder.Add($index) } }
