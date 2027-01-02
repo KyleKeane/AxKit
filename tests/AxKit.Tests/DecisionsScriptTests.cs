@@ -395,6 +395,22 @@ public sealed partial class DecisionsScriptTests
     }
 
     [Fact]
+    public void A_link_may_lead_to_a_table_or_a_page_of_spec()
+    {
+        using var repository = WithPlaces();
+        repository.File("spec/measured.json", "{ \"results\": [{ \"id\": \"glow\", \"what\": \"It glows an hour\" }] }");
+        repository.File("spec/every-room.md", "# Every room\n\n## 1. Light, and dark\n\n1.1 A lamp each.\n");
+
+        Assert.Contains("no such row or heading is there", Run(repository, 1, "-Link", "D-3", "-To", "spec/every-room.md#2. Doors"), StringComparison.Ordinal);
+        Assert.Contains("no such row or heading is there", Run(repository, 1, "-Link", "D-3", "-To", "every-room.md#1. Light, and dark"), StringComparison.Ordinal);
+        var linked = Run(repository, 0, "-Link", "D-3", "-To", "spec/every-room.md#1. Light, and dark, spec/measured.json:glow");
+
+        Assert.Contains("In every-room.md, 1. Light, and dark: 1.1 A lamp each.", linked, StringComparison.Ordinal);
+        Assert.Contains("In measured.json, glow: what: It glows an hour", linked, StringComparison.Ordinal);
+        Run(repository, 0, "-Check");
+    }
+
+    [Fact]
     public void An_answer_goes_only_where_a_link_came_and_comes_back_once_its_place_went()
     {
         using var repository = WithPlaces();

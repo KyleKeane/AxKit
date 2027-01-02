@@ -20,8 +20,9 @@ session, builder, writer and reader works from these, and never from memory or a
 3. `apps-of-7.md`: the apps, and the rules every app keeps.
 4. `apps-of-6/<app>.md`, one page for each app of release 6: what was decided for that app. An app that takes the place
    of several of today's has all of theirs in its one page.
-5. `SPEC.md` of the bundle, where it says "decided, not built", and `framework.md`.
-6. `plan.md`, "The seven steps": the order of the work.
+5. `spec/all-apps.md`: what holds in every app and is no rule, piece or row of a table.
+6. `SPEC.md` of the bundle, where it says "decided, not built", and `framework.md`.
+7. `plan.md`, "The seven steps": the order of the work.
 
 How they are read:
 
@@ -339,6 +340,9 @@ How they are read:
   searches it, adds to it and checks it; no row is written by hand, and none is deleted or reworded.
   At its head stands the list of signposts, general questions that each lead to a whole table or page: a new contract
   table or file of `spec` gets one with it. `-Begin` puts its first copy in place, and `-Confirm` approves a candidate the maintainer confirmed as it stands.
+- `spec/all-apps.md`: what holds in every app of release 6 and stands in no rule, piece or table: the names, starting
+  and closing, files, what a program changes, the rules of the keys, colours, secrets, agreements, logs, installing,
+  updating and uninstalling. One numbered row a fact; `AllAppsPageTests` holds the form.
 - `files-of-6.json`: every tracked file claimed for release 6 as new, kept with its reason, going with the step it is
   deleted in (3, or a later one with the kept tool that runs on it) and what takes its place, or open with its
   question; `tools\files-of-6.ps1` prints it and holds it. A new file under `src/AxKit.Core` needs its line there, in

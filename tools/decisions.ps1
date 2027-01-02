@@ -135,8 +135,10 @@ $registerFolder = Split-Path -Parent $registerPath
 $placeRoot = Split-Path -Parent $registerFolder
 $placeKinds = @(
     @{ Form = '^([A-Z][A-Za-z]+):([A-Za-z][A-Za-z0-9]*)$'; Folder = 'src/AxKit.Core/Contracts'; Ending = '.cs'; Kind = 'table' }
-    @{ Form = '^([A-Za-z0-9][A-Za-z0-9/-]*\.json):(\S.*)$'; Folder = 'docs/axKit'; Ending = ''; Kind = 'json' }
-    @{ Form = '^([A-Za-z0-9][A-Za-z0-9/-]*\.md)#(\S.*)$'; Folder = 'docs/axKit'; Ending = ''; Kind = 'page' }
+    @{ Form = '^(?!spec/)([A-Za-z0-9][A-Za-z0-9/-]*\.json):(\S.*)$'; Folder = 'docs/axKit'; Ending = ''; Kind = 'json' }
+    @{ Form = '^(?!spec/)([A-Za-z0-9][A-Za-z0-9/-]*\.md)#(\S.*)$'; Folder = 'docs/axKit'; Ending = ''; Kind = 'page' }
+    @{ Form = '^spec/([A-Za-z0-9][A-Za-z0-9/-]*\.json):(\S.*)$'; Folder = 'spec'; Ending = ''; Kind = 'json' }
+    @{ Form = '^spec/([A-Za-z0-9][A-Za-z0-9/-]*\.md)#(\S.*)$'; Folder = 'spec'; Ending = ''; Kind = 'page' }
 )
 
 $members = 'id', 'topic', 'area', 'tags', 'question', 'answer', 'link', 'why', 'state', 'whose', 'basis', 'date', 'home', 'held', 'where', 'weight', 'related', 'replacedBy'
