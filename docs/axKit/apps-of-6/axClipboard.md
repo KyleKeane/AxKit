@@ -16,16 +16,29 @@ the build.
   axClipboard's first start, which says so. It is the one exception to release 6 touching no older file (bundle AX-5.14).
 - **Leaves it**: the text the user pastes, to the program that was in front, at their own Enter.
 - **The hold** (rule 6): nothing to hold; it opens no file.
+- **What it cannot protect**: it keeps the history from the disk, from programs that ask axKit and from other
+  accounts. Any program of the account can listen to the clipboard itself, and one that runs as the user can read the
+  history out of memory.
 
 ## The window
 
 - **The whole of it**: Ctrl+Shift+Right bracket, from any program, lists the texts that were copied, the newest first.
   Typing narrows the list, and the arrows move in it. Enter pastes the text where the user was, and Ctrl+C only copies
-  it. It keeps 200 texts, no pictures and no files. No password of axVault comes here, since none ever goes to the
+  it. It keeps 200 texts, no pictures and no files. Every copy is kept in order, each with its time, also of the same
+  text. No password of axVault comes here, since none ever goes to the
   clipboard (`axVault.md`).
-- **A private copy is left out**: one that its program marked as private. A copy of which that cannot be told counts as
-  private.
-- **Copied** is said as the word alone, here as in every protected app, never how the text begins.
+- **A private copy is left out**: one that its program marked as private. A copy of which that cannot be told is left
+  out too, and that is said once: "Copy not kept, could not tell if it is private". Two cases count so: a clipboard
+  that another program holds open at that moment, and a privacy mark that is there and cannot be read. A password that
+  its program did not mark is kept like any text.
+- **Also left out**, with nothing said: a text longer than one million characters, and a text of blanks alone.
+- **Copied** is said as the word alone, here as in every protected app, never how the text begins. The window stays
+  after that copy.
+- **A paste** hides the window, and coming back to the program is the sign (the maintainer, 2026-11-23). A copy or a
+  paste that failed stays and says why. When another window is in front by the time of the paste, nothing is typed,
+  the text waits on the clipboard, and one short line says that the paste was left undone. After a paste the text
+  stays on the clipboard; what was there before is not given back (the assistant's).
+- **A row of a long text** says the first line that holds text, cut at 120 characters, then the number of lines.
 - **Shift+Enter and Ctrl+N** have nothing to do here and say so, as in every search where nothing fits (the assistant's
   reading).
 - **No place of axOpen's Tab**: the history opens on its own key alone (the assistant's, told to the maintainer), since
@@ -54,6 +67,19 @@ Both:
 
 1. Paste something you copied earlier.
 2. Keep something out of the clipboard history.
+
+## Windows' clipboard: what to know
+
+- **The news of a copy can come too early**, before the text is there or while the other program still holds the
+  clipboard. It is read again after 100 ms, three readings in all; one of three quick copies was missed once
+  (2026-11-01). Then the copy is left out.
+- **The mark and the text must be of one copy.** The clipboard's sequence number is taken before and after reading
+  both. If it moved, the reading counts as failed and all is read again: a mark read from one copy and a text from the
+  next would keep a password.
+- **The mark `CanIncludeInClipboardHistory`** holds a number. WinForms' way to read such a format is obsolete in .NET
+  10, so it is read with Windows' own clipboard calls.
+- **axClipboard hears its own writing** to the clipboard as a copy like any other. What must not enter the history,
+  such as a text a template puts there for a moment, is kept out on purpose.
 
 ## After release 6
 
