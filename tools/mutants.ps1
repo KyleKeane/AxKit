@@ -10,7 +10,8 @@ testing at each round's end in place of the per-test proof at hand-back". This s
 tests' strength: it makes its faults from the code itself, by the operators of docs\axKit\mutants.json and a seeded
 order, so that the score measures the tests and not the chooser. At a round's end the coordinator runs it over each
 script the round changed, and each survivor becomes a test in the next round (docs/axKit/process.json, the moment
-"round-end").
+"round-end", the step "mutants"). A run that tried its mutants in the main checkout writes the empty file
+axkit-round-mutants in its .git folder, by whose time tools\wave.ps1 says that a round ended without one.
 
   tools\mutants.ps1 <script> [-Count <n>] [-Seed <n>] [-Operators <ids>]
 
@@ -400,6 +401,8 @@ function Invoke-Mutants([string]$Given) {
     if ($tried -eq 0) { Write-Host "Mutation score of ${relative}: 0 of 0, none tried (none to none)"; return 1 }
     $wilson = Get-Wilson $killedCount $tried
     Write-Host "Mutation score of ${relative}: $killedCount of $tried, $(Format-Percent ($killedCount / $tried)) ($(Format-Percent $wilson.Low) to $(Format-Percent $wilson.High))"
+    $gitFolder = Join-Path $root '.git'
+    if (Test-Path -LiteralPath $gitFolder -PathType Container) { [IO.File]::WriteAllText((Join-Path $gitFolder 'axkit-round-mutants'), '') }
     return 0
 }
 

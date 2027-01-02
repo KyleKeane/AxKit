@@ -76,11 +76,11 @@ public sealed class SecurityRecordTests
     private sealed record Entry(string? Id, string? Under, string? Rule, string? Why, string? Cost, string? TurnBack, IReadOnlyList<string>? HeldBy, IReadOnlyList<string> Where, string? HeldNote = null, IReadOnlyList<string>? Places = null, string? CheckSees = null, IReadOnlyList<string>? Unknown = null);
 
     /// <summary>
-    /// The members an entry may have. checkSees, optional, says that the check of the rule sees only some shapes of
+    /// The members an entry may have. decisions names the rows of spec/decisions.json the rule comes from, which tools/chain.ps1 holds. checkSees, optional, says that the check of the rule sees only some shapes of
     /// what it guards, which shapes it sees and which it cannot (the reading of the security rules as data, 2026-12-22:
     /// SR-20 and SR-71), so that the limit is written beside the rule and not in a reader's memory.
     /// </summary>
-    private static readonly string[] Members = ["id", "under", "rule", "why", "cost", "turnBack", "heldBy", "heldNote", "where", "places", "checkSees"];
+    private static readonly string[] Members = ["id", "under", "decisions", "rule", "why", "cost", "turnBack", "heldBy", "heldNote", "where", "places", "checkSees"];
 
     /// <summary>A comment that names a rule: its file, its line from 1, the id it names and the words after the id.</summary>
     private sealed record Comment(string File, int Line, string Id, string Words);

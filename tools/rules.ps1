@@ -398,6 +398,7 @@ function Write-Rule($Entry) {
     ''
     "$($Entry.rule)"
     ''
+    "Decisions: $(@($Entry.decisions) -join ', ')"
     "1. Principle: $($Entry.stated)"
     "2. Tables: $(Format-Layer $Entry.layers.tables)"
     if ($checks.Count -eq 0) { "3. Checks: $($Entry.layers.checks)" }

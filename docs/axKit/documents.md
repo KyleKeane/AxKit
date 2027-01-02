@@ -359,11 +359,12 @@ How they are read:
   each piece with its size, why it left, the commit of `main` that last held it, the one command that brings its files
   back and what would justify its return. A row is added in the commit that removes a piece.
 - `working-process.md`: how a session and a batch of work run, from the brief to the pushed commit and its second look; what an agent may do; where each thing is the one source.
-- `process.json`: the development procedure as data, the one statement of when tests, window checks and passes run:
-  the moments of a change (session, work, push, release), the steps of each with its script, where it runs, its
-  measured time, what it holds and what enforces it, and what was removed from the procedure with its cost and its
-  reason. `tools\process.ps1` prints it as a page and its `-Check`, in the quick checks, holds it to the scripts and
-  the hooks. A change to the procedure is made there first. Its moment "release" is the checklist of a release: each
+- `process.json`: the practices as data, the one statement of each, when tests, window checks and passes run among
+  them: the moments of a change, and the steps of each, by an id of its own, with what sets it off, its exact steps,
+  the rules it serves, what checks it (or "unheld"), who does it, its script and its measured time; the most gaps of
+  each kind the chain may have; and what was removed from the procedure with its cost and its reason.
+  `tools\process.ps1` prints it as a page and its `-Check`, in the quick checks, holds it to the scripts and
+  the hooks; `tools\chain.ps1` walks from a decision to its rule, its practice and its check. A change to the procedure is made there first. Its moment "release" is the checklist of a release: each
   step says in `record` whether it is recorded by hand before the release, after the tag, or held by a script.
 - `release-record.json` (written by `tools\release-steps.ps1 -Done`, never by hand; kept for good): for each release,
   its version and name, and one line per step of the checklist done by hand, with the day, the commit it was done at

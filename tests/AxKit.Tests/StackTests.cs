@@ -55,7 +55,7 @@ public sealed partial class StackTests
     }
 
     /// <summary>
-    /// No built program or package is committed (the hard blocks, 2026-12-03): nothing comes into the repository that
+    /// No built program, package or file of a neural network's weights is committed (the hard blocks, 2026-12-03; the models, 2027-01-01): nothing comes into the repository that
     /// was not built from its sources. Every tracked file is asked of git; a copy without git's history (git archive)
     /// is read from the disk, the folders git ignores left out. There is no exception today: the Windows SDK's
     /// packaging tools of <c>tools/sdk</c> are fetched by <c>tools/get-sdk-tools.ps1</c> and ignored, and the build's
@@ -65,9 +65,9 @@ public sealed partial class StackTests
     public void No_tracked_file_is_a_program_or_a_package()
     {
         var root = SourceTexts.RepositoryRoot();
-        string[] kinds = [".dll", ".exe", ".nupkg", ".snupkg", ".msi", ".jar"];
+        string[] kinds = [".dll", ".exe", ".nupkg", ".snupkg", ".msi", ".jar", ".gguf", ".onnx", ".safetensors"];
         var found = TrackedFiles(root).Where(file => kinds.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase)).ToList();
-        Assert.True(found.Count == 0, "A program or a package is committed (axKit takes nothing that is not built from its sources; build it, or fetch it with a script as tools/get-sdk-tools.ps1 does): " + string.Join(", ", found));
+        Assert.True(found.Count == 0, "A program, a package or a model is committed (axKit holds no neural network and takes nothing that is not built from its sources; build it, or fetch it with a script as tools/get-sdk-tools.ps1 does): " + string.Join(", ", found));
     }
 
     /// <summary>

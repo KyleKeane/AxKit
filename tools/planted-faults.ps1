@@ -34,13 +34,15 @@ then the counts and the time; exit 1 when an entry to be proved was not.
 
   -Rule <id>       the entries of one rule
   -Holder <words>  the entries whose holder's name holds one of the words (several with commas)
-  -Since <commit>  the round's entries (docs/axKit/process.json, the moment "round-end", the step "planted-faults"):
+  -Since <commit>  the round's entries (docs/axKit/process.json, the moment "round-end", the step "round-faults"):
                    each entry proved by a run that the record added or changed since the commit, or whose holder
                    changed since it (a script or a hook: its file; a test class: a file of its project under tests
                    that declares the class), or a file of whose fault changed since it (the try a trust unit's
                    hand-back made), the working tree and new files included; with -Rule or -Holder, those of them
                    that match. None is no failure: the run says so and ends with 0. The hand-back tries no entry since 2026-12-29 (the maintainer's yes
-                   through the broker): the round's end does, over the commit the round's units stand on.
+                   through the broker): the round's end does, over the commit the round's units stand on. Ended in the main
+                   checkout with every entry proved or none to try, it writes the empty file axkit-round-round-faults
+                   in its .git folder, by whose time tools\wave.ps1 says that a round ended without one.
 
 -Check runs nothing and builds nothing: it holds the record to tools\rules.ps1 -List, both ways (every holder has
 its entry, every entry names a holder that exists, none is written twice), and each entry to its form (a proof of
@@ -229,6 +231,14 @@ $started = Get-Date
 # -Holder takes several words, each a holder's (a list through powershell.exe -File comes as one text with commas).
 $words = @($Holder | ForEach-Object { "$_" -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 
+# The round's end was tried, whole: said to tools\wave.ps1 by a file's time, in the main checkout alone.
+function Write-RoundMark {
+    $gitFolder = Join-Path $root '.git'
+    if ($Since -ne '' -and $Rule -eq '' -and $Holder.Count -eq 0 -and (Test-Path -LiteralPath $gitFolder -PathType Container)) {
+        [IO.File]::WriteAllText((Join-Path $gitFolder 'axkit-round-round-faults'), '')
+    }
+}
+
 # -Since: the round's entries, by their keys "<rule><tab><holder>": each entry proved by a run that the record added
 # or changed since the commit, or whose holder or a file of whose fault changed since it, the working tree and new
 # files counted.
@@ -286,7 +296,7 @@ $chosen = @($entries | Where-Object {
 })
 if ($null -ne $roundKeys) {
     if ($chosen.Count -eq 0 -and $roundKeys.Count -gt 0) { Write-Host "No entry of the round matches -Rule or -Holder: $($roundKeys.Count) entries of the round since $Since, none of them chosen; nothing to try."; exit 0 }
-    if ($chosen.Count -eq 0) { Write-Host "No entry of the record was added or changed since $Since, and no holder or fault file of one changed: nothing to try."; exit 0 }
+    if ($chosen.Count -eq 0) { Write-Host "No entry of the record was added or changed since $Since, and no holder or fault file of one changed: nothing to try."; Write-RoundMark; exit 0 }
     Write-Host "The round's entries since ${Since}: $(@($chosen | ForEach-Object { "$($_.rule) / $($_.holder)" }) -join '; ')."
 }
 if ($chosen.Count -eq 0) { Write-Host 'No entry of the record is chosen.'; exit 1 }
@@ -697,4 +707,5 @@ if ($notProved.Count -gt 0) {
     Write-Host "Not proved: $($notProved -join '; '). A holder that does not fail on its fault holds nothing there: mend the holder, or mark the entry not yet with the reason."
     exit 1
 }
+Write-RoundMark
 exit 0

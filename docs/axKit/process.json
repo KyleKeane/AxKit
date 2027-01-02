@@ -1,15 +1,49 @@
 {
-  "about": "The development procedure of axKit as data: the moments of a change, the steps of each in their order, what each step holds, what it costs and where it runs. tools\\process.ps1 prints it as a page and checks it against the scripts and the hooks. Each rule of the procedure is stated here once; the other documents point here. Times are measured on the development computer (19.5 GB and 8 processors since 2026-12-20, 7 GB before) and carry their date; a time without a date is an earlier figure, not measured again.",
-  "decided": "2026-12-16, by the maintainer: GitHub's build is the one full run of the tests; the checks of all apps' windows and the pass with NVDA run once, before a release.",
+  "about": "The practices of axKit as data, by the moments of a change: what is done, what sets it off, which rule it serves and what fails when it was not done. It is the third link of the chain a decision (spec/decisions.json), a rule (rules.json, security.json), a practice (here), a check. Each step is one practice: id, its own in the whole file; trigger, event, condition or interval; when, what sets it off; do, the exact steps and commands in their order; serves, the ids of the rules of rules.json it carries out; check, each a holder by its name as rules.json or a test class has it and, after a colon, what it refuses, or \"unheld: <the item, or what nothing holds>\", since care is never a check; who, the roles of roles.json; script, the one it starts with, where it runs, its seconds and when they were measured; runs, for a step whose script starts others by itself, each of them with what it holds and its time; record, in the moment release alone. tools\\process.ps1 prints it as a page and checks it against the scripts and the hooks; tools\\chain.ps1 walks the chain and lists its gaps. Each practice is stated here once; the other documents point to its id. Times are measured on the development computer (19.5 GB and 8 processors since 2026-12-20, 7 GB before) and carry their date; a time without a date is an earlier figure, not measured again.",
+  "decided": "2026-12-16, by the maintainer: GitHub's build is the one full run of the tests; the checks of all apps' windows and the pass with NVDA run once, before a release. 2027-01-01, by the maintainer: principles link to practices, which are exact protocols with their recurrence or condition.",
+  "gaps": {
+    "about": "The most gaps of each kind the chain may have (tools\\chain.ps1 -Check, a quick check): a number goes down when a gap is closed, and up only in the commit that says why. Counted first on 2027-01-01, and no gap is excused by standing here.",
+    "decision": 241,
+    "link": 101,
+    "rule": 24,
+    "security-rule": 97,
+    "practice": 21
+  },
   "moments": [
     {
       "id": "session",
       "title": "At the start of a session",
       "rule": "Read where things stand before anything is changed, and act on every line that does not end in ok.",
       "steps": [
-        { "id": "session-start", "what": "Fetch; main against origin/main; GitHub's build of main; the computer's setup (tools/new-computer.ps1 -Check); the repositories beside this one; the reports; the outside programs; the health numbers since the last release (tools/health.ps1 -Summary)", "script": "tools/session-start.ps1", "where": "this computer", "seconds": 30, "measured": "", "holds": "rules 7, 9 and 12", "enforced": "the SessionStart hook of .claude/settings.json" },
-        { "id": "tools-page", "what": "The page of the standing tools, one line a script with its options, put in front of the assistant at a session's start and after its context was summarized, so that a tool that exists is used before anything is written for the occasion", "script": "tools/toolbox.ps1", "where": "this computer", "seconds": 3, "measured": "", "holds": "rule 10", "enforced": "the second SessionStart hook of .claude/settings.json (startup, resume and compact)" },
-        { "id": "proposals", "what": "The open proposals for the files a builder may not change (the guard's settings, the hooks, the root CLAUDE.md, commit.ps1), listed with tools/proposals.ps1 -List and checked with -Stale; each open one is applied at the maintainer's word (tools/proposals.ps1 apply <name>) or rewritten where -Stale names it, so that none dies in a report (the friction review of 2026-12-26: the script was in no step)", "script": "tools/proposals.ps1", "where": "this computer", "seconds": 2, "measured": "", "holds": "rule 9; a proposal has one place, and is applied or rewritten", "enforced": "by hand" }
+        { "id": "session-start", "trigger": "event", "when": "a session starts or resumes, or its context was summarized",
+          "do": [
+            ".\\tools\\session-start.ps1 (the SessionStart hook runs it): it fetches and says main against origin/main, GitHub's build of main, the computer's setup, the repositories beside this one, the reports, the outside programs and the health numbers since the last release",
+            "act on every line that does not end in ok",
+            ".\\tools\\toolbox.ps1 (the second hook runs it): the page of the standing tools, so that a tool that exists is used before anything is written for the occasion",
+            ".\\tools\\wave.ps1 -Status (the third hook runs it): the state of each builder's unit",
+            "read the first part of docs/axKit/plan.md, then the working notes beside the lists and the last lines of the ledger there"
+          ],
+          "serves": [ "git", "items", "access-layer", "shared-tool" ],
+          "check": [ "tools/session-start.ps1: says every line that is not ok; the SessionStart hooks of .claude/settings.json start the three scripts", "unheld: that a line that is not ok is acted on, and that the plan and the notes are read" ],
+          "who": [ "coordinator" ], "script": "tools/session-start.ps1", "where": "this computer", "seconds": 33, "measured": "" },
+        { "id": "outside-program-changed", "trigger": "condition", "when": "the session's start names an outside program that changed",
+          "do": [
+            ".\\tools\\upstream.ps1 -Verify, before other work",
+            "mend what fails in that program's one place"
+          ],
+          "serves": [ "access-layer" ],
+          "check": [ "tools/upstream.ps1: a program whose version was not verified is named at every session's start", "unheld: that it is done before other work" ],
+          "who": [ "coordinator" ], "script": "tools/upstream.ps1", "where": "this computer", "seconds": 0, "measured": "" },
+        { "id": "proposals", "trigger": "event", "when": "a session starts; and when work needs a file the guard keeps or the root CLAUDE.md",
+          "do": [
+            "a builder writes the change as a folder of %TEMP%\\axkit-work\\proposals: pairs.json, and proposal.json with its target, why, item and test",
+            ".\\tools\\proposals.ps1 -List",
+            ".\\tools\\proposals.ps1 -Stale",
+            ".\\tools\\proposals.ps1 apply <name>, at the maintainer's word; one that -Stale names is written again"
+          ],
+          "serves": [ "assistant", "shared-tool" ],
+          "check": [ "G10: a kept file is changed only at the maintainer's yes", "tools/proposals.ps1: lists every proposal not yet applied and names a stale one", "unheld: that an open proposal is applied or written again" ],
+          "who": [ "builder", "coordinator" ], "script": "tools/proposals.ps1", "where": "this computer", "seconds": 2, "measured": "" }
       ]
     },
     {
@@ -17,12 +51,27 @@
       "title": "At the start of a wave of builders",
       "rule": "Builders start from a pushed main whose build is green, a clean checkout and a current command inventory, each from a brief with its required lines, no two of them on one file; tools\\wave.ps1 holds what a script can see, and no builder starts before it says ok (the tooling plan of 2026-12-25, section 2).",
       "steps": [
-        { "id": "inventory-written", "what": "The command inventory written once on main before the first builder starts (proposal P7 of 2026-12-24): the window scripts of every app's folder with -Inventory write, then tools\\workflows.ps1, and the commit pushed, so that no builder's window run ends on a stale inventory with exit 3", "script": "tools/run-scripts.ps1", "where": "the hidden desktop, from the working tree", "seconds": 0, "measured": "", "holds": "rule 1; a builder's window runs play against the windows as they are", "enforced": "by hand: tools\\wave.ps1 does not read the inventory; a stale one is named row by row by tools\\run-scripts.ps1 (-Inventory check, its default, exit 3)" },
-        { "id": "main-green", "what": "GitHub's build of the commit the builders stand on read green", "script": "tools/push-and-watch.ps1", "where": "this computer", "seconds": 0, "measured": "", "holds": "rule 7; a builder starts from a main that can be released", "enforced": "by hand: tools\\wave.ps1 holds that the commit is pushed, not that its build passed; tools\\session-start.ps1 names a red build of origin/main" },
-        { "id": "briefs", "what": "Each brief has its lines Unit, Item, Model, Class, Files, Tests, Done when and Not in this round, and its unit file, the record the hand-back is judged against, is written as its builder starts; the prompt ends with the hand-back command", "script": "tools/brief.ps1", "where": "this computer", "seconds": 2, "measured": "", "holds": "the procedure; what a builder may change and when its work is done are written before it starts", "enforced": "tools\\brief.ps1 refuses a brief without them (exit 2), each missing line named, and tools\\wave.ps1 runs it on every brief of the wave" },
-        { "id": "wave-start", "what": "tools\\wave.ps1 <the briefs>: every brief with its lines, the commit in hand origin/main's, the checkout clean, no file in two briefs, in a brief and a unit in flight, or in a brief and a worktree's work not brought, a test-run slot free now; then the builders in flight against the slots. Each refused line is mended before a builder starts", "script": "tools/wave.ps1", "where": "this computer", "seconds": 0, "measured": "", "holds": "two builders never change one file; a wave never starts on a commit GitHub lacks", "enforced": "tools\\wave.ps1 refuses (exit 1), one line a condition; that the builders start only after its ok is by hand" },
-        { "id": "slots", "what": "Who holds each test-run slot and the window runner's lock, from which folder and since when, read before the builders start and whenever a run waits", "script": "tools/slots.ps1", "where": "this computer", "seconds": 2, "measured": "", "holds": "the assistant ends no process to free a lock; the load is known before a start", "enforced": "the holder files of tools\\test-slot.ps1 and RunLock (FrontTests); a run that waits names its holder by itself; the reading is by hand" },
-        { "id": "wave-status", "what": "tools\\wave.ps1 -Status during and after the wave: one line a unit, briefed, running, handed back, brought, committed or pushed, read from the unit files, the worktrees, the hand-back records, the record of brings and git's log, each unit kept as an entry of the list builds beside the checkout; the working notes name no builder by hand", "script": "tools/wave.ps1", "where": "this computer", "seconds": 0, "measured": "", "holds": "rule 9; the night's state is read from records, never from memory", "enforced": "by hand" }
+        { "id": "wave-start", "trigger": "event", "when": "one or more builders are to start, ten at once at most (D-735), no two of them on one file",
+          "do": [
+            "the command inventory written once on main (proposal P7 of 2026-12-24): .\\tools\\run-scripts.ps1 over every app's folder with -Inventory write, then .\\tools\\workflows.ps1, committed and pushed, so that no builder's window run ends on a stale inventory (exit 3)",
+            ".\\tools\\push-and-watch.ps1: GitHub's build of the commit the builders stand on is read green",
+            ".\\tools\\wave.ps1 <the briefs>: every brief with its lines, the commit in hand origin/main's, the checkout clean, no file in two briefs, in a unit in flight or in a worktree's work not brought, a test-run slot free",
+            "mend each refused line before a builder starts",
+            ".\\tools\\slots.ps1, here and whenever a run waits: who holds each test-run slot and the window runner's lock; no process is ended to free one",
+            ".\\tools\\wave.ps1 -Status, during and after the wave: each unit briefed, running, handed back, brought, committed or pushed, read from the records; no list of builders is kept by hand"
+          ],
+          "serves": [ "procedure", "git", "assistant" ],
+          "check": [ "tools/wave.ps1: refuses (exit 1), one line a condition", "tools/slots.ps1: names who holds each lock; a run that waits names its holder by itself", "unheld: that the builders start only after its ok, that the build is green and the inventory current, and the count of ten: tools\\wave.ps1 reads none of them" ],
+          "who": [ "coordinator" ], "script": "tools/wave.ps1", "where": "this computer; the inventory on the hidden desktop", "seconds": 2, "measured": "" },
+        { "id": "briefs", "trigger": "event", "when": "a builder, a writer or a reviewer starts",
+          "do": [
+            "the brief is written with its lines Unit, Item, Model, Class, Files, Tests, Done when and Not in this round",
+            ".\\tools\\brief.ps1 <name>: it writes the unit file, the record the hand-back is judged against, and prints the prompt, which ends with the hand-back command",
+            "the agent is started with that prompt, in a worktree of its own, its model named"
+          ],
+          "serves": [ "procedure", "roles" ],
+          "check": [ "tools/brief.ps1: refuses a brief without its lines (exit 2), each missing line named; tools\\wave.ps1 runs it on every brief", "unheld: that the prompt is the printed one" ],
+          "who": [ "coordinator" ], "script": "tools/brief.ps1", "where": "this computer", "seconds": 2, "measured": "" }
       ]
     },
     {
@@ -30,31 +79,139 @@
       "title": "While working on an item",
       "rule": "Edit, run the tests of what changed, commit with the item's line. A body of work (an item, a stage, an audit with its repairs) is many commits and one push: no full run of the tests and no pass of the windows is owed before a commit.",
       "steps": [
-        { "id": "item", "what": "The item is on the priorities list before the first commit of its work; an item of 6.1 to 6.5 is written whole, with its Stage, its Component and its Done when, and takes its stage's next free Order; every write of the lists takes their one lock, so that two writers take turns", "script": "tools/item.ps1", "where": "this computer", "seconds": 2, "measured": "", "holds": "rule 9", "enforced": "the commit-msg hook (an item to name); tools\\item.ps1 refuses a new item of 6 without its fields, and waits for the lists' lock" },
-        { "id": "order-of-work", "what": "The work is done in its order: a commit that changes code under src is refused while its item waits on an open item or stands in a stage after the earliest one that holds an open item tagged #critical-path (and not #parallel), and a commit that changes anything under src while an item tagged #solo is started, unless it names an item of that unit; documents and data alone are never refused for the order (the order of work itself: docs/axList/SPEC.md TK-5a.4)", "script": "tools/item-of-commit.ps1", "where": "this computer", "seconds": 2, "measured": "", "holds": "rule 9; the order of work is read from the list, never from a text file found by care", "enforced": "the commit-msg hook" },
-        { "id": "tests-of-the-change", "what": "While building, the test classes of what changed (.\\test.ps1 <App> -Class <words>; a builder runs these alone), in the Test build (tools\\build-kind.ps1; window scripts through tools\\run-scripts.ps1, which builds the program and its runner in Test); at the commit, the test project of each app changed (tools\\commit.ps1 -Test <apps>), AxKit's with a change to shared code, and -Class for a slow class whose subject changed (a script of tools, the guard, the approvals, the run of a program)", "script": "test.ps1", "where": "this computer", "seconds": 182, "measured": "2026-12-16, every project without the slow set; with it 641", "holds": "the change does what it should", "enforced": "for a builder, tools\\hand-back.ps1 runs every test line tools\\touches.ps1 -Changed names and refuses the hand-back when one fails (the moment hand-back), but a line that a run of test.ps1 which passed on the same state and head covers is taken as given, and the commit on main runs it again; for the coordinator, tools\\commit.ps1 refuses a test project touches names that -Test leaves out unsaid; GitHub's build runs every test at the push" },
-        { "id": "window-scripts", "what": "After a change to a window, or to a shared piece of the windows: the window scripts of the apps that use the piece (docs/axKit/components.json names them), on the hidden desktop, while the user works", "script": "tools/run-scripts.ps1", "where": "the hidden desktop, from the working tree; with -Record from a snapshot of the commit, the checkout free meanwhile", "seconds": 0, "measured": "", "holds": "rule 1; what the user hears and presses", "enforced": "for a builder, tools\\hand-back.ps1 plays each window script it changed once; the scripts of the apps a piece reaches by hand, the coordinator's once a chain is brought; every app's scripts run before a release" },
-        { "id": "accessibility-review", "what": "After a change to a window: the points of the accessibility-review skill read against the change, before it is pushed", "script": ".claude/skills/accessibility-review/SKILL.md", "where": "this computer", "seconds": 0, "measured": "", "holds": "rule 1; what no test and no script can see", "enforced": "by hand" },
-        { "id": "hearing", "what": "After a change to focus, keys, announcements or an edit control: the changed app's scripts with NVDA listening, at a time the user is away from the keyboard; at the latest in the pass before the release", "script": "nvda-pass.ps1", "where": "the user's desktop", "seconds": 0, "measured": "", "holds": "rule 1; what NVDA itself says", "enforced": "release.ps1 refuses while a window changed after its last pass with NVDA" },
-        { "id": "second-reader", "what": "A change to settings, secrets, trust or the network gets a second reader before it is pushed; other work gets none", "script": "", "where": "this computer", "seconds": 0, "measured": "", "holds": "rules 6 and 8", "enforced": "by hand; the audit before a release reads everything" },
-        { "id": "commit", "what": "The commit through tools\\commit.ps1 -By '<the model that wrote it>', its message ending in the item's line: the test projects tools\\touches.ps1 names for its files run or are said left out with why, a change at a line that holds a security rule or an outside call names its second reader, and a change of the apps' code has its changelog line or says why not", "script": "tools/commit.ps1", "where": "this computer", "seconds": 3, "measured": "", "holds": "rules 7 and 9", "enforced": "tools\\commit.ps1 refuses each that is missing, and -By with no model; the commit-msg hook the item's line" }
+        { "id": "item", "trigger": "event", "when": "work is found, asked for, deferred or finished, a friction among it: in the same turn, and before the first commit of the work",
+          "do": [
+            ".\\tools\\item.ps1 find -Words <words> -Closed",
+            ".\\tools\\item.ps1 new, note or done; an item of 6.1 to 6.5 whole, with its Stage, its Component and its Done when, takes its stage's next free Order"
+          ],
+          "serves": [ "items" ],
+          "check": [ "tools/hooks/commit-msg: a commit needs an item to name", "tools/item.ps1: refuses a new item of 6 without its fields, and waits for the lists' one lock, so that two writers take turns", "unheld: that it is written in the same turn" ],
+          "who": [ "coordinator" ], "script": "tools/item.ps1", "where": "this computer", "seconds": 2, "measured": "" },
+        { "id": "maintainers-step", "trigger": "event", "when": "a step only the maintainer can take is found: a decision, a command, a hearing",
+          "do": [
+            ".\\tools\\item.ps1 ask -Text <sentence> -Name <words of its item> -Kind <Command, Decision, Hearing or Other>",
+            "it is put to the maintainer through the question form, one question a call, the recommendation first",
+            ".\\tools\\item.ps1 answered -Ask <words> -How <what was seen>"
+          ],
+          "serves": [ "items", "roles" ],
+          "check": [ "tools/item.ps1: done is refused while an ask of the item is open, and so is a commit's \"Item done:\"", "unheld: every question for him an ask of the asks list (roles.json E2 and E4)" ],
+          "who": [ "coordinator" ], "script": "tools/item.ps1", "where": "this computer", "seconds": 2, "measured": "" },
+        { "id": "decision-registered", "trigger": "event", "when": "before a choice or a question; and when a decision is made, in the same turn",
+          "do": [
+            ".\\tools\\decisions.ps1 <words>: what is decided is not asked again",
+            "the coordinator, in the main checkout: .\\tools\\decisions.ps1 -Add, then -Link or -Held once a place carries it",
+            "an agent writes a decision it finds missing into its report",
+            "a rule or a security rule that rests on the decision names it in its member decisions"
+          ],
+          "serves": [ "procedure" ],
+          "check": [ "tools/decisions.ps1: -Check holds the register", "tools/chain.ps1: names a decision no place holds and a rule that names none", "unheld: the search before a question" ],
+          "who": [ "coordinator", "builder", "writer" ], "script": "tools/decisions.ps1", "where": "this computer", "seconds": 2, "measured": "" },
+        { "id": "tests-of-the-change", "trigger": "condition", "when": "code or a table a test reads changed",
+          "do": [
+            ".\\tools\\touches.ps1 <file>, before a shared piece is changed and before the tests: what the change reaches and owes",
+            ".\\test.ps1 <App> -Class <words>, while building: the classes of what changed; a builder runs these alone, in the Test build",
+            "at the commit, the test project of each app changed (.\\tools\\commit.ps1 -Test <apps>), axKit's with a change to shared code, and -Class for a slow class whose subject changed"
+          ],
+          "serves": [ "procedure", "git" ],
+          "check": [ "tools/hand-back.ps1: for a builder, runs every test line tools\\touches.ps1 -Changed names and refuses when one fails", "AxKit.Tests/CommitScriptTests: tools\\commit.ps1 refuses a test project touches names that -Test leaves out unsaid", ".github/workflows/build.yml: every test at every push" ],
+          "who": [ "builder", "coordinator" ], "script": "test.ps1", "where": "this computer", "seconds": 182, "measured": "2026-12-16, every project without the slow set; with it 641" },
+        { "id": "window-scripts", "trigger": "condition", "when": "a window or a shared piece of the windows changed",
+          "do": [
+            ".\\tools\\run-scripts.ps1 <script file>, a builder's own changed scripts, each once",
+            "the points of the skill accessibility-review read against the change, before it is pushed",
+            ".\\tools\\window-passes.ps1 -Run, once the chain is pushed: the scripts of the apps that use the piece (docs/axKit/components.json), on the hidden desktop from a snapshot of the commit, while the user works"
+          ],
+          "serves": [ "accessibility", "workflows" ],
+          "check": [ "tools/run-scripts.ps1: names each script that fails; tools\\hand-back.ps1 plays a builder's changed scripts", "tools/window-passes.ps1: release.ps1 refuses while a window changed after its last recorded pass", "unheld: the accessibility review, and before a release the scripts of the apps a piece reaches" ],
+          "who": [ "builder", "coordinator" ], "script": "tools/run-scripts.ps1", "where": "the hidden desktop", "seconds": 0, "measured": "" },
+        { "id": "hearing", "trigger": "condition", "when": "focus, keys, announcements or an edit control changed; at the latest in the pass before the release",
+          "do": [
+            "the maintainer is asked through the question form to step away",
+            ".\\nvda-pass.ps1 <app>: the changed app's scripts with NVDA listening",
+            "nothing is built, tested, written or pushed while it plays",
+            "what it found goes into docs/axKit/nvda-test-record.md, and .\\tools\\owed.ps1 says what is still owed a hearing"
+          ],
+          "serves": [ "accessibility", "assistant" ],
+          "check": [ "nvda-pass.ps1: waits for 20 seconds without input; release.ps1 refuses while a window changed after its last pass with NVDA", "G9: keeps every agent from it" ],
+          "who": [ "coordinator" ], "script": "nvda-pass.ps1", "where": "the user's desktop", "seconds": 0, "measured": "" },
+        { "id": "second-reader", "trigger": "event", "when": "a piece of work is committed, before its push",
+          "do": [
+            "settings, secrets, trust, the network, a program start, or a line under a Security rule or an Outside call comment: .\\tools\\brief.ps1 <name> -Reader <worktree or commit>, and a High or a Medium is mended before other work of the kind, until a look finds neither",
+            "other work: one look and at most one fix round (D-760); a fix round adds nothing",
+            "the commit names it on its line \"Second reader:\""
+          ],
+          "serves": [ "procedure" ],
+          "check": [ "tools/trace.ps1: -Gate names a commit of the stage at a line of a security rule or an outside call without that line; tools\\commit.ps1 refuses such a commit (CommitScriptTests)", "unheld: that the reading was made, a change of this class at any other line, and the one look at other work" ],
+          "who": [ "coordinator", "reviewer" ], "script": "", "where": "this computer", "seconds": 0, "measured": "" },
+        { "id": "outside-call-added", "trigger": "condition", "when": "a network request, a program start or a pipe is added or changed",
+          "do": [
+            "the comment \"Outside call, <kind>, <what is reached>:\" on the line above it",
+            ".\\tools\\outside-calls.ps1",
+            "PRIVACY.md, README.md, docs/axKit/README.md and SECURITY.md say it in the same commit",
+            "the step second-reader"
+          ],
+          "serves": [ "local-first" ],
+          "check": [ "AxKit.Tests/LocalFirstTests: a call without its comment", "tools/outside-calls.ps1: the page is current", "unheld: that the four public pages say it" ],
+          "who": [ "builder", "coordinator" ], "script": "tools/outside-calls.ps1", "where": "this computer", "seconds": 2, "measured": "" },
+        { "id": "check-changed", "trigger": "event", "when": "a check, a hook or a row of the guard is added, pruned, merged or moved",
+          "do": [
+            ".\\tools\\rules.ps1 -Holder <words>, before one is pruned: what it holds and what else holds the same",
+            "a new one names its rule: [Trait(\"Holds\", \"<rule>\")] on the class, or an entry under the rule in docs/axKit/rules.json",
+            "its entry in docs/axKit/planted-faults.json, its proof run"
+          ],
+          "serves": [ "procedure" ],
+          "check": [ "tools/rules.ps1: a check that names no rule, and a rule nothing holds", "tools/planted-faults.ps1: a holder without its entry", "tools/hand-back.ps1: a new holder without its entry, or with one whose proof is not run" ],
+          "who": [ "builder", "coordinator" ], "script": "tools/rules.ps1", "where": "this computer", "seconds": 4, "measured": "" },
+        { "id": "fixture-recorded", "trigger": "condition", "when": "a parser's fault needs a reproduction, or an outside program has a new version to pin",
+          "do": [
+            "the skill record-fixture: ClaudeProbe for Claude Code's stream, PtyCapture for a shell, read through its --dump alone",
+            "the file is read through for personal data before it is committed"
+          ],
+          "serves": [ "access-layer", "privacy" ],
+          "check": [ "AxKit.Tests/PrivacyTests: an address, an account path, a token or a key in any file", "G3: a raw recording is never read" ],
+          "who": [ "coordinator" ], "script": ".claude/skills/record-fixture/SKILL.md", "where": "this computer", "seconds": 0, "measured": "" },
+        { "id": "snag-to-tool", "trigger": "condition", "when": "a snag is hit, or something is done by hand a second time",
+          "do": [
+            ".\\tools\\item.ps1 new, for the tool, the check or the rule that prevents it",
+            "once it stands, the snag and what prevents it are a row of docs/axKit/working-process.md section 10"
+          ],
+          "serves": [ "shared-tool" ],
+          "check": [ "unheld: For developers: every principles document coupled into one integrity check" ],
+          "who": [ "coordinator" ], "script": "tools/item.ps1", "where": "this computer", "seconds": 2, "measured": "" },
+        { "id": "commit", "trigger": "event", "when": "a piece of work is ready",
+          "do": [
+            "the page, the guide and the line of CHANGELOG.md that say a changed behaviour are in the same commit",
+            ".\\tools\\commit.ps1 -By '<the model that wrote it>' -Item <words> -BodyFile <file> -All -Pages -Test <apps>",
+            "git status shows nothing left of the work, and no stash holds a part of it"
+          ],
+          "serves": [ "git", "items", "documents" ],
+          "check": [ "AxKit.Tests/CommitScriptTests: tools\\commit.ps1 refuses a test project left out unsaid, a missing second reader or changelog line, and -By with no model", "tools/item-of-commit.ps1: the commit-msg hook refuses a commit without its item's line; and code under src whose item waits on an open item, stands in a stage after the earliest one with an open item tagged #critical-path (and is not #parallel), or is outside the unit of a started item tagged #solo; documents and data alone are never refused for the order", "G6: a bare commit", "unheld: that the specification and the guide change with the behaviour" ],
+          "who": [ "coordinator" ], "script": "tools/commit.ps1", "where": "this computer", "seconds": 5, "measured": "" }
       ]
     },
     {
       "id": "hand-back",
       "title": "When a builder hands its work back",
-      "rule": "A builder gives its work back with one run of tools\\hand-back.ps1 -Unit <unit> -Report <file> from its worktree's root, as one background task: every check runs whatever the one before said, the verdict goes into the hand-back record, and the work is handed back only when the last line says hand-back: ok. The bring reads the record, and refuses without it.",
+      "rule": "A builder gives its work back with one run of tools\\hand-back.ps1 from its worktree's root: every check runs whatever the one before said, the verdict goes into the hand-back record, and the work is handed back only when the last line says hand-back: ok. The bring reads the record, and refuses without it.",
       "steps": [
-        { "id": "unit-files", "what": "The unit file is there, and every file the worktree changed since the unit's base is one of the unit's files, a generated page or an entry of owed.json, quiet-keys.json, planted-faults.json or developer-documents.json; none is a file the guard's table keeps", "script": "tools/hand-back.ps1", "where": "this computer", "seconds": 0, "measured": "", "holds": "two builders never change one file; a kept file waits for the maintainer", "enforced": "tools\\hand-back.ps1 refuses the hand-back (checks unit, files and kept); tools\\bring.ps1 judges the kept files again" },
-        { "id": "page-checks", "what": "The quick checks pass on the worktree's state", "script": "tools/pages.ps1", "where": "this computer", "seconds": 40, "measured": "", "holds": "the documents say what the code does", "enforced": "tools\\hand-back.ps1 runs tools\\pages.ps1 -Check and refuses the hand-back when it fails" },
-        { "id": "tests-touched", "what": "Every test line tools\\touches.ps1 -Changed prints runs green on this state: each project or class it names, the slow classes and the other projects' classes among them; a line that a run of test.ps1 which passed on the same state and head covers is taken as given, not run again, and the commit on main runs it again", "script": "test.ps1", "where": "this computer", "seconds": 0, "measured": "", "holds": "a commit never fails on a class its builder did not run (NotesTests in 18 failed runs of two days, 2026-12-21)", "enforced": "tools\\hand-back.ps1 refuses the hand-back when a line fails" },
-        { "id": "scripts-linted", "what": "Each window script the work changed reads clean: steps the runner knows, a free number, no check inside a goal, titles once, do steps the inventory finds, the real Claude Code only in a live script, a wait before the key that answers a notice", "script": "tools/lint-scripts.ps1", "where": "this computer", "seconds": 60, "measured": "", "holds": "rule 1; a script's fault found in seconds, not in a four-hour pass", "enforced": "tools\\hand-back.ps1 runs it on the changed scripts and refuses the hand-back on a fault" },
-        { "id": "scripts-played", "what": "Each window script of tests\\scripts the work changed plays once, by its file, on the hidden desktop; a script of tests\\nvda-scripts is named and not played", "script": "tools/run-scripts.ps1", "where": "the hidden desktop, from the builder's worktree", "seconds": 0, "measured": "", "holds": "rule 1; what the user hears and presses", "enforced": "tools\\hand-back.ps1 refuses the hand-back when one fails" },
-        { "id": "notes-and-numbers", "what": "Each notes file the work changed is within NotesTests' limit, and each window script it added has a number no other script of its folder has, here or on origin/main", "script": "tools/hand-back-record.ps1", "where": "this computer", "seconds": 2, "measured": "", "holds": "two builders never take one script number; a notes file over its cap is found before the commit", "enforced": "tools\\hand-back.ps1 refuses the hand-back; tools\\bring.ps1 judges both again" },
-        { "id": "faults-entered", "what": "Each test class the work gave a Holds trait has its entry in planted-faults.json, its proof run; nothing is planted here, the entries are tried at the round's end (the moment round-end, the step planted-faults)", "script": "tools/hand-back.ps1", "where": "this computer", "seconds": 0, "measured": "", "holds": "every new check comes with its planted fault, which the round's end then sees fail", "enforced": "tools\\hand-back.ps1 refuses the hand-back for a new holder without its entry, or with one whose proof is not run (check faults)" },
-        { "id": "report", "what": "The report is a file with its headed parts \"Decisions the brief did not make\", \"Not verified\", \"Looks wrong, not touched\" and \"Changelog\", and the worktree did not change under the checks", "script": "tools/hand-back.ps1", "where": "this computer", "seconds": 0, "measured": "", "holds": "a builder's report survives a clear of the conversation", "enforced": "tools\\hand-back.ps1 refuses the hand-back (checks report and state)" },
-        { "id": "record", "what": "The record %TEMP%\\axkit-work\\hand-back\\<worktree>.json: the unit, the base, the head, the worktree's state, the verdict and each check with its output file; Test-HandBack says whether it is there, ok and still the worktree's state", "script": "tools/hand-back-record.ps1", "where": "this computer", "seconds": 0, "measured": "", "holds": "work changed after its checks is never brought on them", "enforced": "tools\\bring.ps1 and tools\\wave.ps1 -Status ask Test-HandBack" },
-        { "id": "stop-hook", "what": "The builder cannot stop before its record says ok: a SubagentStop hook asks Test-HandBack for the worktree it stands in and answers with the one command to run", "script": "", "where": "Claude Code", "seconds": 0, "measured": "", "holds": "a builder's turn ends on a hand-back that holds", "enforced": "not yet: a proposal of files the maintainer keeps (tools\\hooks\\claude-hand-back.ps1 and the settings, the tooling plan's unit 15); until it is installed the bring is the only lock" }
+        { "id": "hand-back", "trigger": "event", "when": "a builder's or a writer's work is built and tested",
+          "do": [
+            "the report is written as a file with its headed parts \"Decisions the brief did not make\", \"Not verified\", \"Looks wrong, not touched\" and \"Changelog\"",
+            ".\\tools\\hand-back.ps1 -Unit <unit> -Report <file>, as one background task",
+            "mend what it refuses and run it again, until its last line says hand-back: ok; a change after that makes the record stale"
+          ],
+          "runs": [
+            { "what": "the unit file is there, and every file changed since the unit's base is one of the unit's, a generated page or an entry of owed.json, quiet-keys.json, planted-faults.json or developer-documents.json; none is a file the guard's table keeps", "script": "tools/hand-back.ps1", "seconds": 0, "measured": "" },
+            { "what": "the quick checks", "script": "tools/pages.ps1", "seconds": 40, "measured": "" },
+            { "what": "every test line of tools\\touches.ps1 -Changed, the slow classes among them (NotesTests was met only at the commit in 18 failed runs of two days, 2026-12-21); a line that a passed run of test.ps1 on the same state and head covers is taken as given, and the commit on main runs it again", "script": "test.ps1", "seconds": 0, "measured": "" },
+            { "what": "each changed window script reads clean: steps the runner knows, a free number, no check inside a goal, titles once, do steps the inventory finds, the real Claude Code only in a live script, a wait before the key that answers a notice", "script": "tools/lint-scripts.ps1", "seconds": 60, "measured": "" },
+            { "what": "each changed script of tests\\scripts plays once, by its file, on the hidden desktop; one of tests\\nvda-scripts is named and not played", "script": "tools/run-scripts.ps1", "seconds": 0, "measured": "" },
+            { "what": "each changed notes file is within NotesTests' limit, and each new window script has a number no other of its folder has, here or on origin/main", "script": "tools/hand-back-record.ps1", "seconds": 2, "measured": "" },
+            { "what": "each new holder of a rule has its entry in planted-faults.json, its proof run (the fault itself is tried at the round's end, the step round-faults); the report has its parts; the worktree did not change under the checks; and the record %TEMP%\\axkit-work\\hand-back\\<worktree>.json is written", "script": "tools/hand-back.ps1", "seconds": 0, "measured": "" }
+          ],
+          "serves": [ "procedure", "assistant" ],
+          "check": [ "tools/hand-back.ps1: refuses, each failing check named", "tools/hooks/claude-hand-back.ps1: the SubagentStop hook keeps a builder from stopping before its record says ok; tools\\bring.ps1 refuses work whose record is not ok or not of its state now", "G17: no agent writes the record itself" ],
+          "who": [ "builder", "writer" ], "script": "tools/hand-back.ps1", "where": "this computer", "seconds": 0, "measured": "" }
       ]
     },
     {
@@ -62,11 +219,17 @@
       "title": "When a builder's work is brought to the checkout",
       "rule": "The coordinator reads the report whole, looks, then brings: tools\\bring.ps1 brings only a worktree whose hand-back record is ok and of its state now, into a clean checkout, the kept files left out; then the commit, as the moment work says.",
       "steps": [
-        { "id": "report-read", "what": "The builder's report read whole: each line of \"Looks wrong, not touched\" and each thing it left out made an item or dropped with its reason, what is owed a hearing in owed.json", "script": "", "where": "this computer", "seconds": 0, "measured": "", "holds": "rule 9; nothing a builder found is lost", "enforced": "by hand" },
-        { "id": "look", "what": "tools\\bring.ps1 <worktree> -Look: what would be brought and left out, whether the hand-back holds, each file this checkout changed since the work's base (marked where the work changes it too), and each file a worktree not yet brought changes as well", "script": "tools/bring.ps1", "where": "this computer", "seconds": 5, "measured": "", "holds": "two pieces of work on one file are seen before the second is brought", "enforced": "by hand; it changes nothing" },
-        { "id": "bring-gate", "what": "tools\\bring.ps1 <worktree> -Item <words>: refused (exit 2) while Test-HandBack is not ok, the condition named with the hand-back command that mends it, unless -NoHandBack '<why>' is given, the why kept in the record of brings; the kept files left out and named with their row; the notes' limit and the scripts' numbers judged again", "script": "tools/bring.ps1", "where": "this computer", "seconds": 10, "measured": "", "holds": "no work comes to main without a hand-back of the state brought; a kept file never comes with a builder's work", "enforced": "tools\\bring.ps1 refuses; BringScriptTests" },
-        { "id": "checkout-clean", "what": "The checkout is clean before a bring; one dirty only with the window passes a run recorded (docs/axKit/workflow-record.json) is freed by the one commit the bring names, then the bring is run again", "script": "tools/bring.ps1", "where": "this computer", "seconds": 0, "measured": "", "holds": "a bring never mixes with work not committed", "enforced": "tools\\bring.ps1 refuses a checkout with changes (exit 2) and names the commit that frees it" },
-        { "id": "touched", "what": "tools\\touches.ps1 -Changed over what was brought: the tests, window scripts, documents and items it owes, which the commit step then runs (the moment work)", "script": "tools/touches.ps1", "where": "this computer", "seconds": 30, "measured": "", "holds": "the commit runs what the brought work reaches", "enforced": "tools\\commit.ps1 refuses a test project touches names that -Test leaves out unsaid" }
+        { "id": "bring", "trigger": "event", "when": "a builder's report has arrived",
+          "do": [
+            "the report is read whole: each line of \"Looks wrong, not touched\" and each thing left out becomes an item or is dropped with its reason, and what is owed a hearing goes into owed.json",
+            ".\\tools\\bring.ps1 <worktree> -Look: what would be brought and left out, whether the hand-back holds, and each file changed here since the work's base or by a worktree not yet brought",
+            "a checkout dirty only with recorded window passes (docs/axKit/workflow-record.json) is freed by the one commit the bring names",
+            ".\\tools\\bring.ps1 <worktree> -Item <words>; -NoHandBack '<why>' alone passes work without its record, and the why is kept",
+            ".\\tools\\touches.ps1 -Changed: what the commit then owes"
+          ],
+          "serves": [ "git", "items", "procedure" ],
+          "check": [ "tools/bring.ps1: refuses (exit 2) a dirty checkout and work without a hand-back of the state brought, leaves the kept files out, and judges the notes' limit and the scripts' numbers again", "AxKit.Tests/BringScriptTests: the same refusals, tried", "unheld: the reading of the report, and the look before the bring" ],
+          "who": [ "coordinator" ], "script": "tools/bring.ps1", "where": "this computer", "seconds": 45, "measured": "" }
       ]
     },
     {
@@ -74,8 +237,22 @@
       "title": "At a round's end, once its work is brought",
       "rule": "The tests' strength is measured, not proved test by test at each hand-back (the maintainer's decision of 2026-12-28 through the broker: \"mutation testing at each round's end in place of the per-test proof at hand-back\"), and the planted faults the round wrote are tried here, not at each hand-back (his yes of 2026-12-29 through the broker).",
       "steps": [
-        { "id": "mutants", "what": "tools\\mutants.ps1 over each script the round changed: seeded mutants planted one at a time in a copy of the repository and the classes that run the script run on each; the survivors becoming tests in the next round", "script": "tools/mutants.ps1", "where": "this computer, a copy under %TEMP%", "seconds": 0, "measured": "", "holds": "the rule tests-real: a test that cannot fail is found by its survivors", "enforced": "by hand" },
-        { "id": "planted-faults", "what": "tools\\planted-faults.ps1 -Since <the commit the round's units stand on>: each entry of docs/axKit/planted-faults.json proved by a run that the round added or changed, or whose holder or fault's file it changed, planted in a copy of the repository and its holder seen to fail; an entry not proved becomes an item of the next round, as a surviving mutant does", "script": "tools/planted-faults.ps1", "where": "this computer, a copy under %TEMP%", "seconds": 0, "measured": "", "holds": "every check holds what it says: a new check that cannot fail is found at the round's end, not at the release", "enforced": "by hand" }
+        { "id": "mutants", "trigger": "event", "when": "a round's work is brought, and it changed a script",
+          "do": [
+            ".\\tools\\mutants.ps1, over each script the round changed: seeded mutants planted one at a time in a copy of the repository, the classes that run the script run on each",
+            ".\\tools\\item.ps1 new, for each survivor: it becomes a test in the next round"
+          ],
+          "serves": [ "tests-real", "procedure" ],
+          "check": [ "tools/wave.ps1: the next wave's start says that the last bring has no run after it", "unheld: that it is run over every script the round changed: one run is enough for the line, which refuses nothing" ],
+          "who": [ "coordinator" ], "script": "tools/mutants.ps1", "where": "this computer, a copy under %TEMP%", "seconds": 0, "measured": "" },
+        { "id": "round-faults", "trigger": "event", "when": "a round's work is brought",
+          "do": [
+            ".\\tools\\planted-faults.ps1 -Since <the commit the round's units stand on>: each entry of docs/axKit/planted-faults.json proved by a run that the round added or changed, or whose holder or fault's file it changed, planted in a copy of the repository and its holder seen to fail",
+            ".\\tools\\item.ps1 new, for each entry not proved: an item of the next round"
+          ],
+          "serves": [ "procedure" ],
+          "check": [ "tools/wave.ps1: the next wave's start says that the last bring has no run after it", "unheld: that it is run: the line refuses nothing" ],
+          "who": [ "coordinator" ], "script": "tools/planted-faults.ps1", "where": "this computer, a copy under %TEMP%", "seconds": 0, "measured": "" }
       ]
     },
     {
@@ -83,16 +260,34 @@
       "title": "At a push, once for a body of work",
       "rule": "Before anything leaves the computer: what GitHub would find too late or not at all. Then GitHub's build runs everything, and its result is read; a failed build is mended with the next commit.",
       "steps": [
-        { "id": "outside-check", "what": "No item from an outside report without the maintainer's signed approval", "script": "tools/outside-check.ps1", "where": "this computer", "seconds": 5, "measured": "", "holds": "rule 9, outside reports", "enforced": "the pre-push hook" },
-        { "id": "item-lines", "what": "Every commit of the push names its item", "script": "tools/push-check.ps1", "where": "this computer", "seconds": 1, "measured": "2026-12-16", "holds": "rule 9", "enforced": "the pre-push hook" },
-        { "id": "privacy-scan", "what": "No commit of the push, in its message or in a line it adds, holds an e-mail address, an account path, a token or a private key", "script": "tools/privacy-scan.ps1", "where": "this computer", "seconds": 4, "measured": "2026-12-16", "holds": "rule 6", "enforced": "the pre-push hook, through the push check" },
-        { "id": "quick-checks", "what": "Every generated page is current; the procedure and the map of the rules against the repository; the menu paths the documents name; the record of the outside programs; the scripts' rules; the packages against the lock files; the record of the planted faults against the map of the rules", "script": "tools/pages.ps1", "where": "this computer", "seconds": 40, "measured": "2026-12-20, while five builders compiled beside it; one script after the other it took three minutes and more under the same load", "holds": "the documents say what the code does", "enforced": "the pre-push hook, through the push check; GitHub's build" },
-        { "id": "packages", "what": "Every package MSBuild resolves is on the allowed list", "script": "tools/packages.ps1", "where": "this computer", "seconds": 6, "measured": "2026-12-16", "holds": "no third-party code (the stack)", "enforced": "the pre-push hook, through the push check" },
-        { "id": "trace", "what": "Every open item of 6.1 to 6.5 whole (Release, Stage, Order, Next step, Component, a spec id tools\\show.ps1 finds, a Done when line), no Order twice in a stage and no wait on a later stage, and every decided and not built sentence of the documents named by an open item: tools\\trace.ps1 -Check, the faults it names the worklist of the open items", "script": "tools/trace.ps1", "where": "this computer", "seconds": 0, "measured": "", "holds": "rule 9; the order of work is read from the list", "enforced": "by hand: it joins the quick checks (tools\\pages.ps1 -Check, and so the push check) only once the alignment pass leaves it clean on the real list, which it was not on 2026-12-26 (71 faults); GitHub's build, with no list beside it, passes it over" },
-        { "id": "sync", "what": "The copy of the assistant's memory is brought up to date; the line of health numbers of the commit is written (tools/health.ps1 -Write, with the seconds of the push check from the log of times, tools/times.ps1); the lists and the reports clone beside the repository are committed and pushed", "script": "tools/sync-repos.ps1", "where": "this computer", "seconds": 20, "measured": "", "holds": "rule 9", "enforced": "the pre-push hook" },
-        { "id": "github-build", "what": "The whole solution built, every test of every project with the slow set, the quick checks again, the Store package", "script": ".github/workflows/build.yml", "where": "GitHub", "seconds": 480, "measured": "2026-12-16", "holds": "every rule a test holds; main can be released", "enforced": "GitHub, at every push" },
-        { "id": "read-the-build", "what": "The build's result is read; a failure is mended with the next commit", "script": "tools/push-and-watch.ps1", "where": "this computer", "seconds": 0, "measured": "", "holds": "main can be released", "enforced": "by hand; session-start names a failed build; release.ps1 refuses it" },
-        { "id": "clear-point", "what": "The clear point is checked, so that the maintainer knows when he can clear the assistant's conversation without losing anything (his word of 2026-12-20; a long conversation is read again at every call): nothing runs, a builder included; everything is on main, pushed, and the build read; what he last heard or said is on its items and asks; the working notes say what comes next, in order; no question to him is open; and before Clear the conversation is asked for, and before any form that offers a rebuild, messageWaits is read in axkit_window_state of the conversation window, as docs/axKit/working-process.md section 9.1 says, so that a message of his that waits is handled first. When all hold, the report's last line is \"Clear point: you can clear the conversation now.\" and the assistant asks for axChatCloud's Clear the conversation through axkit_window_run: the window's own question in its control area is where he says yes or no, no form of the assistant's own is asked, and after his yes the clear runs at the end of the turn (axChatCloud's SPEC.md FR-2.13); in a window without that command he types /clear. When the conversation has grown long and one does not hold, the report says which. The word that a build is ready for him is never a clear point: the next one is when what he heard in that build is written down", "script": "", "where": "this computer", "seconds": 0, "measured": "", "holds": "rule 10; what a session costs", "enforced": "by hand" }
+        { "id": "push", "trigger": "event", "when": "a body of work is committed",
+          "do": [
+            ".\\tools\\push-and-watch.ps1, as one tracked background task; nothing is committed while it runs",
+            "its last line is read; a red build is mended with the next commit"
+          ],
+          "runs": [
+            { "what": "no item from an outside report without the maintainer's signed approval", "script": "tools/outside-check.ps1", "seconds": 5, "measured": "" },
+            { "what": "every commit of the push names its item", "script": "tools/push-check.ps1", "seconds": 1, "measured": "2026-12-16" },
+            { "what": "no commit of the push, in its message or in a line it adds, holds an e-mail address, an account path, a token or a private key", "script": "tools/privacy-scan.ps1", "seconds": 4, "measured": "2026-12-16" },
+            { "what": "the quick checks: every generated page current; the procedure, the map of the rules and the chain against the repository; the menu paths the documents name; the record of the outside programs; the scripts' rules; the packages against the lock files; the planted faults against the map of the rules", "script": "tools/pages.ps1", "seconds": 40, "measured": "2026-12-20, while five builders compiled beside it; one script after the other it took three minutes and more under the same load" },
+            { "what": "every package MSBuild resolves is on the allowed list", "script": "tools/packages.ps1", "seconds": 6, "measured": "2026-12-16" },
+            { "what": "the sync: the copy of the assistant's memory brought up to date; the line of health numbers of the commit written (tools\\health.ps1 -Write, with the seconds of the push check from tools\\times.ps1); the lists and the reports clone beside the repository committed and pushed", "script": "tools/sync-repos.ps1", "seconds": 20, "measured": "" },
+            { "what": "on GitHub: the whole solution built, every test of every project with the slow set, the quick checks again, the Store package", "script": ".github/workflows/build.yml", "seconds": 480, "measured": "2026-12-16" }
+          ],
+          "serves": [ "git", "items", "privacy", "documents", "stack" ],
+          "check": [ "tools/hooks/pre-push: runs the outside check, the push check and the sync, and refuses the push when a check fails", ".github/workflows/build.yml: every test at every push", "tools/session-start.ps1: names a failed build; release.ps1 refuses it" ],
+          "who": [ "coordinator" ], "script": "tools/push-and-watch.ps1", "where": "this computer and GitHub", "seconds": 0, "measured": "" },
+        { "id": "clear-point", "trigger": "event", "when": "the build of a push is read, or a session closes; and before a form that offers a rebuild",
+          "do": [
+            "check that all of these hold: nothing runs, a builder included; everything is on main, pushed, and the build read; what the maintainer last heard or said is on its items and asks; the working notes say what comes next, in order; no question to the maintainer is open",
+            "read messageWaits in axkit_window_state of the conversation window: a message that waits is handled first (docs/axKit/working-process.md section 9.1)",
+            ".\\tools\\usage.ps1: what the session used, said at the close",
+            "when all hold, the report's last line is \"Clear point: you can clear the conversation now.\", and axChatCloud's Clear the conversation is asked for through axkit_window_run: the window's own question is where the maintainer says yes or no, no form of the assistant's own is asked, and the clear runs at the end of the turn (axChatCloud's SPEC.md FR-2.13); in a window without that command the maintainer types /clear",
+            "when the conversation has grown long and one does not hold, the report says which; the word that a build is ready is never a clear point: the next one is when what was heard in that build is written down"
+          ],
+          "serves": [ "items" ],
+          "check": [ "unheld: each condition is the coordinator's own reading; tools\\usage.ps1 prints what can be read of them and gives no verdict" ],
+          "who": [ "coordinator" ], "script": "tools/usage.ps1", "where": "this computer", "seconds": 0, "measured": "" }
       ]
     },
     {
@@ -100,9 +295,16 @@
       "title": "When a stage of a layer closes",
       "rule": "A stage closes only when every item of it is closed or given another stage, its window passes are current and every commit of it at a security rule was read a second time; its gate item, tagged #gate, is closed only while that holds, and the stage is closed by the five steps of working-process.md section 9.",
       "steps": [
-        { "id": "gate", "what": "tools\\trace.ps1 -Gate <stage>: an item of the stage still open, tools\\window-passes.ps1 -Check failing for the apps whose windows changed after their last recorded pass, and a commit of the stage at a security rule or an outside call without its line \"Second reader:\", one line each", "script": "tools/trace.ps1", "where": "this computer", "seconds": 0, "measured": "", "holds": "rule 9; a stage is closed by what holds, never by a word", "enforced": "tools\\item.ps1 done, and a commit's \"Item done:\" through the commit-msg hook, refuse to close an item tagged #gate while it fails" },
-        { "id": "gate-item", "what": "The stage's gate item closed with tools\\item.ps1 done or a commit's \"Item done:\", its Done when printed above its outcome, each item it frees said with its kind tag", "script": "tools/item.ps1", "where": "this computer", "seconds": 2, "measured": "", "holds": "rule 9", "enforced": "tools\\item.ps1 and tools\\item-of-commit.ps1 (the commit-msg hook)" },
-        { "id": "five-steps", "what": "Inventory, consolidate, resolve, verify, close (working-process.md section 9): what the stage left open gathered from every place, each thing in its one place, resolved, the stage's checks passed, the state written where the next stage reads it", "script": "", "where": "this computer", "seconds": 0, "measured": "", "holds": "rule 9; the next stage starts from a closed one", "enforced": "by hand; the gate above holds the items, the passes and the second readers" }
+        { "id": "stage-close", "trigger": "event", "when": "the last item of a stage is closed",
+          "do": [
+            ".\\tools\\trace.ps1 -Check: every open item of 6.1 to 6.5 whole (Release, Stage, Order, Next step, Component, a spec id tools\\show.ps1 finds, a Done when line), no Order twice in a stage and no wait on a later stage, and every decided and not built sentence of the documents named by an open item; what it names is the worklist",
+            ".\\tools\\trace.ps1 -Gate <stage>: an item of the stage still open, window passes not current for the apps whose windows changed, and a commit of the stage at a security rule or an outside call without its line \"Second reader:\"",
+            "inventory, consolidate, resolve, verify, close (docs/axKit/working-process.md section 9): what the stage left open gathered from every place, each thing in its one place, resolved, the stage's checks passed, the state written where the next stage reads it",
+            ".\\tools\\item.ps1 done on the gate item, or a commit's \"Item done:\"; its Done when is printed above its outcome, and each item it frees is said with its kind tag"
+          ],
+          "serves": [ "items", "procedure" ],
+          "check": [ "tools/item.ps1: done refuses an item tagged #gate while the gate fails, and so does the commit-msg hook", "tools/trace.ps1: -Gate, one line a fault", "unheld: the five steps, and trace -Check, which joins the quick checks once it is clean on the real list (71 faults on 2026-12-26)" ],
+          "who": [ "coordinator" ], "script": "tools/trace.ps1", "where": "this computer", "seconds": 2, "measured": "" }
       ]
     },
     {
@@ -110,17 +312,82 @@
       "title": "Before and at a release, at the maintainer's word",
       "rule": "Everything that takes hours runs once, on the commit to be released.",
       "steps": [
-        { "id": "audit", "what": "One reading for security and privacy of everything changed since the last release; its repairs are one chain of commits, tested at its end", "script": "", "where": "this computer", "seconds": 0, "measured": "", "holds": "rules 6, 8 and 11", "enforced": "by hand; recorded with tools/release-steps.ps1, and release.ps1 refuses while it is not recorded or src changed after its record", "record": "before" },
-        { "id": "window-checks", "what": "The window scripts of all eighteen apps and of each folder of tests/scripts that is no app's (mcp), recorded", "script": "tools/window-passes.ps1", "where": "the hidden desktop, from a snapshot of the commit under %TEMP%\\axkit-scratch; the checkout free meanwhile, the record brought into it goal by goal", "seconds": 7200, "measured": "", "holds": "rule 1; what the user hears and presses", "enforced": "release.ps1 refuses while a window changed after its last recorded pass", "record": "" },
-        { "id": "nvda-pass", "what": "The same scripts with NVDA listening, with the user away from the keyboard, in parts that each end within the two hours a background task may run (three for the whole pass, 2026-12-21): nvda-pass.ps1 -List -Of 3 prints the parts before he steps away, then -Part 1 -Of 3, -Part 2 -Of 3 and -Part 3 -Of 3, one after the other; each part keeps its report in the work folder and ends on the line exit <code>; the pass plays the published Release (publish.ps1 -NoInstall -NoZip, which refuses an assembly with the Test build's marker) and leaves out, each by name with one line, the scripts of docs/axKit/test-build.json's testAlone, which start a window with a switch Release does not have", "script": "nvda-pass.ps1", "where": "the user's desktop", "seconds": 14400, "measured": "", "holds": "rule 1; what NVDA itself says", "enforced": "release.ps1 refuses while a window changed after its last pass with NVDA", "record": "" },
-        { "id": "open-work", "what": "Every place open work can stand is read and brought to the list or closed", "script": "tools/open-work.ps1", "where": "this computer", "seconds": 30, "measured": "", "holds": "rule 9", "enforced": "by hand; recorded with tools/release-steps.ps1, and release.ps1 refuses while it is not recorded or src changed after its record", "record": "before" },
-        { "id": "planted-faults", "what": "Every check that holds a rule is seen to fail: the fault of each entry of docs/axKit/planted-faults.json planted in a copy of the repository under %TEMP% and its check run there, the checkout never written; an entry not proved is mended (the check, never weakened, or the fault) or marked not yet with the reason", "script": "tools/planted-faults.ps1", "where": "this computer", "seconds": 2592, "measured": "2026-12-21, the first whole run: 114 faults planted and run of 255 entries, the rest not yet written; it grows with each fault written", "holds": "every check holds what it says (plan.md, phase 2, lock 3)", "enforced": "by hand; recorded with tools/release-steps.ps1, and release.ps1 refuses while it is not recorded or src changed after its record", "record": "before" },
-        { "id": "friction-review", "what": "The friction review at a phase's close: its script tools\\frictions.ps1 and its table left on 2026-12-29 with the contributor route, and a friction is an item of the priorities list in the turn it is found (rule 9). The step stays only while tests/AxKit.Tests/ReleaseStepsScriptTests records it by its id; recorded at a release with how: no review, the step left 2026-12-29", "script": "", "where": "this computer", "seconds": 0, "measured": "", "holds": "the procedure, until the step goes with its lines in ReleaseStepsScriptTests", "enforced": "by hand; recorded with tools/release-steps.ps1, and release.ps1 refuses while it is not recorded or src changed after its record", "record": "before" },
-        { "id": "reflection", "what": "A reflection told to the maintainer in a few lines: what the release cost, what the procedure should change, the list sorted by where each item truly stands, and one question to him, whether anything important should be done before the next release begins; his answer is written on the list, and the next release is planned only after it", "script": "", "where": "this computer", "seconds": 0, "measured": "", "holds": "rule 9; the plan of the release after (plan.md, the releases of 6)", "enforced": "by hand; recorded with tools/release-steps.ps1, and release.ps1 refuses while it is not recorded or src changed after its record", "record": "before" },
-        { "id": "new-app-check", "what": "The new-app script still makes an app that builds and passes the bundle's checks: a throwaway app added to a clean copy of the last commit, built and tested", "script": "tools/check-new-app.ps1", "where": "this computer, a worktree under %TEMP%", "seconds": 0, "measured": "", "holds": "rule 4; a new app has every place an app has, and the script that writes it keeps up with the window framework (before each release, not at a push: the maintainer, 2026-12-30)", "enforced": "by hand; recorded with tools/release-steps.ps1, and release.ps1 refuses while it is not recorded or src changed after its record", "record": "before" },
-        { "id": "release", "what": "The checks of the release, the version, the commit, the push, GitHub's build awaited, the tag", "script": "release.ps1", "where": "this computer and GitHub", "seconds": 900, "measured": "", "holds": "a release is what was tested", "enforced": "the script's own refusals; the guard asks the maintainer", "record": "" },
-        { "id": "sign", "what": "The release workflow's zip signed with the release key and published", "script": "tools/sign-release.ps1", "where": "this computer and GitHub", "seconds": 600, "measured": "", "holds": "installed copies take only a signed update", "enforced": "release.ps1 runs it", "record": "" },
-        { "id": "store", "what": "The Store package submitted in Partner Center", "script": "tools/store-submit.ps1", "where": "the maintainer's signed-in Edge window", "seconds": 600, "measured": "", "holds": "the Store's copies", "enforced": "by hand; recorded with tools/release-steps.ps1 after the tag, and session-start names it while it is not recorded", "record": "after" }
+        { "id": "audit", "trigger": "event", "when": "the maintainer's word for a release",
+          "do": [
+            "one reading for security and privacy of everything changed since the last release",
+            "its repairs are one chain of commits, tested at its end",
+            ".\\tools\\release-steps.ps1 -Done audit"
+          ],
+          "serves": [ "release-checklist", "privacy", "local-first", "ai-caution", "trust" ],
+          "check": [ "tools/release-steps.ps1: release.ps1 refuses while it is not recorded or src changed after its record", "unheld: that the reading was good" ],
+          "who": [ "coordinator", "reviewer" ], "script": "", "where": "this computer", "seconds": 0, "measured": "", "record": "before" },
+        { "id": "window-checks", "trigger": "event", "when": "the maintainer's word for a release",
+          "do": [
+            ".\\tools\\window-passes.ps1 -Run: the window scripts of every app and of each folder of tests/scripts that is no app's (mcp), recorded"
+          ],
+          "serves": [ "accessibility", "workflows" ],
+          "check": [ "tools/window-passes.ps1: release.ps1 refuses while a window changed after its last recorded pass" ],
+          "who": [ "coordinator" ], "script": "tools/window-passes.ps1", "where": "the hidden desktop, from a snapshot of the commit under %TEMP%\\axkit-scratch; the checkout free meanwhile, the record brought into it goal by goal", "seconds": 7200, "measured": "", "record": "" },
+        { "id": "nvda-pass", "trigger": "event", "when": "the maintainer's word for a release, while the maintainer is away from the keyboard",
+          "do": [
+            ".\\nvda-pass.ps1 -List -Of 3, before the maintainer steps away",
+            ".\\nvda-pass.ps1 -Part 1 -Of 3, then -Part 2 -Of 3 and -Part 3 -Of 3, one after the other (three since 2026-12-21): each ends within the two hours a background task may run, keeps its report in the work folder and ends on the line exit <code>; the pass plays the published Release (publish.ps1 -NoInstall -NoZip, which refuses an assembly with the Test build's marker) and names each script of docs/axKit/test-build.json's testAlone it leaves out, since it starts a window with a switch Release does not have",
+            ".\\tools\\owed.ps1: every hearing still owed is settled or knowingly carried; what only the maintainer's ear can judge is given as one list of ten at most"
+          ],
+          "serves": [ "accessibility" ],
+          "check": [ "nvda-pass.ps1: release.ps1 refuses while a window changed after its last pass with NVDA", "unheld: that the owed hearings are settled" ],
+          "who": [ "coordinator" ], "script": "nvda-pass.ps1", "where": "the user's desktop", "seconds": 14400, "measured": "", "record": "" },
+        { "id": "open-work", "trigger": "event", "when": "the maintainer's word for a release",
+          "do": [
+            ".\\tools\\open-work.ps1 -Release <version>: every place open work can stand is read and brought to the list or closed",
+            ".\\tools\\release-steps.ps1 -Done open-work"
+          ],
+          "serves": [ "items", "release-checklist" ],
+          "check": [ "tools/release-steps.ps1: release.ps1 refuses while it is not recorded or src changed after its record" ],
+          "who": [ "coordinator" ], "script": "tools/open-work.ps1", "where": "this computer", "seconds": 30, "measured": "", "record": "before" },
+        { "id": "planted-faults", "trigger": "event", "when": "the maintainer's word for a release",
+          "do": [
+            ".\\tools\\planted-faults.ps1: the fault of each entry of docs/axKit/planted-faults.json planted in a copy of the repository under %TEMP% and its check run there",
+            "an entry not proved is mended (the check, never weakened, or the fault) or marked not yet with the reason",
+            ".\\tools\\release-steps.ps1 -Done planted-faults"
+          ],
+          "serves": [ "procedure", "release-checklist" ],
+          "check": [ "tools/release-steps.ps1: release.ps1 refuses while it is not recorded or src changed after its record" ],
+          "who": [ "coordinator" ], "script": "tools/planted-faults.ps1", "where": "this computer", "seconds": 2592, "measured": "2026-12-21, the first whole run: 114 faults planted and run of 255 entries, the rest not yet written; it grows with each fault written", "record": "before" },
+        { "id": "reflection", "trigger": "event", "when": "the maintainer's word for a release",
+          "do": [
+            "told to the maintainer in a few lines: what the release cost, what the procedure should change, the list sorted by where each item truly stands, and one question, whether anything important should be done before the next release begins",
+            "the answer is written on the list, and the next release is planned only after it",
+            ".\\tools\\release-steps.ps1 -Done reflection"
+          ],
+          "serves": [ "items", "release-checklist" ],
+          "check": [ "tools/release-steps.ps1: release.ps1 refuses while it is not recorded or src changed after its record" ],
+          "who": [ "coordinator" ], "script": "", "where": "this computer", "seconds": 0, "measured": "", "record": "before" },
+        { "id": "new-app-check", "trigger": "event", "when": "the maintainer's word for a release; never at a push (the maintainer, 2026-12-30)",
+          "do": [
+            ".\\tools\\check-new-app.ps1: a throwaway app added to a clean copy of the last commit, built and tested, so that the script that writes a new app keeps up with the window framework",
+            ".\\tools\\release-steps.ps1 -Done new-app-check"
+          ],
+          "serves": [ "modularity", "release-checklist" ],
+          "check": [ "tools/check-new-app.ps1: fails when the app does not build or pass", "tools/release-steps.ps1: release.ps1 refuses while it is not recorded or src changed after its record" ],
+          "who": [ "coordinator" ], "script": "tools/check-new-app.ps1", "where": "this computer, a worktree under %TEMP%", "seconds": 0, "measured": "", "record": "before" },
+        { "id": "release", "trigger": "event", "when": "every step before it is recorded, and the maintainer's word stands",
+          "do": [
+            ".\\release.ps1 -Rehearse <version>",
+            ".\\release.ps1 <version>: the checks of the release, the version, the commit, the push, GitHub's build awaited, the tag",
+            "it runs .\\tools\\sign-release.ps1: the release workflow's zip signed with the release key and published"
+          ],
+          "serves": [ "release", "trust" ],
+          "check": [ "release.ps1: its own refusals", "tools/sign-release.ps1: publishes only what the release key signed", "G7: asks the maintainer", "unheld: the rehearsal" ],
+          "who": [ "coordinator" ], "script": "release.ps1", "where": "this computer and GitHub", "seconds": 1500, "measured": "", "record": "" },
+        { "id": "store", "trigger": "event", "when": "the tag of a release is made",
+          "do": [
+            ".\\tools\\store-submit.ps1: the Store package submitted in Partner Center, in the maintainer's signed-in window, at the maintainer's go (D-5)",
+            ".\\tools\\release-steps.ps1 -Done store"
+          ],
+          "serves": [ "release-checklist" ],
+          "check": [ "tools/release-steps.ps1: -Summary names it at every session's start while it is not recorded" ],
+          "who": [ "coordinator" ], "script": "tools/store-submit.ps1", "where": "the maintainer's signed-in Edge window", "seconds": 600, "measured": "", "record": "after" }
       ]
     }
   ],
@@ -132,6 +399,7 @@
     { "what": "The window checks of all apps and the pass with NVDA at the end of every stage", "cost": "about 6 hours a stage, 4 of them with the user away", "why": "release.ps1 demands both on the commit released; between releases the scripts of the apps that use a changed piece say what a stage needs to know", "when": "2026-12-16" },
     { "what": "Six test classes in every run on this computer (the slow set)", "cost": "1,462 of 2,281 summed seconds of the tests", "why": "they start programs and scripts hundreds of times and test what changes rarely; GitHub runs them at every push, and -All here after a change to what they test", "when": "2026-12-16" },
     { "what": "The per-change test proofs at every hand-back: each test method a work added or changed with its planted fault in a table of proofs, tried in a copy, and each class it extended with its counterexample", "cost": "about a third of the hand-back's time, and its largest cause of refusal (the hand-back refused 35 percent of its calls)", "why": "the maintainer's decision of 2026-12-28: mutation testing at each round's end in its place (the moment round-end)", "when": "2026-12-28" },
-    { "what": "The planted fault of each entry a unit added or changed, and for a unit of class trust of each entry over its files, tried at every hand-back (tools\\planted-faults.ps1 -Try)", "cost": "14 percent of the hand-back's time before the prune round of 2026-12-29 and 28 of 60 minutes of one unit's second try (the inventory of 2026-12-29); 2 minutes 35 seconds of 14 minutes 14 seconds for one entry that builds, measured 2026-12-29", "why": "the maintainer's yes of 2026-12-29 through the broker: the round's end tries the round's entries (the moment round-end, the step planted-faults), the release every entry", "when": "2026-12-29" }
+    { "what": "The planted fault of each entry a unit added or changed, and for a unit of class trust of each entry over its files, tried at every hand-back (tools\\planted-faults.ps1 -Try)", "cost": "14 percent of the hand-back's time before the prune round of 2026-12-29 and 28 of 60 minutes of one unit's second try (the inventory of 2026-12-29); 2 minutes 35 seconds of 14 minutes 14 seconds for one entry that builds, measured 2026-12-29", "why": "the maintainer's yes of 2026-12-29 through the broker: the round's end tries the round's entries (the moment round-end, the step planted-faults), the release every entry", "when": "2026-12-29" },
+    { "what": "The friction review at a phase's close, a step of the moment release (its script tools\\frictions.ps1 and its table had gone on 2026-12-29)", "cost": "a step recorded by hand at each release with the words no review", "why": "it served no rule: a friction is an item of the priorities list in the turn it is found (the step item); it had stayed only while a test recorded it by its id", "when": "2027-01-01" }
   ]
 }

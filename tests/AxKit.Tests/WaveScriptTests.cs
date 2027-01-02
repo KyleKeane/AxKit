@@ -400,6 +400,28 @@ public sealed class WaveScriptTests
     }
 
     [Fact]
+    public void A_round_that_ended_without_its_mutants_or_its_planted_faults_is_said_and_holds_no_wave()
+    {
+        using var folder = new TempFolder("wave-script");
+        var (repository, commit) = Make(folder);
+        folder.File("briefs/brief-ok.md", Brief("u-ok", "tools/x.ps1 (new)"));
+        var slots = new[] { $"AxKit.WaveTest.{Guid.NewGuid():N}.1" };
+
+        var never = Start(folder, repository, slots, "ok");
+        Brought(repository, commit, ("agent-a", commit));
+        File.WriteAllText(Path.Combine(repository, ".git", "axkit-round-mutants"), string.Empty);
+        File.WriteAllText(Path.Combine(repository, ".git", "axkit-round-round-faults"), string.Empty);
+        File.SetLastWriteTime(Path.Combine(repository, ".git", "axkit-round-round-faults"), DateTime.Now.AddHours(-2));
+        var ended = Start(folder, repository, slots, "ok");
+
+        Assert.DoesNotContain("round:", never.Printed, StringComparison.Ordinal);
+        Assert.True(ended.ExitCode == 0, ended.Printed + ended.Error);
+        Assert.Contains("round: no run of the step round-faults since the last bring, agent-a (the last was ", ended.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("the step mutants", ended.Printed, StringComparison.Ordinal);
+        Assert.Equal("wave: ok, 1 brief(s) may start.", LastLine(ended));
+    }
+
+    [Fact]
     public void A_call_without_briefs_or_with_briefs_and_status_is_a_usage_error_and_takes_no_check_switch()
     {
         using var folder = new TempFolder("wave-script");

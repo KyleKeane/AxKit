@@ -1,5 +1,5 @@
 {
-  "about": "The security record (docs/axKit/road-to-6.1.md stage 2 point 3): one entry for each security rule axKit holds today, with why it is there, what it costs the user, whether it may be turned back, and what fails when it is broken. It is the finer level under the broad rules of docs/axKit/rules.json: each entry names the rule it is part of in under. Ids are SR-1, SR-2, ... in the file's order; they were numbered afresh once, on 2026-12-17, when the second reading split and added rules; from then on an id is never reused and never renumbered, and a rule that goes keeps its id out of use: retired lists each such id with the reason it went, and the ids of rules count past them. Every place in src that holds a rule carries a comment on the line above it, // Security rule SR-n: <the rule's first words>., so that whoever changes that line learns what it is for; places lists the files that carry them, with the count where a file has more than one; a rule held only outside src has no places and names its file in where. heldBy names the tests and window scripts that fail when the rule is broken, and nothing that only stands near it; a rule held by nothing has an empty heldBy and is named in SecurityRecordTests' NoTestYet; heldNote says when the holders run only outside a plain test.ps1; checkSees, where it is there, says that the check sees only some shapes of what the rule guards, which it sees and which it cannot. tests/AxKit.Tests/SecurityRecordTests holds the file to the code both ways, and tools/security.ps1 writes docs/axKit/security.md from it. A change to a line under a Security rule comment is of the full class of second looks (docs/axKit/working-process.md).",
+  "about": "The security record (docs/axKit/road-to-6.1.md stage 2 point 3): one entry for each security rule axKit holds today, with why it is there, what it costs the user, whether it may be turned back, and what fails when it is broken. It is the finer level under the broad rules of docs/axKit/rules.json: each entry names the rule it is part of in under, and in decisions the rows of spec/decisions.json it comes from, or \"none: <why>\" (tools/chain.ps1 holds the ids). Ids are SR-1, SR-2, ... in the file's order; they were numbered afresh once, on 2026-12-17, when the second reading split and added rules; from then on an id is never reused and never renumbered, and a rule that goes keeps its id out of use: retired lists each such id with the reason it went, and the ids of rules count past them. Every place in src that holds a rule carries a comment on the line above it, // Security rule SR-n: <the rule's first words>., so that whoever changes that line learns what it is for; places lists the files that carry them, with the count where a file has more than one; a rule held only outside src has no places and names its file in where. heldBy names the tests and window scripts that fail when the rule is broken, and nothing that only stands near it; a rule held by nothing has an empty heldBy and is named in SecurityRecordTests' NoTestYet; heldNote says when the holders run only outside a plain test.ps1; checkSees, where it is there, says that the check sees only some shapes of what the rule guards, which it sees and which it cannot. tests/AxKit.Tests/SecurityRecordTests holds the file to the code both ways, and tools/security.ps1 writes docs/axKit/security.md from it. A change to a line under a Security rule comment is of the full class of second looks (docs/axKit/working-process.md).",
   "retired": [
     { "id": "SR-55", "why": "axGIT's rule that no hook of a repository runs; it went with axGIT, which left the bundle at the maintainer's word of 2026-12-17 (docs/axKit/plan.md, \"Still to come\"). The rule as it was is at commit 89dd6d88." },
     { "id": "SR-56", "why": "axGIT's allow-list of a repository's git settings; it went with axGIT, which left the bundle at the maintainer's word of 2026-12-17 (docs/axKit/plan.md, \"Still to come\"). The rule as it was is at commit 89dd6d88." },
@@ -10,6 +10,7 @@
     {
       "id": "SR-1",
       "under": "tools-door",
+      "decisions": [ "D-227" ],
       "rule": "Every app's door to axKit Tools is closed until the user opens it: an app with no entry in the switches' file, an entry that does not read, a file that does not read or names a member twice (an app in two spellings among them), and control without read all count as closed, and no start or switch writes such a file; an entry that is no standard app's (a verb no app has, a verb an app had before, a sensitive app's) is taken out of a file that reads by the first start that meets one and can write the file, so that one a start has met does not wait there for an app added later.",
       "why": "A program running as the user (an AI assistant among them) finds axKit's windows through axKit Tools. Were a door open by default, or opened by a half-written file, such a program could read what any window shows the moment axKit is installed, without the user ever deciding it. The switches are the permission (docs/axKit/mcp.md MC-6.4, the maintainer's decision of 2026-12-02; per app since 2026-12-03): the maintainer, 2026-12-02: \"the whole point is to let users automate things as they wish, but with informed consent\".",
       "cost": "An assistant can read or control nothing of axKit until the user turns the app's switch on in that app's axKit menu (axKit Tools can read, axKit Tools can control), or for all apps at once in the axKit menu.",
@@ -20,6 +21,7 @@
     {
       "id": "SR-2",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "Every window's title says what axKit Tools may do there: none, read, or read and control.",
       "why": "The user cannot see a switch in another window or a file; a door left open from yesterday would let a program read a window the user believes private. The title is read by NVDA at every switch of windows, so the state is heard without asking. The maintainer's decision of 2026-12-02, \"the title always says its state\" (docs/axKit/SPEC.md AX-9.6).",
       "cost": "The title of every window is a few words longer.",
@@ -30,6 +32,7 @@
     {
       "id": "SR-3",
       "under": "tools-door",
+      "decisions": "none: D-765 closes such an app to every program for good, which this rule does not say yet",
       "rule": "A sensitive app (axPass, axClipboard, axChatLocal) is opened to axKit Tools only by the user's answer in its own window, held in that window's memory until it closes; no settings file, start option, variable or tool opens it.",
       "why": "These windows show what a program cannot read from the user's files: passwords unlocked by a typed secret, the clipboard's history, a private conversation. Were their door in a file, a program running as the user could write the file and read them. The maintainer's decision of 2026-12-02 (docs/axKit/road-to-6.md section 4, point 8): a sensitive app's door is never opened by a settings file, so that no file a program wrote can open it, and the consent is given each time.",
       "cost": "The user opens a sensitive window to an assistant each time, with Session, Open this window to axKit Tools, and it is closed again when the window closes; the axKit menu's actions for all apps never include these three.",
@@ -40,6 +43,7 @@
     {
       "id": "SR-4",
       "under": "tools-door",
+      "decisions": [ "D-729" ],
       "rule": "A sensitive window's open door closes when Windows locks, the user switches away or signs out, a remote session ends or the computer goes to sleep, when the window hides, and in axPass when the database locks or another one is opened.",
       "why": "A door opened for one task should not stay open while the user is away: an assistant left running could read passwords or the clipboard's history while the computer is locked or another account is in front, and a door opened for one database is no yes to the next (docs/axKit/mcp.md MC-4.6; docs/axPass/SPEC.md PW-4.6).",
       "cost": "After a lock, a switch of account, a sleep or a hide, the user opens the window to axKit Tools again.",
@@ -50,6 +54,7 @@
     {
       "id": "SR-5",
       "under": "tools-door",
+      "decisions": [ "D-765" ],
       "rule": "axkit_open never opens a sensitive app, a menu item that opens one is never offered to axKit Tools, and no run through the tools, allowed or not, starts one or hands a file of one to the program Windows has for it.",
       "why": "Opening axPass or axClipboard is the first step to reading them; a program allowed to start them could put a sensitive window in front of the user at a moment of its choosing and ask him to unlock it (docs/axKit/mcp.md MC-4.6). The user's yes to a window command is no yes to that: the question names a command and a file, not that a password window opens. Found on 2026-12-17 by the second reading of this record: axFile's Enter on a .kdbx, in a run the user allowed, gave the file to Windows, which may have axKit for it, and axPass started past every other check; the door of a sensitive app's file (ToolDoor.SensitiveFileCheck) and the door of an app's start (ToolDoor.AppStart) refuse it in every run since.",
       "cost": "An assistant cannot start axPass, axClipboard or axChatLocal, nor open a password database with whatever program Windows has for it, even after the user's yes to the command; the user opens them himself.",
@@ -60,6 +65,7 @@
     {
       "id": "SR-6",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "A program that comes through axKit Tools opens an app that runs a program, or any app on a path, only after the user's yes in a window, with the full path shown.",
       "why": "An access layer starts an outside program (Claude Code, a shell, KeePassXC's tool), and an app on a path reads or runs what is there. A program allowed to open them unasked could start a shell in a folder of its choosing or open a file that runs (docs/axKit/mcp.md MC-6.5a).",
       "cost": "When an assistant asks to open axTerminal or any app on a folder or file, the user answers a question first.",
@@ -70,6 +76,7 @@
     {
       "id": "SR-7",
       "under": "tools-door",
+      "decisions": [ "D-230" ],
       "rule": "A program that comes through axKit Tools runs without a question only what views the window, hides or locks it, and what Ctrl+Z undoes inside it; a command marked act or open asks the user first.",
       "why": "A command run for a program is the user's command run by someone else. The lock-down of 2026-12-03 (docs/axKit/mcp.md MC-7.0): what runs unasked must be something the user can see and take back, so that an assistant's mistake costs nothing. The commands that run unasked are a closed list, docs/axKit/unasked-commands.json, each judged a view, an undo or harmless. The gate and the doors after it (SR-16 to SR-20) are two layers on purpose: the gate judges a command by its mark, and the doors refuse a write, a program, the network, the clipboard or a sent text underneath, so that a command marked wrong is still held.",
       "cost": "An assistant that saves a file, starts a program, opens a file or clears a transcript waits for the user's yes each time.",
@@ -80,6 +87,7 @@
     {
       "id": "SR-8",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "The question before a program's command runs shows exactly what it would send, and nothing is sent when that changed before the user's yes.",
       "why": "A question that names only the command (\"Send message\") would let an assistant change the text between the question and the yes, so that the user approves one text and another goes (docs/axKit/mcp.md MC-7.3a, the second round of the lock-down).",
       "cost": "When the field changes while the question waits, the run is refused and the assistant must ask again.",
@@ -90,6 +98,7 @@
     {
       "id": "SR-9",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "A command a program asked to run is refused at the user's yes when the window's selection is no longer the one the question named.",
       "why": "The question names what the command would act on; were the selection moved between the question and the yes, the user's yes would delete or send something he was not asked about (docs/axKit/mcp.md MC-7.3).",
       "cost": "When the user moves the selection while the question waits, the run is refused and the assistant must ask again.",
@@ -100,6 +109,7 @@
     {
       "id": "SR-10",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "No program runs the command palette, the Options, Window and axKit menus whole, a check item or an item withheld where it is made; the Session, Actions, Navigation, Context and Help menus and an access layer's menu of its program are offered, less what is withheld.",
       "why": "The palette reaches every command, Options and the check items hold the settings, the Window menu starts and closes windows, and the axKit menu holds the doors: a program allowed them could open its own door wider or change how a window behaves for the user.",
       "cost": "An assistant cannot change an option or open the palette; the user does that himself.",
@@ -110,6 +120,7 @@
     {
       "id": "SR-11",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "A command that a program's run sets off inside the window is held at the same gate as the program's own command.",
       "why": "A command allowed to run unasked can open a menu or a list whose next item is an act: without the gate, the second command would run on the strength of the first (docs/axKit/mcp.md MC-7).",
       "cost": "None the user meets.",
@@ -120,6 +131,7 @@
     {
       "id": "SR-12",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "No command runs for a program while the window shows a notice or a question, or within three seconds of the user's own input in the window in front.",
       "why": "A command run while the user types or answers could take his keys: an Enter meant for his own question would answer the program's, or text would land in the middle of his message (docs/axKit/mcp.md MC-7.8).",
       "cost": "An assistant's run waits while the user works in the window, and is refused while a question is open.",
@@ -130,6 +142,7 @@
     {
       "id": "SR-13",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "After the user says no to a program's command, to its request to open an app or to a report it drafted, that window puts none of these before the user for a minute.",
       "why": "A program that asks again and again wears the user down until a yes slips out; one no buys a minute of quiet, whichever of the three questions it answered, and axChatCloud drops the requests that wait in line (docs/axKit/mcp.md MC-7.3).",
       "cost": "An assistant that was refused waits a minute before it may ask in that window again; its requests that waited in line in axChatCloud are dropped and must be asked again.",
@@ -140,6 +153,7 @@
     {
       "id": "SR-14",
       "under": "tools-door",
+      "decisions": [ "D-665" ],
       "rule": "Every command run through axKit Tools is said in the window with who ran it.",
       "why": "The user must hear what a program does in his windows as it happens, and know it was not his own key: \"Claude ran Word wrap\" (docs/axKit/mcp.md MC-7.5).",
       "cost": "A few words are said at every run.",
@@ -150,6 +164,7 @@
     {
       "id": "SR-15",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "A change run through axKit Tools in a window that is not in front is said in the axKit window in front, or not done.",
       "why": "NVDA does not speak a window behind; a change made there unheard would be a change the user never learns of (docs/axKit/mcp.md MC-7.5a).",
       "cost": "A change in a window behind another program's window is refused until an axKit window is in front.",
@@ -160,6 +175,7 @@
     {
       "id": "SR-16",
       "under": "tools-door",
+      "decisions": [ "D-230" ],
       "rule": "No file is written in a run through axKit Tools the user was not asked about, but the closed list of writes ToolDoor names with their reasons.",
       "why": "A write is the commonest way to change what a program later runs or what the user later trusts; the lock-down of 2026-12-03 (docs/axKit/mcp.md MC-7.0) let pass only an item's edit Ctrl+Z undoes, the logs and a window's place.",
       "cost": "An assistant's save, export or new file waits for the user's yes.",
@@ -170,6 +186,7 @@
     {
       "id": "SR-17",
       "under": "tools-door",
+      "decisions": [ "D-230" ],
       "rule": "No program is started in a run through axKit Tools the user was not asked about.",
       "why": "A program started through axKit runs with all the user's rights; one an assistant started unasked would be an outside program doing what the assistant's own permission checks refused (docs/axKit/mcp.md MC-7.0).",
       "cost": "An assistant's command that starts a program asks the user first.",
@@ -181,6 +198,7 @@
     {
       "id": "SR-18",
       "under": "tools-door",
+      "decisions": [ "D-230" ],
       "rule": "Nothing reaches the network in a run through axKit Tools the user was not asked about.",
       "why": "A request carries what it is given out of the computer; an assistant that could make axKit send a report or download unasked could move the user's data or fetch what it likes (docs/axKit/mcp.md MC-7.0).",
       "cost": "An assistant's command that reaches the network asks the user first.",
@@ -192,6 +210,7 @@
     {
       "id": "SR-19",
       "under": "tools-door",
+      "decisions": [ "D-230" ],
       "rule": "The clipboard is neither read nor changed in a run through axKit Tools the user was not asked about.",
       "why": "The clipboard often holds what the user copied from elsewhere, a password included; and what a program puts there is pasted by the user's next Ctrl+V into any program (docs/axKit/mcp.md MC-7.0).",
       "cost": "An assistant's copy or paste asks the user first.",
@@ -202,6 +221,7 @@
     {
       "id": "SR-20",
       "under": "tools-door",
+      "decisions": [ "D-230" ],
       "rule": "No text or key is sent to a program in a run through axKit Tools the user was not asked about: a shell, Claude Code, an MCP server or another window.",
       "why": "Text sent to a shell or to Claude Code is a command; an assistant that could type there unasked would run what it likes as the user (docs/axKit/mcp.md MC-7.0).",
       "cost": "An assistant's send asks the user first, with the text shown.",
@@ -213,6 +233,7 @@
     {
       "id": "SR-21",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "No setting is changed through axKit Tools, asked or not, but a window's place on the screen and the top folder, with its recent top folders, of an axList window that axkit_open started on a folder or an item's file after the user's yes; and no recent list, last place or Recently closed remembers a place the user's own hands did not name: the place a window a run started was started on, the place such a start hands over to an open window, a console window's folder set inside a run.",
       "why": "Settings decide what axKit later runs and what it lets through (a shell's command line, a door's switch); a yes to a command is not a yes to change them. Settings are the user's alone (docs/axKit/mcp.md MC-7.0). axList started on a folder makes it its top folder, which the user's yes to that open named (MC-D12). A recent list, a last place and Recently closed are what the user later picks from as his own: a place a program named there would stand among his as if he had chosen it. A start an AI assistant's tool causes (the app axkit_open starts, the broker) makes the one write every start makes of the file of the switches, which only takes out entries no door is read from, always toward closed, and never writes a file that names a member twice, which reads as every door closed (MC-6.1).",
       "cost": "An assistant cannot change any option, even with the user's yes to the command; the user changes it himself.",
@@ -223,6 +244,7 @@
     {
       "id": "SR-22",
       "under": "tools-door",
+      "decisions": [ "D-668" ],
       "rule": "What Claude Code asks the user in axChatCloud (a permission request, a plan, a question) is never answered through axKit Tools; in axTerminal a run is held back only while the row the cursor is on looks like a program's question, a guess.",
       "why": "Claude Code's question is the user's consent to what Claude does; an assistant answering it through axKit would grant itself the permission its own checks asked for. axTerminal cannot know a program's question for certain, so after the user's yes to a tool's send, that send can answer a question the guess missed (docs/axKit/mcp.md MC-7.0). In axTerminal the question for an empty line says that Enter alone runs or answers whatever the program's line holds now (McpRun.EmptyLine, judged as the send judges it, ShellTexts.FieldSends); where an empty field sends nothing, the question says so (McpRun.SentOrNothing).",
       "cost": "The user answers every question of Claude Code's himself, in the window.",
@@ -233,6 +255,7 @@
     {
       "id": "SR-23",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "A path a program gives is judged where it opens, in every run through axKit Tools, and a command that takes a path is a closed list.",
       "why": "Every open of a file is a chance to reach a place no tool may (SR-24 to SR-27); judged only at the start, a path could be swapped for a link before it opens (docs/axKit/mcp.md MC-7.0).",
       "cost": "None the user meets, beyond the questions of SR-6.",
@@ -243,6 +266,7 @@
     {
       "id": "SR-24",
       "under": "tools-door",
+      "decisions": [ "D-670" ],
       "rule": "axKit's own folders (its settings, its consent file, its logs) are never reached through axKit Tools, however the path is spelt or linked; axKit's own writes there go on, and docs/axKit/mcp.md MC-7.0a names what is left.",
       "why": "The switches' file is the permission and the consent file holds every yes: a program that could write them through axKit would open its own door and agree for the user (docs/axKit/mcp.md MC-7.0). axKit itself still writes its logs, a window's place and, in an allowed run, the files it makes for itself (ToolDoor's list).",
       "cost": "An assistant cannot open axKit's settings or logs; the user opens them himself.",
@@ -253,6 +277,7 @@
     {
       "id": "SR-25",
       "under": "tools-door",
+      "decisions": "none: D-692 makes them ordinary files under the permissions in release 6, which this rule does not say yet",
       "rule": "The files Claude Code obeys (a .claude folder, .mcp.json, .claude.json, a CLAUDE.md or CLAUDE.local.md anywhere) are never reached through axKit Tools.",
       "why": "These files tell Claude Code which programs to start and what to do; an assistant that could write them through axKit would give itself standing instructions and tools the user never approved.",
       "cost": "An assistant cannot open or change Claude Code's settings, memory or rule files through axKit; the user edits them himself.",
@@ -263,6 +288,7 @@
     {
       "id": "SR-26",
       "under": "tools-door",
+      "decisions": "none: D-692 makes them ordinary files under the permissions in release 6, which this rule does not say yet",
       "rule": "Git's settings and history (a .git folder, .gitconfig, .gitmodules, a .config\\git folder) are never reached through axKit Tools.",
       "why": "Git's settings name programs git runs and addresses it fetches from; a program that could write them through axKit would have git run its program at the user's next commit.",
       "cost": "An assistant cannot open or change git's files through axKit.",
@@ -273,6 +299,7 @@
     {
       "id": "SR-27",
       "under": "tools-door",
+      "decisions": [ "D-670" ],
       "rule": "A network path, a device path, a file's hidden stream, a file with a second name and a place whose true path Windows does not give are never reached through axKit Tools.",
       "why": "Each is a way to reach a refused place under another name, or to reach another computer (where opening a share can hand over the user's sign-in hash); when the place cannot be judged, it is refused: fail closed.",
       "cost": "An assistant cannot open a file on a share or by an unusual spelling; the user opens it himself.",
@@ -283,6 +310,7 @@
     {
       "id": "SR-28",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "A window that holds a file or folder in axKit's own folders answers no request through axKit Tools, and its title says none; docs/axKit/mcp.md MC-7.0a names what is left.",
       "why": "The user may open his settings file or the saved reports in an editor; a program allowed to read that window would read what SR-24 keeps from it (docs/axKit/mcp.md MC-7.0a). What is left, there: a place reached through a link keeps the title's switches until the next request, a share or hard-link spelling serves the tools, and a request judged just before the window came there can hand over what was said in that moment.",
       "cost": "While such a file is open, the assistant cannot read that window.",
@@ -293,6 +321,7 @@
     {
       "id": "SR-29",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "A window started by a run through axKit Tools judges the paths it was started on again before it opens anything, passes that mark to nothing it starts, keeps it for its own life (ToolDoor.StartedForTool) and carries it in every hand-over of a place it sends (HandOver.ForTool: play, add, open).",
       "why": "Between the run's judgement and the new window's start, a folder can be swapped for a link to a refused place; the second judgement catches it (docs/axKit/mcp.md MC-7.0a). The window keeps the mark and hands it on with a place, so that the window that takes the place knows the user's own hands did not name it (SR-21).",
       "cost": "None the user meets.",
@@ -303,6 +332,7 @@
     {
       "id": "SR-30",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "Every pipe of axKit's is open to this Windows account alone, never the network, and a client connects only to a pipe this account owns that is not below Medium integrity, at the Identification level.",
       "why": "A pipe's name is free for anyone to make: another account, or a sandboxed program of this one, could make a pipe of a window's name first and stand in for the window. The access list, the owner check and the integrity check keep them out; at the Identification level the server may learn who connected and may not act as them (docs/axKit/threat-model.md, axKit Tools).",
       "cost": "An assistant that runs sandboxed (at Low integrity or in an AppContainer) or under another Windows account cannot use axKit Tools.",
@@ -313,6 +343,7 @@
     {
       "id": "SR-31",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "A request on an axKit pipe is at most 64 KB, and a client that sends no line in time is let go.",
       "why": "A line with no end, or a client that connects and sends nothing, would fill a window's memory or hold its one instance of the pipe so that no other client is served.",
       "cost": "None the user meets.",
@@ -323,6 +354,7 @@
     {
       "id": "SR-32",
       "under": "tools-door",
+      "decisions": [ "D-230" ],
       "rule": "The log of axKit Tools writes a line for every call, before the answer goes, with the arguments as a hash and a sensitive window's results by their kind alone.",
       "why": "The user needs to see afterwards what a program asked of axKit; but the arguments can hold what the program read, and a sensitive window's words are private, so the log keeps a fingerprint of the arguments and no words of a sensitive window (docs/axKit/mcp.md MC-6.6).",
       "cost": "The log does not show what text a program sent, only that it sent something and what came of it.",
@@ -333,6 +365,7 @@
     {
       "id": "SR-33",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "No client's name or other text in the log of axKit Tools can break its line: each is one line of at most 200 characters.",
       "why": "A client chooses its own name; with a line break in it, it could write a line of its own into the log and make the user believe a call happened that did not.",
       "cost": "None the user meets.",
@@ -343,6 +376,7 @@
     {
       "id": "SR-34",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "What a window said while its door was closed is never handed to a program later: only what was said since the switch last changed, or since a sensitive window's door opened.",
       "why": "A window keeps what it said for a program to read; without the bound, a program let in later would read what was said while the user believed the door closed.",
       "cost": "An assistant let in reads only what the window said from that moment on.",
@@ -353,6 +387,7 @@
     {
       "id": "SR-35",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "The automation channel of a test run answers only a client that proves the run's secret first, and only the run's own windows are given the secret.",
       "why": "The automation channel can press any key in a window; open to any program of the account, it would be a second door around axKit Tools with none of its rules (docs/axKit/automation.md).",
       "cost": "None the user meets: the channel exists only in a run, a test's or one of axWorkflow's, for which it ships.",
@@ -363,6 +398,7 @@
     {
       "id": "SR-36",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "axKit Tools' typed tools over axList's lists add an item only while axList's control is on, never change or delete one, and never reach a list in axKit's own folders.",
       "why": "An added item is seen and taken back with Ctrl+Z; a change or a delete through a typed tool would bypass the window's own commands and their questions (docs/axKit/mcp.md MC-8).",
       "cost": "An assistant cannot change or delete a task through the typed tools; it asks the user or runs a window command, which asks.",
@@ -373,6 +409,7 @@
     {
       "id": "SR-37",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "A hotkey window is on top of other programs only while its door to axKit Tools is closed.",
       "why": "A window on top shows in every picture of the program under it; with its door open, a picture an assistant takes of another program (AI help's) would hold the hotkey window too (docs/axKit/mcp.md MC-4.6).",
       "cost": "While its door is open, a hotkey window can be covered by the program the user goes to.",
@@ -383,6 +420,7 @@
     {
       "id": "SR-38",
       "under": "answers",
+      "decisions": "none: D-495 says that no key is held back for a time, which this rule does not say yet",
       "rule": "A question or notice that appears by itself is answered only by a key pressed for it after it was there: its answering keys are held for a moment, and a hold is never shortened.",
       "why": "An Enter meant for the message being typed, or a doubled Enter on the question before, would otherwise answer a new question the user has not heard, approving a file or a command unheard (docs/axKit/SPEC.md AX-6.4).",
       "cost": "A question that arrives by itself ignores keys for about a second.",
@@ -393,6 +431,7 @@
     {
       "id": "SR-39",
       "under": "answers",
+      "decisions": "none: no decision found",
       "rule": "The question that lets a program's command run is answered only by choosing an answer with Enter or Space: no answer has a letter, and no typed character answers it.",
       "why": "A letter on Yes would be pressed by a word typed in a hurry, Alt+Y included; the user's yes must be a choice he made with the answer in hand (docs/axKit/mcp.md MC-7.3).",
       "cost": "The user moves to the answer and presses Enter; there is no shortcut letter.",
@@ -403,6 +442,7 @@
     {
       "id": "SR-40",
       "under": "ai-caution",
+      "decisions": [ "D-1" ],
       "rule": "The words that say an AI wrote or asks for something, and that it can be wrong, are written in AiCaution alone and never afresh.",
       "why": "Rule 11 (the maintainer's decision of 2026-11-13): every place that shows what an AI wrote for the user to act on says who wrote it, that it can be wrong, that axKit checked nothing of it, and that acting on it is his choice. One place keeps the words the same everywhere and keeps a new window from forgetting them.",
       "cost": "None the user meets.",
@@ -413,6 +453,7 @@
     {
       "id": "SR-41",
       "under": "ai-caution",
+      "decisions": [ "D-510", "D-770" ],
       "rule": "Running is never where a question about an AI's command starts: the run question starts on Explain, and Claude Code's permission question starts on No.",
       "why": "An Enter pressed by accident on the first answer must run nothing (docs/axKit/SPEC.md AX-11.12, rule 11: running is never the default answer or where a list starts).",
       "cost": "The user moves down to the yes before he presses Enter.",
@@ -423,6 +464,7 @@
     {
       "id": "SR-42",
       "under": "ai-caution",
+      "decisions": "none: D-92 says that axKit keeps a lasting yes of its own as well, which this rule does not say yet",
       "rule": "Claude Code's permission question is passed on as Claude Code asks it: Claude Code's own lasting yes is only its suggestion given back unchanged; where it offers none (no suggestion, a hook asks, or a suggestion axKit cannot describe), the fourth answer is a yes for the session kept in the window's memory alone, by the tool's name and, when a hook asks, the hook's reason as it came, written nowhere and ended with Claude Code's process, and the question says that it is extra sensitive; and a question that cannot be read is answered no.",
       "why": "axKit is a direct broker between the user and Claude Code (docs/axChatCloud/stream-mode.md SM-7): a permission of axKit's own on the disk would be a second, unseen list of what Claude may do, and a question the window misread could be approved for something else. The maintainer asked on 2026-12-18 for a yes that lasts the session on every question, a sensitive one included, behind words that say it is extra sensitive (SPEC.md FR-14.6): it is kept where it cannot outlive the session or be read by another program, and each use of it is said (SR-103). Failing closed means the user refused nothing he was not asked. The code is stricter still, on purpose: Claude Code's lasting yes is not offered when any one suggestion is of a kind or a place it does not know, or a mode other than the ones it offers (StreamAsking.ModesOffered).",
       "cost": "Where Claude Code offers no lasting yes, the yes for the session covers every use of the tool Claude Code asks about without a hook, wider than Claude Code's own rules would be; a hook's question so answered is not shown again in that session, though the hook asks Claude Code at every call, and it covers every question a hook forces with that reason about the tool, so a hook that gives one reason for all it guards is silenced for the tool, which the answer's label says. A suggestion of an unknown kind costs Claude Code's own lasting yes of the whole question.",
@@ -433,6 +475,7 @@
     {
       "id": "SR-43",
       "under": "ai-caution",
+      "decisions": "none: no decision found",
       "rule": "axChatCloud names no permission mode of its own when it starts Claude Code's stream: a mode comes only from the user's own choice (a way of New conversation, or his arguments after --).",
       "why": "A mode named at the start (one that accepts edits, or skips the questions) would let Claude act where the user's own Claude Code would have asked him (docs/axChatCloud/stream-mode.md SM-7.2).",
       "cost": "A mode the user wants is his own argument or his own Claude Code setting.",
@@ -443,6 +486,7 @@
     {
       "id": "SR-44",
       "under": "ai-caution",
+      "decisions": "none: no decision found",
       "rule": "A report an assistant drafts is marked as an AI's draft, needs the app's control, opens only in a standard window, and is sent only by the user's own Send.",
       "why": "A report goes to the maintainer under the user's install; an assistant could fill it with what it read, or send words the user never saw (docs/axKit/mcp.md MC-9.11).",
       "cost": "The user reads and sends every drafted report himself.",
@@ -453,6 +497,7 @@
     {
       "id": "SR-45",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "Every program axKit starts is named by its full path, Windows' own from the system's folders; the search path is read in its full folders alone, and the current folder is kept off every search.",
       "why": "Windows starts a bare name (\"git\", \"cmd.exe\") from the current folder first: a project folder from elsewhere could hold a git.exe that runs the moment axKit asks for git.",
       "cost": "A program that is only on a relative search path entry is not found; the user installs it or names its full path. In axTerminal's Command Prompt a program in the current folder runs only as .\\name (the user's choice of 2026-11-09).",
@@ -463,6 +508,7 @@
     {
       "id": "SR-46",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "A batch file started through SystemPrograms.LineFor (Claude Code's, AI help's, the registration of axKit Tools', an axList action's) gets every argument quoted, and an argument holding %, ! or a double quote or a line break, or a path holding those or one of & | < > ^, is refused.",
       "why": "cmd.exe reads %, ! and a double quote even inside quotes: a file name such as 100% or a\"&calc handed to a .cmd would start a second command (the BatBadBut class of bug). Quoting makes the other characters safe.",
       "cost": "A file or folder whose name holds such a character cannot be handed to such a batch program; the user renames it.",
@@ -473,6 +519,7 @@
     {
       "id": "SR-47",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "A user's own batch program (axFile's Open with programs, an MCP server of axMCP) is refused any argument holding a character cmd.exe acts on: one of & | < > ^ % ! ( ) , ; = or a double quote.",
       "why": "Their arguments go as a list quoted only around spaces, and nobody knows what such a batch file does with them: cmd.exe would read each of these characters as part of a command.",
       "cost": "A file named a (1).txt or x,y.txt cannot be handed to a batch program of the user's own; the user renames it or uses a program that is no batch file.",
@@ -483,6 +530,7 @@
     {
       "id": "SR-48",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "A program axKit installs comes from Windows' own winget, by its exact id from winget's own source, or, for Claude Code, from its maker's install script read from claude.ai and run by Windows PowerShell; never a winget found on the search path.",
       "why": "Any folder on the search path could hold a winget.exe of someone else's, and another source could offer a package of the same name. Claude Code's script is fetched and run under -ExecutionPolicy Bypass, unpinned: what the maker serves at that moment runs.",
       "cost": "Without Windows' own winget nothing but Claude Code installs from axKit.",
@@ -493,6 +541,7 @@
     {
       "id": "SR-49",
       "under": "trust",
+      "decisions": [ "D-729" ],
       "rule": "An update is installed only when the release key's signature over the downloaded zip checks, before anything of it is extracted, and only a program of the version named and newer than the one running.",
       "why": "The updater runs what it downloads as the user; a zip from anyone but the maintainer, or an older signed one offered as new, would be run (SECURITY.md; docs/axKit/SPEC.md AX-3.4).",
       "cost": "A release without its signature is not installed; the user waits for a signed one.",
@@ -503,6 +552,7 @@
     {
       "id": "SR-50",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "The updater takes a file only from this repository's release address.",
       "why": "An address elsewhere in GitHub's answer would let another repository's file be offered.",
       "cost": "None the user meets.",
@@ -513,6 +563,7 @@
     {
       "id": "SR-51",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "The updater downloads an update afresh every time and keeps no earlier download.",
       "why": "A download kept from before could have been changed on disk by another program after it was checked.",
       "cost": "An update interrupted is downloaded whole again.",
@@ -523,6 +574,7 @@
     {
       "id": "SR-52",
       "under": "trust",
+      "decisions": [ "D-729" ],
       "rule": "axChatLocal's model is downloaded only at the user's Download and yes, over HTTPS from Hugging Face's hosts alone, and kept only when its length and SHA-256 match the pin in the code.",
       "why": "A model file is loaded by llama.cpp's parser; a file changed on the way or offered by another host could attack it, and a download unasked would reach the network unasked (docs/axChatLocal/SPEC.md CH-10.4a).",
       "cost": "Only the one pinned model is downloaded by axKit; another model the user downloads himself.",
@@ -533,6 +585,7 @@
     {
       "id": "SR-53",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "Every yes the user gives inside an app is an agreement in axKit's consent file, read fresh at every use; a command line of the user's own is agreed to with the mark of the line as it is started, compared exactly, so another line, a capital or a space inside it included, asks; and no settings or consent file is sealed.",
       "why": "One place for every agreement lets the user see and withdraw them. A seal was built in 5.9.0 and removed by the maintainer's decision of 2026-12-02: a program that can write the file runs as the user, which axKit does not defend against (docs/axKit/SPEC.md AX-11.13), and the seal refused the user's own edits and backups. src/AxKit.Core/notes/safety.md: \"Do not bring a seal, a keyed mark or a refusal of a hand edit back\".",
       "cost": "A program running as the user could write an agreement; axKit does not pretend to stop it.",
@@ -543,6 +596,7 @@
     {
       "id": "SR-54",
       "under": "trust",
+      "decisions": [ "D-87" ],
       "rule": "axChatCloud asks whether a folder is trusted before Claude Code first works there, with Enter and Escape as no and the yes a button of its own, and the trust can be taken back.",
       "why": "Claude Code started this way does not ask before it works in a folder, and a folder from elsewhere can hold files Claude Code obeys (docs/axChatCloud/stream-mode.md SM-7).",
       "cost": "One question per new folder.",
@@ -553,6 +607,7 @@
     {
       "id": "SR-59",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "A question of AI help runs Claude Code with no server of the folder's .mcp.json and every hook off.",
       "why": "AI help runs in whatever folder the user is in; a folder's .mcp.json and hooks would start that folder's programs the moment the user asks a question (docs/axKit/ai-help.md AH-2.6).",
       "cost": "AI help's Claude Code has none of the folder's own tools.",
@@ -563,6 +618,7 @@
     {
       "id": "SR-60",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "A question of AI help runs Claude Code in its don't-ask mode with no tool allowed ahead and without the working folder's local settings, so that it reads in Claude's working folder and the folders the user allowed and nowhere else.",
       "why": "AI help answers questions about what is on the screen and in the user's files; it is given what reads and nothing that writes or runs (docs/axKit/ai-help.md AH-2.2). Measured 2026-12-29 on Claude Code 2.1.358 (model haiku): with the three read tools allowed ahead by name (--allowedTools Read,Glob,Grep), a file outside the allowed folders was read and answered; with the don't-ask mode and no allow rule, Read, Glob and Grep outside the folders were each denied (Read also through ..) and the allowed folder's file was read. A bare allow rule {\"permissions\":{\"allow\":[\"Read\"]}} in the working folder's .claude/settings.local.json, where a lasting yes given in axHelp's Claude Code lands, opened the outside file even in the don't-ask mode; the same rule in .claude/settings.json was denied; with --setting-sources user,project the rule in settings.local.json was denied and the allowed folder's read answered. A path rule Read(//C:/.../**) was not seen to allow anything. Not measured: a bare allow rule in the user's own settings.",
       "cost": "AI help answers from what it reads in the folders; axKit gives it no tool to change a file or run a command, and a read outside the folders is refused. A lasting yes given in axHelp's Claude Code does not widen a question of AI help (its settings.local.json is not read); the user's and the project's settings are.",
@@ -573,6 +629,7 @@
     {
       "id": "SR-61",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "Before axHelp starts its conversation in a folder, the files there that can make Claude Code run something by itself and that the user has not accepted are named in a notice, Cancel the answer to Enter and Escape.",
       "why": "A folder's settings, skills, agents and commands can make Claude Code start programs; the user should know before a conversation starts there (docs/axKit/ai-help.md AH-7.8).",
       "cost": "A question when such a file is new or changed.",
@@ -583,6 +640,7 @@
     {
       "id": "SR-62",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "An action of an axList list that runs a program is asked about before its first run and again after any change to it, with the AI caution first and Cancel the default; a run asked for through axKit Tools is asked every time.",
       "why": "A list's file can come from anywhere (a shared folder, a clone, an AI that wrote it) and names a program to run on the selected item (SECURITY.md; docs/axList/forms-framework.md section 7).",
       "cost": "A question at an action's first run and after every change to it.",
@@ -593,6 +651,7 @@
     {
       "id": "SR-63",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "A list action's program is never found in the list's own folder or off a drive of this computer.",
       "why": "A list from elsewhere could bring its own program beside it, or name one on a share (docs/axList/forms-framework.md section 3).",
       "cost": "An action cannot run a program shipped beside the list; the user installs it.",
@@ -603,6 +662,7 @@
     {
       "id": "SR-64",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "A list action takes the item's values as single arguments; a .cmd or .bat program runs through cmd.exe under SR-46, any other with no shell.",
       "why": "A value joined into a command line could become a second command (docs/axList/forms-framework.md section 4).",
       "cost": "An action cannot use a shell's own syntax; a value holding what SR-46 refuses cannot go to a batch program.",
@@ -613,6 +673,7 @@
     {
       "id": "SR-65",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "axList never opens a link between items that is not relative or that leads off this computer.",
       "why": "A link in a shared item could point at a share, and opening it hands the share the user's sign-in hash.",
       "cost": "A link to another computer reads as missing; the user opens it himself.",
@@ -623,6 +684,7 @@
     {
       "id": "SR-66",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "Only in a folder on a drive of this computer does axList start a shell, Claude Code, or a list action's program or command.",
       "why": "A program started on a share runs what the share holds, and reaching it hands the share the user's sign-in hash.",
       "cost": "An open or action on an item in a shared folder is refused; the user starts it himself.",
@@ -633,6 +695,7 @@
     {
       "id": "SR-67",
       "under": "trust",
+      "decisions": [ "D-998" ],
       "rule": "A workflow of axWorkflow that names a sensitive app cannot run, and no step of a run reaches a sensitive app's window.",
       "why": "A workflow is a file that can come from anywhere; one that opened axPass or axClipboard could read them unattended (docs/axWorkflow/SPEC.md AU-6b.10).",
       "cost": "A workflow cannot drive axPass, axClipboard or axChatLocal.",
@@ -643,6 +706,7 @@
     {
       "id": "SR-68",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "A step of a workflow run from axWorkflow's window never writes outside its run's folder, by its file, mkdir and silence steps as their paths read; and a run step's command, a step's write under the home of the run's windows, a start line that holds --claude or names that home by {temp}, as its words read, a record path that is not a full path in the run's folder, and a live run are named in a question first, Cancel the default. What the workflow's keys make a window do, a window's own question answered among it, is not asked about, and a link or junction inside the run's folder is not seen.",
       "why": "A workflow from elsewhere could otherwise write over the user's files or settings, or the settings and agreements the run's own windows start with (docs/axWorkflow/SPEC.md AU-6b.8, AU-D11).",
       "cost": "A workflow's files stay in its run's folder, and a workflow that runs a command, writes its windows' settings, starts a window with a program or a record file it names, or is live asks once before each run.",
@@ -653,6 +717,7 @@
     {
       "id": "SR-69",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "In a test run that is not live, axKit starts no real Claude Code, runs no installer and checks for no update.",
       "why": "A test run drives windows on its own desktop; a real Claude Code or an installer started there would act on the user's account and the network while nobody listens (src/AxKit.Core/notes/safety.md).",
       "cost": "None the user meets. The guard lets a program in the run's folder start in Claude Code's place, the stand-in of the tests, which is why a start line that names a program is asked about before a run from axWorkflow's window (SR-68).",
@@ -663,6 +728,7 @@
     {
       "id": "SR-70",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "axPass hands the master password only to KeePassXC's tool from its install folder, or to one signed by KeePassXC's publisher.",
       "why": "A folder the user can write could hold a planted keepassxc-cli.exe that would receive the master password and the whole database with it. The signature check asks Windows without a revocation check and compares the certificate's simple name.",
       "cost": "A copy of the tool that is not signed by KeePassXC's publisher is refused; the user installs KeePassXC. A revoked certificate of the publisher's would still pass.",
@@ -673,6 +739,7 @@
     {
       "id": "SR-71",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "A viewer never opens a file that would run when opened: a program, a script, a shortcut or an installer.",
       "why": "A viewer shows a stranger's file; handing an .exe or a .lnk to Windows to open would run it.",
       "cost": "Such a file is shown, not opened; the user starts it himself if he means to.",
@@ -684,6 +751,7 @@
     {
       "id": "SR-72",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "axPass opens an entry's address only when it is an http or https address, and an entry's path that looks like an option reaches the tool as a path.",
       "why": "A database from someone else could hold \\\\server\\x.exe or file: in the URL field, or a name like --key-file=\\\\server\\k that the tool would read as an option.",
       "cost": "Another kind of address is not opened by axPass.",
@@ -694,6 +762,7 @@
     {
       "id": "SR-73",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "In axTerminal, a prompt mark or a folder counts only when it carries the secret of the shell's start.",
       "why": "Printed text could otherwise pass for the shell's own prompt: a program's output or a file shown could make axTerminal announce a command as finished or move to a folder of its choosing.",
       "cost": "A custom shell, which prints no secret, has no marks.",
@@ -704,6 +773,7 @@
     {
       "id": "SR-74",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "Files taken out of a downloaded zip keep the zip's mark of the web.",
       "why": "Windows warns before it runs a file with the mark; files extracted without it would run unwarned.",
       "cost": "Every extracted file carries Windows' warning, as File Explorer's do; on a drive without streams the mark is not kept.",
@@ -714,6 +784,7 @@
     {
       "id": "SR-75",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "A link inside a folder being compressed is left out of the zip, never followed.",
       "why": "A followed link could put the user's private folders, or a share's files, into an archive he shares.",
       "cost": "A link inside a folder is not in its zip; a link the user chose himself is kept.",
@@ -724,6 +795,7 @@
     {
       "id": "SR-76",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "axFile's Extract refuses a zip whose entry would land outside the new folder, and writes over no file.",
       "why": "A zip from elsewhere can name an entry ..\\..\\something: extracted as named, it would write over a file of the user's anywhere he can write.",
       "cost": "Such a zip is not extracted by axFile.",
@@ -734,6 +806,7 @@
     {
       "id": "SR-77",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "axRead reads a document's XML without a DTD and without resolving anything outside the part.",
       "why": "An Office file is a stranger's zip of XML: a DTD can expand to billions of characters or name a file or address to read.",
       "cost": "A part that declares a DTD is shown as the file's readable text instead.",
@@ -744,6 +817,7 @@
     {
       "id": "SR-78",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "axRead stops a document whose parts together unpack past its limit.",
       "why": "A small zip can unpack to gigabytes and fill the computer's memory.",
       "cost": "Such a document is shown as the file's readable text instead.",
@@ -754,6 +828,7 @@
     {
       "id": "SR-79",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "axChatLocal adds its firewall rule only at the user's Add the rule now, through Windows' own PowerShell by its full path, and only for llama-server.exe on a drive of this computer.",
       "why": "The command runs with administrator rights; a path from a settings file that named another program would get axKit's rule, and a PowerShell found elsewhere would run with those rights (docs/axChatLocal/SPEC.md CH-10.6, since 2026-12-15).",
       "cost": "The rule is added only for the server program.",
@@ -764,6 +839,7 @@
     {
       "id": "SR-80",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "An MCP server of axMCP is asked about at its first start by the whole of what would run, and its agreement counts for that definition alone.",
       "why": "axMCP's settings file names a program and its arguments; a file a program wrote could name any command (docs/axKit/threat-model.md, the model).",
       "cost": "One question per server, and again when its definition changes.",
@@ -774,6 +850,7 @@
     {
       "id": "SR-81",
       "under": "secrets",
+      "decisions": [ "D-680" ],
       "rule": "A hidden field's text (a password) is never read out to a program: it is read as \"protected\", as NVDA reads it, and so is a password or user name field of an item through the typed tools.",
       "why": "A window's text is what axKit Tools, the automation channel, a form's answers and a report read; a password typed into a hidden field would go with it (docs/axKit/mcp.md MC-4.3).",
       "cost": "None the user meets.",
@@ -784,6 +861,7 @@
     {
       "id": "SR-82",
       "under": "secrets",
+      "decisions": "none: no decision found",
       "rule": "axPass's master password and a new password reach KeePassXC's tool only on its standard input, never on a command line.",
       "why": "A command line is readable by every program of the account and is kept by systems that record process starts.",
       "cost": "None the user meets.",
@@ -794,6 +872,7 @@
     {
       "id": "SR-83",
       "under": "secrets",
+      "decisions": "none: D-410 says that a password never goes through the clipboard, which this rule does not say yet",
       "rule": "A password or user name copied by axPass goes to the clipboard marked private, kept out of Windows' clipboard history and axClipboard.",
       "why": "Windows' clipboard history and clipboard managers keep every copy, a password among them, long after it was pasted.",
       "cost": "A copied password cannot be pasted from Windows' clipboard history.",
@@ -804,6 +883,7 @@
     {
       "id": "SR-84",
       "under": "secrets",
+      "decisions": "none: D-410 says that a password never goes through the clipboard, which this rule does not say yet",
       "rule": "A password axPass copies is taken off the clipboard after 30 seconds, at a lock and at the close, unless something else was copied meanwhile.",
       "why": "A password left on the clipboard is pasted by the next Ctrl+V into any program, and read by any program that reads the clipboard (docs/axPass/SPEC.md PW-5.4).",
       "cost": "The user pastes a copied password within 30 seconds or copies it again.",
@@ -814,6 +894,7 @@
     {
       "id": "SR-85",
       "under": "secrets",
+      "decisions": "none: no decision found",
       "rule": "axPass asks Windows to leave the heap out of its crash report.",
       "why": "axPass's memory holds the master password (a .NET string, which cannot be wiped) and the entries; a crash report with its heap would send them to Microsoft's error reporting. The answer of WerSetFlags is not looked at.",
       "cost": "A crash of axPass is reported to Windows without its memory, so it is harder to diagnose.",
@@ -824,6 +905,7 @@
     {
       "id": "SR-86",
       "under": "secrets",
+      "decisions": [ "D-977" ],
       "rule": "axPass's and axClipboard's windows ask Windows to leave them out of pictures of the screen: a screenshot, screen sharing, a recording.",
       "why": "A password shown in axPass or a copied secret in axClipboard's list would go into any screenshot, AI help's among them, or a shared screen (docs/axKit/SPEC.md AX-11.14). axChatLocal's window stays in the pictures by the maintainer's answer of 2026-12-14. What stays in the pictures: the windows' titles on the taskbar, in Alt+Tab and Task View, their menus' drop-downs and the Windows dialogs they open; where Windows refuses, the window opens and says so.",
       "cost": "The user cannot take a screenshot of these two windows, and Windows Magnifier's lens and docked views, SuperNova and NVDA's text recognition do not see them either.",
@@ -834,6 +916,7 @@
     {
       "id": "SR-87",
       "under": "secrets",
+      "decisions": "none: no decision found",
       "rule": "axHelp's screenshot key takes no picture while a sensitive app's window is in front or over the window in front.",
       "why": "The screenshot goes to Claude with the user's question; a sensitive window in the picture would hand its passwords or conversation to the AI (docs/axKit/threat-model.md).",
       "cost": "The user moves the sensitive window away before asking about the screen.",
@@ -844,6 +927,7 @@
     {
       "id": "SR-88",
       "under": "secrets",
+      "decisions": "none: no decision found",
       "rule": "What axChatLocal keeps on disk of a secret (a server's key, a kept conversation, a system prompt) is encrypted for the Windows account with a purpose of its own.",
       "why": "These files are in the user's profile; plain, another account or someone with the disk could read them. The purpose keeps one kind of blob from being read back as another (docs/axKit/threat-model.md, axChatLocal).",
       "cost": "The kept keys and conversations cannot be read on another account or computer.",
@@ -854,6 +938,7 @@
     {
       "id": "SR-89",
       "under": "secrets",
+      "decisions": [ "D-400" ],
       "rule": "axPass locks its database when Windows locks, the user switches away or disconnects, and when the computer sleeps.",
       "why": "An unlocked database while the user is away is open to whoever sits down, and to any program while nobody listens (docs/axPass/SPEC.md PW-4.3).",
       "cost": "After a lock or sleep the user types the master password again.",
@@ -864,6 +949,7 @@
     {
       "id": "SR-90",
       "under": "secrets",
+      "decisions": "none: no decision found",
       "rule": "axPass locks its database after the idle minutes the user chose in Options (Lock after): no key or mouse move anywhere in Windows.",
       "why": "A user called away leaves the database open behind him (docs/axPass/SPEC.md PW-4.3).",
       "cost": "After the idle minutes the user types the master password again; Lock after can be set to never.",
@@ -874,6 +960,7 @@
     {
       "id": "SR-91",
       "under": "user-privacy",
+      "decisions": "none: no decision found",
       "rule": "What axKit records of a sensitive app (recent actions, a notice's record, the log of axKit Tools) is fixed words of the code, never the user's data.",
       "why": "The recent actions, the log and reports are read by AI help and sent with reports; an entry's name or a copied text there would leak what the sensitive app keeps (docs/axKit/road-to-6.md section 4, point 8: nothing of its content, whatever the door's state).",
       "cost": "The recent actions of a sensitive app say what was done, not to what.",
@@ -884,6 +971,7 @@
     {
       "id": "SR-92",
       "under": "user-privacy",
+      "decisions": "none: no decision found",
       "rule": "A report from a sensitive app's window takes no line of the log.",
       "why": "The log's tail goes into a report; a sensitive app's log can still hold a path in an exception's text.",
       "cost": "A report from axPass, axClipboard or axChatLocal has no log to help the maintainer.",
@@ -894,6 +982,7 @@
     {
       "id": "SR-93",
       "under": "user-privacy",
+      "decisions": [ "D-106" ],
       "rule": "axClipboard keeps its history in memory alone, leaves out a copy marked private, and writes no copied text to a file or the log.",
       "why": "The clipboard carries passwords and private text; on disk it would outlive the session and be read by any program of the account (docs/axClipboard/SPEC.md CP-D5, the maintainer's decision of 2026-12-03).",
       "cost": "The history is gone at sign-out or Quit.",
@@ -904,6 +993,7 @@
     {
       "id": "SR-94",
       "under": "user-privacy",
+      "decisions": "none: no decision found",
       "rule": "Copy diagnostics replaces the account's name, paths, e-mail addresses and ids before it puts the text on the clipboard.",
       "why": "The diagnostics are meant for a public bug report; the log's end holds paths with the account's name.",
       "cost": "None the user meets.",
@@ -914,6 +1004,7 @@
     {
       "id": "SR-95",
       "under": "user-privacy",
+      "decisions": "none: no decision found",
       "rule": "A start's --message text is written in the log as its length alone.",
       "why": "The message can be a stranger's words from GitHub, and the log's tail goes into reports.",
       "cost": "None the user meets.",
@@ -924,6 +1015,7 @@
     {
       "id": "SR-96",
       "under": "user-privacy",
+      "decisions": "none: no decision found",
       "rule": "A sensitive app's start line in the log counts its arguments and writes none of them.",
       "why": "The arguments can name the database axPass opens, and the log's tail goes into reports (docs/axKit/mcp.md MC-4.6).",
       "cost": "The log does not say which database axPass was started on.",
@@ -934,6 +1026,7 @@
     {
       "id": "SR-97",
       "under": "local-first",
+      "decisions": "none: D-663 makes axNetwork the one gate to the network, which this rule does not say yet",
       "rule": "axKit's own code reaches the network in four places alone: the updater, the report sender, axChatLocal's chat server and axChatLocal's download of the model.",
       "why": "CLAUDE.md rule 8 and PRIVACY.md promise every standalone app works with the network off and name exactly where axKit's code makes a request; a new request anywhere else would break that promise unseen.",
       "cost": "A new network feature needs its documents changed in the same commit.",
@@ -945,6 +1038,7 @@
     {
       "id": "SR-98",
       "under": "local-first",
+      "decisions": "none: D-16 lets a server be at any address the user names, which this rule does not say yet",
       "rule": "axChatLocal connects only to a server on this computer or the local network, a name only while every address it resolves to is such an address, asked again at each connection.",
       "why": "The server gets the whole conversation and the key; a name that resolves outside, or an address typed by mistake, would send them across the internet (docs/axChatLocal/SPEC.md CH-7.2, since 2026-12-02).",
       "cost": "A chat server on the internet cannot be used from axChatLocal.",
@@ -955,6 +1049,7 @@
     {
       "id": "SR-99",
       "under": "local-first",
+      "decisions": "none: no decision found",
       "rule": "axChatLocal uses plain http only when every address of the host is this computer's loopback; every other server is reached over https.",
       "why": "A key, a message and a reply must never cross a network unencrypted (SECURITY.md).",
       "cost": "A server on the local network needs https.",
@@ -965,6 +1060,7 @@
     {
       "id": "SR-100",
       "under": "local-first",
+      "decisions": "none: D-283 has the user press Send on each report that waited, which this rule does not say yet",
       "rule": "A report leaves the computer only after the user's own act, Send in the report form or opening Your reports, and every item waiting in the reports folder goes then, whoever wrote it; each is saved first and sealed for the maintainer's key, and nothing is ever sent plain.",
       "why": "The sending token ships in every copy and can read every issue of the reports repository, so a report's content must be unreadable there (SECURITY.md; docs/axKit/reports.md RP-6.7, RP-6.9).",
       "cost": "A report the seal fails on is not sent; the user tries again or sends it another way. A file another program put into the reports folder is sent with the user's next Send.",
@@ -975,6 +1071,7 @@
     {
       "id": "SR-101",
       "under": "local-first",
+      "decisions": "none: no decision found",
       "rule": "The report sender reads the public block list without a token, before it sends, and sends nothing while the install or version is blocked.",
       "why": "Sending the token to read the list would expose it to another address; reading the list first lets the maintainer stop an abused install (docs/axKit/reports.md RP-6.4).",
       "cost": "A blocked install sends no reports.",
@@ -985,6 +1082,7 @@
     {
       "id": "SR-102",
       "under": "items",
+      "decisions": [ "D-807" ],
       "rule": "Nothing is done on a report from outside until the maintainer has signed its scope; the approval's signature is checked against the pinned key.",
       "why": "A report from outside is a stranger's words; acted on unread, it could steer the assistant to change the code (docs/axKit/outside-reports.md).",
       "cost": "An outside report waits for the maintainer's signed approval.",
@@ -996,6 +1094,7 @@
     {
       "id": "SR-103",
       "under": "ai-caution",
+      "decisions": [ "D-75" ],
       "rule": "The window answers a permission question of Claude Code's yes by itself only for what the user said yes to for this session, or in a folder where he gave full permission, which the consent file is asked about again at each such answer: each such yes is written into the conversation and said unless he switched the saying off, never for a question of Claude's own or a plan, nor for one that cannot be read, nor for a call that names, as written, a place in axKit's own folders, where the agreement itself is kept; neither is ever set or answered through axKit Tools, and the session's memory is written nowhere.",
       "why": "The maintainer's decision of 2026-12-18 (docs/axChatCloud/SPEC.md FR-14.6, FR-14.7): a yes for the session on every question, and a switch of full permission so that Claude can work unattended. A yes nobody hears is a permission nobody sees, so every one is said, by its switch, and always kept in the conversation; full permission is one consent per folder in the consent file, asked behind the extra sensitive words with No first, said at every start there and in the status bar; and an AI assistant can neither switch it on nor answer for the user (SR-22).",
       "cost": "With full permission on, every permission question of Claude Code's in the folder is answered yes unseen: a hook or a setting that asks (as axKit's own guard asks before a change of the guard itself or before a release) no longer reaches the user, and only what a hook or a setting refuses still holds. A yes for the session answers its questions unseen until Claude Code stops or the user forgets them. The consent file is plain data, as every settings file is (no file is sealed). The window never answers by itself a call that names, as written, a place in axKit's own folders, so a file tool allowed unasked cannot write the agreement of full permission or switch the saying off. But the place is judged by the path as written alone: a shell's command is not read (no reading of a shell's line would be honest), nor is a link or a second name that leads there, so a shell command allowed unasked, by a yes for the session for the shell tool or by full permission, can still write there, as can any program that runs as the user. An agreement written so counts only from the next start of Claude Code in the folder, where the window says that full permission is on and the status bar holds the words; one taken back counts at the next question. Claude Code's own lasting yes (SR-42) is Claude Code's: given for a place in axKit's folders, Claude Code no longer asks and the window sees nothing.",
@@ -1006,6 +1105,7 @@
     {
       "id": "SR-104",
       "under": "secrets",
+      "decisions": "none: D-580 lets the user decide on a protected app's window, which this rule does not say yet",
       "rule": "The keys that take the text in hand, axTemplate's three (Search, Replace at once, and New template from the selected text or word, under Options, Hotkeys in its launcher), axOpen's Search programs, axClipboard's Hotkey, axHelp's Hotkey (the conversation's), and axList's Add a task through axOpen's Add a task, send no key, take nothing through the clipboard (axTemplate's keys note its text for a template's {clipboard} alone), and take nothing from a console, a password field or a sensitive app's window. Each takes through the one launch sequence (AxKit.Forms/LaunchSelection over AxKit.Forms/SelectionInFront, docs/axKit/framework.md FW-6.5), and only at its key's press, never at a start by a program. Each reads only the window it judged: UI Automation's focused element is read only when its top-level window is the window that was in front as the key was pressed (AxKit.Forms/FocusedText), so that a focus in any other window gives nothing. In a test run each takes only from a window of the run's own: its process carries the run's mark (AxKit.Core/RunMembership) and runs the run's program file (the same full path); a window of any other process gives nothing, the user's own axKit among them, run from the same file or another. A text in hand is pasted over only after its window is in front again and its place, selected, reads back as it was taken. One other reader is left, a stated limit that no refusal of this rule covers: axTemplate's launcher's Put in (docs/axTemplate/SPEC.md TP-4.2), the user's own key in the launcher each time, reads the selection of the program in front again for a template's {selection} after the launcher hides, through UI Automation at Enter (from the focused field of the window it gives the front back to, alone; in a test run that window only when it is the run's own, by the same rule) and by sending that program the copy key at Ctrl+Enter (in a test run to such a window alone), and passes none of the refusals of TP-4.9: not a console's, a password field's nor a sensitive app's window's.",
       "why": "The maintainer's decision of 2026-12-19 (docs/axTemplate/SPEC.md TP-4.9, TP-4.10, TP-D11), on a reader's findings: a copy key sent to take a selection is Copy password on a row of axPass, copies files in axFile, ends the running command in a terminal that is not on the console list, and costs the user's clipboard; a password field's text or a sensitive window's would reach the launcher's field, which NVDA reads, or a template file; and a paste into a place that moved would put the wrong text over the user's. His yes of 2026-12-21 to the selection as the title of axList's Add a task (docs/axList/SPEC.md TK-10.1) brought that key under the same rule, through the same take; his decision of the same day that axOpen's key opens its search with the selection (docs/axOpen/SPEC.md AS-4.5) brought that key under it as well. His word of 2026-12-22 (docs/axKit/SPEC.md AX-8.11a: \"all apps in and out of axkit should just act on the selection, people need to be aware of their actions\") brought axClipboard's hotkey and axHelp's conversation hotkey under it, through the same launch sequence, with the brief's rule of that day that no start by a program, axKit Tools among them, takes another program's selection. The decision of 2026-12-23: the refusals are judged of one window, so the text is read from that window alone; and a test run takes from its own processes' windows alone, so that the scripts played with NVDA on the user's desktop hear the take itself, while the take and Put in of a run read no window but one of the run's own processes.",
       "cost": "Where a program gives no text to UI Automation, the three keys take nothing and say so: the user selects nothing there and uses the launcher's own search; Add a task opens with an empty title, axOpen and axClipboard with an empty search field, and axHelp's conversation with nothing added. A sensitive app's window (axClipboard, axPass, axChatLocal) never gives its text to them.",
@@ -1016,6 +1116,7 @@
     {
       "id": "SR-105",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "axkit_open opens only an app whose door to axKit Tools is open, its door read again just before the broker starts it, and only on a full path on a drive of this computer that goes through no link, exists and is of a kind the app opens, handed over as a list of arguments and never as a command line.",
       "why": "The code's own rule, written in docs/axKit/mcp.md MC-6.5: a program could otherwise open an app the user keeps closed to axKit Tools, hand an app a path through a junction or a symbolic link that leads to a network share (which asking whether the path exists would already reach), or give a line a shell would read. The door is read again just before the broker's own start, since a window's refusal on a door closed meanwhile would otherwise read as not started (McpBroker.Open).",
       "cost": "An assistant opens only the apps whose door the user opened, on a full local path with no link on the way; a file behind a junction or on a share is opened by the user.",
@@ -1026,6 +1127,7 @@
     {
       "id": "SR-106",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "What axKit Tools read of a window goes through one rule: while a notice or question withheld from them is open, a control gives its name without its value, the text and list answers give nothing and axkit_window_field reaches no field; the list of a question about a tool's own run gives its name alone; and a text field that is not the window's text for the tools gives its name, never its text.",
       "why": "The code's own rule (docs/axKit/mcp.md MC-6.5, MC-7.3a): a notice withheld from axKit Tools holds what is the user's alone (the agreements of Licence, what a command would send), and the message field and a console window's command field hold what the user is typing, which a program must not read before it is sent.",
       "cost": "An assistant cannot read a withheld notice, the message being typed or a console's command line; it reads their names.",
@@ -1036,6 +1138,7 @@
     {
       "id": "SR-107",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "Every question about a run through axKit Tools, its explanation, axkit_open's question and the Licence notice with its list of agreements are withheld from axKit Tools: a program reads their title or name alone, never their text.",
       "why": "The code's own rule (docs/axKit/mcp.md MC-7.3a): the question about a tool's own run shows the user what the command would send, and the program that asked knows what it asked; readable, it would let the program follow the user's answer and learn what the window holds. The Licence notice lists the folder, repository and file paths the user agreed to (docs/axKit/SPEC.md AX-11.5a).",
       "cost": "An assistant learns what became of its request from the run's answer alone.",
@@ -1046,6 +1149,7 @@
     {
       "id": "SR-108",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "A command whose question could not show what it would send is never offered to axKit Tools: Paste in axFile and the text editors, the launcher's two Put in commands in axTemplate, Run in axWorkflow and Open URL in axPass.",
       "why": "The code's own rule (docs/axKit/mcp.md MC-7.3a): a yes means something only when the question shows what goes. The clipboard's text or files (which any program may set, and which a question inside a tool's call cannot read, SR-19), a template filled after the window hid, every step of a workflow and an entry's address cannot be shown whole before they act.",
       "cost": "An assistant cannot paste, put a template in, run a workflow or open an entry's address; the user does it himself.",
@@ -1056,6 +1160,7 @@
     {
       "id": "SR-109",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "axChatCloud keeps at most three requests of AI assistants to run a command waiting for the user; a fourth is asked in a notice over the window instead of joining the line.",
       "why": "The code's own rule (docs/axKit/mcp.md MC-7.3; McpRun.MaxWaiting): a client that asks again and again would otherwise bury the user under a line of questions in the control area.",
       "cost": "A fourth request in axChatCloud comes as a notice over the conversation, not as a question in the control area.",
@@ -1066,6 +1171,7 @@
     {
       "id": "SR-110",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "A window that is not shown, or that its user put away, answers axKit Tools nothing, the broker's hello included.",
       "why": "The code's own rule (docs/axKit/mcp.md MC-6.2): a hotkey window running in the background (axOpen, axHelp, axTemplate's launcher) or a window put away is seen and heard by nobody, so the question Open axList or a drafted report opened in it would wait unseen, and a read would take what the user cannot check.",
       "cost": "axKit Tools do not reach a background window until the user shows it.",
@@ -1076,6 +1182,7 @@
     {
       "id": "SR-111",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "The door of axKit Tools is read at every request before anything of the window is read or done, and again at the user's yes to a program's command before it runs.",
       "why": "The code's own rule (docs/axKit/mcp.md MC-6.1, MC-7.3): the user may close a door at any moment, a sensitive window's most of all (SR-4); a door read once and kept would let requests through after it closed, and the user may turn the app's control off while a question waits.",
       "cost": "None the user hears; each request reads the door afresh.",
@@ -1086,6 +1193,7 @@
     {
       "id": "SR-112",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "The text of a run through axKit Tools is one line of at most 1000 characters, typed only into a field the run's own click opened, never into a field that hides what is typed; axkit_window_field moves the focus to a field and never types, checks or presses anything.",
       "why": "The code's own rule (docs/axKit/mcp.md MC-7.9, MC-7.10): a field another moment opened, or one that came by itself, asks the user something the yes to the command did not cover; a password's answer is the user's alone (SR-81); and a field a command asks for takes one line, where a longer text could hide what goes.",
       "cost": "An assistant's text fills only the field its own command opened; it cannot type a password or fill in a form.",
@@ -1096,6 +1204,7 @@
     {
       "id": "SR-113",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "axMCP answers a server's own request that it is not supported, on its reader's thread, tells a server that a request was cancelled, and tells it that it is initialized, without asking the send door: none carries a text of the user's or of an assistant's, the cancelled request asked the door before it went, and the initialized notice follows the initialize request, which asked the door.",
       "why": "Judged harmless by the reader of commit 615188d6 and written down as a decision, so that a later change to these three writes is judged again: axMCP offers a server nothing of its own requests (docs/axMCP/SPEC.md MP-7), and the three messages are fixed words with the server's own method name, the id of a request that passed the send door (SR-20), or nothing but the protocol's name after the initialize request, which passed it.",
       "cost": "A server under a run through axKit Tools the user was not asked about still gets these three fixed messages.",
@@ -1106,6 +1215,7 @@
     {
       "id": "SR-114",
       "under": "trust",
+      "decisions": [ "D-793" ],
       "rule": "What a program puts before the user to decide on (a question's name and text, a command it asks to run, a path for the user's yes) shows its hidden and reordering characters written out, so that nothing stands in it unseen and unheard.",
       "why": "The code's own rule, written in docs/axKit/SPEC.md AX-6.4 (Nothing unseen in what is asked; No hidden character in a command, ever): a right-to-left override or a zero-width character can make a name look like another, and the eye and braille must see what NVDA reads before the user says yes. SR-6 and SR-8 depend on it.",
       "cost": "A name with such a character shows it written out by its code, U+202E between marks.",
@@ -1116,6 +1226,7 @@
     {
       "id": "SR-115",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "axChatCloud's git exclude follows a .git file only to a folder on a drive of this computer, the common folder of a linked worktree as well; a share or a mapped drive is never read or written.",
       "why": "The code's own rule (GitExclude; docs/axChatCloud/SPEC.md D34): a .git file in a downloaded project can name any folder, a share included, and reading or writing there would make Windows authenticate to someone else's server with the user's account.",
       "cost": "A project whose repository lies on a share or a mapped drive gets no exclude lines.",
@@ -1126,6 +1237,7 @@
     {
       "id": "SR-116",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "Every right to the foreground axKit hands on goes to one process by its id (a process it just started, the window a request is handed to, a window of a workflow's run), never to whatever process asks next.",
       "why": "The code's own rule (Program.StartedAsOpenWithLink): Windows lets the process in front hand on its right to take the front, and the right for any process (ASFW_ANY) would let a program that asks in the same moment put a window of its own over what the user was doing.",
       "cost": "None the user hears.",
@@ -1137,6 +1249,7 @@
     {
       "id": "SR-117",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "At its start the program deletes old program files an update left behind only in the installation folder and only by the names the installer gives them (AxKit.old*.exe and an Open with link's name with .old. in it).",
       "why": "The code's own rule (docs/axKit/SPEC.md AX-2.8): an update in place renames the running program file, which the next start deletes; an AxKit.exe run from a folder of downloads would otherwise delete another program's setup.old.exe.",
       "cost": "A copy of axKit run outside the installation folder leaves old files where it runs.",
@@ -1148,6 +1261,7 @@
     {
       "id": "SR-118",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "A consent file that is missing or does not read means nothing was agreed, and an agreement in it that does not read is asked again while its other agreements count.",
       "why": "The code's own rule (docs/axKit/SPEC.md AX-11.4 to AX-11.8, AX-5.6): a yes that cannot be read is asked again rather than taken as given, so that a damaged or replaced file never stands for the user's word.",
       "cost": "A damaged consent file asks its agreements again.",
@@ -1158,6 +1272,7 @@
     {
       "id": "SR-119",
       "under": "trust",
+      "decisions": "none: no decision found",
       "rule": "Input from outside is bounded where it could take the stack or grow without end: axCalc nests at most 200 deep, a JSON document 512, a terminal's escape sequence runs to 4096 characters with 64 parameters and 16 intermediates, a terminal cell holds 16 characters, a window's answer to the broker is read to eight times a window's longest text, and the redaction's e-mail pattern runs without backtracking.",
       "why": "The code's own rule: a stack overflow ends the process past every handler, unsaved work with it, and a sequence or a pattern that grows without end makes a window hang; a file, a program's output or a pasted text comes from anywhere (docs/axJSON/SPEC.md AJ-2.2; docs/axKit/mcp.md MC-6.3).",
       "cost": "A document nested past the limit is refused as not valid and an expression as nested too deeply; an escape sequence past its limit is dropped and what follows shown as text.",
@@ -1168,6 +1283,7 @@
     {
       "id": "SR-120",
       "under": "secrets",
+      "decisions": "none: no decision found",
       "rule": "A password typed into a notice's hidden field goes with the notice, whichever way it closed, and a notice without a field never holds what was typed into the last one.",
       "why": "The code's own rule (OverlayPanel): the notice's field is one control every notice of the window shares; a password left in it would stay in memory until the next notice and could stand in that notice's field.",
       "cost": "None the user hears.",
@@ -1178,6 +1294,7 @@
     {
       "id": "SR-121",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "The headings of the explanation of a program's request, and of its question's text, are axKit's own: a line that starts with a text not axKit's own starts no heading, no heading's underline, no code block and no comment, in the explanation of Claude Code's permission question in axChatCloud too.",
       "why": "The explanation is read by heading, and its headings say which part is axKit's caution, which the command and which a text the program gave; the user's yes rests on knowing which words are axKit's (docs/axKit/mcp.md MC-7.9).",
       "cost": "A line of a name, a path or a text that would start a heading, an underline, a code block or a comment is shown and read with its first character written as its code.",
@@ -1188,6 +1305,7 @@
     {
       "id": "SR-122",
       "under": "tools-door",
+      "decisions": "none: no decision found",
       "rule": "An app is started for a program's request to open it only when the user has pressed no key and moved no mouse for three seconds, whichever window is in front; the window and the broker each ask just before starting, and a window's answer that the user is working is final.",
       "why": "A new window takes the front, and a key the user was typing for another window would land in it; the start can come from a window or, when none is open, from the broker, so each asks the user's hands itself (docs/axKit/mcp.md MC-6.5).",
       "cost": "A program's request to open an app is refused while the user types or moves the mouse; the program asks again in a moment.",
@@ -1198,6 +1316,7 @@
     {
       "id": "SR-123",
       "under": "secrets",
+      "decisions": "none: no decision found",
       "rule": "The window scripts' command line reads no text of a copy marked private, or of a clipboard it cannot open, never writes such a copy back, and takes off what is on the clipboard at the end when such a copy was there before or is there at the end.",
       "why": "The command line keeps the clipboard's text over a run so that a script's copies do not replace the user's; a copy marked private is a password, which must not be read into the run's memory nor written back without its marks (docs/axKit/automation.md).",
       "cost": "After a run that changed the clipboard while a private copy was on it, the clipboard is empty: the copy is not put back, and one line of the console says so.",
@@ -1208,6 +1327,7 @@
     {
       "id": "SR-124",
       "under": "secrets",
+      "decisions": "none: no decision found",
       "rule": "Every other app that holds a secret in memory asks Windows to leave the heap out of its crash report.",
       "why": "As axPass does (SR-85), through the same shared piece, AxKit.Core/CrashReport, as the first statement of the app's Run, before AppHost.Run makes anything: axClipboard's memory holds up to 200 copies that can be passwords, axChatLocal's the conversation and a server's key, axList's the approval passphrase and key while a report is signed and a list action's hidden field, axMCP's the values of a server's environment variables and its command line, which can be tokens, axTerminal's a passphrase or token sent without recording (AT-3.4) and a shell's own command line; a crash report with the heap can be kept on the disk by Windows and sent to Microsoft's error reporting (docs/axKit/SPEC.md AX-11.14a; the data audit of 2026-12-25, D-5). The apps are those whose line of Dispatch.Apps is sensitive or states its SecretInMemory; axList, axMCP and axTerminal are the assistant's addition, the maintainer's to refuse. axChatCloud, axHelp and axTemplate are left out: their memory holds what Claude Code or the user typed for an AI, which is not kept from it, and templates the user's own text, not a secret.",
       "cost": "A crash of those apps is reported to Windows without its memory, so it is harder to diagnose.",

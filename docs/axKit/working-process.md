@@ -3,8 +3,10 @@
 The one place that says how a session of the assistant works on axKit: where to start, how a batch of work runs from
 its brief to its pushed commit and its second look, what an agent may and may not do, and where the state is kept. The
 root `CLAUDE.md` holds the rules of the bundle; the plan holds the order of the work
-(`plan.md`, "The seven steps"); `process.json` holds when each test, check and pass runs;
-this file holds the process between them. A process step that changes changes here first. Written at the maintainer's word of 2026-12-01; the
+(`plan.md`, "The seven steps"); `process.json` holds each practice once: what sets it off, its
+exact steps, the rule it serves, what checks it and who does it (`tools\process.ps1` prints it, `tools\chain.ps1` lists
+what is missing between a decision, its rule, its practice and its check); this file holds the process between them and
+names a step by its id. A practice that changes changes there first. Written at the maintainer's word of 2026-12-01; the
 priorities list turns its manual steps into tools.
 
 ## 1. At the start of a session
@@ -16,14 +18,13 @@ priorities list turns its manual steps into tools.
    with its clone, and so is the copy of the assistant's memory (the folder `.memory` there, brought up to date by
    the same push); the outputs of runs go to `%TEMP%\axkit-work`, where nothing is kept (`tools\work-folders.ps1`
    names these folders, for every script).
-3. The priorities list (rule 9) holds an item for every piece of work; the return page (`for-your-return.md`) holds the
-   decisions waiting for the maintainer and the ones he may turn back.
+3. The priorities list (rule 9) holds an item for every piece of work; the register (`spec/decisions.json`,
+   `tools\decisions.ps1`) every decision taken; the return page (`for-your-return.md`) what waits for the maintainer.
 4. One call of `axkit_window_said` on the window the maintainer works in, when axKit Tools may read it: a window keeps
    what it said only from the first call answered (`mcp.md` MC-6.4), so this call starts the keeping, and a later
    call reads what he heard when he reports a spoken moment. The script of step 1 cannot make the call.
-5. `.\tools\proposals.ps1 -List`, then `.\tools\proposals.ps1 -Stale`: each open proposal for a file a builder may not
-   change is applied at the maintainer's word (`apply <name>`) or rewritten where `-Stale` names it (`process.json`,
-   the step proposals of the moment session; held by hand).
+5. The step `proposals`: each open proposal for a file a builder may not change is applied at the maintainer's word or
+   written again.
 
 Nothing else is the plan: an older handoff, an archived brief or a memory that disagrees with `plan.md` is out of
 date, and `plan.md` wins.
@@ -72,8 +73,8 @@ date, and `plan.md` wins.
    before `tools\commit.ps1`. Each bring is kept in `.git\axkit-brought.json`, so the session's start names only the
    worktrees made since and not brought; the brought ones are the maintainer's to remove, by the list the line names. Then **the documents the builder
    may not touch**: the CHANGELOG line in the user's words (CR LF in that file: write `\r\n`),
-   the return page's entry for every decision the maintainer could turn back, the priorities items (`tools\item.ps1`
-   note, done).
+   the register's row for every decision the report names (the step `decision-registered`), the priorities items
+   (`tools\item.ps1` note, done).
 5. **The commit** through `tools\commit.ps1` with exactly one of `-Item`, `-ItemDone` or `-ItemNone`, the body (a file,
    `-BodyFile`) naming what was found and fixed; `-All -Pages -Test <apps>` is the whole step: the pages written
    again, the quick checks, the tests of the apps named, the commit. A step that runs tests may wait its turn at the
@@ -107,14 +108,14 @@ date, and `plan.md` wins.
    case that is announced and undone by Ctrl+Z is Low, whatever it does to the text. **Work on settings, secrets,
    trust, the network or a program start** keeps the full chain: a High or a Medium is fixed before other work of that
    kind, until a look finds neither. A change to a line under a `// Security rule SR-n:` comment, or to the entry of
-   `docs/axKit/security.json` it names, is work of this class, whatever else it touches. **Other work** gets no look of its own (the assistant's reading of the
-   maintainer's direction of 2026-12-16, to be turned back at his word; until then it was one look and one fix
-   round): the one reading for security and privacy before a release reads everything changed since the last, and
-   its repairs are one chain, tested at its end. **A fix round fixes**: it adds no feature and no new surface (a feature a look suggests is an item).
+   `docs/axKit/security.json` it names, is work of this class, whatever else it touches. **Other work** gets one look and at most one fix round (D-760; the
+   step `second-reader`); the one reading for security and privacy before a release reads everything changed since the
+   last as well, and its repairs are one chain, tested at its end. **A fix round fixes**: it adds no feature and no new surface (a feature a look suggests is an item).
    Where a domain has no end (a file format, a protocol), the first batch builds the guard that refuses what it does
    not understand, before any conformance work.
-8. **The records**: a line in the ledger after every step, the HANDOFF's state line, a line in `batch-log.jsonl` (start,
-   end, the builder's minutes, the findings), all copied to the session's scratchpad.
+8. **The records**: a line in the ledger after every step and the HANDOFF's state line, both copied to the session's
+   scratchpad. The state of each builder is read with `tools\wave.ps1 -Status` (the step `wave-start`), never kept in a
+   list by hand.
 
 ## 3. What an agent does and never does
 
@@ -227,7 +228,7 @@ deleting `claude-guard.ps1` is not a way back: a missing script refuses every ca
 
 A release (`release.ps1` at his word only), a sound for a kind of event (his ear), an outside report's work (his signed
 approval), a change of a rule of the bundle, and every choice the return page marks as his. The assistant decides the
-rest, records each decision on the return page with how to turn it back, and asks only through the question tool, one
+rest, writes each decision into the register (the step `decision-registered`), where he can turn it back, and asks only through the question tool, one
 question at a time, its recommendation first. What a decision of his implies is carried out in full without another
 question (2026-12-03: "let us not seek unnecessary approval for things that are already decided"): a rename's
 baselines, pages and inventories are rewritten as part of the rename.
@@ -249,7 +250,9 @@ ask first, putting it through the form) is words only.
 | --- | --- |
 | The rules of the bundle, as every session reads them | root `CLAUDE.md` |
 | The order of the work | `plan.md`, "The seven steps" |
-| When each test, check and pass runs | `process.json` (`tools/process.ps1`) |
+| Each practice: when, its steps, its rule, its check, who; each test, check and pass among them | `process.json` (`tools/process.ps1`) |
+| What is missing between a decision, its rule, its practice and its check | `tools/chain.ps1` |
+| Each decision taken | `spec/decisions.json` (`tools/decisions.ps1`) |
 | The statement of each rule (section 13), and what holds it | `rules.json` and the test classes' own lines (`tools/rules.ps1`) |
 | How a session and a batch run | this file |
 | Each piece of work | the priorities list (`..\axkit-management\priorities`) |
@@ -408,7 +411,8 @@ What the pass of the night of 2026-12-21 taught, each a rule since:
 The rhythm of the work, written at the maintainer's word of 2026-12-01: "lock things in so there are processes that are
 mechanically enforced to ensure our progress is maintained and sustainable". Each line says what holds it today:
 **enforced** (a hook, a script or a test refuses without it, named) or **by hand** (done from this list; each one is
-made enforced as its item on the priorities list comes up). A step moves from by hand to enforced here in the same commit as its lock.
+made enforced as its item on the priorities list comes up). Where a line names a step, `process.json` says what is done and
+what holds it, and wins. A step moves from by hand to enforced there in the same commit as its lock.
 
 ### The same five steps close every stage
 
@@ -434,10 +438,7 @@ by hand.
 
 ### 9.1 Every session
 
-- `tools/session-start.ps1` and acting on each line that is not ok: **enforced** (Claude Code's SessionStart hook in
-  `.claude/settings.json` runs it; the acting on its lines is by hand).
-- A changed outside program verified (`tools/upstream.ps1 -Verify`) before other work: **by hand**.
-- Reading the first part of `plan.md`, this file, the handoff and the ledger first: **by hand**.
+- The steps `session-start`, `outside-program-changed` and `proposals`; this file read with the plan.
 - Closed when: every ask of the maintainer's and every promise the assistant made in a reply of the session is done
   or on an item (a promise made in passing is written as its item in the same turn), nothing runs in the background
   unsaid, and the handoff's newest line says where things stand: **by hand**.
@@ -452,45 +453,29 @@ by hand.
 
 ### 9.2 Every batch, before its commit
 
-- The brief written, with the maintainer's decisions quoted: **by hand**. Its lines Unit, Item, Model, Class, Files,
-  Tests, Done when and Not in this round: **enforced** (`tools\brief.ps1` refuses a brief without one, exit 2).
-- A wave of builders starts from a pushed commit and a clean checkout, no file in two units at once or in a
-  worktree's work not brought, a test slot free: **enforced** (`tools\wave.ps1`, the moment "wave" of `process.json`);
-  GitHub's build of that commit green and the command inventory written once before the first builder: **by hand**.
-- Up to ten builders at once (section 3), each in a worktree; agents never commit or touch the lists: **by hand** (the rules of
+- The brief written, with the maintainer's decisions quoted: **by hand**; its lines and its prompt: the step `briefs`.
+- A wave of builders starts as the step `wave-start` says.
+- Up to ten builders at once (D-735; section 2, step 2), each in a worktree; agents never commit or touch the lists: **by hand** (the rules of
   section 3). A file the guard keeps never comes to `main` with a builder's work: **enforced** (`tools\bring.ps1`,
   `BringScriptTests`). Two test runs at once on the computer, one in a checkout, and one window run beside them; a
   pass with NVDA alone: **enforced** (the locks of `test.ps1` and `RunLock`, `FrontTests`); who holds each lock is
   said by `tools\slots.ps1` and by a run that waits.
-- The tests of what the batch changed (`docs/axKit/process.json`, the moment "work"): for a builder **enforced**
-  (`tools\hand-back.ps1` runs every test line `tools\touches.ps1 -Changed` names, but a line that a run of
-  `test.ps1` which passed on the same state and head covers is taken as given, and the commit on main runs it again;
-  the bring refuses work whose hand-back does not hold); for the coordinator, a test project touches names and the commit leaves out unsaid is
-  refused (`tools\commit.ps1`); every test runs on GitHub at the push.
+- The tests of what the batch changed: the step `tests-of-the-change`, and for a builder `hand-back`.
 - The tests' strength measured, not proved test by test (the rule `tests-real`; the maintainer's decision of
   2026-12-28 through the broker: "mutation testing at each round's end in place of the per-test proof at
   hand-back", after the per-change proofs and the counterexample check were measured as the largest cause of the
-  hand-back's refusals and about a third of its time): at a round's end the coordinator runs `tools\mutants.ps1` over
-  each script the round changed, and each survivor becomes a test in the next round (`docs/axKit/process.json`, the
-  moment "round-end"): **by hand**, the score and the survivors each run's own page.
+  hand-back's refusals and about a third of its time): the step `mutants`.
 - The planted faults the round wrote seen to fail at its end, not at each hand-back (the maintainer's yes of
-  2026-12-29 through the broker, after the try was measured at 14 percent of the hand-back's time): the coordinator
-  runs `tools\planted-faults.ps1 -Since <the commit the round's units stand on>`, each entry the round added or
-  changed, or whose holder or fault's file it changed, planted in a copy, and each entry not proved becomes an item of the next
-  round, as a survivor does (the moment "round-end", the step "planted-faults"): **by hand**. Every entry, at a
-  release (section 9.5).
-- A builder's work comes to the checkout only from a hand-back that holds on the state brought (its files its
-  unit's, none kept, the quick checks, its tests, its window scripts linted and played, each new holder with its
-  planted fault's entry, its report with its parts): **enforced** (`tools\hand-back.ps1` writes the record,
-  `tools\bring.ps1` refuses without it unless `-NoHandBack <why>` is given and kept); a builder kept from stopping
-  before it holds: **by hand** until the hook proposed for it is installed.
-- Window scripts of the apps that use what changed, on the hidden desktop: **by hand** at the batch, but a builder's
-  own changed scripts, linted and played once: **enforced** (`tools\hand-back.ps1`, `tools\lint-scripts.ps1`); every
-  app's pass recorded: **enforced** at a release (`tools/window-passes.ps1 -Check` in `release.ps1`).
-- The accessibility review of a window change (the `accessibility-review` skill): **by hand**.
+  2026-12-29 through the broker, after the try was measured at 14 percent of the hand-back's time): the step
+  `round-faults`; every entry, at a release: the step `planted-faults`.
+- A builder's work comes to the checkout only from a hand-back that holds on the state brought: the steps `hand-back`
+  and `bring` (`-NoHandBack <why>` is the one way past it, and it is kept). A hook keeps a builder from stopping before
+  its hand-back holds.
+- Window scripts of the apps that use what changed, and the accessibility review of a window change: the step
+  `window-scripts`.
 - The spec, the guide and the F1 text changed with the behaviour: **partly enforced** (`KeyTests` for the F1 text and
   the keys, `doc-checks`); the rest by hand.
-- The CHANGELOG line, the return page's decisions, the items: **by hand**; `ChangelogTests` holds the file's form.
+- The CHANGELOG line, the decisions in the register, the items: **by hand**; `ChangelogTests` holds the file's form.
 - Generated pages current (`tools/pages.ps1`): **enforced** (the push check's quick checks and GitHub's build).
 - Closed when: the builder's report is read whole, each of its lines "looks wrong, not touched" and each thing it
   left out is an item or dropped with its reason, what is owed a hearing is in `owed.json`, and the batch's own item
@@ -518,19 +503,13 @@ by hand.
 
 ### 9.4 Every push
 
-- The privacy scan of every pushed commit, the quick checks and the packages: **enforced** (the pre-push hook,
-  `tools/push-check.ps1`, about two minutes). No test runs at the push.
-- Every test of every project, the slow set among them: **enforced** on GitHub (`build.yml`), after the push.
-- Every commit of the push names its item: **enforced** (`tools/push-check.ps1`).
-- The lists synced to the repositories beside this one: **enforced** (the pre-push hook, `tools/sync-repos.ps1`).
+- The step `push`: its checks here, every test on GitHub after it, the build read, the lists synced. No test runs here
+  at the push.
 - Reports and the list agree: **enforced** (`tools/reports-check.ps1` in the push).
 - Every open item of 6 whole and every decided and not built sentence tied to an open item: **by hand**
   (`tools/trace.ps1 -Check`, the worklist of the open items); it joins the quick checks, and is then enforced at
   every push, once it passes on the real list.
-- GitHub's build read and a red build mended with the next commit: **by hand** (`tools/push-and-watch.ps1` waits for
-  it; session-start's build line names a red one; `release.ps1` refuses it).
-- A second reader for a change to settings, secrets, trust, the network or a program start, and its chain run until
-  a look finds no High and no Medium: **by hand**.
+- The step `second-reader`, its chain run until a look finds no High and no Medium: **by hand**.
 - Closed when: GitHub's build of the pushed commit is green, the lists are synced, and the worktrees and branches of
   the pushed work are gone or named in the handoff with their reason: **by hand**.
 
@@ -620,7 +599,7 @@ without its tool is a defect of this list.
 | A wait for the build matches an earlier subject or a short id and never ends | `tools/push-and-watch.ps1` waits by the full id read before the push, with a time limit |
 | A push is started with a plain `&` in the shell | `tools/push-and-watch.ps1` as a tracked background task |
 | A commit is refused for item words that name no item or a done one | `tools/commit.ps1` names the nearest titles; copy the title's words exactly, and a done item's work goes under the review's item |
-| A test passes here and fails on GitHub: a raw string literal compared with `\n` in a file checked out with CRLF | Tests compare after `ReplaceLineEndings`; the push check always runs on a fresh checkout of HEAD |
+| A test passes here and fails on GitHub: a raw string literal compared with `\n` in a file checked out with CRLF | Tests compare after `ReplaceLineEndings`; GitHub's build, a fresh checkout, runs every test at the push |
 | A probe is written into another probe's folder | Probes go into a new folder of their own |
 | A regex leftover (`$1`) hides a lost step in a document | `RegexLeftoverTests` |
 | A scratch build leaves AxKit.exe older than the sources, and the runner calls it stale | The brief's rule: build with `--no-incremental` when the runner says stale |
@@ -694,9 +673,9 @@ itself only what is small, or what a brief would take longer to write than the w
 **The loop, one round.** A brief (section 2, step 1) is written before a builder starts, and it holds four things
 without which a round grows: the scope, "Not in this round" with where each left-out thing goes, how to work, and the
 one report wanted. Then: the builder, in its worktree; the coordinator reads the report and the diff of the risky files, brings the
-work in (`tools\bring.ps1`) and writes the changelog line and the return page; the commit; the push; the second look
+work in (`tools\bring.ps1`) and writes the changelog line and the decisions into the register; the commit; the push; the second look
 by risk; one fix round. While builders work the coordinator writes the next brief, the items and the handoff, and
-does its own small work in the checkout: waiting is never idle, and never a third builder.
+does its own small work in the checkout: waiting is never idle, and never a builder past the ten of the step `wave-start`.
 
 **Where it stops.** Each of these is a rule, not a matter of mood:
 

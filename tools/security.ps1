@@ -5,7 +5,7 @@ that name its rules; or checks that the page is current (-Check).
 
 .DESCRIPTION
 The source is docs\axKit\security.json (docs\axKit\road-to-6.1.md stage 2 point 3): every security rule built today,
-each with its reason, its cost, whether it may be turned back, what holds it and the rule of docs\axKit\rules.json it
+each with its decisions, its reason, its cost, whether it may be turned back, what holds it and the rule of docs\axKit\rules.json it
 comes under. The places that hold a rule carry a comment on the line above, "// Security rule SR-n: <the rule's first
 words>."; the page names each such place by its file and its member (the type and the member the comment stands in or
 above, never a line number, which moves with every edit above it), as tools\outside-calls.ps1 names a call.
@@ -149,6 +149,7 @@ foreach ($entry in $entries) {
     $lines.Add('')
     $lines.Add("- Rule: $(Format-Line $entry.rule)")
     $lines.Add("- Under: $($entry.under)")
+    $lines.Add("- Decisions: $(@($entry.decisions) -join ', ')")
     $lines.Add("- Why: $(Format-Line $entry.why)")
     $lines.Add("- Cost: $(Format-Line $entry.cost)")
     $lines.Add("- Turn back: $(Format-Line $entry.turnBack)")

@@ -566,7 +566,8 @@ made up for the occasion.
   `quiet-keys.json` and `planted-faults.json` passed over), slots (at least one test-run slot free now, else each
   holder named); then the builders in flight against the test slots; the last line `wave: ok, <n> brief(s) may
   start.` or `wave: refused, <n> to mend.` It does not read the command inventory or GitHub's build: those two
-  conditions of a wave's start are steps by hand (`process.json`, the moment "wave"). `-Status`: one line a unit of
+  conditions of a wave's start are steps by hand (`process.json`, the step `wave-start`). A line `round:` says, and
+  refuses nothing, when no run of the step `mutants` or `round-faults` ended since the last bring. `-Status`: one line a unit of
   `%TEMP%\axkit-work\units`, `<unit>: <state>` with its worktree and commit, the state the last that holds of
   briefed (its unit file), running (its worktree, with no hand-back that holds), handed back (`Test-HandBack` ok),
   brought (the record of brings holds its worktree at its head), committed (the first commit of main since its base
@@ -795,11 +796,17 @@ made up for the occasion.
   its commit, its file and its kind, never by its text. Its four patterns are read from `Redaction.cs` and
   `PrivacyTests.cs`, so the tests and the scan cannot disagree. An address one commit adds and a later one takes out
   is found, which the tests over the files cannot see. `PrivacyScanTests` holds it.
-- `tools/process.ps1 [-Moment <id>] [-Check]`: the development procedure as a page, from `docs/axKit/process.json`:
+- `tools/process.ps1 [-Moment <id>] [-Check]`: the practices as a page, from `docs/axKit/process.json`:
   the moments of a change (a session's start, a wave of builders, the work, a builder's hand-back, the bring, the push,
-  the close of a stage, the release), the steps of each with its script, where it runs, its time and what enforces
-  it, and what was removed with its reason. `-Check` (in the quick checks) holds the file to the repository: every script a step
-  names exists, and every script a push starts is a step of the moment "push".
+  the close of a stage, the release), the steps of each with what sets it off, what is done, the rules it serves, what
+  checks it, who does it and its time, and what was removed with its reason. `-Check` (in the quick checks) holds the
+  file to the repository: every step has its members and an id of its own, every script it names exists, and every
+  script a push starts is a step of the moment "push" or one of its runs.
+- `tools/chain.ps1 [-Rule <id>] [-Decision <D-n>] [-Kind <kind>] [-Check]`: the chain from a decision to its rule, its
+  practice and its check, by ids alone: every gap one a line, then the count (`chain: <n> gaps`, or `chain: whole`).
+  The kinds: decision, link, rule, security-rule, practice. `-Rule git` (or `SR-12`) and `-Decision D-760` print one
+  chain. `-Check` (in the quick checks) fails on an id that does not exist, and on more gaps of a kind than
+  `process.json` keeps in `gaps`. `ChainScriptTests` holds it.
 - `tools/rules.ps1 [-Value <id>] [-Gaps] [-Kind <kind>] [-Rule <id>] [-Holder <words>] [-Check]`: the rules of axKit
   and what holds each, from `docs/axKit/rules.json` and the test classes' own `[Trait("Holds", "<id>")]` lines, as a
   tree: one line for each value at the top (accessibility, the user in control, stability, privacy, local first,
@@ -981,7 +988,7 @@ made up for the occasion.
   passes under each switch; a list that does not read is a fault (exit 1), a usage error exit 2. Nothing is written.
   `tools/item.ps1 done` and the commit's `Item done:` of an item tagged #gate ask `-Gate`. `-Check` is not yet among
   the quick checks: it joins `tools/pages.ps1 -Check` once it passes on the real list
-  (`process.json`, the moment "push", the step "trace"). `TraceScriptTests` holds it.
+  (`process.json`, the step `stage-close`). `TraceScriptTests` holds it.
 - `tools/reports-check.ps1`: the reports on GitHub (the issues of `KyleKeane/AxKit-reports`) against the items of the
   priorities list (the root `CLAUDE.md`, rule 9). An item points at its reports in Where it is written with
   `KyleKeane/AxKit-reports issue 8` or `issues 8 and 9`, up to the next semicolon. One line per disagreement: "new" (an

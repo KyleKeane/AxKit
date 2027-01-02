@@ -25,6 +25,9 @@
               them entry by entry.
     slots     at least one of the computer's test-run slots (tools\test-slot.ps1) is free now; else each holder is
               named, and the wave waits for one.
+  Then, said and never refused, one line for each step of the moment "round-end" of docs/axKit/process.json that the
+  last bring still waits for: "round: no run of the step mutants since the last bring, <worktree>". The run is the file tools\mutants.ps1
+  and tools\planted-faults.ps1 -Since write in git's folder of the main checkout; the bring is the record of brings'.
   Then one line, the builders in flight against the slots: the units running, handed back and briefed (ready among
   them), and with the briefs given how many builders share the test slots, whose runs take turns. The last line is "wave: ok, <n>
   brief(s) may start." or "wave: refused, <n> to mend."
@@ -580,6 +583,19 @@ if ($freeSlots.Count -gt 0) {
     Write-Check $true 'slots' "$($freeSlots.Count) of the $($slotList.Count) test slot(s) free now."
 } else {
     Write-Check $false 'slots' "none of the $($slotList.Count) test slot(s) is free now: wait for one (tools\slots.ps1 says who holds each)." @($slotList | ForEach-Object { "${_}: $(Get-HeldLockWords $_)" })
+}
+
+# round: what the last bring still waits for, by the time each step of the round's end last ran to its end.
+$lastBring = @((Read-BroughtEntries $root).Entries | Sort-Object -Property Time -Descending) | Select-Object -First 1
+if ($null -ne $lastBring) {
+    $gitFolder = Split-Path -Parent (Get-BroughtFile $root)
+    foreach ($step in 'mutants', 'round-faults') {
+        $mark = Join-Path $gitFolder "axkit-round-$step"
+        $ran = if (Test-Path -LiteralPath $mark) { [DateTimeOffset](Get-Item -LiteralPath $mark).LastWriteTime } else { $null }
+        if ($null -ne $ran -and $ran -ge $lastBring.Time) { continue }
+        $before = if ($null -eq $ran) { 'none is recorded' } else { "the last was $($ran.ToString('yyyy-MM-dd HH:mm'))" }
+        Write-Host "round: no run of the step $step since the last bring, $($lastBring.Worktree) ($before): docs/axKit/process.json, the moment round-end."
+    }
 }
 
 # The builders in flight against the slots.

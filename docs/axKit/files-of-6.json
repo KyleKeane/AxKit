@@ -16,6 +16,7 @@
     { "part": "axKit", "fate": "new", "paths": ["src/AxKit.Core/Contracts/", "tests/AxKit.Tests/Contracts/"] },
     { "part": "axKit", "fate": "new", "paths": ["spec/"] },
     { "part": "development", "fate": "new", "paths": ["tools/decisions.ps1", "tools/decision-words.json", "tests/AxKit.Tests/DecisionsScriptTests.cs"] },
+    { "part": "development", "fate": "new", "paths": ["tools/chain.ps1", "tests/AxKit.Tests/ChainScriptTests.cs"] },
     { "part": "development", "fate": "new", "paths": ["docs/axKit/files-of-6.json", "docs/axKit/files-read.json", "tools/files-of-6.ps1", "tests/AxKit.Tests/FilesOf6ScriptTests.cs"],
       "then": "step 7: goes when no line is going or open, since nothing is left to sort" },
 
