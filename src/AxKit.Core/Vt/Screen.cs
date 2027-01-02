@@ -514,6 +514,7 @@ public sealed class Screen
         var separator = content.IndexOf(';');
         var code = separator < 0 ? content : content[..separator];
         var payload = separator < 0 ? string.Empty : content[(separator + 1)..];
+        // Security rule SR-135: Of what a shell prints, only the prompt marks, the folder and the colour questions do anything.
         if (code == "133" && payload.Length > 0)
         {
             // A shell integration mark (docs/axTerminal/SPEC.md AT-1.3): the letter, then what follows its semicolon.

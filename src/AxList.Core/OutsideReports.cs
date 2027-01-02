@@ -139,6 +139,7 @@ public static class OutsideReports
                         or System.Globalization.UnicodeCategory.LineSeparator or System.Globalization.UnicodeCategory.ParagraphSeparator
                         or System.Globalization.UnicodeCategory.PrivateUse or System.Globalization.UnicodeCategory.OtherNotAssigned
                         or System.Globalization.UnicodeCategory.Surrogate));
+                // Security rule SR-127: Nothing is signed while a signed field of an outside report's entry holds a character the screen reader does not speak.
                 if (!spoken)
                 {
                     var code = whole ? rune.Value : text[i];

@@ -109,7 +109,10 @@
       { "id": "SR-112", "status": "kept", "about": "The text of a program's run is one line of a largest length, typed only into a field the run's own command opened, never into a field that hides what is typed; the tool that moves the focus to a field types, checks and presses nothing.", "note": "The class never, N-9." },
       { "id": "SR-113", "status": "kept", "about": "axMCP's own protocol answers to a server, which carry no text of his or of an assistant's, go without asking the send door." },
       { "id": "SR-121", "status": "kept", "about": "The headings of the explanation of a program's request, and of its question's text, are axKit's own: a line of a text that is not axKit's starts no heading, no code block and no comment." },
-      { "id": "SR-122", "status": "kept", "about": "An app is started for a program's request only when he has pressed no key and moved no mouse for three seconds; the window and the broker each ask just before starting." }
+      { "id": "SR-122", "status": "kept", "about": "An app is started for a program's request only when he has pressed no key and moved no mouse for three seconds; the window and the broker each ask just before starting." },
+      { "id": "SR-128", "status": "kept", "about": "A recent list and Recently closed keep and give only a whole path, a drive or a share and what follows; an entry that is anything else is neither listed nor handed to an app." },
+      { "id": "SR-133", "status": "kept", "about": "A file that names one thing twice, the case of the names aside, is read as one that cannot be read, and grants nothing." },
+      { "id": "SR-134", "status": "kept", "about": "A request of a program that was given up is never carried out later, and an outcome that is not known is never told as \"not done\"." }
     ]
   },
   "bys": ["the maintainer", "the assistant's reading"],

@@ -911,6 +911,17 @@ public sealed class SecurityRecordTests
     }
 
     [Fact]
+    public void The_page_says_every_point_of_the_threat_model()
+    {
+        using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "docs", "axKit", "security.json")));
+        var page = File.ReadAllLines(Path.Combine(Root, "docs", "axKit", "security.md"));
+        var points = document.RootElement.GetProperty("threatModel").EnumerateArray().Select(point => $"- {Text(point, "id")}: {Text(point, "says")} Decisions: ").ToList();
+
+        Assert.Equal(["TM-1", "TM-2", "TM-3", "TM-4", "TM-5", "TM-6"], document.RootElement.GetProperty("threatModel").EnumerateArray().Select(point => Text(point, "id")));
+        Assert.All(points, point => Assert.Single(page, line => line.StartsWith(point, StringComparison.Ordinal)));
+    }
+
+    [Fact]
     public void A_comment_naming_a_rule_the_file_lacks_is_found_and_a_string_is_not()
     {
         string[] lines =

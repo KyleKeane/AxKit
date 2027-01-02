@@ -127,7 +127,9 @@ $lines.Add('protect against it), is `docs/axKit/security-concerns.md`.')
 $lines.Add('')
 $lines.Add((Format-Line $data.about))
 $lines.Add('')
-$lines.Add('What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "axKit does not defend against code already running as the user: such code reads what the user reads, can read a process''s memory, its command line and its environment, and can send a window keys."')
+$lines.Add('What these rules are for and what none of them is for, the threat model:')
+$lines.Add('')
+foreach ($point in @($data.threatModel)) { $lines.Add("- $($point.id): $(Format-Line $point.says) Decisions: $(@($point.decisions) -join ', ').") }
 $lines.Add('')
 $lines.Add('## Index')
 foreach ($bundleRule in $bundleRules) {

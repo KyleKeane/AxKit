@@ -88,6 +88,7 @@ public static class ClaudeCodeProgram
         foreach (System.Collections.DictionaryEntry entry in current)
         {
             var name = (string)entry.Key;
+            // Security rule SR-130: Every start of Claude Code by axKit passes the user's environment without the variables whose names begin with CLAUDE.
             if (name.StartsWith("CLAUDE", StringComparison.OrdinalIgnoreCase) && !name.Equals(ConfigDirVariable, StringComparison.OrdinalIgnoreCase))
             {
                 continue;

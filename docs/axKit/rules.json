@@ -1,15 +1,15 @@
 {
-  "about": "The rules of axKit and what holds each of them: the map read before any check is pruned, merged or moved (the maintainer, 2026-12-16: \"double check the wider context to ensure things are not more important than they might seem\"). The list of rules is closed. A test class says which rules it holds on itself, [Trait(\"Holds\", \"<id>\")], and every test class that reads the repository carries one (GuardTests, whose file the guard keeps to the maintainer's approval, is named here instead); everything else that holds a rule (a script, a hook, a row of the assistant's guard, a file of the build, GitHub, or care alone) is named here under the rule. tools\\rules.ps1 prints the map as a page and checks it both ways; dotnet test --filter Holds=<id> runs the tests of one rule. The map is a tree (the maintainer's command of 2026-12-25: every core contract under the values it serves, each held in five layers): the closed list of values comes first, each with its statement and the documents of its principle, and every rule names one value and its five layers, in order: (1) the principle, where the rule is stated (\"stated\"); (2) its computable tables, the data files that encode it (\"layers\".\"tables\"); (3) its checks, the test classes that hold the code to the tables (from their Traits, and a class named under \"others\"); (4) its tooling, the scripts, hooks, rows of the guard, files of the build and workflows of GitHub named under \"others\"; (5) the code it governs (\"layers\".\"code\"). The tables and the code are paths from the repository's top, each of which exists; a layer that has nothing says so as \"none: <why or what is missing>\", the checks and the tooling in \"layers\" only when they have nothing. \"decisions\" names the rows of spec/decisions.json a rule comes from, or says \"none: <why>\"; the practices that carry a rule out name it themselves (\"serves\" in process.json), and tools/chain.ps1 walks from the one to the other. Beside its layers, which say what holds a rule today, every rule has a \"release6\" (the maintainer, 2026-12-31): \"contract\", the tables of release 6 that will hold it, each an id of the closed list \"contracts\" with what of the rule stands there, or \"none: <why no table can>\"; \"next\", each check that takes the place of today's with its step of docs/axKit/plan.md, or \"stays: <which and why>\", or \"none: <why>\"; \"enforced\", what enforces it, from the closed list \"enforcers\"; and \"unheld\", where nothing holds the rule or a part of it: when (\"now\", \"now to step 5\", \"from step 3 to step 4\"), what, and the words of the open item that builds its holder. A rule that nothing or care alone holds says it is unheld now: care is never a holder. \"From step 3\" takes it that what is going is deleted in step 3, before its successor stands. The words of a rule are those of release 6; where the code is not there yet, \"unheld\" says so, and no public page takes its promise from here. This file is the one statement of a rule; another page cites it by its id. tools\\rules.ps1 prints the tree (-Value, -Gaps) and RulesTreeTests holds it.",
+  "about": "The rules of axKit and what holds each of them: the map read before any check is pruned, merged or moved (the maintainer, 2026-12-16: \"double check the wider context to ensure things are not more important than they might seem\"). The list of rules is closed. A test class says which rules it holds on itself, [Trait(\"Holds\", \"<id>\")], and every test class that reads the repository carries one (GuardTests, whose file the guard keeps to the maintainer's approval, is named here instead); everything else that holds a rule (a script, a hook, a row of the assistant's guard, a file of the build, GitHub, or care alone) is named here under the rule. tools\\rules.ps1 prints the map as a page and checks it both ways; dotnet test --filter Holds=<id> runs the tests of one rule. The map is a tree (the maintainer's command of 2026-12-25: every core contract under the values it serves, each held in five layers): the closed list of values comes first, each with its statement and the documents of its principle, and every rule names one value and its five layers, in order: (1) the principle, where the rule is stated (\"stated\"); (2) its computable tables, the data files that encode it (\"layers\".\"tables\"); (3) its checks, the test classes that hold the code to the tables (from their Traits, and a class named under \"others\"); (4) its tooling, the scripts, hooks, rows of the guard, files of the build and workflows of GitHub named under \"others\"; (5) the code it governs (\"layers\".\"code\"). The tables and the code are paths from the repository's top, each of which exists; a layer that has nothing says so as \"none: <why or what is missing>\", the checks and the tooling in \"layers\" only when they have nothing. \"decisions\" names the rows of spec/decisions.json a rule comes from, or says \"none: <why>\"; the practices that carry a rule out name it themselves (\"serves\" in process.json), and tools/chain.ps1 walks from the one to the other. Beside its layers, which say what holds a rule today, every rule has a \"release6\" (the maintainer, 2026-12-31): \"contract\", the tables of release 6 that will hold it, each an id of the closed list \"contracts\" with what of the rule stands there, or \"none: <why no table can>\"; \"next\", each check that takes the place of today's with its step of docs/axKit/plan.md, or \"stays: <which and why>\", or \"none: <why>\"; \"enforced\", what enforces it, from the closed list \"enforcers\"; and \"unheld\", where nothing holds the rule or a part of it: when (\"now\", \"now to step 5\", \"from step 3 to step 4\"), what, and the words of the open item that builds its holder. A rule that nothing or care alone holds says it is unheld now: care is never a holder. \"From step 3\" takes it that what is going is deleted in step 3, before its successor stands. The words of a rule are those of release 6; where the code is not there yet, \"unheld\" says so, and no public page takes its promise from here. This file is the one statement of a rule; another page cites it by its id. tools\\rules.ps1 prints the tree (-Value, -Gaps) and RulesTreeTests holds it. \"details\", where a rule has it, is one text of numbered points, the particulars that belong to the rule and change nothing of its words: what counts, a trap, a limit, the reason of an odd part; one marked (the assistant's) waits for the maintainer's yes. A point that names its check is held by it; any other is held by nothing known. tools\\rules.ps1 -Check says the number of those and -Gaps lists them by rule; they are not among the gaps process.json keeps. Their item is \"For developers: every principles document coupled into one integrity check\".",
   "kinds": [ "product", "security", "privacy", "structure", "documents", "procedure" ],
   "contracts": [
-    { "id": "apps", "holds": "the apps and their windows" },
-    { "id": "keys", "holds": "every key" },
+    { "id": "apps", "holds": "the apps and their windows", "approved": "2026-12-31", "as": "the 15 apps and their windows, which are closed to programs and which reach the network; axHelp's window was settled next", "decisions": [ "D-458" ] },
+    { "id": "keys", "holds": "every key", "approved": "2026-12-31", "as": "the default table: Enter puts a template into another program, Ctrl+L locks in axVault, Escape in a list first deselects; Alt with a number was freed on 2027-01-01", "decisions": [ "D-461" ] },
     { "id": "commands", "holds": "every command of a window and every tool" },
-    { "id": "permissions", "holds": "who asks, the seven permissions, what is answered and the kinds of alert" },
-    { "id": "events", "holds": "every kind of event and its sound" },
-    { "id": "settings", "holds": "every setting" },
-    { "id": "files", "holds": "every place axKit keeps something" },
-    { "id": "connections", "holds": "every request, program start and pipe" },
+    { "id": "permissions", "holds": "who asks, the seven permissions, what is answered and the kinds of alert", "approved": "2026-12-31", "as": "knowingly looser in four points: any chat server the user names; a permitted program may write files that Claude Code and Git obey; a yes ahead of time; a locked workflow acts in open windows", "decisions": [ "D-462" ] },
+    { "id": "events", "holds": "every kind of event and its sound", "approved": "2026-12-31", "as": "56 kinds: a bookmarked row keeps its bell, no next heading in the editor is the edge sound, a program's question always has the trill; only the grave alert still needed its sound, by ear", "decisions": [ "D-459" ] },
+    { "id": "settings", "holds": "every setting", "approved": "2026-12-31", "as": "52 settings in one plain file; one value for all of axKit, most changeable for an app; the nine switches for spoken status words are one list; nine small settings are dropped", "decisions": [ "D-463" ] },
+    { "id": "files", "holds": "every place axKit keeps something", "approved": "2026-12-31", "as": "documents stay ordinary files; each list, vault and set of templates is one file, plain or locked; workflows, what axAI keeps and the permissions are locked; settings and keys are two plain files", "decisions": [ "D-460" ] },
+    { "id": "connections", "holds": "every request, program start and pipe", "approved": "2026-12-31", "as": "knowingly looser in the four points the permissions name", "decisions": [ "D-462" ] },
     { "id": "pieces", "holds": "the primitives, the components, the windows and the screens made of them" },
     { "id": "words", "holds": "the sentences the user hears, a table for each app and one shared" }
   ],
@@ -49,11 +49,12 @@
         "enforced": [ "test", "script" ],
         "unheld": [
           { "when": "now to step 4", "what": "a command that cannot be used now is there and says why", "item": "axKit: the component library: a closed list of components, each with its contract and its own tests" },
-          { "when": "from step 3 to step 4", "what": "each piece's name, keys and state: ListTests, TextBoxTests, CheckBoxTests, MenuTests and TranscriptViewTests go with the pieces they read, while ThemeTests stays", "item": "axKit: the component library: a closed list of components, each with its contract and its own tests" }
+          { "when": "from step 3 to step 4", "what": "the three tools that play this rule (tools/run-scripts.ps1, tools/window-passes.ps1, nvda-pass.ps1) rest until the bench; and each piece's name, keys and state: ListTests, TextBoxTests, CheckBoxTests, MenuTests and TranscriptViewTests go with the pieces they read, while ThemeTests stays", "item": "axKit: the component library: a closed list of components, each with its contract and its own tests" }
         ]
       },
-      "decisions": [ "D-724", "D-725" ],
+      "decisions": [ "D-724", "D-725", "D-529", "D-620" ],
       "rule": "Every control has an accessible name, every list is the one list piece, every action works without a mouse, nothing but the user's own key moves the caret or the focus, and the outcome of a command is heard, once. Every refusal says why after the refused sound, but for a closed list of places with their reasons (the maintainer's rule of 2026-12-21; a switch of the user's turns the words off), and a command that cannot be used now is there and says why.",
+      "details": "1. axKit says as little as can be: no added word for the kind of a control, every announcement as short and plain as it can be, and a hint only where the user turned hints on. A window says nothing of its own on a plain arrow key; information is given on a key. 2. A refusal of the program behind a window, or of a guard around it, is said in the window: what was refused, and by what. 3. The closed list of places where the refused sound stands without words: the repeat of a held key, whose press said why; a refusal outside any window of axKit. 4. No app and no piece names a colour: the theme's own files alone paint, the player's video area the one exception. ThemeTests fails on Color.FromArgb, Color.FromName, Color.FromKnownColor and Color.<Name> in every file but the two it allows; SystemColors, BackColor = and ForeColor = are seen by no test.",
       "others": [
         { "kind": "script", "name": "tools/run-scripts.ps1", "when": "work", "what": "the window scripts of the apps that use a changed piece, on the hidden desktop" },
         { "kind": "script", "name": "tools/window-passes.ps1", "when": "release", "what": "release.ps1 refuses while a window changed after its last recorded pass" },
@@ -73,6 +74,7 @@
       },
       "decisions": [ "D-496", "D-774" ],
       "rule": "No second window of an app's own: information, questions and forms take the place of what the window shows, and what arrives waits in the window's queue. The few dialogs of Windows itself are named in one list.",
+      "details": "1. Only the shell's own dialogs are separate windows; a file or a folder is chosen in axKit's own place picker inside the window, in place of Windows' pickers. 2. The one list: Windows' font picker; the shell's Open with, Properties and its menu for an entry of axFile; and, until the place picker is built, Windows' folder and file pickers.",
       "others": []
     },
     {
@@ -106,8 +108,9 @@
           { "when": "from step 3 to step 4", "what": "the goals against the windows: a script goes with the window it plays; the goals stay as the list of what a new app must reach", "item": "axKit: the component library: a closed list of components, each with its contract and its own tests" }
         ]
       },
-      "decisions": [ "D-723", "D-881", "D-887" ],
+      "decisions": [ "D-723", "D-881", "D-887", "D-878", "D-879" ],
       "rule": "Every goal of the user takes four actions at most and is written as a workflow that is checked against the windows, and the map of the windows is held to the workflows. What a piece's own tests guarantee is proved there once; an app's workflow proves what its connecting code does toward a goal of the user.",
+      "details": "1. An action is one key, one chord, one choice in a list, or one typed name with its Enter. 2. Moving inside a part (the arrows, Home, End, the page keys) is no action of its own; with the Enter after it, it is one choice. Alt with an arrow moves the thing and counts. 3. A command that has a key counts one however it is chosen; a command without a key counts two, F1 and its name with Enter (the assistant's). 4. The way to a part is measured inside its window alone: a way that leaves the window and comes back by the app's free key is not taken as a way to the part, since that key would bring every part within one action of anywhere and the bound of four would say nothing. A goal that itself leaves the window counts each of its actions, the free key among them (the assistant's). 5. A goal's count is the actions a user takes for it; what a script does to make an example or to look is not counted. 6. An app and the right place are reached in two actions, then at most two more; consent on the way is gathered into one form with several checks. 7. A goal over four actions is a fault of the design and is shortened; a guide never makes up for it. 8. The map is held still so that what the user has learned stays true: a change to it is never an accident, and its approval says why. Nothing holds the approval until the gate of the map is built. 9. What the user does every day stands in a check that runs, by name: each app's core set. A fault of daily use that no check found is first a missing check. 10. What NVDA speaks and where the keys are is proven together: an inventory names the checks with NVDA that press real keys. 11. The exam of axHelp (step 6) runs in the tests at every push, and the count of requests that pass, kept in its file, may only rise. Not built.",
       "others": [
         { "kind": "script", "name": "tools/workflows.ps1", "when": "push", "what": "the workflow pages are current" },
         { "kind": "script", "name": "tools/graph-check.ps1", "when": "push", "what": "the goal counts and the bounds of the map" },
@@ -128,19 +131,20 @@
         ],
         "enforced": [ "compiler", "test", "guard", "push" ],
         "unheld": [
-          { "when": "now to step 4", "what": "the user's own file of keys, and the three keys of every dialog", "item": "axKit: the component library: a closed list of components, each with its contract and its own tests" },
+          { "when": "now to step 4", "what": "the user's own file of keys, the three keys of every dialog, and that the command of a key is of the kind its family says (one chord, one family)", "item": "axKit: the component library: a closed list of components, each with its contract and its own tests" },
           { "when": "from step 3 to step 4", "what": "collisions: KeyTests, KeyFamiliesTests and ListMoveKeysTests read today's tables and windows, which go before the rows are built upon", "item": "axKit: one inventory of every key after the clean-up of commands, menus and axKit Tools" }
         ]
       },
-      "decisions": [ "D-483", "D-600", "D-604", "D-606", "D-622", "D-623", "D-571" ],
+      "decisions": [ "D-483", "D-600", "D-604", "D-606", "D-622", "D-623", "D-571", "D-596", "D-609", "D-625", "D-633", "D-744" ],
       "rule": "Every key stands in one table, changed there and nowhere else, without a collision. The user's one file may change a key, but never a key that safety or the way out rests on, and no program writes that file. F1, the menus and the guides show the keys as they are. Enter acts on what the focus is on, Ctrl+Enter on the whole dialog, and Escape goes back.",
+      "details": "1. Keys follow the fewest rules with the fewest exceptions, as a user of Windows expects where a habit exists; a key that does not fit is moved to fit. 2. Ctrl with an arrow moves by the unit, a whole line in a text, and Ctrl+Shift by its parent. Alt with an arrow moves or indents the thing, and Alt+Shift its parent, in every list whose order is the user's own. The page keys go to the edge. 3. A key that works in every program is Ctrl+Shift with Space or a punctuation key, never Windows+Alt or Ctrl+Alt. Inside a window Ctrl+Shift with a letter stays the reverse of Ctrl with that letter. 4. Ctrl with a number is the window's own numbered action, and Ctrl+Shift its reverse; Alt with a number has no use, and no number key works from another program. 5. A command name that two windows share has one mark and one key in both, or is a listed exception with what differs and why. The check fails on a difference not listed, on a listed name that no longer differs and on an exception with no reason. 6. A key told to the maintainer is read from the table of keys in that turn, never from memory.",
       "others": [
         { "kind": "script", "name": "tools/key-map.ps1", "when": "push", "what": "the key pages are current and the families file fits the inventory" }
       ]
     },
     {
       "id": "events", "value": "stability", "kind": "product", "stated": "CLAUDE.md rule 13; docs/axKit/events.md; docs/axKit/pieces.md, The event door",
-      "layers": { "tables": [ "src/AxKit.Core/Events/EventKind.cs", "src/AxKit.Core/Events/EventPresenter.cs", "docs/axKit/families.json" ], "code": [ "src/AxKit.Forms/EventDoor.cs", "src/AxKit.Forms/Sounds.cs" ] },
+      "layers": { "tables": [ "src/AxKit.Core/Events/EventKind.cs", "src/AxKit.Core/Events/EventPresenter.cs", "docs/axKit/families.json", "src/AxKit.Core/Contracts/EventTable.cs" ], "code": [ "src/AxKit.Forms/EventDoor.cs", "src/AxKit.Forms/Sounds.cs" ] },
       "release6": {
         "contract": { "events": "every kind, its sound, whether its words cut or wait, and whether it is kept in the list of notifications" },
         "next": [
@@ -148,8 +152,9 @@
         ],
         "enforced": [ "compiler", "test", "guard", "push" ]
       },
-      "decisions": [ "D-533", "D-534", "D-845" ],
+      "decisions": [ "D-533", "D-534", "D-845", "D-536", "D-538", "D-540", "D-543", "D-544", "D-545", "D-546", "D-550", "D-551", "D-857" ],
       "rule": "Everything that reaches the user is a kind of event of one closed list, raised at one door by a piece and never by an app inside a piece; a kind sounds the same everywhere, and a sound is given to a kind only by the maintainer's ear.",
+      "details": "1. What receives the events is a closed list written in code: nothing is added to it at run time, by a setting, by an app or by a file. 2. Every raise names its kind in so many words, never a variable, so that each raise can be found and counted. 3. The record of what was said is kept for each window and holds only that window's own words. 4. What axKit's own handler alone may have is given to no outside receiver: the router's filter holds it, and a test holds the filter. Not built, and so are the points after this one. 5. One check holds it over all the kept cases: the view made for an outside client holds no field and no word that the handler alone may have. 6. Only words whose place has said what produced them are ever sent, and a private, protected or AI-marked field obeys its bound whatever a route's rule names. 7. The sanitizing reads marks and facts, never meanings: it cannot find a secret inside a sentence. So an event never holds a secret, every place that says something private marks its words as never leaving, and a check of the sources holds that no such place lacks the mark. 8. With no route and no test run no outside view is made. In a test run every outside view is recorded, and a check over every app's run fails on a view that holds a word a bound withholds, that comes from a place not yet sorted, or that is a protected app's. 9. axKit opens no listening port for a route: the engine listens on this computer and axKit connects out to the port the user names. 10. The engine is known by a key the user hands it once and both sides prove, and by the program Windows reports at the other end, agreed once; every message after the proof is sealed. 11. A route is one way: the engine may send its hello alone, anything else ends the route until the user turns it on again, and a route runs no command, answers no question and changes no setting. 12. A route, every change of its rules and turning it on or off are made by the user's own hands alone, and are open to no program. One command turns every route off, and the title says that a window sends. 13. axNetwork keeps, shows and logs no word of an event it hands on, only kinds and counts. 14. Held from the sources when the route is built: one file of axNetwork makes the connection, to the literal 127.0.0.1; no file of src listens on a socket; one place writes a route's message and takes the outside view alone; the route's code names no control and no secret. 15. A page under Help says what each sound means, written by a script from the list of the kinds.",
       "others": [
         { "kind": "script", "name": "tools/families.ps1", "when": "push", "what": "the page of the kinds is current" },
         { "kind": "script", "name": "tools/sounds-page.ps1", "when": "push", "what": "the page of the sounds is current, every class with a sound has its design and every sound its shape" }
@@ -169,8 +174,9 @@
           { "when": "from step 3 to step 4", "what": "the hold of an answering key: the hold tests read ControlArea, OverlayPanel and the window base, which go", "item": "Forms: the inventory of every notice, question and form" }
         ]
       },
-      "decisions": [ "D-495", "D-725", "D-774" ],
+      "decisions": [ "D-495", "D-725", "D-774", "D-635" ],
       "rule": "What arrives by itself never moves the user: it waits in the queue until the user goes to it. A notice or a question is answered only by a key the user pressed for it after it was there: no key held from before, no letter meant for somewhere else, no Enter carried over from another window.",
+      "details": "1. An answer reaches a gate only from the user's own key, in the window that asks or carried by the proved axInbox. The test holds that no answer arrives any other way, not that none crosses a pipe. 2. A list that goes out of date while the user stands in it says so and does not move the user.",
       "others": []
     },
     {
@@ -188,8 +194,9 @@
           { "when": "now to step 6", "what": "the one rule of Delete", "item": "Commands: every command a row of data in Core with an id" }
         ]
       },
-      "decisions": [ "D-140", "D-261", "D-557", "D-558", "D-560", "D-601", "D-725" ],
+      "decisions": [ "D-140", "D-261", "D-557", "D-558", "D-560", "D-601", "D-725", "D-592", "D-555" ],
       "rule": "What the user wrote or set is never lost or damaged. A file is written whole, one that cannot be read is said and left alone, and settings change in one way. A file open to edit is held, and changed by others only through its window. No old file of the user's is deleted. Delete never asks where the thing can be brought back, and asks first, starting on No, where nothing brings it back.",
+      "details": "1. A value of the user's that a list's fields no longer name is kept when the item is written again, and the item says so in one line; a field of a type axKit does not know is read as text. 2. When the type of a field is changed, a value the new type does not hold is kept as it is and read as its text with what the field is now, until the user gives the field a new value. 3. Taking a field out of a list deletes no value: the field is hidden, its values are kept in the items, and they show again when a field of that name is added again. 4. A change of several parts or several files is written whole or not at all: when one part fails, the parts before it are taken back and the failure is said, so that nothing is left that Ctrl+Z does not know of. 5. A trap of Windows: a rename that changes capitals only names the same file. It is a rename like any other and is taken back like any other; a test of whether the new name is free must not find the file itself. 6. A text file found in a Windows code page that cannot hold a character of the new text is written as UTF-8 from then on, never with a question mark in the character's place. 7. A change that could not be written is never said as made: the window says that nothing was changed, why, and what to do. 8. A window that could not read the settings at its start writes nothing to them until it closes, even when the file reads again meanwhile: what it holds is defaults, and it must never write them over the user's. 9. A default that stands in for a value that did not read never acts on the user's content, on Windows or on the network. 10. A file of the user's that axKit writes again keeps every key axKit does not know, so that a later version's keys and the user's own notes survive. 11. Ctrl+Z takes a delete back: a file comes from the Recycle Bin, an item from its archive. 12. An uninstall says in one sentence what it leaves and where; a switch of its own removes axKit's two folders, never Documents; nothing is removed unless asked. 13. It deletes only the folders of a fixed list built from Windows' own roots and checked before anything is stopped or removed. A root that is no full path on a drive, or a folder that is the user's folder in Documents, lies in it, holds it or leads to it through a link, stops the uninstall with nothing changed. 14. A delete of a whole folder, the tools' own too, never follows a link: a folder that is itself a link is left, and every link inside is removed as a link before the folder goes. 15. An app keeps its data as one file for each thing, with an extension of the app's own, plain except where the user encrypts and what is always locked.",
       "others": []
     },
     {
@@ -207,8 +214,9 @@
           { "when": "from step 3 to step 4", "what": "the answer a question starts on: QuestionGuardTests reads axChatCloud's window, which goes", "item": "Forms: the inventory of every notice, question and form" }
         ]
       },
-      "decisions": [ "D-1", "D-510", "D-665", "D-724", "D-816" ],
+      "decisions": [ "D-1", "D-510", "D-665", "D-724", "D-816", "D-210" ],
       "rule": "What an AI wrote or asks for says so, in the words of AiCaution, and says that it can be wrong and that axKit checked nothing of it. Running a command is never the default answer or where a list starts, but for the grave alert, which starts on Allow and is answered only by its own harder gesture. An AI changes no stored workflow: it hands in a draft.",
+      "details": "1. For code and commands the caution is part of the question's name, heard every time at every place where an AI gives or asks for one, and first in the explanation. It says that the AI's own checks may have refused the command, to read every detail, to run with care and not to run what is not understood. 2. It is heard in full at the switch when Run commands, its box or the role Delegate is turned on, and comes first in every confirmation and question of running commands; each act is announced as a program's. 3. The AI's own explanation is labelled as the AI's. 4. Where a list of answers starts is never the answer that does more: the smaller yes comes before the one that also starts a program or writes another program's file. 5. axHelp uses no language model and is never called AI help.",
       "others": []
     },
     {
@@ -221,11 +229,12 @@
         ],
         "enforced": [ "test", "guard", "push", "script" ],
         "unheld": [
-          { "when": "now to step 5", "what": "that every window starts closed, and that no build is looser than the one before, which the second reading alone finds", "item": "The gate as one function over one record of facts" }
+          { "when": "now to step 5", "what": "the door's check of the sources for every line that runs a command, in a closed list by file, which is written anew with the gate; that every window starts closed, and that no build is looser than the one before, which the second reading alone finds", "item": "The gate as one function over one record of facts" }
         ]
       },
-      "decisions": [ "D-3", "D-27", "D-227", "D-230", "D-233", "D-729", "D-765" ],
+      "decisions": [ "D-3", "D-27", "D-227", "D-230", "D-233", "D-729", "D-765", "D-664", "D-674", "D-691", "D-707", "D-358", "D-871", "D-1001" ],
       "rule": "A program or an AI reaches axKit's windows only through one gate. Every window starts closed; each permission is the user's to give and to end; past what is given the program is refused or the user is asked, and the window's title says what is open. A protected app is closed to every program for good. Every command, tool and setting has its row, and one without a row is by the user's hands only. No build lets a program do what the build before it refused or asked, but where a decision of the maintainer's says so by name.",
+      "details": "1. A limit on what a program may do through axKit is there only where it protects something inside axKit: a secret axKit holds, a question meant for the user, a setting that decides what runs or is read, the user's hands on the keyboard, or the user's knowing what happens in the user's own windows. 2. A limit that only sends an AI another way round is taken out and a good path given in its place: the other way, a shell command or a written file, gives the user no announcement, no question, no undo and no line in the log. 3. No safeguard against a program changes what the user hears or presses in their own work: every gate passes the user's own hands unchanged, and a test holds it for each gate. 4. The user's opening of a window to programs is the moment of informed consent: what the permission lets through is said there, before it counts, as each window is first opened and never as a row of forms at the first start. 5. An AI that was started outside axKit has no grant in axAI and meets the window's permissions alone. 6. Agency: a program has agency when it can take an action whose consequences cannot be undone, or one that acts directly on another program. 7. A program reads an app's stored data through its open window alone, closes a window only by that window's closing token, and a workflow's run stays inside the permissions of the windows it acts in. Outside scripts and commands run in axTerminal alone.",
       "others": [
         { "kind": "script", "name": "tools/security.ps1", "when": "push", "what": "the page of the security record, every rule with its reason and the places its comments name, is current" },
         { "kind": "script", "name": "tools/api-page.ps1", "when": "push", "what": "the page of every command's contract is current, and docs/axKit/api.json agrees with the command inventory" },
@@ -242,8 +251,9 @@
         ],
         "enforced": [ "compiler", "test", "push" ]
       },
-      "decisions": [ "D-456", "D-819" ],
+      "decisions": [ "D-456", "D-819", "D-454", "D-684" ],
       "rule": "Every command, every tool of axKit Tools, every kind of step of a workflow and every setting has one row that says which permission it needs and which askers may ask it; with no row it is by the user's hands only. The table names every rule of the security record under the gate as kept, replaced in part or replaced, and none is dropped without the maintainer's word. This rule joins tools-door at step 5.",
+      "details": "1. A request with no row is refused with no alert and logged; a row that does not read counts as no row, and so does an asker or a permission that is on none of the closed lists. 2. What a program may run is told from the commands' rows, never from what a window showed in one run: a command shown only with an entry, a file or a field in hand was missed that way, one of them marked as reading while it wrote the clipboard. 3. A command named by a text, by a program or by a step of a workflow, is matched whole against the names of the table and never searched for: a name that is near another runs nothing. 4. For each app it is first said what each permission should let a program do in the ideal, and the commands are sorted by that. What the user can do in a window a program may do too, unless the row says why not. This holds in an ordinary app; a protected app is closed to programs whole.",
       "others": [
         { "kind": "script", "name": "tools/capabilities.ps1", "when": "push", "what": "the pages of the capabilities are current, and docs/axKit/capabilities.json sorts every row of the command inventory once, names every rule of the security record under the tools' door, and keeps, app by app, the names that each of its rules and exceptions sorts into Read, Edit here or Move my focus" }
       ]
@@ -261,8 +271,9 @@
           { "when": "now to step 5", "what": "axHelp and axWorkflow closed to every program: the code still treats them as ordinary apps", "item": "One table of trust: the protected apps, the proved askers" }
         ]
       },
-      "decisions": [ "D-27", "D-204", "D-209", "D-695", "D-765", "D-766" ],
+      "decisions": [ "D-27", "D-204", "D-209", "D-695", "D-765", "D-766", "D-969" ],
       "rule": "An app is protected or it is ordinary, whole. Who and what axKit trusts past an ordinary program stands in one table and nowhere else, each entry with the decision it comes from: the protected apps, what may reach into one, the proved askers and what proves them. axHelp is reached by nothing. The specification, the plan and the code name the protected apps as the table has them, and what is only proposed is never written as decided.",
+      "details": "1. An app is protected when its window shows what a program could not simply read from the user's files: what a typed secret unlocked, or what lives in memory alone. A new app is asked this one question at its birth. 2. PrivateWindowsTests fails on an app whose sources hold one of its signs of a kept secret, a server of language models or a model's replies and whose data class in Dispatch.Apps is not Secret. AppTable, which takes the place of Dispatch.Apps in release 6, is read by no such test yet. 3. Owed before the gate is used: a test that no asker reads a protected app or a secret, and a test that a request without its proof is judged as a program's. 4. The names of the tests owed with the gate, for this rule and for answers, capabilities and trust (the assistant's): AskTests, AskerDoorTests, HandshakeTests, NeverTests, AlertTests, GraveAlertTests, ConfirmationTests, PermissionStoreTests, ProtectedAppTests, ExceptionsTests. 5. With NVDA off the protected apps speak with a voice inside axKit, and nothing of them goes to an outside engine.",
       "others": [
         { "kind": "script", "name": "tools/trust.ps1", "when": "push", "what": "the page of the table of trust is current, and docs/axKit/trust.json holds to itself: every state of its list, every app and id once, every act for a proved asker, every entry with a decision of a known kind, and the state of a proposal on what is proposed alone" }
       ]
@@ -282,8 +293,9 @@
           { "when": "from step 3 to step 4", "what": "that a question of trust starts on No: RefusingDefaultTests reads the windows of axChatCloud, axHelp and axList", "item": "Forms: the inventory of every notice, question and form" }
         ]
       },
-      "decisions": [ "D-729" ],
+      "decisions": [ "D-729", "D-875" ],
       "rule": "axKit runs and installs only what the user chose and what is signed or pinned: updates signed with the release key, downloads pinned by length and SHA-256, a folder's or a repository's own settings and hooks never followed unasked. A server, a function or a workflow that came from elsewhere, or that changed, is off until the user has looked at it.",
+      "details": "1. A start of the program from any folder is never stopped: nothing may stop a user's own start. 2. What axKit defends against, and what not, is the numbered list threatModel at the head of docs/axKit/security.json.",
       "others": [
         { "kind": "script", "name": "tools/sign-release.ps1", "when": "release", "what": "the release's zip is signed with the release key before it is published" }
       ]
@@ -302,8 +314,9 @@
           { "when": "from step 3 to step 4", "what": "a password in a window's field: HiddenFieldTests, NoticePasswordGoesWithTheNoticeTests and PassWindowTests go with their windows", "item": "axKit: a proof that no asker but his hands reads a protected app or a hidden field" }
         ]
       },
-      "decisions": [ "D-729" ],
+      "decisions": [ "D-729", "D-393", "D-404" ],
       "rule": "A key, a passphrase, a password or a token is never printed, logged, kept longer than needed or written into the repository.",
+      "details": "1. A password field is never compared and never ordered by, in a query, a search or a sort: no answer of axKit tells anything of a password's value. 2. An answer that arrives after the vault was locked is dropped, and a command asked for before the lock is not carried out on a database unlocked later (the assistant's; docs/axKit/apps-of-6/axVault.md). 3. The passphrase of the outside reports' approval is never written into the keys repository, as the other keys' passphrases are, and no script knows it: the copy of the key file outside the computer is protected by it alone. Row G2 of the guard keeps the maintainer's own file of it from every tool call. 4. A forgotten master password opens nothing: what was sealed is lost, and nobody has a second way in. axKit never watches what is typed in other programs.",
       "others": [
         { "kind": "test", "name": "AxKit.Tests/GuardTests", "when": "the slow set: GitHub at every push, here with test.ps1 -All", "what": "every refused and passed example of the guard's rows; named here because the guard keeps its file to the maintainer's approval" },
         { "kind": "guard", "name": "G1", "when": "every tool call", "what": "the keys folder beside the repository" },
@@ -320,8 +333,9 @@
         "next": "stays: PrivacyTests and PrivacyScanTests read the whole repository and its commits, whatever is in it; LogNamesSourceTests reads every file of src",
         "enforced": [ "test", "push", "guard" ]
       },
-      "decisions": [ "D-724", "D-731" ],
+      "decisions": [ "D-724", "D-731", "D-751" ],
       "rule": "The maintainer's personal data never enters the repository or a session's output: no e-mail address, account path, token or private key in any file or commit; recordings are read redacted.",
+      "details": "1. Only the licence's name and website appear; logs and conversations are ignored by Git unless the user opts in. 2. No list of the maintainer's private words is kept anywhere, the private repository included: the privacy scan keeps its general rules only. 3. A file a tool writes from running windows holds axKit's own words alone: never a numbered entry of a list, a folder of the run or of the profile, or the name of a program, device, folder or shell of that computer; whoever writes it reads it whole before the commit. 4. Such a file is committed only for windows that show axKit's own words; a window that reads the computer or the session (clipboard, processes, open windows, a terminal, an outside program) is never written from.",
       "others": [
         { "kind": "script", "name": "tools/privacy-scan.ps1", "when": "push", "what": "every commit of a push, its message and the lines it adds" },
         { "kind": "guard", "name": "G3", "when": "every tool call", "what": "raw recordings and PtyCapture --raw" },
@@ -343,8 +357,9 @@
           { "when": "from step 3 to step 4", "what": "what a private window gives the recent actions and a report: SensitiveCallSiteTests and SensitiveRecordTests read the windows of axPass and axChatLocal", "item": "Events: the speech queue as a class with a clock, the record made at the door and the sanitizer" }
         ]
       },
-      "decisions": [ "D-648", "D-724", "D-814", "D-818", "D-823" ],
+      "decisions": [ "D-648", "D-724", "D-814", "D-818", "D-823", "D-580", "D-830" ],
       "rule": "What a user of axKit wrote, copied, named or keeps private reaches no log, no report, no record of recent actions and no AI assistant unasked, as PRIVACY.md promises. A convenience that costs privacy is off until the user turns it on.",
+      "details": "1. Data that passes through axKit is held by the strictest policy: everything is taken as secret, with a chain of custody and a diagram of where data flows and which component touches it. 2. Details that axKit puts on the clipboard for sending carry no account folder, account name or e-mail address: each is replaced by a fixed word. 3. What is said of a copy is recorded and logged as the word alone: no character of copied text reaches a log, a report or the record of what a window said. 4. The text taken from another program's selection is written to no log, no window title and no notification. A key that takes the selection in a password field or a protected app's window warns and asks, starting on No; the text is read only after the yes, and a password field never gives its text (D-580; release 6, not built). 5. A notification of Windows names no protected app and nothing of the user's, since Windows keeps it with its time. 6. The word said before a question is the user's own text: no log and no report holds it as a setting, no program reads or sets it, and the words said after saving it name no word. 7. Once spoken, that word is part of what the window said, which a program reads only while the window is open to it and which a report from that window shows the user before it is sent. 8. The record of what was agreed to stores nothing of a list: a lasting yes for a list's action is kept as a short code, and the names of the list and the action are shown live only while that list is open.",
       "others": [
         { "kind": "script", "name": "tools/data-map.ps1", "when": "push", "what": "the page of every place axKit writes is current" },
         { "kind": "script", "name": "tools/data-flows.ps1", "when": "push", "what": "the pages of where every app's data flows are current, and data-flows.json has the targets of outside-calls.ps1" }
@@ -362,6 +377,7 @@
       },
       "decisions": [ "D-464" ],
       "rule": "Every place axKit keeps on the disk has one class of the closed list of five that an app's window has (secret, personal, user content, settings, nothing personal; DataClass), the class of the most sensitive thing it can hold, and no place is added without it. This rule joins user-privacy at step 5.",
+      "details": "1. Data counts as private only when a secret the user types locks it. What is encrypted for the Windows account alone can be read by any program running as the user, and PRIVACY.md and SECURITY.md say so.",
       "others": [
         { "kind": "script", "name": "tools/data-map.ps1", "when": "push", "what": "every place of the data map has a class of the file's list, and the page lists the classes with their places" }
       ]
@@ -380,8 +396,9 @@
           { "when": "now", "what": "that there is no neural network in axKit's own code: StackTests refuses a package, a program's file and a model's file by its ending (.gguf, .onnx, .safetensors), and nothing sees a network written in the code itself or a model under another ending", "item": "For developers: every principles document coupled into one integrity check" }
         ]
       },
-      "decisions": [ "D-430", "D-433", "D-444", "D-662", "D-663", "D-726", "D-926" ],
+      "decisions": [ "D-430", "D-433", "D-444", "D-662", "D-663", "D-726", "D-926", "D-252" ],
       "rule": "An app is local or connected, the whole app. A local app makes no network request at all and has no permission that would let one through. Only the connected apps reach the network, axAI, axBrowse, axMail, axNetwork and axTerminal, each from its own process through axNetwork's door; what axKit itself sends goes through axNetwork alone. Every connection is a row and starts shut, and every outside call carries its comment. No app's use depends on an AI, and there is no neural network in axKit's own code.",
+      "details": "1. A network feature is essential to its app or it is removed: no app has an optional one. 2. Every AI that axKit lets act or speak is started, set and seen in axAI, and in no other app. 3. A setting that did not read never turns a network contact on: until the value reads, the contact stays off, whatever its default. 4. axList is local only: a service such as GitHub gets an interface of its own, later.",
       "others": [
         { "kind": "script", "name": "tools/outside-calls.ps1", "when": "push", "what": "every outside call has its explanation and the page is current" },
         { "kind": "script", "name": "tools/data-flow.ps1", "when": "push", "what": "axChatLocal's page of where data goes is current" }
@@ -397,8 +414,9 @@
         ],
         "enforced": [ "test", "push" ]
       },
-      "decisions": [ "D-427", "D-534" ],
+      "decisions": [ "D-427", "D-534", "D-915", "D-916" ],
       "rule": "Everything read from an outside program or sent to it goes through one place of axKit's own per program, tested from recordings; a window never reads a program's text itself.",
+      "details": "1. The files of a program's one place name no window type and call no speaking; what they give is a model of what the program said and nothing else, and two ways of reading one program fill the same model. 2. The launcher of Claude Code: it is found in the folders of PATH, then in its installer's folder in the profile, then in npm's folder; a command file is run through the command interpreter with every argument quoted, and a path with a percent sign, an exclamation mark or a double quote is refused by name. 3. A server given to Claude Code for one session goes in a file of its configuration shape through its option for such a file, with the member that makes it wait for the server, five seconds at most, and load the tools up front; without it a message sent in the first seconds goes out before the tools are there. 4. axKit's server has one name in Claude Code by every way it is given, and is never given twice to one session: the same tools would stand there twice. 5. Claude Code's user-wide servers are the top-level list in its own file of the user's, in the profile or in the folder its configuration variable names; axKit reads it, never writes it itself, and logs only that the entry was found. 6. The names Claude Code gives itself as a client are kept there and matched whole, never by their beginning: another program could otherwise be heard as Claude. 7. An access layer is an interface with clear boundaries over an outside program, which does what it does on its own terms; a second program of the same kind fills the same places and gets the same window.",
       "others": [
         { "kind": "script", "name": "tools/upstream.ps1", "when": "push", "what": "the record of the outside programs is current; -Verify after a program changed" }
       ]
@@ -413,8 +431,9 @@
         ],
         "enforced": [ "compiler", "test", "push" ]
       },
-      "decisions": [ "D-567", "D-715", "D-717", "D-728" ],
+      "decisions": [ "D-567", "D-715", "D-717", "D-728", "D-438", "D-924", "D-375", "D-892", "D-518" ],
       "rule": "One app, one set of folders; references point one way; a window is made only of the pieces of the closed list; notes next to the code.",
+      "details": "1. One version of the bundle, one About for all apps, and the update is the bundle's. 2. What the apps share is written once: one central control, one list, one menu and one list of apps that every app gets. A new app appears in the menus by being registered, with no code of its own for it. 3. The apps of AppTable, one letter each, are the units of everything axKit is described by, and the list stands unless the maintainer changes it. 4. What needs no window is pure code, apart from the window code, and has its unit tests. 5. In the pure code a colour is a number, never a drawing type of the Windows desktop, so that the pure project needs no desktop assembly and is tested without one. 6. Every window of axKit is a process of its own. 7. No check holds two copies of the list of the apps, the installer's table of the apps that run in the background and run.ps1's restart of them: both are to be read from the table of the apps. 8. What the built program never runs, the files of the window checks among it, stands on the tools' side, outside the program. 9. For the clean start the repository is laid out as spec, src, tests, tools and docs, with a closed list of files at its root; references go one way, tooling to application to specification, a name says literally what is inside, and a new place needs the maintainer's yes. Not built. What a utility may do is its contract in docs/axKit/apps-of-6/axUtilities.md.",
       "others": [
         { "kind": "script", "name": "tools/components.ps1", "when": "push", "what": "components.json names what the windows are; every member of a window type an app can reach has a summary" },
         { "kind": "script", "name": "tools/check-new-app.ps1", "when": "release", "what": "the release runs it before release.ps1 goes on: a new app has every place an app has" }
@@ -430,6 +449,7 @@
       },
       "decisions": [ "D-439", "D-469", "D-728" ],
       "rule": ".NET 10 and WinForms, and nothing else from outside axKit in it: no third-party code at run time, no package outside the tests' allowed list, nothing restored from elsewhere.",
+      "details": "1. WinForms is there for Windows' own controls, which NVDA reads reliably; no WPF, no web view, and no control that draws itself in place of one of them. 2. Every app is compiled into the one self-contained program file, the .NET runtime inside it; axKit loads no app and no code from a separate file.",
       "others": [
         { "kind": "script", "name": "tools/packages.ps1", "when": "push", "what": "the lock files and what MSBuild resolves against the allowed list" },
         { "kind": "file", "name": "nuget.config", "when": "every build", "what": "the one source of packages" },
@@ -445,8 +465,9 @@
         "next": "stays: PlainCodeTests and DocCommentTests read every file of src; the files FilteredListsTests names change with the field with a list under it, in step 4",
         "enforced": [ "test" ]
       },
-      "decisions": [ "D-439", "D-728" ],
+      "decisions": [ "D-439", "D-728", "D-429" ],
       "rule": "Plain classes, static methods, records for data; no dependency injection, no reflection beyond what WinForms needs; one summary per member. This rule joins stack at step 7.",
+      "details": "1. The least code that does the job; what has grown past that is pruned, again and again. 2. No interface with one implementation, no source generator. 3. What is not essential is a weakness. Code, notes, checks and pages that serve nothing named are removed, and the assistant proposes such removals unasked. 4. An edge case that keeps needing code is solved one level up, by a simpler decision. Every channel and flow of data stays simple enough to be drawn. 5. axKit is built to be kept and maintained for decades.",
       "others": []
     },
     {
@@ -463,8 +484,9 @@
           { "when": "now to step 2", "what": "that the specification comes before the code, and that a public page promises nothing that is not built", "item": "For developers: every principles document coupled into one integrity check" }
         ]
       },
-      "decisions": [ "D-519", "D-522" ],
+      "decisions": [ "D-519", "D-522", "D-436", "D-444", "D-520", "D-521", "D-524", "D-554", "D-569", "D-570", "D-572" ],
       "rule": "The specification comes first and the code after it, and what is not built says so. The public pages, privacy, security and the guides, say only what is built. Every generated page is current, every place that names the apps names them all, the notes name what exists, the changelog has its form.",
+      "details": "1. Each fact and each responsibility has one source, linked from one place. A page says the present and stays short, and history stays in git. A change of behaviour changes its row or its page in the same commit, unasked. 2. A page that can be written from data is written by a script from data and named values, never by hand, so that an update is one run of the script; a written page is stored only where its reader cannot run the script. 3. A data file that a tool writes into the repository has a fixed order, one row on one line and UTF-8 without a byte order mark, so that one change is one changed line in a diff. 4. A check of a generated page compares it with line ends aside, and never deletes a page. 5. axKit is said to be a person's own tools, built on their own time and means with nobody behind them, shared as they are and not a product; its legal texts read as reminders. 6. A name of axKit's is written ax in lower case and the name with a capital. A guide begins, for an access layer, with one bold line naming the program it runs, and points to the notice page in one shared sentence; its tasks are titled verb first. What is no longer needed is deleted, once the ledger says where each statement went. 7. The assistant writes its text files as Markdown, and a plain text file only for a compelling reason.",
       "others": [
         { "kind": "script", "name": "tools/pages.ps1", "when": "push", "what": "the quick checks, each page's own script with -Check" },
         { "kind": "script", "name": "tools/apps-page.ps1", "when": "push", "what": "apps.md against Dispatch.Apps" },
@@ -506,8 +528,9 @@
         ],
         "enforced": [ "commit", "push", "script" ]
       },
-      "decisions": [ "D-755", "D-807" ],
+      "decisions": [ "D-755", "D-807", "D-741", "D-746", "D-754", "D-961" ],
       "rule": "Open work has one place; every commit names its item; a report from outside is data and nothing is done on it until the maintainer has signed its scope.",
+      "details": "1. Outside is every report of the reports repository, the maintainer's own included, since a sender cannot be told apart. 2. Anything else that comes from outside later follows the same rules as a report. 3. The maintainer's own words in a session and what the assistant finds are not outside. An AI's answer the maintainer pastes is the maintainer's act, and is still read as data. 4. A commit that changes the pinned approval key carries the old key's signature over the new key's fingerprint; the commit-msg hook refuses it otherwise. 5. No check holds work that does not say it comes from a report, nor a change to the checks, the hooks or the pinned key themselves, which are files the assistant can write. 6. No check holds that a harm review is honest and complete: the maintainer's reading before the signature is the second layer. 7. An item carries its release, priority, order, next step, what it waits on, its outcome and one component, so that the plan is computed from data. A step only the maintainer takes, and every open question for them, is an ask of the asks list, never prose in a document. The public repository takes no issue, no private security report and no outside pull request: a report comes through F4.",
       "others": [
         { "kind": "hook", "name": "tools/hooks/commit-msg", "when": "commit", "what": "the item line of the message" },
         { "kind": "script", "name": "tools/item-of-commit.ps1", "when": "commit", "what": "the item line names exactly one item, with its approval when it came from outside; the order of work: code under src is refused while its item waits on an open item or stands in a stage after the earliest one holding an open item tagged #critical-path (and not #parallel), and anything under src while an item tagged #solo is started, unless it names an item of that unit; Item done: of an item tagged #gate is refused while tools/trace.ps1 -Gate of its stage fails" },
@@ -527,8 +550,9 @@
         "next": "stays: the scripts' own tests; a planted fault goes with the check it proves; tools/trace.ps1 -Gate refuses to close a stage while a commit at a security rule or an outside call has no second reader",
         "enforced": [ "commit", "push", "test", "script" ]
       },
-      "decisions": [ "D-759", "D-760", "D-880", "D-889", "D-890" ],
+      "decisions": [ "D-759", "D-760", "D-880", "D-889", "D-890", "D-468", "D-474", "D-752", "D-757", "D-762", "D-763", "D-883", "D-1018", "D-1020", "D-1021", "D-1063", "D-523" ],
       "rule": "The development procedure is what process.json says: the scripts, the hooks and the tests' own tooling do what the procedure states. A change to settings, secrets, trust, the network or a program start is read a second time in full.",
+      "details": "1. Precision comes before speed, and nothing is rushed to a release: no shortcut on the foundation or the framing, and a sequence that edits each thing once, with parallel agents where that is safe. 2. As much as possible stands in tools that act by rule, and as little as possible in skills a model must interpret; each fact has one source; the agent can be replaced; a judgement climbs from a guess to a rubric, to a tool that proposes, to a tool that decides. 3. A tool finds the repository from its own place or is told it, never from the current directory: a tool built into the temporary folder would otherwise write its files wherever it was started. 4. An instrument that presses keys by itself never presses one whose command acts outside the window (sends, deletes, runs a program); such a key is pressed only where a script written by hand names it. 5. The register of the decisions is one table with its tags and signposts, searched before a question and written by its tool alone. Times of the work are written by the tools, and a place where the work rests on the assistant's word is recorded, to be moved onto data. 6. One guide rebuilds the development computer, where axKit is not installed. NVDA stays on the version its capture add-on was tested with, and the add-on logs only during a test. The window scripts that need a switch of the Test build are left out of the pass with NVDA, by a list, with no second suite.",
       "others": [
         { "kind": "script", "name": "tools/process.ps1", "when": "push", "what": "every script a push starts is a step of the procedure" },
         { "kind": "script", "name": "tools/rules.ps1", "when": "push", "what": "every check says which rule it holds, and every rule has its holder" },
@@ -572,8 +596,9 @@
         ],
         "enforced": [ "script", "guard", "github", "test" ]
       },
-      "decisions": [ "D-729", "D-805", "D-893" ],
+      "decisions": [ "D-729", "D-805", "D-893", "D-438", "D-806", "D-5" ],
       "rule": "A release is made only at the maintainer's word, by release.ps1, from a main whose build passed and whose windows passed their checks; installed copies take only a signed update.",
+      "details": "1. The assistant prepares, rehearses and runs it, after the maintainer has heard the changes; releases are made sparingly. 2. axKit has one version and one changelog for all its apps, each line with its app's prefix. The maintainer says which part of the version a release raises.",
       "others": [
         { "kind": "script", "name": "release.ps1", "when": "release", "what": "its own refusals, in order" },
         { "kind": "github", "name": ".github/workflows/release.yml", "when": "release", "what": "the tag against the version, every test, the draft release" },
@@ -603,8 +628,9 @@
         "next": "stays: GuardTests and the tests of the scripts read no window; WindowReachTests is pointed at the new window base in step 4",
         "enforced": [ "guard", "commit", "test" ]
       },
-      "decisions": [ "D-732", "D-737", "D-742", "D-884", "D-888" ],
+      "decisions": [ "D-732", "D-737", "D-742", "D-884", "D-888", "D-471", "D-472", "D-733", "D-735", "D-736", "D-738", "D-740", "D-747", "D-748", "D-749", "D-750", "D-756", "D-764" ],
       "rule": "The assistant and its agents never take the user's keyboard or the front of his screen, end his programs, change their own guard or settings unasked, or let an agent commit, push, run live or run with NVDA.",
+      "details": "1. How the assistant works within this rule stands in docs/axKit/working-process.md: what it decides alone (section 4), the builders, the models and the worktrees (section 2), messages that arrive meanwhile (section 9.1), the work while the maintainer is away (section 12), the guard (section 3); what it asks and when it names a clear point are rows of docs/axKit/roles.json and docs/axKit/process.json. The words of D-736, D-748 and D-750 stand in a proposal for roles.json, which is the maintainer's file, until it is applied; nothing holds them.",
       "others": [
         { "kind": "test", "name": "AxKit.Tests/GuardTests", "when": "the slow set: GitHub at every push, here with test.ps1 -All", "what": "every refused and passed example of every row of the guard, the everyday commands that must pass, and the guard's entry in the settings" },
         { "kind": "script", "name": "tools/script-lint.ps1", "when": "push", "what": "no script starts the tests on the user's desktop: they run on a desktop of their own (tools/own-desktop.ps1), where no window of theirs can take the front" },
@@ -634,8 +660,9 @@
           { "when": "now", "what": "the whole rule: that what is done twice by hand gets its tool", "item": "For developers: every principles document coupled into one integrity check" }
         ]
       },
-      "decisions": [ "D-473", "D-734" ],
+      "decisions": [ "D-473", "D-734", "D-476" ],
       "rule": "axKit is the tool both of us use to work together, and what is done twice by hand gets its tool.",
+      "details": "1. Common operations run through the standing tools, which are clear to builders, never through code written anew for the occasion. 2. Only the development infrastructure that is essential and simple is kept: an existing tool is improved before one is added, what adds little is pruned and stays findable on GitHub, and a redesign is preferred to stacked fixes. 3. The assistant builds and uses axKit's own access layer for their coordination, with tests and checks like every release's: stable, the user in full control, the simplest flow.",
       "others": [
         { "kind": "care", "name": "CLAUDE.md", "when": "work", "what": "no check can hold this: it is a direction" },
         { "kind": "script", "name": "tools/toolbox.ps1", "when": "push", "what": "every script says in its own header what it is for, so the page of the standing tools is printed from the scripts and has a line for each" },
@@ -672,8 +699,9 @@
           { "when": "now to step 4", "what": "the rule in the code of a piece: PieceRowsAreThePagesPiecesTests holds the closed list and what each layer holds, in the table alone; ComponentsTests, under modularity, holds the windows to the components of today", "item": "axKit: the component library: a closed list of components, each with its contract and its own tests" }
         ]
       },
-      "decisions": [ "D-715", "D-716", "D-728", "D-730", "D-845" ],
+      "decisions": [ "D-715", "D-716", "D-728", "D-730", "D-845", "D-568" ],
       "rule": "The list of pieces is closed: a piece is added only when a screen cannot be made from what is there and the maintainer says yes. A higher layer says only which pieces it holds, in what order, where the focus starts and returns, and what Enter and Escape do; it adds no key, sound or speech inside a piece. A fault of a piece is mended in the piece, never worked around. Each piece and each sound is heard once by the maintainer, approved and then locked.",
+      "details": "1. The ways of moving are a tree of rows and a form, with the single field for a name; tables and graphs come only when they become essential.",
       "others": []
     },
     {
@@ -692,8 +720,9 @@
           { "when": "now to step 4", "what": "that every sentence the user hears is a row of a table of words", "item": "axKit: the core contracts as data tables that the code is generated from" }
         ]
       },
-      "decisions": [ "D-457", "D-727", "D-739" ],
+      "decisions": [ "D-457", "D-727", "D-739", "D-437", "D-451", "D-458", "D-459", "D-460", "D-461", "D-462", "D-463" ],
       "rule": "Every value is held in five layers, in order: a principle, its table, the checks, the tools that enforce them, then the code. A contract is a table, written as rows in C#; code names a row and never repeats its words, so that the compiler holds it, and every sentence the user hears is a row of a table of words. Once the maintainer has approved a table, a row changes only at the maintainer's yes.",
+      "details": "1. Everything inherits from one ground truth: an app's name and every repeated string is filled into its sentence from its row, so that a translation changes one row; documents and code each follow one form, with nothing built beyond what is needed. 2. The tables stand in spec, a C# project of its own that references nothing; the pages, the JSON copies and a file for each language are written from the rows. Until the clean start they stand in src/AxKit.Core/Contracts. 3. Every table names the app of each row by its AppId: commands, capabilities, components, workflows, keys, files, connections. 4. The check of the table of who may run what has one case for each row, named after the row, and fails on a row that has none. 5. A command, and its menu item, is named by a verb and its object in everyday words, Windows' own word where it has one, with three dots when it asks before it acts.",
       "others": []
     },
     {
@@ -709,8 +738,9 @@
           { "when": "now to step 5", "what": "that an app inherits a value, that the two switches stop what stands under them, and that an inherited value says from where: the rows alone are held, and no window reads them yet", "item": "axKit: settings as one simple store with a small API" }
         ]
       },
-      "decisions": [ "D-2", "D-825", "D-827" ],
+      "decisions": [ "D-2", "D-825", "D-827", "D-821", "D-823" ],
       "rule": "Every setting has a value for all of axKit, and any app may have its own in its place; only what is about the bundle itself has no value of an app's. An inherited value says so and from where. Two switches of all of axKit, one for AI and one for the network, stand above every value. Permissions alone go down to a window.",
+      "details": "1. A setting is changed one member at a time: lock, read the file fresh, change the member, write. No window keeps a settings object and saves it whole. A yes the user gave stands in one file of agreements. 2. A plain settings file of axKit carries no seal: a seal guards only against code running as the user, and it refuses the user's own edit and a restored backup. 3. A default is chosen by the privacy and dignity of the user, as an example to others, and so that the user is not burdened with constant interruptions. 4. The switch that turns AI off stops axAI and all of axKit Tools, scripts included; the user's own keys, workflows and axHelp keep working.",
       "others": []
     },
     {
@@ -730,6 +760,7 @@
       },
       "decisions": [ "D-400", "D-677", "D-700", "D-729" ],
       "rule": "When Windows locks, the computer sleeps, the user is switched or signs out, or a remote session ends, every permission given for a session or a time ends, and every vault and file that was unlocked locks. One key ends every such permission in every window at once and says what it ended. A lasting permission stays.",
+      "details": "1. The cost, accepted: for a user who works over a remote session, every disconnect ends what was given for a session or a time and locks what was unlocked.",
       "others": []
     },
     {

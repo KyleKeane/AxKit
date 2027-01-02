@@ -112,6 +112,7 @@ public static partial class ReportPrivacy
 
     /// <summary>The plain form's actions: the commands alone, never what the window said or the notices' titles, which can hold a name.</summary>
     public static IReadOnlyList<string> Commands(IEnumerable<(DateTime At, RecentActionKind Kind, string Text)> entries, DateTime now) =>
+        // Security rule SR-126: By itself a report carries the app and its version, the commands last run.
         entries.Where(entry => entry.Kind == RecentActionKind.Command)
             .Select(entry => RecentActions.Line(entry.At, entry.Kind, entry.Text, now))
             .ToList();
@@ -129,6 +130,7 @@ public static partial class ReportPrivacy
         {
             if (LogLineRegex().Match(line) is { Success: true } start)
             {
+                // Security rule SR-126: By itself a report carries the app and its version, the commands last run.
                 keeping = start.Groups[2].Value != "INFO "
                     && DateTime.TryParseExact(start.Groups[1].Value, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var at)
                     && now - at < TimeSpan.FromDays(1) && at - now < TimeSpan.FromMinutes(5);

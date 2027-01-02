@@ -21,7 +21,7 @@ Then every rule named, once, by its id and its sentence. An id, SC-1 on, is neve
 
 ## Every concern, one line each
 
-Allowed knowingly: nothing is raised, 20 concerns. It is allowed, with its implications known, and the user meets no question and no sentence.
+Allowed knowingly: nothing is raised, 25 concerns. It is allowed, with its implications known, and the user meets no question and no sentence.
 
 - A program connected through axKit Tools opens a standalone app whose read is on, with no path given (SC-2)
 - A program that the user's settings name starts without a question about which program it is: one of axFile's Open with programs, or axChatLocal's server program (SC-30)
@@ -43,6 +43,11 @@ Allowed knowingly: nothing is raised, 20 concerns. It is allowed, with its impli
 - axPass's Open URL hands an entry's address to the program Windows has for it (SC-92)
 - axPass copies the database file into a backups folder beside it before the first change after each unlock (SC-93)
 - A program connected through axKit Tools that is refused learns from the refusal's reason that the user pressed a key or moved the mouse in that window a moment ago, or that a request of a program was declined there within the last minute (SC-94)
+- While axKit's own voice is on, software that uses a screen reader's hooks of Windows reads the windows of a protected app (SC-101)
+- axHelp misses: a request worded in a way no table knows finds nothing, and its answers read like a manual (SC-102)
+- A save fails on a full disk though the new text would have fitted in the old file's own room (SC-103)
+- A window check plays code changed by hand in a snapshot of a commit, and records it under the commit's name (SC-104)
+- A save in place of the old file fails half way and cuts the file (SC-106)
 
 Allowed, and heard as it happens, 5 concerns. It is allowed, and the user hears it as it happens.
 
@@ -81,7 +86,7 @@ A confirmation every time, 9 concerns. A confirmation is raised every time.
 - The user deletes a file or a folder in axFile by a key pressed for something else (SC-60)
 - Claude, in plan mode, asks to carry out its plan, and a yes also sets the mode the work goes on in (SC-84)
 
-Refused at axKit's doors; what still passes is under Remains, 34 concerns. It is refused at axKit's doors, and what still passes is said under Remains.
+Refused at axKit's doors; what still passes is under Remains, 36 concerns. It is refused at axKit's doors, and what still passes is said under Remains.
 
 - A program starts a sensitive app, or brings its window up at a moment of its choosing and asks the user to unlock it (SC-5)
 - A program reads through axKit Tools a password in a hidden field, the message the user is typing, or a question meant for him alone (SC-6)
@@ -117,6 +122,8 @@ Refused at axKit's doors; what still passes is under Remains, 34 concerns. It is
 - A test run of axKit's windows acts for real: it starts the user's Claude Code, runs an installer or checks for an update (SC-63)
 - A damaged or half-written consent file or switches' file stands for a yes the user never gave (SC-64)
 - A secret another app than axPass holds in memory (axClipboard's history, axChatLocal's conversation and a server's key, axList's approval passphrase and a list action's hidden field, axMCP's server values, axTerminal's passphrase sent without recording) is kept on the disk or sent to Microsoft in a crash report (SC-99)
+- axKit, ending a copy of its own that no longer answers, ends another program or a window with unsaved work (SC-100)
+- A line planted in a recent list or in Recently closed is read by an app as an option at its start (SC-105)
 
 Outside the threat model: not defended, 10 concerns. It is outside what axKit defends against, by decision.
 
@@ -218,7 +225,7 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 - Why: The folder is the user's own, other Windows accounts cannot write to it, and a program of this account is outside what axKit defends against. A list of the files the form itself wrote would be axKit proving itself to itself, which it does not do. So what waits in the reports folder is sent, whoever wrote it.
 - Decided by: the maintainer, 2026-12-02, docs/axKit/reports.md RP-6.9
 - Cost: None: nothing is asked, and the window says no count of files the form did not write.
-- Remains: A program running as the user can have a report of its own wording sent under the user's install, sealed like any other.
+- Remains: A program running as the user can have a report of its own wording sent under the user's install, sealed like any other. In release 6, not built, each report that waited is sent by the user's own Send of it (D-283), so a file another program put there waits too and is heard before it goes.
 - Stated in: docs/axKit/reports.md RP-6.9; docs/axKit/SPEC.md AX-11.13
 - Rules: SR-100
 
@@ -228,7 +235,7 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 - Why: The windows of axPass and axClipboard are left out of every picture of the screen (SC-18). The maintainer's answer of 2026-12-14 was that those two are blanked and that axChatLocal can be left visible. So axChatLocal's window alone, of the sensitive apps, says otherwise in the one declaration that decides it, and stays in the pictures like every other app's window.
 - Decided by: the maintainer, 2026-12-14, "axpass and axclip should be blanked. axchatlocal can be left visible", docs/axKit/SPEC.md AX-11.14
 - Cost: None: nothing is asked or said.
-- Remains: A private conversation with a local model is in any picture taken of the screen while its window shows. axHelp's screenshot key still takes no picture while a sensitive app's window is in front, axChatLocal's among them (SC-18).
+- Remains: A private conversation with a local model is in any picture taken of the screen while its window shows. axHelp's screenshot key still takes no picture while a sensitive app's window is in front, axChatLocal's among them (SC-18). It stands so today; in release 6, not built, axAI, which takes axChatLocal's place, is left out of every picture (D-977).
 - Stated in: docs/axKit/SPEC.md AX-11.14; SECURITY.md AX-11.14
 - Rules: none
 
@@ -238,7 +245,7 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 - Why: The hotkeys that take the selection send no key and take nothing through the clipboard (SC-54). The launcher's Put in is the one other reader: it is the user's own key each time, and it reads the selection of the program in front again by sending that program the copy key. The security record names it under SR-104 as a stated limit, not as a fault.
 - Decided by: the design, docs/axTemplate/SPEC.md TP-4.2; stated as a limit in security rule SR-104, docs/axKit/security.md
 - Cost: None: nothing is asked.
-- Remains: Put in passes none of the refusals of SC-54: a copy key sent to a row of axPass is Copy password, in axFile it copies files, and in some terminals it ends the running command.
+- Remains: Put in passes none of the refusals of SC-54: a copy key sent to a row of axPass is Copy password, in axFile it copies files, and in some terminals it ends the running command. It stands so today; in release 6, not built, Put in sends no copy key: axKit never presses it, says where it found no selected text, and leaves the clipboard alone (the maintainer, 2027-01-01).
 - Stated in: docs/axTemplate/SPEC.md TP-4.2; docs/axKit/security.md SR-104
 - Rules: SR-104
 
@@ -300,7 +307,7 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 - Cost: A choice the user made for Claude Code through a CLAUDE variable does not hold in axChatCloud; one in Claude Code's own settings file does.
 - Remains: Whatever set an ANTHROPIC variable in the user's environment has set it for the Claude Code axKit starts too.
 - Stated in: SECURITY.md ANTHROPIC; PRIVACY.md ANTHROPIC; docs/axChatCloud/SPEC.md FR-1.3
-- Rules: none
+- Rules: SR-130
 
 ### axClipboard, at a paste, presses Ctrl+V into the program that comes back in front (SC-91)
 
@@ -341,6 +348,56 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 - Remains: While an app's door is open, a program connected through axKit Tools can tell from these refusals when the user is working in that window and when a program's request has just been declined there, whichever program asked it.
 - Stated in: docs/axKit/mcp.md MC-7.3, MC-7.8; docs/axKit/command-language.md
 - Rules: SR-12, SR-13
+
+### While axKit's own voice is on, software that uses a screen reader's hooks of Windows reads the windows of a protected app (SC-101)
+
+- Who: Any program already running under the user's account
+- Why: It is a risk only where something malicious is installed, and such a program runs as the user, which axKit does not defend against; closing the hooks for everyone at once would also take the window from the screen reader the user may turn on again.
+- Decided by: the maintainer, 2026-12-31, docs/axKit/events.md
+- Cost: None: nothing is raised.
+- Remains: The setting that keeps the protected apps' text from every other program is off at first, so until the user turns it on such a program reads them.
+- Stated in: docs/axKit/events.md axKit without a screen reader
+- Rules: none
+
+### axHelp misses: a request worded in a way no table knows finds nothing, and its answers read like a manual (SC-102)
+
+- Who: axKit's own act, as designed
+- Why: No security and no data is at stake, only a miss. Without a language model axHelp stays deterministic: its answers are the tested words, short and the same every time. What answers a miss is the table of other words, the passages as the fallback, and the exam, which grows from every request it got wrong.
+- Decided by: the design, docs/axKit/local-help.md
+- Cost: The user words the request again or opens the guide.
+- Remains: axHelp understands English alone until its tables are translated with every other table: other languages are the one thing given up with the model.
+- Stated in: docs/axKit/local-help.md 7. The risks
+- Rules: none
+
+### A save fails on a full disk though the new text would have fitted in the old file's own room (SC-103)
+
+- Who: axKit's own act, as designed
+- Why: A file is written whole beside the old one and then takes its place, which needs room for both at once. Where it cannot take its place the file is written in place, but never for lack of room, since a write in place empties the file first. The text stays in the window and the old file is as it was, so nothing is lost. That a file is never written in place at all is a candidate (D-559), not built: SC-106.
+- Decided by: proposed by the assistant, 2027-01-01, docs/axKit/SPEC.md; the maintainer has not decided
+- Cost: The user frees some room, or saves to another drive, and saves again.
+- Remains: A nearly full disk refuses a save that an overwrite in place would have taken.
+- Stated in: docs/axKit/SPEC.md Two things are accepted
+- Rules: none
+
+### A window check plays code changed by hand in a snapshot of a commit, and records it under the commit's name (SC-104)
+
+- Who: Any program already running under the user's account; A fault of axKit's own, or of a program under an access layer
+- Why: A snapshot in the temporary folder is reused on the word of its marker and of three pages; its code is not compared with the commit. Comparing every file at every reuse would cost the time the snapshot saves, and nothing of the tooling writes there.
+- Decided by: the second reading of 2026-12-22, docs/axKit/user-workflows.md
+- Cost: None: nothing is raised.
+- Remains: A hand, or a program running as the user, that changed a snapshot's code would be believed until the snapshot is made again.
+- Stated in: docs/axKit/user-workflows.md WF-6.8
+- Rules: none
+
+### A save in place of the old file fails half way and cuts the file (SC-106)
+
+- Who: axKit's own act, as designed
+- Why: Where the new file cannot be made beside the old one, flushed or put in its place (the folder takes no new file, the name is too long, another program holds the file so that it can be written and not replaced), the file is written in place, which empties it first; the other choice would be no save at all. It is never done after a failure for lack of room, nor where Windows says that there is not enough room or cannot say how much there is.
+- Decided by: the design, docs/axKit/SPEC.md AX-5; the maintainer has not decided
+- Cost: None: nothing is raised but the error of the save.
+- Remains: A write in place that fails half way, since another program took the room meanwhile or a connection was lost, cuts the file, today. The text stays in the window. That a file is never written in place is a candidate (D-559), not built.
+- Stated in: docs/axKit/SPEC.md Two things are accepted
+- Rules: none
 
 ## Allowed, and heard as it happens
 
@@ -531,13 +588,13 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 ### A report the user writes leaves the computer for a repository on GitHub (SC-55)
 
 - Who: The user's own slip: a key pressed for something else, a mistake
-- Why: Reports are how a fault reaches the maintainer from the window it happened in. The sending token ships in every copy and can read every issue of the reports repository, so a report's content must be unreadable there: each report is saved first and sealed on the user's computer for the maintainer's key, and nothing is ever sent plain. Before the first send the consent notice says where a report goes and who may process it; after that a report leaves only by the user's own act, Send in the report form or opening Your reports.
+- Why: Reports are how a fault reaches the maintainer from the window it happened in. The sending token ships in every copy and can read every issue of the reports repository, so a report's content must be unreadable there: each report is saved first and sealed on the user's computer for the maintainer's key, and nothing is ever sent plain. Before the first send the consent notice says where a report goes and who may process it; after that a report leaves only by the user's own act, Send in the report form or opening Your reports. In release 6 each report that waited is sent by the user's own Send of it, never with another (D-283).
 - Decided by: the design, docs/axKit/reports.md RP-6.6
 - Cost: One notice with a check box before the first report. A report the seal fails on is not sent.
-- Remains: In the clear go the install's random id, axKit's version, the report's kind, the time it was sent and about how long the report is, and GitHub sees when and from which network address it was sent. With the box for more detail checked, the report carries the fuller form: the window's title, the names of the control and of a list's item, and the log's last lines, each redacted. The saved copy stays plain on the user's disk until he removes it. The maintainer may process reports with tools of his choice, AI assistants among them, and may quote or summarise a report in axKit's public repository, without anything that identifies the user.
+- Remains: In the clear go the install's random id, axKit's version, the report's kind, the time it was sent and about how long the report is, and GitHub sees when and from which network address it was sent. With the box for more detail checked, the report carries the fuller form: the window's title, the names of the control and of a list's item, and the log's last lines, each redacted. The saved copy stays plain on the user's disk until he removes it. The maintainer may process reports with tools of his choice, AI assistants among them, and may quote or summarise a report in axKit's public repository, without anything that identifies the user. In the plain form an error's message can still name something of the user's where it stands without quotes and without a path; the form shows it before Send.
 - Taken back: Only by the file: the agreement goes when consent.json is edited or deleted, and no window takes it back.
 - Stated in: docs/axKit/reports.md RP-6.6, RP-6.7; docs/axKit/threat-model.md The report sender; docs/axKit/SPEC.md AX-11.11
-- Rules: SR-97, SR-100, SR-101
+- Rules: SR-97, SR-100, SR-101, SR-126
 - Confirmation: its words are in docs/axKit/reports.md RP-6.6; raised in the code by ReportFlow.SendReports
 
 ### Add axKit to Claude Code runs Claude Code's program and writes axKit as a server into Claude Code's own file of the user's, for every folder (SC-82)
@@ -765,7 +822,7 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 - Cost: The log does not show what text a program sent, only that it sent something and what came of it.
 - Remains: A refusal's reason in the log can quote the request: a command's name, a path, the title of the notice the window shows. The client's name is the request's own word, a record of who asked and never a gate. The log is a file of the user's account: it is kept from other accounts, not from a program running as him.
 - Stated in: docs/axKit/mcp.md MC-6.6; docs/axKit/threat-model.md axKit Tools
-- Rules: SR-32, SR-33
+- Rules: SR-32, SR-33, SR-134
 
 ### A picture of the screen (a screenshot, a shared screen, a recording, the screenshot AI help sends to Claude) shows a password or a sensitive window (SC-18)
 
@@ -773,7 +830,7 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 - Why: A password shown in axPass, or a copied secret in axClipboard's list, would go into any picture and stay there. So the windows of axPass and axClipboard ask Windows to leave them out of every picture of the screen, axHelp's screenshot key takes no picture while a sensitive app's window is in front or over the window in front, and a hotkey window is on top of other programs only while its door is closed.
 - Decided by: the maintainer, 2026-12-14, "axpass and axclip should be blanked. axchatlocal can be left visible", docs/axKit/SPEC.md AX-11.14
 - Cost: The user cannot take a screenshot of these two windows, and Windows Magnifier's lens and docked views, SuperNova and NVDA's text recognition do not see them either.
-- Remains: What stays in the pictures: the titles on the taskbar, in Alt+Tab and in Task View, and axPass's names the database, its path and the open group; the menus' drop-downs, the context menus and the Windows dialogs of these windows; and a program that shows NVDA's words. Where Windows refuses to leave a window out, the window opens as it is, visible in pictures, and says so once at its opening. No setting turns it on or off. Another program's window is not judged by the screenshot key. axChatLocal's window is SC-77.
+- Remains: What stays in the pictures: the titles on the taskbar, in Alt+Tab and in Task View, and axPass's names the database, its path and the open group; the menus' drop-downs, the context menus and the Windows dialogs of these windows; and a program that shows NVDA's words. Where Windows refuses to leave a window out, the window opens as it is, visible in pictures, and says so once at its opening. No setting turns it on or off. Another program's window is not judged by the screenshot key. axChatLocal's window is SC-77. In release 6, not built: the window of every protected app is left out of every picture, axAI among them, which takes axChatLocal's place (D-977).
 - Stated in: docs/axKit/SPEC.md AX-11.14; docs/axKit/threat-model.md The model
 - Rules: SR-37, SR-86, SR-87
 
@@ -825,7 +882,7 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 - Cost: A chat server at a public address cannot be used from axChatLocal, and a server on the local network needs https.
 - Remains: The ranges taken as local include 100.64.0.0/10, the carrier range that Tailscale gives the computers of a tailnet: a server of a tailnet counts as local wherever it stands, and is reached over https. An https certificate is taken on Windows' own verdict, with nothing pinned, a missing issuer's certificate not downloaded and revocation not asked. What the chosen server does with the conversation, and who listens on a loopback port, are not defended.
 - Stated in: docs/axChatLocal/SPEC.md CH-7.2; docs/axKit/SPEC.md AX-11.11; docs/axKit/threat-model.md axChatLocal
-- Rules: SR-98, SR-99
+- Rules: SR-98, SR-99, SR-129, SR-132
 
 ### A kept conversation, a server's key or a system prompt on the disk is read from another Windows account or from a copied disk (SC-39)
 
@@ -885,7 +942,7 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 - Cost: A custom shell, which prints no secret, has no marks.
 - Remains: The secret does not keep out a program the shell starts, which can read it.
 - Stated in: docs/axKit/threat-model.md axTerminal and the console pieces
-- Rules: SR-73, SR-119
+- Rules: SR-73, SR-119, SR-135
 
 ### axPass's master password, or a password typed into a hidden field, reaches another program: a planted tool, a command line, a crash report, the next notice's field (SC-49)
 
@@ -923,7 +980,7 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 - Why: Acting on the selection is the shortest way to a search, a template or a task. But a copy key sent to take a selection is Copy password on a row of axPass, copies files in axFile and ends the running command in some terminals. So these keys send no key and take nothing through the clipboard, nothing from a console, a password field or a sensitive app's window, only at the key's own press and never at a start by a program; and a text in hand is pasted over only when its place reads back as it was taken.
 - Decided by: the maintainer, 2026-12-19, docs/axTemplate/SPEC.md TP-4.9, TP-4.10; his word of 2026-12-22, docs/axKit/SPEC.md AX-8.11a
 - Cost: Where a program gives no text to UI Automation, the keys take nothing and say so.
-- Remains: The one other reader of the selection, the launcher's Put in of axTemplate, passes none of these refusals: it is SC-78.
+- Remains: The one other reader of the selection, the launcher's Put in of axTemplate, passes none of these refusals: it is SC-78. In release 6, not built: no key of axKit's ever presses the copy key; where a program gives no selection, axKit says that it found no selected text and leaves the clipboard alone (the maintainer, 2027-01-01).
 - Stated in: docs/axTemplate/SPEC.md TP-4.2, TP-4.9; docs/axKit/SPEC.md AX-8.11a
 - Rules: SR-104
 
@@ -935,7 +992,7 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 - Cost: The recent actions of a sensitive app say what was done, not to what, and a report from one has no log to help the maintainer.
 - Remains: A sensitive app's log itself, on the disk, can still hold a path in an exception's text. What the user writes into a report himself is his own.
 - Stated in: docs/axKit/reports.md RP-4.2; docs/axKit/threat-model.md axPass
-- Rules: SR-91, SR-92, SR-94, SR-95, SR-96
+- Rules: SR-91, SR-92, SR-94, SR-95, SR-96, SR-125, SR-126
 
 ### axKit's own code reaches the network somewhere nobody decided (SC-58)
 
@@ -955,7 +1012,7 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 - Cost: An outside report waits for the maintainer's signed approval.
 - Remains: The maintainer's own reading of the report, and of the scope he signs, is what stands behind the signature.
 - Stated in: docs/axKit/outside-reports.md
-- Rules: SR-102
+- Rules: SR-102, SR-127
 
 ### A program running beside axKit puts a window of its own over what the user was doing, with a right to the foreground that axKit handed on (SC-61)
 
@@ -995,7 +1052,7 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 - Cost: A damaged consent file asks its agreements again.
 - Remains: A file that reads counts, whoever wrote it: no settings or consent file is sealed.
 - Stated in: docs/axKit/SPEC.md AX-11.5, AX-11.5a; docs/axKit/mcp.md MC-6.1
-- Rules: SR-1, SR-118
+- Rules: SR-1, SR-118, SR-133
 
 ### A secret another app than axPass holds in memory (axClipboard's history, axChatLocal's conversation and a server's key, axList's approval passphrase and a list action's hidden field, axMCP's server values, axTerminal's passphrase sent without recording) is kept on the disk or sent to Microsoft in a crash report (SC-99)
 
@@ -1007,6 +1064,26 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 - Stated in: docs/axKit/SPEC.md AX-11.14a
 - Rules: SR-124
 
+### axKit, ending a copy of its own that no longer answers, ends another program or a window with unsaved work (SC-100)
+
+- Who: A fault of axKit's own, or of a program under an access layer
+- Why: A process is known by its id, and Windows can give an id to another process at any moment; so axKit ends only a process of its own program file, in this session, started as the part that is to end, and asks for the program file again on the very process that is ended.
+- Decided by: proposed by the assistant, 2027-01-01, as the code does it; the maintainer has not decided
+- Cost: A copy of axKit that runs from another folder is left running.
+- Remains: The moment between that last question and the end of the process.
+- Stated in: docs/axKit/SPEC.md AX-2
+- Rules: SR-136
+
+### A line planted in a recent list or in Recently closed is read by an app as an option at its start (SC-105)
+
+- Who: Any program already running under the user's account; A fault of axKit's own, or of a program under an access layer
+- Why: The file of a recent list can be written by hand or by another program, and a text that starts like an option would be read by the app as an option. So only a whole path, a drive or a share and what follows, is kept, listed and handed to an app.
+- Decided by: the design, docs/axKit/security.md SR-128
+- Cost: None the user meets.
+- Remains: A whole path written into the file by another program is listed and opened like any other.
+- Stated in: docs/axKit/security.md SR-128
+- Rules: SR-128
+
 ## Outside the threat model: not defended
 
 ### Code already running as the user reads what he reads, reads a process's memory, its command line and its environment, and sends a window keys (SC-65)
@@ -1015,7 +1092,7 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 - Why: Such code already has everything the user has. axKit does not pretend to stop it: the seal that was built in 5.9.0 refused the user's own edits and backups, and was removed. axKit keeps secrets from other Windows accounts, from the network, and from its own logs, reports and axKit Tools; Windows holds the rest. Every review judges by this sentence.
 - Decided by: the maintainer, 2026-12-02, docs/axKit/SPEC.md AX-11.13
 - Cost: None: nothing is raised.
-- Remains: Data is private only when it is locked by a secret the user types: axPass's database, by its master password. Data encrypted for the Windows account is kept from other accounts and from a copied disk, not from a program of this account. A window that a test run of axKit starts keeps its settings and agreements in the run's own folder, not the user's, and neither its title nor a sound says that it is a test run's window: this is allowed because only a program already running as the user can start a window so, and the run's folder counts only together with the run's secret, never when either is kept in the user's lasting environment. axPass's settings are plain data like every other: the minutes before it locks, the place of KeePassXC's tool and the database opened last are used as the file holds them. The locks that need no setting stay (SC-51), and a tool at a place the file names is used only when KeePassXC's publisher signed it (SC-31). axKit installs for the user's account alone, without administrator rights, so its program folder and its start with Windows are the user's own to change, and so are axChatLocal's server addresses in its settings: a program running as the user can change them as he can. An address is still judged at every connection (SC-38).
+- Remains: Data is private only when it is locked by a secret the user types: axPass's database, by its master password. Data encrypted for the Windows account is kept from other accounts and from a copied disk, not from a program of this account. A window that a test run of axKit starts keeps its settings and agreements in the run's own folder, not the user's, and neither its title nor a sound says that it is a test run's window: this is allowed because only a program already running as the user can start a window so, and the run's folder counts only together with the run's secret, never when either is kept in the user's lasting environment. axPass's settings are plain data like every other: the minutes before it locks, the place of KeePassXC's tool and the database opened last are used as the file holds them. The locks that need no setting stay (SC-51), and a tool at a place the file names is used only when KeePassXC's publisher signed it (SC-31). axKit installs for the user's account alone, without administrator rights, so its program folder and its start with Windows are the user's own to change, and so are axChatLocal's server addresses in its settings: a program running as the user can change them as he can. An address is still judged at every connection (SC-38). Leaving a window out of pictures hides it from the screen's picture alone: such a program reads the same window through accessibility, as the screen reader does. The protected store of release 6 holds against the drive, a backup, a sync and any program that reads files while the database is locked; it does not hold against a program running as the user that reads axKit's memory while a database is unlocked. Who may read an unlocked database is a rule of axKit's code, held by the proof of who asks, and no cryptography. That a press through UI Automation never answers what a program asked is a candidate of the assistant's (D-500), not built.
 - Stated in: docs/axKit/SPEC.md AX-11.13; docs/axKit/threat-model.md The model
 - Rules: SR-53
 
@@ -1065,9 +1142,9 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 - Why: The token ships in every released copy, mixed but not hidden, so that a report can be sent without an account of the user's. That is why nothing of a report's content is written in that repository: every report is sealed for the maintainer's key, and the public block list lets the maintainer stop an abused install.
 - Decided by: the design, docs/axKit/reports.md RP-6.2; docs/axKit/threat-model.md The report sender
 - Cost: None: nothing is raised.
-- Remains: Anyone with a copy of axKit can take the token, read every envelope and comment there, and post, edit, label and close as the maintainer's account. The install id is no proof of origin, and the plain issues of 5.8.0 and earlier stay plain.
+- Remains: Anyone with a copy of axKit can take the token, read every envelope and comment there, and post, edit, label and close as the maintainer's account. The install id is no proof of origin, and the plain issues of 5.8.0 and earlier stay plain. No protocol for a taken token is written ahead: the levers are built (the block list, the repository's own workflow, revoking the token), and what is done is settled when it happens (the maintainer, 2026-11-07). GitHub's terms ask that credentials stay confidential, which a token inside a program cannot be; GitHub may revoke it, and that costs one release. What is done with a taken token counts against the maintainer's own account's allowance at GitHub.
 - Stated in: docs/axKit/reports.md RP-6.2; docs/axKit/threat-model.md The report sender
-- Rules: SR-100, SR-101
+- Rules: SR-100, SR-101, SR-131
 
 ### A command run in axTerminal does harm, a program the shell starts does, or the shell prints a secret that then stands in the transcript (SC-71)
 
@@ -1200,12 +1277,12 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 - refused: SC-24, SC-59
 - outside: SC-65, SC-66, SC-67, SC-71
 
-### Any program already running under the user's account, 14 concerns
+### Any program already running under the user's account, 17 concerns
 
-- accepted: SC-30, SC-48, SC-50, SC-56, SC-90
+- accepted: SC-30, SC-48, SC-50, SC-56, SC-90, SC-101, SC-104
 - asked-once: SC-29
 - asked: SC-37
-- refused: SC-31, SC-49, SC-61
+- refused: SC-31, SC-49, SC-61, SC-105
 - outside: SC-65, SC-66, SC-73, SC-74
 
 ### The user's own slip: a key pressed for something else, a mistake, 39 concerns
@@ -1218,10 +1295,11 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 - outside: SC-68, SC-71
 - open: SC-75, SC-76, SC-89, SC-95, SC-96, SC-98
 
-### A fault of axKit's own, or of a program under an access layer, 12 concerns
+### A fault of axKit's own, or of a program under an access layer, 15 concerns
 
+- accepted: SC-104
 - asked: SC-35, SC-36
-- refused: SC-10, SC-38, SC-46, SC-47, SC-49, SC-52, SC-57, SC-61, SC-64, SC-99
+- refused: SC-10, SC-38, SC-46, SC-47, SC-49, SC-52, SC-57, SC-61, SC-64, SC-99, SC-100, SC-105
 
 ### Another Windows account, someone with the disk, or the network, 3 concerns
 
@@ -1232,68 +1310,68 @@ Open: not decided or not yet built, 6 concerns. It is not decided, or decided an
 
 - outside: SC-69, SC-70, SC-72
 
-### axKit's own act, as designed, 7 concerns
+### axKit's own act, as designed, 10 concerns
 
-- accepted: SC-34, SC-81, SC-87, SC-93
+- accepted: SC-34, SC-81, SC-87, SC-93, SC-102, SC-103, SC-106
 - refused: SC-58, SC-62, SC-63
 
 ## The rules named, each once
 
 Each rule in full, with its reason, its cost and its places in the code, is in `docs/axKit/security.md`.
 
-- SR-1, under SC-1, SC-64, SC-80, SC-81: Every app's door to axKit Tools is closed until the user opens it: an app with no entry in the switches' file, an entry that does not read, a file that does not read or names a member twice (an app in two spellings among them), and control without read all count as closed, and no start or switch writes such a file; an entry that is no standard app's (a verb no app has, a verb an app had before, a sensitive app's) is taken out of a file that reads by the first start that meets one and can write the file, so that one a start has met does not wait there for an app added later.
-- SR-2, under SC-1, SC-66, SC-76, SC-80: Every window's title says what axKit Tools may do there: none, read, or read and control.
-- SR-3, under SC-4, SC-66: A sensitive app (axPass, axClipboard, axChatLocal) is opened to axKit Tools only by the user's answer in its own window, held in that window's memory until it closes; no settings file, start option, variable or tool opens it.
+- SR-1, under SC-1, SC-64, SC-80, SC-81: Every app's door to axKit Tools is closed until the user opens it: an app with no entry in the switches' file, an entry that does not read, a file that does not read or names a member twice (an app in two spellings among them), and control without read all count as closed, and no start or switch writes such a file; an entry that is no standard app's (a verb no app has, a verb an app had before, a sensitive app's) is taken out of a file that reads by the first start that meets one and can write the file, so that one a start has met does not wait there for an app added later. A permission kept for a name no app has, or for a protected app, is passed over and taken out at the next write, so a renamed app starts closed. One entry that does not read costs that entry alone: the others are used. In release 6, not built: a missing record is a fresh install, with everything off; one value that does not read is off at its scope and takes no wider value; a record that does not read leaves every permission off, Ask among them, and the window says so; a value where none may stand counts for nothing and goes at the next write.
+- SR-2, under SC-1, SC-66, SC-76, SC-80: Every window's title says what axKit Tools may do there: none, read, or read and control. The title never says less than the permissions a call is answered by: it is set again at every change, in every open window, and when a call finds the permissions other than the title says; setting it says nothing. Every change of a permission, the user's own too, is said as it is made, with the window or app and the permission's exact name, and is a line of the log.
+- SR-3, under SC-4, SC-66: A sensitive app (axPass, axClipboard, axChatLocal) is opened to axKit Tools only by the user's answer in its own window, held in that window's memory until it closes; no settings file, start option, variable or tool opens it. In release 6, not built: a protected app is closed to every program for good, and no form, key or answer opens it (D-765).
 - SR-4, under SC-4, SC-51, SC-73: A sensitive window's open door closes when Windows locks, the user switches away or signs out, a remote session ends or the computer goes to sleep, when the window hides, and in axPass when the database locks or another one is opened.
-- SR-5, under SC-5: axkit_open never opens a sensitive app, a menu item that opens one is never offered to axKit Tools, and no run through the tools, allowed or not, starts one or hands a file of one to the program Windows has for it.
+- SR-5, under SC-5: axkit_open never opens a sensitive app, a menu item that opens one is never offered to axKit Tools, and no run through the tools, allowed or not, starts one or hands a file of one to the program Windows has for it. In release 6 this rule, and every other of this record that says sensitive app, means the protected apps of AppTable (src/AxKit.Core/Contracts).
 - SR-6, under SC-3: A program that comes through axKit Tools opens an app that runs a program, or any app on a path, only after the user's yes in a window, with the full path shown.
-- SR-7, under SC-7, SC-9, SC-89: A program that comes through axKit Tools runs without a question only what views the window, hides or locks it, and what Ctrl+Z undoes inside it; a command marked act or open asks the user first.
-- SR-8, under SC-9, SC-11: The question before a program's command runs shows exactly what it would send, and nothing is sent when that changed before the user's yes.
-- SR-9, under SC-9, SC-11: A command a program asked to run is refused at the user's yes when the window's selection is no longer the one the question named.
-- SR-10, under SC-13, SC-82, SC-89: No program runs the command palette, the Options, Window and axKit menus whole, a check item or an item withheld where it is made; the Session, Actions, Navigation, Context and Help menus and an access layer's menu of its program are offered, less what is withheld.
-- SR-11, under SC-7: A command that a program's run sets off inside the window is held at the same gate as the program's own command.
-- SR-12, under SC-7, SC-12, SC-94: No command runs for a program while the window shows a notice or a question, or within three seconds of the user's own input in the window in front.
-- SR-13, under SC-12, SC-94: After the user says no to a program's command, to its request to open an app or to a report it drafted, that window puts none of these before the user for a minute.
-- SR-14, under SC-7: Every command run through axKit Tools is said in the window with who ran it.
-- SR-15, under SC-7: A change run through axKit Tools in a window that is not in front is said in the axKit window in front, or not done.
-- SR-16, under SC-10: No file is written in a run through axKit Tools the user was not asked about, but the closed list of writes ToolDoor names with their reasons.
+- SR-7, under SC-7, SC-9, SC-89: A program that comes through axKit Tools runs without a question only what views the window, hides or locks it, and what Ctrl+Z undoes inside it; a command marked act or open asks the user first. The marks: read says or shows something and changes nothing; open opens a window or a file; change changes the window's own state or the text it holds, which Ctrl+Z takes back. Act is whatever reaches outside the window (a file deleted or written elsewhere, a program started, the clipboard, the network, keys sent to a program, another account's settings) or whose effect is in doubt, and inside the window what takes away something Ctrl+Z does not bring back, or fills what the user sends next: so an Undo is act, and so is a text put into the field the user sends from. A command with no mark is a failed check and is treated as act. A command that opens the window's own question whose answers drop or write what the user has is asked about first, whatever the window's state, and a program never answers that question. What holds this rule in release 6 is the gate, built in step 5, with the command rows and the permission table; until then it stands as today's record (the assistant's).
+- SR-8, under SC-9, SC-11: The question before a program's command runs shows exactly what it would send, and nothing is sent when that changed before the user's yes. A command whose question cannot show what it would send is the user's hands' alone. What a question named is compared at the yes by its identity or by a counter of its changes, never by a count: at a cap the count stays the same while the content changed. In release 6 the gate of step 5 and the alert hold this rule (the assistant's).
+- SR-9, under SC-9, SC-11: A command a program asked to run is refused at the user's yes when the window's selection is no longer the one the question named. What is compared is identities, full paths and keys, never the words shown, two folders named alike being two; nothing is awaited between the comparison and the run; and it is made after the focus is back on the control the question was asked from. In release 6 the gate of step 5 holds this rule (the assistant's).
+- SR-10, under SC-13, SC-82, SC-89: No program runs the command palette, the Options, Window and axKit menus whole, a check item or an item withheld where it is made; the Session, Actions, Navigation, Context and Help menus and an access layer's menu of its program are offered, less what is withheld. In release 6 the command rows and the gate of step 5 hold this rule (the assistant's).
+- SR-11, under SC-7: A command that a program's run sets off inside the window is held at the same gate as the program's own command. In release 6 the gate of step 5 holds this rule (the assistant's).
+- SR-12, under SC-7, SC-12, SC-94: No command runs for a program while the window shows a notice or a question, or within three seconds of the user's own input in the window in front. A window hidden by its own close answers no program at all. A request is judged by the window's conditions before anything of the window is read for it: a refused call makes no list fill and reads nothing. In release 6 the gate of step 5 holds this rule (the assistant's).
+- SR-13, under SC-12, SC-94: After the user says no to a program's command, to its request to open an app or to a report it drafted, that window puts none of these before the user for a minute. In release 6 the gate of step 5 holds this rule (the assistant's).
+- SR-14, under SC-7: Every command run through axKit Tools is said in the window with who ran it. In release 6 the gate of step 5 holds this rule (the assistant's).
+- SR-15, under SC-7: A change run through axKit Tools in a window that is not in front is said in the axKit window in front, or not done. In release 6 the gate of step 5 holds this rule (the assistant's).
+- SR-16, under SC-10: No file is written in a run through axKit Tools the user was not asked about, but the closed list of writes ToolDoor names with their reasons. A write that only keeps a read going is left out without a word in an unasked run and made the next time the user opens the thing: the read is answered and nothing is written.
 - SR-17, under SC-10: No program is started in a run through axKit Tools the user was not asked about.
 - SR-18, under SC-10, SC-36: Nothing reaches the network in a run through axKit Tools the user was not asked about.
 - SR-19, under SC-10: The clipboard is neither read nor changed in a run through axKit Tools the user was not asked about.
 - SR-20, under SC-10: No text or key is sent to a program in a run through axKit Tools the user was not asked about: a shell, Claude Code, an MCP server or another window.
 - SR-21, under SC-13: No setting is changed through axKit Tools, asked or not, but a window's place on the screen and the top folder, with its recent top folders, of an axList window that axkit_open started on a folder or an item's file after the user's yes; and no recent list, last place or Recently closed remembers a place the user's own hands did not name: the place a window a run started was started on, the place such a start hands over to an open window, a console window's folder set inside a run.
 - SR-22, under SC-15, SC-22: What Claude Code asks the user in axChatCloud (a permission request, a plan, a question) is never answered through axKit Tools; in axTerminal a run is held back only while the row the cursor is on looks like a program's question, a guess.
-- SR-23, under SC-14: A path a program gives is judged where it opens, in every run through axKit Tools, and a command that takes a path is a closed list.
-- SR-24, under SC-13: axKit's own folders (its settings, its consent file, its logs) are never reached through axKit Tools, however the path is spelt or linked; axKit's own writes there go on, and docs/axKit/mcp.md MC-7.0a names what is left.
-- SR-25, under SC-14: The files Claude Code obeys (a .claude folder, .mcp.json, .claude.json, a CLAUDE.md or CLAUDE.local.md anywhere) are never reached through axKit Tools.
-- SR-26, under SC-14: Git's settings and history (a .git folder, .gitconfig, .gitmodules, a .config\git folder) are never reached through axKit Tools.
+- SR-23, under SC-14: A path a program gives is judged where it opens, in every run through axKit Tools, and a command that takes a path is a closed list. A place is judged three times: as written, as its links lead, and as Windows names the opened handle, which a short name, a junction through a junction and a hard link's other name cannot hide. A place not made yet is judged by its nearest existing parent with the rest added, and only "not found" walks up; any other failure refuses. A question about a path names the path as the command resolves it, variables expanded and made full against the window's folder, never the text as typed, and the command runs with that same path. An archive is judged entry by entry: every file read into it, and every entry's destination at unpacking, before anything is written.
+- SR-24, under SC-13: axKit's own folders (its settings, its consent file, its logs) are never reached through axKit Tools, however the path is spelt or linked; axKit's own writes there go on, and docs/axKit/mcp.md MC-7.0a names what is left. Its folder of temporary files is among them, since the files a program under an access layer reads at its start, which name the programs it starts, lie there. What changes a permission, a setting of axKit's or what Windows starts is judged by the path written, whatever command writes it: no command is a side door.
+- SR-25, under SC-14: The files Claude Code obeys (a .claude folder, .mcp.json, .claude.json, a CLAUDE.md or CLAUDE.local.md anywhere) are never reached through axKit Tools. In release 6, not built: axKit guards its own files and keeps no list of other programs' files. These files, and the hooks and settings of Git, a shell and the screen reader, are ordinary files under the window's permissions, judged as any write, under Send to my apps and its box; a delete or overwrite that nothing brings back confirms (D-692).
+- SR-26, under SC-14: Git's settings and history (a .git folder, .gitconfig, .gitmodules, a .config\git folder) are never reached through axKit Tools. In release 6, not built: they are ordinary files under the window's permissions, as SR-25 says (D-692).
 - SR-27, under SC-14, SC-41: A network path, a device path, a file's hidden stream, a file with a second name and a place whose true path Windows does not give are never reached through axKit Tools.
-- SR-28, under SC-13: A window that holds a file or folder in axKit's own folders answers no request through axKit Tools, and its title says none; docs/axKit/mcp.md MC-7.0a names what is left.
+- SR-28, under SC-13: A window that holds a file or folder in axKit's own folders answers no request through axKit Tools, and its title says none; docs/axKit/mcp.md MC-7.0a names what is left. What a window holds is every path its title names and, for a list, its top folder and every folder whose items it gathers; for a terminal the folder its prompt last told, so a shell that tells no folder is judged by an old one.
 - SR-29, under SC-14: A window started by a run through axKit Tools judges the paths it was started on again before it opens anything, passes that mark to nothing it starts, keeps it for its own life (ToolDoor.StartedForTool) and carries it in every hand-over of a place it sends (HandOver.ForTool: play, add, open).
-- SR-30, under SC-16: Every pipe of axKit's is open to this Windows account alone, never the network, and a client connects only to a pipe this account owns that is not below Medium integrity, at the Identification level.
+- SR-30, under SC-16: Every pipe of axKit's is open to this Windows account alone, never the network, and a client connects only to a pipe this account owns that is not below Medium integrity, at the Identification level. axKit listens on no port, not on this computer's own address either, where a web page could reach it. A window keeps one instance of its pipe for its whole life and only disconnects it between requests, so that the name is never free for another program to take.
 - SR-31, under SC-16: A request on an axKit pipe is at most 64 KB, and a client that sends no line in time is let go.
-- SR-32, under SC-17: The log of axKit Tools writes a line for every call, before the answer goes, with the arguments as a hash and a sensitive window's results by their kind alone.
+- SR-32, under SC-17: The log of axKit Tools writes a line for every call, before the answer goes, with the arguments as a hash and a sensitive window's results by their kind alone. A line names a command by the window's own name for it, never by the asker's words, and says what became of it in one of four words: done, asked the user, not run, not known. The window that answers writes the line, never the connector for it, so that a program that asks a window directly leaves its line as well.
 - SR-33, under SC-17: No client's name or other text in the log of axKit Tools can break its line: each is one line of at most 200 characters.
-- SR-34, under SC-1: What a window said while its door was closed is never handed to a program later: only what was said since the switch last changed, or since a sensitive window's door opened.
-- SR-35, under SC-16: The automation channel of a test run answers only a client that proves the run's secret first, and only the run's own windows are given the secret.
-- SR-36, under SC-8: axKit Tools' typed tools over axList's lists add an item only while axList's control is on, never change or delete one, and never reach a list in axKit's own folders.
+- SR-34, under SC-1: What a window said while its door was closed is never handed to a program later: only what was said since the switch last changed, or since a sensitive window's door opened. When a window's permission ends while an answer is gathered, the answer keeps what became of the command and leaves out everything of the window; the log says what was done, not a refusal.
+- SR-35, under SC-16: The automation channel of a test run answers only a client that proves the run's secret first, and only the run's own windows are given the secret. A test run's connector reaches only the windows of its own run, and the user's connector never a run's: a run's pipes carry a mark of the run's folder. In release 6, not built: a shipped window refuses the automation channel in a protected app and wherever its settings folder is the user's real one.
+- SR-36, under SC-8: axKit Tools' typed tools over axList's lists add an item only while axList's control is on, never change or delete one, and never reach a list in axKit's own folders. In release 6, not built: on a plain list a program has the full interface, an item's change and delete among it, under the permission Edit here, and on an encrypted list none (D-262).
 - SR-37, under SC-4, SC-18: A hotkey window is on top of other programs only while its door to axKit Tools is closed.
-- SR-38, under SC-12, SC-75: A question or notice that appears by itself is answered only by a key pressed for it after it was there: its answering keys are held for a moment, and a hold is never shortened.
+- SR-38, under SC-12, SC-75: A question or notice that appears by itself is answered only by a key pressed for it after it was there: its answering keys are held for a moment, and a hold is never shortened. In release 6, not built: no key is held back for a time; the first Enter charges the answer and says it, and the second, a new press, gives it (D-495).
 - SR-39, under SC-9, SC-12: The question that lets a program's command run is answered only by choosing an answer with Enter or Space: no answer has a letter, and no typed character answers it.
 - SR-40, under SC-3, SC-9, SC-19, SC-27, SC-84: The words that say an AI wrote or asks for something, and that it can be wrong, are written in AiCaution alone and never afresh.
-- SR-41, under SC-9, SC-12, SC-19, SC-75, SC-84: Running is never where a question about an AI's command starts: the run question starts on Explain, and Claude Code's permission question starts on No.
-- SR-42, under SC-19, SC-20, SC-21: Claude Code's permission question is passed on as Claude Code asks it: Claude Code's own lasting yes is only its suggestion given back unchanged; where it offers none (no suggestion, a hook asks, or a suggestion axKit cannot describe), the fourth answer is a yes for the session kept in the window's memory alone, by the tool's name and, when a hook asks, the hook's reason as it came, written nowhere and ended with Claude Code's process, and the question says that it is extra sensitive; and a question that cannot be read is answered no.
+- SR-41, under SC-9, SC-12, SC-19, SC-75, SC-84: Running is never where a question about an AI's command starts: the run question starts on Explain, and Claude Code's permission question starts on No. In release 6, not built: such a question starts on a refusal and has no answer Explain; the explanation, its caution first, is the dialog's text, read whole as it opens and again with F7 (D-770). The grave alert alone starts on Allow, and only its own harder gesture answers it (D-510).
+- SR-42, under SC-19, SC-20, SC-21: Claude Code's permission question is passed on as Claude Code asks it: Claude Code's own lasting yes is only its suggestion given back unchanged; where it offers none (no suggestion, a hook asks, or a suggestion axKit cannot describe), the fourth answer is a yes for the session kept in the window's memory alone, by the tool's name and, when a hook asks, the hook's reason as it came, written nowhere and ended with Claude Code's process, and the question says that it is extra sensitive; and a question that cannot be read is answered no. In release 6, not built: Claude Code keeps its own lasting yes, and axAI keeps one beside it, for exactly what was asked, which the user sees and takes back in that AI's entry (D-92).
 - SR-43, under SC-19, SC-83: axChatCloud names no permission mode of its own when it starts Claude Code's stream: a mode comes only from the user's own choice (a way of New conversation, or his arguments after --).
 - SR-44, under SC-28: A report an assistant drafts is marked as an AI's draft, needs the app's control, opens only in a standard window, and is sent only by the user's own Send.
-- SR-45, under SC-31, SC-42: Every program axKit starts is named by its full path, Windows' own from the system's folders; the search path is read in its full folders alone, and the current folder is kept off every search.
+- SR-45, under SC-31, SC-42: Every program axKit starts is named by its full path, Windows' own from the system's folders; the search path is read in its full folders alone, and the current folder is kept off every search. A program agreed to by its name is looked for first in its install folder under Program Files, asked of Windows, then in the full folders of the search path on this computer's drives alone: a same name earlier in the path or on a share never runs while the real one is installed.
 - SR-46, under SC-32: A batch file started through SystemPrograms.LineFor (Claude Code's, AI help's, the registration of axKit Tools', an axList action's) gets every argument quoted, and an argument holding %, ! or a double quote or a line break, or a path holding those or one of & | < > ^, is refused.
 - SR-47, under SC-30, SC-32: A user's own batch program (axFile's Open with programs, an MCP server of axMCP) is refused any argument holding a character cmd.exe acts on: one of & | < > ^ % ! ( ) , ; = or a double quote.
 - SR-48, under SC-31, SC-33: A program axKit installs comes from Windows' own winget, by its exact id from winget's own source, or, for Claude Code, from its maker's install script read from claude.ai and run by Windows PowerShell; never a winget found on the search path.
-- SR-49, under SC-35, SC-69: An update is installed only when the release key's signature over the downloaded zip checks, before anything of it is extracted, and only a program of the version named and newer than the one running.
-- SR-50, under SC-34, SC-35: The updater takes a file only from this repository's release address.
+- SR-49, under SC-35, SC-69: An update is installed only when the release key's signature over the downloaded zip checks, before anything of it is extracted, and only a program of the version named and newer than the one running. A downloaded release is taken only when it holds its install script and a program file. install.cmd, downloaded alone, takes the newest release only with its signature checked, into a folder of a random name; beside an extracted release it checks nothing and installs that folder. It checks the signature and not the version: an older signed zip offered under the newest release's name is installed by it.
+- SR-50, under SC-34, SC-35: The updater takes a file only from this repository's release address. A page axKit opens in the browser for a release is one under this repository's releases, or the releases page itself: an address from the answer is never opened as it came.
 - SR-51, under SC-35: The updater downloads an update afresh every time and keeps no earlier download.
 - SR-52, under SC-36: axChatLocal's model is downloaded only at the user's Download and yes, over HTTPS from Hugging Face's hosts alone, and kept only when its length and SHA-256 match the pin in the code.
-- SR-53, under SC-29, SC-65, SC-66: Every yes the user gives inside an app is an agreement in axKit's consent file, read fresh at every use; a command line of the user's own is agreed to with the mark of the line as it is started, compared exactly, so another line, a capital or a space inside it included, asks; and no settings or consent file is sealed.
+- SR-53, under SC-29, SC-65, SC-66: Every yes the user gives inside an app is an agreement in axKit's consent file, read fresh at every use; a command line of the user's own is agreed to with the mark of the line as it is started, compared exactly, so another line, a capital or a space inside it included, asks; and no settings or consent file is sealed. An agreement is kept with the number of its words: when the words change it counts no more and is asked again, and a test pins each consent's words whole.
 - SR-54, under SC-23: axChatCloud asks whether a folder is trusted before Claude Code first works there, with Enter and Escape as no and the yes a button of its own, and the trust can be taken back.
 - SR-59, under SC-24: A question of AI help runs Claude Code with no server of the folder's .mcp.json and every hook off.
 - SR-60, under SC-24, SC-25: A question of AI help runs Claude Code in its don't-ask mode with no tool allowed ahead and without the working folder's local settings, so that it reads in Claude's working folder and the folders the user allowed and nowhere else.
@@ -1305,7 +1383,7 @@ Each rule in full, with its reason, its cost and its places in the code, is in `
 - SR-66, under SC-40, SC-41: Only in a folder on a drive of this computer does axList start a shell, Claude Code, or a list action's program or command.
 - SR-67, under SC-5, SC-44: A workflow of axWorkflow that names a sensitive app cannot run, and no step of a run reaches a sensitive app's window.
 - SR-68, under SC-44: A step of a workflow run from axWorkflow's window never writes outside its run's folder, by its file, mkdir and silence steps as their paths read; and a run step's command, a step's write under the home of the run's windows, a start line that holds --claude or names that home by {temp}, as its words read, a record path that is not a full path in the run's folder, and a live run are named in a question first, Cancel the default. What the workflow's keys make a window do, a window's own question answered among it, is not asked about, and a link or junction inside the run's folder is not seen.
-- SR-69, under SC-33, SC-34, SC-63, SC-82: In a test run that is not live, axKit starts no real Claude Code, runs no installer and checks for no update.
+- SR-69, under SC-33, SC-34, SC-63, SC-82: In a test run that is not live, axKit starts no real Claude Code, runs no installer and checks for no update. No test run adds axKit to the user's Claude Code or writes any file of the user's own programs.
 - SR-70, under SC-31, SC-49: axPass hands the master password only to KeePassXC's tool from its install folder, or to one signed by KeePassXC's publisher.
 - SR-71, under SC-45: A viewer never opens a file that would run when opened: a program, a script, a shortcut or an installer.
 - SR-72, under SC-41, SC-92: axPass opens an entry's address only when it is an http or https address, and an entry's path that looks like an option reaches the tool as a path.
@@ -1319,48 +1397,60 @@ Each rule in full, with its reason, its cost and its places in the code, is in `
 - SR-80, under SC-29: An MCP server of axMCP is asked about at its first start by the whole of what would run, and its agreement counts for that definition alone.
 - SR-81, under SC-6: A hidden field's text (a password) is never read out to a program: it is read as "protected", as NVDA reads it, and so is a password or user name field of an item through the typed tools.
 - SR-82, under SC-49, SC-73: axPass's master password and a new password reach KeePassXC's tool only on its standard input, never on a command line.
-- SR-83, under SC-50, SC-73: A password or user name copied by axPass goes to the clipboard marked private, kept out of Windows' clipboard history and axClipboard.
-- SR-84, under SC-50: A password axPass copies is taken off the clipboard after 30 seconds, at a lock and at the close, unless something else was copied meanwhile.
+- SR-83, under SC-50, SC-73: A password or user name copied by axPass goes to the clipboard marked private, kept out of Windows' clipboard history and axClipboard. In release 6, not built: a password never goes through the clipboard at all, and this rule holds a copied user name and a copied template (D-410).
+- SR-84, under SC-50: A password axPass copies is taken off the clipboard after 30 seconds, at a lock and at the close, unless something else was copied meanwhile. In release 6, not built: no password is copied, so there is none to take off (D-410).
 - SR-85, under SC-49: axPass asks Windows to leave the heap out of its crash report.
-- SR-86, under SC-18: axPass's and axClipboard's windows ask Windows to leave them out of pictures of the screen: a screenshot, screen sharing, a recording.
+- SR-86, under SC-18: axPass's and axClipboard's windows ask Windows to leave them out of pictures of the screen: a screenshot, screen sharing, a recording. In release 6, not built: the window of every protected app, axAI among them, is left out of every picture of the screen (D-977).
 - SR-87, under SC-18, SC-25: axHelp's screenshot key takes no picture while a sensitive app's window is in front or over the window in front.
-- SR-88, under SC-39: What axChatLocal keeps on disk of a secret (a server's key, a kept conversation, a system prompt) is encrypted for the Windows account with a purpose of its own.
+- SR-88, under SC-39: What axChatLocal keeps on disk of a secret (a server's key, a kept conversation, a system prompt) is encrypted for the Windows account with a purpose of its own. In release 6, not built, and the assistant's: the key of a model server is kept only once the server has accepted it, is sent to that address alone, is never shown again, and is forgotten by itself when the server refuses it.
 - SR-89, under SC-51, SC-79: axPass locks its database when Windows locks, the user switches away or disconnects, and when the computer sleeps.
 - SR-90, under SC-51, SC-79: axPass locks its database after the idle minutes the user chose in Options (Lock after): no key or mouse move anywhere in Windows.
-- SR-91, under SC-25, SC-57: What axKit records of a sensitive app (recent actions, a notice's record, the log of axKit Tools) is fixed words of the code, never the user's data.
+- SR-91, under SC-25, SC-57: What axKit records of a sensitive app (recent actions, a notice's record, the log of axKit Tools) is fixed words of the code, never the user's data. A command whose name is the user's own words, an entry of a list of their things, is recorded and said to others by its menu and its number ("Open recent file, entry 2"), never by its name, in every app and also when a program ran it. A window whose announcements can carry the user's content (a conversation with an AI, a shell's output, a protected app) gives its commands and the titles of its dialogs to the recent actions, never what it said. A report from a protected app's window names the app alone, never the window's title, with the box for more detail checked too. It says the kind of control in focus and its place, never a name.
 - SR-92, under SC-57: A report from a sensitive app's window takes no line of the log.
 - SR-93, under SC-52, SC-53, SC-74: axClipboard keeps its history in memory alone, leaves out a copy marked private, and writes no copied text to a file or the log.
 - SR-94, under SC-57: Copy diagnostics replaces the account's name, paths, e-mail addresses and ids before it puts the text on the clipboard.
 - SR-95, under SC-57: A start's --message text is written in the log as its length alone.
 - SR-96, under SC-57: A sensitive app's start line in the log counts its arguments and writes none of them.
-- SR-97, under SC-34, SC-55, SC-58: axKit's own code reaches the network in four places alone: the updater, the report sender, axChatLocal's chat server and axChatLocal's download of the model.
-- SR-98, under SC-38, SC-72: axChatLocal connects only to a server on this computer or the local network, a name only while every address it resolves to is such an address, asked again at each connection.
+- SR-97, under SC-34, SC-55, SC-58: axKit's own code reaches the network in four places alone: the updater, the report sender, axChatLocal's chat server and axChatLocal's download of the model. In release 6, not built: axNetwork is the one gate to the network, and every connection is an entry of it that starts shut (D-663).
+- SR-98, under SC-38, SC-72: axChatLocal connects only to a server on this computer or the local network, a name only while every address it resolves to is such an address, asked again at each connection. In release 6, not built: a server may be at any address the user names, and no conversation is promised to stay on this computer (D-16). Whether a server is this computer, which alone may then be reached without https, is judged by every address its name resolves to, again as each connection is made, and before anything is sent.
 - SR-99, under SC-38: axChatLocal uses plain http only when every address of the host is this computer's loopback; every other server is reached over https.
-- SR-100, under SC-55, SC-56, SC-70: A report leaves the computer only after the user's own act, Send in the report form or opening Your reports, and every item waiting in the reports folder goes then, whoever wrote it; each is saved first and sealed for the maintainer's key, and nothing is ever sent plain.
-- SR-101, under SC-55, SC-70: The report sender reads the public block list without a token, before it sends, and sends nothing while the install or version is blocked.
-- SR-102, under SC-59: Nothing is done on a report from outside until the maintainer has signed its scope; the approval's signature is checked against the pinned key.
+- SR-100, under SC-55, SC-56, SC-70: A report leaves the computer only after the user's own act, Send in the report form or opening Your reports, and every item waiting in the reports folder goes then, whoever wrote it; each is saved first and sealed for the maintainer's key, and nothing is ever sent plain. In release 6, not built: each report that waited is sent by the user's own Send of it, never with another (D-283). Nothing of the user's words stands outside the seal: the title the repository shows is the kind and the version alone. The seal is a fresh AES-256-GCM key for each report, wrapped with RSA 3072 OAEP-SHA256 for the maintainer's public key, a constant in the program that no file or setting can replace. Its check covers the members in the clear too, so that a sealed body moved under another install id, version or kind does not open. The tool that opens a report checks the envelope before it decrypts anything, and refuses with a sentence of its own an unknown format or method, another key's fingerprint, a malformed member and a failed check.
+- SR-101, under SC-55, SC-70: The report sender reads the public block list without a token, before it sends, and sends nothing while the install or version is blocked. A block list that is missing or does not read counts as empty, so that a fault of the list never stops the reports. The reports repository's own workflow reads the same public list and closes and locks at once an issue from a blocked install or version, so that the block holds against a sender that skips the check.
+- SR-102, under SC-59: Nothing is done on a report from outside until the maintainer has signed its scope; the approval's signature is checked against the pinned key. What is signed is a text of ten lines in a fixed order: the format's mark, the decision, the report, the title, the category, the item, the priority, the proposal, the SHA-256 of the harm review, the day. In it a backslash is doubled and a line end written out, so that two different entries never make the same text. The dialog, the signing and the checks read the entry's own file by the names of its values, never through the list's configuration, so that a changed configuration can hide nothing from what is signed. The text is made of the values and not of the file's shape, so an approval stands when its list is converted to another format. A closed entry verifies with any key the repository ever pinned, read from git's history; work is let through by the pinned key alone. The check says the pinned fingerprint at every run and names every commit that replaced a pinned key without the old key's signature, for good; a key beside the lists that is not the pinned one refuses the push. The assistant's script never writes a signature or the states approved and declined, and changes a closed entry in no way but done and reopen. Nothing of a report's text is committed to the repository or written into an item; the entry that stands for it says its scope alone.
 - SR-103, under SC-21, SC-22, SC-84: The window answers a permission question of Claude Code's yes by itself only for what the user said yes to for this session, or in a folder where he gave full permission, which the consent file is asked about again at each such answer: each such yes is written into the conversation and said unless he switched the saying off, never for a question of Claude's own or a plan, nor for one that cannot be read, nor for a call that names, as written, a place in axKit's own folders, where the agreement itself is kept; neither is ever set or answered through axKit Tools, and the session's memory is written nowhere.
-- SR-104, under SC-54, SC-78: The keys that take the text in hand, axTemplate's three (Search, Replace at once, and New template from the selected text or word, under Options, Hotkeys in its launcher), axOpen's Search programs, axClipboard's Hotkey, axHelp's Hotkey (the conversation's), and axList's Add a task through axOpen's Add a task, send no key, take nothing through the clipboard (axTemplate's keys note its text for a template's {clipboard} alone), and take nothing from a console, a password field or a sensitive app's window. Each takes through the one launch sequence (AxKit.Forms/LaunchSelection over AxKit.Forms/SelectionInFront, docs/axKit/framework.md FW-6.5), and only at its key's press, never at a start by a program. Each reads only the window it judged: UI Automation's focused element is read only when its top-level window is the window that was in front as the key was pressed (AxKit.Forms/FocusedText), so that a focus in any other window gives nothing. In a test run each takes only from a window of the run's own: its process carries the run's mark (AxKit.Core/RunMembership) and runs the run's program file (the same full path); a window of any other process gives nothing, the user's own axKit among them, run from the same file or another. A text in hand is pasted over only after its window is in front again and its place, selected, reads back as it was taken. One other reader is left, a stated limit that no refusal of this rule covers: axTemplate's launcher's Put in (docs/axTemplate/SPEC.md TP-4.2), the user's own key in the launcher each time, reads the selection of the program in front again for a template's {selection} after the launcher hides, through UI Automation at Enter (from the focused field of the window it gives the front back to, alone; in a test run that window only when it is the run's own, by the same rule) and by sending that program the copy key at Ctrl+Enter (in a test run to such a window alone), and passes none of the refusals of TP-4.9: not a console's, a password field's nor a sensitive app's window's.
-- SR-105, under SC-2, SC-3: axkit_open opens only an app whose door to axKit Tools is open, its door read again just before the broker starts it, and only on a full path on a drive of this computer that goes through no link, exists and is of a kind the app opens, handed over as a list of arguments and never as a command line.
-- SR-106, under SC-6: What axKit Tools read of a window goes through one rule: while a notice or question withheld from them is open, a control gives its name without its value, the text and list answers give nothing and axkit_window_field reaches no field; the list of a question about a tool's own run gives its name alone; and a text field that is not the window's text for the tools gives its name, never its text.
+- SR-104, under SC-54, SC-78: The keys that take the text in hand, axTemplate's three (Search, Replace at once, and New template from the selected text or word, under Options, Hotkeys in its launcher), axOpen's Search programs, axClipboard's Hotkey, axHelp's Hotkey (the conversation's), and axList's Add a task through axOpen's Add a task, send no key, take nothing through the clipboard (axTemplate's keys note its text for a template's {clipboard} alone), and take nothing from a console, a password field or a sensitive app's window. Each takes through the one launch sequence (AxKit.Forms/LaunchSelection over AxKit.Forms/SelectionInFront, docs/axKit/framework.md FW-6.5), and only at its key's press, never at a start by a program. Each reads only the window it judged: UI Automation's focused element is read only when its top-level window is the window that was in front as the key was pressed (AxKit.Forms/FocusedText), so that a focus in any other window gives nothing. In a test run each takes only from a window of the run's own: its process carries the run's mark (AxKit.Core/RunMembership) and runs the run's program file (the same full path); a window of any other process gives nothing, the user's own axKit among them, run from the same file or another. A text in hand is pasted over only after its window is in front again and its place, selected, reads back as it was taken. One other reader is left, a stated limit that no refusal of this rule covers: axTemplate's launcher's Put in (docs/axTemplate/SPEC.md TP-4.2), the user's own key in the launcher each time, reads the selection of the program in front again for a template's {selection} after the launcher hides, through UI Automation at Enter (from the focused field of the window it gives the front back to, alone; in a test run that window only when it is the run's own, by the same rule) and by sending that program the copy key at Ctrl+Enter (in a test run to such a window alone), and passes none of the refusals of TP-4.9: not a console's, a password field's nor a sensitive app's window's. In release 6, not built: axKit never presses the copy key, at Put in either. Where a program gives no selection, axKit says that it found no selected text, sends no key and leaves the clipboard alone (the maintainer, 2027-01-01).
+- SR-105, under SC-2, SC-3: axkit_open opens only an app whose door to axKit Tools is open, its door read again just before the broker starts it, and only on a full path on a drive of this computer that goes through no link, exists and is of a kind the app opens, handed over as a list of arguments and never as a command line. A path a program gives is brought to the one spelling Windows reads it by, forward slashes and dot parts worked out, before any check: a check that reads part by part would take a path with forward slashes as one part and pass it. The app is started by an open axKit window wherever one is open (the assistant's), and by the connector only where no window can, through the shell, so that the new window gets none of its handles: what the connector starts belongs to the asking program's processes and ends with them, unsaved text lost. The question says what opening there means: that the folder becomes the one the app works in, or that a program starts there.
+- SR-106, under SC-6: What axKit Tools read of a window goes through one rule: while a notice or question withheld from them is open, a control gives its name without its value, the text and list answers give nothing and axkit_window_field reaches no field; the list of a question about a tool's own run gives its name alone; and a text field that is not the window's text for the tools gives its name, never its text. Find over a withheld dialog is withheld too, and a word typed there is not the one a later Find shows.
 - SR-107, under SC-6: Every question about a run through axKit Tools, its explanation, axkit_open's question and the Licence notice with its list of agreements are withheld from axKit Tools: a program reads their title or name alone, never their text.
 - SR-108, under SC-11, SC-92: A command whose question could not show what it would send is never offered to axKit Tools: Paste in axFile and the text editors, the launcher's two Put in commands in axTemplate, Run in axWorkflow and Open URL in axPass.
 - SR-109, under SC-12: axChatCloud keeps at most three requests of AI assistants to run a command waiting for the user; a fourth is asked in a notice over the window instead of joining the line.
-- SR-110, under SC-1: A window that is not shown, or that its user put away, answers axKit Tools nothing, the broker's hello included.
-- SR-111, under SC-1, SC-11: The door of axKit Tools is read at every request before anything of the window is read or done, and again at the user's yes to a program's command before it runs.
+- SR-110, under SC-1: A window that is not shown, or that its user put away, answers axKit Tools nothing, the broker's hello included. Today a minimized window counts as shown and answers. In release 6, not built: a minimized window answers nothing while it is not shown (docs/axKit/SPEC.md AX-11.16).
+- SR-111, under SC-1, SC-11: The door of axKit Tools is read at every request before anything of the window is read or done, and again at the user's yes to a program's command before it runs. One request is one line and one answer is one line. A command run for a program is posted to the window's thread and never called and waited on: one that shows a dialog of Windows would hold the answer until the user closes it. A failure of a call is that call's answer: it never ends the window or the connector (the assistant's).
 - SR-112, under SC-9, SC-15: The text of a run through axKit Tools is one line of at most 1000 characters, typed only into a field the run's own click opened, never into a field that hides what is typed; axkit_window_field moves the focus to a field and never types, checks or presses anything.
 - SR-113, under SC-10: axMCP answers a server's own request that it is not supported, on its reader's thread, tells a server that a request was cancelled, and tells it that it is initialized, without asking the send door: none carries a text of the user's or of an assistant's, the cancelled request asked the door before it went, and the initialized notice follows the initialize request, which asked the door.
-- SR-114, under SC-3, SC-9, SC-11, SC-19: What a program puts before the user to decide on (a question's name and text, a command it asks to run, a path for the user's yes) shows its hidden and reordering characters written out, so that nothing stands in it unseen and unheard.
+- SR-114, under SC-3, SC-9, SC-11, SC-19: What a program puts before the user to decide on (a question's name and text, a command it asks to run, a path for the user's yes) shows its hidden and reordering characters written out, so that nothing stands in it unseen and unheard. The characters written out are every code point of the general categories Format, Control, Surrogate, PrivateUse and OtherNotAssigned, the line and the paragraph separator, and every default ignorable code point of Unicode, by class and never by a list. Written out as well are the braille blank (U+2800) and a combining mark whose cluster does not begin with a letter; the Hangul fillers are no letters for this. In a sentence that is read four exceptions hold, each only between characters that make it seen and never beside ASCII or a sign: U+FE0F after a picture or in a keycap, U+200D between two pictures, U+200C between two letters of Arabic, Syriac or an Indic script, and the tag characters of the flags of England, Scotland and Wales. There a joiner or non-joiner right after a virama stays too, and a keycap stays an emoji in an answer. In a command offered to run and in the label of a permission request there is no exception at all, and every space but the plain one is written out as its code: a shell may take it for part of a word. A question's name and its answers keep such a space, since Claude Code writes a no-break space after its bullets. The lines of a conversation keep their hidden characters as they are: they are only read, and pictures in the text need them. A text to be sent is said with its count of lines first, each line with its number, an empty line said as empty, and a line's own text that looks like the break between lines written out, so that no text can be heard as another.
 - SR-115, under SC-41: axChatCloud's git exclude follows a .git file only to a folder on a drive of this computer, the common folder of a linked worktree as well; a share or a mapped drive is never read or written.
 - SR-116, under SC-61: Every right to the foreground axKit hands on goes to one process by its id (a process it just started, the window a request is handed to, a window of a workflow's run), never to whatever process asks next.
 - SR-117, under SC-62: At its start the program deletes old program files an update left behind only in the installation folder and only by the names the installer gives them (AxKit.old*.exe and an Open with link's name with .old. in it).
-- SR-118, under SC-29, SC-64, SC-88: A consent file that is missing or does not read means nothing was agreed, and an agreement in it that does not read is asked again while its other agreements count.
+- SR-118, under SC-29, SC-64, SC-88: A consent file that is missing or does not read means nothing was agreed, and an agreement in it that does not read is asked again while its other agreements count. A yes that cannot be written down is said to the user, counts for that one act, and is asked again the next time.
 - SR-119, under SC-46, SC-47: Input from outside is bounded where it could take the stack or grow without end: axCalc nests at most 200 deep, a JSON document 512, a terminal's escape sequence runs to 4096 characters with 64 parameters and 16 intermediates, a terminal cell holds 16 characters, a window's answer to the broker is read to eight times a window's longest text, and the redaction's e-mail pattern runs without backtracking.
 - SR-120, under SC-49: A password typed into a notice's hidden field goes with the notice, whichever way it closed, and a notice without a field never holds what was typed into the last one.
-- SR-121, under SC-11: The headings of the explanation of a program's request, and of its question's text, are axKit's own: a line that starts with a text not axKit's own starts no heading, no heading's underline, no code block and no comment, in the explanation of Claude Code's permission question in axChatCloud too.
+- SR-121, under SC-11: The headings of the explanation of a program's request, and of its question's text, are axKit's own: a line that starts with a text not axKit's own starts no heading, no heading's underline, no code block and no comment, in the explanation of Claude Code's permission question in axChatCloud too. In a question about a path or a text a program gave, axKit's own words that name who asks come before it and again after it: the program's text never stands between the name of who asks and the caution alone.
 - SR-122, under SC-12: An app is started for a program's request to open it only when the user has pressed no key and moved no mouse for three seconds, whichever window is in front; the window and the broker each ask just before starting, and a window's answer that the user is working is final.
 - SR-123, under SC-50: The window scripts' command line reads no text of a copy marked private, or of a clipboard it cannot open, never writes such a copy back, and takes off what is on the clipboard at the end when such a copy was there before or is there at the end.
-- SR-124, under SC-99: Every other app that holds a secret in memory asks Windows to leave the heap out of its crash report.
+- SR-124, under SC-99: Every other app that holds a secret in memory asks Windows to leave the heap out of its crash report. It is asked as the first thing the app's process does, before a log, a setting or a window exists.
+- SR-125, under SC-57: A line of the normal log names no path and no program: a file is written as its kind and the length of its name ("a .md file, its name 9 characters"), a folder and a program likewise, and the setting Detailed log, off at first, alone turns the names on. A program's starting line is never logged, with Detailed log on too: of it at most the program is named, under that setting alone, and arguments handed on to a program are counted, never written.
+- SR-126, under SC-55, SC-57: By itself a report carries the app and its version, the commands last run, the kind of control in focus and its place, and the errors of the last day's log with their stack lines, each path and each quoted text masked: nothing that can name the user's files, folders, lists or items. More detail is the user's own choice, by a check box that starts unchecked and whose name says that it may name their files; what it adds is redacted before it is shown, and the user reads what will be sent. A report carries no recording of an outside program's stream, and a recording sent another way is read by nobody, the assistant included.
+- SR-127, under SC-59: Nothing is signed while a signed field of an outside report's entry holds a character the screen reader does not speak: a control character other than a line end or a tab, a zero-width or direction character, an invisible tag character, a line or paragraph separator, a character of private use, half a surrogate pair. The refusal names the field, the character's code and its place, and tools/outside-report.ps1 ready refuses the same, so that the assistant meets it first.
+- SR-128, under SC-105: A recent list and Recently closed keep and give only a whole path, a drive or a share and what follows; an entry that is anything else is neither listed nor handed to an app.
+- SR-129, under SC-38: A request of axKit's to a model server, and for a model's file, uses no proxy, follows no redirect by itself, keeps no cookie, sends no credentials of Windows and reads no environment variable.
+- SR-130, under SC-90: Every start of Claude Code by axKit passes the user's environment without the variables whose names begin with CLAUDE, but CLAUDE_CONFIG_DIR, so that the settings folder Claude Code really reads is followed.
+- SR-131, under SC-70: The sending token is never in the source or in a file git tracks: only the release's package job, in an environment of its own that runs no test and no test package, reads it from a secret and embeds it, and the job that builds and tests never sees it.
+- SR-132, under SC-38: The model's server is started with a closed list of options, each handed over as one argument, an environment of a fixed list of Windows' names and the key, inside a job of Windows that ends with the window; before the key is sent its port must listen on this computer alone and a request without the key must be refused.
+- SR-133, under SC-64: A file that names one thing twice, the case of the names aside, is read as one that cannot be read: axKit never picks one of two values, and for a file that grants something this means that nothing is granted.
+- SR-134, under SC-17: A request of a program that was given up is never carried out later, and an outcome that is not known is never told as "not done".
+- SR-135, under SC-47: Of what a shell prints, only the prompt marks, the folder and the colour questions do anything: no sequence reads or writes the clipboard, opens a link or sets a title that is used.
+- SR-136, under SC-100: A start that ends its app's other copy ends only processes of this very program file, in this session, started as the part that is to end.
 
 ## Retired ids
 

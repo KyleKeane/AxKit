@@ -16,6 +16,7 @@ public static class JsonText
     /// <summary>What a reader says of a file that names a member twice.</summary>
     public const string Twice = "it names a member twice";
 
+    // Security rule SR-133: A file that names one thing twice, the case of the names aside, is read as one that cannot be read.
     private static readonly JsonDocumentOptions Strict = new() { AllowDuplicateProperties = false };
 
     /// <summary>A file a person edits may hold a comma too many and a comment: both are read past.</summary>

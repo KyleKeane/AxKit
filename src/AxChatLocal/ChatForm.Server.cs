@@ -210,6 +210,7 @@ public sealed partial class ChatForm
                     return;
                 }
 
+                // Security rule SR-132: The model's server is started with a closed list of options.
                 if (!ChatKeys.Refused(open.Status))
                 {
                     StopAtStart(server, $"{ServerName} was stopped before its key was sent: it did not refuse a request without the key", "it did not refuse a request without the key", title);

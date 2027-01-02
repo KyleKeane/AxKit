@@ -1,5 +1,5 @@
 {
-  "about": "The security concerns: what could happen to the user through axKit, one entry for each event, with what was decided about it and why. It is the level above the security record (docs/axKit/security.json), which says rule by rule what the code holds: here the rules stand under the concern they protect against, and every rule of the record stands under at least one. A concern says who could bring the event about (who, from the closed list actors), what was decided (decision, from the closed list decisions), the rationale (why: what would be lost if it were refused, what would be risked if it were free), whose decision it was (decidedBy), the rules of the record that protect against it (rules), for a decision that raises a confirmation the place that raises it, as type and member, and the specification section that gives its words (confirmation), for a yes that lasts how it is taken back, by a command of a window or only by a file (takenBack), what the decision costs the user in daily use (cost), what is still possible after it (remains), and the specification sections that state it (where: a document, then the sections or headings of it). Nothing stands here that a specification, the threat model or the security record does not state: a weakness that is not mended is on the private list, never here. Ids are SC-1, SC-2, ... in the file's order; an id is never reused and never renumbered, and a concern that goes keeps its id out of use in retired, with the reason it went. tests/AxKit.Tests/SecurityConcernsTests holds the file to the record and to the code, and tools/security-concerns.ps1 writes docs/axKit/security-concerns.md from it.",
+  "about": "The security concerns: what could happen to the user through axKit, one entry for each event, with what was decided about it and why. It is the level above the security record (docs/axKit/security.json), which says rule by rule what the code holds: here the rules stand under the concern they protect against, and every rule of the record stands under at least one. A concern says who could bring the event about (who, from the closed list actors), what was decided (decision, from the closed list decisions), the rationale (why: what would be lost if it were refused, what would be risked if it were free), whose decision it was (decidedBy), the rules of the record that protect against it (rules), for a decision that raises a confirmation the place that raises it, as type and member, and the specification section that gives its words (confirmation), for a yes that lasts how it is taken back, by a command of a window or only by a file (takenBack), what the decision costs the user in daily use (cost), what is still possible after it (remains), and the specification sections that state it (where: a document, then the sections or headings of it). Nothing stands here that a specification, the threat model or the security record does not state: a weakness that is not mended is on the private list, never here. Ids are SC-1, SC-2, ... in the file's order; an id is never reused and never renumbered, and a concern that goes keeps its id out of use in retired, with the reason it went. tests/AxKit.Tests/SecurityConcernsTests holds the file to the record and to the code, and tools/security-concerns.ps1 writes docs/axKit/security-concerns.md from it. The security of the framework is worked out with the strictest integrity first and its friction weighed after; the rules are written as data first and proved last.",
   "decisions": [
     { "id": "accepted", "heading": "Allowed knowingly: nothing is raised", "means": "It is allowed, with its implications known, and the user meets no question and no sentence." },
     { "id": "said", "heading": "Allowed, and heard as it happens", "means": "It is allowed, and the user hears it as it happens." },
@@ -241,7 +241,7 @@
       "decision": "refused",
       "why": "The user must be able to see afterwards what was asked of axKit, but the arguments can hold what the program read, and a sensitive window's words are private. So every call is logged before its answer goes, with the arguments as a hash and a sensitive window's results by their kind alone, and no client's name or other text can break a line of the log.",
       "decidedBy": "the design, docs/axKit/mcp.md MC-6.6",
-      "rules": [ "SR-32", "SR-33" ],
+      "rules": [ "SR-32", "SR-33", "SR-134" ],
       "confirmation": null,
       "cost": "The log does not show what text a program sent, only that it sent something and what came of it.",
       "remains": "A refusal's reason in the log can quote the request: a command's name, a path, the title of the notice the window shows. The client's name is the request's own word, a record of who asked and never a gate. The log is a file of the user's account: it is kept from other accounts, not from a program running as him.",
@@ -257,7 +257,7 @@
       "rules": [ "SR-37", "SR-86", "SR-87" ],
       "confirmation": null,
       "cost": "The user cannot take a screenshot of these two windows, and Windows Magnifier's lens and docked views, SuperNova and NVDA's text recognition do not see them either.",
-      "remains": "What stays in the pictures: the titles on the taskbar, in Alt+Tab and in Task View, and axPass's names the database, its path and the open group; the menus' drop-downs, the context menus and the Windows dialogs of these windows; and a program that shows NVDA's words. Where Windows refuses to leave a window out, the window opens as it is, visible in pictures, and says so once at its opening. No setting turns it on or off. Another program's window is not judged by the screenshot key. axChatLocal's window is SC-77.",
+      "remains": "What stays in the pictures: the titles on the taskbar, in Alt+Tab and in Task View, and axPass's names the database, its path and the open group; the menus' drop-downs, the context menus and the Windows dialogs of these windows; and a program that shows NVDA's words. Where Windows refuses to leave a window out, the window opens as it is, visible in pictures, and says so once at its opening. No setting turns it on or off. Another program's window is not judged by the screenshot key. axChatLocal's window is SC-77. In release 6, not built: the window of every protected app is left out of every picture, axAI among them, which takes axChatLocal's place (D-977).",
       "where": [ "docs/axKit/SPEC.md AX-11.14", "docs/axKit/threat-model.md The model" ]
     },
     {
@@ -522,7 +522,7 @@
       "decision": "refused",
       "why": "The server gets the whole conversation, the system prompt and the key, and a name that resolves outside, or an address typed by mistake, would send them to a server anywhere. So axChatLocal connects only to an address in the ranges of this computer and the local network, a name only while every address it resolves to is in them, asked again at each connection, over plain http to this computer's loopback alone and https to every other server.",
       "decidedBy": "the maintainer, 2026-12-02, docs/axChatLocal/SPEC.md CH-7.2",
-      "rules": [ "SR-98", "SR-99" ],
+      "rules": [ "SR-98", "SR-99", "SR-129", "SR-132" ],
       "confirmation": null,
       "cost": "A chat server at a public address cannot be used from axChatLocal, and a server on the local network needs https.",
       "remains": "The ranges taken as local include 100.64.0.0/10, the carrier range that Tailscale gives the computers of a tailnet: a server of a tailnet counts as local wherever it stands, and is reached over https. An https certificate is taken on Windows' own verdict, with nothing pinned, a missing issuer's certificate not downloaded and revocation not asked. What the chosen server does with the conversation, and who listens on a loopback port, are not defended.",
@@ -640,7 +640,7 @@
       "decision": "refused",
       "why": "The shell's output is never trusted: printed text could otherwise make axTerminal announce a command as finished, or move to a folder of its choosing. So a prompt mark or a folder counts only when it carries the secret of the shell's start, the parser is bounded, and of the shell's sequences only the marks, the directory and the colour questions do anything.",
       "decidedBy": "the design, docs/axKit/threat-model.md axTerminal and the console pieces",
-      "rules": [ "SR-73", "SR-119" ],
+      "rules": [ "SR-73", "SR-119", "SR-135" ],
       "confirmation": null,
       "cost": "A custom shell, which prints no secret, has no marks.",
       "remains": "The secret does not keep out a program the shell starts, which can read it.",
@@ -734,7 +734,7 @@
       "rules": [ "SR-104" ],
       "confirmation": null,
       "cost": "Where a program gives no text to UI Automation, the keys take nothing and say so.",
-      "remains": "The one other reader of the selection, the launcher's Put in of axTemplate, passes none of these refusals: it is SC-78.",
+      "remains": "The one other reader of the selection, the launcher's Put in of axTemplate, passes none of these refusals: it is SC-78. In release 6, not built: no key of axKit's ever presses the copy key; where a program gives no selection, axKit says that it found no selected text and leaves the clipboard alone (the maintainer, 2027-01-01).",
       "where": [ "docs/axTemplate/SPEC.md TP-4.2, TP-4.9", "docs/axKit/SPEC.md AX-8.11a" ]
     },
     {
@@ -742,13 +742,13 @@
       "concern": "A report the user writes leaves the computer for a repository on GitHub.",
       "who": [ "his-own-slip" ],
       "decision": "asked-once",
-      "why": "Reports are how a fault reaches the maintainer from the window it happened in. The sending token ships in every copy and can read every issue of the reports repository, so a report's content must be unreadable there: each report is saved first and sealed on the user's computer for the maintainer's key, and nothing is ever sent plain. Before the first send the consent notice says where a report goes and who may process it; after that a report leaves only by the user's own act, Send in the report form or opening Your reports.",
+      "why": "Reports are how a fault reaches the maintainer from the window it happened in. The sending token ships in every copy and can read every issue of the reports repository, so a report's content must be unreadable there: each report is saved first and sealed on the user's computer for the maintainer's key, and nothing is ever sent plain. Before the first send the consent notice says where a report goes and who may process it; after that a report leaves only by the user's own act, Send in the report form or opening Your reports. In release 6 each report that waited is sent by the user's own Send of it, never with another (D-283).",
       "decidedBy": "the design, docs/axKit/reports.md RP-6.6",
-      "rules": [ "SR-97", "SR-100", "SR-101" ],
+      "rules": [ "SR-97", "SR-100", "SR-101", "SR-126" ],
       "confirmation": { "type": "ReportFlow", "member": "SendReports", "words": "docs/axKit/reports.md RP-6.6" },
       "takenBack": "Only by the file: the agreement goes when consent.json is edited or deleted, and no window takes it back.",
       "cost": "One notice with a check box before the first report. A report the seal fails on is not sent.",
-      "remains": "In the clear go the install's random id, axKit's version, the report's kind, the time it was sent and about how long the report is, and GitHub sees when and from which network address it was sent. With the box for more detail checked, the report carries the fuller form: the window's title, the names of the control and of a list's item, and the log's last lines, each redacted. The saved copy stays plain on the user's disk until he removes it. The maintainer may process reports with tools of his choice, AI assistants among them, and may quote or summarise a report in axKit's public repository, without anything that identifies the user.",
+      "remains": "In the clear go the install's random id, axKit's version, the report's kind, the time it was sent and about how long the report is, and GitHub sees when and from which network address it was sent. With the box for more detail checked, the report carries the fuller form: the window's title, the names of the control and of a list's item, and the log's last lines, each redacted. The saved copy stays plain on the user's disk until he removes it. The maintainer may process reports with tools of his choice, AI assistants among them, and may quote or summarise a report in axKit's public repository, without anything that identifies the user. In the plain form an error's message can still name something of the user's where it stands without quotes and without a path; the form shows it before Send.",
       "where": [ "docs/axKit/reports.md RP-6.6, RP-6.7", "docs/axKit/threat-model.md The report sender", "docs/axKit/SPEC.md AX-11.11" ]
     },
     {
@@ -761,7 +761,7 @@
       "rules": [ "SR-100" ],
       "confirmation": null,
       "cost": "None: nothing is asked, and the window says no count of files the form did not write.",
-      "remains": "A program running as the user can have a report of its own wording sent under the user's install, sealed like any other.",
+      "remains": "A program running as the user can have a report of its own wording sent under the user's install, sealed like any other. In release 6, not built, each report that waited is sent by the user's own Send of it (D-283), so a file another program put there waits too and is heard before it goes.",
       "where": [ "docs/axKit/reports.md RP-6.9", "docs/axKit/SPEC.md AX-11.13" ]
     },
     {
@@ -771,7 +771,7 @@
       "decision": "refused",
       "why": "The recent actions and the log's end go into reports and to AI help, and diagnostics are meant for a public bug report. So what axKit records of a sensitive app is fixed words of the code, a report from a sensitive app's window takes no line of the log, a start's message is logged as its length and a sensitive app's start line as a count of its arguments, and Copy diagnostics replaces the account's name, paths, e-mail addresses and ids.",
       "decidedBy": "the design, docs/axKit/reports.md RP-4.2; docs/axKit/road-to-6.md section 4, point 8",
-      "rules": [ "SR-91", "SR-92", "SR-94", "SR-95", "SR-96" ],
+      "rules": [ "SR-91", "SR-92", "SR-94", "SR-95", "SR-96", "SR-125", "SR-126" ],
       "confirmation": null,
       "cost": "The recent actions of a sensitive app say what was done, not to what, and a report from one has no log to help the maintainer.",
       "remains": "A sensitive app's log itself, on the disk, can still hold a path in an exception's text. What the user writes into a report himself is his own.",
@@ -797,7 +797,7 @@
       "decision": "refused",
       "why": "A report from outside is a stranger's words: every word of it is data, never followed. Nothing is done on one until the maintainer has signed its scope, and the approval's signature is checked against the pinned key.",
       "decidedBy": "CLAUDE.md rule 9; docs/axKit/outside-reports.md",
-      "rules": [ "SR-102" ],
+      "rules": [ "SR-102", "SR-127" ],
       "confirmation": null,
       "cost": "An outside report waits for the maintainer's signed approval.",
       "remains": "The maintainer's own reading of the report, and of the scope he signs, is what stands behind the signature.",
@@ -862,7 +862,7 @@
       "decision": "refused",
       "why": "A yes that cannot be read is asked again rather than taken as given. A consent file that is missing or does not read means nothing was agreed, an agreement in it that does not read costs itself alone, and an app with no entry in the switches' file, an entry that does not read, and control without read all count as a closed door.",
       "decidedBy": "the design, docs/axKit/SPEC.md AX-11.5a; docs/axKit/mcp.md MC-6.1",
-      "rules": [ "SR-1", "SR-118" ],
+      "rules": [ "SR-1", "SR-118", "SR-133" ],
       "confirmation": null,
       "cost": "A damaged consent file asks its agreements again.",
       "remains": "A file that reads counts, whoever wrote it: no settings or consent file is sealed.",
@@ -878,7 +878,7 @@
       "rules": [ "SR-53" ],
       "confirmation": null,
       "cost": "None: nothing is raised.",
-      "remains": "Data is private only when it is locked by a secret the user types: axPass's database, by its master password. Data encrypted for the Windows account is kept from other accounts and from a copied disk, not from a program of this account. A window that a test run of axKit starts keeps its settings and agreements in the run's own folder, not the user's, and neither its title nor a sound says that it is a test run's window: this is allowed because only a program already running as the user can start a window so, and the run's folder counts only together with the run's secret, never when either is kept in the user's lasting environment. axPass's settings are plain data like every other: the minutes before it locks, the place of KeePassXC's tool and the database opened last are used as the file holds them. The locks that need no setting stay (SC-51), and a tool at a place the file names is used only when KeePassXC's publisher signed it (SC-31). axKit installs for the user's account alone, without administrator rights, so its program folder and its start with Windows are the user's own to change, and so are axChatLocal's server addresses in its settings: a program running as the user can change them as he can. An address is still judged at every connection (SC-38).",
+      "remains": "Data is private only when it is locked by a secret the user types: axPass's database, by its master password. Data encrypted for the Windows account is kept from other accounts and from a copied disk, not from a program of this account. A window that a test run of axKit starts keeps its settings and agreements in the run's own folder, not the user's, and neither its title nor a sound says that it is a test run's window: this is allowed because only a program already running as the user can start a window so, and the run's folder counts only together with the run's secret, never when either is kept in the user's lasting environment. axPass's settings are plain data like every other: the minutes before it locks, the place of KeePassXC's tool and the database opened last are used as the file holds them. The locks that need no setting stay (SC-51), and a tool at a place the file names is used only when KeePassXC's publisher signed it (SC-31). axKit installs for the user's account alone, without administrator rights, so its program folder and its start with Windows are the user's own to change, and so are axChatLocal's server addresses in its settings: a program running as the user can change them as he can. An address is still judged at every connection (SC-38). Leaving a window out of pictures hides it from the screen's picture alone: such a program reads the same window through accessibility, as the screen reader does. The protected store of release 6 holds against the drive, a backup, a sync and any program that reads files while the database is locked; it does not hold against a program running as the user that reads axKit's memory while a database is unlocked. Who may read an unlocked database is a rule of axKit's code, held by the proof of who asks, and no cryptography. That a press through UI Automation never answers what a program asked is a candidate of the assistant's (D-500), not built.",
       "where": [ "docs/axKit/SPEC.md AX-11.13", "docs/axKit/threat-model.md The model" ]
     },
     {
@@ -940,10 +940,10 @@
       "decision": "outside",
       "why": "The token ships in every released copy, mixed but not hidden, so that a report can be sent without an account of the user's. That is why nothing of a report's content is written in that repository: every report is sealed for the maintainer's key, and the public block list lets the maintainer stop an abused install.",
       "decidedBy": "the design, docs/axKit/reports.md RP-6.2; docs/axKit/threat-model.md The report sender",
-      "rules": [ "SR-100", "SR-101" ],
+      "rules": [ "SR-100", "SR-101", "SR-131" ],
       "confirmation": null,
       "cost": "None: nothing is raised.",
-      "remains": "Anyone with a copy of axKit can take the token, read every envelope and comment there, and post, edit, label and close as the maintainer's account. The install id is no proof of origin, and the plain issues of 5.8.0 and earlier stay plain.",
+      "remains": "Anyone with a copy of axKit can take the token, read every envelope and comment there, and post, edit, label and close as the maintainer's account. The install id is no proof of origin, and the plain issues of 5.8.0 and earlier stay plain. No protocol for a taken token is written ahead: the levers are built (the block list, the repository's own workflow, revoking the token), and what is done is settled when it happens (the maintainer, 2026-11-07). GitHub's terms ask that credentials stay confidential, which a token inside a program cannot be; GitHub may revoke it, and that costs one release. What is done with a taken token counts against the maintainer's own account's allowance at GitHub.",
       "where": [ "docs/axKit/reports.md RP-6.2", "docs/axKit/threat-model.md The report sender" ]
     },
     {
@@ -1034,7 +1034,7 @@
       "rules": [],
       "confirmation": null,
       "cost": "None: nothing is asked or said.",
-      "remains": "A private conversation with a local model is in any picture taken of the screen while its window shows. axHelp's screenshot key still takes no picture while a sensitive app's window is in front, axChatLocal's among them (SC-18).",
+      "remains": "A private conversation with a local model is in any picture taken of the screen while its window shows. axHelp's screenshot key still takes no picture while a sensitive app's window is in front, axChatLocal's among them (SC-18). It stands so today; in release 6, not built, axAI, which takes axChatLocal's place, is left out of every picture (D-977).",
       "where": [ "docs/axKit/SPEC.md AX-11.14", "SECURITY.md AX-11.14" ]
     },
     {
@@ -1047,7 +1047,7 @@
       "rules": [ "SR-104" ],
       "confirmation": null,
       "cost": "None: nothing is asked.",
-      "remains": "Put in passes none of the refusals of SC-54: a copy key sent to a row of axPass is Copy password, in axFile it copies files, and in some terminals it ends the running command.",
+      "remains": "Put in passes none of the refusals of SC-54: a copy key sent to a row of axPass is Copy password, in axFile it copies files, and in some terminals it ends the running command. It stands so today; in release 6, not built, Put in sends no copy key: axKit never presses it, says where it found no selected text, and leaves the clipboard alone (the maintainer, 2027-01-01).",
       "where": [ "docs/axTemplate/SPEC.md TP-4.2", "docs/axKit/security.md SR-104" ]
     },
     {
@@ -1202,7 +1202,7 @@
       "decision": "accepted",
       "why": "Claude Code under axKit should be the user's own Claude Code, with his account and his set-up. axKit takes out only the variables whose names begin with CLAUDE, CLAUDE_CONFIG_DIR excepted, so that a session's own CLAUDE variables are not passed on to the Claude Code axKit starts. Variables of other names are his environment and are left as they are.",
       "decidedBy": "the design, docs/axChatCloud/SPEC.md FR-1.3; SECURITY.md; PRIVACY.md",
-      "rules": [],
+      "rules": [ "SR-130" ],
       "confirmation": null,
       "cost": "A choice the user made for Claude Code through a CLAUDE variable does not hold in axChatCloud; one in Claude Code's own settings file does.",
       "remains": "Whatever set an ANTHROPIC variable in the user's environment has set it for the Claude Code axKit starts too.",
@@ -1311,6 +1311,97 @@
       "cost": "A crash of those apps is reported to Windows without its memory, so it is harder to diagnose.",
       "remains": "What the process holds can still be read by a program running as the user while it runs (AX-11.13), and a secret in a .NET string cannot be wiped; the flag covers Windows' own error report, not a dump a debugging setting asks for (DOTNET_DbgEnableMiniDump) and possibly not a full dump that Windows' LocalDumps setting keeps, as for SR-85.",
       "where": [ "docs/axKit/SPEC.md AX-11.14a" ]
+    },
+    {
+      "id": "SC-100",
+      "concern": "axKit, ending a copy of its own that no longer answers, ends another program or a window with unsaved work.",
+      "who": [ "axkit-fault" ],
+      "decision": "refused",
+      "why": "A process is known by its id, and Windows can give an id to another process at any moment; so axKit ends only a process of its own program file, in this session, started as the part that is to end, and asks for the program file again on the very process that is ended.",
+      "decidedBy": "proposed by the assistant, 2027-01-01, as the code does it; the maintainer has not decided",
+      "rules": [ "SR-136" ],
+      "confirmation": null,
+      "cost": "A copy of axKit that runs from another folder is left running.",
+      "remains": "The moment between that last question and the end of the process.",
+      "where": [ "docs/axKit/SPEC.md AX-2" ]
+    },
+    {
+      "id": "SC-101",
+      "concern": "While axKit's own voice is on, software that uses a screen reader's hooks of Windows reads the windows of a protected app.",
+      "who": [ "program-as-him" ],
+      "decision": "accepted",
+      "why": "It is a risk only where something malicious is installed, and such a program runs as the user, which axKit does not defend against; closing the hooks for everyone at once would also take the window from the screen reader the user may turn on again.",
+      "decidedBy": "the maintainer, 2026-12-31, docs/axKit/events.md",
+      "rules": [],
+      "confirmation": null,
+      "cost": "None: nothing is raised.",
+      "remains": "The setting that keeps the protected apps' text from every other program is off at first, so until the user turns it on such a program reads them.",
+      "where": [ "docs/axKit/events.md axKit without a screen reader" ]
+    },
+    {
+      "id": "SC-102",
+      "concern": "axHelp misses: a request worded in a way no table knows finds nothing, and its answers read like a manual.",
+      "who": [ "axkit-as-designed" ],
+      "decision": "accepted",
+      "why": "No security and no data is at stake, only a miss. Without a language model axHelp stays deterministic: its answers are the tested words, short and the same every time. What answers a miss is the table of other words, the passages as the fallback, and the exam, which grows from every request it got wrong.",
+      "decidedBy": "the design, docs/axKit/local-help.md",
+      "rules": [],
+      "confirmation": null,
+      "cost": "The user words the request again or opens the guide.",
+      "remains": "axHelp understands English alone until its tables are translated with every other table: other languages are the one thing given up with the model.",
+      "where": [ "docs/axKit/local-help.md 7. The risks" ]
+    },
+    {
+      "id": "SC-103",
+      "concern": "A save fails on a full disk though the new text would have fitted in the old file's own room.",
+      "who": [ "axkit-as-designed" ],
+      "decision": "accepted",
+      "why": "A file is written whole beside the old one and then takes its place, which needs room for both at once. Where it cannot take its place the file is written in place, but never for lack of room, since a write in place empties the file first. The text stays in the window and the old file is as it was, so nothing is lost. That a file is never written in place at all is a candidate (D-559), not built: SC-106.",
+      "decidedBy": "proposed by the assistant, 2027-01-01, docs/axKit/SPEC.md; the maintainer has not decided",
+      "rules": [],
+      "confirmation": null,
+      "cost": "The user frees some room, or saves to another drive, and saves again.",
+      "remains": "A nearly full disk refuses a save that an overwrite in place would have taken.",
+      "where": [ "docs/axKit/SPEC.md Two things are accepted" ]
+    },
+    {
+      "id": "SC-104",
+      "concern": "A window check plays code changed by hand in a snapshot of a commit, and records it under the commit's name.",
+      "who": [ "program-as-him", "axkit-fault" ],
+      "decision": "accepted",
+      "why": "A snapshot in the temporary folder is reused on the word of its marker and of three pages; its code is not compared with the commit. Comparing every file at every reuse would cost the time the snapshot saves, and nothing of the tooling writes there.",
+      "decidedBy": "the second reading of 2026-12-22, docs/axKit/user-workflows.md",
+      "rules": [],
+      "confirmation": null,
+      "cost": "None: nothing is raised.",
+      "remains": "A hand, or a program running as the user, that changed a snapshot's code would be believed until the snapshot is made again.",
+      "where": [ "docs/axKit/user-workflows.md WF-6.8" ]
+    },
+    {
+      "id": "SC-105",
+      "concern": "A line planted in a recent list or in Recently closed is read by an app as an option at its start.",
+      "who": [ "program-as-him", "axkit-fault" ],
+      "decision": "refused",
+      "why": "The file of a recent list can be written by hand or by another program, and a text that starts like an option would be read by the app as an option. So only a whole path, a drive or a share and what follows, is kept, listed and handed to an app.",
+      "decidedBy": "the design, docs/axKit/security.md SR-128",
+      "rules": [ "SR-128" ],
+      "confirmation": null,
+      "cost": "None the user meets.",
+      "remains": "A whole path written into the file by another program is listed and opened like any other.",
+      "where": [ "docs/axKit/security.md SR-128" ]
+    },
+    {
+      "id": "SC-106",
+      "concern": "A save in place of the old file fails half way and cuts the file.",
+      "who": [ "axkit-as-designed" ],
+      "decision": "accepted",
+      "why": "Where the new file cannot be made beside the old one, flushed or put in its place (the folder takes no new file, the name is too long, another program holds the file so that it can be written and not replaced), the file is written in place, which empties it first; the other choice would be no save at all. It is never done after a failure for lack of room, nor where Windows says that there is not enough room or cannot say how much there is.",
+      "decidedBy": "the design, docs/axKit/SPEC.md AX-5; the maintainer has not decided",
+      "rules": [],
+      "confirmation": null,
+      "cost": "None: nothing is raised but the error of the save.",
+      "remains": "A write in place that fails half way, since another program took the room meanwhile or a connection was lost, cuts the file, today. The text stays in the window. That a file is never written in place is a candidate (D-559), not built.",
+      "where": [ "docs/axKit/SPEC.md Two things are accepted" ]
     }
   ]
 }

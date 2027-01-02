@@ -3,6 +3,7 @@
 ## Unreleased
 
 - For developers: a page says where to look, and with which command, when the register of decisions has no answer.
+- For developers: the rules and the security rules hold what was decided for release 6, and each says what no test sees yet.
 - For developers: the contract tables of release 6 and the tests of the list tools no longer need the code that goes.
 - For developers: each practice of the work stands once in process.json with its rule and its check, and tools\chain.ps1 lists what is missing between a decision and its check.
 - For developers: the specification of release 6 says what each step of a workflow asks, which answers a permission request offers, which keys move through a window, and how a hidden window is heard through axInbox.

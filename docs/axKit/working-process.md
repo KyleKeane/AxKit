@@ -47,7 +47,8 @@ date, and `plan.md` wins.
    "smaller models for simpler tasks"): a hard build on Opus; a simple, fully specified build and mechanical work (a
    rename, an inventory, a search, the pages) on Sonnet; the session's own model for the scoping, the
    coordination and the second looks of the full class (step 7). An agent takes the session's model unless it is
-   named, so every start names it.
+   named, so every start names it. Architecture work runs on the largest model too, and for the clean start the
+   strongest model is used freely (the maintainer, 2027-01-01).
 3. **The tests**, as `docs/axKit/process.json` states them (its moment "work"; `tools\process.ps1` prints it): the
    builder runs the test classes of what it changed (`.\test.ps1 <App> -Class <words>`; the maintainer's yes of
    2026-12-19, after two builders had each run whole projects at the one lock) and only the window scripts it wrote
@@ -71,7 +72,9 @@ date, and `plan.md` wins.
    after its change is read. Nothing of a builder's comes to `main` another way. A bring ends with "What the commit
    will meet": each notes file over NotesTests' limit and each window script whose number another has is settled
    before `tools\commit.ps1`. Each bring is kept in `.git\axkit-brought.json`, so the session's start names only the
-   worktrees made since and not brought; the brought ones are the maintainer's to remove, by the list the line names. Then **the documents the builder
+   worktrees made since and not brought. The coordinator removes worktrees and stashes once main holds their work, their
+   names printed first; work that never reached main is read against what the thing is meant to do now before it is
+   discarded; a deletion the guard keeps is the maintainer's, by a line put on their clipboard (D-737, D-740). Then **the documents the builder
    may not touch**: the CHANGELOG line in the user's words (CR LF in that file: write `\r\n`),
    the register's row for every decision the report names (the step `decision-registered`), the priorities items
    (`tools\item.ps1` note, done).
@@ -180,7 +183,8 @@ section in place of retyping it, and adds only what is its own:
 ### The hard blocks
 
 The lines above that matter most are held by programs, not by care. Each refuses with its reason;
-each has one table, changed with its examples and its test in one commit.
+each has one table, changed with its examples and its test in one commit. The guard stays in PowerShell for good: a
+compiled rewrite for speed was asked and refused (the maintainer, 2026-12-16).
 
 | Block | What it refuses | Its table |
 | --- | --- | --- |
@@ -232,11 +236,14 @@ deleting `claude-guard.ps1` is not a way back: a missing script refuses every ca
 ## 4. What only the maintainer decides
 
 A release (`release.ps1` at his word only), a sound for a kind of event (his ear), an outside report's work (his signed
-approval), a change of a rule of the bundle, and every choice the return page marks as his. The assistant decides the
+approval), a change of a rule of the bundle, a change of what the maintainer hears or presses (D-733), and every choice
+the return page marks as his. The assistant decides the
 rest, writes each decision into the register (the step `decision-registered`), where he can turn it back, and asks only after the search of `spec/when-no-answer.md` (section 3) and through the question tool, one
 question at a time, its recommendation first. What a decision of his implies is carried out in full without another
 question (2026-12-03: "let us not seek unnecessary approval for things that are already decided"): a rename's
-baselines, pages and inventories are rewritten as part of the rename.
+baselines, pages and inventories are rewritten as part of the rename. One download needs no new word: the coordinator
+may fetch a local chat server and a small model to record against, into a tools folder outside the repository; only the
+recordings enter the repository (D-472).
 
 **What the maintainer must do himself** (his ask of 2026-12-03: a request made while he is away must not be missed
 when he returns). A step only he can take, a command to run, a decision, a hearing by ear, is first written in the
@@ -262,7 +269,8 @@ ask first, putting it through the form) is words only.
 | How a session and a batch run | this file |
 | Each piece of work | the priorities list (`..\axkit-management\priorities`) |
 | A step only the maintainer takes | the asks list (`..\axkit-management\asks`, section 4) |
-| An idea put off on purpose | `plan.md`; an app's own in the "Open questions" of its `SPEC.md` |
+| An idea put off on purpose | `plan.md` |
+| An open question for the maintainer | the asks list, never prose in a document (D-754) |
 | Every place open work can stand, read at once | `tools/open-work.ps1` (section 9.5) |
 | How to work with the maintainer, and lasting facts | the assistant's memory, which holds no open work |
 | What release 6 is, and which text wins | `documents.md`, "The canon of release 6" |
@@ -447,6 +455,8 @@ by hand.
 - Closed when: every ask of the maintainer's and every promise the assistant made in a reply of the session is done
   or on an item (a promise made in passing is written as its item in the same turn), nothing runs in the background
   unsaid, and the handoff's newest line says where things stand: **by hand**.
+- A message sent while the assistant works is noted so that none is lost, the maintainer is told that it arrived, and
+  each is finished in the order sent; a later one never stops an earlier one (D-747): **by hand**.
 - What the session used, by model and by agent, is `tools/usage.ps1` (tokens only; `-Since <time>` counts from a
   clear point): said at the session's close and at a clear point of a body of work, so that the cost is known
   where it is spent: **by hand**.
@@ -525,6 +535,9 @@ The steps of a release, in their order, are `docs/axKit/process.json`, the momen
 **enforced** (`release.ps1` refuses while a step owed before it is not recorded or a file under `src` changed after
 its record; `tools\session-start.ps1` names a step owed after the tag). `tools\release-steps.ps1 -Version <version>`
 prints the checklist with the state of each step. The lines below are what the moment does not state.
+
+- A version is major, minor and patch; the maintainer says which of the three a release raises, and the exact number is
+  stated before releasing (D-806): **by hand**.
 
 - `main` not behind `origin/main`, the tree clean, the tag new, outside calls commented, GitHub's build green (it
   ran every test; the release script runs none): **enforced** (`release.ps1` refuses).
@@ -625,7 +638,7 @@ without its tool is a defect of this list.
 | The push watches a commit that is no longer HEAD and waits for a build named after a later one | Read the pushed id from the push's own output; its item moves the watch to exactly the commit pushed |
 | Two tests of ProcessRunTests fail under load and refuse a push, and the push check keeps only the `[FAIL]` line, so which assertion failed is not known: at `-v q` the runner prints no message at all | `test.ps1` and `tools/push-check.ps1` ask the runner's console logger for the failures (`verbosity=minimal`); the push check prints each failing test's name and its message (20 lines each) and writes the whole output to `axkit-push-check-<project>-<time>.log` in the temporary folder. The two tests end their limit themselves once the program printed (`ProcessRun`'s internal overload with a token), so they do not depend on the computer's speed |
 | A notes file over its size limit is found only by the commit's test run after a bring (NotesTests in 18 failed runs of two days), and two builders each write a window script of one number | `tools/bring.ps1` ends with "What the commit will meet": each notes file the work changed with its bytes against NotesTests' own limit, and each brought script whose number another has (`BringScriptTests`) |
-| The session's start prints a line for each of 85 finished worktrees, and nothing tells which were brought | A bring keeps a record (`.git\axkit-brought.json`); `tools/session-start.ps1` says the worktrees in one line and names only those made since and not brought; the brought ones are the maintainer's to remove |
+| The session's start prints a line for each of 85 finished worktrees, and nothing tells which were brought | A bring keeps a record (`.git\axkit-brought.json`); `tools/session-start.ps1` says the worktrees in one line and names only those made since and not brought; the coordinator removes the brought ones (section 2, step 4) |
 | Window scripts fail under the load of many builders and a change to a shared window is suspected for an hour | The runner plays each failed script once more alone after the run and says "failed again" or "passed alone"; the verdict and the record do not change (`PlayedAgainTests`; `-NoReplay` turns it off; never with NVDA) |
 | The pass with NVDA is longer than a background task may run, and its parts are hand-typed `-Only` lists with the report copied by hand after each | `nvda-pass.ps1 -Part <n> -Of <m>`; every pass keeps its report, redacted, in the work folder and ends on the line "exit <code>" (`NvdaPassListTests`) |
 | A refusal of a script meets words of the run's own folder (a title NVDA read holds the path) | Every refusal judges its text with the paths of the run's folder taken out (`RunPaths`, `RunPathsTests`); a refused text with a separator in it is judged whole |
@@ -665,7 +678,8 @@ stage:
    first and the record of the passes is committed, and each owed hearing the pass with NVDA settles leaves what
    `tools/owed.ps1` prints.
 4. What only the maintainer's ear can judge is given to him as one short list (ten entries at most, the ones he will
-   meet in daily use first), not as the owed page.
+   meet in daily use first), not as the owed page. A sentence that a check holds and NVDA spoke is closed. A fault the
+   maintainer hears is first asked about, how it sounds, and then measured; no cause is claimed before the measurement.
 5. The return page is folded: the stage's entries become one paragraph, and only decisions that change what he hears or
    presses, his privacy or his security stay as entries of their own.
 
@@ -709,6 +723,9 @@ does its own small work in the checkout: waiting is never idle, and never a buil
 9. **The maintainer is asked only what is his** (section 4), one question at a time; everything else is decided,
    recorded with how to turn it back, and done. He is told when something starts in the background and when it ends,
    and at a stable point, "ready for you to test", not before.
+10. **While the maintainer is away the work goes on** around the clock, item after item on the coordinator's own
+   recommendations, thorough above fast; what is needed of them is gathered before they leave. What needs their answer
+   or a permission waits as an ask, never got round, and the work goes on with the next item (D-764).
 
 **Which model does what, when the session itself runs on Opus.** Opus coordinates and builds from the briefs. The
 second look of the full class is then a fresh agent that never saw the builder's report, told the guarantee and told
@@ -734,7 +751,12 @@ five layers that hold it today, each rule there names, for release 6: the contra
 can; the check that takes the place of today's, with its step of `plan.md`, or that today's stays; and what enforces it.
 Where nothing holds a rule or a part of it, now or from one step to another, it says "unheld" with its open item: care is
 never a holder. `tools\rules.ps1 -Gaps` prints what is missing and what is unheld, and `RulesTreeTests` fails on a rule
-that lacks one.
+that lacks one. A rule is held by code and tools, never by care, memory or policy. Decided for the clean start, not so
+yet: principles and rules stand in one form, read by one tool and kept as two files, `general-rules.json` and
+`security-rules.json` (D-759, D-524). Today they are `rules.json` and `security.json`, each with its own tool.
+
+Four short phrases sum up the way of working, each by its plain meaning: rows, not prose; delete if obsolete; ask, never
+mask; one fact, one home.
 
 New work names the values it touches and their tables first. A value missing a layer is open work. An inventory comes
 before a contract: what exists is listed, then judged, then decided (the security record, the permissions and the

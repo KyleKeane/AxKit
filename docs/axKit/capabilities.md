@@ -71,11 +71,11 @@ What no asker but his hands does, whatever is on (AX-11.21, plan statements 65 t
 
 A command that has no row in the command inventory is by his hands only: no program runs it, no step of a workflow names it, and an alert never names one. The inventory is the closed list of what an alert can say; a command joins it before anything else can reach it. D26.
 
-## The rules of the security record under the tools' door, 48
+## The rules of the security record under the tools' door, 51
 
 Every rule of the security record (docs/axKit/security.json) that stands under the tools' door, with what this table does with it: kept, replaced in part, replaced or dropped. A rule is kept as it stands unless a decision of the maintainer replaces it (by names the decision); a rule replaced in part says in keeps what of it still holds; none is dropped without his word, and none is dropped here. A kept rule holds whatever a row's sorting says: the table sorts commands, and the record's rules on effects, paths and windows stand over every row. Where a decision narrows a kept rule, by names it and note says how. The test holds this list to the record's ids, so that a new rule of the door fails until it is named here.
 
-- Kept: 34. Replaced in part: 10. Replaced: 4. Dropped: 0.
+- Kept: 37. Replaced in part: 10. Replaced: 4. Dropped: 0.
 - Every app's door to axKit Tools is closed until he opens it, and what does not read counts as closed. Replaced in part by D11, D8; kept of it: A stored permission that does not read counts as off. Ask takes the door's place: every window starts with Ask off, and a form of the first start asks once whether Ask is on for all of axKit. A protected app's door closes for good with the gate (N-12). SR-1.
 - A window's title says what a program may do there. Kept. Its words are settled with the forms of the seven permissions. SR-2.
 - A sensitive app is opened to a program only by his answer in its own window, held in that window's memory; nothing stored or passed in opens it. Replaced by D8. A protected app's window answers no program: no form opens it, by his hands or any asker (N-12). SR-3.
@@ -124,6 +124,9 @@ Every rule of the security record (docs/axKit/security.json) that stands under t
 - axMCP's own protocol answers to a server, which carry no text of his or of an assistant's, go without asking the send door. Kept. SR-113.
 - The headings of the explanation of a program's request, and of its question's text, are axKit's own: a line of a text that is not axKit's starts no heading, no code block and no comment. Kept. SR-121.
 - An app is started for a program's request only when he has pressed no key and moved no mouse for three seconds; the window and the broker each ask just before starting. Kept. SR-122.
+- A recent list and Recently closed keep and give only a whole path, a drive or a share and what follows; an entry that is anything else is neither listed nor handed to an app. Kept. SR-128.
+- A file that names one thing twice, the case of the names aside, is read as one that cannot be read, and grants nothing. Kept. SR-133.
+- A request of a program that was given up is never carried out later, and an outcome that is not known is never told as "not done". Kept. SR-134.
 
 ## The decisions the table follows
 
@@ -257,7 +260,7 @@ None yet.
 - By asker: 1199 commands that a program, a proved axHelp and a locked workflow's run may ask under their permission; 104 that a proved asker alone may ask, by its exception; 925 that no asker but his hands reaches, of them 435 in a protected app.
 - Needing a second permission as well: 134 commands.
 - Tools of axKit Tools: 14. Kinds of step of a workflow: 51, of them 17 that axKit cannot state from the file or states only for some commands. Settings: 133, of them 27 a program may ask to change, 106 no program changes, 91 with the mark trust, 80 on an app's closed list to read, 44 not read, 9 whose reading is undecided.
-- Undecided: 8 questions. Rules: 107. Exceptions: 10. Never: 20. Askers' exceptions: 6. Rules of the security record: 48.
+- Undecided: 8 questions. Rules: 107. Exceptions: 10. Never: 20. Askers' exceptions: 6. Rules of the security record: 51.
 
 ### By app
 

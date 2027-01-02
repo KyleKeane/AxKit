@@ -140,7 +140,7 @@ One fact sorts an app: whether what it holds is a secret. A protected app holds 
 - State: decided, not built.
 - Not an app of the bundle yet.
 - Holds: The encrypted record of the permissions and the agreements the user gave, the yes of each kept command line among them.
-- Note: Its first form is of 6, in layer d: the forms of Settings and Permissions, and that record. axProcess joins it at layer e. An axKit window asks it over the proved connection whether an exact command line is approved, the one question of the handshake's fourth role (plan statement 48a; the act RA-11).
+- Note: Its first form is of 6, in layer d: the forms of Settings and Permissions, and that record. axProcess joins it at layer e. An axKit window asks it over the proved connection for the agreements, for the permission grants, and whether an exact kept command line is approved, the three questions of the handshake's fourth role (D-322, D-714; plan statement 48a; the act RA-11).
 - Decided in:
   - His answer of 2026-12-31. Asked: After the consistency check: are small first forms of axInbox, axSettings, axNetwork and axUtilities built in 6? Answered: "All four, small"; axSettings has Settings, Permissions and the encrypted record of permissions given; axInbox and axSettings closed to all programs.
   - SPEC AX-11.25.
@@ -213,7 +213,7 @@ Stored data has one unit, the database: in axPass, and in any app that keeps one
 - The one master password is asked only after his own key, in the app he is in, at the moment he opens something encrypted: never at an app's start, and never at a program's request. A password question that arrives by itself is not axKit's. Each program that opens an encrypted database asks for itself, and holds the key in memory for as long as the unlock's type says.
 - Every unlock has a type, which he picks before he types the password: for this operation, which serves axWorkflow, axHelp and the insert and replace keys; for the session, until Windows locks or sleeps, he signs out, or his Lock command; or one of a few timed choices. A request of axHelp's or axWorkflow's names the type it asks for, and his password grants it. The timed choices are a setting of axKit and of each app; defaults for each level of asker are his idea for later. There is no hidden idle clock: a timed unlock is his own choice, and a KeePass database keeps its ten minutes. The assistant's reading, his to change: such a request is raised in that program's own window, after his own key there. What stays for his ear: the words on a database's row and in its password prompt, and which timed choices are offered. (This stood as PR-2 among what is proposed until his words of the night of 2026-12-25; the id is not used again.)
 - Stored workflows rest in axWorkflow's encrypted database and run unasked after one unlock, for as long as the unlock's type says. The signed lock and its public key are dropped: the seal proves the content, and a window believes a proved axWorkflow. A stored workflow is trusted by a field inside that database which the user's hands set, and a locked workflow is a stored workflow whose field is set. Only the user's own save changes a stored workflow, an accepted draft counting as one, and that save is their consent: the field and the switches stay (2026-12-31, in place of the asking after a change). Everything a trusted workflow runs or reads as instructions rests inside the database; a step that points at a file outside it asks him at each run. A trusted workflow or script that tries to use one that is not trusted asks him, even when that one rests in the encrypted store. (This stood as PR-11 among what is proposed; the id is not used again.) A workflow that is not stored there, a plain file among them, never runs: it comes in as a draft (2027-01-01). The user's signature of one workflow, the accepted risk, is kept in the same encrypted file, and counts on no other computer and in no file from a backup (the last the assistant's). Running private workflows at sign-in, under an administrator mode that trusts an unchanged script, moved out of 6, to 7.
-- The yes to each kept command line rests in the encrypted record of axSettings. An ordinary window never takes the master password: it asks axSettings, over the proved connection, whether that exact line is approved, which is the one question of the handshake's fourth role, an axKit window (the act RA-11). Unlocked, the line starts with no question. Locked, the window asks him for that one start, and never starts the line silently. The user's agreements and permission grants rest in the same record (his yes of the night of 2026-12-25, where the assistant's reading stood as PR-10; the id is not used again): while it is locked, a lasting grant counts as not given, and the window asks or refuses.
+- The yes to each kept command line rests in the encrypted record of axSettings. An ordinary window never takes the master password: it asks axSettings, over the proved connection, whether that exact line is approved, which is one of the three questions of the handshake's fourth role, an axKit window (the act RA-11). Unlocked, the line starts with no question. Locked, the window asks him for that one start, and never starts the line silently. The user's agreements and permission grants rest in the same record (his yes of the night of 2026-12-25, where the assistant's reading stood as PR-10; the id is not used again): while it is locked, a lasting grant counts as not given, and the window asks or refuses.
 - An ordinary app may keep encrypted databases too: axList's sealed lists. Programs have the full API on the plain ones. An encrypted one is invisible to programs: no name and no count. While one is unlocked and open in a window, that window is closed to programs whole, never filtered. Built in layer e. Two kinds of app stay: protected, always closed to programs, and ordinary.
 - His word for a window with an unlocked encrypted database: the window is in use, until he locks it. Not protected, which names the kind of app, and not open or closed to programs, which were recommended. He hears at the unlock: "Bank unlocked. Window in use: programs are refused until you lock it." Programs are not told: a window in use gives a program exactly the refusal of Ask off, with no reason, and the record of spoken lines that programs can read keeps none of it. The code holds one status value; the words come from a table, localized later.
 - A database is one file, plain or encrypted: a zip of JSON files, one for each item. An encrypted database is that zip sealed whole with AES-GCM from .NET, never with zip's own password, and opens anywhere with the master password alone. Each app has one extension of its own for both. There is no folder form. Shared formats (Markdown, JSON) stay the files they are. He had Cryptomator weighed first: its vault is sized after 6, beside the KeePass format.
@@ -307,11 +307,13 @@ A proved asker is known by the proof of the secure channel alone, never by a nam
 
 - State: decided, not built.
 - Proved by: The secure channel, in a fourth role, an axKit window. Any window of axKit gives that proof when it is about to start a kept command line.
-- Otherwise: It is no asker of a program's, and its list holds one question: whether an exact kept command line is approved. It asks axSettings that and nothing else, gets yes or no, and reads nothing of axSettings' record. An ask that is not on its list is answered nothing, as every other connection to a protected app is.
+- Otherwise: It is no asker of a program's, and its list holds three questions (D-714): the agreements, the permission grants, and whether an exact kept command line is approved. Of the agreements and the grants it is given those that stand for itself, its own window and app (the assistant's bound: no decision says it). It asks axSettings these and nothing else, and reads nothing else of axSettings' record. An ask that is not on its list is answered nothing, as every other connection to a protected app is.
 - May do, past a program:
-  - RA-11: Asking axSettings whether an exact kept command line is approved.
+  - RA-11: Asking axSettings for the agreements, for the permission grants, and whether an exact kept command line is approved.
 - Decided in:
   - His answer of 2026-12-25. Asked: The designs before layer a, the protected door, question 1, that night: may any axKit window, proved, ask the main app one thing, whether this exact kept line is approved, yes or no, as a fourth role? Answered: Yes, a fourth proved role, an axKit window, with one question on its list: is this exact kept line approved, yes or no, asked of axHome, whose encrypted database holds the approvals.
+  - His answer of 2026-12-30. Asked: D-322: where are the agreements, the permission grants and the yes to each kept command line kept? Answered: In the encrypted record of axSettings, asked over the proved connection; while it is locked a kept line asks for that one start, and a lasting grant counts as not given.
+  - His answer of 2026-12-25. Asked: D-714: may an ordinary axKit window ask the protected settings app anything? Answered: As a proved role, over the proved connection: the agreements, the permission grants and whether this exact kept command line is approved (D-322).
   - plan.md, statement 10a.
   - plan.md, statement 48a.
 
@@ -324,14 +326,14 @@ The handshake by which a window knows a proved asker, and the asker knows the wi
 
 ### Channel, part 1: key
 
-- The window makes a fresh key for each connection and puts it into the process Windows names at the other end. The key is never sent on the pipe, and it ends with its connection: each request is proved afresh.
+- The window makes a fresh key for each connection and puts it into the process Windows names at the other end. The key is never sent on the pipe, nor put in a file, a command line, an environment variable or a window message, and it ends with its connection: each request is proved afresh.
 - Decided in:
   - His answer of 2026-12-25. Asked: The handshake's design, question 1: where does the key come from? Answered: Per connection plus a run key.
   - plan.md, statement 10a.
 
 ### Channel, part 2: run-key
 
-- From layer c, the background process's run key is a second key. Every start goes through that process, and a window or an axHelp that the background process did not start knows no one.
+- From layer c, the background process's run key is a second key: made as that process starts, held in memory alone, and handed only to the processes it starts itself, by an inherited handle. Every start goes through that process, and a window or an axHelp that the background process did not start knows no one.
 - Decided in:
   - His answer of 2026-12-25. Asked: The handshake's design, question 1: where does the key come from? Answered: Per connection plus a run key.
 
@@ -438,12 +440,14 @@ What a proved asker may do that an ordinary program may not. Each works only wit
   - plan.md, statement 76a.
   - SPEC AX-11.25.
 
-### RA-11: Asking axSettings whether an exact kept command line is approved.
+### RA-11: Asking axSettings for the agreements, for the permission grants, and whether an exact kept command line is approved.
 
 - Who: an axKit window.
-- How: Over the secure channel, in the role of an axKit window, and nothing else: the window names the exact line, and axSettings, whose encrypted record holds the approvals, answers yes or no. While that record is unlocked, an approved line then starts with no question; while it is locked, the window asks him for that one start and never starts the line silently. The window never takes the master password and reads nothing of the database.
+- How: Over the secure channel, in the role of an axKit window, and nothing else. It asks for the agreements and the permission grants (D-322, D-714), and is given those that stand for itself, its own window and app (the assistant's bound: no decision says it). For a kept command line the window names the exact line, and axSettings, whose encrypted record holds the approvals, answers yes or no. While that record is unlocked, an approved line then starts with no question; while it is locked, the window asks him for that one start and never starts the line silently. The window never takes the master password and reads nothing else of the record.
 - Decided in:
   - His answer of 2026-12-25. Asked: The designs before layer a, the protected door, question 1, that night: may any axKit window, proved, ask the main app one thing, whether this exact kept line is approved, yes or no, as a fourth role? Answered: Yes, a fourth proved role, an axKit window, with one question on its list.
+  - His answer of 2026-12-30. Asked: D-322: where are the agreements, the permission grants and the yes to each kept command line kept? Answered: In the encrypted record of axSettings, asked over the proved connection; while it is locked a kept line asks for that one start, and a lasting grant counts as not given.
+  - His answer of 2026-12-25. Asked: D-714: may an ordinary axKit window ask the protected settings app anything? Answered: As a proved role, over the proved connection: the agreements, the permission grants and whether this exact kept command line is approved (D-322).
   - plan.md, statement 48a.
   - SPEC AX-11.21.
 

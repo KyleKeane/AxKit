@@ -97,6 +97,7 @@ public static class RecentlyClosed
     /// would be read as an option.
     /// </summary>
     public static bool Keeps(ClosedItem? item) =>
+        // Security rule SR-128: A recent list and Recently closed keep and give only a whole path.
         item is { App: not null, Path: not null } && !string.IsNullOrWhiteSpace(item.App) && (item.Path.Length == 0 || RecentPaths.IsWhole(item.Path));
 
     /// <summary>The list for the menu: the entries whose file or folder still exists, the newest first; one on a share is listed without the check, which could wait for the network (<see cref="LocalPaths"/>).</summary>

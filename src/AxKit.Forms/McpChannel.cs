@@ -390,6 +390,7 @@ internal sealed class McpChannel
         var call = _form.BeginInvoke(new Func<object?>(() => Interlocked.CompareExchange(ref state, 1, 0) == 0 ? read() : null));
         if (!call.AsyncWaitHandle.WaitOne(WindowWait))
         {
+            // Security rule SR-134: A request of a program that was given up is never carried out later.
             if (Interlocked.CompareExchange(ref state, 2, 0) == 0)
             {
                 // Given up before the window took it: this part is never carried out.
@@ -722,6 +723,7 @@ internal sealed class McpChannel
         var call = _form.BeginInvoke(new Func<object?>(() => Interlocked.CompareExchange(ref state, 1, 0) == 0 ? _form.AsToolCall(client, () => _form.McpStartApp(arguments)) : null));
         if (!call.AsyncWaitHandle.WaitOne(WindowWait))
         {
+            // Security rule SR-134: A request of a program that was given up is never carried out later.
             if (Interlocked.CompareExchange(ref state, 2, 0) == 0)
             {
                 Log.Info("A request through axKit Tools to open an app was given up: the window's thread did not take it up in time, and the window will not start the app");
@@ -765,6 +767,7 @@ internal sealed class McpChannel
         var call = _form.BeginInvoke(new Func<object?>(() => Interlocked.CompareExchange(ref state, 1, 0) == 0 ? _form.AsToolCall(client, () => _form.McpApp(tool, arguments, client, allowed)) : null));
         if (!call.AsyncWaitHandle.WaitOne(WindowWait))
         {
+            // Security rule SR-134: A request of a program that was given up is never carried out later.
             if (Interlocked.CompareExchange(ref state, 2, 0) == 0)
             {
                 return JsonSerializer.Serialize(new { error = "The window did not answer in time, and nothing was done: ask again in a moment." }, RunAnswer);

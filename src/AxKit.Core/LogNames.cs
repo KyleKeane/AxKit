@@ -88,6 +88,7 @@ public static partial class LogNames
     /// </summary>
     public static string StartLine(string? commandLine, bool detailed)
     {
+        // Security rule SR-125: A line of the normal log names no path and no program.
         var program = FirstWord(commandLine ?? string.Empty);
         return Shown(NameKind.Program, program.Length == 0 ? null : NameOf(program), detailed);
     }
@@ -230,6 +231,7 @@ public static partial class LogNames
             return "no " + word;
         }
 
+        // Security rule SR-125: A line of the normal log names no path and no program.
         if (detailed)
         {
             return value;

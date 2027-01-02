@@ -33,7 +33,8 @@ five layers, every holder with when it runs; then the rules held by one check al
 the rules held by care alone (candidates for a check).
 
   -Value <id>      one value alone, with its rules
-  -Gaps            every layer written as "none", by rule, and the count of each layer; then, for release 6, every
+  -Gaps            every layer written as "none", by rule, and the count of each layer; the points of the details
+                   that name no check, by rule (-Check says their number); then, for release 6, every
                    rule that no table can hold, with why, every rule with no next check, every rule that care
                    alone enforces, and what is unheld, now and during the rebuild
   -Rule <id>       one rule alone
@@ -302,13 +303,32 @@ if ($List) {
     exit 0
 }
 
+# The points of the details ("1. ... 2. ...") that name no check: a point names one by a test class of tests, a script
+# of the repository or a row of the guard. What a point says of release 6 is among them, since nothing holds it yet.
+$testClasses = @{}
+foreach ($file in $testFiles) { $testClasses[[IO.Path]::GetFileNameWithoutExtension($file.Name)] = $true }
+function Test-NamesCheck([string]$Point) {
+    foreach ($word in [regex]::Matches($Point, '\b[A-Z]\w*Tests\b')) { if ($testClasses.ContainsKey($word.Value)) { return $true } }
+    foreach ($word in [regex]::Matches($Point, '\b(tools[\\/])?[\w-]+\.ps1\b')) { if (Test-Path -LiteralPath (Join-Path $root ($word.Value -replace '/', '\'))) { return $true } }
+    foreach ($word in [regex]::Matches($Point, '\bG\d+\b')) { if ($guardRows -contains $word.Value) { return $true } }
+    return $false
+}
+$loosePoints = @(foreach ($entry in @($data.rules | Where-Object { $_.details })) {
+    $number = 0
+    foreach ($point in @("$($entry.details)" -split '(?:^|(?<=[.)"]) )(?=\d+\. )' | Where-Object { $_ })) {
+        $number++
+        if (-not (Test-NamesCheck $point)) { [pscustomobject]@{ Id = "$($entry.id)"; Number = $number } }
+    }
+})
+$pointWords = "$($loosePoints.Count) point(s) of the details name no check"
+
 $alone = @(@($data.rules) | Where-Object { @($byRule["$($_.id)"] | Where-Object { -not $_.Care }).Count -eq 1 })
 $careOnly = @(@($data.rules) | Where-Object { @($byRule["$($_.id)"] | Where-Object { -not $_.Care }).Count -eq 0 })
 $unheldNow = @(@($data.rules) | Where-Object { Test-UnheldNow $_ })
 $unheldLater = @(@($data.rules) | Where-Object { @(Get-Unheld $_ | Where-Object { "$($_.when)" -like 'from*' }).Count -gt 0 })
 if ($Check) {
     $others = @($holders | Where-Object { $_.Sort -gt 0 }).Count
-    Write-Host "docs/axKit/rules.json holds: $(@($data.rules).Count) rules, held by $testCount test classes and $others other checks; $($alone.Count) held by one check alone, $($careOnly.Count) by care alone or by nothing; $($unheldNow.Count) unheld now, whole or in part, $($unheldLater.Count) during the rebuild; under $($valueIds.Count) values, $gapCount rule(s) with a layer of none (-Gaps)."
+    Write-Host "docs/axKit/rules.json holds: $(@($data.rules).Count) rules, held by $testCount test classes and $others other checks; $($alone.Count) held by one check alone, $($careOnly.Count) by care alone or by nothing; $($unheldNow.Count) unheld now, whole or in part, $($unheldLater.Count) during the rebuild; under $($valueIds.Count) values, $gapCount rule(s) with a layer of none; $pointWords (-Gaps)."
     exit 0
 }
 
@@ -370,6 +390,13 @@ if ($Gaps) {
     if ($withGap -eq 0) { 'None.' }
     ''
     "$withGap rule(s) with a layer of none: tables $($counts.tables), checks $($counts.checks), tooling $($counts.tooling), code $($counts.code)."
+    ''
+    "## $pointWords"
+    ''
+    foreach ($one in @($shownValues | ForEach-Object { Get-RulesOf $_ })) {
+        $numbers = @($loosePoints | Where-Object { $_.Id -ceq "$($one.id)" } | ForEach-Object { $_.Number })
+        if ($numbers.Count -gt 0) { "- $($one.id): $($numbers -join ', ')" }
+    }
     $shown = @($shownValues | ForEach-Object { Get-RulesOf $_ })
     $parts = @(
         @{ Title = 'Release 6: no table can hold it, and why'; Lines = @($shown | Where-Object { $_.release6.contract -is [string] } | ForEach-Object { "- $($_.id): $($_.release6.contract)" }) }
@@ -398,6 +425,7 @@ function Write-Rule($Entry) {
     ''
     "$($Entry.rule)"
     ''
+    if ($Entry.details) { "Details: $($Entry.details)"; '' }
     "Decisions: $(@($Entry.decisions) -join ', ')"
     "1. Principle: $($Entry.stated)"
     "2. Tables: $(Format-Layer $Entry.layers.tables)"

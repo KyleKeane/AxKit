@@ -529,6 +529,7 @@ public static class SettingsFile
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var member in element.EnumerateObject())
             {
+                // Security rule SR-133: A file that names one thing twice, the case of the names aside, is read as one that cannot be read.
                 if (!names.Add(member.Name))
                 {
                     return member.Name;

@@ -274,6 +274,7 @@ public static class AppHost
             {
                 using var process = System.Diagnostics.Process.GetProcessById(id);
                 // The image path again, on the process object that is ended: an id can be given to another process meanwhile.
+                // Security rule SR-136: A start that ends its app's other copy ends only processes of this very program file.
                 if (!string.Equals(process.MainModule?.FileName, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase))
                 {
                     continue;

@@ -176,6 +176,7 @@ public static class RecentPaths
     public static List<string> Sanitize(List<string>? paths, int max = Max)
     {
         var list = paths ?? [];
+        // Security rule SR-128: A recent list and Recently closed keep and give only a whole path.
         list.RemoveAll(path => !IsWhole(path));
         Trim(list, max);
         return list;

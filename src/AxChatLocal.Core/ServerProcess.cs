@@ -115,6 +115,7 @@ public sealed class ServerProcess : IDisposable
             start.ArgumentList.Add(argument);
         }
 
+        // Security rule SR-132: The model's server is started with a closed list of options.
         start.Environment.Clear();
         foreach (var (name, value) in environment)
         {
@@ -198,6 +199,7 @@ public sealed class ServerProcess : IDisposable
     /// </summary>
     public static ServerProcess Launch(LaunchPlan plan, IReadOnlyDictionary<string, string> environment)
     {
+        // Security rule SR-132: The model's server is started with a closed list of options.
         var job = ChildJob.TryCreate() ?? throw new InvalidOperationException(NoJobWords);
         Process process;
         try
@@ -222,6 +224,7 @@ public sealed class ServerProcess : IDisposable
     public static bool ListensHereAlone(IEnumerable<IPEndPoint> listeners, int port)
     {
         var onPort = listeners.Where(listener => listener.Port == port).ToList();
+        // Security rule SR-132: The model's server is started with a closed list of options.
         return onPort.Count > 0 && onPort.All(listener => IPAddress.IsLoopback(listener.Address));
     }
 

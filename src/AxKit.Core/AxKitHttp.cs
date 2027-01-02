@@ -33,6 +33,7 @@ public static class AxKitHttp
     /// limit of its own on the time: the download ends itself after 60 seconds without a byte.
     /// </summary>
     public static HttpClient ForModelDownload { get; } = Create(
+        // Security rule SR-129: A request of axKit's to a model server, and for a model's file, uses no proxy.
         new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false, Credentials = null, PreAuthenticate = false, UseProxy = false, ActivityHeadersPropagator = null },
         Timeout.InfiniteTimeSpan);
 
@@ -51,6 +52,7 @@ public static class AxKitHttp
     public static HttpClient ForChat(Func<string, bool, IPAddress[]> addressesOf) =>
         Create(new SocketsHttpHandler
         {
+            // Security rule SR-129: A request of axKit's to a model server, and for a model's file, uses no proxy.
             UseProxy = false,
             AllowAutoRedirect = false,
             UseCookies = false,
