@@ -55,7 +55,8 @@ the calendar. It is kept with the code like the specs.
 - **The actions are pinned by commit** and the runner is `windows-2025`; Dependabot moves the pins.
 - **Every project tells the compiler it is Windows code** (one `AssemblyAttribute` item in `Directory.Build.props`);
   CA1416 is not silenced.
-- **The Windows APIs are a list** in `docs/axKit/SPEC.md` 5.4, one entry each with its file and its fallback.
+- **The Windows APIs are a table**, one row each with its file and what stands in for it: "The Windows interfaces
+  axKit calls", at the end of section 3.
 - **Claude Code's version is logged** as its stream names it and named by Copy diagnostics; a fixture is recorded
   when a Claude Code release touches its non-interactive stream (the `record-fixture` skill says so).
 - **`release.ps1` checks the notes** (every bullet names its app or is for developers, the section is not empty),
@@ -89,13 +90,9 @@ section 2 says; the rest waits for the maintainer.
 5. **Actions pinned by commit** (`actions/checkout@<sha> # v7`), which Dependabot keeps current, and the runner
    named by its version (`windows-2025`, not `windows-latest`) so that a runner change is a deliberate edit. Cost: one
    PR a month to merge. Done (`build.yml`, `release.yml`).
-6. **A table of the Windows APIs depended on** in `docs/axKit/SPEC.md` section 5, one line each with the file and the
-   documented fallback: ConPTY (`CreatePseudoConsole`, Windows 10 1809), `waveOut` (legacy, kept), `RegisterHotKey`,
-   `WM_COPYDATA`, `SHFileOperationW` (superseded by `IFileOperation`, still shipped), `IShellFolder` and
-   `IContextMenu`, `shell:AppsFolder` (a namespace whose parsing names Microsoft does not promise), **MFPlay** (its
-   documentation carries a deprecation notice; the Media Session is the fallback AM-D5 names), `StrCmpLogicalW`,
-   UI Automation notifications (1709). Cost: one page once. When Windows removes one, the table says which file. Done
-   (`docs/axKit/SPEC.md` 5.4).
+6. **A table of the Windows APIs depended on**, one row each with the file and the documented fallback. Cost: one page
+   once. When Windows removes one, the table says which file. Done: "The Windows interfaces axKit calls", at the end
+   of this section.
 7. **`[SupportedOSPlatform("windows")]` on the Core projects**, not CA1416 silenced in `.editorconfig`, so that the
    compiler knows they are Windows code. Cost: one attribute per project, a build. Done: one `AssemblyAttribute` item
    in `Directory.Build.props` marks every project, and `.editorconfig` does not silence CA1416.
@@ -125,10 +122,47 @@ section 2 says; the rest waits for the maintainer.
 14. **A yearly full NVDA pass on the current NVDA** (section 5), recorded with its environment, so that a change in
     NVDA is found in a year rather than in a user's report. Open: due October 2027, or sooner on the current NVDA.
 
-Not proposed: trimming (WinForms does not trim), ReadyToRun (startup is fine), a `win-arm64` build (Windows on ARM
+15. **The program compiled ahead of time (ReadyToRun)**, for a quicker start of each app. Measured when the starting
+    of apps is rebuilt, and decided then, once; the gain and the file's size are told to the maintainer first (the
+    maintainer, 2026-12-24).
+16. **A bridge release before a name changes.** An installed copy's updater decides which later release it can take.
+    So before the program file, the zip or the repository changes its name, a release goes out that teaches the
+    installed updater to take it. Where none can serve, the new version is installed over by hand, as 5.0.0 was. A
+    practice; nothing to build.
+
+Not proposed: trimming (WinForms does not trim), a `win-arm64` build (Windows on ARM
 runs the x64 build; a second artifact doubles the release and the updater's rules), the publish flags in the project
 file (a `RuntimeIdentifier` in `AxKit.csproj` changes every build's output path and the test projects' references;
 the flags stay in `publish.ps1`, the one way to build a release).
+
+### The Windows interfaces axKit calls
+
+Every call into Windows outside Windows Forms is behind one file. The table is checked against Windows' deprecation
+notices once a year (section 5). The files are those of the code before release 6; a row moves to its new file as its
+piece is written. Of the column "Since", Windows 10 1809, 1709 and 2004 stood in the specification; the other versions
+were not checked with Microsoft.
+
+| Interface | What for | Since | Stable | What stands in for it | File |
+|---|---|---|---|---|---|
+| ConPTY (`CreatePseudoConsole` and its calls) | The console every program under an access layer runs in | Windows 10 1809 | Yes | Nothing, so this is the lowest Windows axKit runs on | `src/AxKit.Core/Pty/PtyHost.cs` |
+| `GetACP` | The system code page, for a text file that is neither UTF-8 nor UTF-16. The trap: .NET's `Encoding.Default` is UTF-8 and cannot stand in | As old as Windows | Yes | Nothing | `src/AxKit.Core/TextDocument.cs` |
+| `StrCmpLogicalW` | Explorer's order of names, numbers compared as numbers, for axFile's rows | Windows XP | Yes | A comparer of axKit's own under the same tests | `src/AxKit.Core/NaturalOrder.cs` |
+| The window calls of `user32` (`SendMessage`, `PostMessage`, `SetForegroundWindow` and others) | Windows and the focus, declared once | As old as Windows | Yes | None needed | `src/AxKit.Forms/User32.cs` |
+| The edit control's messages | Lines, the caret, scrolling. Windows Forms' text box is the same control | As old as Windows | Yes | None needed | `src/AxKit.Forms/EditKeys.cs`, `TranscriptView.cs` |
+| `FlashWindowEx` | The taskbar's flash when a conversation wants attention in the background | Windows 2000 | Yes | The sounds remain | `src/AxKit.Forms/ConversationForm.Signals.cs` |
+| `SetWindowDisplayAffinity`, `GetWindowDisplayAffinity` | A protected window left out of pictures of the screen. Windows before version 2004 takes `WDA_EXCLUDEFROMCAPTURE` as `WDA_MONITOR`; `WDA_MONITOR` is asked again only where the first is refused | Windows 7; the exclusion, Windows 10 2004 | Yes | Where Windows refuses both, the window opens in the pictures and says so once | `src/AxKit.Forms/AxKitForm.cs` |
+| The list of windows (`EnumWindows`, `GetWindowText`, `ShowWindow`) | The list of axKit's open windows, and the switch to one | As old as Windows | Yes | None needed | `src/AxKit.Forms/BundleWindows.cs`, `WindowMenu.cs` |
+| `WM_COPYDATA` | The hand-over from a second start to the open window of an app that keeps one | As old as Windows | Yes | None needed | `src/AxKit.Forms/AppMessage.cs` |
+| `RegisterHotKey` | The system-wide keys, registered on a message-only window before the window is made | As old as Windows | Yes | None needed | `src/AxKit.Forms/HotkeyForm.cs` |
+| `waveOut` (`winmm`) | The sounds, each queued behind the one playing | As old as Windows | Legacy, kept for compatibility: `PlaySound` and .NET's `SoundPlayer` rest on it | WASAPI through COM, in the same file | `src/AxKit.Forms/Sounds.cs` |
+| `SHFileOperationW` | Copy, move, rename and delete to the Recycle Bin, with the shell's own progress, conflicts and undo | As old as Windows | Superseded by `IFileOperation`, still shipped | `IFileOperation` through COM, in the same file | `src/AxFile.Core/FileOperations.cs` |
+| The shell's folders and menus (`IShellFolder`, `IContextMenu`) | An entry's Windows menu, Open with, Properties, Eject | As old as Explorer, which is built on them | Yes | None needed | `src/AxFile/Shell.cs` |
+| `shell:AppsFolder` | The Start menu's programs, for axOpen | Windows 8 | The folder's parsing name is not promised by Microsoft | The Start menu's shortcut folders, which lose the Store apps | `src/AxOpen/AppsFolder.cs` |
+| `SetCurrentProcessExplicitAppUserModelID` | One group on the taskbar for each app, though all are one program file | Windows 7 | Yes | None needed | `src/AxKit/Program.cs` |
+| `Shell_NotifyIconW`, with the calls that read which desktop is in front | The words of a hotkey window that is not in front, as a notification; nothing from a desktop that is not in front. It needs no package identity, which a toast would | As old as Windows; the balloon a notification since Windows 10 | Yes | The sound alone | `src/AxKit.Forms/BackgroundNotice.cs` |
+| MFPlay (`MFPCreateMediaPlayer`) | The player | Windows 7 | Its documentation carries a deprecation notice; still shipped, in Windows 11 too | The Media Session, behind the same seam | `src/AxMedia.Core/MediaPlayer.cs` |
+| UI Automation notifications (`UiaRaiseNotificationEvent`) | Everything the apps say. NVDA has read them since 2018 | Windows 10 1709 | Yes | None known | `src/AxKit.Forms/Announcer.cs` |
+| The package identity (`GetCurrentPackageFullName`, `GetCurrentApplicationUserModelId`, `GetCommandLineW`) | Whether this is the Store's copy, which of its entries started it, and the console command used. The trap: .NET replaces the command line's first word by the program file's path, so it is read from Windows | Windows 8 | Yes | Behave as the zip's copy | `src/AxKit.Core/PackageIdentity.cs` |
 
 ## 4. What breaks when, and what prevents it
 

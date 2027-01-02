@@ -111,6 +111,8 @@ plays axWorkflow's window inside a check run, and the runs that window starts ar
 For the windows' own behaviour: keys, focus, announcements, notices, menus, the control area. Runs any time,
 including while the user works, because nothing takes the foreground.
 
+A program on a hidden desktop can make a further hidden desktop and run windows there, so a check of a check works.
+
 - **On only for a run, and only for the runner** (security rule SR-35). A run is a check run or a workflow's run
   from axWorkflow's window: the channel ships, for axWorkflow's runs, and is no part of a test run alone. Decided on
   2026-12-25 (`docs/axKit/SPEC.md` AX-11.17; `docs/axKit/plan.md`, "The designs owed before layer
@@ -810,6 +812,10 @@ an app whose scripts are all live (axHelp's) are written on the hidden desktop, 
 plays the live scripts (`.\tools\run-scripts.ps1 tests\scripts\axHelp -Live -Inventory write`, then
 `tools\workflows.ps1`), whenever a pass names one of them as stale; the pass prints the rows it names.
 
+A window script that needs a switch of the Test build cannot pass on the published program. It is left out of the pass
+with NVDA, and there is no second suite for it. A list of such scripts is kept, to run once before a full release, or
+they are dropped if they stay few (the maintainer, 2026-12-26).
+
 The whole pass in parts: `-Part <n> -Of <m>`. The whole pass takes more than three hours and a background task of the
 assistant is stopped after two, so the pass is played in parts (three for the whole pass, the night of 2026-12-21).
 The scripts the pass would play with the other options (an app, `-Skip`, `-Class`) are taken in the order it plays
@@ -987,6 +993,9 @@ So, with NVDA listening:
   `speak` line after the last key that does not name the resting row (by the matching of the check) to the next one
   that does, and how many `speak` lines after the last key named another row: `wrong row after the last key: 212 ms,
   2 rows`, `... to the end, 1 row` when a wrong row was the last word, `... none`.
+- An inventory names every check with NVDA that presses real keys, so that each list and each dialog is seen to have
+  one. A check that holds Enter down proves that a held Enter is no second press and answers nothing (the maintainer,
+  2026-12-20).
 
 ### A window held still
 
@@ -1176,6 +1185,8 @@ about once a month; their check is axTerminal's, run once for all the shells.
 - Claude sessions in tests use Haiku through `--model haiku` and leave the user's settings alone.
 - A test never activates a window or sends keys to the system outside tier 3, and tier 3 runs only at the user's word.
 - Test folders are fresh under `%TEMP%`; recordings and reports follow the privacy rule (Redaction, never `--raw`).
+- The files of the automated window checks that the built program never runs move to the runner's side; anything a
+  workflow of an app needs stays in the program (the maintainer, 2026-12-30).
 - A window that changed is checked by its scripts, run with `--record`, before it is released: `release.ps1` and its
   rehearsal refuse while an app's window code (`src/<App>`, `src/<App>.Core`, `src/AxKit.Forms`, `src/AxKit.Core`) has
   a commit newer than the app's last recorded pass on the desktop tier or with NVDA listening, and name the apps

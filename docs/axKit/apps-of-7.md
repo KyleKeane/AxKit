@@ -34,8 +34,9 @@ is named. An app's entry below never says otherwise.
    included, since an MCP server a model is given is an outside program. A chat says which AI gets the words. The one
    helper with a promise is axHelp. axAI connects to any endpoint the user names: a cloud agent, a model on this
    computer, on the local network or on another computer.
-4. **axHelp is local, with no AI, and nothing reaches it.** It hands a request to axAI and gets nothing back: one way. No
-   axKit Tools, no MCP and no API ever reads or controls it. A window's own axHelp, a request form inside an app, acts in
+4. **axHelp is local, with no AI, and nothing reaches it.** No name and no text calls it AI help or makes it sound
+   like AI (the maintainer, 2026-12-29). It hands a request to axAI and gets nothing back: one way. No axKit Tools, no
+   MCP and no API ever reads or controls it. A window's own axHelp, a request form inside an app, acts in
    that window alone and strictly under that window's permissions; only the axHelp app holds more than a window does.
    No other asker does: a workflow, stored and locked or not, stays inside the permissions of the windows it acts in,
    and its lock saves only repeated questions about what they already allow. One exception is named: a stored workflow
@@ -47,10 +48,15 @@ is named. An app's entry below never says otherwise.
    is Add axKit to Claude Code, which moves to axAI.
 6. **What is open to edit is held** by its window from opening to closing, against every program; another's change comes
    through the window (SPEC AX-11.24): to what the user is on, by the window's commands, heard; to anything else, at
-   once, under the window's permission, said, logged and taken back by Ctrl+Z. No inbox holds such a change. A window that only reads holds nothing: it shows the copy it read and says that
-   copy's time.
+   once, under the window's permission, said, logged and taken back by Ctrl+Z. No inbox holds such a change. A change
+   that does not come through the window is refused at once and logged, never queued or merged. A second window of the
+   user's own on the same thing is read-only (the maintainer, 2026-12-31). A window that only reads holds nothing: it
+   shows the copy it read and says that copy's time.
 7. **What axKit keeps is one file**, plain or encrypted, a zip of JSON with an extension of the app's own (SPEC
-   AX-11.25). Shared formats, Markdown and JSON among them, stay the files they are.
+   AX-11.25). Shared formats, Markdown and JSON among them, stay the files they are. A file is plain except where the
+   user encrypts it and where it is always locked; encrypted files are built in release 6 (the maintainer,
+   2026-12-31). No clock removes anything axKit keeps: nothing is deleted for its age unless the user turns that on
+   (the maintainer, 2027-01-01).
 8. **Settings are inherited**, axKit's value and then the app's own; two switches of all of axKit, one for AI and one for
    the network, stand above every value (SPEC AX-5.13; the maintainer's later answers of 2026-12-31), in axSettings and in
    every window's menu, where they are only turned off. **AI off** stops
@@ -61,8 +67,10 @@ is named. An app's entry below never says otherwise.
    the user runs in axTerminal can still reach the network, and axKit says so as the switch is turned off. Permissions alone go down to the window, and everything starts
    closed: opening a window is the moment of informed consent. An AI needs two things open: axAI says which AI has which
    tools, the window says what any program may do in it, and the stricter wins. An AI started outside axKit meets the
-   window's permissions alone: axKit manages its own windows and apps, not the programs behind them, so what the user gave
-   an AI elsewhere is neither blocked nor changed (the maintainer, 2027-01-01; SPEC AX-11.16).
+   window's permissions alone: axKit manages its own windows and apps, not the programs behind them, so what the user
+   gave an AI elsewhere is neither blocked nor changed (the maintainer, 2027-01-01; SPEC AX-11.16). No client is
+   paired with axKit Tools: every call through them is logged with the asking program's name, and a command that acts
+   outside its window asks first (the maintainer, 2026-12-31).
 9. **Every MCP tool is one row of the same shape**: its name, what it says it does, the values it takes, its permission,
    what it runs. axKit Tools are the locked exemplar, a list that can be read and not edited. axUtilities' own
    functions are rows too, each off until it is turned on in axAI.
@@ -80,10 +88,12 @@ is named. An app's entry below never says otherwise.
     the app's name and nothing more, for axOpen's Open windows (the maintainer, 2027-01-01).
     What an outside AI's program keeps in files of its own is not axKit's to seal, and axAI says so.
 12. **axKit can do without NVDA** (the maintainer, 2026-12-31; built after 6). Everything a user hears is an event, so
-    that all of it can go to another program or to axKit's own voice. The protected apps are spoken by axKit's voice
-    alone. One command in the axKit menu of every window turns the voice on or off for all of axKit, and the choice is
-    kept; axKit never looks for a screen reader, and nothing switches by itself. A setting, off at first, lets the
-    protected apps give their text to no other program while the voice is on.
+    that all of it can go to another program or to axKit's own voice. While that voice is on, the protected apps are
+    spoken by it alone. Its rules are in `plan.md`, "axKit's own voice, after 6".
+
+**Copy diagnostics**, a command of every window, puts the last 200 lines of the log on the clipboard (`NumberTable`,
+DiagnosticsLines), redacted, and none of them from a window of a protected app; a report holds twenty (ReportLogLines)
+(the assistant's).
 
 ### What moves by rule 1
 
@@ -374,7 +384,9 @@ are for reading: the user does the steps.
   - From the codebase: New (the practice app of 2026-12-20); the item window.
 - **R, axRead**: read a file without changing it
   - Core features: the text of a file and nothing beside it, read-only, with the jump letters of every text,
-    over a copy whose time it says (rule 6), a change of the file told unless a setting turns that off; the text read from a picture.
+    over a copy whose time it says (rule 6), a change of the file told unless a setting turns that off; the text read
+    from a picture by Windows' own reader. After release 6 a modular add-on offers a choice of methods for that, never
+    locked to one tool, beside the tooling that converts documents.
   - In release 7 (the maintainer, 2026-12-25 and 2027-01-01): the text taken out of a zip, a PDF, a Word document, slides or an
     OpenDocument text (the extraction tool).
   - Built-in workflows: six, by name in `docs/axKit/apps-of-6/axRead.md`.
@@ -395,8 +407,10 @@ are for reading: the user does the steps.
   - From the codebase: axProcess (`src/AxProcess`) joins it; axKit's settings today in each window's Options.
 - **T, axTerminal**: the command line
   - Core features: your shell's output as a transcript, your commands passed to it; a command an AI handed in says
-    so first (rule 11). A line sent while a command runs is refused with "Still running" and stays in the field; a command's
-    end is kept in the list of notifications (the maintainer, 2027-01-01).
+    so first (rule 11). A line sent while a program runs goes straight to it as its next line, and the field is named
+    after the program, such as "input for git"; nothing is refused, and no dialog is made from a guess. The known
+    edge: a program that ends without reading the line leaves it to the shell. A command's end is kept in the list of
+    notifications (the maintainer, 2027-01-01).
   - Built-in workflows: Run a command and read what it said. Use an earlier command again. Answer a program, stop it, or
     keep a line out of the record. Work in another shell. Use a program that fills the screen.
   - From the codebase: axTerminal (`src/AxTerminal`), as it is.

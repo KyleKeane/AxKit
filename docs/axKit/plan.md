@@ -4,9 +4,9 @@ The order of the work of release 6, and what has been asked for or suggested and
 fresh start", "The seven steps", the loop its work goes through, and the part its brief names under "What each step
 builds".** What was built is described by the specifications (`docs/axKit/SPEC.md`, `docs/ax<Name>/SPEC.md`) and held in
 `CHANGELOG.md` and the commit history. Work in hand has its items in the priorities list (root `CLAUDE.md`, rule 9); an
-idea on this page comes back by a new item that points here. An app's own small ideas and unsettled points are the "Open
-questions" at the end of its `SPEC.md`, and nowhere else; `tools/open-work.ps1` prints every place where open work or an
-idea can stand (`working-process.md` section 9.5).
+idea on this page comes back by a new item that points here. An open question of the maintainer's never stands as prose in
+a document: it is an ask of the asks list, and is found there once it is answered. `tools/open-work.ps1` prints every place
+where open work or an idea can stand (`working-process.md` section 9.5).
 
 ## The fresh start
 
@@ -125,11 +125,16 @@ Every app goes through it, in steps 5 and 6, once its rows are whole (step 2).
    there are and in what order (SPEC AX-9.1), and the order of the groups in one ("The command rows, the menus and the
    keys", below). The order inside each menu is **the strict order of the groups, with Exit always the last item
    of its menu**, in every app (the maintainer, 2027-01-01). It is written into the rows and judged by ear on the bench.
+   Which command belongs to which permission is decided in the same step: first what each permission should let a
+   program do in this app in the ideal, then the app is shaped to it where a way is found (the maintainer,
+   2026-12-24).
 3. **The keys, in three layers**, each settled in its own table: the keys of every window, settled once for the bundle;
    the keys of the window type, settled with that type; the app's own, **settled here, with the maintainer**. A test
    refuses two keys that collide where both are heard. An app adds a key only to the third layer.
 4. **The walk** (the maintainer). The bench shows each screen from its row, with made-up data, before anything works
-   behind it. What the walk changes, it changes in the row.
+   behind it. What the walk changes, it changes in the row. Each goal of the app that takes more than four actions is
+   decided there by the maintainer, the consent forms first. The key that opens the app is not counted, and a consent
+   form counts as one action.
 5. **What it does is filled in** (the assistant): the app's specification written fresh from its rows, a test for each
    goal, then the code that connects the rows to the work; then the window scripts and the pass with NVDA.
 6. **Its built-in workflows are written** (the assistant), as rows, once its goals pass ("The built-in workflows", below).
@@ -143,6 +148,18 @@ Two kinds of test (the maintainer, 2026-12-31), and neither repeats the other.
 - **A piece's tests** prove what every app gets from the piece: once, on the bench, and locked.
 - **An app's tests** prove its connecting code alone: one for each goal that an action of the app must reach. An action
   that reaches no goal of its own gets none.
+- **A key is proved once, in the piece's tests**, on the path a person's press takes: the window's own handling of the
+  key, whether the command acts there, and what the screen reader does with it. A command called by its name proves
+  the command, not its key.
+- **An app's scripts check only what that app alone does.** One short script of each app proves that it is connected:
+  its window opens, the focus lands, its main goal works. What a piece does is never checked again there.
+- **A built-in workflow is no test.** It holds only the steps a user takes to get the thing done. What tests a
+  refusal, a wrong input, a repeat or a fault that came back is a test of the piece or the app.
+- **A change of the map fails the run.** Each window names its places in a table with ids that never change. A place
+  added or gone, or an action whose key, landing, words or kind of event changed, fails the run, and each difference
+  is said in words a person reads ("Ctrl+R used to land on Find and now lands on Replace").
+- **What is owed a hearing is known action by action**: when a script last played it, and when a pass with NVDA last
+  heard it. One never heard is owed.
 
 The goals of today's window scripts are kept as the list of what the new apps must still reach (the assistant's). Each is
 sorted, with the rows of its app, as a piece's, the app's or a built-in workflow's.
@@ -154,6 +171,14 @@ that are just like commands").
 
 - **One table of rows, held by axWorkflow.** Each step names a command, so that the key it tells comes from the table of
   keys.
+- **A title says what the user gets done**, verb first, in the user's words and in one voice, with no key in it. The
+  titles are the maintainer's to change.
+- **A page is heard, not seen.** Every sentence is short and says one thing a person does or hears. A key has one
+  spelling, typed text stands in quotes, equal steps are said once with their count, and a part of a sentence never
+  reads as a whole one. No word of the tooling, no file path, date, version or commit stands there: a screen reader
+  would read it after every workflow.
+- **The list finds a workflow by its words and says the way to it from where the user is**, key by key (the
+  assistant's).
 - **Every window lists them**, as it lists its commands and its keys: a page to read, and a list to search. That page and
   that list are built once, with the bench. An app's own rows come in its loop. That list is not the list of commands on
   F1, which holds its window's commands alone; those of every app are searched in the round of axOpen (the maintainer,
@@ -239,7 +264,9 @@ No code of an app or a piece is built, and no pass with NVDA is made, before thi
 4. **The tools are ported.** Each tool of the development is read, kept or dropped, and moved into the one place of the
    tooling. Each names the practice it serves. Specification, program and tooling refer to each other in one direction
    alone: tooling to program to specification.
-5. **What is going is deleted**, as the list below says, once all that is worth keeping has moved.
+5. **What is going is deleted**, as the list below says, once all that is worth keeping has moved. Nothing goes before
+   its line in the ledger of the dissection says where each of its statements went, or why it was dropped. Git is the
+   archive.
 6. **The clean commit**, with the tag `clean-point`: the canon, the principles with their checks and the tools that work,
    and under `src` the contract tables alone. It is where the building starts, and what the boilerplate is made from.
 
@@ -256,13 +283,16 @@ For the files, in this order:
    2026-12-31). The names are the assistant's: the folders `AxKit-kept` under AppData and Temp, the pipe prefix
    `AxKit-kept-mcp-`, the program `AxKitKept.exe`. They are changed in the copy's source alone, and its update check is
    off.
-3. **The maintainer works in the copy** and says that it does what they need. Nothing is removed before that.
+3. **The maintainer works in the copy**, which one script starts, for the chat over Claude Code and for axList. They
+   said on 2027-01-01 that it works, so the removal may go ahead.
 4. **What is going is deleted at once**: the code, the pages and the tests. The apps of today go with it, and Claude's
    help inside every window with them (rule 5 of the canon). They need not keep working meanwhile. The functions of
    axCalc that axUtilities needs are put to the same test as everything else.
 
-*Closes it*: no file is unclaimed, a search for each thing that went finds nothing, every approved decision has its link, every
-principle has its practice and its check or is named as only written, and GitHub's build passes.
+*Closes it*: no file is unclaimed, a search for each thing that went finds nothing, every approved decision has its
+link, every principle has its practice and its check or is named as only written, and GitHub's build passes. The
+search leaves out the records whose job is to name what went: the list of files, the register, the changelog and the
+ledger of the dissection (the assistant's).
 
 From here an app of 7 is absent until its loop has built it. Where an older entry below says what an app of today does
 until it joins another, it speaks of code that this step removes. Until axHelp stands no window answers a question about
@@ -276,15 +306,18 @@ In this order, by what rests on what, each layer locked before the next:
    through it.
 2. **The bench**: one window that shows one piece at a time on made-up data, with no app and no workflow. For every key it
    records side by side what the piece did, which event it raised and what NVDA said, so that a fault is axKit's or the
-   screen reader's by the record and not by a guess. With it, the page and the list of the built-in workflows.
+   screen reader's by the record and not by a guess. The record is what axKit's own handler gave out, as one timeline,
+   each entry with its kind. In a test run it also holds what an outside program would be given, so that a check can
+   say what would leave a window. With the bench come the page and the list of the built-in workflows.
 3. **The trial of the dialog's reading order**, before any piece: that its text and the first thing after it are both
    heard whole, in that order. Held in the trial with NVDA of 2026-12-31: one way said both in every run
    (`pieces-measured.md`, D15 to D18). The dialog is built so, and the bench proves it again in the piece.
 4. **The primitives**: the read-only text, the row and the two lists, the fields with the full editor; then the button,
    the menu and the status bar; then the terminal's screen (placed here by the assistant). There is no surface for a
    video: axFile plays its sound and shows no picture (the maintainer, 2026-12-31).
-5. **The components**: the dialog, first of information, then of a question, then of a form; then the queue, and the field
-   with a list under it.
+5. **The components**: the dialog, first of information, then of a question, then of a form; then the queue, and the
+   field with a list under it. Each moment in which what arrives seems unable to wait without moving the user is
+   brought to the maintainer, one by one.
 6. **The windows**: the hotkey window, the navigator, the editor, the conversation window.
 
 What lies under the pieces (`pieces.md`, "Under the pieces") is built with the first piece that needs it (the
@@ -426,7 +459,22 @@ The second part: each piece in full, under its step. What a specification says i
     permission; class of alert; what it reaches (this window, this app, a file, a program, a connection by its id);
     whether it stays inside its window; what it acts on (what the user is on, other items, the whole file); whether
     it moves the user; the screen it opens, or its effect; how a delete is taken back, or that nothing brings it back;
-    the kind of event it raises; window; app of 7; built or not.
+    the kind of event it raises; window; app of 7; built or not. In more words:
+    - *The name* a program or a script calls it by is its words, without the mark of its letter and without the three
+      dots. Where two commands of one window share the words, the words, a comma and the menus. The whole name is
+      compared with the whole name, case not mattering: one command is found, none is unknown, several are ambiguous.
+      Nothing is searched and nothing is guessed.
+    - *The key* is a value of the row and is never read back from a text that is shown. A command whose key is a place
+      in words ("Enter in the field"), or the focused control's own (Cut, Copy, Paste, Select all), shows that text
+      and has no key of the window.
+    - *Where the key acts*: anywhere, or only while the list or the field has the focus. The menu item always runs.
+    - *The mark*: read, open, change or act. A row that a menu fills as it opens has the mark of its kind: a setting,
+      change; a recent file, an open window and a recently closed one, open.
+    - *What it takes*: nothing, a path, a name, free text, or a choice (on or off, or one value of a named group).
+    - *What it gives back*, beside its words: words alone, place (where the window stands after it), state (the
+      window's state after the change) or setting (the new value). A choice gives setting, and what moves the caret or
+      the row gives place, by its menu item and by its key alike. Otherwise the mark says it: read gives words, open
+      gives place, change gives state, act gives words. Each exception is named with its reason.
   - *Settings*: id in plain words; words; type; values; default; the bundle's only, or inherited; whether an app has
     its own value ready; the switch over it (AI, network, none); gives access or not; whether it names a server, an
     address, a program or a command line; what a program may do with it (read, ask to change, never); app of 7; the
@@ -465,28 +513,71 @@ the API** (his answer of 2026-12-25, D32): a command by name, through the gate. 
 of commands or sends a key for a program, and a check holds it. A program running as the user that sends keys at the
 operating system level is the threat model's line (AX-11.13).
 
+- **The reasons a door does not reach a command are a closed list**: it has no key; it is withheld from programs, with
+  why; it is not built. The command line is an outside caller, as axKit Tools are: what is withheld from the one is
+  withheld from the other, for the same reason.
+- **The connector of axKit Tools** is `AxKit.exe mcp`, started by the asking program as its child, speaking MCP over
+  its standard input and output. It is no window and holds no state of the apps.
+- **The user's own keys and menus under the one call** are where a mistake costs the user their keys. This part is
+  built and heard with NVDA by itself, before an app stands on it (the assistant's).
+
 **The menus, settled at the sitting of 2026-12-24** and written as rows in step 2. No app has an order of its own inside
-a menu ("The loop of an app", 2):
+a menu ("The loop of an app", 2). The items of each app, and what is marked as the assistant's below, are approved by the
+maintainer with the rows of the menus.
+
+#### What each menu holds
+
+The eight menus are the same in every window, each with its letter: Session, Actions, Navigation, Context, Options,
+Window, axKit, Help. A window over an outside program has one more, named for that program, between Context and
+Options.
+
+- **Session is the window and its access**: the status (F9), Programs may ask this window (Alt+F1, a checked item),
+  Permissions for this session, and Exit last. The bar gains no menu. A File menu and a Data menu were drafted and
+  dropped, and Alt+D stays axFile's Go to (the maintainer, 2026-12-25).
+- **Actions**: what the app does to the whole thing, the same wherever the focus is, and the commands about what the
+  window holds (new, open, save, export, refresh, the commands of a database, the clears), in a few submenus where an
+  app needs them.
+- **Navigation**: what moves the focus or the selection, or finds. The keys that only move or select are gathered in a
+  submenu "Move and select" at its end, so the selection pair leaves Context. Find and Up one level join the
+  navigators' menus.
+- **Context**: what can be done with the thing the focus is on. In a hotkey window Enter's command stands here. A mark
+  on a row, such as a bookmark, is no setting and stays here.
+- **Options**: every setting, but for those a program's own menu holds. Three or more settings on one subject form a
+  submenu. The settings of all of axKit are one submenu, "All of axKit", at its end, and one item that opens
+  axSettings once that app stands (step 6).
+- **The program's menu**: what the window has only because that program is behind it, a setting that program alone
+  provides among it. The test: would a window over another program of the same kind have this entry in the same words?
+  If yes, it belongs in one of the eight. Programs never reach its settings, as they never reach Options.
+- **Window**: Recently closed, only while that history is on, and Close all windows (the assistant's). Open windows is
+  axOpen's.
+- **axKit**: what is for all of axKit and is no setting, and so never stands in an app's own menus. The two switches,
+  for AI and for the network, are turned off here and come on again in axSettings alone. After 6 the command of
+  axKit's own voice joins them.
+- **Help**: the list of commands, the window's built-in workflows, the submenu Resources with its letter R, Send a
+  report, Test a key, About (but for Resources, the assistant's). Updates and Your reports are axNetwork's.
+- F7 and F8 stand in Context when they read the row and in Actions when they read the window.
+- axTerminal gains a Shell menu. axFile's Context keeps its two axKit submenus and gains Send to. axList's Context on
+  an item gathers Read, Edit and Move into submenus, one level deep.
+- **Insert template** stands in axVault's own windows alone. A template is put in through its launcher and its keys
+  (the maintainer's yes of 2026-12-25; for the fields and forms of axKit's own windows too: "The key is enough",
+  2027-01-01).
+
+#### How a menu is made
 
 - No fixed length: each long menu is decided by ear. Every command has a menu item.
-- The keys that only move or select are gathered in a submenu "Move and select" at the end of Navigation, so the
-  selection pair leaves Context. Find and Up one level join the navigators' menus.
-- The order within a menu: Enter's command, the main action, Windows' order where Windows has one, then the groups open,
-  read, change in place, clipboard, move and order, remove, hand to another app or to Windows, select. Exit is always the
-  last item of its menu.
-- Names are a verb and its object in everyday words, Windows' words where it has them, without articles ("Choose model").
-  Every window of release 6 keeps to it (the maintainer, 2027-01-01).
-- A setting lives only in Options or in a program's own menu. The settings of all of axKit are one submenu, "All of
-  axKit", at the end of Options, and one item that opens axSettings once that app stands (step 6).
-- F7 and F8 stand in Context when they read the row and in Actions when they read the window.
-- axTerminal gains a Shell menu. axFile's Context keeps its two axKit submenus and gains Send to. axList's Context on an
-  item gathers Read, Edit and Move into submenus, one level deep.
-- The window type makes the menu items its apps share: the hotkey window the bar, the status pair and Context, the
-  navigator its shared commands, the conversation window the field's Send and guard. No type has keys for its places: Tab
-  and Shift+Tab alone go between the parts (the maintainer, 2027-01-01).
-- **Insert template** stands in axVault's own windows alone. A template is put in through its launcher and its keys (the
-  maintainer's yes of 2026-12-25; for the fields and forms of axKit's own windows too: "The key is enough", 2027-01-01).
-- **Session is the window and its access, and the bar gains no menu**: SPEC AX-9.1.
+- The order within a menu is the strict order of the groups: open, read, change in place, clipboard, move and order,
+  remove, hand to another app or to Windows, select. There is no exception for Find or for one app, and Exit is always
+  the last item of its menu (the maintainer, 2027-01-01). Enter's command is first because open is the first group. A
+  Context menu may put its main act second.
+- Names are a verb and its object in everyday words, Windows' words where it has them, without articles ("Choose
+  model"), and no word of axKit's invention. A name ends in three dots when the command asks before it acts. Every
+  window of release 6 keeps to it (the maintainer, 2027-01-01).
+- A submenu holds one kind, commands or checked items. A mix is kept only where the two are one subject.
+- The window type makes the menu items its apps share, and an app supplies only its own: the hotkey window the bar,
+  the status pair and Context, the navigator its shared commands, the conversation window the field's Send and guard.
+  No type has keys for its places: Tab and Shift+Tab alone go between the parts (the maintainer, 2027-01-01).
+- A command that several apps of a window type share has one name and one letter, set by the type. An app uses a word
+  of its own only where its page gives one. The key and the menu item are made from the same command row.
 
 **The keys.** One table (rule 5 of the root notes). The list of `HandKeyTests` ends empty, since no source types a key by
 hand. Alt+F1 turns Ask on and off (SPEC AX-11.18), Alt+Shift+F1 ends every permission given for a session, F12 goes to
@@ -497,8 +588,10 @@ the user may change a key in a file of their own (`pieces.md`, "The keys can be 
 
 ### The forms of a first start (step 2)
 
-They are screens like any other, each a row, walked with their app. The words of the first question, whether Ask is on for
-all of axKit, are settled (SPEC AX-11.18, Ask). The limits for merging two consent forms stand (phase 2, 11, below).
+They are screens like any other, each a row, walked with their app. The words of the first question, whether Ask is on
+for all of axKit, are settled (SPEC AX-11.18, Ask). No row of forms meets the user at the first start: that question
+is the one form there, asked once, and it starts on No. Every other consent is asked as its window is first opened.
+The limits for merging two consent forms stand (phase 2, 11, below).
 
 ### The shared code's folders (step 2 on)
 
@@ -564,13 +657,58 @@ write itself, and how fast a change is checked.
 
 ### The event bus, inside the process (step 4, first)
 
-`events.md`, sections 11 to 14 and 17, is its design; the sections 15 and 16 are after 6. In short: each place that raises
-an event says what produced it; the bus stamps the record and takes out what no client may have; a router gives it to a
-closed list of clients; the one client of 6 is axKit's own handler, which plays the sounds, holds the speech queue and
-writes the record of what was said and the log. The first four steps of EV-17.16 come first: the tables, the speech queue
-as a plain class with a clock, the record made at the door, and the sanitizing with its cases. The inventory of what a
-screen reader says that axKit does not raise joins them (EV-16.12); raising those is after 6. Nothing is sent to any
-program.
+The bus, the router and the handler are of release 6. In short: each place that raises an event says what produced it;
+the bus stamps the record and takes out what no client may have; a router gives it to a closed list of clients; the
+one client of 6 is axKit's own handler, which plays the sounds, holds the speech queue and writes the record of what
+was said and the log. Built first: the tables, the speech queue as a plain class with a clock, the record made at the
+door, and the sanitizing with its cases. The inventory of what a screen reader says that axKit does not raise joins
+them; raising those is after 6. Nothing is sent to any program. The design in full is `events.md`, sections 11 to 14
+and 17.
+
+#### What the bus, the router and the handler each do
+
+- **The bus and the router are two because they are two jobs with two kinds of fault.** The bus answers for what the
+  one packet holds. The router answers for who is given what of it, and that no client holds another back.
+- One bus a process, on the window's thread, and none between processes (the maintainer, 2026-12-24). The events of
+  one process are ordered by their id, those of two by their time (the assistant's).
+- The bus gives to the router alone and knows no client. It never plays or speaks, never decides whether an event is
+  heard, never changes or keeps a record, and carries nothing back to the place that raised it (the assistant's).
+- What may leave is judged once, in the bus, as marks. Every filter, reader and route reads the marks, and none judges
+  an event again.
+- The router filters the packet for each client before it gives it: axKit's own handler is given more than an outside
+  program, and no outside client is ever given what the handler alone may have (the maintainer, 2026-12-25).
+- What a receiver takes out further is its own and no part of axKit's guarantee: every bound holds before anything is
+  given.
+- axKit's own handler is given everything, and through it the user hears everything. What is kept from programs is
+  never kept from the user.
+- The whole packet never leaves its process. What the handler keeps of it leaves by three bounded doors alone: the log
+  of events (a kind and a time), what a window said (to a program, under its mark), and the recent actions of a
+  report.
+- While no route sends in a window, and outside a test run, nothing that could be given to an outside program is made
+  there at all.
+- A window's record of what was said holds that window's own words alone, also where one process has two windows (the
+  maintainer, 2026-12-24). axKit Tools' record and the automation channel read it from the handler.
+- What NVDA reads by itself (the focus, a name, a value, a menu, a typed character, a title) is not raised in 6 and is
+  never recorded as said. The one exception is a list's resting row, said again after quick keys (`EventTable`,
+  Landed).
+
+#### How it is held
+
+- **Every new place says what produced its event, and with what consent, as it is written.** A place that does not say
+  so fails the check. No old place is sorted, since the old code goes.
+- The one way in: the door alone gives to the bus, the bus alone to the sanitizing and the router, the router alone to
+  a filter and a client. A check reads the sources for it.
+- The layers stay apart, by the same check: the bus names no client, filter, sound or socket; the router names no
+  field of words and reads marks alone; the filter reads the user's rules last; the handler is pure code that names no
+  bus, router, door or route; one file alone of what it gives out names the sounds and the speaking.
+- The word before a question, a dialog about a secret, a typed command line, a folder list and an agreement are marked
+  as never leaving, and every place that speaks text an AI wrote names a model's step. A check holds both.
+- What an outside client is given is a type of its own with only the fields that may leave, so that the compiler
+  refuses the whole packet wherever a route's code is (the assistant's).
+- A test holds each filter, cell by cell.
+- Proposed, and settled at the sitting of this layer before it is built: the event as one record with its fields; the
+  marks the bus sets; two paths, the plain one, and the protected one, on which a protected app's event reaches the
+  handler and nothing else.
 
 ### The gate, the handshake and the doors (step 5, first)
 
@@ -581,6 +719,14 @@ program.
   hands is a program.
 - The gate's side of the inbox is tested the same way: the alert's record with its id, and the inbox's role with the
   closed list of what it may ask.
+- In the handshake the window makes the key and puts it into the process that Windows names at the other end of the
+  pipe. The request is sealed under it. A proof that fails is an ordinary program's request, and the window says
+  nothing of the failure, so that a program does not learn that it was tested.
+- The automation channel proves its caller by the same challenge and answer. That is a piece of work of its own, once
+  the handshake's code exists (the maintainer, 2026-12-25).
+- Two gaps of today's connector are settled when the doors are built. While no axKit window is shown, an app that a
+  program opens is started by the connector and ends with the asking program's processes. And after the answer "not
+  known", an asker that asks again at once can start the app a second time.
 - The command that ends every permission given for a session ships with it.
 - Until axSettings' forms stand, a window's permissions come from today's two switches and from nothing else (SPEC
   AX-11.29, statement 90).
@@ -591,6 +737,15 @@ Its contract begins with a sitting in step 2, which draws the line between a pla
 inherited, with the two switches above every value (SPEC AX-5.13), and any setting can be changed by its name. No older
 file is read, and none is deleted. A program's change of a setting comes no
 earlier than this store, and the Options menu stays closed to programs until then. It is read a second time in full.
+
+- **A settings file that cannot be read is kept as a copy.** An older such copy is never overwritten, and the new one
+  has its date in its name (the maintainer, 2026-12-21).
+- **A saved value that axKit cannot read stays in the file untouched.** axKit uses the default meanwhile and says once
+  that the value was not read, and a save never writes the default over it (the maintainer, 2026-12-14).
+- An agreement to a program whose record cannot be written counts until the window closes, and the user is asked again
+  the next time (the assistant's).
+- For its sitting: whether an open window takes over a change of a setting that another window made, or only at its
+  next start, as today. The two switches above every value reach every open window at once.
 
 ### The one-file library (step 5, before axList)
 
@@ -611,6 +766,9 @@ they become workflows (step 6).
 - **The protected store and its unlock** (statements 76a and 79, below). Its design comes first, for the maintainer's
   review, and it is read a second time in full. What grants anything rests in it; a plain setting does not. While it is
   locked, a kept command line asks for that one start, and a lasting grant counts as not given.
+- **One older version beside each encrypted file**, also encrypted; a change of the master password deletes it. The
+  record of the permissions has none. Workflows, and tools given to an AI, that come back from an older version are not trusted until
+  the user says so (the maintainer, 2027-01-01).
 - **axSettings' first form**: a protected app with the forms of Settings and Permissions, each one page, and the encrypted
   record of the grants. With it the Permissions form in its three places, the question of the first start, each app's
   setting for what ends a session (SPEC AX-11.16, AX-11.18), and the title's words (AX-9.6).
@@ -649,9 +807,18 @@ What each keeps and drops is its entry in `apps-of-7.md`. What the plan adds:
 
 ### axHelp (step 6) and the proofs (step 7)
 
-- axHelp is stages 0 to 5 of `local-help.md` and no more; its engine, which is pure code, may be written earlier. What it
-  rests on is there by then: the list of goals, commands run by name, the form, and a setting changed by its name. Handing
-  a request to axAI comes with axAI, after it.
+- axHelp is built in this order and no further; its engine, which is pure code, may be written earlier. First the list
+  of goals with their steps, and the exam's first hundred requests. Then the reference: what is asked about, the
+  mending of words, the index, and the answers with their sources, pure code with the exam in its tests, and the
+  window on it. Then the actions: the closed tools, and the lists to choose from. Then the ways to try again. Last the
+  maintainer's ear on every new sentence. Its design is `local-help.md`.
+- What it rests on is there by then: the list of goals, commands run by name, the form, and a setting changed by its
+  name. Handing a request to axAI comes with axAI, after it.
+- As it is built these change in the same step: its page, the lists of the apps in rules 8 and 11 of the root notes,
+  `PRIVACY.md`, `SECURITY.md`, the rows of `ConnectionTable` and `FileTable`, and the Store's texts.
+- Whether a model gets a part in axHelp is opened again only if the exam and the maintainer's use show a kind of
+  request that matters and that rules cannot serve. It would stand behind the engine's last step, "none of the
+  candidates fits", and change nothing before it.
 - When the specification of a window's own axHelp is built is not decided (rule 4 of `apps-of-7.md`). Its key is Shift+F1
   (the maintainer, 2027-01-01).
 - The security record finished: every rule tied to the code and the tests both ways. The rules a step touches are written
@@ -668,7 +835,9 @@ any.
    keepass into the after 6 category of things to consider then").
 2. The query language by which a proved axHelp alone would ask axVault for a password's value. The
    join does not need it: the user puts a password in with axVault's own key, never by the clipboard (the maintainer,
-   2027-01-01).
+   2027-01-01). Not in release 6: no part for templates, workflows or help asks the vault for a password's value at
+   the moment of use. For a workflow and for help the wish stands for after 6, each request an alert stronger than a
+   grave one. A template never holds a secret of another entry, in release 6 or later (the maintainer, 2027-01-01).
 3. A secret named in an MCP server's starting line, filled from the store: the same mechanism. A token in an
    environment variable serves until then.
 4. The keys of Markdown editing as the keys of structure in every app. The table of keys leaves those keys
@@ -699,19 +868,168 @@ any.
     night of 2026-12-25, after he asked for it to be weighed). In 6 an encrypted database is one sealed file of
     axKit's own (step 6).
 16. The route of events to a program on this computer that he names (moved after 6 on 2026-12-25, settled anew on
-    2026-12-31; SPEC AX-7.17). axSettings holds the rules, off at first; each window applies them to its own events;
-    axNetwork sends over a WebSocket and filters nothing; nothing of a protected app leaves. The way through axNetwork
-    is measured before it is built upon, speech and its stop first. The engine is known by a key he carries to it
-    once, by the program Windows reports at the other end, and by sealing every message. The program can be a copy
-    beside the screen reader or the whole output, speech included.
+    2026-12-31): "A route of events to another program, after 6", below.
 17. Raising the events a screen reader says by itself today, for which the event bus of step 4 makes the places.
-18. axKit's own voice, for the protected apps first and in time for every window, turned on or off for all of axKit by
-    one command in the axKit menu, the choice kept over restarts. Its first step is a measurement: NVDA made quiet in
-    axKit's windows by its sleep mode while the voice is on, with a braille display, and back at once when it goes off.
-    With it, a setting, off at first, by which the protected apps give their text to no other program while the voice is on.
+18. axKit's own voice: "axKit's own voice, after 6", below.
 
-**7** gets a creature of its own, named when it is planned; it starts with new apps, and localization follows when a
-language is asked for. Its apps, one a letter, are `apps-of-7.md`.
+A major release is named for a mythical creature, and 6 is the Phoenix. The names given to its minor releases on
+2026-12-19 are not kept, since 6 has no release between its steps. **7** gets a creature of its own, named when it is
+planned; it starts with new apps, and localization follows when a language is asked for. Its apps, one a letter, are
+`apps-of-7.md`.
+
+### A route of events to another program, after 6
+
+A route gives axKit's events to one program on this computer that the user named, called the engine here: the one
+receiver outside axKit. It is either a copy beside the screen reader, which is given everything as with no route, or
+the whole output, speech included. What is marked decided is the maintainer's, of 2026-12-24 to 2026-12-31. The rest
+is the assistant's proposal, settled at the route's own sitting. No part of it is built in release 6.
+
+#### What goes through it
+
+- **Three places, one job each** (decided). axSettings holds the rules of which apps, kinds of event and fields leave,
+  off at first; what is not named stays in. Each window applies them to its own events, in its own process. axNetwork
+  alone opens the connection and filters nothing.
+- **The engine is given the events themselves** (decided), as packets cleaned inside axKit, never what axKit's own
+  speech queue joined, held, dropped or said. The handler is not told what the engine did, and neither waits for the
+  other.
+- A packet is JSON with a format number. It says what happened, never what to play or to say (decided). It carries the
+  name of a sound as a fact, never its wave.
+- A message is written by a JSON writer from the packet's fields, never by joining text, so that no value can forge a
+  field or take one away.
+- Nothing of a protected app leaves (decided). It is held three times: the bus marks its packets, no rule can name a
+  protected app, and its windows hand nothing to axNetwork.
+- An engine is never told the user's settings, what was given to the screen reader or why not, or anything of another
+  route.
+- A route never makes a sound or speaks in axKit and never silences a screen reader. From a test run it sends to the
+  run's own stand-in alone.
+
+#### The rules of what leaves
+
+- An app is named in the rules by the user's hands alone, and apart from the permissions (decided): an app that is not
+  named sends nothing, whatever its permissions. Its windows hand nothing to axNetwork, not even that they are open.
+- A rule holds names alone, of apps, kinds, fields and steps of a path: no text, no condition, no loop, and nothing
+  read from a file or a program. A name the schema does not have is refused.
+- The user's rules come last and can only narrow. The bounds run first, so that no rule brings back what they keep in.
+- Rules that cannot be read send nothing: the route is not turned on and says why, and a window that cannot read them
+  hands nothing over.
+- No past: nothing raised before the route was sending is ever sent, and what waits unsent is dropped the moment the
+  route goes off or the rules stop naming the app.
+- The form offers two starts and shows what each names: a copy beside the screen reader (kinds and sounds, no words),
+  and the whole output.
+
+#### The connection
+
+- The engine listens, and axNetwork connects out to it over a WebSocket at 127.0.0.1, on the port the user names (decided). axKit opens
+  no port, so that no web page and no program can reach axKit through it.
+- axNetwork builds the address from the port alone: the host is always the literal 127.0.0.1; no name is looked up, no
+  proxy used, no redirect followed, no cookie sent.
+- The engine is known by a key the user carries to it once, by the program Windows reports at the other end, agreed to
+  once, and by sealing every message (decided). At the first true proof axNetwork names that program and asks once,
+  starting on No.
+- The proof does not hold against a program that runs as the user, and the form of the routes says so in plain words.
+- A window hands what leaves to axNetwork over the proved channel, sealed, so that no other program reads it or adds
+  to it. axNetwork takes it from no window that has not proved itself.
+- The engine may send its hello and nothing else (decided). Any other message ends the route, and nothing it sends is
+  shown, said or acted on. A route carries no command, no answer, no setting and no request.
+- axNetwork holds a message only until it is sent, and never keeps, shows or logs a word of one: its window and its
+  log say that the route is open, and the kinds and their counts. It starts no route by itself.
+- In every queue of a route words and the message that stops them go first, and words that interrupt drop the older
+  words that still wait. A full queue drops its oldest message without words first, counts, and tells the engine how
+  many. No key press ever waits for a queue.
+- A dropped connection is tried again at the next event after a fixed wait. A route that the engine's own message
+  ended is never tried again. These lengths and waits are fixed when the route is built, as rows of `NumberTable`, and
+  are no settings.
+
+#### Who turns it on and off
+
+- Making, changing and removing a route, and turning it on or off, are the user's hands' alone, withheld from every
+  outside door, a workflow too, and never done by anything the engine sends. When the route is built they join the
+  acts of `PermissionTable` that no other asker reaches.
+- A route that is off is turned on by the user's hands and by nothing else: not by an install, an update, a restart,
+  or a file copied or restored.
+- One command in every window turns every route off at once and says what it did. It has no key until the maintainer
+  asks for one, and a window's title says that it sends (decided).
+- A route is also turned off by its own switch in axSettings, by its entry in axNetwork's list of connections, and by
+  the switch for the network. Off is at once: what waits unsent is dropped and the connection closes.
+- How long a route stays on is a setting, whose default ends it as a session ends, when the computer is left
+  (decided).
+- Every change of a route is said in the window where it was made and written, with its time, in that app's own log.
+
+#### How it is built and checked
+
+- The order: the pure pieces with no socket; the hop through axNetwork to a stand-in engine, measured before anything
+  is built on it; the connection and its proof, the rules and the form, and the command that turns every route off;
+  then the maintainer's hearing with an engine as a copy beside the screen reader.
+- The pure pieces (rules, message, queues, sealing) are tested from kept files: a rule that names anything unknown is
+  refused; no rule brings back what the filter took out; no value forges a message; a sealed message opens only under
+  its own connection's key, and a changed one does not open.
+- With a route on as a copy, every window's script hears and records what it does with none: checked against the
+  runner's own stand-in engine, and once with NVDA.
+- The page for the builder of an engine is written by a script from the tables of the event bus, never by hand.
+- When the route is built it joins the page of the outside calls, as axNetwork's, and `PRIVACY.md` says it in the same
+  commit.
+
+#### For its own sitting
+
+- The bound on words, proposed, whatever a rule names. These never leave: the word said before a question; a secret or
+  anything read from one; the words of a withheld notice, and words raised while one is open or while the window is on
+  a place of axKit's own folders; the shorter words kept for the recent actions; and what Read never gives a program.
+  Words that may be an AI's leave only with their mark.
+- How the user hears those withheld words when the engine is the whole output.
+- Whether a route that is the user's whole speech ends as the others do, when the computer is left. The sharper case:
+  what gives a window the rules while what is encrypted is locked, since a restart would else be silent until the
+  master password is typed.
+- Where the on-state of a route is kept.
+- When a changed rule holds: at once in every open window, proposed. What was handed over already is not called back.
+- The detail of the proof: the key is never sent, and the engine says nothing before axKit has proved itself; the
+  program at the other end is the file the user agreed to, running under their account; each connection has a key of
+  its own, made from the route's key and a fresh number of each side, and a message that does not open ends the
+  connection. It gets a second reader, as every matter of trust.
+- A route that ends without the user's hands is a kind of event of its own, proposed: its sound plays once, not for
+  each window or each try, and where something still speaks the window in front says why. The sound is the
+  maintainer's by ear.
+- What turning the voice off goes back to, and the command's name.
+
+#### Asked of the engine's builder before it is built
+
+- Which fields the engine needs, and what is missing to place or to shape a sound.
+- Whether it plays its own sounds by kind or by name, or wants axKit's waves as files.
+- The longest message it takes, since a whole reply of an AI can be several kilobytes of words in one message.
+- How soon a message must arrive to be of use. The hop through axNetwork is measured against that.
+- That it listens on 127.0.0.1 alone and shares the port with no program; says and plays nothing before the proof;
+  refuses a connection that carries a browser's Origin; keeps the route's key under Windows' protection for the user's
+  account; presents marked words as an AI's; passes over a field it does not know; and stops speaking at once when
+  words that interrupt arrive.
+
+### axKit's own voice, after 6
+
+Decided by the maintainer on 2026-12-31: for the protected apps first and in time for every window. What is marked as
+the assistant's is settled when it is designed.
+
+- One command in the axKit menu of every window turns it on or off for all of axKit, and the choice is kept over
+  restarts. axKit never looks whether a screen reader runs, and nothing switches by itself: not when the outside
+  program stops, and not back to a screen reader.
+- While the voice is on, a protected app is spoken by that voice alone, and NVDA is quiet in axKit's windows.
+- A setting of its own, off at first, lets the protected apps give their text to no other program while the voice is
+  on. With the voice off they are read by a screen reader as before, whatever that setting says. Where it is offered
+  its limit is said in plain words: it stops AI assistants, automation tools and simple programs that read windows,
+  not a program that runs as the user and records keys or reads memory; and a braille display gets nothing from those
+  apps while it holds.
+- The voice speaks axKit's own windows alone: Windows, every other program, and the pickers and dialogs of Windows
+  that an axKit window opens still need a screen reader.
+- It says what the arrows reach, which a window never does beside a screen reader.
+- The switch for the network ends every route, and the voice goes on.
+- It is an output of axKit's own handler, with the same queue, record and rules, and no third client. It comes from
+  Windows, in axKit's own processes, with no package, no network and no language model. Two windows never speak at
+  once (the assistant's). Which voice, and its speed, are the maintainer's by ear.
+- One choice in axSettings says how axKit speaks: a screen reader; the user's speech program, with axKit's voice for
+  the protected apps; or axKit's voice for all (the assistant's).
+- Other screen readers are measured after NVDA. The ordinary apps keep the information of their controls always, so
+  that braille, a magnifier and a screen reader still work when the voice is off or fails.
+- The order of the work, the assistant's: the measurement of NVDA made quiet by its sleep mode, with a braille
+  display, and back at once when the voice goes off; the voice with its choice and its command; the setting of the
+  protected apps' text; the events a screen reader reads by itself, one group at a time, heard by the voice first;
+  then the hearing with NVDA out.
 
 ### How a step closes, and how a release closes
 
@@ -1295,10 +1613,10 @@ Still open, and what each waits for from him:
   axHelp or a workflow, each at his word.
 - The design of the secure request, a program's change of a kept command line (statement 74a), which moved out of 6 on
   2026-12-25 and waits for 7.
-- The route's own sitting, after 6 (`events.md`, section 16, "axKit without a screen reader"): what turning the voice off
-  goes back to and the command's name; how the words a bound keeps in are heard when his speech program is the whole
-  output; and whether a route that is his speech still ends at sign-out. With his ear: the voice, and the sound that says
-  the program stopped.
+- The route's own sitting, after 6: "A route of events to another program, after 6", above, lists what it settles.
+- Owed with the encrypted file of workflows, for his review first: what of a workflow's scripts, data files and lists
+  rests in its database, since the seal proves only what is inside; and what stands for a step that names a folder or
+  a list read at the run.
 
 ### The API's reach, his answers of 2026-12-25
 
@@ -1309,6 +1627,8 @@ program may move his caret, his row or his focus, he answered that day, and it b
 None is built; each is built with the step that holds its part, and the API's contract keeps them in
 `app-kit.md` AK-2.7.
 
+- **How far down it goes** (his word of 2026-12-23): to the smallest thing a key does, a text into the field, the next
+  region, reading a unit. Data can be asked directly, such as how many items a list has.
 - **Question 2, an answer given beforehand to a command's own question** (the confirmation a Delete asks, a name
   a command asks for). Only the axHelp app, proved, and a workflow he signed, a locked workflow of axWorkflow, may give
   one (a window's own axHelp may not, since it follows that window's permissions, and a workflow only for a command
@@ -1330,11 +1650,9 @@ None is built; each is built with the step that holds its part, and the API's co
   consent and of access excepted, which no program reads; changing a setting stays withheld from every program
   (statement 28; until the settings store, statement 45). Which settings are of consent and of access is to be
   named row by row in the table of capabilities, when it is sorted again.
-- **Question 5, three commands closed only by the menu they stand in.** Say the status, Filter and Clear the
-  filter open to programs under Read. Statement 35 counts a filter with what moves him; for these two commands
-  this later answer stands, and the table of capabilities, where Say the status still stands under its undecided
-  question U-2, takes it when it is sorted again. With the same answer he gave the commands their governing principle,
-  commands first and the menus inherit (above).
+- **Question 5, three commands closed only by the menu they stand in.** Say the status opens to programs under Read.
+  Filter and Clear the filter count as Move my focus (statement 35), by his later word of the same day. With the same
+  answer he gave the commands their governing principle, commands first and the menus inherit (above).
 - **Question 6, a count and a sum.** No functions now ("functions eventually, not until things are mature enough
   ... not a priority"): the count and the sum he had asked for are not built either, and the query language
   stays without functions. What he asked for in their place is a line under "Far future, not to build yet",
@@ -1438,12 +1756,15 @@ plan or reading is his to change.
   with Replace at once itself, which has no key from any program any more (SPEC AX-8.11). Where his earlier answer said that a secret named in a template is filled in at his own Enter: the
   password goes in by its own key only, and Enter pastes the rest.
 - **The route to an outside engine moves after 6** (his answer to the review of the architecture). The bus, the
-  router, axKit's own handler and the sorting of every place stay in 6: the first piece of step 4,
-  above. Its shape since 2026-12-31 is points 16 to 18 of "Moved out of 6 on 2026-12-25".
+  router and axKit's own handler stay in 6, the first piece of step 4, above. Every new place says what produced its
+  event as it is written, and no old place is sorted, since everything is written new. The route's shape since
+  2026-12-31 is "A route of events to another program, after 6", above.
 - **Who closes a window opened at a request**: the permissions, statement 67.
 - **The log of axKit Tools**: `mcp-audit.log` takes the same rule as the other logs and stays a plain file (his
   answer as it was noted that day: "the same log rule, plain"): it names a caller, a file, a folder or a program
-  by kind and length, the full names under the detailed log (AX-5). Not built.
+  by kind and length, the full names under the detailed log (AX-5). Not built. Every file that several windows append
+  to is written under one lock for the file, which covers the roll to the old file and the append together: two
+  windows that roll it at once would replace the old file with a short one.
 - **The shared code**: the folder of the hotkey window is HotkeyWindows (his last answer of the day, which takes
   back Launcher; the type `HotkeyForm` keeps its name), and both shared projects take their folders
   as namespaces ("The shared code's folders", above).
@@ -1586,7 +1907,8 @@ thing at a time, through the window that holds it.
    The sound is chosen: the double tick (the maintainer, 2026-12-30), on the kind `changed-on-disk`
    (the table of events approved on 2026-12-31; not built).
 6. *Two axKit windows on the same thing: the second is read-only.* It says that the thing is open in another
-   window and offers to go there (against the recommendation that Save ask, as today; step 6).
+   window and offers to go there (against the recommendation that Save ask, as today; step 6). It shows the copy it
+   read and says that copy's time.
 
 **The databases: their words, commands, place and shape.** The sitting on the protected store, which started
 from his answers of the evening (statements 76a and 79).
@@ -1680,8 +2002,11 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   opening is a sound, not words; each class of events with its design), and the sounds of today stay as his ear chose
   them: no sound is changed before that release but by his own ask. A rule of his for that release: where it fits,
   a sound is shaped like a short syllable of the word spoken after it, so that it primes the ear for the word, and
-  still says its meaning when no word follows. The items "axKit: a sound design release in 7" and
-  "axKit: a grammar of sound" hold it.
+  still says its meaning when no word follows. Five older sounds break the rule of rising and falling and stay, kept
+  by his ear on 2026-12-21; a sound that strays from its design without that mark waits for the ear. A tool then
+  composes each sound from its parts into finished files ahead of time; nothing is composed as it plays, and the user
+  can change all of it (2026-12-20). The items "axKit: a sound design release in 7" and "axKit: a grammar of sound"
+  hold it.
 - **Sound that says something waits, and a soundscape** (the maintainer's wish of 2026-12-23). Nearer: while a
   question or an alert waits for him, the background sound changes, as it does for a reply coming in and for
   builders at work, so that he hears that something waits with no word spoken; it goes with the mend of the
@@ -1702,19 +2027,41 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   [Framing computational workflows as mindful, participatory, interactive, immersive storytelling](../why/soundscapes.md),
   was published at once at his word; the design and implementation notes are `docs/axKit/soundscapes.md`, taken up
   when the sound design begins. Nothing is built before then; every sound is a kind of the closed event list and is
-  chosen by his ear. Item: "axKit: parameter-generated soundscapes, the interface as a natural place to stand in".
+  chosen by his ear. What the assistant's notes propose for it:
+  - It is off at first. One switch turns it on, and the first start never turns it on by itself. Every default is
+    quiet and sparse, and among its settings is a quiet hour.
+  - The screen reader's voice comes first: the soundscape ducks, pauses or stays out of the speech band, and a
+    measurement of masking, with his ear, decides which.
+  - Its density has a ceiling: more work makes it busier, never louder.
+  - A choice made in the place runs the same command as its key and its menu item, through the same gate and with the
+    same question first: the place is never a way around a question.
+  - Each environment is a pack of the same table, the same rows with other sounds, so that another environment keeps
+    the same information. Its samples are recorded natural sounds under a licence that allows their use, each kept
+    with its source and its licence.
+  - Parameters it could carry, a first inventory: an open window, work in a window, a window closed, the window in
+    front, a question or an alert waiting, a refusal or an error, a reply coming in, builders or tests at work, the
+    time since the last input.
+  - It is measured by one workflow done with the soundscape and without it: the steps, the time, and what was noticed
+    without asking (`docs/why/measure.md`). How long it can be heard before it tires is measured too; one that tires
+    is made quieter by design, never by a threshold.
+  - Open when the sound design begins: which parameters matter most in a working day; whether the forest is the first
+    environment, and which is the second; whether the list of commands becomes a place in the first stage or after the
+    soundscape is heard; whether other people's sensory needs are met by settings alone or by a form at the first
+    start.
+  - Item: "axKit: parameter-generated soundscapes, the interface as a natural place to stand in".
 - **An access layer over a workflow discovery program** (asked 2026-12-20, aiming at 7.0): a program in which an
   agent finds out how a task is done on the computer and writes it down as a workflow; the first such program is
   being built by the maintainer's student. axKit runs it as it runs every outside program (root rule 12: its launcher,
   its parser and its protocol in one place, a second program of the kind filling the same places), started with a key
   that works in any program, beside the keys that record a workflow and stop the recording. Nothing is designed yet:
   the item "axKit: an access layer over a program that discovers workflows" holds his words.
-- **An app for timed interval practice** (asked 2026-12-20, for 7.0, when new apps come; no name yet): practice of
+- **An app for timed interval practice** (asked 2026-12-20, for 7.0, when new apps come): practice of
   any content the user adds, each item asked again after an interval that grows when it was answered right and
   shrinks when it was not. On the item window, as axList: collections of items with their details, each collection a
   practice category with settings of its own in its detail pane (on or off, how often); each item keeps the record of
-  its answers, which sets its next time. Local only, the content and the record in the user's own files. Nothing is
-  designed yet: the item "an app for timed interval practice" holds his words.
+  its answers, which sets its next time. Local only, the content and the record in the user's own files. Its name is
+  axQuiz, and axKit's keys are one set in it, as a curriculum. Nothing is designed yet: the item "an app for timed
+  interval practice" holds his words.
 - **An app for the rules by which axHelp reads a request** (pondered 2026-12-20, for the scoping of the local axHelp; working
   names axParse or axDispatch): the decision tree as data the user can change, shown as a nested list with details per
   item on the item window, as axList shows lists; the user's own entries, each a phrase and what it runs: a window
@@ -1758,7 +2105,9 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   `docs/axGIT`, `tests/scripts/axGIT`, `manual_tests/axGIT`, `tests/fixtures/git`). What must come back with it:
   one question before a repository's hooks could run (axGIT runs none of them, and runs no git at all in a
   repository until the user has said it may, every repository asked about once); the allow-list of git settings, so
-  that no git command runs while the repository's own settings hold one axGIT does not know to be harmless; and
+  that no git command runs while the repository's own settings hold one axGIT does not know to be harmless (the old
+  list of 58 settings refused a repository that sets its own `user.name` or `user.email`, which is ordinary: the list
+  that comes back lets those two through); and
   every git call through its one launcher and parser (root rule 12), never a window reading git's text. Its key,
   Ctrl+Shift+F2, is kept free meanwhile (`AppLaunchKeys.KeptFree`, bundle SPEC AX-8.18 rule 6), so that the access
   layers after it keep theirs; on its return the key is taken out of that list, and its row out of `install.ps1`'s
@@ -1941,6 +2290,33 @@ Features of the apps that exist:
   spoke needs an add-on installed for the user.
 - **axChatCloud: Claude Code's own screens**, which are not shown over the stream (`docs/axChatCloud/stream-mode.md`
   section 6); what is missed is found in the maintainer's use (SM-10.5).
+- **axAI: a conversation continued from another device** by Claude Code's Remote Control (asked 2026-12-14): a command
+  of the Session menu that starts it beside the conversation and says the name to look for. It cannot be turned on for
+  the window's own conversation.
+- **axAI: a concern about what an AI asked to run** (asked 2026-11-13): one more answer that opens a follow-up for
+  details, which could become a report to the AI's maker.
+- **axAI: a second interrupt that stops the queued messages too**, and a list of the messages with their states, in
+  process, completed, interrupted and queued (asked 2026-12-15).
+- **axAI: a step that the program refused, offered to the user** (asked 2026-12-15): a step that the program behind a
+  conversation refused is said as refused and offered to the user to run, once its consent wording is written. How
+  long such a yes lasts is designed with that wording.
+- **Content from other people, looked through before a model sees it** (asked 2026-11-30): what could be executed on
+  one list and what could be malicious on another, in axList, where the user reviews each one. A converter of
+  documents is the user's own addition.
+- **The report form: a label for a security problem** (asked 2026-12-26, for some later point).
+- **axFile: an audiobook that goes on where it stopped** (2027-01-01: not in release 6, and on the list for later).
+- **Start menu entries for the apps that have none** (2026-12-21, for 7): whether to write them at the first start,
+  and how they are removed at uninstall.
+- **axOpen: the key of a thing to come says what it will soon do** (asked 2026-12-20), in Windows' voice. It needs its
+  row among the keys and its sound by ear first (the assistant's).
+- **Saving tested against a real power cut** (2027-01-01): once, when saving is built, on a second virtual computer
+  set up together with the maintainer, the steps brought one at a time.
+- **A query given by a program that reads a list**, answered with the count alone or the titles in place of every item
+  whole. It waits for axList's table of words.
+- **The theme: a class for the selected row of lists**, and a second theme file that a helper switches to. Only when
+  asked for in use.
+- **The site: canonical addresses and a sitemap** (put off on 2026-12-29).
+- **A binary under the GPL on request** (2026-12-26), for an organization that will not take the AGPL.
 - **axJSON: structured mode and the caret path**, after the item apps' field editing (the user's direction,
   2026-10-24).
 - **axKit's own folder and file picker** (asked 2026-10-23), in place of the Windows pickers, with axFile's list and
@@ -1996,8 +2372,13 @@ title in the line. An idea comes back by a new item that points here.
   ("Moved out of 6 on 2026-12-25", point 18). Item: "axClaude: a self-voicing option for replies".
 - **axDown: a comment on a line** (2026-11-14). Item: "axDown: a comment on a line".
 - **Comments on a selection of a document, for an AI or a human editor to take up** (2026-12-19): how a blind
-  writer works on a document with other people who are not there at the same time; a spec first. Item: "axDown:
+  writer works on a document with other people who are not there at the same time; a spec first. A wish, not decided:
+  how it fits axKit's simplicity is not known. The key that had an AI rewrite a line is retired. Item: "axDown:
   comments on a selection of a document".
+- **An audit of the Windows interfaces axKit stands on, by theme** (2026-11-30): what can be moved is moved onto the
+  lowest and longest-lived ones. The list of them is in `longevity.md`, 3.6. Not scheduled; no item.
+- **What was done lately, in each app** (2026-12-25): a log of recent activity opened by the same key everywhere, one
+  timeline of events, readable by axHelp. As a history it is off at first. Not designed; no item.
 - **One list of notifications, Windows' and axKit's, to go through** (2026-12-19): axInbox, after its first form in 6
   (`apps-of-7.md`). With it his aim for axHelp: any action by a simple typed or spoken command, matched loosely, with every
   door (axKit Tools, the automation channel, the command inventory, templates, automations) holding the same list of
@@ -2036,10 +2417,14 @@ title in the line. An idea comes back by a new item that points here.
 - **axKit's own Open and Save as**: its entry under "Still to come" says how. Item: "axKit: axKit's own Open and Save
   as".
 - **Guided learning**: its entry under "Still to come". Item: "axKit: guided learning".
-- **Localization into other languages**, tied to the ids above. Item: "axKit: localization into other languages".
+- **Localization into other languages**, after the rebuild, with no date. First every label and every spoken word
+  stands in a table with an id, in English; then one file a language, where a missing line falls back to English. One
+  language for all of axKit. The first asked for were Spanish, German and Hindi, each heard with NVDA in that
+  language. Item: "axKit: localization into other languages".
 - **Sound as events over OSC to a separate audio engine** (2026-11-14), by axNetwork like every event that leaves. Item: "axKit: sound as events sent over OSC".
-- **The keyboard actions of the focused item as a list on one key** (2026-11-21), beside the context menu and F1.
-  Item: "axKit: the keyboard actions of the item in focus".
+- **The keyboard actions of the focused item as a list on one key** (2026-11-21): answered without a key of its own.
+  The Context menu lists what can be done with the thing in focus, each with its key (the assistant's). Item: "axKit:
+  the keyboard actions of the item in focus".
 - **axList: a portable copy of a list or of all lists, and bringing one in** (2026-11-22). Item: "axList: save a
   copy of a list".
 - **axList: the approval of outside reports made simpler** (2026-11-24), to discuss what felt slow first. Item:
@@ -2071,6 +2456,19 @@ infrastructure, then the build.
   value out; step 6),
   axVault (axPass and axTemplate), axWorkflow (with the user's own scripts and commands); X and Z with ideas (axXray, a look inside a window
   NVDA cannot read; axZip, archives), Y free; axCalc retires in step 6, once axUtilities has Calculate.
+- **What is known of the apps of 7 that have no design yet:**
+  - axBrowse reads a page with the reading keys of axRead.
+  - axData reads a sheet, CSV and the common sheet formats, row by row and cell by cell, and changes it. A web request
+    is axBrowse's, and its answer is saved as a file that axData opens. Its features are thought through with the
+    maintainer before anything of it is built.
+  - axGraph: the things and their links are moved through by keys, each thing with its details; later, graphs of
+    numbers.
+  - axUtilities, after 6, grows into a collection of single-page utilities, each started on its own from the list or a
+    key of the user's: converters, number bases, simple math. Each can be offered to an AI.
+  - axXray shows a window's objects and what UI Automation sees of each; later, a parser of the screen finds the
+    objects of a window that is not accessible and acts on them.
+  - axZip zips a folder, takes a zip apart, and reads what is inside before anything is taken out.
+  - Git has no app: its GitHub side is typed in axTerminal until the return of an app for Git is designed.
 - **axNetwork, the gate for every network connection** (his idea of 2026-12-30; its first form in 6, step 6,
   the gate for 7, designed with him before
   anything is built): every connection axKit makes goes through it. Only a connected app has one (rule 1 of
@@ -2111,7 +2509,8 @@ infrastructure, then the build.
   one file, which may be sealed (the permissions, statement 79). To settle in its specification: whether
   the vault's password may be an entry of a database of axVault, taken at the user's word; what an app
   says when its folder is in a locked vault; and what axKit keeps outside the vault of a file inside it (recent lists,
-  logs: nothing of its content). Item: "Files: a password on a single file, to consider".
+  logs: nothing of its content). The other shape, a folder sealed as one file, was asked for too. Item: "Files: a
+  password on a single file, to consider".
 - **A budget, a sheet in axData** (asked 2026-12-22 as axBudget, an app of its own; since 2026-12-30 a sheet of
   axData, `apps-of-7.md`; no spec yet, he helps to write it): budgets of several accounts. His words: "i have multiple accounts and i need to track the grant and start
   amount and current amount and committed for things and then i need to know which are recurring and which are in
@@ -2152,7 +2551,8 @@ infrastructure, then the build.
   hand (Order, Next step, Waits on, the releases), made a tool for any part of a life. The plan asks no AI: the user
   may send it to axAI, as any text, and
   nothing of the planning depends on it. Nothing is designed yet: the axCalendar item holds his words.
-- **Not planned**: a full browser (a web view, B-10; axBrowse is a reader). A PDF reader stood here until
+- **Not planned**: axAudio, an audio workshop, considered with the names of 7 and left out; and a full browser (a web
+  view, B-10; axBrowse is a reader). A PDF reader stood here until
   2026-12-25 (Windows has no built-in way to pull text from a PDF; axRead's picture renderer reads scanned
   pages through Windows' own OCR): by his decision of that day, pulling the text of a PDF into structured
   Markdown is part of axRead ("The decisions of 2026-12-25"), decided and not

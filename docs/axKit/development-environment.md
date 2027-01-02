@@ -4,7 +4,7 @@ What the maintainer's development computer has, what each tool does in this repo
 and checked, and the order to set a new computer up in. Written so that a new computer, or a new assistant, reproduces
 it without the maintainer's memory. The versions are the ones in use on 2026-11-06, unless a line says otherwise;
 what matters is the band each belongs to, and the one place a version is pinned is `global.json` for the .NET SDK
-(`docs/axKit/longevity.md`).
+(`docs/axKit/longevity.md`). The process of this computer stays lean (the maintainer, 2026-12-16).
 Nothing here holds a credential or an id: those live where section 2 says, never in the repository (`PrivacyTests`
 fails on an e-mail address or an account path).
 
@@ -27,6 +27,12 @@ the new program until it is opened again (the PATH is read at start).
 | KeePassXC, with `keepassxc-cli` | axPass's program, and its NVDA pass (`manual_tests/prepare.ps1 axPass` makes the test database) | `KeePassXCTeam.KeePassXC` (2.8) | `keepassxc-cli --version` |
 | Windows Terminal | The maintainer's console; nothing in the repository needs it | `Microsoft.WindowsTerminal` | - |
 | Windows SDK packaging tools, `makeappx.exe` | `publish.ps1 -Msix` packs the MSIX package for the Microsoft Store (`docs/axKit/store-distribution.md`). The GitHub runners have the Windows SDK; this computer has none, so `tools/get-sdk-tools.ps1` fetches Microsoft's package `Microsoft.Windows.SDK.BuildTools` (a pinned version) from nuget.org once into `tools/sdk`, checking Microsoft's signature on every program and library; git ignores the folder, and deleting it removes the tools | `publish.ps1 -Msix` runs the fetch itself when Windows Kits has no makeappx; or `.\tools\get-sdk-tools.ps1` | `tools\sdk\<version>\x64\makeappx.exe` exists; the script prints its path |
+
+- **NVDA stays on the version the capture add-on was tested with.** An update of NVDA is prepared in the add-on first
+  and done together with the maintainer. The add-on logs only during a test (the maintainer, 2026-12-22).
+- **A local chat server and a small model to record against** may be downloaded by the assistant into a tools folder
+  outside the repository. Only the recordings enter the repository (the maintainer, 2026-11-27). Any other outside
+  tool comes in through its evaluation alone (`roles.json`, E22).
 
 ## 2. Sign-ins, keys and where they live
 
@@ -203,6 +209,9 @@ computers worked on in turn are not merged (the one that pushes last is the copy
   it feels over a long reading is the user's to say. What helps besides: close and reopen NVDA when speech starts dropping (it
   clears the synth's memory), and New session or a fresh window keeps the transcript from growing toward its
   20 000-line cap, which NVDA re-reads. The structural fix is more memory for the VM or a 64-bit screen reader.
+- The detailed recordings once used for finding faults are not kept: they were deleted for good, to free the disk. The
+  conversation records of the agent program are another thing and are kept in a safe copy (the maintainer,
+  2026-12-16).
 - A PowerShell string with `$name:` in it is a parse error; write `${name}:`.
 - The Bash tool of the assistant mangles backslashes in heredocs and backticks in one-liners; PowerShell goes through
   the PowerShell tool, source files through the Write tool (`CLAUDE.md`, Environment gotchas).

@@ -874,7 +874,9 @@ made up for the occasion.
   at the lock apart), `window-passes.ps1 -Run` and `run-scripts.ps1` (the apps or scripts) write theirs; the commit step and the push check are
   protected files and call the same function with their one line each. A what holds names only, never a path or output; a
   failure to write is never seen by the run; the page keeps and writes nothing. `health.ps1` reads the newest push line
-  that passed as `pushSeconds`. `holder` is the folder of the worktree or checkout the run came from (its last part
+  that passed as `pushSeconds`. An item records the time expected and the time taken; the state of the work and the
+  estimates are said by a tool from this log and those two fields, nothing by hand (the maintainer, 2026-12-29).
+  `holder` is the folder of the worktree or checkout the run came from (its last part
   alone) and `inFlight` how many test slots and window locks others held when the run took its lock
   (`Get-LocksInFlight` of `tools/test-slot.ps1`), written since 2026-12-29 by `window-passes.ps1 -Run` alone and read
   by nothing (the queue page `-Queue` left with the queue trial); a line without them (an older line, the commit

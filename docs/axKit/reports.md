@@ -140,11 +140,13 @@ edited in the form. A user who does not want a part sent leaves the box unchecke
   words (`SensitiveRecordTests`), one shown there without them, by the shared code, is written "A notice"
   (`RecentActions.NoticeText`), and an entry of a numbered list of the user's things run through axKit Tools is
   written by its menus and its number, "Session, Saved connections, entry 1" (`RecentActions.LabelOrEntryNumber`). A window
-  whose announcements may carry the user's content (axPass, axClipboard, axChatLocal, the console windows) writes its commands
-  and notices alone (RP-4.2).
+  whose announcements may carry the user's content (axPass, axClipboard, axChatLocal, the console windows) writes its
+  commands and notices alone (RP-4.2). This is today's program: in release 6 the commands of a protected app are held
+  back too (the maintainer, 2026-11-26).
 - **RP-4.2 Never the user's text.** The content of an edit field (the message to Claude, a document, a password), a
   conversation line of axChatCloud, a clipboard entry of axClipboard, a field value of axPass or a message or reply of axChatLocal
-  is never in a report. Neither is a recording (Options, Developer, Record raw stream): a report carries none, and a
+  is never in a report. A report holds the title of an open dialog and never its text or its list. Neither is a
+  recording in one (Options, Developer, Record raw stream): a report carries none, and a
   recording that a user sends some other way is read by no one, the assistant included (the maintainer's decision of
   2026-12-14); it is for the user's own look at what the program wrote. The focus line names the control and its place only. axPass's, axClipboard's and axChatLocal's windows
   (the sensitive apps, `Dispatch.App.Holds` with its `Report` words, docs/axKit/mcp.md section 7, MC-4.6; whatever

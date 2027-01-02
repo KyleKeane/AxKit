@@ -36,11 +36,13 @@ retired are `docs/axKit/apps-of-7.md` (below: the canon), whose twelve rules eve
   through the program it runs (AX-11.11), axChatLocal aside, whose program is a server it talks to over HTTP. No
   feature depends on the AI help in the other apps, which is retired (B-15).
 - **G7 Three steps, four at most.** No goal takes more than four actions, and ideally none more than three (the
-  maintainer, 2026-11-26). An action is one key, one chord or one choice in a list; typing
-  a name counts as one. A goal that needs more is a fault of the design, to be shortened, never a matter for the guide.
-- **G8 A refusal is said, and the step is offered with informed consent.** (The maintainer, 2026-12-14; a principle
-  for the design of every interaction, not yet built: the item "axKit: a step the program behind a chat refused is
-  said as refused and offered to the user to run, with informed consent".) When the program behind a window, or a
+  maintainer, 2026-11-26). An action is one key, one chord or one choice in a list; typing a name counts as one. The
+  key that opens an app is not counted, and a consent form counts as one action. A goal that needs more is a fault of
+  the design, to be shortened, never a matter for the guide.
+- **G8 A refusal is said, and the step is offered with informed consent.** (The maintainer, 2026-12-14. The offer was
+  put off to later on 2026-12-15, until its consent wording is written: `docs/axKit/plan.md`, "Asked for, not built";
+  the item "axKit: a step the program behind a chat refused is said as refused and offered to the user to run, with
+  informed consent".) When the program behind a window, or a
   guard around it, refuses a step, the window says so in those words: what was refused and by what. It never leaves
   the user to find a command somewhere and carry it to another window by hand. Where the step can be run for the
   user, the same place offers to run it on his behalf, through axKit Tools, and what protects him is informed
@@ -48,9 +50,8 @@ retired are `docs/axKit/apps-of-7.md` (below: the canon), whose twelve rules eve
   and the answers together, in one simple form with buttons, or, during a chat, in the question that stands in
   place of the message field. A full form or notice never opens without an action of the user's; the question of
   a chat may come by itself. The cautions of AX-11.12 hold for every such offer (who wrote it, that axKit checked
-  nothing of it, running never where the list starts), each yes is for one run and axKit keeps none (as it writes no yes to a permission question into any settings
-  file, `docs/axChatCloud/stream-mode.md` SM-7; decided 2027-01-01, not built: in release 6 axAI keeps a lasting yes of its
-  own, AX-11.19), and
+  nothing of it, running never where the list starts). How long a yes to such an offer lasts is designed with its
+  wording. And
   no question that waits for the user's decision is lost: every asker goes through one queue, one question shown
   at a time, kept over a restart (the item "axKit: one queue of the questions that wait for the user").
 
@@ -484,8 +485,10 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   (a security problem is reported with F4, sealed for the maintainer's key before it leaves the computer), `PRIVACY.md` (every network contact and outside program, also in the zip and About),
   `GOVERNANCE.md` (the roles, how releases are made, the maintainer's commitments), `CODE_OF_CONDUCT.md`,
   `THIRD-PARTY-NOTICES.md` (the .NET runtime and Windows Forms in the program, under MIT) and
-  `NOTICE.md` (the licence's section 7 terms, the disclaimer and the risks app by app; `LICENSE` is the GNU AGPL 3 only,
-  and `CONTRIBUTING.md` holds the contributor licence), with the README's code signing
+  `NOTICE.md` (the licence's section 7 terms, the disclaimer and the risks app by app; `LICENSE` is the GNU AGPL 3
+  only, and `CONTRIBUTING.md` holds the contributor licence). The full legal text stands there once: each user guide
+  has one shared sentence that points to it, then the app's own words (the maintainer, 2026-12-30). With them, the
+  README's code signing
   policy linked from every release page. A bug, an idea or a security problem is reported with F4 in any window; the
   repository takes no issues and no private advisories, and pull requests come from collaborators alone (2026-12-26).
   It keeps a pull request checklist (for the maintainer's own pulls and Dependabot's), and Dependabot (`.github/dependabot.yml`) keeping the workflow actions and the test packages current, monthly; the
@@ -1247,7 +1250,8 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
   `docs/axKit/plan.md`, step 2). Each app has one table of its words and the bundle has one shared table, all rows in
   C# as every contract table is (canon rule 10). Files are for translations alone, one for each language. Code names a
   sentence by its row. A test fails on words typed in a window's code that are not from its table, as `HandKeyTests`
-  does for keys. The words move into the tables app by app.
+  does for keys. The words move into the tables app by app. When other languages come: `docs/axKit/plan.md`, "Far
+  future, not to build yet", Localization.
 
 ### AX-8 Keys
 
@@ -2149,8 +2153,9 @@ of layer d (the canon, "What moves by rule 1"). Until then they are as this sect
     and always on for axVault's database of old master passwords. A database of axWorkflow can carry it too, and deleting a
     thing asks also where anything inside it is marked (both the assistant's). It asks also while the thing is unlocked, and never for
     a move to the archive. axFile asks too where such a file is deleted there; another program cannot be stopped.
-  - **Ctrl+Z has no limit of steps, in any app** (the maintainer, 2027-01-01): it goes back to the opening of the window. In
-    axVault the steps are forgotten as it locks.
+  - **Ctrl+Z has no limit of steps, in any app** (the maintainer, 2027-01-01): it goes back to the opening of the
+    window. In axVault the steps are forgotten as it locks. A list has no Redo: Ctrl+Z takes a step back and nothing
+    brings it forward again. Redo exists in a text alone.
   - A file goes to the Recycle Bin. An item of a list or a vault goes to the archive of that list or vault.
   - A question comes first only where nothing can bring the thing back, and it starts on No: ending a program, clearing
     a history, and a file on a drive with no Recycle Bin or one the bin may not take.
@@ -2609,7 +2614,8 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   `App.Title` (the name alone for a standalone app; the phrase "access layer" is one constant). That is: the axKit menu's Apps and Access layers,
   the Window menu's app submenus and Show current folder in list, axFile's Open with axKit apps and access layers, the command palette,
   About, Version, the Start menu entry's name and description, File Explorer's Open with axKit submenu, Windows' Open
-  with list, the installer's lines, the first line of each access layer's user guide and F1 text, both READMEs and
+  with list, the installer's lines, the first line of each access layer's user guide, which is one bold line, and of
+  its F1 text, both READMEs and
   `NOTICE.md`. The console commands (`axChatCloud`) and the verbs stay single words. A window's title is the one
   exception (the maintainer's word of 2026-11-26, AX-9.6): it names the app by its name alone, "myproject, axChatCloud,
   C:\src\myproject", and so do the lists made of titles, the Window menu's Open windows and Recently closed.
@@ -3246,12 +3252,13 @@ cannot be undone, or one that acts directly on another program.
     axHelp, a locked workflow, and an outside program through the API and axKit Tools; Ask is the door, and the six
     others say what a request let in may do. While Ask is off, every such request to the window is refused, with no
     alert, whatever else is on, but one: a proved axHelp's request to be let in there.
-    It does not turn Ask on: after the handshake proved who it is (AX-11.17), it may ask the user
-    to let one request of its own into that window; the request is a grave alert there (AX-11.20) which names who asks, and the
-    user answers it. A workflow never asks for it (canon rule 4). axHelp may make the request only when the user asked it
-    about that window (the maintainer's answer of 2027-01-01); without that it is refused, and no question reaches the
-    user. Nothing is given before the alert's gesture. It has the usual answers of AX-11.19: a deny once or for the
-    session, and a yes once, for the session or for one of the usual times (the maintainer, 2027-01-01). The yes lets
+    It does not turn Ask on: after the handshake proved who it is (AX-11.17), it may ask the user to let one request
+    of its own into that window. The request is an ordinary alert there (AX-11.19) which names who asks. It starts on
+    a deny, and the user answers it (the maintainer, 2026-12-31 and 2027-01-01). A workflow never asks for it (canon
+    rule 4). axHelp may make the request only when the user asked it about that window (the maintainer's answer of
+    2027-01-01); without that it is refused, and no question reaches the user. Nothing is given before the answer. It
+    has the usual answers of AX-11.19: a deny once or for the session, and a yes once, for the session or for one of
+    the usual times (the maintainer, 2027-01-01). The yes lets
     axHelp into that one window for as long as it says, and Ask stays off for everybody else; while it lasts a request
     still needs the user's own question about that window (the assistant's). Which permissions
     judge the request that was let in is not decided, and until it is nothing goes by it. The request reaches neither a
@@ -3285,14 +3292,17 @@ cannot be undone, or one that acts directly on another program.
     its state and what it
     said, and a closed list of the app's switches and values through that app's own window, each app's list in the
     table of capabilities. A setting's value is read by the setting's name, and the settings of consent and of
-    access are never read (the maintainer's answer of 2026-12-25). Command lines the user typed, folder lists, agreements, the word said before a question
-    and a secret (AX-11.21) are never read. While Read is off, the window is not on the list of windows a program
+    access are never read (the maintainer's answer of 2026-12-25), nor is a switch that shows whether a program is
+    watched: the log of events, the detailed log, the recent lists (the maintainer, 2026-12-30). Command lines the
+    user typed, folder lists, agreements, the word said before a question and a secret (AX-11.21) are never read.
+    While Read is off, the window is not on the list of windows a program
     reads, and a read raises the alert. Read hands the text to the program, which may send it on by its own ways, so
     asking about a window or sending its text to an agent takes no confirmation; that holds because what a protected
     app holds reaches no program (AX-11.25) and a secret is never read. No boxes; all three scopes.
   - **Edit here**, "Programs may edit here" (31 to 34): what the window holds changes, in the window's memory, and the
     user is not moved: his caret, row and focus stay, since a program reads and writes by a place of its own. It covers
-    typing into the window's own fields (but those of AX-11.23), the moves, formatting, Undo and clearing (AX-11.23).
+    typing into the window's own fields (but those of AX-11.23), the moves, formatting and clearing (AX-11.23). A
+    program never runs Undo: what a program changed, the user takes back (the assistant's).
     Its only two ways out of the window are the window's own file and the clipboard; nothing reaches another window, a
     setting or the program under the window. Box **Save without asking**: the Save of the file the window itself holds
     goes without a question. Unticked, each such Save asks every time. A copy, a cut and a paste by a program ask
@@ -3370,9 +3380,9 @@ cannot be undone, or one that acts directly on another program.
   same answers, in this order** (the maintainer, 2027-01-01, in place of the four of 2026-12-31): deny once,
   deny for this session, allow once, allow for this session, and allow for each of the usual times, 5, 15 and 60 minutes.
   This is the one place that says them, and every request points here: a program's, axHelp's asking to be let in, a
-  workflow's. An act that a rule asks each time (AX-11.21, AX-11.27) offers the two denies and allow once alone, and so does
-  a grave alert but where its own rule gives it an allow for the session, and with it the usual times (AX-11.20), as axHelp's
-  asking to be let in has. An AI's run of a workflow keeps its
+  workflow's. An act that a rule asks each time (AX-11.21, AX-11.27) offers the two denies and allow once alone, and
+  so does a grave alert but where its own rule gives it an allow for the session, and with it the usual times
+  (AX-11.20). An AI's run of a workflow keeps its
   yes for the one run unless that database's switch is on. A tool that does what a rule asks each time is asked as that act
   is. A question about an AI's tool in axAI has the conversation in the
   place of the session, and always last. What is
@@ -3434,9 +3444,10 @@ cannot be undone, or one that acts directly on another program.
   attention alerts and make them different in their noise so that habituated actions do not have unintended
   activations in dangerous actions ... only use it for the most dangerous class of potential consequence"). The
   grave class is a closed list, and a new grave act joins it only at the maintainer's word: the four
-  confirmations; the acts a locked workflow is asked at every run (AX-11.27); any change of a permission
-  that a proved axHelp requests of the user, and its request to be let into a window whose Ask is off (AX-11.18); and an act that a box's named exclusion keeps
-  out of the box (AX-11.18). Joined at the maintainer's word on 2026-12-25: the answer that lets every later text of a program
+  confirmations; the acts a locked workflow is asked at every run (AX-11.27); any change of a permission that a proved
+  axHelp requests of the user (its request to be let into a window whose Ask is off is none, and is an ordinary alert:
+  AX-11.18); and an act that a box's named exclusion keeps out of the box (AX-11.18). Joined at the maintainer's word
+  on 2026-12-25: the answer that lets every later text of a program
   through for a session (AX-11.18, Run commands); and, on the night of that day, for 6: a program's change of a
   kept command line (AX-11.21). Joined at the maintainer's word on 2026-12-31: the answer "always" in an AI's question
   about a tool, which gives a lasting yes (canon, axAI), axAI's own beside Claude Code's among them; the question's other
@@ -3528,9 +3539,10 @@ cannot be undone, or one that acts directly on another program.
     axKit Tools' switches; a folder's full permission in axChatCloud; the permission mode of the program under a
     window. One exception, a row of AX-11.17 that works only with its
     proof: a proved axHelp may request a change of the user. It changes no permission itself;
-    every such request is raised as a grave alert (AX-11.20) in the window whose permission changes, which
-    names who asks, and the user answers it, its request to be let into a window whose Ask is off among them: the yes
-    lets axHelp alone in, and Ask stays off (AX-11.18). It reaches neither a protected app nor a window in
+    every such request is raised as a grave alert (AX-11.20) in the window whose permission changes, which names who
+    asks, and the user answers it. Its request to be let into a window whose Ask is off changes no permission and is
+    an ordinary alert: the yes lets axHelp alone in, and Ask stays off (AX-11.18). It reaches neither a protected app
+    nor a window in
     use. A workflow requests none, locked or not (canon rule 4). How a
     proved axHelp's request travels is still to design, and the maintainer reviews it before it is built. The request to
     be let in has its row (AX-11.18); a change of any other permission has none.
@@ -4808,65 +4820,12 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
     (the assistant's reading, the maintainer's to change). The native controls stay, so that a screen reader reads them
     as before.
   - Until it is built, the door stands as `events.md` section 10 says it.
-- AX-7.17 **Events out of axKit, and axKit without a screen reader** (not built, and built after 6, while the bus, the
-  router, the handler, the schema and the sorting of every place are of 6; `docs/axKit/events.md`, sections 14 to 17,
-  where each requirement says whether it is decided, directed or proposed). axKit sends no event to any program today,
-  and none until a route is built, made by the user and turned on by the user. A route sends packets to a program on
-  this computer that the user named, the engine: the router's second client (AX-7.16), and the only one outside axKit.
-  - **Three places, with one job each** (decided by the maintainer on 2026-12-31; `events.md` section 9, point 35).
-    axSettings holds all of the configuration: the rules of which apps, which kinds of event and which fields leave,
-    as rows of the schema's own names, off at first, everything not named staying in. Each window applies the rules to
-    its own events, in its own process, before anything leaves it. axNetwork does the transport alone: it holds the
-    connection to the engine, a WebSocket on this computer, adds no filter, and is the one app that opens it. No other
-    window opens a connection, so that every local app stays local (canon rule 1).
-  - **What stands of the earlier decisions** (`events.md` section 9, points 9, 10, 13, 15 to 17, 19, 20, 22, 25 and 27).
-    The engine listens; axKit connects out to it and opens no listening port. The engine is the sibling of axKit's own
-    handler and takes the raw packets, never what the handler made of them and never what the handler alone may have.
-    The packet's format has a number, a packet says what happened, never what to play or to say, and what is sent is
-    JSON. An app is named in a route's rules by the user's hands, apart from the permissions of AX-11.18. How axKit
-    knows the real engine: a key the user carries to the engine once, proved by both sides; the program Windows
-    reports at the other end, agreed to by the user once; and every message sealed after the proof. Only sorted words
-    are sent: every place that raises an event says what produced it before any route is built. Private, protected and
-    AI-marked fields obey their bounds whatever a rule names. The engine may send back only its hello, and any other
-    message ends the route until the user's hands turn it on again. A route runs no command, answers no question and
-    changes no setting. How long it stays on is its own setting, whose default ends it at sign-out. One command in
-    every window turns every route off, with no key until the maintainer asks for one (AX-11.29).
-  - **A screen reader can be left out whole** (decided, the same day). A route is either a copy beside the screen
-    reader, which is given everything as with no route, or the whole output, speech included.
-  - **A protected app's events never leave** (decided, the same day: "Never, use a voice inside axKit"), to the user's
-    own speech program neither. The protected apps' path of the router reaches axKit's own handler and no route, no
-    rule can name a protected app, and its window hands nothing to axNetwork.
-  - **axKit's own voice** (decided, the same day). It speaks the protected apps where axKit does without a screen
-    reader, and comes in time for every window. One command in the axKit menu of every window turns it on or off for
-    all of axKit at once, and the choice is kept over restarts; it is never set for one window. axKit never looks
-    whether a screen reader runs, and nothing switches by itself, when the engine stops neither. While the voice is on,
-    NVDA is quiet in axKit's windows; that is measured first, with a braille display. The setting that lets the
-    protected apps give their text to no other program is AX-11.25's.
-  - **The assistant's reading**, the maintainer's to change, settled at the route's own sitting (`events.md`, "axKit
-    without a screen reader"). One choice in axSettings says how axKit speaks: a screen reader; the user's speech
-    program, with axKit's voice for the protected apps; or axKit's voice for all; the protected apps speak while the
-    choice is one of the last two, so that they are never read twice. Everything heard must be an event, or it is
-    silent without a screen reader (AX-7.16). The hop through axNetwork is measured before it is built upon, speech and
-    its stop go before everything else, and no key press waits for it. When the engine stops, a sound of its own says
-    so, chosen by the maintainer's ear, and nothing else happens until the user's command. axNetwork keeps, shows and
-    logs no word it hands on, only the kinds and counts, and takes them over the proved channel (AX-11.17). The network
-    switch ends every route, and axKit's voice keeps working. axKit speaks for its own windows alone: Windows and
-    other programs still need a screen reader.
-  - **Proposed**, settled at the same sitting. The bound on words, applied by the router's outside filter from the
-    marks the bus set, whatever a rule names: the word said before a question; a
-    secret or anything read from one; a withheld notice's words; words raised while a notice withheld from
-    programs is open or while the window is on a place of axKit's own folders; the shorter words kept for the
-    recent actions; what Read never gives a program (AX-11.18: command lines the user typed, folder lists,
-    agreements); and anything raised before the route was sending. How the user hears these words when the engine is
-    the whole output is open (EV-16.15). Words that may be an AI's are marked as an AI's
-    in the bus and leave only with the mark (root rule 11). While no route is sending in a window no outside view is made there.
-    Making a route, every change of its rules and turning it on or off are the user's hands' alone, withheld
-    from every outside door, and each change is said in its window and written in that app's log.
-  - AX-7.3's rule that nothing speaks on a plain arrow key is a rule beside a screen reader. axKit's own voice must say
-    what the arrows reach, so that rule gains its exception when the voice is designed.
-  - When the route is built it joins the page of the outside calls (B-17), as axNetwork's, and `PRIVACY.md` says it in the
-    same commit.
-
+- AX-7.17 **Events out of axKit, and axKit without a screen reader** (not built, and built after 6). axKit sends no
+  event to any program today, and none until a route is built, made by the user and turned on by the user. Nothing of
+  a protected app ever leaves. axKit's own voice speaks the protected apps first and in time every window. What is
+  decided and what is proposed of both: `docs/axKit/plan.md`, "A route of events to another program, after 6" and
+  "axKit's own voice, after 6". The bus, the router and the handler are of release 6 (the same page, "The event bus,
+  inside the process"): every new place says what produced its event as it is written, and no old place is sorted.
 ## 5. Architecture
 
 ### 5.1 Projects and references
@@ -4929,84 +4888,32 @@ docs/<app>/             SPEC.md, user-guide.md (embedded by the app's project), 
 
 ### 5.4 The Windows APIs depended on
 
-Every call into Windows outside WinForms is behind one file, listed here with what it is for and what to do when
-Windows retires it (`docs/axKit/longevity.md` 3.6; the list is checked against Windows' deprecation notices once a
-year, section 5 of that page). WinForms itself (the EDIT control, the menus, the status bar, the ListBox, the common
+Every call into Windows outside WinForms is behind one file. What each is for, since which Windows it is there,
+whether it is stable and what stands in for it when Windows retires it: `docs/axKit/longevity.md`, "The Windows
+interfaces axKit calls". WinForms itself (the EDIT control, the menus, the status bar, the ListBox, the common
 dialogs) is .NET's, shipped inside the executable, and every project is marked as Windows code for the analyzer
 (`Directory.Build.props`).
 
-- **ConPTY**, `kernel32` (`src/AxKit.Core/Pty/PtyHost.cs`): `CreatePseudoConsole`, `ClosePseudoConsole`,
-  `CreatePipe`, `CreateProcess` with a thread attribute list, `GetStdHandle`, `SetStdHandle`, `WaitForSingleObject`,
-  `GetExitCodeProcess`, `TerminateProcess`, `CloseHandle`. The console axChatCloud and axTerminal run their programs
-  in. Windows 10 1809 and later: the one API without a fallback, hence the Windows requirement (axChatCloud's FR-13.1
-  names it when it is missing).
-- **`GetACP`**, `kernel32` (`src/AxKit.Core/TextDocument.cs`): the system code page, for a text file that is neither
-  UTF-8 nor UTF-16 (axDown's AD-3.1). Stable; `Encoding.Default` is no replacement, being UTF-8 on .NET.
-- **`StrCmpLogicalW`**, `shlwapi` (`src/AxKit.Core/NaturalOrder.cs`): Explorer's order of names, numbers compared as
-  numbers, for axFile's entries and axMedia's queue. Stable; the fallback is a comparer of our own under the same
-  tests.
-- **The window calls more than one file makes**, `user32` (`SendMessage`, `PostMessage`, `SetForegroundWindow`,
-  `GetForegroundWindow`, `IsWindowVisible`, `GetWindowThreadProcessId`, `GetFocus`, `GetWindowRect` in `src/AxKit.Forms/User32.cs`,
-  declared once and used through `using static`): the bullets below name the file whose call it is.
-  Stable.
-- **The EDIT control's messages**, `user32` (`GetCaretPos` in `src/AxKit.Forms/EditKeys.cs`, `SendMessage` from
-  `User32.cs`, `TranscriptView.cs`'s own `SendLineMessage`): line and caret positions and the scrolling of the views. As
-  old as Windows; WinForms' TextBox is the same control.
-- **`FlashWindowEx`**, `user32` (`src/AxKit.Forms/ConversationForm.Signals.cs`): the taskbar flash when Claude, the
-  shell or a reply of axChatLocal's wants attention while the window is in the background. Stable; without it the sounds remain.
-- **`SetWindowDisplayAffinity`** and **`GetWindowDisplayAffinity`**, `user32` (`src/AxKit.Forms/AxKitForm.cs`, their one file; set by
-  `OnHandleCreated`, read for the automation channel's `state` and Copy diagnostics): axPass's and axClipboard's
-  windows left out of pictures of the screen (AX-11.14), `WDA_EXCLUDEFROMCAPTURE`, which Windows before version 2004
-  takes as `WDA_MONITOR`; `WDA_MONITOR` is asked again only where the first is refused. Stable; where Windows refuses
-  both, the window opens as it is, in the pictures, and says so once.
-- **The window list**, `user32` (`EnumWindows`, `GetWindowText` and `GetWindowTextLength` in
-  `src/AxKit.Forms/BundleWindows.cs`, `ShowWindow` in `src/AxKit.Forms/WindowMenu.cs`; `GetWindow`, `IsIconic`,
-  `GetWindowThreadProcessId`, `IsWindowVisible`, `SetForegroundWindow` and `PostMessage` from `User32.cs`): the Window
-  menu's list of the bundle's windows and the switch to one. Stable.
-- **`WM_COPYDATA`**, `user32` (`SendMessageTimeoutW`, `AllowSetForegroundWindow` in `src/AxKit.Forms/AppMessage.cs`;
-  `GetWindowThreadProcessId` from `User32.cs`): the hand-over from a second start to the open window of axMedia or
-  axRead (AX-7.2). Stable.
-- **`RegisterHotKey`**, `user32` (with `UnregisterHotKey`, `IsWindow`, `GetKeyState`, `PeekMessageW` in
-  `src/AxKit.Forms/HotkeyForm.cs`; `GetForegroundWindow`, `SetForegroundWindow`, `IsWindowVisible`,
-  `GetWindowThreadProcessId`, `SendMessage`, `PostMessage` from `User32.cs`): axOpen's and axClipboard's system-wide key,
-  registered on a message-only window before the window is made, and the foreground given back (AS-1.1, AS-4.1). Stable.
-- **`waveOut`**, `winmm` (`waveOutOpen`, `waveOutPrepareHeader`, `waveOutWrite`, `waveOutReset`,
-  `waveOutUnprepareHeader`, `waveOutClose` in `src/AxKit.Forms/Sounds.cs`): the earcons, each a buffer queued behind
-  the one playing. Legacy, kept by Windows for compatibility (`PlaySound` and .NET's `SoundPlayer` rest on it); the
-  fallback is WASAPI through COM in the same file.
-- **`SHFileOperationW`**, `shell32` (`src/AxFile.Core/FileOperations.cs`): copy, move, rename, delete to the Recycle
-  Bin, with the shell's own progress, conflicts and undo (axFile's AF-4). Superseded by `IFileOperation` (Vista),
-  still shipped; the fallback is `IFileOperation` through COM, in the same file.
-- **The shell's folders and menus**, `shell32`, `shlwapi`, `user32` (`SHGetDesktopFolder`, `SHParseDisplayName`,
-  `SHBindToParent`, `SHGetKnownFolderIDList`, `SHOpenWithDialog`, `ShellExecuteExW`, `StrRetToBufW`, the
-  interfaces `IShellFolder` and `IContextMenu`, and the menu functions `CreatePopupMenu`, `TrackPopupMenuEx`,
-  `GetMenuItemCount`, `GetMenuItemID`, `DestroyMenu` in `src/AxFile/Shell.cs`, `PostMessage` from `User32.cs`): an entry's Windows
-  menu, Open with, Properties, Eject (AF-4.7). Stable: the interfaces Explorer itself is built on.
-- **`shell:AppsFolder`**, `shell32` (`SHCreateItemFromParsingName`, `SHGetKnownFolderPath`, the interfaces
-  `IShellItem` and `IEnumShellItems` in `src/AxOpen/AppsFolder.cs`): the Start menu's programs for axOpen
-  (AS-2.1). The folder's parsing name is not promised by Microsoft; the fallback is the Start menu's shortcut folders
-  (the user's and the common one), which lose the Store apps.
-- **`SetCurrentProcessExplicitAppUserModelID`**, `shell32` (`src/AxKit/Program.cs`): one taskbar group per app
-  (AX-1.6). Stable.
-- **`Shell_NotifyIconW`**, `shell32`, with `OpenInputDesktop`, `GetThreadDesktop`, `GetUserObjectInformationW` and
-  `CloseDesktop`, `user32` (`src/AxKit.Forms/BackgroundNotice.cs`): the words of a hotkey window that is not in front,
-  as the notification area's balloon, which Windows 10 and 11 show as a notification (AX-7.3e); nothing from a desktop
-  that is not the one in front. As old as Windows; the balloon a notification since Windows 10. No package identity
-  needed, which a toast would need; the fallback is the sound alone.
-- **MFPlay**, `mfplay` (`MFPCreateMediaPlayer`, the interfaces `IMFPMediaPlayer`, `IMFPMediaItem` and
-  `IMFPMediaPlayerCallback` in `src/AxMedia.Core/MediaPlayer.cs`): axMedia's playback. Its documentation carries a
-  deprecation notice while it is still shipped, Windows 11 included; the fallback is the Media Session (AM-D5),
-  behind the same seam.
-- **UI Automation notifications** (`AccessibleObject.RaiseAutomationNotification`, WinForms over
-  `UiaRaiseNotificationEvent`, in `src/AxKit.Forms/Announcer.cs`): everything the apps say (AX-7.3). Windows 10
-  1709 and later; NVDA has read them since 2018.
-- **The package identity**, `kernel32` (`GetCurrentPackageFullName`, `GetCurrentApplicationUserModelId`,
-  `GetCommandLineW` in `src/AxKit.Core/PackageIdentity.cs`): whether this process runs from the MSIX package, the
-  Store's copy, which of the package's entries started it, and the console command it was started through, the
-  command line's first word as Windows holds it, which .NET replaces by the program file's path (AX-13.2). Windows 8
-  and later, the command line as old as Windows; stable. Without them every copy would behave as the zip's, which is
-  the fallback.
+### 5.5 Starting another program: what was learned
 
+Each was met in the code, and the next one who starts a program meets it again.
+
+- **A program of the current folder comes first.** The Command Prompt and Windows' own search start a program of the
+  current folder before one of the search path. axKit sets `NoDefaultCurrentDirectoryInExePath` for itself before
+  anything else, and everything it starts inherits it. In the Command Prompt of axTerminal such a program is then
+  typed with `.\` before its name.
+- **A program's output is read on a thread of its own, piece by piece.** .NET's asynchronous read waits for the thread
+  pool, and in a busy process the output is lost at the time limit. A child that outlives the program can hold the
+  pipe open: the waiting read is then ended through `CancelSynchronousIo`.
+- **Putting a started program into a job can fail for two reasons**: it is in another job that allows none inside it,
+  or it has ended already, as a server with a missing library does. The exit code tells them apart; without it a
+  program's own failure is said as a refusal of Windows. .NET's end of a tree of processes took 20 to 66 ms and can
+  miss a child made at that instant; the job does not (measured 2026-12-14).
+- **A program with a missing library makes Windows open a box that a hidden start never shows.** The error mode, which
+  the child inherits, is set around the start: the program then ends with 0xC0000135, which can be said in words. The
+  mode belongs to the whole process, so one start at a time changes it and puts it back.
+- **Closing a program's job ends everything it started**, a browser opened for a sign-in too. Where the program ended
+  by itself, the job is kept open until the program is let go for good.
 ## 6. Design decisions
 
 - **B-1 One executable with a verb per app.** A self-contained .NET executable carries the runtime, about 70 MB; one
@@ -5080,8 +4987,9 @@ dialogs) is .NET's, shipped inside the executable, and every project is marked a
   `docs/axKit/outside-calls.md`, written by `tools/outside-calls.ps1` and never by hand: by what is reached (GitHub,
   Claude Code, Git, the shells, KeePassXC, the installers, Windows, the user's programs, axKit itself, the pipes of
   axKit Tools, the test automation's pipe), each with what it is, where it is (the program file or the endpoint), how axKit
-  reaches it, what it may reach in turn and its documentation, then every call under it with its app, file and line,
-  the function it stands in, the function it calls and what the call does for the user; and the functions themselves,
+  reaches it, what it may reach in turn and its documentation, then every call under it with its app and its file (no
+  line number, since an edit above a call made the page stale), the function it stands in, the function it calls and
+  what the call does for the user; and the functions themselves,
   where each is defined and used, and what is watched for and not used. The script finds the calls by the functions
   that reach outside (.NET's HttpClient, Process.Start, the bundle's ProcessRun and PtyHost, Windows' CreateProcess,
   ShellExecuteEx, IContextMenu.InvokeCommand, SHOpenWithDialog and StartService, the named pipes, the MCP server's

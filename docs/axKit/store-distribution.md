@@ -123,6 +123,24 @@ eight; `InstallScriptTests` runs `tools/make-manifest.ps1`).
   for the task under the package's family name in the user's registry (AX-13.4c, `StartupTaskState`), the task's id
   being the app's project name as the manifest gives it.
 
+What the start at sign-in needs in release 6, from SPEC AX-13.4 to 13.4c (each a fact of today's Store copy):
+
+- Windows runs a package's startup tasks at a sign-in, and only after an app of the package was started once. So the
+  first start of any app of the Store's copy starts the background process itself, hidden, once an install. A marker file
+  in the package's private folder says it was done and goes with an uninstall.
+- After that first start Windows' Startup apps page alone decides: what the user turned off there axKit never starts. None
+  of it happens in a test run.
+- What runs in the background without an entry of the package has no startup task and no line on Windows' page. axKit
+  starts it itself, hidden, at the first start after the install, at the first start after an update (the marker holds the
+  version it was written for) and whenever a startup task starts its app hidden. Its own setting then turns it off.
+- The Store ends the package's processes to update it, and startup tasks run only at a sign-in. The background process
+  therefore registers with Windows to be started again after an update alone (`RegisterApplicationRestart`, with the
+  hidden start; not after a crash, a hang or a restart), in the Store's copy only and never in a test run. Windows starts
+  again only what was running, and only a process that had registered before the update. So the first app opened after an
+  update, told by the marker's version, also starts it, hidden, where Windows holds its startup task as on.
+- Each road that brings it back after an update writes one line in the log, and a road not taken says why. None of these
+  lines names a path.
+
 ### 3.4 Virtualization, accepted
 
 A packaged desktop app's new files and folders under AppData Local and Roaming are redirected to a private folder of

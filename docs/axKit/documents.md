@@ -34,6 +34,26 @@ How they are read:
 - A new answer goes into its walk file in the same turn, then into the table and the page. What it drops is told to the
   maintainer.
 
+## The folders, and how a page is written
+
+- **Five folders**: spec, src, tests, tools and docs, and a closed list of root files with map.json. References go one
+  way: from the tooling to the application to the specification. A new place needs the maintainer's yes (D-518).
+- The assistant writes its text files as Markdown; a plain text file only for a compelling reason (D-554).
+- A page a script writes is printed when asked for and not stored, except one whose reader cannot run the script.
+- The tasks of a how-to page have titles verb first, in the user's words and in one voice; the steps are written as a
+  person follows them (D-572).
+- A guide says only what the list of commands cannot: what a key does in its place, the order of a task, the words to
+  expect, the keys that no command carries. Its key names come from the key tables.
+- **The register** (`spec/decisions.json`) is the canonical record of what was decided, and everyone refers to it. It is
+  public, holds none of the maintainer's quoted words, and has no page of questions beside it. The latest explicit word
+  wins, and nothing decided is asked again (D-523, D-1018). At each stable point a reader goes through the areas that
+  changed for duplicates and for rows that contradict an older one. A row carries one to five tags; a test holds the tags
+  of apps, windows and pieces to the contract tables (D-1020).
+- Of the measure, only the hierarchy of tasks is public (D-832).
+- **The public site**, docs/why, is switched on at the maintainer's word. Its page Rationale says why axKit was built in
+  plain numbered facts, with no rhetoric and no names. The limit it names is one voice, never hearing (D-835). Its two
+  pages on the coordinator and its agents, agents.md and humanos.md, stand as published (D-834).
+
 ## Specifications
 
 - `SPEC.md`: the bundle. Launch, install, update, release, settings, logs and paths (AX-5), the shared pieces, the
