@@ -438,6 +438,10 @@ public sealed partial class DecisionsScriptTests
         var fifth = Fifth.Replace("\"candidate\"", "\"approved\"", StringComparison.Ordinal).Replace("\"implied\"", "\"said\"", StringComparison.Ordinal).Replace("2026-05-01", "2026-08-01", StringComparison.Ordinal);
         Assert.Equal(Register(7, First, Second, Third, Fourth, fifth, Row(6, "tea", "Tea?", "No.", whose: "assistant", date: "2026-08-01")), Text(repository));
         Run(repository, 0, "-Check");
+
+        // Confirmed and then replaced before the commit: it keeps the day it was said on.
+        Run(repository, 0, Adding("tea-now", "Tea after noon?", "Yes.", "-Replaces", "D-6", "-Beside", "D-3", "-BesideWhy", "A lamp is no tea."));
+        Run(repository, 0, "-Check");
     }
 
     [Fact]

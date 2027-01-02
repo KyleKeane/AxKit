@@ -615,7 +615,9 @@ function Get-CommitFaults {
                 # A candidate the maintainer confirmed is approved in place, said on a day.
                 $approvedNow = $was.state -ceq 'candidate' -and $now.state -ceq 'approved'
                 $confirmed = $approvedNow -and $now.basis -ceq 'said' -and "$($now.date)"
-                if ($confirmed) { $changed = @($changed | Where-Object { 'basis', 'date' -cnotcontains $_ }) }
+                # One confirmed and then replaced before the commit keeps the day it was said on.
+                $thenReplaced = $was.state -ceq 'candidate' -and $now.state -ceq 'replaced' -and $now.basis -ceq 'said' -and "$($now.date)"
+                if ($confirmed -or $thenReplaced) { $changed = @($changed | Where-Object { 'basis', 'date' -cnotcontains $_ }) }
                 if ($changed.Count -gt 0) { "$wasId has another $($changed -join ', ') than at $($at): put the words back; a mend is a new row that replaces it (-Add -Replaces $wasId)." }
                 if ($was.state -ceq 'approved' -and $now.state -ceq 'candidate') { "$wasId was approved at $at and is a candidate: an approved row is replaced or stays." }
                 if ($approvedNow -and -not $confirmed) { "$wasId was a candidate at $at and is approved without the maintainer's word: -Confirm $wasId says it, with its day." }
