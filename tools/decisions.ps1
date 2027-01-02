@@ -13,13 +13,17 @@ The search: .\tools\decisions.ps1 <words>. Words are compared by their stems (de
 group of tools\decision-words.json are one word; a word with a sign in it (Ctrl+L) is looked for as it is written. First
 the rows that hold every word: the approved, the newest first, then the candidates, under "Not decided, ask or choose:".
 Then, under "Near:", at most ten that hold a good part of the words, the rarer the words the higher. A replaced row
-leads to the one that stands. A row with a link prints the place's own words, read from the file at that moment.
+leads to the one that stands. A row with a link prints the place's own words, read from the file at that moment. Before
+them stand at most two signposts that fit the words, "Look in: KeyTable. ...", and a line for each word of the search that
+is no longer used, from the table of words (src\AxKit.Core\Contracts\WordTable.cs): "Helper is now utility: ...". Such a
+word finds the rows with the present one too, and a present one those with the word it took the place of.
 
   -Area <words>, -State <approved|candidate|replaced>, -Tag <tag>[,<tag>]    narrow it, with words or alone
   -Tags                     the closed list of tags, each with the count of its rows
   -Id D-n                   one row whole, with its related rows
   -Unheld [-Weight high]    the approved rows no place holds yet, by home
   -Count                    the counts by state and by home
+  -Signposts                every signpost: a question, and the table or page that answers it
   -Old <words>              the old code and documents in git, 30 lines at most: text, not a decision
 
 Adding and changing, by the coordinator in the main checkout alone: in a linked worktree these refuse, and a builder
@@ -40,10 +44,13 @@ check refuses is not written:
   -Confirm D-n[,D-n] [-Date <yyyy-mm-dd>]    the maintainer confirmed these candidates as they stand, all or none: they
                                   are approved, said on that day (today without it), and keep who proposed them
   -Begin <file>                   the first copy of the register, checked and put in place while none is there
+  -SignpostsFile <file.json>      the whole list of signposts put in place, all or nothing: a list of { "question",
+                                  "also" (other ways of asking it), "tags", "to" }
 
 A place is KeyTable:Undo (a table of the contracts and the id of a row), rules.json:one-window (a JSON table and an id)
 or pieces.md#The dialog (a page and its heading), the last two under docs\axKit. A home is rule, security-rule, risk,
-procedure, plan, measurement, all-apps, none, or app:, contract: or piece: with a name. What the maintainer decided is
+procedure, plan, measurement, all-apps, none, or app:, contract: or piece: with a name. A signpost alone leads to a whole
+table (KeyTable) or file (pieces.md, spec/decisions.json), a script's with its option. What the maintainer decided is
 approved and needs its date; the rest is a candidate, and a candidate replaces no approved row.
 
 -Add prints the rows most like the new one (three at most, each at least a quarter alike), writes nothing and ends with
@@ -53,7 +60,10 @@ approved and needs its date; the rest is a candidate, and a candidate replaces n
 links, with the row and what to do, and for anything private (never printed). And no row changes in silence: against the
 committed file, at HEAD and at the commit HEAD shares with origin/main, no row is gone, no id used again, and of a row
 only state, replacedBy, held, where, home, weight, related, beside, tags and link differ, the answer only where a link
-came or its place went, and basis and date only where a candidate was confirmed. Exit code 1 on a fault, 2 when the call is wrong or near rows are not answered for.
+came or its place went, and basis and date only where a candidate was confirmed. A word of WordTable has a place and tags
+that are there, and it and its decision name each other; no pair of it stands in decision-words.json too. Once the
+signposts are there they stay, each leads to what exists, and every contract table and every file of spec has one. Exit
+code 1 on a fault, 2 when the call is wrong or near rows are not answered for.
 
 -File is another register (the tests' own), -OldCommit and -OldChatCommit the commits -Old reads. The script stays ASCII.
 
@@ -78,6 +88,7 @@ param(
     [switch]$Unheld,
     [string]$Weight = '',
     [switch]$Count,
+    [switch]$Signposts,
     [switch]$Old,
     [switch]$Check,
     [switch]$Add,
@@ -101,6 +112,7 @@ param(
     [string]$Unlink = '',
     [string[]]$Confirm = @(),
     [string]$Begin = '',
+    [string]$SignpostsFile = '',
     [string]$Held = '',
     [string]$Where = '',
     [string]$File = '',
@@ -157,6 +169,9 @@ $mostLike = 3
 $leastLike = 0.25
 $tagCounts = 1.25
 $mostTags = 5
+# The signposts of a search: at most so many, each with a way of asking at least this much alike, by the words' weight.
+$mostSignposts = 2
+$leastFit = 0.5
 
 # An e-mail address, a path into a Windows account, a token or a private key (PrivacyTests holds the same of every file).
 $private = New-Object System.Text.RegularExpressions.Regex(('[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' +
@@ -405,12 +420,189 @@ function Get-WordCounts([string]$About, [string]$Answered, [string]$Rest) {
 }
 function Get-RowCounts($Row) { return Get-WordCounts "$($Row.topic) $($Row.question)" (Get-AnswerText $Row) "$($Row.area) $($Row.why)" }
 
+# ---- the table of words ----
+# The rows of WordTable, read as text: the word, its meaning, the words not used for it (without a sense, for nothing at
+# all), its tags, its place and its decision. None where the table is not there.
+$wordRows = New-Object System.Collections.Generic.List[object]
+$wordsUnread = New-Object System.Collections.Generic.List[string]
+function Read-WordTable {
+    $of = Read-PlaceFile $placeKinds[0] 'WordTable'
+    if ($null -eq $of) { return }
+    foreach ($wordId in $of.Keys) {
+        $found = [regex]::Match($of[$wordId], '^new\(WordId\.\w+, "([^"]+)", "([^"]+)", \[(.*?)\], \[([^\]]*)\], "([^"]*)"(?:, "([^"]*)")?\)$')
+        if (-not $found.Success) { $wordsUnread.Add($wordId); continue }
+        $not = @(foreach ($one in [regex]::Matches($found.Groups[3].Value, '(?:Never|InOneSense)\("([^"]+)"(?:, "([^"]+)")?\)')) { [pscustomobject]@{ Said = $one.Groups[1].Value; Sense = $one.Groups[2].Value } })
+        $wordRows.Add([pscustomobject]@{ Id = $wordId; Word = $found.Groups[1].Value; Means = $found.Groups[2].Value; Not = $not
+            Tags = @([regex]::Matches($found.Groups[4].Value, '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value }); Place = $found.Groups[5].Value; Decision = $found.Groups[6].Value })
+    }
+}
+
+# Where a word or phrase begins among these words, or -1. One with a capital is a name and is met only as it is written.
+function Find-Phrase([string[]]$In, [string]$Phrase) {
+    $parts = $Phrase.Split(' ')
+    for ($at = 0; $at -le $In.Count - $parts.Count; $at++) {
+        $same = 0
+        foreach ($part in $parts) {
+            $there = $In[$at + $same]
+            if ($Phrase -cmatch '[A-Z]') { if ($there -cne $part) { break } }
+            elseif ((Get-Stem $there.ToLowerInvariant()) -cne (Get-Stem $part)) { break }
+            $same++
+        }
+        if ($same -eq $parts.Count) { return $at }
+    }
+    return -1
+}
+
+# The words of a search that the table has something to say of: Lines, a line for each old one and what it is now; Alike,
+# by the word, every way the register may say the thing; and Rest, the words of the search that are in none of these.
+function Get-WordLeads([string[]]$Asked) {
+    $met = @(foreach ($row in $wordRows) {
+        foreach ($old in $row.Not) { $at = Find-Phrase $Asked $old.Said; if ($at -ge 0) { [pscustomobject]@{ Row = $row; Said = $old.Said; Sense = $old.Sense; At = $at; End = $at + $old.Said.Split(' ').Count } } }
+        $at = Find-Phrase $Asked $row.Word
+        if ($at -ge 0) { [pscustomobject]@{ Row = $row; Said = $row.Word; Sense = $null; At = $at; End = $at + $row.Word.Split(' ').Count } }
+    })
+    # A word inside a longer one that is met says nothing by itself: the palette of a command palette.
+    $met = @(foreach ($one in $met) { if (@($met | Where-Object { $_.At -le $one.At -and $_.End -ge $one.End -and ($_.End - $_.At) -gt ($one.End - $one.At) }).Count -eq 0) { $one } })
+    $alike = @{}
+    $gone = @{}
+    $said = @(foreach ($one in $met) {
+        $isWord = @($wordRows | Where-Object { $_.Word -ceq $one.Said }).Count -gt 0
+        if ($one.Said -cne $one.Row.Word) { "$($one.Said.Substring(0, 1).ToUpperInvariant())$($one.Said.Substring(1))$(if ($isWord) { ", for $($one.Sense)," }) is now $($one.Row.Word): $($one.Row.Means)." }
+        # A word that is right in another sense finds itself alone: which sense was meant nobody here can tell.
+        $ways = @(if ($one.Said -ceq $one.Row.Word) { $one.Row.Not | Where-Object { -not $_.Sense } | ForEach-Object { $_.Said } } elseif (-not $isWord) { $one.Row.Word })
+        if ($ways.Count -eq 0) { continue }
+        $alike[$one.Said] = @(@($alike[$one.Said]) + $one.Said + $ways | Where-Object { $_ } | Select-Object -Unique)
+        for ($at = $one.At; $at -lt $one.End; $at++) { $gone[$at] = $true }
+    })
+    return [pscustomobject]@{ Lines = $said; Alike = $alike; Rest = @(for ($at = 0; $at -lt $Asked.Count; $at++) { if (-not $gone[$at]) { $Asked[$at] } }) }
+}
+
+# What is wrong in the table of words: a place or a tag that is not there, a decision that does not lead back, or a pair
+# that the words of the search have as well.
+function Get-WordFaults {
+    foreach ($wordId in $wordsUnread) { "WordTable:$wordId does not read: write its row in the form of the others, the word, its meaning, two lists, the place and the decision." }
+    $decisionOf = @{}
+    foreach ($row in $wordRows) {
+        $name = "WordTable:$($row.Id)"
+        $decisionOf[$name] = $row.Decision
+        if ($null -eq (Get-Place $row.Place)) { "$name has the place '$($row.Place)', $($deadLink): name the place that defines it now." }
+        if ($row.Tags.Count -eq 0) { "$name has no tag: give it at least one of the list at the top of the register." }
+        foreach ($one in $row.Tags) { if (-not $tagWords.ContainsKey($one)) { "$name has the tag '$one', which the list at the top of the register does not have: -Tags prints the list." } }
+        if ($row.Decision) {
+            $decided = if ($byId.ContainsKey($row.Decision)) { $byId[$row.Decision] } else { $null }
+            if ($null -eq $decided) { "$name names $($row.Decision), and no row has that id: correct it." }
+            elseif ($decided.state -ceq 'replaced') { "$name names $($row.Decision), which was replaced: name $((Get-Standing $decided).id)." }
+            elseif (@(Get-Links $decided) -cnotcontains $name) { "$name names $($row.Decision), whose link does not lead back: link it (-Link $($row.Decision) -To $name), or name the right one." }
+        }
+        foreach ($old in $row.Not) {
+            # A name on the screen is not the plain word: Edit and Change beside edit and change.
+            if ($old.Said -cmatch '[A-Z]') { continue }
+            $group = $groupOf[(Get-Stem $old.Said.ToLowerInvariant())]
+            if ($group -and $group -ceq $groupOf[(Get-Stem $row.Word.ToLowerInvariant())]) { "tools/decision-words.json has '$($old.Said)' and '$($row.Word)' in one group, and $name has the pair: take '$($old.Said)' out of the group." }
+        }
+    }
+    foreach ($row in $rows) {
+        if ($row.state -ceq 'replaced') { continue }
+        foreach ($one in (Get-Links $row)) { if ($decisionOf[$one] -and $decisionOf[$one] -cne $row.id) { "$($row.id) leads to $one, which names $($decisionOf[$one]): one decision fixes a word; replace the other, or link this one elsewhere." } }
+    }
+}
+
+# ---- the signposts ----
+$signpostMembers = 'question', 'also', 'tags', 'to'
+function Get-Signs { return @($register.signposts | Where-Object { $null -ne $_ }) }
+
+# The file or folder a signpost leads to, whole; '' where nothing is there. A script's may end in its option.
+function Get-WholePlace([string]$Given) {
+    if ($Given -cmatch '^[A-Z][A-Za-z]+$') { $Given = "$($placeKinds[0].Folder)/$Given$($placeKinds[0].Ending)" }
+    $Given = [regex]::Replace($Given, '(?<=\.ps1) -[A-Z][A-Za-z]*$', '')
+    if ($Given -cnotmatch '^[A-Za-z0-9.][A-Za-z0-9/.-]*$' -or $Given.Contains('..')) { return '' }
+    foreach ($at in "$($placeKinds[1].Folder)/$Given", $Given) { if (Test-Path -LiteralPath (Join-Path $placeRoot $at)) { return $at } }
+    return ''
+}
+
+function Get-SignpostFaults {
+    $signs = @(Get-Signs)
+    if ($signs.Count -eq 0) { return }
+    $ledTo = @{}
+    $asked = @{}
+    $number = 0
+    foreach ($sign in $signs) {
+        $number++
+        $name = "Signpost $number, to '$($sign.to)',"
+        if (($sign.PSObject.Properties.Name -join ' ') -cne ($signpostMembers -join ' ')) { "$name has the members $($sign.PSObject.Properties.Name -join ', '): they are $($signpostMembers -join ', '), in this order."; continue }
+        if (-not "$($sign.question)".Trim()) { "$name asks nothing: write its question." }
+        elseif ($asked["$($sign.question)"]) { "$name asks what another asks: one of them goes." }
+        $asked["$($sign.question)"] = $true
+        if ($sign.also -isnot [Array] -or $sign.tags -isnot [Array]) { "$name has an 'also' or 'tags' that is no list: write [] or a list." }
+        if (@($sign.tags).Count -eq 0) { "$name has no tag: give it at least one of the list at the top." }
+        foreach ($one in $sign.tags) { if (-not $tagWords.ContainsKey("$one")) { "$name has the tag '$one', which the list at the top does not have: -Tags prints the list." } }
+        $at = Get-WholePlace "$($sign.to)"
+        if ($at) { $ledTo[$at] = $true } else { "$name leads to nothing that is there: name a table, a page or a file." }
+    }
+    # A contract table is a class of the contracts with a list of rows; a file of the specification may have its folder's.
+    foreach ($table in @(Get-ChildItem -LiteralPath (Join-Path $placeRoot $placeKinds[0].Folder) -Filter '*.cs' -ErrorAction SilentlyContinue)) {
+        $at = "$($placeKinds[0].Folder)/$($table.Name)"
+        if (-not $ledTo[$at] -and [IO.File]::ReadAllText($table.FullName) -cmatch 'public static (readonly )?IReadOnlyList<\w+> \w+( \{ get; \})? =[^>]') { "No signpost leads to $($table.BaseName): a contract table has one (-SignpostsFile)." }
+    }
+    $specFolder = Join-Path $placeRoot 'spec'
+    foreach ($file in @(Get-ChildItem -LiteralPath $specFolder -Recurse -File -ErrorAction SilentlyContinue)) {
+        $at = 'spec' + $file.FullName.Substring($specFolder.Length).Replace('\', '/')
+        $above = $at
+        while ($above -and -not $ledTo[$above]) { $above = if ($above.Contains('/')) { $above.Substring(0, $above.LastIndexOf('/')) } else { '' } }
+        if (-not $above) { "No signpost leads to ${at}: a file of the specification has one (-SignpostsFile)." }
+    }
+}
+
+# The signposts that fit a search, the best first: the way of asking most like it, by the weight of the words both have
+# over that of the words each has. A word weighs the more, the fewer signposts have it. Without words, those of the tags.
+function Get-FittingSigns([string[]]$Asked, [string[]]$OfTags) {
+    $signs = @(Get-Signs)
+    $mine = @((Get-WordCounts ($Asked -join ' ') '' '').Keys)
+    $ways = @{}
+    $signsWith = @{}
+    for ($index = 0; $index -lt $signs.Count; $index++) {
+        $ways[$index] = @(foreach ($way in @($signs[$index].question) + @($signs[$index].also)) { , @((Get-WordCounts "$way" '' '').Keys) })
+        foreach ($word in @($ways[$index] | ForEach-Object { $_ } | Select-Object -Unique)) { $signsWith[$word] = 1 + $signsWith[$word] }
+    }
+    $weigh = { param($Some) $sum = 0.0; foreach ($word in $Some) { $sum += [Math]::Pow([Math]::Log(($signs.Count + 1) / [Math]::Max(1, [int]$signsWith[$word])), 2) }; $sum }
+    $myLength = & $weigh $mine
+    $scored = @(for ($index = 0; $index -lt $signs.Count; $index++) {
+        if (@($OfTags | Where-Object { $signs[$index].tags -cnotcontains $_ }).Count -gt 0) { continue }
+        $best = if ($Asked.Count -eq 0) { 1.0 } else { 0.0 }
+        foreach ($way in $ways[$index]) {
+            $shared = @($way | Where-Object { $mine -ccontains $_ })
+            if ($shared.Count -eq 0) { continue }
+            # Half by how alike the two are, half by how much of the way of asking the search has: a longer search fits too.
+            $both = & $weigh $shared
+            $length = & $weigh $way
+            $best = [Math]::Max($best, ($both / [Math]::Sqrt($myLength * $length) + $both / $length) / 2)
+        }
+        if ($best -ge $leastFit) { [pscustomobject]@{ Sign = $signs[$index]; Key = '{0:0.000000} {1:D4}' -f $best, (9999 - $index) } }
+    })
+    $sorted = @(Sort-Ordinal $scored { $_.Key })
+    [Array]::Reverse($sorted)
+    return @($sorted | Select-Object -First $mostSignposts | ForEach-Object { $_.Sign })
+}
+
+function Write-Sign($Sign) { Write-Output "Look in: $($Sign.to). $($Sign.question)" }
+
+# ---- the rows by their words ----
 # Every row with its counted words, and how many rows hold each word where it counts.
 $rowWords = @{}
 $rowsWith = @{}
+# Of a search: what may be said in more ways than one, each way as its stems.
+$alikeStems = @{}
 function Read-RowWords {
     foreach ($row in $rows) {
         $counts = Get-RowCounts $row
+        # What may be said in more ways than one is there where one of its ways is, whole.
+        foreach ($said in $alikeStems.Keys) {
+            foreach ($way in $alikeStems[$said]) {
+                $least = 3
+                foreach ($word in $way) { $least = if ($null -eq $counts[$word]) { -1 } else { [Math]::Min($least, $counts[$word]) }; if ($least -lt 0) { break } }
+                if ($least -ge 0 -and ($null -eq $counts[$said] -or $counts[$said] -lt $least)) { $counts[$said] = $least }
+            }
+        }
         $rowWords[$row.id] = $counts
         foreach ($word in $counts.Keys) { if ($counts[$word]) { $rowsWith[$word] = 1 + $rowsWith[$word] } }
     }
@@ -599,6 +791,7 @@ function Get-CommitFaults {
             $wasNext = [regex]::Match($committed.Text, '"next"\s*:\s*([0-9]+)')
             $firstFree = if ($wasNext.Success) { [int]$wasNext.Groups[1].Value } else { 0 }
             if ([long]"0$($register.next)" -lt $firstFree) { "$registerName has the next $($register.next), and it was $firstFree at $($at): it never goes back." }
+            if (@(Get-Signs).Count -eq 0 -and $committed.Text -match '"signposts"\s*:\s*\[\s*\{') { "$registerName has no signposts, and it had them at $($at): put the list back (-SignpostsFile)." }
             foreach ($wasId in $wasLines.Keys) {
                 if (-not $nowLines.ContainsKey($wasId)) { "$wasId is gone, and it was there at $($at): put its line back; a row is replaced, never deleted."; continue }
                 if ($nowLines[$wasId] -ceq $wasLines[$wasId]) { continue }
@@ -639,7 +832,8 @@ foreach ($row in $rows) { switch -CaseSensitive ("$($row.state)") { 'approved' {
 $countLine = "$($rows.Count) decisions: $approvedCount approved, $candidateCount candidates, $replacedCount replaced."
 
 if ($Check) {
-    $faults = @(Get-FileFaults) + @(Get-CommitFaults)
+    Read-WordTable
+    $faults = @(Get-FileFaults) + @(Get-WordFaults) + @(Get-SignpostFaults) + @(Get-CommitFaults)
     if ($faults.Count -gt 0) {
         $faults | ForEach-Object { Write-Host "decisions: $_" }
         Write-Host "decisions: $($faults.Count) fault(s) in $registerName."
@@ -648,6 +842,14 @@ if ($Check) {
     Write-Host "The register of decisions holds. $countLine"
     $waiting = @($rows | Where-Object { $_.state -ceq 'approved' -and $_.held -ceq 'yes' -and $_.home.StartsWith('contract:') -and @(Get-Links $_).Count -eq 0 }).Count
     if ($waiting -gt 0) { Write-Host "$waiting rows wait for their link." }
+    $undecided = @($wordRows | Where-Object { -not $_.Decision })
+    if ($undecided.Count -gt 0) {
+        $linked = @{}
+        foreach ($row in $rows) { if ($row.state -cne 'replaced') { foreach ($one in (Get-Links $row)) { $linked[$one] = $row.id } } }
+        $written = @($undecided | Where-Object { $linked["WordTable:$($_.Id)"] } | ForEach-Object { "$($_.Id) $($linked["WordTable:$($_.Id)"])" })
+        Write-Host "$($undecided.Count) words of WordTable name no decision yet$(if ($written.Count -gt 0) { '; written for: ' + ($written -join ', ') })."
+    }
+    if (@(Get-Signs).Count -eq 0) { Write-Host 'The signposts are not there yet: -SignpostsFile <file.json> puts them in place.' }
     exit 0
 }
 
@@ -752,6 +954,13 @@ function Set-RowLines([string[]]$RowIds) {
     }
 }
 
+# The list in a JSON file that was given.
+function Read-GivenList([string]$Path) {
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { Stop-Usage "there is no file $Path." }
+    try { return @(([IO.File]::ReadAllText((Resolve-Path -LiteralPath $Path).ProviderPath, [Text.Encoding]::UTF8) | ConvertFrom-Json) | ForEach-Object { $_ }) }
+    catch { Stop-Refused "$Path does not parse as JSON." }
+}
+
 function Save-Register { [IO.File]::WriteAllText($registerPath, ($lines -join $eol), (New-Object Text.UTF8Encoding($false))) }
 
 # Rows changed in place are written when the check finds nothing in them; the dead link of another row waits for a call
@@ -796,17 +1005,40 @@ function Get-Ids($Given) { return @($Given | ForEach-Object { "$_" -split ',' } 
 # The tags of one text with commas, or of a list.
 function Get-TagsGiven($Given) { return @($Given | ForEach-Object { "$_" -split ',' } | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ } | Select-Object -Unique) }
 
-if (($Add -or $Held -or $Retag -or $Link -or $LinksFile -or $Unlink -or $Confirm -or $Begin) -and @($Words | Where-Object { $_ }).Count -gt 0) { Stop-Usage "these words belong to no option: $($Words -join ' '). Put each text in quotes." }
+if (($Add -or $Held -or $Retag -or $Link -or $LinksFile -or $Unlink -or $Confirm -or $Begin -or $SignpostsFile) -and @($Words | Where-Object { $_ }).Count -gt 0) { Stop-Usage "these words belong to no option: $($Words -join ' '). Put each text in quotes." }
 if (($Replaces -or $Beside -or $BesideWhy -or $EntryFile) -and -not $Add) { Stop-Usage '-Replaces, -Beside, -BesideWhy and -EntryFile go with -Add.' }
 if ($To -and (-not $Link -or $Add)) { Stop-Usage '-To goes with -Link D-n; with -Add give the places to -Link.' }
 if ($Begin) {
     Stop-InWorktree
-    $wrong = @(Get-FileFaults)
+    $wrong = @(Get-FileFaults) + @(Get-SignpostFaults)
     if ($wrong.Count -gt 0) { Stop-Refused $wrong }
     [void](New-Item -ItemType Directory -Force -Path $registerFolder)
     # A copy that overwrites nothing, should the register have come in the meantime.
     [IO.File]::Copy($readPath, $registerPath, $false)
     Write-Host "decisions: $registerName is in place. $countLine"
+    exit 0
+}
+if ($SignpostsFile) {
+    Stop-InWorktree
+    $signs = @(Read-GivenList $SignpostsFile)
+    if ($signs.Count -eq 0) { Stop-Refused "$SignpostsFile holds no signpost." }
+    $newLines = @('  "signposts": [') + @(for ($index = 0; $index -lt $signs.Count; $index++) {
+        $parts = @(foreach ($member in $signs[$index].PSObject.Properties) {
+            "$(ConvertTo-Quoted $member.Name): $(if ($member.Value -is [Array]) { '[' + (@($member.Value | ForEach-Object { ConvertTo-Quoted "$_" }) -join ', ') + ']' } else { ConvertTo-Quoted "$($member.Value)" })"
+        })
+        '    {' + ($parts -join ', ') + '}' + $(if ($index -lt $signs.Count - 1) { ',' })
+    }) + '  ],'
+    # In place of the list that is there, or before the decisions.
+    $from = -1
+    for ($index = 0; $lines[$index] -notmatch '^\s*"decisions"\s*:'; $index++) { if ($lines[$index] -match '^\s*"signposts"\s*:') { $from = $index } }
+    if ($from -ge 0) { $lines.RemoveRange($from, $index - $from); $index = $from }
+    $lines.InsertRange($index, [string[]]$newLines)
+    $text = $lines -join $eol
+    $register = $text | ConvertFrom-Json
+    $wrong = @(Get-FileFaults | Where-Object { -not $_.Contains($deadLink) }) + @(Get-SignpostFaults)
+    if ($wrong.Count -gt 0) { Stop-Refused $wrong }
+    Save-Register
+    Write-Host "decisions: $($signs.Count) signposts are in place."
     exit 0
 }
 if ($Add -or $Held -or $Retag -or $Link -or $LinksFile -or $Unlink -or $Confirm) {
@@ -899,9 +1131,7 @@ if ($Add) {
     $given = @()
     if ($EntryFile) {
         if ("$Topic$Area$Question$Answer$Link$Why$Whose$Basis$Date$HomeKind$Weight$Where$Tag$Replaces$Beside$BesideWhy") { Stop-Usage 'give the decision by -EntryFile or by the options, not by both.' }
-        if (-not (Test-Path -LiteralPath $EntryFile -PathType Leaf)) { Stop-Usage "there is no file $EntryFile." }
-        try { $given = @(([IO.File]::ReadAllText((Resolve-Path -LiteralPath $EntryFile).ProviderPath, [Text.Encoding]::UTF8) | ConvertFrom-Json) | ForEach-Object { $_ }) }
-        catch { Stop-Refused "$EntryFile does not parse as JSON." }
+        $given = @(Read-GivenList $EntryFile)
         if ($given.Count -eq 0) { Stop-Refused "$EntryFile holds no decision." }
     } else {
         if ((@(Get-Ids $Beside).Count -gt 0) -ne [bool]$BesideWhy.Trim()) { Stop-Usage '-Beside D-n and -BesideWhy <why both hold> go together.' }
@@ -1004,6 +1234,12 @@ if ($Tags) {
     exit 0
 }
 
+if ($Signposts) {
+    if (@(Get-Signs).Count -eq 0) { Write-Output 'No signposts are there yet.' }
+    foreach ($sign in @(Get-Signs)) { Write-Sign $sign }
+    exit 0
+}
+
 if ($Count) {
     Write-Output $countLine
     Write-Output 'By home:'
@@ -1085,7 +1321,7 @@ if ($Old) {
 if ($State -and $known['state'] -cnotcontains $State) { Stop-Usage "a state is $($known['state'] -join ', ')." }
 $askedTags = @(Get-TagsGiven $Tag)
 foreach ($one in $askedTags) { if (-not $tagWords.ContainsKey($one)) { Stop-Usage "there is no tag ${one}: -Tags prints the list." } }
-if ($each.Count -eq 0 -and $askedTags.Count -eq 0 -and -not $Area -and -not $State) { Stop-Usage 'say the words to search for, or -Tag, -Tags, -Area, -State, -Id, -Unheld, -Count, -Old, -Add, -Held, -Retag, -Link, -LinksFile, -Unlink, -Confirm, -Begin or -Check; the header says each.' }
+if ($each.Count -eq 0 -and $askedTags.Count -eq 0 -and -not $Area -and -not $State) { Stop-Usage 'say the words to search for, or -Tag, -Tags, -Area, -State, -Id, -Unheld, -Count, -Signposts, -Old, -Add, -Held, -Retag, -Link, -LinksFile, -Unlink, -Confirm, -Begin, -SignpostsFile or -Check; the header says each.' }
 
 # A row as it is shown: the one that stands for it, unless the replaced ones themselves are asked for.
 function Get-Shown($Row) { if ($State -ceq 'replaced') { return $Row } else { return Get-Standing $Row } }
@@ -1097,12 +1333,19 @@ function Test-Wanted($Row) {
 
 # The words asked for: those compared by stem, and those with a sign in them, looked for as they are written.
 $asWritten = @($each | Where-Object { $_ -match '[^A-Za-z0-9.,;:?!''"()]' })
-$compared = @((Get-WordCounts (@($each | Where-Object { $asWritten -cnotcontains $_ }) -join ' ') '' '').Keys)
+$plain = @((@($each | Where-Object { $asWritten -cnotcontains $_ }) -join ' ') -split '[^A-Za-z0-9]+' | Where-Object { $_ })
+$signsShown = @(if ($plain.Count -gt 0 -or ($each.Count -eq 0 -and $askedTags.Count -gt 0)) { Get-FittingSigns $plain $askedTags })
+Read-WordTable
+$leads = Get-WordLeads $plain
+foreach ($said in $leads.Alike.Keys) { $alikeStems[$said] = @(foreach ($way in $leads.Alike[$said]) { $stems = @((Get-WordCounts $way '' '').Keys); if ($stems.Count -gt 0) { , $stems } }) }
+$compared = @((Get-WordCounts ($leads.Rest -join ' ') '' '').Keys) + @($alikeStems.Keys)
+foreach ($sign in $signsShown) { Write-Sign $sign }
+$leads.Lines
 if ($each.Count -gt 0 -and $compared.Count -eq 0 -and $asWritten.Count -eq 0) { Stop-Usage 'these words are in every row: give one that says what it is about.' }
 if ($compared.Count -gt 0) {
     # From here on only the words of the rows that may be one of those asked for are worked out.
     $startsAsked = @{}
-    foreach ($word in $compared) { foreach ($start in @($word.Substring(0, 2)) + @($groupStarts[$word])) { if ($start) { $startsAsked[$start] = $true } } }
+    foreach ($word in @($compared | Where-Object { -not $alikeStems.ContainsKey($_) }) + @($alikeStems.Values | ForEach-Object { $_ } | ForEach-Object { $_ })) { foreach ($start in @($word.Substring(0, 2)) + @($groupStarts[$word])) { if ($start) { $startsAsked[$start] = $true } } }
     Read-RowWords
 }
 

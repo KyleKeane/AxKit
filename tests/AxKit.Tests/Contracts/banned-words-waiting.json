@@ -1,0 +1,14 @@
+{
+  "about": "The words WordTable bans that stood in the canon of release 6 as the table was written, with the file and how often. WordTableTests holds it: no count grows, no file joins, and a count that falls is lowered here, so that the list only shrinks.",
+  "waiting": [
+    { "word": "place picker", "file": "docs/axKit/pieces.md", "count": 1 },
+    { "word": "notice", "file": "docs/axKit/framework.md", "count": 10 },
+    { "word": "command palette", "file": "docs/axKit/framework.md", "count": 5 },
+    { "word": "place picker", "file": "docs/axKit/framework.md", "count": 1 },
+    { "word": "permission mode", "file": "docs/axKit/apps-of-6/axAI.md", "count": 1 },
+    { "word": "place picker", "file": "docs/axKit/apps-of-6/axEdit.md", "count": 1 },
+    { "word": "place picker", "file": "docs/axKit/apps-of-6/axFile.md", "count": 1 },
+    { "word": "notice", "file": "src/AxKit.Core/Contracts/EventRow.cs", "count": 1 },
+    { "word": "notice", "file": "src/AxKit.Core/Contracts/EventTable.cs", "count": 4 }
+  ]
+}

@@ -325,8 +325,8 @@ How they are read:
 - `pieces.md`: the specification of every primitive and component for the rebuild of release 6, what each key does in
   it and what is heard; decided with the maintainer on 2026-12-31 and not built.
 - `src/AxKit.Core/Contracts` (code, not a page): the contract tables of release 6, its apps, windows, keys,
-  events, alerts, refusals, kinds of value, connections, permissions, settings, files and pieces with their fixed words
-  as rows, printed as pages by their own `Page`; the notes are `src/AxKit.Core/notes/contracts.md`.
+  events, alerts, refusals, kinds of value, connections, permissions, settings, files, pieces with their fixed words and
+  the words with one meaning (`WordTable`: what a thing is called, and what it is not) as rows, printed as pages by their own `Page`; the notes are `src/AxKit.Core/notes/contracts.md`.
 - `pieces-measured.md`: what Windows, WinForms and NVDA were found to do under each piece, how it was found, what the
   new piece must do, how the bench proves it, and the source at commit 4dc32b25.
 - `apps-of-7.md`: the apps of release 7 by letter, the architectural canon the maintainer confirmed on 2026-12-30,
@@ -337,7 +337,8 @@ How they are read:
   top of the file: the apps, windows, pieces, tables and workflows whose change must read it. Where a table or
   page carries the decision, the row links to it and holds no answer, so that no row overrides it. `tools\decisions.ps1`
   searches it, adds to it and checks it; no row is written by hand, and none is deleted or reworded.
-  `-Begin` puts its first copy in place, and `-Confirm` approves a candidate the maintainer confirmed as it stands.
+  At its head stands the list of signposts, general questions that each lead to a whole table or page: a new contract
+  table or file of `spec` gets one with it. `-Begin` puts its first copy in place, and `-Confirm` approves a candidate the maintainer confirmed as it stands.
 - `files-of-6.json`: every tracked file claimed for release 6 as new, kept with its reason, going with the step it is
   deleted in (3, or a later one with the kept tool that runs on it) and what takes its place, or open with its
   question; `tools\files-of-6.ps1` prints it and holds it. A new file under `src/AxKit.Core` needs its line there, in

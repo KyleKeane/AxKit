@@ -122,6 +122,15 @@ In these four an undecided cell is null or `NotDecided`, and their tests list ea
   quotes and twenty-two not decided. `PieceWordId.QueueArrived` holds the order of the line of what arrives by itself. A hole that is named and not in the text is said after it; the hole `key` is
   filled from `KeyTable`, never typed. `PieceWordRow.BareWhereProtected`: in a protected app no hole is filled.
   `PieceWordRow.SaidWith` names the event whose sound is heard with the words, where `pieces.md` says one.
+- `WordTable`: the forty words with one meaning, twenty-four of the maintainer's sitting of 2027-01-01 and sixteen the canon
+  has for its own parts. A row has the meaning, the words not used in its place, tags of the register, the place that defines
+  the thing and, once it is written, the decision, which links back to the row.
+  - `OldWord.Sense` null is a word used for nothing: `WordTableTests` looks for it in the tables, `apps-of-6`, `pieces.md`
+    and `framework.md`. With a sense it is wrong there alone, which no test can tell, and the page says "unheld".
+  - `banned-words-waiting.json` beside the test counts what stood there as the table was written, and only shrinks.
+  - `tools/decisions.ps1` reads the rows as text, so a row stays in this form: words in plain quotes, `Never` and
+    `InOneSense` for the old ones. No pair of it stands in `tools/decision-words.json` as well.
+  - Left out, since the canon has each in two meanings: list, field, entry and connection.
 
 ## The tests
 

@@ -536,7 +536,7 @@
         { "kind": "script", "name": "tools/new-computer.ps1", "when": "session", "what": "the computer's setup: the script policy, the programs, the sign-in, git's identity and hooks, the repositories beside the code, NVDA's add-on, the assistant's memory" },
         { "kind": "script", "name": "tools/script-lint.ps1", "when": "push", "what": "every script is ASCII, parses, and names no local like a parameter" },
         { "kind": "script", "name": "tools/files-of-6.ps1", "when": "push", "what": "every tracked file is claimed for release 6 as new, kept or going" },
-        { "kind": "script", "name": "tools/decisions.ps1", "when": "push", "what": "the register of decisions parses, its members, values and tags are the known ones, its ids and links resolve, no committed row is gone or changes its words, and it holds nothing private" },
+        { "kind": "script", "name": "tools/decisions.ps1", "when": "push", "what": "the register of decisions parses, its members, values and tags are the known ones, its ids and links resolve, no committed row is gone or changes its words, and it holds nothing private; a word of WordTable and its decision name each other, and every contract table and file of spec has its signpost" },
         { "kind": "script", "name": "tools/chain.ps1", "when": "push", "what": "every rule and security rule has its decisions, and every practice its rules, its roles and its checks, by ids that exist; and no kind of gap in the chain from a decision to its check has more of them than docs/axKit/process.json keeps" },
         { "kind": "script", "name": "tools/trace.ps1", "when": "by hand, and at a layer's close (-Gate)", "what": "a commit of the stage at a line of a security rule or an outside call that names no second reader is named, and the stage stays open" },
         { "kind": "hook", "name": "tools/hooks/claude-powershell-check.ps1", "when": "every tool call", "what": "a command that does not parse in Windows PowerShell 5.1" },
@@ -687,6 +687,7 @@
         "enforced": [ "compiler", "test", "guard" ],
         "unheld": [
           { "when": "now to step 2", "what": "the tables not yet written as rows (commands, screens, the words every app shares and each app's own), and that a row changes only at the maintainer's yes", "item": "axKit: the core contracts as data tables that the code is generated from" },
+          { "when": "now to step 4", "what": "a word that WordTable bans in one sense alone, which no test can tell, and a banned word in a menu or in what an app says: WordTableTests reads the canon alone", "item": "axKit: the core contracts as data tables that the code is generated from" },
           { "when": "now to step 4", "what": "that every sentence the user hears is a row of a table of words", "item": "axKit: the core contracts as data tables that the code is generated from" }
         ]
       },

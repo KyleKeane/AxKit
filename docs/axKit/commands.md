@@ -724,8 +724,12 @@ made up for the occasion.
   `-LinksFile <jsonl>` for many, `-Unlink` once the place is gone, and in `-Add` `-Link <place>` in place of `-Answer`; a
   place is `KeyTable:Undo`, `rules.json:one-window` or `pieces.md#The dialog`, and the search prints its words as they
   stand now. `-Confirm D-n,D-n [-Date <day>]` approves candidates as they stand, at the maintainer's word, all or none.
-  `-Begin <file>` puts the first copy of the register in place, checked, while none is there. `-Check`, one of the quick checks, names each faulty row and what to do, a committed row
-  that is gone or changed its words and a link that leads nowhere among them.
+  `-Begin <file>` puts the first copy of the register in place, checked, while none is there. A search first prints at most
+  two signposts that fit, "Look in: KeyTable. Which key does this, is this key free?", then a line for each word that is no
+  longer used, from the table of words (`WordTable`): "Helper is now utility: ...". `-Signposts` lists the signposts, and
+  `-SignpostsFile <file.json>` puts the whole list in place, the coordinator's alone. `-Check`, one of the quick checks, names each faulty row and what to do, a committed row
+  that is gone or changed its words and a link that leads nowhere among them; a word of `WordTable` and its decision that do
+  not name each other; and, once the signposts are there, a contract table or a file of `spec` without one.
 - `tools/files-of-6.ps1 [-For <app or piece>] [-Check] [-Unread [<path or part>]] [-Read <files> -Outcome -Unit -Note]
   [-Close]`: the list that claims every tracked file for release 6 as new,
   kept or going (`docs/axKit/files-of-6.json`). Without a switch it prints the counts of the two parts, axKit and

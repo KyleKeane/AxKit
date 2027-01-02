@@ -27,7 +27,7 @@
     ["go", "goes", "went", "jump", "navigate"],
     ["item", "entry", "row"],
     ["setting", "option", "preference", "configuration", "configure"],
-    ["alert", "warning", "notice", "notification", "notify", "caution"],
+    ["alert", "warning", "notification", "notify", "caution"],
     ["choose", "choice", "chosen", "pick"],
     ["select", "selection", "highlight"],
     ["copy", "duplicate", "clone", "backup"],

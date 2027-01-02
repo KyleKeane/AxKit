@@ -5,7 +5,7 @@
     "about": "The most gaps of each kind the chain may have (tools\\chain.ps1 -Check, a quick check): a number goes down when a gap is closed, and up only in the commit that says why. Counted first on 2027-01-01, and no gap is excused by standing here.",
     "decision": 241,
     "link": 101,
-    "rule": 24,
+    "rule": 25,
     "security-rule": 97,
     "practice": 21
   },

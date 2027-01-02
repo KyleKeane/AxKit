@@ -576,6 +576,168 @@ public sealed partial class DecisionsScriptTests
         }
     }
 
+    private const string WordTable = "src/AxKit.Core/Contracts/WordTable.cs";
+
+    private const string Words = """
+        public static class WordTable
+        {
+            public static readonly IReadOnlyList<WordRow> Rows =
+            [
+                // ---- The first ----
+                new(WordId.Lantern, "lantern", "a lamp that is carried",
+                    [Never("hand torch"), InOneSense("glim", "a small lamp")], ["piece:row"], "LampTable:Door"),
+                new(WordId.Season, "season", "a part of the year",
+                    [], ["app:list"], "pages/lamps.md#Rooms, halls"),
+                new(WordId.Party, "party", "an evening with lamps",
+                    [InOneSense("season", "a row of evenings"), InOneSense("Ask", "the button")], ["app:list"], "rules.json:one-lamp"),
+            ];
+        }
+        """;
+
+    /// <summary>The register with its places and the table of words, and these rows after the usual five.</summary>
+    private static TempFolder WithWords(params string[] more)
+    {
+        var repository = WithPlaces();
+        repository.File(WordTable, Words);
+        repository.File("spec/decisions.json", Register(6 + more.Length, [First, Second, Third, Fourth, Fifth, .. more]));
+        return repository;
+    }
+
+    [Fact]
+    public void An_old_word_leads_to_the_present_one_and_each_finds_what_was_written_with_the_other()
+    {
+        using var repository = WithWords(Row(6, "torch-handle", "Has the hand torch a handle?", "Yes."), Row(7, "lantern-glass", "Has the lantern a glass?", "No."));
+
+        static IEnumerable<string> Ids(IEnumerable<string> lines) => lines.Where(line => line.StartsWith("D-", StringComparison.Ordinal)).Select(line => line.Split('.')[0]);
+
+        var old = Lines(Run(repository, 0, "hand", "torches"));
+        Assert.Equal("Hand torch is now lantern: a lamp that is carried.", old[0]);
+        Assert.Equal(["D-7", "D-6"], Ids(old));
+        Assert.Equal(["D-7", "D-6"], Ids(Lines(Run(repository, 0, "lanterns"))));
+        Assert.Equal(["Glim is now lantern: a lamp that is carried.", "D-7. No."], Lines(Run(repository, 0, "glim")).Take(2));
+
+        // A word that is right in another sense says the sense and finds itself alone; a name is met only as it is written.
+        Assert.Equal(["Season, for a row of evenings, is now party: an evening with lamps.", None], Lines(Run(repository, 0, "season")));
+        Assert.StartsWith("Ask is now party:", Run(repository, 0, "Ask"), StringComparison.Ordinal);
+        Assert.DoesNotContain("is now", Run(repository, 0, "ask"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_word_and_its_decision_name_each_other_and_its_place_and_tags_are_there()
+    {
+        var linked = Row(6, "lantern-word", "What is a lamp that is carried called?", string.Empty, link: "\"WordTable:Lantern\"");
+        using var repository = WithWords(linked, Row(7, "tea", "Tea?", "No."));
+
+        void Table(string old, string now) => repository.File(WordTable, Words.Replace(old, now, StringComparison.Ordinal));
+        void Named(string decision) => Table("\"LampTable:Door\"", $"\"LampTable:Door\", \"{decision}\"");
+        void Fault(string sentence) => Assert.Contains(sentence, Run(repository, 1, "-Check"), StringComparison.Ordinal);
+
+        // A word without a decision is counted, and is no fault.
+        Assert.Contains("3 words of WordTable name no decision yet; written for: Lantern D-6.", Run(repository, 0, "-Check"), StringComparison.Ordinal);
+        Named("D-6");
+        Assert.Contains("2 words of WordTable name no decision yet.", Run(repository, 0, "-Check"), StringComparison.Ordinal);
+
+        Named("D-9");
+        Fault("WordTable:Lantern names D-9, and no row has that id");
+        Named("D-1");
+        Fault("WordTable:Lantern names D-1, which was replaced: name D-3");
+        Named("D-7");
+        Fault("WordTable:Lantern names D-7, whose link does not lead back");
+        Fault("D-6 leads to WordTable:Lantern, which names D-7");
+
+        Table("LampTable:Door", "LampTable:Cellar");
+        Fault("WordTable:Lantern has the place 'LampTable:Cellar', and no such row or heading is there");
+        Table("piece:row", "piece:shelf");
+        Fault("WordTable:Lantern has the tag 'piece:shelf'");
+        Table("\"a lamp that is carried\"", "Words.Lamp");
+        Fault("WordTable:Lantern does not read");
+        // tools/decision-words.json has earcon and sound in one group.
+        Table("InOneSense(\"glim\", \"a small lamp\")], ", "Never(\"earcon\")], ");
+        repository.File(WordTable, File.ReadAllText(Path.Combine(repository.Path, WordTable)).Replace("\"lantern\"", "\"sound\"", StringComparison.Ordinal));
+        Fault("has 'earcon' and 'sound' in one group");
+    }
+
+    private static string Sign(string question, string to, params string[] also) =>
+        $$"""{ "question": "{{question}}", "also": [{{string.Join(", ", also.Select(one => $"\"{one}\""))}}], "tags": ["app:list"], "to": "{{to}}" }""";
+
+    private static readonly string[] Signs =
+    [
+        Sign("What do I call this?", "WordTable", "what is the word for this"),
+        Sign("Which lamps are there?", "LampTable"),
+        Sign("Which key does this, is this key free?", "rules.json", "which shortcut does it"),
+        Sign("Which sound or event is this?", "pages/lamps.md", "which sound plays"),
+        Sign("Who decided this, and why?", "spec", "was this decided"),
+        Sign("What is still open?", "tools/open.ps1 -All", "what is left to do"),
+    ];
+
+    private static string PutSigns(TempFolder repository, int exitCode, params string[] signs) =>
+        Run(repository, exitCode, "-SignpostsFile", repository.File("signs.json", $"[{string.Join(",\n", signs)}]"));
+
+    private static TempFolder WithSigns()
+    {
+        var repository = WithWords();
+        repository.File("tools/open.ps1", "# Open.");
+        return repository;
+    }
+
+    [Fact]
+    public void Signposts_are_put_in_place_whole_or_not_at_all_and_a_plain_question_finds_its_own_first()
+    {
+        using var repository = WithSigns();
+        var before = Text(repository);
+        Assert.Contains("The signposts are not there yet", Run(repository, 0, "-Check"), StringComparison.Ordinal);
+        Assert.Contains("leads to nothing that is there", PutSigns(repository, 1, [.. Signs, Sign("Where?", "ShelfTable")]), StringComparison.Ordinal);
+        Assert.Equal(before, Text(repository));
+
+        PutSigns(repository, 0, [.. Signs, Sign("Where is the door?", "LampTable")]);
+        PutSigns(repository, 0, Signs);
+        Assert.DoesNotContain("signposts", Run(repository, 0, "-Check"), StringComparison.Ordinal);
+        Assert.Equal(before, Regex.Replace(Text(repository), "  \"signposts\": \\[.*?\r\n  \\],\r\n", string.Empty, RegexOptions.Singleline));
+        Assert.Equal(6, Lines(Run(repository, 0, "-Signposts")).Length);
+
+        foreach (var (asked, to) in new[]
+        {
+            ("what is the right word for the thing with a handle", "WordTable. What do I call this?"),
+            ("which hotkey opens the door", "rules.json. Which key does this, is this key free?"),
+            ("what earcon plays when a lamp goes out", "pages/lamps.md. Which sound or event is this?"),
+            ("who decided that", "spec. Who decided this, and why?"),
+            ("is anything still open", "tools/open.ps1 -All. What is still open?"),
+        })
+        {
+            Assert.StartsWith($"Look in: {to}", Run(repository, 0, asked), StringComparison.Ordinal);
+        }
+
+        Assert.Equal(2, Lines(Run(repository, 0, "-Tag", "app:list")).Count(line => line.StartsWith("Look in: ", StringComparison.Ordinal)));
+        Assert.DoesNotContain("Look in", Run(repository, 0, "zebra"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Every_contract_table_and_file_of_the_specification_has_a_signpost_and_the_list_never_goes()
+    {
+        using var repository = WithSigns();
+
+        Assert.Contains("No signpost leads to LampTable", PutSigns(repository, 1, [.. Signs.Where(sign => !sign.Contains("LampTable", StringComparison.Ordinal))]), StringComparison.Ordinal);
+        Assert.Contains("No signpost leads to spec/decisions.json", PutSigns(repository, 1, [.. Signs.Where(sign => !sign.Contains("\"spec\"", StringComparison.Ordinal))]), StringComparison.Ordinal);
+        Assert.Contains("has the tag 'app:shelf'", PutSigns(repository, 1, [.. Signs[1..], Signs[0].Replace("app:list", "app:shelf", StringComparison.Ordinal)]), StringComparison.Ordinal);
+        Assert.Contains("asks what another asks", PutSigns(repository, 1, [.. Signs, Signs[0]]), StringComparison.Ordinal);
+        Assert.Contains("has the members", PutSigns(repository, 1, [.. Signs[1..], Signs[0].Replace("\"also\"", "\"more\"", StringComparison.Ordinal)]), StringComparison.Ordinal);
+
+        PutSigns(repository, 0, Signs);
+        Commit(repository);
+        // A helper of the contracts without a list of rows is no table; a new table fails until it has its signpost.
+        repository.File("src/AxKit.Core/Contracts/Chord.cs", "public static class Chord { public static IReadOnlyList<Chord> Of(int one) => []; }");
+        Run(repository, 0, "-Check");
+        var shelf = repository.File("src/AxKit.Core/Contracts/ShelfTable.cs", Lamps.Replace("LampTable", "ShelfTable", StringComparison.Ordinal));
+        Assert.Contains("No signpost leads to ShelfTable", Run(repository, 1, "-Check"), StringComparison.Ordinal);
+        File.Delete(shelf);
+
+        repository.File("spec/decisions.json", Register(6, First, Second, Third, Fourth, Fifth));
+        Assert.Contains("has no signposts, and it had them at ", Run(repository, 1, "-Check"), StringComparison.Ordinal);
+
+        Git(repository, "worktree", "add", "--quiet", "linked");
+        Assert.Contains(InWorktree, RunAt(Path.Combine(repository.Path, "linked", "spec", "decisions.json"), 1, "-SignpostsFile", Path.Combine(repository.Path, "signs.json")), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_repositorys_own_register_passes_the_check() =>
         Assert.Contains("The register of decisions holds.", RunAt(OwnRegister, 0, "-Check"), StringComparison.Ordinal);
