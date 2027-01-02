@@ -1346,11 +1346,6 @@
         "decision D-1103",
         "decision D-1113"
       ] },
-    { "law": "one-piece", "item": "every decision is linked to the place",
-      "reason": "The decision is about the plan, which no law of the core reads; it is linked once the plan stands under the same laws.",
-      "ids": [
-        "decision D-1074"
-      ] },
     { "law": "app-state", "item": "every inventory reframed around the apps of 7",
       "reason": "The app is one of release 6, and its code, its tests, its page and its guide get their folders at the switch of step 3 or later: until then its place is planned.",
       "ids": [
@@ -1568,7 +1563,6 @@
       "reason": "The folder is planned, and the map names it as before the maintainer's rule of 2027-01-02: a place is renamed only with a decision that names it, which the register does not have yet.",
       "ids": [
         "place tools/Shared",
-        "place tools/Tables",
         "place tools/Guard",
         "place tools/Tests",
         "place tools/Windows",

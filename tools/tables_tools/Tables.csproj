@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The one writer of the core. Built so far: the digest of a file, the two keys, the two signed texts and the hook that
+       records the maintainer's yes. It references nothing, no project of axKit and no package, and nothing references it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(AxKitDotNet)</TargetFramework>
+    <RootNamespace>Tables</RootNamespace>
+    <AssemblyName>Tables</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+</Project>
